@@ -569,8 +569,9 @@ export class Pet {
     });
   }
   /* falls like what it is, and lands on the first place below that it may stand on */
-  /* onto: the only thing it may land on. By itself that is what it hopped up from, with false whatever comes first */
-  async fall(vx = 0, vy = 0, onto = null) {
+  /* onto: the only thing it may land on. By itself that is what it hopped up from, with false whatever comes first.
+     wings: this fast it remembers that it has some */
+  async fall(vx = 0, vy = 0, onto = null, wings = Infinity) {
     const w = this.world,
       was = this.on;
     if (onto === false) onto = '';
@@ -585,6 +586,7 @@ export class Pet {
     }
     this.loop(this.pick('air'));
     let bounced = false,
+      flies = false,
       s = null;
     await this.every(dt => {
       const before = this.y,
@@ -620,7 +622,8 @@ export class Pet {
               this.y >= q.y,
           )
           .sort((a, b) => a.y - b.y)[0] || null;
-      if (!s && this.y < low) return false;
+      if (!s && this.y < low)
+        return (flies = vy > wings && !this.met && this.y > this.high * 1.3 && this.above() > this.high * 0.8);
       this.y = s ? s.y : low;
       if (vy < 900 || bounced) return true;
       bounced = true;
@@ -629,11 +632,51 @@ export class Pet {
       if (this.pack.heavy) w.quake(this, this.pack.heavy, false, s?.key || 'floor');
       return false;
     });
+    if (flies) {
+      await this.remember(vx, vy);
+      return;
+    }
     if (s) this.land(s, this.x);
     else this.land(w.surface('floor'), this.x);
     if (was && was !== this.on) this.stray = now() + 5000 + Math.random() * 9000;
     await this.touch();
     if (!s && !w.standing(this).includes(this.ground)) await this.jump(this.fallback());
+  }
+  /* how much air there is below its feet */
+  above() {
+    const l = this.world.standing(this).filter(s => !s.hang && this.x >= s.x0 && this.x <= s.x1 && s.y >= this.y);
+    return Math.min(this.world.layer.clientHeight, ...l.map(s => s.y)) - this.y;
+  }
+  /* Oh, right: wings. It brakes with everything it has, and then flies on as if that had been the plan */
+  async remember(vx, vy) {
+    const w = this.world,
+      m = this.pack.moves.fly,
+      { lines } = this.pack.recalls,
+      t0 = now();
+    if (Math.abs(vx) > 60) this.dir = Math.sign(vx);
+    this.loop(m.id, { rate: 1.8 });
+    await this.every(dt => {
+      vy += (-110 * w.unit - vy) * Math.min(1, dt * 9);
+      vx *= Math.exp(-dt * 3);
+      this.y += vy * dt;
+      this.x = clamp(this.x + vx * dt, this.half, w.layer.clientWidth - this.half);
+      return now() - t0 > 650;
+    });
+    if (lines) this.say(one(lines), null, 2200);
+    this.loop(m.id);
+    const l = w.standing(this).filter(s => !s.hang),
+      stays = w.settings.wander === 'none',
+      below = l.filter(s => this.x >= s.x0 && this.x <= s.x1 && s.y >= this.y).sort((a, b) => a.y - b.y)[0],
+      s = (stays && below) || one(l) || this.fallback();
+    await this.wing(s, this.free(this.x + this.dir * (stays ? 40 : 90 + Math.random() * 260), s));
+  }
+  async wing(s, x) {
+    const way = (this.way = { key: s.key, x: clamp(x, ...this.range(s)) });
+    this.heading = s.key;
+    await this.flap(way, s.y);
+    this.land(this.world.surface(s.key) || s, way.x);
+    this.way = null;
+    await this.touch(this.pack.states.touchdown ? 'touchdown' : 'land');
   }
   /* nothing under its feet any more: it falls, and climbs back to where it may be */
   async drop() {
@@ -678,10 +721,7 @@ export class Pet {
     await this.away();
     if (Math.abs(x - x0) > 4) this.dir = x > x0 ? 1 : -1;
     if (this.flies && !anim && !hang && (Math.abs(x - x0) > 220 || y0 - s.y > 90)) {
-      await this.flap(way, s.y);
-      this.land(this.world.surface(s.key) || s, way.x);
-      this.way = null;
-      await this.touch(this.pack.states.touchdown ? 'touchdown' : 'land');
+      await this.wing(s, x);
       return;
     }
     this.air = true;
@@ -1307,7 +1347,8 @@ export class Pet {
         if (up) await this.jump(up, x);
         else {
           this.y = y;
-          await this.fall(v(0), v(1));
+          const r = this.flies && !q.shake?.dizzy && this.pack.recalls;
+          await this.fall(v(0), v(1), null, r && Math.random() < r.odds ? 150 + Math.random() * 350 : Infinity);
         }
         this.stay();
         const s = this.met;

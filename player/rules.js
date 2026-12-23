@@ -217,7 +217,7 @@ export function festive(pack, settings, now = new Date()) {
     const all = pack.wear.filter(x => x.season === s && x.auto !== false),
       l = all.filter(x => !!pack.slots?.full?.includes(x.id) === !!big?.(now));
     if (l.length) return l[now.getDate() % l.length];
-    other ||= all[now.getDate() % all.length]; // only when nothing else that is on fits better
+    if (big) other ||= all[now.getDate() % all.length]; // a costume when there is nothing small, but never for a whole winter
   }
   return other;
 }
