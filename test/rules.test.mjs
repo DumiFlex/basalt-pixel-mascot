@@ -83,7 +83,7 @@ test('peckish after a while, never when switched off', () => {
 test('the winter outfit is only for the season, and your own pick wins', () => {
   const own = fresh().pets.cobble,
     on = { season: true },
-    xmas = new Date(2026, 11, 24),
+    xmas = new Date(2026, 11, 12),
     may = new Date(2026, 4, 1);
   assert.equal(wearing(cobble, own, on, xmas), 'santa');
   assert.equal(wearing(cobble, own, on, may), 'plain');
@@ -232,12 +232,14 @@ test('everything is as rare as what it is allows, and costs what that costs', ()
 });
 test('a season gives its clothes once, for good, and festivals are worn by themselves', () => {
   const own = fresh().pets.cobble,
-    pumpkin = new Date(2026, 9, 31),
+    pumpkin = new Date(2026, 9, 20),
     later = new Date(2026, 10, 20);
   assert.equal(wearing(cobble, own, { season: true }, pumpkin), 'pumpkin');
   assert.deepEqual(
     gifts(cobble, own, pumpkin).map(x => x.id),
-    ['maple', 'pumpkin'].sort((a, b) => cobble.wear.findIndex(w => w.id === a) - cobble.wear.findIndex(w => w.id === b)),
+    ['maple', 'pumpkin', 'acorn', 'cauldron'].sort(
+      (a, b) => cobble.wear.findIndex(w => w.id === a) - cobble.wear.findIndex(w => w.id === b),
+    ),
   );
   assert.deepEqual(gifts(cobble, own, pumpkin), []);
   assert.equal(wearing(cobble, own, { season: true }, later), 'plain');
@@ -263,6 +265,14 @@ test('small things through the season, the whole costume on the day itself', () 
   const moby = packs.find(p => p.id === 'moby'),
     his = d => festive(moby, { season: true }, new Date(2027, 11, d))?.id;
   assert.deepEqual([his(12), his(24)], ['winter', 'ginger']);
+  assert.equal(
+    festive(
+      packs.find(p => p.id === 'bruno'),
+      { season: true },
+      new Date(2027, 0, 20),
+    ),
+    undefined,
+  );
   assert.equal(festive(pack, {}, new Date(2027, 9, 31)), undefined);
 });
 test('what a level had opened before there were coins stays open', () => {

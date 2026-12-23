@@ -142,7 +142,7 @@ const bitten = (d, item, x, y, left) => {
 };
 const ID = 'gus', NAME = 'Gus', SHADE = 38, WIDE = 15, PULL = 18;
 /* what he can wear: one thing on his head and one round his neck, joined with a plus ('bow+tophat'), or a whole costume */
-const SLOTS = { head: ['santa', 'tophat', 'straw', 'sailor', 'party', 'crown', 'glitter', 'rain', 'shell', 'cap', 'flatcap'], neck: ['bow', 'tie', 'winter', 'bell', 'post', 'vampire'], full: ['bat', 'bee'] };
+const SLOTS = { head: ['santa', 'tophat', 'straw', 'sailor', 'party', 'crown', 'glitter', 'rain', 'shell', 'cap', 'flatcap'], neck: ['bow', 'tie', 'winter', 'bell', 'post', 'vampire'], full: ['bat', 'bee', 'peacock', 'berry', 'daisy', 'hen', 'flamingo', 'fox', 'ghost', 'penguin', 'tree'] };
 const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = o => (o.outfit || 'plain').split('+');
 const NAVY = ['#1c2036', '#2d3557', '#4d5a8c'];
 /* body, wing, line on the wing, beak and feet, and the eye when ink would not show */
@@ -193,12 +193,54 @@ Object.assign(HATS, {
   cap: [['.....w......', '...hbbbb....', '..hbbbbbb...', '.oooyoooybb.', '.oyookoyoobb', '.bookbbookbbb', '.bbbbbbbbbbdddd', '...........dddd'], 5, { b: '#2f7fd0', h: '#7fc0ff', d: '#1f4f94', k: '#1f4f94', w: WHITE, o: '#ff7a3c', y: '#ffd98a' }],
   flatcap: [['....htthtt...', '..htmttmttt..', '.ttmttmttmtt.', 'ttttttttttttt', 'bbbbbttttttt.'], 5, { t: '#a9764a', h: '#d2a272', m: '#7a4e30', b: '#5b3a29' }],
 });
+Object.assign(HATS, {
+  peacock: [['b..b..b', 'g..g..g', '.g.g.g.', '..ggg..', '.yyyyy.'], 3, { b: '#ffd34d', g: '#1ea394', y: '#e8ab3a' }],
+  berry: [['...g...', '..gg...', '.gGggd.', 'gGggggd', 'g.gd.gd'], 3, { g: '#4fae58', G: '#9fdc86', d: '#2f7a44' }],
+  hen: [['..r..r...', '.rhr.rr.r', '.rrrrrrrr', '.drrrrrr.'], 4, { r: '#e23b4e', h: '#ff8a8a', d: '#a81b36' }],
+  flamingo: [['.....p.p..', '....ppppp.', '.....pyp..', '...gppppp.', '..gg.p.p..'], 3, { p: '#fff3f6', y: '#ffc531', g: '#4fae58' }],
+  tree: [['....y....', '...yhy...', 'yyyhyyyyy', '.yyyyydd.', '..yyydd..', '..yd.yd..', '.gg...gg.'], 4, { y: '#ffd34d', h: '#fff4c4', d: '#d99526', g: '#2f8a4c' }],
+  fox: [['.k.....k..', '.kk...kk..', '.oik..oik.', '.ooio.oiio', '.ooooooooo'], 4, { k: '#2b2230', o: '#ee7a2e', i: '#ffd9b8' }],
+});
 /* the sequins catch the light in turn */
 const SEQUIN = [{ a: WHITE, b: '#ff8fd0' }, { a: '#8a45c9', b: '#ffe08a' }, { a: '#ff8fd0', b: WHITE }, { a: '#ffe08a', b: '#8a45c9' }];
 const hatArt = (d, id, x, y, flip) => { const [rows, c, pal] = HATS[id], w = rows[0].length; inked(d, flip ? x - (w - 1 - c) : x - c, y + 1 - rows.length, rows, pal, flip); };
+/* whole costumes: [body, wing, line on the wing, beak and feet, eye], what shows behind him, and what is on the body */
+const SUITS = {
+  peacock: { c: [['#143f7a', '#1f6fc4', '#6fb8f5'], ['#0f6a68', '#1ea394', '#7fe0c4'], '#0b4a4c', ['#a8701a', '#e8ab3a', '#ffe08a']],
+    on(d, P, dye) { const f = P.face; dye(t => ell(t, Math.abs(f) < .45 ? 24 + P.hx : 24 + P.hx - 2 * f, 26.8 + P.hy, Math.abs(f) < .45 ? 5 : 3.6, 2.4), [0, ['#c9d2ea', WHITE, WHITE]]); },
+    back(d, P, o) { const s = 1 - .12 * clamp(P.by / 8), t = P.tail * .03, F = [-158, -132, -107, -82, -57, -32, -8]; for (const i of [0, 6, 1, 5, 2, 4, 3]) { const a = F[i] * DEG + t + .02 * wave(o.f || 0, 1, i / 7), n = (i % 6 ? 21 : 18) * s, c = Math.cos(a), z = Math.sin(a), at = r => [48 + c * r, 40 + z * r], [x, y] = at(n);
+      part(d, l => { poly(l, [[48 - z * 1.6, 40 + c * 1.6], [x - z * 4, y + c * 4], [x + z * 4, y - c * 4], [48 + z * 1.6, 40 - c * 1.6]]); ell(l, x, y, 4.4, 4.4); }, ['#0f6a68', '#1ea394', '#7fe0c4'], { n: 1 }); line(d, ...at(8), ...at(n - 4), '#0f6a68'); ell(d, x, y, 2.6, 2.6, '#ffd34d'); const on = (Math.floor((o.f || 0) / 8) + i * 3) % 6 === 0; still(() => 0); ell(d, x, y, 1.5, 1.5, on ? WHITE : '#2a3f9e'); } } },
+  berry: { c: [null, ['#a81b36', '#e23b4e', '#ff8a8a'], '#ffe08a', null], on(d, P, dye, body) {
+    dye(t => body(() => { poly(t, [[27, 36], [60, 28], [62, 56], [27, 56], [25, 46]], 1); poly(t, [[46, 28], [50, 34], [47, 38], [50, 43], [47, 47], [49, 56], [64, 56], [64, 28]], 2); }), [0, ['#a81b36', '#e23b4e', '#ff8a8a'], ['#3a1c16', '#5f3222', '#97583a']]);
+    body(() => { for (const [x, y] of [[33, 48], [38, 48], [43, 48]]) put(d, x, y, '#ffe08a'); for (const [a, b, c, e] of [[50, 37, 52, 41], [53, 36, 54, 39]]) line(d, a, b, c, e, '#ffc2d4');
+      part(d, l => { for (const p of [[[27, 37], [38, 37.4], [31, 41.6]], [[29, 39.6], [38, 42.6], [29, 44.6]], [[27, 43], [35, 48], [26, 48.4]], [[24, 38], [30, 37.4], [31, 45], [27, 49], [21, 46], [21, 41]]]) poly(l, p); }, GREEN, { tidy: false }); line(d, 29, 39, 34, 38.6, GREEN[0]); line(d, 29, 42, 34, 42.6, GREEN[0]); line(d, 28, 45, 32, 47, GREEN[0]); }); },
+    wing(d) { for (const [x, y] of [[35, 43], [39, 42], [43, 42], [46, 42], [37, 45], [41, 45]]) put(d, x, y, '#ffe08a'); } },
+  daisy: { c: [['#2f7a44', '#4fae58', '#9fdc86'], ['#2a6d3c', '#46a050', '#8fd07a'], '#235a34', null],
+    behind(d, P) { inFrame(P.hx, P.hy, P.ha * DEG, 24, 27, () => { for (let i = 0; i < 9; i++) { const a = (i * 40 + 20) * DEG; part(d, l => ell(l, 24.4 + Math.cos(a) * 7, 26.6 + Math.sin(a) * 7, 3.4, 3.4), ['#b9c3e2', '#ffffff', '#ffffff'], { tidy: false }); } }); },
+    on(d, P, dye) { dye(t => ell(t, 24.4 + P.hx, 27 + P.hy, 5.4, 4.9, 1), [0, ['#d9902a', '#ffd04a', '#fff0a0']]); } },
+  hen: { c: [['#7a3f22', '#b0673a', '#dd9a62'], ['#66321c', '#96522d', '#c98350'], '#4d2414', ['#c98a1b', '#ffc531', '#fff0a0']],
+    back(d, P) { const t = P.tail; for (const [a, b, c] of [[60, 24, 0], [63, 29, 1], [63, 35, 0]]) part(d, l => blob(l, [[50, 42], [50, 36], [a - 4, b + t - 1], [a, b + t], [a + 1, b + 4 + t], [56, 42]]), c ? ['#1b3f3a', '#2f6b5c', '#6fb39a'] : ['#17302e', '#245348', '#5a9a84']); },
+    on(d, P, dye, body) { body(() => { for (const [x, y] of [[30, 47], [34, 48], [40, 48], [46, 47], [50, 43], [28, 43]]) { put(d, x, y, '#e8b98a'); put(d, x + 1, y, '#e8b98a'); } }); },
+    chin(d, X, side) { part(d, l => { ell(l, side ? X(19.6) : 24, side ? 31.6 : 33, 1.4, 2); }, REDS, { tidy: false }); },
+    ride(d, P, o) { const h = (Math.floor((o.f || 0) / 12) % 4 === 1) ? 1 : 0; inked(d, 44, (P.wing > .12 ? 29 : 31) - h, ['..yyy..', '.yykyy.', 'ooyyyyy', '.yyyyyd', '.dyyyd.'], { y: '#ffd95e', k: INK, o: '#f0703a', d: '#e0a02c' }); } },
+  flamingo: { c: [['#d2557f', '#ff8fb0', '#ffd0dc'], ['#c23f6d', '#f2719b', '#ffb3c8'], '#8f2a52', ['#c2456c', '#f27a98', '#ffc2cf']], tip: '#2b2740',
+    back(d, P) { part(d, l => blob(l, [[49, 37], [56, 31 + P.tail], [60, 32.6 + P.tail], [59, 38 + P.tail], [54, 43]]), ['#c23f6d', '#f2719b', '#ffb3c8']); for (const [x, y] of [[53, 36], [55, 34]]) line(d, x, y + P.tail, x + 3, y - 1 + P.tail, '#c23f6d'); } },
+  fox: { c: [['#b8481c', '#ee7a2e', '#ffb06a'], ['#a03c18', '#d9651f', '#ff9c54'], '#7a2c12', ['#2b2230', '#4a3b4c', '#7d6a7c']],
+    back(d, P) { const t = P.tail * 1.5; part(d, l => blob(l, [[48, 42], [54, 37], [60, 28 + t], [66, 19 + t], [71, 16 + t], [73, 23 + t], [71, 32 + t], [65, 40 + t * .6], [56, 45]]), ['#b8481c', '#ee7a2e', '#ffb06a'], { n: 2 }); part(d, l => blob(l, [[65, 21 + t], [71, 15.6 + t], [73, 22 + t], [72, 27 + t], [69, 24.6 + t], [67, 27 + t]]), FUR, { tidy: false }); },
+    on(d, P, dye, body) { const [a, b] = neck(P), h = [24 + P.hx, 27 + P.hy]; dye(t => { curve(t, neck(P).map(([x, y]) => [x - 2.6 * Math.sign(P.face || 1), y + 1]), 5, 4, 1); ell(t, h[0] - 2 * P.face, h[1] + 3, 4, 2.6, 1); body(() => poly(t, [[22, 45], [30, 47], [42, 48], [42, 53], [22, 53]], 1)); }, [0, ['#cfc3d0', '#fff6ec', '#ffffff']]); } },
+  penguin: { c: [['#1b2032', '#343c58', '#66709a'], ['#161a29', '#2b3249', '#565f86'], '#0f1220', ['#c98a1b', '#ffb52e', '#ffe08a']],
+    on(d, P, dye, body) { const g = P.face; dye(t => { curve(t, neck(P).map(([x, y]) => [x - 2.4 * Math.sign(g || 1), y + 1]), 7, 4.6, 1); ell(t, 24 + P.hx - 2.4 * g, 27.6 + P.hy, 3.4, 3, 1); body(() => blob(t, [[22, 43], [30, 45], [42, 46.6], [49, 47], [40, 52], [22, 52]], 1)); const [x, y] = along(neck(P), .72); ell(t, x - 1.5 * g, y + 1, 3, 1.4, 2); }, [0, ['#c3cbe4', '#f6f8ff', '#ffffff'], ['#e0952a', '#ffd04a', '#ffe9a0']]); },
+    chin(d, X, side) { if (!side) { for (const [a, b, c, e] of [[19.4, 24, 21, 21.4], [21, 21.4, 27, 21.4], [27, 21.4, 28.6, 24]]) line(d, a, b, c, e, '#e23b4e', 2); for (const x of [18.6, 29.4]) part(d, l => ell(l, x, 26.4, 1.8, 2.5), REDS, { tidy: false }); return; } for (const [a, b, c, e] of [[20.6, 22, 23, 20.4], [23, 20.4, 26, 21], [26, 21, 27.4, 24]]) line(d, X(a), b, X(c), e, '#e23b4e', 2); part(d, l => ell(l, X(27.4), 26.6, 2.3, 2.7), REDS, { tidy: false }); } },
+  tree: { c: [['#1c5a38', '#2f8a4c', '#74c878'], ['#1c5a38', '#2f8a4c', '#74c878'], '#1c5a38', null], sheet: 1,
+    marks(d, P, body, o) { const f = o.f || 0, on = i => (Math.floor(f / 8) + i) % 3 === 0, low = v => (P.rot || P.dy ? v : Math.min(v, 52 - P.by)); body(() => { for (const [y, n] of [[41, 0], [46, 1]]) for (let i = 0; i < 7; i++) { const x = 27 + i * 4.8 - n * 2; line(d, x, low(y), x + 2.4, low(y + 2), '#1c5a38'); line(d, x + 2.4, low(y + 2), x + 4.8, low(y), '#1c5a38'); line(d, x, low(y) - 1, x + 2, low(y + 1), '#74c878'); }
+        for (const [a, b, c, e] of [[26, 47, 34, 44], [34, 44, 43, 41], [43, 41, 54, 36]]) line(d, a, low(b), c, low(e), GOLD[1]);
+        for (const [i, [x, y]] of [[31, 49], [38, 39.6], [40, 48], [48, 44], [55, 41], [56, 48], [28, 42]].entries()) { const c = ['#f0505e', '#ffd34d', '#5fb8e8', '#ff9ad0'][i % 4]; rect(d, x, low(y), 2, 2, on(i) ? WHITE : c); put(d, x, low(y) + 2, '#1c5a38'); } });
+      for (const [i, t] of [.3, .5, .7].entries()) { const [x, y] = along(neck(P), t); line(d, x - 5, y + 1, x + 4, y - 1, GOLD[1]); rect(d, x - 2 + i * 2, y + 2, 2, 2, on(i + 1) ? WHITE : ['#5fb8e8', '#f0505e', '#ffd34d'][i]); } } },
+  ghost: { holes: 1, c: [['#9fb0dc', '#e9effd', '#ffffff'], ['#9fb0dc', '#e9effd', '#ffffff'], '#b9c6e8', null, '#ffffff'], sheet: 1 },
+};
 function figure(d, P, o = {}) {
   P.dx = Math.round(P.dx); P.dy = Math.round(P.dy); P.hx = Math.round(P.hx); P.hy = Math.round(P.hy); P.by = Math.round(P.by);
-  const [BODY, WING, LINE, ORANGE] = COLOURS[o.colour] || COLOURS.white, f = o.f || 0, on = wears(o), wet = on.includes('rain'), low = v => (P.rot || P.dy ? v : Math.min(v, 55));
+  const f = o.f || 0, on = wears(o), own = COLOURS[o.colour] || COLOURS.white, suit = SUITS[on.find(k => SUITS[k])], [BODY, WING, LINE, ORANGE] = [0, 1, 2, 3].map(i => suit?.c[i] || own[i]), wet = on.includes('rain'), low = v => (P.rot || P.dy ? v : Math.min(v, 55));
   inFrame(P.dx, P.dy, P.rot, 38, 43, () => {
     for (const [x, u, v] of [[41, P.l1x, P.l1y], [33, P.l2x, P.l2y]]) {
       const [hx, hy] = hips(P, x + 1, 47), X = x + u, Y = 54 + Math.round(v); if (hy > 52 && v > -2) { part(d, l => rect(l, X - 4, Y, 7, 2), wet ? RUBBER : ORANGE); continue; }
@@ -207,13 +249,15 @@ function figure(d, P, o = {}) {
     }
     const body = fn => inFrame(0, P.by, P.lean * DEG, 39, 47, fn), w = P.wing, far = P.far || w;
     if (far > .15) body(() => part(d, l => blob(l, raised(far, 40, 41.4, .84)), [WING[0], mix(WING[0], WING[1], .55), WING[1]]));
+    if (suit?.back) body(() => suit.back(d, P, o)); suit?.behind?.(d, P);
     o.behind?.(d); if (on.includes('vampire')) collar(d, P);
     const bee = on.includes('bee'); if (bee) body(() => part(d, l => poly(l, [[53, 34 + P.tail], [60, 35.4 + P.tail], [53, 39 + P.tail]]), [INK], { tidy: false }));
-    const shape = part(d, l => { body(() => blob(l, [[23, 42 + P.sq], [30, 40.6 + P.sq], [38, 38.4 + P.sq], [46, 37.8 + P.sq], [55 + (P.tail ? -1 : 0), 34 + P.tail], [54, 41.6], [48, 47.6], [38, 50], [28, 49.4], [22.6, 46]])); curve(l, neck(P), 10, 6.6); ell(l, 24 + P.hx, 27 + P.hy, 4.7, 4.3); }, BODY, { n: 2 });
+    const shape = part(d, l => { body(() => blob(l, [[23, 42 + P.sq], [30, 40.6 + P.sq], [38, 38.4 + P.sq], [46, 37.8 + P.sq], [55 + (P.tail ? -1 : 0), 34 + P.tail], [54, 41.6], [48, 47.6], [38, 50], [28, 49.4], [22.6, 46]])); curve(l, neck(P), 10, 6.6); ell(l, 24 + P.hx, 27 + P.hy, 4.7, 4.3); if (suit?.sheet) sheet(l, P, body, low); }, BODY, { n: 2 });
+    suit?.on?.(d, P, (fn, ramps) => { const t = layer(); fn(t); shape.forEach((c, i) => { if (c && t[i]) { const n = BODY.indexOf(d[i]); if (n >= 0) d[i] = ramps[t[i]][n]; } }); }, body);
     if (bee) { const t = layer(); body(() => { poly(t, [[25, 37], [60, 28], [60, 56], [20, 56], [20, 44]], 1); for (const x of [30, 38.6, 47.2]) poly(t, [[x, 28], [x + 4.2, 28], [x + 2.6, 56], [x - 1.6, 56]], 2); }); shape.forEach((c, i) => { if (c && t[i]) { const n = Math.max(0, BODY.indexOf(d[i])); d[i] = t[i] > 1 ? ['#1c1a2c', '#2f2b45', '#4d4868'][n] : GOLD[n]; } }); }
     if (P.tuck > .6) head(d, P, o, ORANGE);
     if (on.includes('bat')) cape(d, P, low); if (on.includes('vampire') && Math.abs(P.wing) >= .12) body(() => mantle(d, { ...P, by: 0 }, low));
-    body(() => { const fold = Math.abs(w) < .12; part(d, l => blob(l, fold ? wingAt(w) : raised(w)), bee ? ['#8fb4d6', '#cfe6f7', '#ffffff'] : WING); if (fold) { rect(d, 37, 44 + P.sq, 4, 1, LINE); rect(d, 41, 43 + P.sq, 3, 1, LINE); } else { const a = lerp(4, -74, w) * DEG, q = (u, v) => [36.5 + u * Math.cos(a) - v * Math.sin(a), 43.4 + u * Math.sin(a) + v * Math.cos(a)]; line(d, ...q(6, 1.4), ...q(9.5, 1), LINE); line(d, ...q(4, 2.6), ...q(6, 2.4), LINE); } });
+    if (suit?.sheet) { if (w >= .12) body(() => part(d, l => blob(l, raised(w)), WING)); if (suit.marks) suit.marks(d, P, body, o); else sheetMarks(d, P, body, low); } else body(() => { if (suit?.ride) suit.ride(d, P, o); const fold = Math.abs(w) < .12; part(d, l => blob(l, fold ? wingAt(w) : raised(w)), bee ? ['#8fb4d6', '#cfe6f7', '#ffffff'] : WING); if (fold) { rect(d, 37, 44 + P.sq, 4, 1, LINE); rect(d, 41, 43 + P.sq, 3, 1, LINE); suit?.wing?.(d); } else { const a = lerp(4, -74, w) * DEG, q = (u, v) => [36.5 + u * Math.cos(a) - v * Math.sin(a), 43.4 + u * Math.sin(a) + v * Math.cos(a)]; line(d, ...q(6, 1.4), ...q(9.5, 1), LINE); line(d, ...q(4, 2.6), ...q(6, 2.4), LINE); } });
     if (on.includes('bat')) cape(d, P, low, true); if (on.includes('vampire')) { if (Math.abs(P.wing) < .12) body(() => mantle(d, { ...P, by: 0 }, low)); collar(d, P, true); } if (on.includes('post')) post(d, P, low); if (on.includes('winter')) scarf(d, P); if (on.includes('flatcap') && on.length < 2) scarf(d, P, CHECK); if (on.includes('tie')) tie(d, P, low); if (on.includes('bell')) bell(d, P); if (on.includes('bow')) { const p = neck(P), [x, y] = along(p, .4), s = -clamp(P.face, -1, 1); for (const k of [-1, 1]) part(d, l => blob(l, [[x + s * 3, y], [x + s * 3 + k * 5.5, y - 3.4], [x + s * 3 + k * 6.4, y], [x + s * 3 + k * 5.5, y + 3.4]]), REDS); part(d, l => ell(l, x + s * 3, y, 1.8, 1.9), REDS, { tidy: false }); }
     if (!(P.tuck > .6)) head(d, P, o, ORANGE);
   });
@@ -253,18 +297,22 @@ function scarf(d, P, C = SCARF) {
 /* his beak from the front, always straight */
 const beakOn = (d, b, C) => { const [u, v] = at(24, 28), n = Math.round(b * 2), pal = { a: C[2], b: C[1], c: C[0], r: '#c24e60' }, draw = () => art(d, u - 2, v - 1, ['.aa..', 'aabbb', 'abbbb', ...(n ? ['crrrc', ...(n > 1 ? ['crrrc'] : []), 'bbbbb'] : ['ccccc']), '.bbb.'], pal); if (M[0] > .8) still(draw); else draw2(d, C, n); };
 const draw2 = (d, C, n) => { ell(d, 24, 29.4 + n * .5, 2.5, 2.2 + n * .5, C[1]); line(d, 22, 30, 26, 30, C[0]); };
+/* a bed sheet over all of him, down to his feet, with holes for his eyes */
+const HEM = [[58, 36], [61, 44], [62, 51], [58, 49], [54, 52.6], [50, 49.6], [45, 53], [40, 50], [35, 53], [30, 49.6], [25, 52.6], [21, 49], [18, 51], [20, 44]];
+const sheet = (l, P, body, low) => { const v = clamp(P.vx * -1.2, -3, 5); body(() => blob(l, [[24, 40], [30, 38 + P.sq], [38, 36.6 + P.sq], [46, 36 + P.sq], [55, 33 + P.tail], ...HEM.map(([x, y]) => [x + (y > 46 ? v : 0), y > 46 && !P.rot && !P.dy ? Math.min(y, 54 - P.by) : y])])); curve(l, neck(P), 15, 11); ell(l, 24.6 + P.hx, 26.6 + P.hy, 6.6, 6.2); };
+const sheetMarks = (d, P, body) => body(() => { for (const [a, b, c, e] of [[32, 43, 30, 48], [41, 41, 40, 48], [50, 40, 53, 47]]) line(d, a, b, c, Math.min(e, 52 - P.by), '#b9c6e8'); part(d, l => rect(l, 44, 41, 4, 4), ['#ff9db0'], { ink: '#c2607a', tidy: false }); });
 function head(d, P, o, ORANGE) {
-  const fc = P.face, b = clamp(P.beak), e = P.eye || 'calm';
+  const fc = P.face, b = clamp(P.beak), e = P.eye || 'calm', suit = SUITS[wears(o).find(k => SUITS[k])];
   inFrame(P.hx, P.hy, P.ha * DEG, 24, 27, () => {
     const X = x => 24 + (x - 24) * fc, jaw = b * 34 * DEG, q = (x, y, a) => { const u = x - 19, v = y - 28; return [X(19 + u * Math.cos(a) - v * Math.sin(a)), 28 + u * Math.sin(a) + v * Math.cos(a)]; }, side = Math.abs(fc) > .45;
     if (!side) { o.held?.(d); beakOn(d, b, ORANGE); }
     else {
       part(d, l => poly(l, [q(20, 29.99, -jaw), q(20, 31, -jaw), q(15, 31, -jaw), q(14, 30, -jaw)]), b > .2 ? ORANGE : [ORANGE[0]], { tidy: false });
       if (b > .25) poly(d, [q(19.5, 28, 0), q(19.5, 30.4, -jaw), q(15.4, 30.4, -jaw), q(15.6, 28.6, 0)], '#c24e60');
-      o.held?.(d); part(d, l => poly(l, [q(20, 25, b * .22), q(18, 25, b * .22), q(18, 26, b * .22), q(15, 26, b * .22), q(15, 27, b * .22), q(12, 27, b * .22), q(12, 29, b * .22), q(20, 29, b * .22)]), ORANGE, { tidy: false }); put(d, ...q(16, 27, b * .22), ORANGE[0]);
+      o.held?.(d); part(d, l => poly(l, [q(20, 25, b * .22), q(18, 25, b * .22), q(18, 26, b * .22), q(15, 26, b * .22), q(15, 27, b * .22), q(12, 27, b * .22), q(12, 29, b * .22), q(20, 29, b * .22)]), ORANGE, { tidy: false }); put(d, ...q(16, 27, b * .22), ORANGE[0]); if (suit?.tip) { poly(d, [q(15, 27, b * .22), q(15, 29, b * .22), q(12, 29, b * .22), q(12, 27, b * .22)], suit.tip); line(d, ...q(12, 29, b * .22), ...q(13, 29, b * .22), suit.tip); }
     }
-    const C = (COLOURS[o.colour] || COLOURS.white)[4]; if (side) eye(d, X(22.5), 26, e, P, Math.sign(fc), o.f || 0, C); else for (const m of [1, -1]) eyeAt(d, m > 0 ? 21 : 27, 25, e, P, m, C);
-    if (P.shades) { const n = P.shades; inFrame(0, -8 * (1 - n), 0, 0, 0, () => { line(d, X(18), 25, X(28), 25, INK); part(d, l => poly(l, [[X(19), 25], [X(25), 25], [X(24), 28.4], [X(20), 28.4]]), ['#23253a', '#3a3e5c', '#9fd4ff'], { tidy: false }); }); }
+    const C = suit ? suit.c[4] || (suit.c[0] ? INK : (COLOURS[o.colour] || COLOURS.white)[4]) : (COLOURS[o.colour] || COLOURS.white)[4]; if (suit?.holes) for (const x of side ? [X(22.8)] : [21.4, 27.6]) ell(d, x, 26.4, 2.7, 2.9, INK); if (side) eye(d, X(22.5), 26, e, P, Math.sign(fc), o.f || 0, C); else for (const m of [1, -1]) eyeAt(d, m > 0 ? 21 : 27, 25, e, P, m, C);
+    suit?.chin?.(d, X, side); if (P.shades) { const n = P.shades; inFrame(0, -8 * (1 - n), 0, 0, 0, () => { line(d, X(18), 25, X(28), 25, INK); part(d, l => poly(l, [[X(19), 25], [X(25), 25], [X(24), 28.4], [X(20), 28.4]]), ['#23253a', '#3a3e5c', '#9fd4ff'], { tidy: false }); }); }
     if (P.nohat) return o.onHead?.(d, X); const on = wears(o), hat = on.find(k => HATS[k]);
     if (on.includes('bat')) { const N = side ? [[17.8, 27], [19, 22.6], [24, 21.4], [29, 23], [29.4, 30], [25, 31.4], [22.6, 27.6]] : [[18.4, 28], [19.4, 22.8], [24, 21.6], [28.6, 22.8], [29.6, 28], [27, 27], [24, 26], [21, 27]]; const Z = side ? X : x => x; part(d, l => { blob(l, N.map(([x, y]) => [Z(x), y])); for (const k of side ? [22, 26.4] : [20.4, 27.6]) poly(l, [[Z(k - 1.8), 23.4], [Z(k + (side ? .8 : k < 24 ? -.8 : .8)), 17.4], [Z(k + 1.8), 23.4]]); }, NAVY, { n: 1 }); for (const k of side ? [21] : [20.6, 25.6]) { const [u, v] = at(Z(k + 1), 25); still(() => { rect(d, Math.round(u) - 1, v, 3, e === 'shut' || e === 'happy' ? 1 : 2, WHITE); }); } }
     if (hat === 'glitter') Object.assign(HATS.glitter[2], SEQUIN[Math.floor((o.f || 0) / 8) % 4]);

@@ -137,10 +137,23 @@ Object.assign(STAFF, {
     ['....0....', '...010...', '..01110..', '.0111110.', '.0gGGGg0.', '.0gGWGg0.', '..0gGg0..', '..0ggg0..', '..00000..', '...010...'].forEach((row, j) => [...row].forEach((k, i) => { const c = { 0: '#23262e', 1: '#8b93a5', g: g[1], G: g[2], W: g[3] }[k]; if (c) pl(i - 4, j - 10, c); })); } },
   blade: { wood: ['#1f5fd0', '#8fc8ff', '#ffffff'], gem: ['#2f8fff', '#7db8ff', '#c4e2ff', '#ffffff'], tip: [0, -3], hilt: .58, whole: (pl, g) => { for (const [u, v, k] of [[0, -4, 2], [-1, -3, 2], [0, -3, 3], [1, -3, 1], [-1, -2, 2], [0, -2, 3], [1, -2, 1], [-1, -1, 2], [0, -1, 3], [1, -1, 1]]) pl(u, v, g[k]); } },
 });
+Object.assign(STAFF, {
+  mic: { wood: ['#23262e', '#4a505e', '#8b93a5'], gem: ['#59607a', '#8f99b8', '#c9d3ee', '#ffffff'], tip: [0, -5], top: ['..222..', '.23212.', '2321212', '2212121', '1121210', '.12120.', '.wwwww.', '..www..'] },
+  egg: { wood: ['#7d4b8f', '#b07cc6', '#e0bdf0'], gem: ['#2f9e8f', '#5fd0c0', '#b9f2e6', '#ffffff'], tip: [0, -6], whole: (pl, g) => { ['..322..', '.32221.', '.pypyp.', '3222221', '2w2w2w1', '2222221', '.ypypy.', '.11110.', '..000..'].forEach((row, j) => [...row].forEach((k, i) => { const c = { p: '#ff7fa3', y: '#ffd45e', w: '#ffffff' }[k] || g[k]; if (c) pl(i - 3, j - 9, c); })); for (const [u, v] of [[-3, 1], [-2, 0], [2, 0], [3, 1], [-3, 0], [3, 0], [0, 0], [-1, 0], [1, 0]]) pl(u, v, '#ff7fa3'); } },
+  leaf: { wood: WOOD, gem: ['#a8341f', '#dc5a2e', '#ff9b4a', '#ffd67a'], tip: [0, -7], whole: (pl, g) => { ['.....3.....', '.2...2...1.', '.22.222.11.', '..2222211..', '32222222110', '.222232211.', '..2223221..', '.22.232.10.', '.....3.....', '.....w.....'].forEach((row, j) => [...row].forEach((k, i) => { const c = k === 'w' ? WOOD[1] : g[k]; if (c) pl(i - 5, j - 10, c); })); } },
+  broom: { wood: WOOD, gem: ['#a87a2c', '#d9a945', '#f0cb6e', '#fbe6a4'], tip: [0, -7], whole: (pl, g) => { ['.3..2..2.', '32.32.21.', '322322211', '322322211', '.3223221.', '.3222211.', '..rrrrr..', '..rrrrr..', '...www...'].forEach((row, j) => [...row].forEach((k, i) => { const c = k === 'r' ? RED[2] : k === 'w' ? WOOD[1] : g[k]; if (c) pl(i - 4, j - 9, c); })); } },
+  ladle: { wood: WOOD, gem: ['#2f8a2c', '#57c23a', '#9cf062', '#e4ffc2'], tip: [0, -4], whole: (pl, g) => { ['.3......', '...2..3.', '.223222.', 'w222221w', 'WwwwwwwD', 'WwwwwwDD', '.WwwwDD.', '..wwDD..'].forEach((row, j) => [...row].forEach((k, i) => { const c = { w: WOOD[1], W: WOOD[2], D: WOOD[0] }[k] || g[k]; if (c) pl(i - 4, j - 8, c); })); } },
+});
 /* a whole costume: what is on his head and in his hand with it */
-const FULL = { moss: { head: 'moss', hand: 'sprout' }, hood: { head: 'hood', hand: 'blade' }, clay: { head: 'none', hand: 'lamp' } };
+const FULL = { moss: { head: 'moss', hand: 'sprout' }, hood: { head: 'hood', hand: 'blade' }, clay: { head: 'none', hand: 'lamp' },
+  disco: { head: 'disco', hand: 'mic' }, quartz: { head: 'quartz', hand: 'heart' }, cactus: { head: 'cactus', hand: 'sprout' }, chick: { head: 'chick', hand: 'egg' }, beach: { head: 'beach', hand: 'lolly' }, acorn: { head: 'acorn', hand: 'leaf' }, cauldron: { head: 'cauldron', hand: 'ladle' }, snow: { head: 'snow', hand: 'broom' }, pudding: { head: 'pudding', hand: 'cane' } };
+/* the colours of his stone in a costume, dark to light, and what shines out of it instead of lava */
+const SKIN = {
+  disco: [['#4b5270', '#7480a6', '#a6b3d6', '#cbd6f2', '#f4f8ff'], '#7480a6'], quartz: [['#7c2f5c', '#b04a82', '#e279ac', '#f7a8cb', '#ffe0ee'], '#ffd3e6'], cactus: [['#1f5a3a', '#2f8049', '#4faa58', '#82cf72', '#c4f0a4'], '#2f8049'],
+  chick: [['#b8741a', '#e6a52a', '#ffd34d', '#ffe588', '#fff6c8'], '#e6a52a'], beach: [['#8f9ac0', '#c3cbe6', '#f6f8ff', '#ffffff', '#ffffff'], '#c3cbe6'], acorn: [['#6b3d1c', '#9a5c2a', '#c98544', '#e6ad6c', '#ffd9a0'], '#9a5c2a'], snow: [['#8fa3c9', '#c3d2ee', '#f2f7ff', '#ffffff', '#ffffff'], '#c3d2ee'], pudding: [['#3a1f1a', '#5a3226', '#7d4a34', '#a56a4a', '#cf9a74'], '#5a3226'], cauldron: [['#15161f', '#262835', '#3a3d4f', '#565b73', '#8289a6'], '#7be04a'],
+};
 /* what goes where. The hat he came with is 'plain'; one of each kind can be on, as 'scarf+tophat+moon' */
-const SLOTS = { neck: ['scarf', 'bow', 'amulet', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'], full: ['moss', 'hood', 'clay'] };
+const SLOTS = { neck: ['scarf', 'bow', 'amulet', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'], full: ['moss', 'hood', 'clay', 'disco', 'quartz', 'cactus', 'chick', 'beach', 'acorn', 'cauldron', 'snow', 'pudding'] };
 const OPEN_TOP = ['none', 'party', 'flowers', 'crown'];   // the stone shows round it
 const clothes = o => { const l = String(o.outfit || 'plain').split('+'), of = k => l.find(x => SLOTS[k].includes(x)); const full = of('full'); return full ? { full, ...FULL[full] } : { head: of('head') || 'plain', neck: of('neck'), hand: of('hand') }; };
 const OUTFITS = ['plain', 'santa', 'frost', 'woolly'];
@@ -225,6 +238,73 @@ const TRIMS = {
     const [x, y] = q([41, 14], 1).map(Math.round); part(d, t => { rect(t, x - 2, y + 1, 5, 4, '#c98a4a'); rect(t, x - 1, y + 5, 3, 1, '#c98a4a'); put(t, x - 1, y + 2, '#f0c080'); rect(t, x - 3, y - 1, 7, 2, '#6b4a2a'); rect(t, x - 2, y - 2, 5, 1, '#8a6238'); put(t, x, y - 3, '#6b4a2a'); });
   } },
 };
+/* the tops of the costumes. They lift like a hat does */
+const BLOW = ['#2f8a2c', '#57c23a', '#9cf062', '#e4ffc2'];
+Object.assign(NEW_HATS, {
+  disco(d, q, Q, P, f) {
+    part(d, t => { rect(t, ...q([24, 12]), 5, 5, GOLD[1]); rect(t, ...q([24, 12]), 1, 5, GOLD[3]); rect(t, ...q([28, 12]), 1, 5, GOLD[0]); }); part(d, t => { const [x, y] = q([26, 9]).map(Math.round); for (const [i, j] of [[-1, 2], [-2, 1], [-2, 0], [-1, -1], [0, -1], [1, -1], [2, 0], [2, 1], [1, 2]]) put(t, x + i, y + j, GOLD[2]); });
+    [[10, 14, 0], [42, 16, 16], [14, 38, 32], [45, 33, 8]].forEach(([x, y, z]) => { const k = (f + z) % 48; if (k < 12) star(d, ...q([x, y]).map(Math.round), k > 3 && k < 9 ? 1 : 0, ['#ffffff', '#ff9ad0', '#8fe8ff', '#ffe08a'][z % 5 % 4]); });
+  },
+  quartz(d, q, Q, P, f) {
+    for (const [x, h, w, l] of [[15, 9, 2.5, -4], [38, 10, 2.5, 5], [20, 14, 3, -2], [33, 13, 3, 3], [26, 19, 4, 0]]) { const y = 23, a = Q([[x - w, y], [x - w + l * .7, y - h + 4], [x + l, y - h], [x + w + l * .7, y - h + 4], [x + w, y]]), m = Q([[x, y], [x + l * .7, y - h + 5]]);
+      part(d, t => { poly(t, a, '#f58fc0'); poly(t, [a[0], a[1], a[2], m[1], m[0]], '#ffc2de'); poly(t, [m[0], m[1], a[3], a[4]], '#d8609c'); line(t, [a[1], m[1], a[3]], '#fff0f7'); line(t, [m[1], a[2]], '#fff0f7'); }, a); }
+    const k = f % 40; if (k < 10) star(d, ...q([[27, 7], [15, 14], [39, 13]][(f / 40 | 0) % 3]).map(Math.round), k > 2 && k < 8 ? 1 : 0, '#ffffff');
+  },
+  cactus(d, q) {
+    const [x, y] = q([26, 14]).map(Math.round);
+    part(d, t => { for (const [i, j] of [[-5, 0], [5, 0], [-4, -4], [4, -4], [0, -6]]) ell(t, x + i, y + j, 2.6, 2.6, i < 0 ? '#ff9cc4' : '#f0609a'); }); part(d, t => { for (const [i, j] of [[-3, 1], [3, 1], [0, -2]]) ell(t, x + i, y + j, 2.4, 2.2, i > 0 ? '#ff85b4' : '#ffc4dc'); }); part(d, t => rect(t, x - 1, y - 1, 3, 3, '#ffd45e'));
+  },
+  chick(d, q, Q) {
+    const shell = Q([[11, 24], [12, 15], [17, 8], [23, 5], [29, 5], [35, 8], [40, 15], [41, 24], [37, 20], [33, 25], [29, 20], [25, 25], [21, 20], [16, 25]]);
+    part(d, t => { poly(t, shell, '#f8f1e4'); poly(t, Q([[33, 7], [36, 9], [40, 15], [41, 24], [37, 20], [36, 13]]), '#d9cbb8'); line(t, Q([[14, 14], [18, 9], [23, 6]]), '#ffffff'); for (const [x, y, c] of [[20, 13, '#8fd8cf'], [28, 10, '#ffb0c4'], [33, 15, '#8fd8cf'], [25, 17, '#ffd98a'], [16, 18, '#ffb0c4']]) { const [u, v] = q([x, y]).map(Math.round); rect(t, u - 1, v - 1, 3, 3, c); rect(t, u, v - 1, 1, 1, c); } }, shell);
+  },
+  beach(d, q) { part(d, t => { const [x, y] = q([26, 17]).map(Math.round); ell(t, x, y, 4.4, 1.8, '#ffffff'); rect(t, x - 1, y - 2, 3, 2, '#c3cbe6'); }); },
+  acorn(d, q, Q) {
+    const C = ['#4a2f1c', '#6e4a2c', '#94693f', '#c39763'], cup = Q([[8, 23], [9, 17], [14, 11], [21, 7], [31, 7], [38, 11], [43, 17], [44, 23], [40, 26], [26, 27], [12, 26]]);
+    part(d, t => { poly(t, Q([[24, 9], [23, 3], [25, 0], [29, 1], [28, 9]]), C[1]); line(t, Q([[24, 7], [24, 3], [26, 1]]), C[3]); });
+    part(d, t => { poly(t, cup, C[2]); poly(t, Q([[34, 9], [38, 11], [43, 17], [44, 23], [40, 26], [33, 26], [38, 19]]), C[1]); for (let j = 0; j < 5; j++) for (let i = -1; i < 9; i++) { const [x, y] = q([9 + i * 5 + (j % 2) * 2.5, 11 + j * 4]).map(Math.round); for (const [u, v, k] of [[0, 1, 0], [1, 2, 0], [2, 2, 0], [3, 1, 0], [1, 0, 3], [2, 0, 3]]) { const n = (y + v + oy) * W + x + u + ox; if (t[n]) t[n] = k && x > 34 ? C[2] : C[k]; } } }, cup);
+    part(d, t => { const [x, y] = q([33, 4]).map(Math.round); poly(t, [[x - 4, y + 2], [x, y - 3], [x + 6, y - 4], [x + 5, y + 1], [x, y + 3]], '#dc5a2e'); line(t, [[x - 4, y + 2], [x + 4, y - 3]], '#ffb070'); });
+  },
+  snow(d, q0, Q0) {
+    const q = ([x, y], t) => q0([x, y - 2], t), Q = p => Q0(p.map(([x, y]) => [x, y - 2]));
+    const pail = Q([[14, 23], [18, 5], [35, 5], [39, 23]]);
+    part(d, t => { for (const [x, y] of [[12, 21], [11, 24], [12, 27], [15, 30], [37, 30], [40, 27], [41, 24], [40, 21]]) { const [u, v] = q([x, y]).map(Math.round); if (y < 27) rect(t, u, v, 1, 3, '#aab2c2'); } });
+    part(d, t => { poly(t, pail, '#e0505a'); poly(t, Q([[31, 5], [35, 5], [39, 23], [33, 23]]), '#a82f40'); poly(t, Q([[18, 6], [21, 6], [19, 22], [16, 22]]), '#ff8f8f'); poly(t, Q([[17, 10], [36, 10], [36, 12], [16, 12]]), '#fff1e6'); }, pail);
+    part(d, t => { poly(t, Q([[12, 22], [41, 22], [42, 25], [11, 25]]), '#e0505a'); line(t, Q([[12, 22], [40, 22]]), '#ff8f8f'); line(t, Q([[12, 25], [41, 25]]), '#a82f40'); });
+    part(d, t => { for (const [x, y, r] of [[20, 5, 2.6], [25, 4, 3], [31, 4.4, 2.8]]) ell(t, ...q([x, y]), r, r * .7, '#ffffff'); });
+  },
+  pudding(d, q, Q) {
+    const ice = Q([[9, 23], [11, 16], [16, 10], [22, 7], [31, 7], [37, 10], [42, 16], [44, 23], [42, 28], [40, 24], [36, 23], [34, 27], [31, 23], [26, 22], [22, 23], [20, 26], [17, 23], [14, 25], [12, 29]]);
+    part(d, t => { poly(t, ice, '#fff8ee'); poly(t, Q([[34, 9], [37, 10], [42, 16], [44, 23], [42, 28], [40, 23], [38, 15]]), '#dccfc9'); line(t, Q([[13, 16], [17, 11], [21, 9]]), '#ffffff'); }, ice);
+    for (const s of [-1, 1]) part(d, t => { const [x, y] = q([26, 7]).map(Math.round); [[2, -1, 3], [4, -3, 4], [6, -2, 4], [8, -3, 3]].forEach(([i, j, h]) => rect(t, x + s * i - (s < 0 ? 1 : 0), y + j, 2, h, s < 0 ? '#56b05c' : '#2f8a45')); line(t, [[x + s * 2, y], [x + s * 8, y - 2]], '#1f5f32'); });
+    part(d, t => { const [x, y] = q([26, 6]).map(Math.round); for (const [i, j] of [[-2, 0], [2, 0], [0, -3]]) ell(t, x + i, y + j, 2, 2, '#e23b4e'); for (const [i, j] of [[-3, -1], [1, -1], [-1, -4]]) put(t, x + i, y + j, '#ffc0c0'); });
+  },
+  cauldron(d, q, Q, P, f) {
+    const K = SKIN.cauldron[0], b = i => Math.sin(f * TAU / 24 + i * 2.1);
+    part(d, t => { poly(t, Q([[13, 20], [14, 14 + b(0)], [18, 11 + b(1)], [23, 13], [27, 9 + b(2)], [32, 12], [36, 11 + b(3)], [39, 15], [39, 20]]), BLOW[1]); poly(t, Q([[33, 13], [36, 12 + b(3)], [39, 15], [39, 20], [34, 20]]), BLOW[0]); line(t, Q([[15, 15 + b(0)], [18, 12 + b(1)]]), BLOW[3]); line(t, Q([[25, 11 + b(2)], [27, 10 + b(2)]]), BLOW[3]); });
+    for (const [x, z, r] of [[20, 0, 2.6], [31, 17, 3.2], [26, 32, 2]]) { const k = ((f + z) % 48) / 48; if (k < .8) part(d, t => { const [u, v] = q([x + Math.sin(k * 9) * 1.4, 11 - k * 14]); ell(t, u, v, r * Math.min(1, k * 5), r * Math.min(1, k * 5), BLOW[2]); put(t, u - 1, v - 1, BLOW[3]); }); }
+    part(d, t => { poly(t, Q([[7, 19], [45, 19], [46, 22], [44, 25], [8, 25], [6, 22]]), K[2]); line(t, Q([[8, 19], [44, 19]]), K[4]); line(t, Q([[8, 25], [44, 25]]), K[0]); poly(t, Q([[38, 20], [45, 20], [45, 24], [38, 24]]), K[1]); });
+    part(d, t => { for (const [x, h] of [[13, 7], [16, 4], [34, 5], [39, 9]]) { const [u, v] = q([x, 18]).map(Math.round); rect(t, u - 1, v, 3, h, BLOW[1]); rect(t, u - 1, v, 1, h - 1, BLOW[2]); put(t, u, v + h, BLOW[1]); } });
+  },
+});
+/* what is painted on his stone, before his face goes on. dome: his top is round, without a vent */
+const TILE = ['#8fe8ff', '#ff9ad0', '#ffe08a', '#c4a6ff'];
+const PAINT = {
+  disco: { dome: 1, on(d, P, T, g, f) { dyed(d, 17 + T, 44 + g, (x, y, c) => { const v = y - T + 60, w = Math.max(6, 15.5 - ((y - 32 - T / 2) / 12.5) ** 2 * 7), u = Math.asin(Math.max(-1, Math.min(1, (x - 26) / w))) * 5.4 + 40; const face = Math.abs(x - 26.5 - P.tx) < 11 && y > 26 + T && y < 39 + g; if (v % 4 === 0) return face ? '#93a0c8' : '#5b6488'; const i = Math.floor(u / 1.9), j = Math.floor(v / 4); if (Math.floor((Math.asin(Math.max(-1, Math.min(1, (x - 27) / w))) * 5.4 + 40) / 1.9) !== i) return face ? '#93a0c8' : '#7480a6'; if (face) return hash(i + j * 9 + Math.floor(f / 16)) > .85 ? '#d3dcf4' : c; const n = hash(i * 7.3 + j * 3.1 + Math.floor((f + j * 5 + i * 3) / 16) * .37); return n > .86 ? '#ffffff' : n > .6 ? mix(c, TILE[(i * 3 + j) & 3], .75) : n < .2 ? mix(c, '#5b6488', .5) : c; }); } },
+  quartz: { dome: 1, on(d, P, T, g) { for (const l of [[[11, 31 + T], [17, 26 + T], [16, 38 + g], [20, 43 + g]], [[17, 26 + T], [26, 23 + T], [36, 26 + T], [41, 31 + T]], [[36, 26 + T], [37, 38 + g], [31, 44 + g]], [[16, 38 + g], [11, 34 + g]], [[37, 38 + g], [41, 35 + g]], [[20, 43 + g], [26, 40 + g], [31, 44 + g]]]) line(d, l, '#ffd3e6'); dyed(d, 24 + T, 44 + g, (x, y, c) => (x > 37 && y > 28 + T && c !== '#ffd3e6' ? '#c65a92' : x < 16 && y < 36 + g && y > 28 + T && c !== '#ffd3e6' ? '#ffc4de' : null)); } },
+  cactus: { dome: 1, on(d, P, T, g) { for (const x of [-12, -7, 0, 7, 12]) { const l = [[26 + x * .45, 19 + T], [26 + x * .95, 25 + T], [26 + x * 1.06, 33 + T], [26 + x * .8, 41 + g]]; if (Math.abs(x) > 6) line(d, l, '#2f8049'); } for (const [x, y] of [[14, 27], [13, 34], [16, 40], [22, 22], [30, 21], [37, 25], [39, 31], [38, 37], [33, 41], [25, 42], [19, 24], [34, 23]]) { const v = y + (y > 32 ? g : T); put(d, x, v, '#fffbe0'); put(d, x - 1, v - 1, '#fffbe0'); put(d, x + 1, v - 1, '#fffbe0'); } } },
+  chick: { dome: 1, on(d, P, T, g) { dyed(d, 36 + g, 44 + g, (x, y) => (((x - 26) / 9) ** 2 + ((y - 43 - g) / 6) ** 2 < 1 ? '#ffe588' : null)); for (const [x, y] of [[14, 33], [16, 38], [36, 40], [38, 34], [21, 41], [31, 42]]) line(d, [[x, y + g], [x + 1, y + 1 + g], [x + 2, y + g]], '#e6a52a'); } },
+  beach: { dome: 1, on(d, P, T, g) { dyed(d, 17 + T, 44 + g, (x, y, c) => { const w = Math.max(4, 15.5 * Math.sqrt(Math.max(.05, 1 - ((y - 31 - T / 2) / 15) ** 2))), u = Math.asin(Math.max(-1, Math.min(1, (x - 26) / w))) / Math.PI, dark = x > 37 || y > 42 + g || (x > 34 && y > 39 + g); const z = Math.max(0, Math.min(1, (y - 18 - T) / 11)), m = .09 + .13 * z, k = u < -m - .14 ? 0 : u < -m ? 1 : u < m ? 2 : u < m + .13 ? 3 : 4; return [dark ? '#b8323c' : '#f0505e', '#ffd34d', null, dark ? '#2a6fb0' : '#3f9be0', dark ? '#2f8a56' : '#46b874'][k]; }); } },
+  snow: { dome: 1, on() {} },
+  pudding: { dome: 1, on(d, P, T, g) { for (const [x, y, k] of [[14, 32, 0], [16, 38, 1], [20, 42, 0], [26, 41, 1], [32, 42, 0], [37, 37, 1], [39, 32, 0], [35, 40, 0], [23, 38, 0]]) { const v = y + (y > 33 ? g : T); rect(d, x, v, 2, 2, k ? '#d9992e' : '#2b1512'); put(d, x, v, k ? '#ffd98a' : '#8f5a44'); } } },
+  acorn: { on(d, P, T, g, f, o) { for (const x of [15, 20, 33, 38]) line(d, [[x, 28 + T], [x + (x < 26 ? 1 : -1), 36 + g], [x + (x < 26 ? 4 : -4), 42 + g]], x > 26 ? '#9a5c2a' : '#e6ad6c'); if (!o.sit) part(d, t => poly(t, [[23, 43 + g], [29, 43 + g], [26, Math.min(46, 46 + g)]], '#6b3d1c')); } },
+  cauldron: { on(d, P, T, g) { for (const [x, s] of [[10, -1], [42, 1]]) part(d, t => { for (const [i, j] of [[0, -3], [s, -3], [2 * s, -2], [3 * s, -1], [3 * s, 0], [2 * s, 1], [s, 2], [0, 2]]) rect(t, x + i, 30 + j + T, 1, 2, '#8289a6'); }); line(d, [[13, 34 + g], [14, 39 + g], [17, 42 + g]], '#8289a6'); } },
+};
+/* a round top on his body, in the colours of his stone */
+function dome(d, T, R) {
+  part(d, t => { const o = [[12, 29 + T], [13, 24 + T], [16, 20 + T], [21, 17 + T], [31, 17 + T], [36, 20 + T], [39, 24 + T], [40, 29 + T]]; poly(t, o, R[2]); poly(t, [[12, 29 + T], [13, 24 + T], [16, 20 + T], [21, 17 + T], [24, 17 + T], [18, 22 + T], [16, 29 + T]], R[3]); poly(t, [[34, 19 + T], [36, 20 + T], [39, 24 + T], [40, 29 + T], [37, 29 + T], [36, 23 + T]], R[1]); });
+  rect(d, 13, 27 + T, 27, 4, R[2]); rect(d, 12, 27 + T, 4, 4, R[3]); rect(d, 37, 27 + T, 4, 4, R[1]);
+}
 /* round the neck, for somebody who hasn't got one: g is how low he sits, c where his face turned */
 const NECK = {
   scarf(d, g, c, P, f) {
@@ -265,6 +345,12 @@ function mossTop(d, T) {
   part(d, t => { const x = 27, y = 14 + T; rect(t, x, y, 1, 4, MOSS[1]); rect(t, x - 1, y - 3, 3, 3, '#ffffff'); rect(t, x - 2, y - 2, 5, 1, '#ffffff'); put(t, x, y - 2, '#ffd45e'); });
 }
 const SUITS = {
+  pudding() {},
+  /* a carrot, and a scarf */
+  snow: (d, P, T, g, o) => { const x = 26 + Math.round(P.tx), y = 34 + g + Math.round(P.br / 2); NECK.scarf(d, g, Math.round(P.tx / 2), P, o.f || 0); part(d, t => { rect(t, x - 1, y - 2, 3, 2, '#ff9a2e'); rect(t, x - 1, y - 1, 5, 1, '#ff9a2e'); rect(t, x - 1, y, 3, 1, '#e0701c'); }); },
+  disco() {}, quartz() {}, cactus() {}, beach() {}, acorn() {}, cauldron() {},
+  /* a beak where his mouth was */
+  chick: (d, P, T, g, o) => { const x = 26 + Math.round(P.tx), y = 34 + g + Math.round(P.br / 2), b = ['open', 'o', 'yawn', 'grin'].includes(o.mouth) ? 2 : 0; rect(d, x - 3, y + 1, 8, 5, '#ffd34d'); if (b) part(d, t => { rect(t, x - 1, y + 2, 4, 2, '#8a2f1c'); rect(t, x - 1, y + 4, 4, 1, '#e07a1c'); }); part(d, t => { rect(t, x - 1, y - 1, 4, 1, '#ffb84a'); rect(t, x - 2, y, 6, 1, '#ff9a2e'); rect(t, x - 1, y + 1, 4, 1, '#e07a1c'); if (!b) rect(t, x, y + 2, 2, 1, '#c96414'); }); },
   /* nobody has moved him in a very long time */
   moss: (d, P, T, g) => {
     dyed(d, 24 + T, 29 + T, (x, y) => { const low = 26 + T + [0, 1, 2, 1, 0, 0, 1, 3, 2, 0, 0, 1][x % 12]; return x > 16 && x < 37 && y > 26 + T || y > low ? null : x < 24 ? MOSS[2] : MOSS[1]; });
@@ -306,12 +392,12 @@ function bareTop(d, T, R, lava, P, f) {
   rect(d, 25, 18 + T, 5, 1, INK); rect(d, 26, 18 + T, 3, 1, lava); line(d, [[27, 19 + T], [28, 21 + T], [30, 22 + T], [30, 24 + T]], lava);
 }
 /* what only sits on top of the head doesn't slip down over the eyes when he nods off, as a hat with a brim does */
-const ON_TOP = ['party', 'flowers', 'crown'];
+const ON_TOP = ['party', 'flowers', 'crown', 'disco', 'quartz', 'cactus', 'beach', 'pudding', 'snow'];
 function figure(d, P, o) {
   if (P.hy > 1.5 && ON_TOP.includes(P.hat || o.outfit)) P = { ...P, hy: 1.5 };
   ox = OX + Math.round(P.dx); oy = OY + Math.round(P.dy);
-  const tone = i => mix(mix(mix(ROCK[i], HOT[i], P.heat), '#6a6a70', P.cold * .5), CLAY[i], P.clay), R = [0, 1, 2, 3, 4].map(tone);
-  const lava = P.glow <= 0 ? COLD : P.glow < 1 ? mix(COLD, L1, P.glow) : mix(L1, L2, P.glow - 1), core = P.glow < 1 ? mix(COLD, L2, P.glow) : mix(L2, WHITE, P.glow - 1);
+  const skin = SKIN[o.full], tone = i => mix(mix(mix(skin ? skin[0][i] : ROCK[i], HOT[i], P.heat), '#6a6a70', P.cold * .5), CLAY[i], P.clay), R = [0, 1, 2, 3, 4].map(tone);
+  const lava = skin ? skin[1] : P.glow <= 0 ? COLD : P.glow < 1 ? mix(COLD, L1, P.glow) : mix(L1, L2, P.glow - 1), core = skin ? R[4] : P.glow < 1 ? mix(COLD, L2, P.glow) : mix(L2, WHITE, P.glow - 1);
   const r = Math.round, by = r(P.by), br = r(P.br), tx = r(P.tx), T = by + br;            // T: how far the top of the body has dropped
   const crack = (...ls) => { for (const l of ls) line(d, l, lava); for (const l of ls) put(d, ...l[l.length >> 1], core); };
   const S = [[P.s0x, P.s0y], [P.s1x, P.s1y]], flat = Math.abs(P.s0x - P.s1x) > Math.abs(P.s0y - P.s1y), side = Math.sign(P.s0x - P.s1x) || 1;
@@ -349,19 +435,21 @@ function figure(d, P, o) {
     poly(t, [[36, 42 + g], [41, 36 + g], [41, 29 + T], [37, 31 + T], [37, 37 + g], [30, 40 + g], [24, 43 + g], [28, 44 + g]], R[1]); poly(t, [[19, 43 + g], [24, 40 + g], [30, 41 + g], [28, 44 + g]], R[0]);
   }, body);
   const c = r(P.tx / 3);
-  crack([[41, 31 + T], [38 + c, 32 + T], [37 + c, 36 + g], [34 + c, 37 + g], [33 + c, 41 + g]], [[37 + c, 36 + g], [40, 38 + g]], [[11, 34 + g], [14 + c, 35 + g], [15 + c, 38 + g], [18 + c, 39 + g]], [[15 + c, 38 + g], [14, 40 + g]], [[26, 43 + g], [26, 41 + g], [24, 40 + g]]);
-  if ((P.bare || !P.hat && (P.hy < -3 || OPEN_TOP.includes(o.outfit))) && !o.under && !o.behindHat && !P.band && !(P.crown > .05)) bareTop(d, T, R, lava, P, o.f || 0);
+  if (!skin) crack([[41, 31 + T], [38 + c, 32 + T], [37 + c, 36 + g], [34 + c, 37 + g], [33 + c, 41 + g]], [[37 + c, 36 + g], [40, 38 + g]], [[11, 34 + g], [14 + c, 35 + g], [15 + c, 38 + g], [18 + c, 39 + g]], [[15 + c, 38 + g], [14, 40 + g]], [[26, 43 + g], [26, 41 + g], [24, 40 + g]]);
+  if (skin && PAINT[o.full].dome) dome(d, T, R);
+  else if ((P.bare || !P.hat && (P.hy < -3 || OPEN_TOP.includes(o.outfit))) && !o.under && !o.behindHat && !P.band && !(P.crown > .05)) bareTop(d, T, R, lava, P, o.f || 0);
+  if (skin) PAINT[o.full].on(d, P, T, by, o.f || 0, o);
   if (o.sit) legs();
 
   // face
   const fy = by + r(P.br / 2), lx = P.lx, ly = P.ly;
   eye(d, 18 + tx, 28 + fy, o.eye, lx, ly, false, R[2]); eye(d, 29 + tx, 28 + fy, o.eye2 || o.eye, lx, ly, true, R[2]);
   const [mx, my, m] = MOUTH[o.mouth]; art(d, 25 + tx + mx, 35 + fy + my, m, { k: INK, w: WHITE, r: L0 });
-  for (const x of [16, 34]) { const b = o.blush ? 3 : 2; rect(d, x + tx + (x < 20 ? 1 : 3 - b), 36 + fy, b, o.blush || 1, o.blush ? '#ff8f5a' : lava); }
+  for (const x of [16, 34]) { const b = o.blush ? 3 : 2; rect(d, x + tx + (x < 20 ? 1 : 3 - b), 36 + fy, b, o.blush || 1, o.blush ? '#ff8f5a' : skin ? '#ff8fa8' : lava); }
 
   }
 
-  if (o.full && !o.ball && !(o.melt > .3)) SUITS[o.full](d, P, T, by);
+  if (o.full && !o.ball && !(o.melt > .3)) SUITS[o.full](d, P, T, by, o);
   if (NECK[o.neck] && !o.ball && !o.melt) NECK[o.neck](d, by, r(P.tx / 2), P, o.f || 0);
 
   // arms: shoulder, then a fist
@@ -387,7 +475,7 @@ function figure(d, P, o) {
   const under = d; d = layer();
   const hatY = T + P.hy, q = ([x, y], tip = 0) => [x + P.hx + P.tilt * (22 - y) / 9 + P.tipx * tip, y + hatY + P.tilt * (x - 26) / 14 + P.tipy * tip], Q = (pts, w = []) => pts.map((p, i) => q(p, w[i]));
   const hat_ = P.hat || o.outfit;
-  if (hat_ === 'none') { /* bare rock */ } else if (NEW_HATS[hat_]) NEW_HATS[hat_](d, q, Q, P); else if (hat_ === 'moss') { if (!o.ball) mossTop(d, T + Math.round(P.hy) - (o.melt ? 1 : 0)); } else if (hat_ === 'hood') { if (!o.ball) hood(d, P, T, by, o.melt); }
+  if (hat_ === 'none') { /* bare rock */ } else if (skin && o.ball) { /* rolled up, there is no top */ } else if (NEW_HATS[hat_]) NEW_HATS[hat_](d, q, Q, P, o.f || 0); else if (hat_ === 'moss') { if (!o.ball) mossTop(d, T + Math.round(P.hy) - (o.melt ? 1 : 0)); } else if (hat_ === 'hood') { if (!o.ball) hood(d, P, T, by, o.melt); }
   else if (hat_ === 'santa') {
     const cone = Q([[11, 22], [14, 14], [19, 7], [26, 3], [33, 3], [40, 7], [44, 13], [45, 18], [41, 19], [39, 14], [36, 12], [38, 17], [41, 22]], [0, 0, .1, .2, .4, .8, 1, 1, 1, .9, .5, .1, 0]);
     part(d, t => { poly(t, cone, RED[2]); poly(t, Q([[31, 3], [40, 7], [44, 13], [45, 18], [41, 19], [39, 14], [35, 11], [38, 17], [41, 22], [33, 22], [34, 14], [31, 9]], [.4, .8, 1, 1, 1, .9, .5, .1, 0, 0, .1, .2]), RED[1]); line(t, Q([[14, 18], [17, 11], [21, 7], [26, 5]], [0, 0, .1, .2]), RED[3]); line(t, Q([[36, 12], [33, 10]], [.5, .3]), RED[0]); }, cone);
@@ -430,7 +518,9 @@ function boulder(d, a, R, lava, core, full) {
   const X = 26, Y = 34.5, at = (z, b) => [X + Math.cos(a + b) * z, Y + Math.sin(a + b) * z];
   part(d, t => { ell(t, X, Y, 13, 12.5, R[1]); ell(t, X - 1, Y - 1, 11.5, 11, R[2]); for (const b of [0, 1.7, 3.3, 4.9]) { const [x, y] = at(11, b); rect(t, x - 1, y - 1, 3, 3, R[1]); } line(t, [[X - 9, Y + 1], [X - 8, Y - 5], [X - 5, Y - 8]], R[4]); });
   if (full === 'moss') for (const [b, z] of [[-1.57, 7.5], [-.7, 4], [-2.5, 4.5], [1.2, 3.5]]) { const [x, y] = at(12 - z / 2, b); ell(d, x, y, z, z * .62, MOSS[1]); ell(d, x - 1, y - 1, z * .6, z * .35, MOSS[2]); }
-  for (const b of [.5, 2.4, 4.1]) { line(d, [at(12, b), at(9, b + .15), at(8, b - .2), at(5, b)], lava); put(d, ...at(8, b - .2), core); }
+  if (full === 'disco' || full === 'beach') for (let y = -12; y < 13; y++) for (let x = -13; x < 14; x++) { const i = (Math.round(Y) + y + oy) * W + X + x + ox, c = d[i], z = Math.hypot(x, y); if (!c || c === INK || z > 12.6) continue; const b = Math.atan2(y, x) - a + TAU * 4, k = Math.floor(b / TAU * 6) % 6;
+    if (full === 'beach') d[i] = z < 3 ? '#ffffff' : ['#f0505e', '#ffffff', '#3f9be0', '#ffd34d', '#ffffff', '#46b874'][k]; else { const u = x * Math.cos(a) + y * Math.sin(a) + 60, v = y * Math.cos(a) - x * Math.sin(a) + 60, n = hash(Math.floor(u / 4) * 7.3 + Math.floor(v / 4) * 3.1); d[i] = u % 4 < 1 || v % 4 < 1 ? '#7480a6' : n > .8 ? '#ffffff' : n > .5 ? mix(c, TILE[Math.floor(n * 40) & 3], .7) : c; } }
+  else for (const b of [.5, 2.4, 4.1]) { line(d, [at(12, b), at(9, b + .15), at(8, b - .2), at(5, b)], lava); put(d, ...at(8, b - .2), core); }
   for (const s of [-.42, .42]) { const [x, y] = at(6.5, -1.57 + s); rect(d, x - 1, y, 4, 1, INK); put(d, x - 1, y - 1, INK); put(d, x + 2, y - 1, INK); }
 }
 /* Going soft. It is the same body all the way: every row of it sinks and spreads, the bottom rows first, and
