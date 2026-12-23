@@ -536,8 +536,8 @@ t.c.style.width=t.w*k+"px",t.el.style.transform=`translate(${crisp(p.x+p.dir*p.r
 includes(s.place)||s.place!==t.place))t.lost=0,t.on=s,t.place=w.settings.places.includes(s.place)?s.place:"";else if(t.lost||=w.last,w.last-t.lost>300&&(s||!t.on?.el?.getClientRects().
 length))return this.loose(t);t.el.style.visibility=s?"":"hidden",s&&(t.x=this.room(t.x,s),t.c.style.width=t.w*k+"px",t.el.style.transform=`translate(${crisp(t.x-t.w*k/2)}px,${crisp(
 s.y-(t.h-1)*k-t.alt)}px)`)}loose(t){let w=this.world,was=t.on,open2=w.surfaces().filter(s=>!s.hang&&s.key!==t.surface&&w.settings.places.includes(s.place)),twin=was&&open2.filter(s=>s.
-place===was.place),same2=twin?.length===1&&!twin[0].high&&twin[0],to=same2||was&&open2.filter(s=>s.y>=was.y-2&&t.x>s.x0&&t.x<s.x1).sort((a2,b)=>a2.y-b.y)[0];if(!to)return this.lift(
-t,!0);same2?t.x=along(t.x,was,to,t.w*w.unit/2):w.still||(t.alt+=to.y-was.y,t.v=0),t.surface=to.key,t.lost=0,this.place(t)}step(dt){for(let t of this.coins)now()-t.born>9e3&&this.pick(
+place===was.place),same3=twin?.length===1&&!twin[0].high&&twin[0],to=same3||was&&open2.filter(s=>s.y>=was.y-2&&t.x>s.x0&&t.x<s.x1).sort((a2,b)=>a2.y-b.y)[0];if(!to)return this.lift(
+t,!0);same3?t.x=along(t.x,was,to,t.w*w.unit/2):w.still||(t.alt+=to.y-was.y,t.v=0),t.surface=to.key,t.lost=0,this.place(t)}step(dt){for(let t of this.coins)now()-t.born>9e3&&this.pick(
 t);for(let t of[...this.set,...this.coins,...this.meal?[this.meal]:[]]){if(t.by&&(t.by.dead||t.by.run!==t.held)&&(t.held===void 0&&!t.by.dead?t.held=t.by.run:this.world.together.put(
 t)),t.by||(t.held=void 0),t.vx){let s=this.world.surface(t.surface);t.x+=t.vx*dt,s&&this.room(t.x,s)!==t.x&&(t.vx*=-.5),t.alt||(t.vx=0)}if(t.alt>0&&(t.v+=GRAVITY*dt,t.alt-=t.v*dt,t.
 alt<=0)){let hard=t.v>300;t.alt=hard?1:0,t.v=hard?-t.v*.3:0}this.place(t)}}clear(){this.trim(0),this.lift(this.meal);for(let t of[...this.coins])this.lift(t)}},N3=9,BALL=Array.from(
@@ -678,9 +678,9 @@ u*Math.abs(Math.sin(t*7))*(1-t))),s.world.count(keeper,"saves")):(goals++,s.bit(
 q.high,NOTES,16,60*u,2*u),tell(q,x=>x.act("party",{rate:1.2})),await s.carry(420,t=>ball.at(into,y-high*(1-t)*(1-t))),s.world.count(q,"goals")),await s.wait(900),tell(q,async x=>{await x.
 walk(clamp(places.get(x),...x.range())),x.dir=d,x.loop(x.idle())})}ball.away();let won=goals*2>=Math.min(3,team.length);kid.alive&&kid.hop(),await s.all(all.map(q=>tell(q,x=>x.act(
 q===keeper!==won?"party":"failed")))),await put(s,[goal],!1)}},copy:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{let p=s.pet;await s.gather(l);let mid=(s.ground.x0+s.ground.x1)/
-2,same2=async(state,o,stay)=>{let rest=l.map((g,i)=>g.do(async x=>{await x.wait(260+i*170),x.dir=p.dir,await x.act(has3(x,state)?state:"failed",o),!stay&&(x.dir=p.dir,x.loop(x.idle()))}));
-await s._(p.act(state,o)),stay||p.loop(p.idle()),await s.all(rest)};p.dir=p.x<mid?1:-1,await same2("hello",{rate:1.3}),p.dir=-p.dir,p.loop(p.idle()),await s.wait(500),await same2("\
-kick",{rate:1.2});for(let g of l)g.do(x=>(x.dir=-x.dir,x.loop(x.idle())));p.dir=-p.dir,p.loop(p.pick("thinking")),await s.wait(1700),await same2("tickle",{rate:1.2}),await same2(has3(
+2,same3=async(state,o,stay)=>{let rest=l.map((g,i)=>g.do(async x=>{await x.wait(260+i*170),x.dir=p.dir,await x.act(has3(x,state)?state:"failed",o),!stay&&(x.dir=p.dir,x.loop(x.idle()))}));
+await s._(p.act(state,o)),stay||p.loop(p.idle()),await s.all(rest)};p.dir=p.x<mid?1:-1,await same3("hello",{rate:1.3}),p.dir=-p.dir,p.loop(p.idle()),await s.wait(500),await same3("\
+kick",{rate:1.2});for(let g of l)g.do(x=>(x.dir=-x.dir,x.loop(x.idle())));p.dir=-p.dir,p.loop(p.pick("thinking")),await s.wait(1700),await same3("tickle",{rate:1.2}),await same3(has3(
 p,"faint")?"faint":"failed",{rate:1.1},!0),has3(p,"revive")&&await s._(p.act("revive",{rate:1.4})),await s._(p.act("done")),await s.all(l.map(g=>g.do(x=>x.act(has3(x,"revive")?"rev\
 ive":"tap"))))}},band:{lead:p=>has3(p,"music"),several:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,tell=teller(s,l),all=everyone(s,l),bad2=l.find(g=>has3(g.pet,"shout")&&g.pet.pack.
 pranks?.wake)?.pet;await s.gather(l),s.shade(.45);let playing=new Set;s.every(380,()=>{for(let q of playing)Math.random()<.7&&note(s,q)});let start=q=>(playing.add(q),tell(q,x=>{x.
@@ -1650,7 +1650,27 @@ area)return done([oops(n,`is ${s.w} by ${s.h}: too large. ${LIMITS.side} on a si
 s.type)}catch{return done([oops(n,"can’t be opened, the picture is damaged")])}keep.push({name:n,bytes:f.bytes})}}let made2=custom(mascot,images,tags);if(problems.push(...made2.problems),
 !made2.pack)return done();let text3=new TextEncoder().encode(JSON.stringify(raw,null,2)+`
 `);return tags&&keep.push({name:raw.sheet.aseprite,bytes:get(raw.sheet.aseprite).bytes}),{pack:made2.pack,mascot,file:zip([{name:"mascot.json",bytes:own2?own2.bytes:text3},...keep]),
-from,problems}}var PIXEL_MASCOTS={},HOME={PIXEL_MASCOTS};(function(globalThis,module){let INK4="#17131c",WHITE="#ffffff",ROCK=["#2c2b35","#41414c","#5a5b67","#777986","#9da0ab"],HOT=["#5a180c","#\
+from,problems}}var HEAD={"x-pixel-mascots":"1"},fileOf=id2=>`${/^(con|prn|aux|nul|com\d|lpt\d)$/.test(id2)?"_":""}${id2}.mascot`,same2=(a2,b)=>a2.length===b.length&&a2.every((x,i)=>x===b[i]);function drawer(name){
+let ask=(mode,fn)=>new Promise((ok,no2)=>{let r2=indexedDB.open(name,1);r2.onupgradeneeded=()=>r2.result.createObjectStore("files"),r2.onerror=()=>no2(r2.error),r2.onsuccess=()=>{let db=r2.
+result,t=db.transaction("files",mode),q=fn(t.objectStore("files"));t.oncomplete=()=>{db.close(),ok(q.result)},t.onerror=t.onabort=()=>{db.close(),no2(t.error)}}});return{names:()=>ask(
+"readonly",s=>s.getAllKeys()),get:n=>ask("readonly",s=>s.get(n)),put:(n,bytes)=>ask("readwrite",s=>s.put(bytes,n)),del:n=>ask("readwrite",s=>s.delete(n))}}function folder(url){let call=async(path,o={})=>{
+let r2=await fetch(new URL(url+path,document.baseURI),{...o,headers:HEAD,signal:AbortSignal.timeout(2e4)});if(!r2.ok)throw Object.assign(new Error((await r2.json().catch(()=>null))?.
+error||`${r2.status}`),{status:r2.status});return r2};return{names:async()=>{let l=(await(await call("")).json()).files;if(!Array.isArray(l))throw new Error("no list");return l.filter(
+x=>typeof x=="string")},get:async n=>new Uint8Array(await(await call(`/${encodeURIComponent(n)}`)).arrayBuffer()),put:(n,bytes)=>call(`/${encodeURIComponent(n)}`,{method:"PUT",body:bytes}),
+del:n=>call(`/${encodeURIComponent(n)}`,{method:"DELETE"})}}function createShelf({store,name,url}){let own2=drawer(name),host=url&&folder(url),built=store.packs.filter(p=>!p.custom).
+map(p=>p.id),here=new Map,place2=own2,talk=null,over2=!1,busy=Promise.resolve(),known=()=>store.packs.map(p=>p.id),s={broken:[],ready:!1,get shared(){return place2===host},bytes:id2=>here.
+get(id2)?.bytes,async look(files){let l=await Promise.all([...files].slice(0,60).map(async f=>({name:f.name,bytes:f.bytes||new Uint8Array(await f.arrayBuffer())}))),r2=await open(l,
+{taken:built,known:known()});return{...r2,old:r2.pack&&store.pack(r2.pack.id)||null}},keep:r2=>turn(async()=>{let id2=r2.pack.id,before=here.get(id2),file2=before?.file||fileOf(id2);
+await place2.put(file2,r2.file),here.set(id2,{file:file2,bytes:r2.file}),store.add(r2.pack,!0),talk?.postMessage(id2)}),remove:id2=>turn(async()=>{let x=here.get(id2);x&&await place2.
+del(x.file),here.delete(id2),store.remove(id2),talk?.postMessage(id2)}),drop:file2=>turn(async()=>{await place2.del(file2),s.broken=s.broken.filter(x=>x.file!==file2),store.tell(),
+talk?.postMessage("")}),start(){return over2=!1,typeof BroadcastChannel=="function"&&(talk=new BroadcastChannel(name),talk.onmessage=()=>turn(fresh)),turn(async()=>{try{host&&(await host.
+names(),place2=host,await move())}catch{place2=own2}await fresh()}),()=>{over2=!0,talk?.close(),talk=null}}},turn=fn=>{let p=busy.then(fn);return busy=p.catch(()=>{}),p},move=async()=>{
+let l=await own2.names().catch(()=>[]);if(!l.length)return;let there=await host.names();for(let n of l)there.includes(n)||await host.put(n,await own2.get(n)),await own2.del(n)},fresh=async()=>{
+let l;try{l=await place2.names()}catch{l=null}if(l&&!over2){let seen=new Set,broken=[];for(let file2 of l){let was=[...here].find(([,x])=>x.file===file2),r2;try{let bytes=await place2.
+get(file2);if(over2)return;if(was&&same2(was[1].bytes,bytes)){seen.add(was[0]);continue}r2=await open([{name:file2,bytes}],{taken:built,known:known()}),r2.pack&&seen.has(r2.pack.id)?
+r2={problems:[{at:"id",text:`"${r2.pack.id}" is there twice`,level:"error"}]}:r2.pack&&(here.set(r2.pack.id,{file:file2,bytes}),seen.add(r2.pack.id),store.add(r2.pack))}catch{was&&
+seen.add(was[0]);continue}r2.pack||broken.push({file:file2,problems:r2.problems.filter(p=>p.level==="error")})}for(let id2 of[...here.keys()])seen.has(id2)||(here.delete(id2),store.
+remove(id2));s.broken=broken}s.ready=!0,store.tell()};return store.shelf=s,s}var PIXEL_MASCOTS={},HOME={PIXEL_MASCOTS};(function(globalThis,module){let INK4="#17131c",WHITE="#ffffff",ROCK=["#2c2b35","#41414c","#5a5b67","#777986","#9da0ab"],HOT=["#5a180c","#\
 8a2810","#b84216","#dc6a26","#ffa04a"],L0="#c23a10",L1="#ff6b1c",L2="#ffc04d",COLD="#38343f",HAT=["#7a2412","#a93a17","#d4531f","#f07a35"],BAND="#54180f",RUNE="#ffa53d",RED=["#7d12\
 20","#a81b2c","#d62f3f","#f0616a"],WOOD2=["#4d2c1c","#7d4b2b","#ab7343"],GEM=["#ee7f27","#ffb545","#ffe08a","#fffbe6"],PAPER="#f6ead2",EMBER=[L1,L2,"#ffe9b0",L0],ox=25,oy=30,layer=()=>new Array(
 8e3).fill(null),put2=(l,x,y,c)=>{x=Math.round(x)+ox,y=Math.round(y)+oy,x>=0&&y>=0&&x<100&&y<80&&(l[y*100+x]=c)},line2=(l,pts,c)=>{for(let i=1;i<pts.length;i++){let[x,y]=pts[i-1].map(
@@ -2952,7 +2972,7 @@ from2=P.onBack?[41,33]:[hx,hy],hop3=P.ball!==void 0?[0,1,2,1][(P.ball%4+4)%4]:0;
 0)*k,0,f,0,0)}if(P.head=[hx+Math.round(P.dx||0),(P.hang?54-hy:hy)+Math.round(P.dy||0)],P.fade){let B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];for(let y=0;y<52;y++)for(let x=0;x<68;x++){
 let e2=P.front?Math.min(Math.hypot(x-hx-9,y-hy+3),Math.hypot(x-hx+9,y-hy+3))<=5.2:Math.hypot(x-hx,y-hy+1)<=4.4;e2&&P.bare&&(d[y*68+x]=P.bare[y*68+x]),(e2?P.lid&&y<hy-5+P.lid*3.3:P.
 fade*1.7-(1-x/68)*.7>(B[y%4*4+x%4]+.5)/16)&&(d[y*68+x]=null)}}let speck=(i,k)=>(DITHER[Math.floor(i/68)%4*4+i%4]+.5)/16<k;if(rest<.6&&o.src&&!!A[o.src.id].flip==!!o.up){let b=A[A[o.
-src.id].flip||o.src.id],l=layer(),same2=o.src.item&&o.src.item===o.item&&(a2.prop||a2.parts),shut=b.pop>1||b.shut,was=shut?{...o.src,t:o.src.t*(1-rest/.6)}:o.src;!same2&&o.src.t>0&&
+src.id].flip||o.src.id],l=layer(),same3=o.src.item&&o.src.item===o.item&&(a2.prop||a2.parts),shut=b.pop>1||b.shut,was=shut?{...o.src,t:o.src.t*(1-rest/.6)}:o.src;!same3&&o.src.t>0&&
 (b.under?.(l,o.src.f,o.from,was),b.stash!==1&&b.stash!=="back"&&(b.parts||[b.prop]).forEach(q=>q?.(l,o.src.f,o.from,was)),b.after?.(l,o.src.f,o.from,was),l.forEach((c,i)=>{c&&!d[i]&&
 (shut||speck(i,1-rest/.6))&&(d[i]=c)}))}if(a2.under){let l=layer();a2.under(l,f,P,o),l.forEach((c,i)=>{c&&!d[i]&&(d[i]=c)})}(l=>{if(a2.scene){let k=t>=1?1:ramp(t,.78,1);if(k>0){let q=layer();
 a2.scene(q,f,P,o),q.forEach((c,i)=>{c&&Math.abs(i%68-6.5)<=8*k&&(l[i]=c)})}}})(d);let hue=P.fill||SKIN,paintH=l=>(l.forEach((v,i)=>{v===1&&(l[i]=hue(i%68,Math.floor(i/68)))}),l),over2=i=>{
@@ -5370,4 +5390,5 @@ pout",name:"There he blows",play:"spout"},{id:"dive",name:"Belly flop",play:asyn
 await s.carry(480,t=>{p.y=y-high*(1-(1-t)**2)}),await s.carry(280,t=>{p.y=y-high*(1-t*t)}),s.land(on,x),s.quake(.8),s.burst(x,y-3*s.u,["#c9ecff","#8fd0f5","#ffffff"],26,90,s.u*2),await s.
 play("land")}},{id:"dance",name:"Dance",play:"dance"},{id:"song",name:"Sing something",play:async s=>{await s.prank("lullaby")||await s.play("song")}}]})(HOME);var packs=["cobble",
 "rollo","bruno","gus","moby"].map(id2=>{let p=PIXEL_MASCOTS[id2];return p.colours||=[],p.achievements=achievementsFor(p),p.badge=(a2,got)=>badge(id2,a2,got),p});export{CHOICES,COIN,DEFAULTS,FORMAT,KINDS,LIMITS,MASCOT_PRICE,MAX_HELPERS,MAX_LEVEL,MAX_THINGS,RARITY,SEASONS,World,achievementsFor,achievementsOf,allowed,badge,bought,byRarity,check,
-cleanSave,cleanSettings,coinIcon,createMascots,style_default as css,custom,hasIcon,icon,isNow,isOn,levelOf,mergeSaves,open,packs,paint,priceOf,progress,putOn,rarityOf,schema,secretsOf};
+cleanSave,cleanSettings,coinIcon,createMascots,createShelf,style_default as css,custom,hasIcon,icon,isNow,isOn,levelOf,mergeSaves,open,packs,paint,priceOf,progress,putOn,rarityOf,schema,
+secretsOf};

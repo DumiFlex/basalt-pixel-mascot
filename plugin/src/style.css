@@ -392,3 +392,92 @@
 .pxm-secret.pxm-off .pxm-pic {
   opacity: 0.4;
 }
+
+/* ---- your own mascots ---- */
+.pxm-own {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pxm-own h3,
+.pxm-own p {
+  margin: 0;
+}
+.pxm-own a {
+  color: var(--pxm-accent);
+}
+.pxm-own small {
+  display: block;
+  color: var(--dsw-alias-label-tertiary, #888);
+}
+.pxm-mine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pxm-mine > span {
+  flex: 1;
+  min-width: 90px;
+}
+.pxm-sure-row {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pxm-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px;
+  border: 1px dashed var(--pxm-line, #8886);
+  border-radius: 10px;
+}
+.pxm-drop.pxm-over {
+  border-color: var(--pxm-accent);
+  background: color-mix(in srgb, var(--pxm-accent) 10%, transparent);
+}
+.pxm-found {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.pxm-meet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+.pxm-meet > div:last-child {
+  flex: 1;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pxm-stage {
+  width: 160px;
+  height: 160px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.pxm-problems {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.pxm-problems code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.92em;
+  color: var(--pxm-accent);
+}

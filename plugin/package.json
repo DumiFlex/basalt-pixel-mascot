@@ -1,7 +1,7 @@
 {
   "name": "dsh-pixel-mascots",
   "version": "1.0.1",
-  "description": "Pixel mascots that live in DeepSeek Harness: they show what your chats are doing, bring you things, eat, grow and play.",
+  "description": "Pixel mascots that live in DeepSeek Harness: they show what your chats are doing, bring you things, eat, grow and play. Add your own from a picture and a list of steps.",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -32,6 +32,7 @@
   },
   "files": [
     "index.js",
+    "files.js",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",

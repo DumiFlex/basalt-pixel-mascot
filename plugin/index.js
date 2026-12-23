@@ -1,5 +1,7 @@
-/* The host half only gives the settings a place in the profile. Everything you see is in client.js. */
+/* The host half gives the settings a place in the profile, and your own mascots one in the DSH home. Everything you see is
+   in client.js. */
 import { createRequire } from 'node:module';
+import { serve } from './files.js';
 
 async function schema() {
   const ok = s => (typeof s?.object === 'function' ? s : null);
@@ -30,4 +32,6 @@ export function apply(ctx) {
     if (typeof scope.settings?.configure === 'function')
       scope.effect(() => scope.settings.configure({ auto: false }, ctx.fiber), 'pixel-mascots: own settings card');
   });
+  /* a desktop app may have no web server: the browser keeps the files then */
+  ctx.inject?.(['webServer'], serve);
 }

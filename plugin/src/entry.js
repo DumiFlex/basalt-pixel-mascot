@@ -1,6 +1,6 @@
 /* Puts the mascots into DSH: one layer over the window, a line above the message box and one in the sidebar for them to
    stand on, the panel, and a settings card. The mascots themselves come from ../../player and ../../mascots. */
-import { createMascots, css, packs } from '../../player/all.js';
+import { createMascots, createShelf, css, packs } from '../../player/all.js';
 import own from './style.css';
 import { createSignals } from './signals.js';
 import { profile } from './profile.js';
@@ -80,16 +80,19 @@ window.__ModuleLoader__.load({
           places: [box, { id: 'floor' }, foot, ...spots()],
           defaults: { places: ['box', 'sidebar', 'chat', 'cards', 'ceiling'] },
         });
+        const shelf = createShelf({ store, name: NAME, url: 'pixel-mascots/files' });
         if (localStorage.getItem(`${NAME}.debug`)) window.pixelMascots = store; // to look inside from the console
         const start = layer => {
           const stop = store.mount(layer),
             w = store.world;
+          const away = shelf.start();
           signals = createSignals(
             ctx,
             x => w.onState(x),
             k => w.onMoment(k),
           );
           return () => {
+            away();
             signals.dispose();
             signals = null;
             stop();
