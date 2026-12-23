@@ -188,9 +188,10 @@ const birdie = (to, x, y, ramp, o = {}) => still(() => inFrame(x, y, o.a || 0, 0
   const m = MINI[hatOf(o)]; if (m) inked(d, X(-4) - (s < 0 ? m[0][0].length - 1 : 0), -9 - m[0].length + 1, m[0], m[1], s < 0);
   d.forEach((c, i) => { if (c) to[i] = c === rim && [1, -1, W, -W].some(k => !d[i + k]) ? INK : c; });
 }));
-const foot = (d, P, x, w, u, v, ramp, dk) => {
+const foot = (d, P, x, w, u, v, ramp, dk, iron) => {
   const [tx, ty] = hips(P, x + w / 2, 47.4), X = x + u, Y = v, t = Math.min(52.4 + Math.min(0, v), ty), a = tx - w / 2;
-  part(d, l => blob(l, [[a, t], [a + w, t], [X + w, 53 + Y], [X + w - 1, 55.9 + Y], [X - 2, 55.9 + Y], [X - 2, 53.4 + Y]]), ramp, { n: 2 }); for (const i of [-1, 1]) line(d, X + i, 54 + Y, X + i, 55 + Y, dk);
+  part(d, l => blob(l, [[a, t], [a + w, t], [X + w, 53 + Y], [X + w - 1, 55.9 + Y], [X - 2, 55.9 + Y], [X - 2, 53.4 + Y]]), iron ? (ramp.length > 2 ? ['#b57614', '#f2b436', '#ffe08a'] : ['#8a5a12', '#b57614']) : ramp, { n: 2 });
+  if (iron) part(d, l => blob(l, [[X - 1.6, 52.4 + Y], [X + w, 52 + Y], [X + w, 53.4 + Y], [X + w - 1, 55.9 + Y], [X - 2, 55.9 + Y], [X - 2.4, 54 + Y]]), ramp, { tidy: false }); else for (const i of [-1, 1]) line(d, X + i, 54 + Y, X + i, 55 + Y, dk);
 };
 function figure(d, P, o = {}) {
   for (const k of ['dx', 'dy', 'hx', 'hy', 'by', 'sq']) P[k] = Math.round(P[k]);
@@ -199,12 +200,12 @@ function figure(d, P, o = {}) {
     if (P.nobird) return; const [x, y] = birdAt(P, o); birdie(d, x, y, BIRD, { a: P.ba * DEG + (P.free > .5 ? 0 : P.rot), f: P.bf, flap: P.flap, open: P.bo, eye: P.beye || (P.eye === 'shut' && !flying ? 'shut' : 'open'), outfit: o.outfit, air: flying, shades: P.birdshades }); };
   if (P.bz === 'under') bird();
   inAll(P, () => {
-    foot(d, P, 33, 5, P.f3x, P.f3y, N, DK); foot(d, P, 52, 5, P.f4x, P.f4y, N, DK); o.behind?.(d);
+    foot(d, P, 33, 5, P.f3x, P.f3y, N, DK, iron); foot(d, P, 52, 5, P.f4x, P.f4y, N, DK, iron); o.behind?.(d);
     const q = P.sq;
     inBody(P, () => part(d, l => blob(l, [[26, 31 + q], [37, 26 + q], [50, 26 + q], [59, 33 + q], [60 + q * .5, 43], [56, 50], [44, 52], [31, 51], [27, 44]]), B, { n: 3 }));
-    foot(d, P, 27, 6, P.f1x, P.f1y, B, DK); foot(d, P, 46, 6, P.f2x, P.f2y, B, DK);
-    if (iron) inBody(P, () => { line(d, 45, 28 + q, 43, 38, B[0]); line(d, 43, 38, 46, 49, B[0]); line(d, 30, 45, 42, 46, GOLD[1]); rect(d, 55, 38 + q, 2, 6, GOLD[1]); }); else inBody(P, () => { for (const [x, y] of [[49, 36 + q], [53, 42], [45, 43]]) { const [u, v] = [x, y]; rect(d, u, v, 2, 1, B[0]); rect(d, u + 1, v + 1, 2, 1, B[0]); } });
-    inBody(P, () => { if (on.includes('scarf')) scarf(d, P, q); if (on.includes('lei')) for (const [i, [x, y]] of [[39, 25], [41.4, 29.4], [42, 34.4], [41, 39.4], [38, 43.6], [33.6, 46.4], [29, 47.4]].entries()) { part(d, l => ell(l, x, y + q * (i < 3), 2.6, 2.6), [['#d9557c', '#ff8fab', '#ffd0dc'], ['#c98a1b', '#ffd95e', '#fff2ad'], ['#b9c0d6', '#ffffff', '#ffffff']][i % 3], { tidy: false }); put(d, x, y + q * (i < 3), i % 3 === 1 ? '#d2601f' : GOLD[1]); } if (iron) { part(d, l => ell(l, 33, 45, 3, 3), ['#4fb6e0', '#bff3ff', '#ffffff'], { tidy: false }); } });
+    foot(d, P, 27, 6, P.f1x, P.f1y, B, DK, iron); foot(d, P, 46, 6, P.f2x, P.f2y, B, DK, iron);
+    if (iron) inBody(P, () => { line(d, 47, 27 + q, 45, 33 + q, B[0]); line(d, 45, 33 + q, 45, 41, B[0]); line(d, 45, 41, 41, 45, B[0]); for (const [x, y, n] of [[50, 33, 5], [51, 36, 4], [52, 39, 3]]) rect(d, x, y + q, n, 1, GOLD[1]); }); else inBody(P, () => { for (const [x, y] of [[49, 36 + q], [53, 42], [45, 43]]) { const [u, v] = [x, y]; rect(d, u, v, 2, 1, B[0]); rect(d, u + 1, v + 1, 2, 1, B[0]); } });
+    inBody(P, () => { if (on.includes('scarf')) scarf(d, P, q); if (on.includes('lei')) for (const [i, [x, y]] of [[39, 25], [41.4, 29.4], [42, 34.4], [41, 39.4], [38, 43.6], [33.6, 46.4], [29, 47.4]].entries()) { part(d, l => ell(l, x, y + q * (i < 3), 2.6, 2.6), [['#d9557c', '#ff8fab', '#ffd0dc'], ['#c98a1b', '#ffd95e', '#fff2ad'], ['#b9c0d6', '#ffffff', '#ffffff']][i % 3], { tidy: false }); put(d, x, y + q * (i < 3), i % 3 === 1 ? '#d2601f' : GOLD[1]); } if (iron) { part(d, l => ell(l, 31.4, 46.4, 3.6, 3.4), GOLD, { tidy: false }); part(d, l => ell(l, 31.4, 46.4, 2, 2), ['#6fd3f2', '#dffaff', '#ffffff'], { ink: null, tidy: false }); } });
     P.over?.(d); inHead(P, () => head(d, P, o, C));
     if (on.includes('bow')) inBody(P, () => { const x = 29 + P.hx * .3, y = Math.min(49, 46.6 + Math.max(0, P.hy) * .5); for (const k of [-1, 1]) part(d, l => blob(l, [[x, y], [x + k * 6, y - 3.8], [x + k * 7, y], [x + k * 6, y + 3.8]]), GREEN); part(d, l => ell(l, x, y, 2, 2.2), GREEN, { tidy: false }); });
   });
@@ -216,8 +217,11 @@ const HAY = ['#c08f3a', '#f0c869', '#ffe9a8'];
 const scarf = (d, P, q) => { const c = ['#2f7f8c', '#4fb3bf', '#a4e4e6'], low = v => (P.rot || P.dy ? v : Math.min(v, 54.8 - P.by)); part(d, l => blob(l, [[37, 40], [43, 39], [45 - P.vx, low(50)], [44 - P.vx, low(54)], [38 - P.vx, low(54)], [38, 46]]), c, { n: 2 }); line(d, 39 - P.vx, low(52), 44 - P.vx, low(52), WHITE); part(d, l => blob(l, [[33, 23 + q], [40, 24 + q], [44, 30 + q], [44, 38], [39, 45], [31, 49], [25, 47], [30, 36]]), c, { n: 2 }); for (const [a, b] of [[41, 28], [42, 36], [37, 44]]) line(d, a - 2, b, a + 2, b + (b > 40 ? 2 : -1), WHITE); };
 const HAT = {
   santa: (d, X) => { part(d, l => blob(l, crown([[19, 20], [20, 13], [26, 8], [32, 9.4], [36, 13], [37, 16], [33, 14.6], [32, 19]]).map(([x, y]) => [X(x), y])), REDS, { n: 2 }); part(d, l => blob(l, [[17, 19.6], [25, 17], [32, 17.6], [32.6, 21.4], [25, 21.6], [18, 23.6]].map(([x, y]) => [X(x), y])), FUR); part(d, l => ell(l, X(36.5), 17.5, 2.8, 2.8), FUR, { tidy: false }); },
-  winter: (d, X) => { part(d, l => ell(l, X(26.5), 17 - 11 * FLAT, 3.2, 3), FUR, { tidy: false }); part(d, l => blob(l, crown([[16, 23], [16.4, 14.6], [21, 9.4], [27, 8.2], [33, 10], [36.4, 15], [36.6, 21]]).map(([x, y]) => [X(x), y])), ['#5a3fa8', '#8b62e0', '#b496f5'], { n: 2 }); if (FLAT > .8) for (const [x, y] of [[20, 14], [24, 12.6], [28, 12.6], [32, 14]]) { put(d, X(x), y, GOLD[1]); put(d, X(x) - 1, y + 1, GOLD[1]); put(d, X(x) + 1, y + 1, GOLD[1]); }
-    part(d, l => blob(l, [[15, 21.4], [20, 18.4], [27, 17], [33, 17.6], [37.6, 19.6], [37.4, 23], [32, 21.6], [27, 21.2], [21, 22.6], [16, 25.6]].map(([x, y]) => [X(x), y])), ['#8b62e0', '#b496f5', '#d6c6ff']); for (const [x, y] of [[19, 21], [22, 20], [25, 19], [28, 18.6], [31, 18.8], [34, 19.6]]) rect(d, X(x), y, 1, 2, '#8b62e0'); },
+  winter: (d, X, front) => { const a = front ? 0 : -9 * DEG, c = Math.cos(a), z = Math.sin(a), w = front ? .9 : 1, p = l => l.map(([u, v]) => [X(24.6 + u * w * c - v * z), 22.6 + u * w * z + v * c]), up = v => v * FLAT, [px, py] = p([[1, up(-11.8)]])[0];
+    part(d, l => ell(l, px, py, 3, 2.8), FUR, { tidy: false });
+    part(d, l => blob(l, p([[-8.4, 1], [-8.2, up(-5)], [-5.6, up(-8.8)], [.6, up(-10.2)], [6.2, up(-8.6)], [8.8, up(-4.6)], [9, 1]])), ['#5a3fa8', '#8b62e0', '#b496f5'], { n: 2 });
+    if (FLAT > .8) for (let u = -6; u < 7; u++) { const [x, y] = p([[u, -5.6 - (((u % 2) + 2) % 2)]])[0]; put(d, x, y, GOLD[1]); }
+    part(d, l => blob(l, p([[-9, -2.2], [-4, -3], [4, -3], [9.4, -2.2], [9.6, 1.6], [4, 2], [-4, 2], [-9, 2]])), ['#8b62e0', '#b496f5', '#d6c6ff'], { tidy: false }); for (let u = -6.5; u < 9; u += 3) { const [x, y] = p([[u, -1]])[0]; rect(d, x, y, 1, 2, '#8b62e0'); } },
   straw: (d, X) => { part(d, l => ell(l, X(26), 14 + (1 - FLAT) * 4, 7, 5.6 * FLAT), HAY, { n: 2 }); rect(d, Math.min(X(19.6), X(32.4)), 16, 14, 2, REDS[1]); part(d, l => blob(l, [[12, 19], [19, 17.4], [27, 17], [34, 17.4], [41, 18.6], [38, 21], [27, 21.4], [15, 21.6]].map(([x, y]) => [X(x), y])), HAY); },
   towel: (d, X) => { part(d, l => poly(l, [[17.6, 17], [34, 14.6], [35, 20.6], [18.6, 23]].map(([x, y]) => [X(x), y])), ['#b9c0d6', '#f4f6fc', '#ffffff']); line(d, X(18.6), 19.6, X(33.6), 17.4, '#b9c0d6'); for (const x of [21, 23]) line(d, X(x), 17.4 - (x - 21) * .1, X(x + .8), 21.4, '#6fa0ea'); },
   flowers: (d, X) => { line(d, X(17), 23, X(35), 19.6, GREEN[1], 2); for (const [i, [x, y]] of [[17.6, 22.4], [22.4, 20.2], [27.4, 18.8], [32.6, 19]].entries()) { part(d, l => ell(l, X(x), y, 2.7, 2.6), [['#d9557c', '#ff8fab', '#ffd0dc'], ['#b9c0d6', '#ffffff', '#ffffff'], ['#c98a1b', '#ffd95e', '#fff2ad'], ['#7a55c8', '#b496f5', '#dccbff']][i], { tidy: false }); rect(d, X(x), y, 1, 1, i === 2 ? '#d2601f' : GOLD[1]); } },
@@ -234,7 +238,7 @@ function head(d, P, o, [B, N, MZ]) {
     part(d, l => blob(l, [[19, 30.6], [26.5, 28.4], [34, 30.6], [35, 36], [31, 39.4], [26.5, 40], [22, 39.4], [18, 36]]), MZ, { ink: null }); rect(d, 22, 32, 2, 2, INK); rect(d, 29, 32, 2, 2, INK);
     if (b > .1) { const y = 41 + b * 4; part(d, l => blob(l, [[22.6, 39], [30.4, 39], [30, y - 1], [28, y], [25, y], [23, y - 1]]), ['#5c1f2e'], { tidy: false }); if (b > .4) { rect(d, 25, y - 2, 4, 2, '#f08a92'); rect(d, 25, 39, 2, 2, WHITE); rect(d, 27, 39, 2, 2, WHITE); rect(d, 27, 40, 1, 1, '#c9cbe6'); } } else { rect(d, 26, 35, 1, 3, INK); rect(d, 22 + Math.round(P.chew), 38, 9, 1, INK); }
     for (const [x, k] of [[17, 1], [31, -1]]) eye(d, x, 28, e, lx * s, ly, 1, skin, 4);
-    if (iron) { part(d, l => blob(l, [[18, 26], [22, 24], [31, 24], [35, 26], [35, 31], [30, 32.6], [23, 32.6], [18, 31]]), MZ, { ink: null }); for (const x of [18, 30]) rect(d, x, e === 'shut' ? 29 : 28, 5, e === 'shut' || e === 'happy' ? 1 : 2, '#dffaff'); rect(d, 26, 21, 1, 4, B[0]); } if (P.shades) shades(d, P.shades, 15, 38, 27);
+    if (iron) visor(d, e, b, P); if (P.shades) shades(d, P.shades, 15, 38, 27);
   } else {
     part(d, l => ell(l, X(25.5), 20.5 + (ear < 0 ? 1 : 0), 2.6, 3), [N[0], N[1]]);
     if (b > .1) part(d, l => blob(l, T([[26, 38], [28, 42], [23, 44 + b * 2.4], [16, 43.6 + b * 4], [12.6, 42.6 + b * 4], [12, 40.4 + b * 4], [18, 39 + b * 2]])), B, { n: 2 });
@@ -243,12 +247,19 @@ function head(d, P, o, [B, N, MZ]) {
     part(d, l => blob(l, T([[10, 29], [14, 26], [18, 28], [19, 34], [16, 40 - (b > .1 ? 2 : 0)], [11, 40 - (b > .1 ? 2 : 0)], [9, 35]])), MZ, { ink: null }); R(11, 30, 2, 2, INK); R(16, 30, 2, 2, INK);
     if (b > .1) { part(d, l => poly(l, T([[11, 39], [24.6, 39], [21, 40 + b * 2.4], [13.4, 40 + b * 4]])), ['#5c1f2e'], { tidy: false }); if (b > .4) { line(d, X(14.6), 39.4 + b * 3.4, X(20), 39 + b * 2.6, '#f08a92', 1); R(11, 39, 2, 2, WHITE); } o.held?.(d); }
     else { o.held?.(d); const c = Math.round(P.chew); R(10 + c, 38 + (c > 0 ? 1 : 0), 12, 1, INK); if (P.cheek) { ell(d, X(24.5), 40, 2.8, 2.2, B[0]); ell(d, X(24), 39.4, 2.6, 2, B[1]); } }
-    eye(d, 24, 30, e, lx, ly, s, skin, 6, X); R(25, 36, 4, 1, '#e8907a');
-    if (iron) mask(d, X, e, B); if (P.shades) shades(d, P.shades, X(s > 0 ? 18 : 36), X(s > 0 ? 36 : 18), 29);
+    if (iron) mask(d, T, R, e, b, P); else { eye(d, 24, 30, e, lx, ly, s, skin, 6, X); R(25, 36, 4, 1, '#e8907a'); } if (P.shades) shades(d, P.shades, X(s > 0 ? 18 : 36), X(s > 0 ? 36 : 18), 29);
   }
-  FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); hat?.(d, front ? x => x + 1.5 : X); P.wig?.(d, X, front); o.onHead?.(d, X);
+  FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); hat?.(d, front ? x => x + 1.5 : X, front); P.wig?.(d, X, front); o.onHead?.(d, X);
 }
-const mask = (d, X, e, B) => { part(d, l => blob(l, [[17, 27], [22, 25], [32, 25.6], [35, 29], [33, 33], [25, 34.6], [18.6, 33]].map(([x, y]) => [X(x), y])), GOLD, { ink: B[0] }); const n = e === 'shut' || e === 'happy' ? 1 : 2; rect(d, Math.min(X(23), X(29)), 29 + (n < 2), 7, n, '#dffaff'); line(d, X(24), 21, X(35), 22.4, B[0]); };
+/* the helmet from the side: one gold plate from the brow to the chin, a slit of light for an eye, a bolt where it hinges */
+const visor = (d, e, b, P) => { const G = ['#b57614', '#f2b436', '#ffe08a'], u = b > .1, shut = e === 'shut' || e === 'happy', h = shut ? 1 : e === 'wide' || e === 'open' ? 3 : 2;
+  part(d, l => blob(l, [[18, 27], [21, 24], [26.5, 25.4], [32, 24], [35, 27], [35.4, 35], [32, u ? 38 : 41.4], [26.5, u ? 38.6 : 42.4], [21, u ? 38 : 41.4], [17.6, 35]]), G, { ink: '#6e1a2a', n: 2 });
+  for (const x of [19, 29]) { rect(d, x, 28, 6, 1, '#7a4a10'); rect(d, x, 29, 6, h, e === 'x' ? '#7a4a10' : '#dffaff'); } rect(d, 24, 34, 1, 1, '#7a4a10'); rect(d, 29, 34, 1, 1, '#7a4a10'); if (!u) rect(d, 22 + Math.round(P.chew), 38, 10, 1, '#7a4a10'); };
+const mask = (d, T, R, e, b, P) => { const u = b > .1, G = ['#b57614', '#f2b436', '#ffe08a'], c = Math.round(P.chew);
+  part(d, l => blob(l, T([[10, 29], [14.4, 25], [21, 23.2], [28, 23.6], [31.6, 27], [31, 32.6], [27, 36.4], [23.6, u ? 38 : 41.6], [17, u ? 38.6 : 42], [11, u ? 38 : 40.6], [9.2, 35]])), G, { ink: '#6e1a2a', n: 2 });
+  if (!u) { R(10 + c, 38, 12, 1, '#7a4a10'); R(22 + c, 37, 1, 1, '#7a4a10'); } R(11, 31, 2, 1, '#7a4a10');
+  const shut = e === 'shut' || e === 'happy', big = e === 'wide' || e === 'open'; R(21, 29, 8, shut ? 1 : big ? 3 : 2, e === 'x' ? '#7a4a10' : '#dffaff'); if (!shut && e !== 'x') R(21, 29, 2, 1, e === 'mad' || e === 'calm' ? G[0] : '#dffaff'); R(20, 28, 9, 1, '#7a4a10');
+  part(d, l => rect(l, Math.min(T([[34, 0]])[0][0], T([[36, 0]])[0][0]), 31, 3, 3), [G[1]], { ink: '#6e1a2a', tidy: false }); };
 const shades = (d, k, x0, x1, y) => inFrame(0, -10 * (1 - k), 0, 0, 0, () => { const a = Math.min(x0, x1), w = Math.abs(x1 - x0); if (w > 20) { for (const x of [a, a + 13]) part(d, l => poly(l, [[x, y], [x + 10, y], [x + 8, y + 5], [x + 2, y + 5]]), ['#23253a', '#3a3e5c', '#9fd4ff'], { tidy: false }); } else part(d, l => poly(l, [[a + 2, y], [a + 13, y], [a + 11, y + 5], [a + 4, y + 5]]), ['#23253a', '#3a3e5c', '#9fd4ff'], { tidy: false }); line(d, a, y, a + w, y, INK); });
 /* an eye w wide with its left end at x */
 let LEVEL = null;     // eyes made of single pixels stay straight when he tilts, or lies upside down
