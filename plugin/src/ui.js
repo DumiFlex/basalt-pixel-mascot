@@ -7,6 +7,7 @@ import {
   MAX_LEVEL,
   MAX_THINGS,
   coloured,
+  has,
   hungry,
   inSeason,
   levelOf,
@@ -264,34 +265,48 @@ export function createUi(React, store, marks, start) {
     const s = useStore(),
       own = s.save.pets[pack.id],
       worn = s.wears(pack),
+      /* a hat and something round the neck go together, so they get a row each */
+      racks = pack.slots
+        ? ['head', 'neck', 'full']
+            .map(k => [
+              `wear_${k}`,
+              pack.wear.filter(
+                (w, i) =>
+                  pack.slots[k].includes(w.id) || (k === 'full' && !i && !Object.values(pack.slots).flat().includes(w.id)),
+              ),
+            ])
+            .filter(([, l]) => l.length)
+        : [['wardrobe', pack.wear]],
       colour = coloured(pack, own, s.settings);
     return h(
       React.Fragment,
       null,
-      h(
-        'section',
-        null,
-        h('h3', null, t('wardrobe')),
+      ...racks.map(([title, list]) =>
         h(
-          'div',
-          { className: 'pxm-grid' },
-          pack.wear.map(w => {
-            const open = reached(w, own, s.settings) || inSeason(w, s.settings, new Date());
-            return h(
-              'button',
-              {
-                key: w.id,
-                type: 'button',
-                className: `pxm-card${open ? '' : ' pxm-shut'}`,
-                disabled: !open,
-                'aria-pressed': worn === w.id,
-                onClick: () => s.wear(pack.id, w.id),
-              },
-              h(Portrait, { pack, wear: w.id, colour, size: 60 }),
-              w.name,
-              !open && h('small', null, t('atLevel', { n: w.level })),
-            );
-          }),
+          'section',
+          { key: title },
+          h('h3', null, t(title)),
+          h(
+            'div',
+            { className: 'pxm-grid' },
+            list.map(w => {
+              const open = reached(w, own, s.settings) || inSeason(w, s.settings, new Date());
+              return h(
+                'button',
+                {
+                  key: w.id,
+                  type: 'button',
+                  className: `pxm-card${open ? '' : ' pxm-shut'}`,
+                  disabled: !open,
+                  'aria-pressed': has(worn, [w.id]),
+                  onClick: () => s.putOn(pack.id, w.id),
+                },
+                h(Portrait, { pack, wear: w.id, colour, size: 60 }),
+                w.name,
+                !open && h('small', null, t('atLevel', { n: w.level })),
+              );
+            }),
+          ),
         ),
       ),
       pack.colours.length > 0 &&

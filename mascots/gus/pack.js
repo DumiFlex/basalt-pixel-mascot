@@ -1,6 +1,6 @@
 /* What the player needs to know about Gus the goose. The drawing is in art.js, the longer secrets are in secrets.js. The format is described in ../README.md. */
 const { kit, COLOURS: FEATHERS, W: PIC_W, H: PIC_H, OX: LEFT, OY: TOP, FLOOR: GROUND, FPS: RATE, A: ANIM } = PIXEL_MASCOTS.gus, own = PIXEL_MASCOTS.gus;
-const { lerp } = kit, SNOWY = ['winter', 'santa'];
+const { lerp } = kit, SNOWY = ['winter', 'santa'], LOOKS = own.SLOTS;
 Object.assign(kit.ITEMS, {
   feather: (d, x, y) => kit.feather(d, x - 2, y, .5),
   book: (d, x, y) => { kit.part(d, l => kit.rect(l, x - 5, y - 6, 11, 7), ['#5a3fa8', '#8b62e0', '#b496f5'], { tidy: false }); kit.rect(d, x - 4, y, 10, 1, kit.PAPER); kit.rect(d, x - 2, y - 4, 5, 1, '#ffd166'); },
@@ -14,20 +14,22 @@ Object.assign(own, {
   about: 'A goose. He knows what he did', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 38, h: 36, over: 8, reach: 30 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, fps: id => ANIM[id]?.fps || RATE,
   states: {
-    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], moment: ['preen', 'yawn', 'flap', 'butterfly', 'puddle', 'sneeze', 'honk', 'nest', 'ball', 'oneleg'],
+    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], moment: ['preen', 'yawn', 'flap', 'butterfly', 'puddle', 'sneeze', 'honk', 'nest', 'ball', 'oneleg', 'gum', 'loud', 'selfie'],
     thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'dig'], subagents: ['teach'], calling: ['call'], thanks: ['thanks'], compacting: ['load', 'nest'],
-    waiting: ['honk', 'wave', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'sulk'], asleep: ['sleep', 'oneleg'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ruffle'], tickle: ['ruffle', 'snap'],
+    waiting: ['honk', 'loud', 'wave', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'sulk'], asleep: ['sleep', 'oneleg'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ruffle'], tickle: ['ruffle', 'snap'],
     hungry: ['hungry', 'tummy', 'wilt', 'beg'], full: ['full'], kick: ['flap'], growing: ['grow'], hello: ['wave'], meet: ['honk', 'wave', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], air: ['fall'], land: ['land'],
+    scared: ['scared'], faint: ['ko'], revive: ['getup'], leap: ['leap'], party: ['cheer'], hero: ['hero'], takeoff: ['takeoff'], touchdown: ['touchdown'],
   },
-  moves: Object.fromEntries([['walk'], ['run'], ['carry'], ['sneak'], ['fly', { level: 2 }], ['glide', { hidden: true }], ['mine', { hidden: true }], ['skate', { wear: SNOWY }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
+  moves: Object.fromEntries([['walk'], ['run'], ['flee', { hidden: true }], ['carry'], ['sneak'], ['fly', { level: 2 }], ['glide', { hidden: true }], ['mine', { hidden: true }], ['skate', { wear: SNOWY }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   foods: [{ id: 'bread', name: 'Bread', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'fish', name: 'Fish', eat: 'eat-fish', level: 3 }].map(f => ({ ...f, skip: true })),
   things: [
     { id: 'shoe', name: 'Somebody\'s shoe', use: 'boots', quick: true }, { id: 'note', name: 'A note', use: 'stare', says: true }, { id: 'feather', name: 'Feather', use: 'scribe' }, { id: 'egg', name: 'An egg', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
     { id: 'book', name: 'Book', use: 'read', quick: true }, { id: 'puddle', name: 'Bucket of water', use: 'puddle' }, { id: 'key', name: 'Your key', use: 'dig' }, { id: 'ball', name: 'Ball', use: 'ball', quick: true },
   ],
   thing: id => kit.crop(l => kit.ITEMS[id](l, 30, 50)),
-  wear: [{ id: 'plain', name: 'Just feathers' }, { id: 'bow', name: 'Bow tie', level: 2 }, { id: 'winter', name: 'Winter scarf', level: 3, season: 'winter' }, { id: 'santa', name: 'Santa hat', level: 4 }],
-  colours: [{ id: 'white', name: 'White' }, { id: 'grey', name: 'Greylag', level: 2 }, { id: 'brown', name: 'Brown', level: 3 }, { id: 'blossom', name: 'Blossom', level: 5 }, { id: 'night', name: 'Black swan', level: 7 }].map(c => ({ swatch: FEATHERS[c.id][0][1], ...c })),
+  wear: [{ id: 'plain', name: 'Just feathers' }, { id: 'bow', name: 'Bow tie', level: 2 }, { id: 'tophat', name: 'Top hat', level: 2 }, { id: 'tie', name: 'Office tie', level: 3 }, { id: 'winter', name: 'Winter scarf', level: 3, season: 'winter' }, { id: 'santa', name: 'Santa hat', level: 4 }, { id: 'straw', name: 'Straw hat', level: 4 }, { id: 'bell', name: 'Little bell', level: 5 }, { id: 'sailor', name: 'Sailor hat', level: 5 }, { id: 'party', name: 'Party hat', level: 6 }, { id: 'crown', name: 'Crown', level: 8 }, { id: 'bat', name: 'Hero of the night', level: 9 }],
+  colours: [{ id: 'white', name: 'White' }, { id: 'grey', name: 'Greylag', level: 2 }, { id: 'brown', name: 'Brown', level: 3 }, { id: 'blossom', name: 'Blossom', level: 5 }, { id: 'lilac', name: 'Lilac', level: 6 }, { id: 'night', name: 'Black swan', level: 7 }, { id: 'gold', name: 'Golden goose', level: 10 }].map(c => ({ swatch: FEATHERS[c.id][0][1], ...c })),
+  slots: LOOKS,
   dress: (outfit, colour) => ({ outfit, colour }),
   secrets: [
     { id: 'thief', name: 'He has your pointer', hint: 'Do not leave things lying around', play: SCENES.thief }, { id: 'window', name: 'Home delivery', hint: 'He found it on the internet' }, { id: 'knife', name: 'Nobody knows where he got it', hint: 'Everybody stay calm' }, { id: 'crate', name: 'Just a box', hint: 'Nothing to see here' },
@@ -38,7 +40,8 @@ Object.assign(own, {
   ],
   achievements: [
     { id: 'honk-25', name: 'Honk', how: 'Hear him honk 25 times', when: { count: 'anim:honk', of: 25 } }, { id: 'shoes-5', name: 'Shoe collection', how: 'Give him 5 shoes', when: { count: 'item:shoe', of: 5 } }, { id: 'eggs-5', name: 'Mother goose', how: 'Hatch 5 eggs', when: { count: 'item:egg', of: 5 } }, { id: 'keys-5', name: 'Where are my keys', how: 'Let him bury your key 5 times', when: { count: 'item:key', of: 5 } },
-    { id: 'thrown', name: 'Not that kind of flying', how: 'Throw him into a wall and into space', when: { secretsOf: ['wall', 'space'] } }, { id: 'trouble', name: 'A horrible day', how: 'See him steal, sneak and wave a knife', when: { secretsOf: ['thief', 'crate', 'knife'] } }, { id: 'feathers', name: 'Every feather', how: 'Try on all of his colours', when: { each: ['white', 'grey', 'brown', 'blossom', 'night'].map(c => 'colour:' + c) } },
+    { id: 'thrown', name: 'Not that kind of flying', how: 'Throw him into a wall and into space', when: { secretsOf: ['wall', 'space'] } }, { id: 'trouble', name: 'A horrible day', how: 'See him steal, sneak and wave a knife', when: { secretsOf: ['thief', 'crate', 'knife'] } }, { id: 'feathers', name: 'Every feather', how: 'Try on all of his colours', when: { each: ['white', 'grey', 'brown', 'blossom', 'lilac', 'night', 'gold'].map(c => 'colour:' + c) } },
+    { id: 'hats', name: 'Well dressed', how: 'Try on every hat', when: { each: LOOKS.head.map(c => 'wear:' + c) } },
   ],
   sayings: ['Honk.', 'Your bread or your semicolons.', 'I moved one of your brackets. Good luck.', 'It was like that when I got here.', 'Peace was never an option in this meeting.', 'This desk is mine now.'],
   /* the goslings */

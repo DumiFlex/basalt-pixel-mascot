@@ -1,6 +1,6 @@
 /* One mascot: where it is, what it is doing, and what it does when you touch it. */
 import { NEVER, crisp, cutAt, ease, el, hill, lerp, now } from './util.js';
-import { HUNGRY, allowed, clamp, coloured, hungry, levelOf, one, wearing } from './rules.js';
+import { HUNGRY, allowed, clamp, coloured, has, hungry, levelOf, one, wearing } from './rules.js';
 import { Animator } from './animator.js';
 import { Scene } from './scene.js';
 
@@ -697,7 +697,7 @@ export class Pet {
       const odd = Object.keys(this.pack.moves).filter(m => {
         const q = this.pack.moves[m];
         return (
-          !['walk', 'run', 'carry'].includes(m) && !q.hidden && allowed(q, this.level) && (!q.wear || q.wear.includes(this.wears))
+          !['walk', 'run', 'carry'].includes(m) && !q.hidden && allowed(q, this.level) && (!q.wear || has(this.wears, q.wear))
         );
       });
       await this.walk(this.free(x), this.roof || !odd.length || Math.random() < 0.7 ? undefined : one(odd));
@@ -710,7 +710,7 @@ export class Pet {
       s =>
         !s.on &&
         allowed(s, this.level) &&
-        (!s.wear || s.wear.includes(this.wears)) &&
+        (!s.wear || has(this.wears, s.wear)) &&
         (!s.needs || s.needs !== 'ceiling' || w.above(this.x)),
     );
   }

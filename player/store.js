@@ -7,7 +7,7 @@
      onPanel(id, tab)  shows a mascot's panel your own way; return true when you did, otherwise show() runs
      quakes()  the element that shakes when something heavy lands (the setting "shake")
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
-import { cleanSave, cleanSettings, greet, mergeSaves, wearing } from './rules.js';
+import { cleanSave, cleanSettings, greet, mergeSaves, pieces, putOn, wearing } from './rules.js';
 import { World } from './world.js';
 
 const SLOW = 45000,
@@ -116,12 +116,17 @@ export function createMascots({
       if (tab) s.tab = tab;
       s.tell();
     },
+    /* one piece on or off; a hat and a scarf can go together */
+    putOn(id, piece) {
+      const p = s.pack(id);
+      s.wear(id, putOn(p, s.wears(p), piece));
+    },
     wear(id, wear) {
       s.edit(v => {
         v.pets[id].wear = wear;
       });
       const p = s.pet(id);
-      if (p) s.world.count(p, 'wear:' + wear);
+      if (p) for (const x of pieces(wear)) s.world.count(p, 'wear:' + x);
     },
     colour(id, colour) {
       s.edit(v => {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packs, cleanSave, cleanSettings, mergeSaves, levelOf, achievementsOf } from '../dist/pixel-mascots.mjs';
-import { HUNGRY, coloured, greet, hungry, inQuietHours, levelXp, wearing } from '../player/rules.js';
+import { HUNGRY, coloured, greet, hungry, inQuietHours, levelXp, putOn, wearing } from '../player/rules.js';
 import { collect } from '../player/book.js';
 import { unitOf } from '../player/util.js';
 
@@ -128,4 +128,17 @@ test('every special move has a name and something that exists to play', () => {
   for (const p of packs)
     for (const a of p.acts || [])
       assert.ok(a.id && a.name && (typeof a.play === 'function' || p.anims[a.play]), `${p.id} ${a.id}`);
+});
+test('a hat and a scarf go together, a costume goes alone', () => {
+  const gus = packs.find(p => p.id === 'gus');
+  assert.equal(putOn(gus, 'plain', 'tophat'), 'tophat');
+  assert.equal(putOn(gus, 'tophat', 'bow'), 'bow+tophat');
+  assert.equal(putOn(gus, 'bow+tophat', 'winter'), 'winter+tophat');
+  assert.equal(putOn(gus, 'bow+tophat', 'bow'), 'tophat');
+  assert.equal(putOn(gus, 'tophat', 'tophat'), 'plain');
+  assert.equal(putOn(gus, 'bow+tophat', gus.slots.full[0]), gus.slots.full[0]);
+  const keep = wear => cleanSave({ pets: { gus: { wear } } }, packs).pets.gus.wear;
+  assert.equal(keep('bow+tophat'), 'bow+tophat');
+  assert.equal(keep('tophat+bow'), '');
+  assert.equal(keep('bow+nonsense'), '');
 });

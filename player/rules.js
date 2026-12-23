@@ -97,10 +97,32 @@ export function inQuietHours(s, d) {
 export const isWinter = d => [11, 0, 1].includes(d.getMonth());
 export const inSeason = (x, settings, now) =>
   settings.season && ((x.season === 'christmas' && isChristmas(now)) || (x.season === 'winter' && isWinter(now)));
+/* A hat and something round the neck go together, as "bow+tophat", when the pack says what goes where:
+   slots: { head: [ids], neck: [ids], full: [ids] }. A full costume goes with nothing. */
+export const pieces = wear => String(wear || '').split('+');
+export const has = (wear, list) => list.includes(wear) || pieces(wear).some(x => list.includes(x));
+export function fits(pack, wear) {
+  const l = pieces(wear);
+  if (!l.every(x => pack.wear.some(w => w.id === x))) return false;
+  return l.length === 1 || (l.length === 2 && !!pack.slots?.neck?.includes(l[0]) && !!pack.slots.head?.includes(l[1]));
+}
+/* what it wears after you picked one more piece, or picked one it already had on */
+export function putOn(pack, now, id) {
+  const { neck = [], head = [] } = pack.slots || {},
+    bare = pack.wear[0].id,
+    on = l => pieces(now).find(x => l.includes(x));
+  if (!neck.includes(id) && !head.includes(id)) return id;
+  const swap = l => (!l.includes(id) ? on(l) : on(l) === id ? null : id);
+  return [swap(neck), swap(head)].filter(Boolean).join('+') || bare;
+}
 /* what it wears: your pick, or something for the season while you have picked nothing */
 export function wearing(pack, own, settings, now = new Date()) {
-  const mine = pack.wear.find(x => x.id === own.wear && (reached(x, own, settings) || inSeason(x, settings, now)));
-  return (mine || pack.wear.find(x => inSeason(x, settings, now)) || pack.wear[0]).id;
+  const open = id => {
+    const x = pack.wear.find(w => w.id === id);
+    return !!x && (reached(x, own, settings) || inSeason(x, settings, now));
+  };
+  if (own.wear && fits(pack, own.wear) && pieces(own.wear).every(open)) return own.wear;
+  return (pack.wear.find(x => inSeason(x, settings, now)) || pack.wear[0]).id;
 }
 export const coloured = (pack, own, settings) =>
   pack.colours.find(x => x.id === own.colour && reached(x, own, settings))?.id || pack.colours[0]?.id || '';
@@ -140,7 +162,7 @@ export function cleanSave(raw, packs) {
     out.pets[p.id] = {
       name: text(q.name, 24),
       xp: count(q.xp),
-      wear: p.wear.some(w => w.id === q.wear) ? q.wear : '',
+      wear: q.wear && fits(p, q.wear) ? q.wear : '',
       colour: p.colours.some(c => c.id === q.colour) ? q.colour : '',
       snacks: Object.fromEntries(
         p.foods.map((f, i) => [f.id, q.snacks ? Math.min(MAX_SNACKS, count(q.snacks[f.id])) : i === 0 ? 3 : 0]),
