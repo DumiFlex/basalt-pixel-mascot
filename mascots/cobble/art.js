@@ -325,7 +325,7 @@ const NECK = {
 };
 
 /* ---- costumes: what covers his stone ---- */
-const ROBE = ['#3b281e', '#5c4030', '#7a5842'], LINEN = ['#a8977a', '#d8c9a8', '#efe4c8'], MOSS = ['#2f5a2a', '#4c8a3a', '#6fb04e', '#a4da78'];
+const ROBE = ['#3b281e', '#5c4030', '#7a5842', '#241812'], LINEN = ['#a8977a', '#d8c9a8', '#efe4c8'], MOSS = ['#2f5a2a', '#4c8a3a', '#6fb04e', '#a4da78'];
 /* what is stone in these rows of his body gets another colour */
 const dyed = (d, y0, y1, of) => { for (let y = y0; y <= y1; y++) for (let x = 10; x < 43; x++) { const i = (y + oy) * W + x + ox, c = d[i]; if (c && c !== INK && c.length < 8) { const n = of(x, y, c); if (n) d[i] = n; } } };
 const cap = (d, x, y, s = 1) => part(d, t => { rect(t, x, y - 2, s, 3, '#f3e3cf'); rect(t, x - 2, y - 3, 4 + s, 1, '#b3262f'); rect(t, x - 1, y - 4, 2 + s, 1, '#e23b32'); put(t, x - 1, y - 3, '#ffffff'); put(t, x + s, y - 4, '#ffffff'); });
@@ -353,7 +353,8 @@ const SUITS = {
   chick: (d, P, T, g, o) => { const x = 26 + Math.round(P.tx), y = 34 + g + Math.round(P.br / 2), b = ['open', 'o', 'yawn', 'grin'].includes(o.mouth) ? 2 : 0; rect(d, x - 3, y + 1, 8, 5, '#ffd34d'); if (b) part(d, t => { rect(t, x - 1, y + 2, 4, 2, '#8a2f1c'); rect(t, x - 1, y + 4, 4, 1, '#e07a1c'); }); part(d, t => { rect(t, x - 1, y - 1, 4, 1, '#ffb84a'); rect(t, x - 2, y, 6, 1, '#ff9a2e'); rect(t, x - 1, y + 1, 4, 1, '#e07a1c'); if (!b) rect(t, x, y + 2, 2, 1, '#c96414'); }); },
   /* nobody has moved him in a very long time */
   moss: (d, P, T, g) => {
-    dyed(d, 24 + T, 29 + T, (x, y) => { const low = 26 + T + [0, 1, 2, 1, 0, 0, 1, 3, 2, 0, 0, 1][x % 12]; return x > 16 && x < 37 && y > 26 + T || y > low ? null : x < 24 ? MOSS[2] : MOSS[1]; });
+    const u = T + Math.min(0, Math.round(P.hy));          // the fringe hangs from the cap, so it goes up with it
+    dyed(d, 24 + u, 29 + u, (x, y) => { const low = 26 + u + [0, 1, 2, 1, 0, 0, 1, 3, 2, 0, 0, 1][x % 12]; return x > 16 && x < 37 && y > 26 + u || y > low ? null : x < 24 ? MOSS[2] : MOSS[1]; });
     dyed(d, 37 + g, 45, (x, y) => (x < 17 && y > 38 + g || x > 34 && y > 37 + g || (x * 7 + y * 3) % 23 < 2) && y < 45 ? (x < 17 ? MOSS[2] : MOSS[(x + y) % 5 ? 1 : 0]) : null);
     part(d, t => { put(t, 37, 40 + g, '#ffd45e'); rect(t, 36, 39 + g, 3, 1, '#ffb0c8'); rect(t, 36, 41 + g, 3, 1, '#ffb0c8'); put(t, 36, 40 + g, '#ffb0c8'); put(t, 38, 40 + g, '#ffb0c8'); });
   },
@@ -396,7 +397,7 @@ const ON_TOP = ['party', 'flowers', 'crown', 'disco', 'quartz', 'cactus', 'beach
 /* the tops that belong to the body: they don't fly up when he is dropped or shaken, only when something comes out of him */
 const STUCK = ['disco', 'quartz', 'cactus', 'beach', 'cauldron', 'pudding'], OPENS = ['coin', 'hattoss', 'pop', 'crystals', 'dragon', 'scarves'];
 function figure(d, P, o) {
-  if (P.hy > 1.5 && ON_TOP.includes(P.hat || o.outfit)) P = { ...P, hy: 1.5 };
+  if (P.hy > 1.5 && !o.melt && ON_TOP.includes(P.hat || o.outfit)) P = { ...P, hy: 1.5 };
   ox = OX + Math.round(P.dx); oy = OY + Math.round(P.dy);
   const skin = SKIN[o.full], tone = i => mix(mix(mix(skin ? skin[0][i] : ROCK[i], HOT[i], P.heat), '#6a6a70', P.cold * .5), CLAY[i], P.clay), R = [0, 1, 2, 3, 4].map(tone);
   const lava = skin ? skin[1] : P.glow <= 0 ? COLD : P.glow < 1 ? mix(COLD, L1, P.glow) : mix(L1, L2, P.glow - 1), core = skin ? R[4] : P.glow < 1 ? mix(COLD, L2, P.glow) : mix(L2, WHITE, P.glow - 1);
@@ -429,6 +430,9 @@ function figure(d, P, o) {
   if (!o.sit && !o.ball && !(o.melt > .45) && !P.moai) legs();
   if (o.melt && o.melt < .7) { const g = sag(P, o.f || 0), z = ease(ramp(o.melt, 0, .6)), [a, b] = g.at(40, 34), [u, v] = g.at(33, 41); part(d, t => { const x = lerp(P.ax, u, z), y = lerp(P.ay, v, z); for (const i of [-1, 0, 1]) line(t, [[a + i, b], [x + i, y]], R[2]); rect(t, x - 2, y - 1, 5, 3, R[2]); rect(t, x - 1, y - 2, 3, 5, R[2]); }); }
 
+  // the inside of the hood, once it is up so far that you look into it
+  if ((P.hat || o.outfit) === 'hood' && !o.ball && !o.melt && P.hy < -1) { const u = T + r(P.hy); poly(d, [[14, 32 + T], [14, 29 + u], [18, 24 + u], [34, 24 + u], [39, 29 + u], [39, 32 + T]], ROBE[3]); }
+
   // body
   if (P.moai) moai(d, P.look, o); else if (o.melt) { molten(d, P, R, lava, core, o.f || 0); const g = sag(P, o.f || 0), low = P.melt, n = low > .66 || o.eye === 'shut'; for (const [x, s] of [[21, 0], [32, 1]]) { const [u, v] = g.at(x, 31), y = lerp(v, 43, low); if (n) { rect(d, u - 1, y, 3, 1, INK); put(d, u - 2, y + 1, INK); put(d, u + 2, y + 1, INK); } else eye(d, r(u) - 3, r(y) - 3, low > .36 ? 'half' : o.eye, P.lx, P.ly, !!s, R[2]); } const [u, v] = g.at(27, 36); if (n) rect(d, u - 1, lerp(v + 1, 45, low), 3, 1, INK); else { const [mx, my, m] = MOUTH[o.mouth]; art(d, r(u) - 2 + mx, r(v) - 1 + my, m, { k: INK, w: WHITE, r: L0 }); } } else if (o.ball) boulder(d, o.ball[0], R, lava, core, o.full); else {
   const g = by, body = [[15, 24 + T], [37, 24 + T], [41, 30 + T], [41, 36 + g], [36, 42 + g], [28, 44 + g], [19, 43 + g], [12, 38 + g], [11, 30 + T]];
@@ -439,7 +443,7 @@ function figure(d, P, o) {
   const c = r(P.tx / 3);
   if (!skin) crack([[41, 31 + T], [38 + c, 32 + T], [37 + c, 36 + g], [34 + c, 37 + g], [33 + c, 41 + g]], [[37 + c, 36 + g], [40, 38 + g]], [[11, 34 + g], [14 + c, 35 + g], [15 + c, 38 + g], [18 + c, 39 + g]], [[15 + c, 38 + g], [14, 40 + g]], [[26, 43 + g], [26, 41 + g], [24, 40 + g]]);
   if (skin && PAINT[o.full].dome) dome(d, T, R);
-  else if ((P.bare || !P.hat && (P.hy < -3 || OPEN_TOP.includes(o.outfit))) && !o.under && !o.behindHat && !P.band && !(P.crown > .05)) bareTop(d, T, R, lava, P, o.f || 0);
+  else if ((P.bare || !P.hat && (P.hy < -3 || OPEN_TOP.includes(o.outfit))) && !o.under && !P.band && !(P.crown > .05)) bareTop(d, T, R, lava, P, o.f || 0);
   if (skin) PAINT[o.full].on(d, P, T, by, o.f || 0, o);
   if (o.sit) legs();
 
@@ -470,7 +474,8 @@ function figure(d, P, o) {
   if (P.crown > .05) hollow(d, t => { for (const [x, h, w, c] of [[18, 6, 1, 0], [34, 7, 1, 1], [22, 11, 1, 1], [30, 10, 1, 0], [26, 15, 2, 2]]) { const z = h * P.crown, y = 27; if (z > 2) part(t, l => { poly(l, [[x - w, y], [x - w, y - z + w], [x, y - z], [x + w, y - z + w], [x + w, y]], ['#7a4fc0', '#9a6be0', '#c39bff'][c]); line(l, [[x - w, y], [x - w, y - z + w]], '#ead9ff'); }); } });
   o.behindHat?.(d);
 
-  if (P.beard || o.neck === 'beard' && !o.ball && !o.melt) { const y = by; part(d, t => { poly(t, [[14, 34 + y], [22, 33 + y], [26, 35 + y], [30, 33 + y], [38, 34 + y], [36, 41 + y], [30, Math.min(47 + y, 45)], [26, Math.min(50 + y, 47)], [22, Math.min(46 + y, 45)], [16, 41 + y]], '#c9c6d2'); for (const x of [19, 24, 28, 33]) line(t, [[x, 38 + y], [x + (x < 26 ? 2 : -2), Math.min(45 + y, 45)]], '#9c99a8'); }); const [mx, my, m] = MOUTH[o.mouth]; art(d, 25 + tx + mx, 35 + y + my, m, { k: INK, w: WHITE, r: L0 }); }
+  if (P.beard || o.neck === 'beard' && !o.ball && !o.melt) { const y = by, m0 = P.beard ? 0 : 3, q = P.beard ? 0 : r(P.tx / 2);          // worn as a piece it stays under the eyes
+    part(d, t => { poly(t, [[14 + q, 34 + m0 + y], [22 + q, 33 + m0 + y], [26 + q, 35 + (m0 && 2) + y], [30 + q, 33 + m0 + y], [38 + q, 34 + m0 + y], [36, 41 + y], [30, Math.min(47 + y, 45)], [26, Math.min(50 + y, 47)], [22, Math.min(46 + y, 45)], [16, 41 + y]], '#c9c6d2'); for (const x of [19, 24, 28, 33]) line(t, [[x, 38 + y], [x + (x < 26 ? 2 : -2), Math.min(45 + y, 45)]], '#9c99a8'); }); const [mx, my, m] = MOUTH[o.mouth]; art(d, 25 + tx + mx, 35 + y + my, m, { k: INK, w: WHITE, r: L0 }); }
   if (P.band) { part(d, t => { rect(t, 13, 24 + T, 27, 3, RED[2]); rect(t, 13, 24 + T, 27, 1, RED[3]); }); part(d, t => { line(t, [[41, 25 + T], [45, 27 + T + wave(o.f || 0, 4)], [48, 26 + T]], RED[2]); line(t, [[41, 26 + T], [44, 30 + T], [46, 31 + T + wave(o.f || 0, 4)]], RED[1]); }); }
 
   // hat, on a layer of its own
@@ -1079,7 +1084,8 @@ function render(P, o = {}) {
   if (phase === 'loop' && a.bg) props(l => a.bg(l, g, P, o)); a.always?.(d, f, P, a.item ? k : fire(id, f, o));
   const thing = () => { ITEMS[phase === 'out' && a.back || a.item](d, it.x, it.y, f); };
   figure(d, P, { ...o, sit: P.sit, hold: P.hold, eye: P.eye, mouth: P.mouth, blush: P.blush, ball: P.ball, melt: P.melt, under: phase === 'loop' && a.under ? l => { const x = ox, y = oy; a.under(l, g, P); ox = x; oy = y; } : null, front: P.front, f, behindHat: it?.under && it.k > .28 ? () => { const x = ox, y = oy; ox = OX; oy = OY; thing(); ox = x; oy = y; } : null });
-  if (it && !it.under) thing(); if (phase === 'loop' && a.fx) props(l => a.fx(l, g, P, o, f));
+  // a hood is open at the front, so things come out in front of it
+  if (it && (!it.under || o.outfit === 'hood' && it.k > .42)) thing(); if (phase === 'loop' && a.fx) props(l => a.fx(l, g, P, o, f));
   if (a.fist && !it?.under) { const c = ROCK.map((c, i) => mix(mix(c, HOT[i], P.heat), CLAY[i], P.clay)); knuckles(d, P.ax, P.ay, c, c[0]); }
   const e = phase === 'loop' && a.post ? a.post(d, g, P) : d; return o.dark ? e.map(c => c && (c.length > 7 ? null : '#1b1420')) : e;
 }

@@ -452,9 +452,9 @@ const HATS = {
   straw: { s: (a, x, y) => { brimmed(a, x, y, [[-1, -8], [0, -13], [4, -15], [8, -13], [9, -7]], [-9, -7, 16, -5], '#f2cf6b', '#e8507a'); }, f: (a, x, y) => { brimmed(a, x, y, [[-5, -8], [-4, -13], [0, -15], [4, -13], [5, -8]], [-12, -7, 12, -7], '#f2cf6b', '#e8507a'); } },
   top: { s: (a, x, y) => { brimmed(a, x, y, [[-2, -8], [-2, -18], [9, -17], [9, -6]], [-6, -8, 13, -6], '#4a4470', '#fbbf24'); }, f: (a, x, y) => { brimmed(a, x, y, [[-5, -8], [-5, -18], [5, -18], [5, -8]], [-9, -8, 9, -8], '#4a4470', '#fbbf24'); } },
   crown: { s: (a, x, y) => crown(a, [[-4, -6], [-5, -13], [-1, -10], [2, -15], [5, -10], [9, -13], [9, -5]], [[-5, -14], [2, -16], [9, -14]], [2, -8], x, y), f: (a, x, y) => crown(a, [[-6, -7], [-7, -14], [-3, -11], [0, -16], [3, -11], [7, -14], [6, -7]], [[-7, -15], [0, -17], [7, -15]], [0, -9], x, y) },
-  band: { s: (a, x, y, w, f) => headband(a, x, y, [-5, -8, 8, -6], [9, -5], f), f: (a, x, y, w, f) => headband(a, x, y, [-7, -7, 7, -7], [8, -6], f), sink: 4 }, // these two belong to costumes
-  feelers: { s: (a, x, y, w, f) => feelers(a, [[x + 1, y - 7, x - 3, y - 14], [x + 5, y - 7, x + 5, y - 15]], f), f: (a, x, y, w, f) => feelers(a, [[x - 3, y - 7, x - 6, y - 14], [x + 3, y - 7, x + 6, y - 14]], f) },
-  bugs: { s: (a, x, y, w, f) => feelers(a, [[x + 1, y - 7, x - 3, y - 14], [x + 5, y - 7, x + 5, y - 15]], f, '#e8374a'), f: (a, x, y, w, f) => feelers(a, [[x - 3, y - 7, x - 6, y - 14], [x + 3, y - 7, x + 6, y - 14]], f, '#e8374a') },
+  band: { s: (a, x, y, w, f) => headband(a, x, y, [-5, -8, 8, -6], [9, -5], f), f: (a, x, y, w, f) => headband(a, x, y, [-7, -7, 7, -7], [5, -11], f), sink: 4 }, // these two belong to costumes
+  feelers: { s: (a, x, y, w, f) => feelers(a, [[x + 1, y - 7, x - 3, y - 14], [x + 5, y - 7, x + 5, y - 15]], f), f: (a, x, y, w, f) => feelers(a, [[x - 3, y - 7, x - 6, y - 14], [x + 3, y - 7, x + 6, y - 14]], f), sink: 3 },
+  bugs: { s: (a, x, y, w, f) => feelers(a, [[x + 1, y - 7, x - 3, y - 14], [x + 5, y - 7, x + 5, y - 15]], f, '#e8374a'), f: (a, x, y, w, f) => feelers(a, [[x - 3, y - 7, x - 6, y - 14], [x + 3, y - 7, x + 6, y - 14]], f, '#e8374a'), sink: 3 },
   hearts: { s: (a, x, y, w, f) => bopper(a, [[x + 1, y - 7, x - 3, y - 15], [x + 5, y - 7, x + 7, y - 15]], [x - 4, y - 7, x + 9, y - 5], f), f: (a, x, y, w, f) => bopper(a, [[x - 4, y - 7, x - 7, y - 15], [x + 4, y - 7, x + 7, y - 15]], [x - 7, y - 7, x + 7, y - 7], f) },
   bunny: { s: (a, x, y, w, f) => bunny(a, x + 1, x + 6, y, [x - 4, y - 7, x + 9, y - 5], w), f: (a, x, y, w, f) => bunny(a, x - 4, x + 4, y, [x - 7, y - 7, x + 7, y - 7], w) },
   toadstool: { s: (a, x, y) => toadstool(a, x + 3, y - 5, -.12), f: (a, x, y) => toadstool(a, x, y - 5, 0) },
@@ -568,7 +568,7 @@ const near = (x, y, dots, r = 1.6) => dots.some(([i, j]) => Math.hypot(x - i, y 
 const SUITS = {
   spider: { fill: (x, y) => WEB(x, y), mask: true, eye: 'mask' },
   ninja: { fill: (x, y) => y > 44 ? '#453f72' : '#625b98', mask: true, hat: 'band', face: (a, h, x, y, w) => { for (let j = -4; j <= 3; j++) for (let i = -Math.ceil(w); i <= w; i++) if ((i / w) ** 2 + (j / 4.6) ** 2 <= 1 && get(h, Math.round(x + i), Math.round(y + j)) && get(h, Math.round(x + i) + Math.sign(i), Math.round(y + j))) put(a, x + i, y + j, GREEN); } },
-  bee: { fill: (x, y) => y > 44 || x > 35 && Math.floor((x - 36) / 4) % 2 === 0 ? '#4a4266' : '#ffc94d', hat: 'feelers', back: (a, x, y, f, front) => { const u = f % 4 < 2 ? 1 : 0; for (const [i, j] of front ? [[-13, -1], [13, -1]] : [[6, -7], [1, -8]]) { const l = layer(); ell(l, x + i, y + j - u, front ? 6 : 3.6, front ? 4 : 6.4, '#d8efff'); stamp(a, l); } } },
+  bee: { fill: (x, y, q = {}) => y > 44 || (q.k === 'head' || q.k === 'sleeve' || q.k === 'arm' ? false : q.k === 'belly' ? Math.floor((y - (q.y || 0)) / 3) % 2 === 1 : q.k === 'ball' ? Math.floor((x - 24) / 4) % 2 === 0 : x > 35 && Math.floor((x - 36) / 4) % 2 === 0) ? '#4a4266' : '#ffc94d', hat: 'feelers', back: (a, x, y, f, front) => { const u = f % 4 < 2 ? 1 : 0; for (const [i, j] of front ? [[-13, -1], [13, -1]] : [[6, -7], [1, -8]]) { const l = layer(); ell(l, x + i, y + j - u, front ? 6 : 3.6, front ? 4 : 6.4, '#d8efff'); stamp(a, l); } } },
   // wings, and the hearts on his head
   cupid: { fill: () => GREEN, bare: true, hat: 'hearts', back: (a, x, y, f, front) => { const u = wave(f, 2) > .2 ? 1 : 0; for (const s of front ? [-1, 1] : [1]) { const l = layer(), m = front ? s * 7 : 1, p = pts => pts.map(([i, j]) => [x + m + s * i, y + j - (i > 4 ? u : 0)]);
     poly(l, p([[0, 1], [0, -5], [4, -11], [11, -14], [14, -13], [13, -10], [14, -8], [11, -6], [12, -4], [8, -2], [8, 0], [4, 2]]), '#ffffff'); stamp(a, l); for (const [i, j] of [[4, -6], [5, -6], [7, -7], [8, -8], [4, -2], [5, -3], [7, -4]]) put(a, x + m + s * i, y + j - (i > 4 ? u : 0), '#c9d4f5'); } } },
@@ -734,15 +734,15 @@ function paintRollo(id, frame, o) {
   P.hang = P.hang2 && !o.up;
   if (P.xmas) hatSide(wear, hx, hy, P.br || 0);
   if (!shift) wear.forEach((c, i) => { if (c) body[i] = c; }); else { const u = ramp(wt, .22, .8), l = layer(); slide(l, wear, ...shift); if (wt > .1) l.forEach((c, i) => { if (c && (u > .42 || i < 31 * W && (!body[i] || i % W > 39))) body[i] = c; }); }
-  const hat = (o.hat || P.santa) && !a.raw && !P.antlers && !((P.helmet || P.cap || P.xmas) && P.worn) && (P.santa ? HATS.santa : HATS[o.hat] || HATS.santa), tumbles = P.ball !== undefined || P.roll || P.flipV && P.onBack; // rolling about he keeps it on top, see below
-  if (hat && !tumbles) { const bare = P.bare = body.slice(); putHat(body, hat[P.front || P.turn ? 'f' : 's'], hx, hy - (P.front || P.turn ? 1 : 0), P.br || 0, f, P.hang ? Math.round(P.dy || 0) + 3 : -Math.round(P.dy || 0), P.helmet || P.cap || P.xmas ? ramp(wt, .4, .8) : 0); if (P.over) body.forEach((c, i) => { if (c !== bare[i]) P.over[i] = true; }); }
+  const hat = (o.hat || P.santa) && !a.raw && !P.antlers && !((P.helmet || P.cap || P.xmas) && P.worn) && (P.santa ? HATS.santa : HATS[o.hat] || HATS.santa), tumbles = P.ball !== undefined || P.roll; // rolling about he keeps it on top, see below
+  if (hat && !tumbles) { const bare = P.bare = body.slice(); putHat(body, hat[P.front || P.turn ? 'f' : 's'], hx, hy - (P.front || P.turn ? 1 : 0), P.br || 0, f, P.onBack && P.flipV ? 26 + Math.round(P.dy || 0) : P.hang ? Math.round(P.dy || 0) + 3 : -Math.round(P.dy || 0), P.helmet || P.cap || P.xmas ? ramp(wt, .4, .8) : 0); if (P.over) body.forEach((c, i) => { if (c !== bare[i]) P.over[i] = true; }); }
   const cx = 36;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     let u = x - Math.round(P.dx || 0), v = y - Math.round(P.dy || 0); if (P.dangle) { const m = u; u = 67 - v; v = m + 4; } if (P.mirror) u = 2 * cx - u; if (P.flipV) v = (P.onBack ? 73 : 66) - v; if (P.hang) v = 54 - v;
     const c = get(body, u, v); if (c) d[y * W + x] = c;
   }
-  if (hat && tumbles) { // it rides on top of the ball, and on his belly when he lies on his back
-    const k = P.ball !== undefined ? 1 : P.roll || 0, from = P.onBack ? [41, 33] : [hx, hy], hop = P.ball !== undefined ? [0, 1, 2, 1][((P.ball % 4) + 4) % 4] : 0;
+  if (hat && tumbles) { // it rides on top of the ball; on his back he lies on it
+    const k = P.ball !== undefined ? 1 : P.roll || 0, from = P.onBack ? [41, 33] : [hx, hy], hop = P.ball !== undefined && !(SUIT?.hat && SUIT.hat === o.hat) ? [0, 1, 2, 1][((P.ball % 4) + 4) % 4] : 0;
     putHat(d, hat.s, from[0] + (34 - from[0]) * k + (P.dx || 0), from[1] + (33 - from[1]) * k - hop + (P.dy || 0) + (hat.sink || 0) * k, 0, f, 0, 0);
   }
   P.head = [hx + Math.round(P.dx || 0), (P.hang ? 54 - hy : hy) + Math.round(P.dy || 0)];

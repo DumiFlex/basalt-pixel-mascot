@@ -97,7 +97,10 @@ const drop = (d, x, y, c = '#7cc7ff') => { raw(d, x, y - 1, c); raw(d, x, y, c);
 const stars3 = (d, f, x, y, r = 8) => { for (let i = 0; i < 3; i++) { const a = TAU * (f / 24 + i / 3); if (Math.sin(a) > -.95) star(d, x + Math.cos(a) * r, y + Math.sin(a) * 2.4, 1); } };
 
 /* ---- things they hold, eat and carry; (x, y) is the middle of the bottom edge ---- */
+/* the coin looks the same with every mascot */
+const COIN = ['..kkkkk..', '.khhhyyk.', 'khyyyyydk', 'khydydydk', 'khyyyyydk', 'kyydddydk', 'kyyyyyydk', '.kyyyddk.', '..kkkkk..'], COINS = { k: '#6d3f17', h: '#fff1a8', y: '#ffd34d', d: '#d99526' };
 const ITEMS = {
+  coin: (d, x, y) => still(() => art(d, Math.round(x) - 4, Math.round(y) - 8, COIN, COINS)),
   bread: (d, x, y) => part(d, l => { rect(l, x - 4, y - 4, 9, 5); rect(l, x - 3, y - 6, 7, 2); }, ['#b9783a', '#e6b06a', '#f8d9a2']),
   crumb: (d, x, y) => part(d, l => { rect(l, x - 1, y - 2, 3, 2); rect(l, x, y - 1, 3, 2); }, ['#b9783a', '#e6b06a', '#f8d9a2'], { tidy: false }),
   grass: (d, x, y) => part(d, l => { for (const [i, h] of [[-3, 5], [-1, 8], [1, 7], [3, 4]]) line(l, x + i * .4, y, x + i, y - h, 1, 2); }, GREEN, { tidy: false }),
@@ -234,6 +237,8 @@ const tusk = (d, P) => {
 };
 /* how high his back really is under the middle of a hat, however flat he lies */
 const seat = (s, x, y) => { const [u, v] = at(x, y).map(Math.round); let top = 0, n = 0; for (let i = -3; i <= 3; i++) for (let j = -9; j < 9; j++) if (s[(v + j + OY) * W + u + i + OX]) { top += j; n++; break; } return n ? y + top / n + 1.4 : y; };
+/* the same once he is tilted: from inside him outwards, straight up from his own back */
+const seatTilted = (s, x, y) => { let top = 0, n = 0; for (let i = -3; i <= 3; i++) for (let j = 3; j > -10; j -= .5) { const [u, v] = at(x + i, y + j).map(Math.round); if (!s[(v + OY) * W + u + OX]) { top += j; n++; break; } } return n ? y + top / n + lerp(1.9, -.6, clamp((1 - M[0]) * 5)) : y; };
 const SUITS = { ginger: [['#8f5226', '#c67f42', '#e8b078'], ['#a9652f', '#d99a5c'], ['#7d4620', '#a96a34'], '#c67f42'], firework: [['#141843', '#262c6e', '#4a55b4'], ['#39439a', '#5460c0'], ['#10143a', '#1e2459'], '#4a55b4', '#ffffff'], egg: [['#d9829f', '#ffb8d0', '#ffe0ea'], ['#f3dcc8', '#fffaf0'], ['#b9688a', '#e798b6'], '#ffe0ea'], bones: [['#14151f', '#2a2c3f', '#4b4e6a'], ['#1c1d2b', '#232536'], ['#10111a', '#1e2030'], '#2a2c3f'], giant: [['#2f7a35', '#58b947', '#a5e07a'], ['#6cc255', '#8fd873'], ['#28682e', '#469c3b'], '#7fd05f'], get sub() { return SUB; } };
 const BONE = '#f4f3e2', BONE2 = '#b9bca6';
 /* a bone painted on him: a pale line with a darker one under it */
@@ -375,7 +380,7 @@ function figure(d, P, o = {}) {
     if (on.includes('meadow')) meadow(d, P, f, hat || o.colour === 'narwhal');
     if (on.includes('firework')) sparkler(d, fq, f);
     const horn = o.colour === 'narwhal' && !on.some(k => SUITS[k]);                   // a hat makes room for the horn
-    if (hat) { const [x, y0] = B(P, 33 - 1.5 * P.face + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : y0, h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], put2 = () => inked(d, u - (g[2] ?? 6), v - g[0].length + 2, g[0], g[1]); if (M[0] < .85) inked(d, x - (g[2] ?? 6), y - h - g[0].length + 2, g[0], g[1]); else still(put2); }
+    if (hat) { const [x, y0] = B(P, 33 - 1.5 * P.face + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : seatTilted(s, x, y0), h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], put2 = () => inked(d, u - (g[2] ?? 6), v - g[0].length + 2, g[0], g[1]); if (M[0] < .85) inked(d, x - (g[2] ?? 6), y - h - g[0].length + 2, g[0], g[1]); else still(put2); }
     if (horn) tusk(d, P);
     const under = d.slice((FLOOR + OY + 1) * W);
     if (on.includes('scarf')) { const a = swing(P, 63.4, 43), t = P.tail * DEG; inFrame(a[0], a[1], t, 0, 0, () => { part(d, l => poly(l, [[1, 2], [5, 1], [8 - P.vx, 8 - P.vy], [4 - P.vx, 9 - P.vy]]), SCARF, { tidy: false }); part(d, l => poly(l, [[-5, -2.4], [6, -1], [6, 3], [-5, 1.6]]), SCARF, { tidy: false }); for (const i of [-3, 0, 3]) rect(d, i, -1 + (i > 0 ? 1 : 0), 1, 2, GOLD[1]); }); }
@@ -491,9 +496,8 @@ add('sway', 'Waiting', 'Wags his tail', { len: 96, pose: f => { const k = bump(f
 add('stare', 'Waiting', 'Looks at you', { len: 96, pose: f => { const k = bump(f, 6, 16, 80, 92); return { ...breathe(f), face: REST.face * (1 - k), eye: f > 28 && f < 31 || f > 60 && f < 63 ? 'shut' : k > .5 ? 'open' : 'calm', lean: 4 * bump(f, 40, 48, 70, 78) }; } });
 add('quiet', 'Waiting', 'Holds his breath', { len: 96, pose: f => { const k = bump(f, 4, 16, 74, 82), o = bump(f, 78, 81, 86, 90); return { fat: .07 * k, sq: .05 * o, mouth: .22 * o, eye: k > .3 ? 'shut' : 'calm', tail: 3 * wave(f / 2, 1) }; }, fx: (d, f, P) => { const [x, y] = tip(P), k = f - 80; if (k > 0 && k < 15) airy(d, x - 3 - k * .3, y - k * 1.1, 1.2 + k * .06); } });
 add('spout', 'Small moments', 'Blows a fountain', { len: 64, once: 1, pose: f => { const a = bump(f, 2, 12, 14, 17), k = bump(f, 15, 21, 46, 56); return { fat: .06 * a, sq: .08 * a - .05 * k, sp: k * (1 + .06 * wave(f, 5)), tail: -14 * k, mouth: 0, smile: k > .5, eye: a > .4 ? 'shut' : k > .3 ? 'happy' : 'calm' }; } });
-const COIN = ['..kkkkk..', '.khhhyyk.', 'khyyyyydk', 'khydydydk', 'khyyyyydk', 'kyydddydk', 'kyyyyyydk', '.kyyyddk.', '..kkkkk..'], PENNY = { k: '#6d3f17', h: '#fff1a8', y: '#ffd34d', d: '#d99526' };
 /* the coin round (x, y), w how much of its face you see while it turns */
-const coin = (d, x, y, w = 1) => { const n = Math.max(1, Math.round(4 * Math.abs(w))); for (let j = 0; j < 9; j++) for (let i = -n; i <= n; i++) { const k = COIN[j][n === 4 ? i + 4 : Math.abs(i) === n ? (i < 0 ? COIN[j].search(/k/) : COIN[j].lastIndexOf('k')) : Math.round(i / n * 4) + 4]; if (PENNY[k]) raw(d, Math.round(x) + i, Math.round(y) - 4 + j, PENNY[k]); } };
+const coin = (d, x, y, w = 1) => { const n = Math.max(1, Math.round(4 * Math.abs(w))); for (let j = 0; j < 9; j++) for (let i = -n; i <= n; i++) { const k = COIN[j][n === 4 ? i + 4 : Math.abs(i) === n ? (i < 0 ? COIN[j].search(/k/) : COIN[j].lastIndexOf('k')) : Math.round(i / n * 4) + 4]; if (COINS[k]) raw(d, Math.round(x) + i, Math.round(y) - 4 + j, COINS[k]); } };
 add('coin', 'Small moments', 'Finds a coin in his fountain', { len: 52, once: 1, keep: 1, pose: f => {
   const a = bump(f, 1, 8, 10, 13), k = bump(f, 11, 15, 22, 28); return { fat: .07 * a, sq: .09 * a - .05 * k + .04 * bump(f, 33, 35, 35, 38), sp: k, tail: -12 * k, eye: a > .4 ? 'shut' : f > 12 && f < 36 ? 'wide' : f > 38 && f < 50 ? 'happy' : 'calm', ly: f > 12 && f < 24 ? -1 : f > 28 && f < 38 ? 1 : 0, lx: f > 26 && f < 38 ? -1 : 0, smile: f > 38 };
 }, fx: (d, f, P) => {
