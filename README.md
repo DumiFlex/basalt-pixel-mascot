@@ -40,7 +40,7 @@ There are 119 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/g
 
 ## Moby
 
-A small whale. Everything you lose is probably in him.
+A small whale, and a fan-made take on the DeepSeek whale. Everything you lose is probably in him.
 
 <p><img src="mascots/moby/gifs/spout.gif" width="200" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="200" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="200" alt="With his pod"></p>
 
@@ -68,7 +68,7 @@ There are also still ones, 128 x 128 pixels, 22 for each of Rollo, Bruno, Gus an
 <script>
   const cobble = new Mascot(document.getElementById('cobble'));
 
-  cobble.play('think', { cycles: 0 });   // loops until you play something else
+  cobble.play('think', { cycles: 0 }); // loops until you play something else
   cobble.play('fireworks').then(() => cobble.play('idle', { cycles: 0 }));
 </script>
 ```
@@ -83,15 +83,15 @@ There are also still ones, 128 x 128 pixels, 22 for each of Rollo, Bruno, Gus an
 
 ## Folders
 
-| Folder | What is in it |
-| --- | --- |
+| Folder                | What is in it                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [`mascots/`](mascots) | One folder per mascot: `art.js` (drawings), `pack.js` (what the player needs to know), `secrets.js`, `gifs/`, `emojis/`. [How to add one](mascots/README.md) |
-| [`player/`](player) | What makes them live on a page: moving, reacting, levels, saving. No libraries |
-| [`plugin/`](plugin) | The DeepSeek Harness plugin |
-| [`dist/`](dist) | The player and all mascots in one file, made by `npm run build` |
-| [`test/`](test) | Tests, run with `npm test` |
-| [`site/`](site) | The live pages' script, styles and pictures; the `.html` pages stay in the root for GitHub Pages |
-| [`tools/`](tools) | Builds the files above, checks an animation for jumps and clipping, draws contact sheets, makes the GIFs |
+| [`player/`](player)   | What makes them live on a page: moving, reacting, levels, saving. No libraries                                                                               |
+| [`plugin/`](plugin)   | The DeepSeek Harness plugin                                                                                                                                  |
+| [`dist/`](dist)       | The player and all mascots in one file, made by `npm run build`                                                                                              |
+| [`test/`](test)       | Tests, run with `npm test`                                                                                                                                   |
+| [`site/`](site)       | The live pages' script, styles and pictures; the `.html` pages stay in the root for GitHub Pages                                                             |
+| [`tools/`](tools)     | Builds the files above, checks an animation for jumps and clipping, draws contact sheets, makes the GIFs                                                     |
 
 To run the pages on your computer, serve the folder (`python -m http.server`) and open `index.html`, or `rollo.html`, `bruno.html`, `gus.html`, `moby.html` or `together.html`.
 
@@ -108,4 +108,6 @@ python tools/emojis.py gus                      # his emojis again
 
 ## Credits
 
-Cobble is fan art. The Basalt character belongs to the Basalt project, and this repository is not an official part of it. The code is under the [MIT license](LICENSE).
+Cobble is fan art. The character belongs to the [Basalt](https://github.com/jesdga95/basalt) project. Moby is a fan-made take on the DeepSeek whale, in a drawing of our own. This repository is not connected to Basalt or DeepSeek.
+
+The code and the drawings are under the [MIT license](LICENSE), except Cobble's drawings, which it does not cover. [NOTICE.md](NOTICE.md) has the details.

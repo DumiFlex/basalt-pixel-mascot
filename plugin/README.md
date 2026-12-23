@@ -43,7 +43,7 @@ It works on its own and next to the Claude Code Style plugin.
 
 It reads the state of your chats in this window (running, waiting, done), not what is written in them. Settings and progress are kept in your DSH profile and in this browser. It sends nothing anywhere.
 
-Cobble is fan art: the character belongs to the [Basalt](https://github.com/jesdga95/basalt) project, which this plugin is not part of.
+Cobble is fan art: the character belongs to the [Basalt](https://github.com/jesdga95/basalt) project. Moby is a fan-made take on the DeepSeek whale. This plugin is not connected to Basalt or DeepSeek. The MIT license covers everything except Cobble's drawings, see NOTICE.md.
 
 ## Install
 
