@@ -94,19 +94,21 @@ export class Pet {
   }
   homeX(s = this.ground) {
     const [a, b] = this.range(s),
-      n = Math.max(0, this.world.pets.indexOf(this)),
-      gap = this.pack.body.w * this.world.unit * 1.7,
+      mine = this.world.pets.indexOf(this),
+      /* side by side, each with the room it needs */
+      along = this.world.pets.slice(0, Math.max(0, mine)).reduce((sum, p) => sum + p.half + this.half + 14 * this.world.unit, 0),
       side = this.world.settings.side,
       at = this.own.at;
     if (at !== null && s.place === this.own.place) return a + (b - a) * at;
-    if (side === 'middle') return clamp((a + b) / 2 + n * gap, a, b);
+    if (side === 'middle') return clamp((a + b) / 2 + along, a, b);
     return (side === 'auto' ? this.world.homeSide(s.place) : side) === 'left'
-      ? Math.min(b, a + 18 + n * gap)
-      : Math.max(a, b - 18 - n * gap);
+      ? Math.min(b, a + 18 + along)
+      : Math.max(a, b - 18 - along);
   }
-  /* x, or the nearest spot where it stands in front of nothing */
+  /* x, or the nearest spot where it stands in front of nothing and nobody */
   free(x, s = this.ground) {
-    return this.world.covers(this, x, s) ? (this.world.clear(this, s, x) ?? x) : x;
+    const w = this.world;
+    return w.covers(this, x, s) || w.crowded(this, x, s) ? (w.clear(this, s, x) ?? x) : x;
   }
   arrive() {
     const s = this.fallback();
@@ -467,7 +469,7 @@ export class Pet {
       if (to.key !== this.on) {
         this.go(async () => {
           if (w.surface(this.on)) await this.jump(to);
-          else this.land(to, this.homeX(to));
+          else this.land(to, this.free(this.homeX(to), to));
         });
         return;
       }

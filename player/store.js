@@ -117,7 +117,7 @@ export function createMascots({ packs, places, key = 'pixel-mascots', defaults =
       for (const p of s.world?.pets || [])
         if (!p.held) {
           const f = p.fallback();
-          p.go(() => p.jump(f, p.homeX(f)));
+          p.go(() => p.jump(f, p.free(p.homeX(f), f)));
         }
     },
     mount(layer) {

@@ -116,7 +116,7 @@ export class World {
       if (s.pets.includes(pack.id) && !this.pets.some(p => p.id === pack.id)) {
         const p = new Pet(this, pack);
         this.pets.push(p);
-        p.x = p.homeX();
+        p.x = p.free(p.homeX());
         p.react(this.state.state);
       }
     for (const p of this.pets) p.dressUp();
@@ -205,7 +205,9 @@ export class World {
     return free(true) ?? free(false);
   }
   crowded(p, x, s) {
-    return this.pets.some(q => q !== p && !q.air && q.key === s.key && Math.abs(q.x - x) < (q.half + p.half) * 0.8);
+    return this.pets.some(
+      q => q !== p && !q.gone && (!q.air || q.busy === 'hello') && q.key === s.key && Math.abs(q.x - x) < (q.half + p.half) * 0.8,
+    );
   }
   /* the lowest thing overhead, for secrets that need something to hang from */
   above(x) {
