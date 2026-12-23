@@ -88,8 +88,18 @@ export class Pet {
     return !this.air && !!this.ground.hang;
   }
   fallback() {
-    const l = this.world.standing(this);
-    return l.find(s => s.place === this.own.place && !s.hang) || l.find(s => !s.hang) || this.world.surface('floor');
+    const l = this.world.reach(this).filter(s => !s.hang),
+      free = l.filter(s => this.world.roomy(this, s));
+    for (const q of [free, l]) {
+      const s = q.find(x => x.place === this.own.place) || q.find(x => !x.high);
+      if (s) return s;
+    }
+    return this.world.surface('floor');
+  }
+  /* a place everybody gets to, for what it leaves behind */
+  shelf() {
+    const s = this.ground;
+    return s.hang || s.high ? this.world.reach(this).find(q => !q.hang && !q.high) || this.world.surface('floor') : s;
   }
   range(s = this.ground) {
     const a = s.x0 + this.half,
@@ -117,13 +127,14 @@ export class Pet {
   arrive() {
     const s = this.fallback();
     this.on = s.key;
+    this.heading = '';
     this.x = this.free(this.homeX(s), s);
     this.y = s.y;
     this.go(async () => {
       if (!this.world.still) {
         this.y = s.y - 120;
         this.air = true;
-        await this.fall();
+        await this.fall(0, 0, s.key);
       }
       await this.act('hello');
     }, 'hello');
@@ -132,12 +143,14 @@ export class Pet {
     const s = this.ground,
       [a, b] = this.range(s);
     this.own.place = s.place;
+    this.perched = now() + (s.high || s.hang ? 600000 : 0); // you put it there, so it stays a while
     this.own.at = b > a ? clamp((this.x - a) / (b - a), 0, 1) : 0;
     this.world.store();
   }
   /* ---- one thing at a time: a new wish ends the old one ----
      An interrupted story is never resumed; what it waits for simply never happens. */
   async go(fn, busy = 'act') {
+    this.heading = ''; // the place it is jumping to
     const r = ++this.run,
       dozing = this.asleep;
     this.moves = [];
@@ -445,7 +458,7 @@ export class Pet {
     });
   }
   /* falls like what it is, and lands on the first place below that it may stand on */
-  async fall(vx = 0, vy = 0) {
+  async fall(vx = 0, vy = 0, onto = null) {
     const w = this.world;
     this.air = true;
     this.side = 0;
@@ -473,7 +486,15 @@ export class Pet {
       s =
         w
           .standing(this)
-          .filter(q => !q.hang && this.x >= q.x0 - 4 && this.x <= q.x1 + 4 && before <= q.y + 3 && this.y >= q.y)
+          .filter(
+            q =>
+              !q.hang &&
+              (!onto || q.key === onto) &&
+              this.x >= q.x0 - 4 &&
+              this.x <= q.x1 + 4 &&
+              before <= q.y + 3 &&
+              this.y >= q.y,
+          )
           .sort((a, b) => a.y - b.y)[0] || null;
       if (!s && this.y < low) return false;
       this.y = s ? s.y : low;
@@ -502,6 +523,7 @@ export class Pet {
   land(s, x = this.x) {
     const [a, b] = this.range(s);
     this.on = s.key;
+    this.heading = '';
     this.air = false;
     this.side = 0;
     this.x = clamp(x, a, b);
@@ -519,6 +541,7 @@ export class Pet {
       this.land(s, x);
       return;
     }
+    this.heading = s.key; // the others count this one there already
     await this.away();
     if (Math.abs(x - x0) > 4) this.dir = x > x0 ? 1 : -1;
     if (this.flies && !anim && !hang && (Math.abs(x - x0) > 220 || y0 - s.y > 90)) {
@@ -653,8 +676,22 @@ export class Pet {
     }
     this.inWay ||= t;
     if (t - this.inWay < 600) return false;
-    const x = w.clear(this, s);
+    const x = w.clear(this, s),
+      full = this !== w.pets[0] && !w.roomy(this, s);
     this.inWay = x === undefined ? t + 8000 : 0;
+    if ((x === undefined || full) && !s.hang) {
+      /* no room for everybody here: somewhere else then */
+      const to = w
+        .reach(this)
+        .find(q => q.key !== s.key && !q.hang && w.roomy(this, q) && w.clear(this, q, this.x) !== undefined);
+      if (to) {
+        this.go(async () => {
+          await this.jump(to, w.clear(this, to, this.x));
+          await this.back();
+        });
+        return true;
+      }
+    }
     if (x === undefined || Math.abs(x - this.x) < 5) return false;
     this.go(async () => {
       await this.walk(x);
@@ -683,10 +720,13 @@ export class Pet {
   stroll(k) {
     this.go(async () => {
       const w = this.world,
-        others = w.standing(this).filter(s => s.key !== this.on && (!s.hang || this.pack.hang));
-      if (others.length && Math.random() < (k === 1 ? 0.4 : k > 0.4 ? 0.15 : 0)) {
-        const s = one(others);
+        others = now() < this.perched ? [] : w.reach(this).filter(s => s.key !== this.on && (s.hang || w.roomy(this, s))),
+        up = others.filter(s => s.high || s.hang),
+        far = this.flies || this.pack.hang ? 0.3 : 0.15; // whoever can get up there likes it up there
+      if (others.length && Math.random() < (k === 1 ? 0.4 : k > 0.4 ? far : 0)) {
+        const s = one(up.length && Math.random() < 0.6 ? up : others);
         await this.jump(s, clamp(this.x, s.x0, s.x1));
+        if (s.high || s.hang) this.perched = now() + 90000 + Math.random() * 180000;
       }
       const s = this.ground,
         [a, b] = this.range(s),

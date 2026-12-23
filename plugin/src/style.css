@@ -320,3 +320,8 @@
 .pxm-ui .pxm-shut small {
   color: var(--pxm-text-soft);
 }
+.pxm-ui .pxm-tip {
+  display: block;
+  color: var(--dsw-alias-label-tertiary, #888);
+  font-size: 11px;
+}

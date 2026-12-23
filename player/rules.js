@@ -55,8 +55,9 @@ const count = v => (Number.isFinite(v) ? clamp(Math.floor(v), 0, 1e7) : 0);
 const only = (list, known) => known.filter(x => Array.isArray(list) && list.includes(x));
 
 /* Whatever is stored, what comes out is usable: an odd value falls back to its default.
+   fresh: places that came later, for settings from before those were kept track of.
    ids: the mascots there are. places: where they may stand here. defaults: what this host starts with. */
-export function cleanSettings(raw, { ids, places, defaults = {} }) {
+export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
   const s = raw && typeof raw === 'object' ? raw : {},
     out = { ...DEFAULTS, pets: ids.slice(0, 1), places: places.slice(0, 1), ...defaults };
   for (const k in CHOICES) if (CHOICES[k].includes(s[k])) out[k] = s[k];
@@ -65,7 +66,13 @@ export function cleanSettings(raw, { ids, places, defaults = {} }) {
   if (Number.isFinite(s.helpers)) out.helpers = clamp(Math.round(s.helpers), 0, MAX_HELPERS);
   for (const k of ['quietFrom', 'quietTo']) if (isTime(s[k])) out[k] = s[k];
   if (Array.isArray(s.pets)) out.pets = only(s.pets, ids);
-  if (only(s.places, places).length) out.places = only(s.places, places);
+  /* a place that is new since these were saved starts as this host has it */
+  const saved = only(s.places, places),
+    later = places.filter(
+      p => (Array.isArray(s.knows) ? !s.knows.includes(p) : fresh.includes(p)) && defaults.places?.includes(p),
+    );
+  if (saved.length) out.places = only([...saved, ...later], places);
+  out.knows = places;
   return out;
 }
 

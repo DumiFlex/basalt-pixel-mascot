@@ -22,6 +22,14 @@ test('odd settings fall back to their defaults', () => {
   assert.equal(s.quietFrom, '');
   for (const odd of [null, 7, 'x', []]) assert.equal(cleanSettings(odd, here).pets[0], 'cobble');
 });
+test('a place that came later starts as the host has it, one switched off stays off', () => {
+  const at = { ids: ['cobble'], places: ['box', 'sidebar', 'chat'], defaults: { places: ['box', 'sidebar', 'chat'] } },
+    places = (raw, o) => cleanSettings(raw, { ...at, ...o }).places;
+  assert.deepEqual(places({ places: ['box'], knows: ['box', 'sidebar'] }), ['box', 'chat']);
+  assert.deepEqual(places({ places: ['box'] }, { fresh: ['chat'] }), ['box', 'chat']);
+  assert.deepEqual(places({ places: ['box'], knows: ['box', 'sidebar', 'chat'] }), ['box']);
+  assert.deepEqual(places({ places: ['box'], knows: ['box'] }, { defaults: { places: ['box'] } }), ['box']);
+});
 test('no mascot at all is a valid choice', () => assert.deepEqual(cleanSettings({ pets: [] }, here).pets, []));
 test('quiet hours can run past midnight', () => {
   const at = h => new Date(2026, 0, 5, h),

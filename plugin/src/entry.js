@@ -4,6 +4,7 @@ import { createMascots, css, packs } from '../../player/all.js';
 import own from './style.css';
 import { createSignals } from './signals.js';
 import { createUi } from './ui.js';
+import { spots, typing } from './spots.js';
 import { say } from './words.js';
 
 const NAME = 'dsh-pixel-mascots',
@@ -58,8 +59,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots'],
       apply(ctx) {
-        const marks = { box: new Set(), sidebar: new Set() },
-          on = k => ({ id: k, elements: () => [...marks[k]] });
+        const marks = { box: new Set(), sidebar: new Set() };
         let signals = null,
           side = null;
         /* DSH marks the message box itself; the line above it is only the second best, because it can be wider or further up */
@@ -67,8 +67,17 @@ window.__ModuleLoader__.load({
           id: 'box',
           elements: () => {
             const l = document.querySelectorAll('[data-composer-card]');
-            return l.length ? [...l] : [...marks.box];
+            return l.length ? [...l] : marks.box.size ? [...marks.box] : typing();
           },
+        };
+        /* the sidebar ends where its list does; a look that moves things there may hide our own line */
+        const foot = {
+          id: 'sidebar',
+          elements: () => {
+            const l = document.querySelectorAll('[data-sidebar-scrollport]');
+            return l.length ? [...l] : [...marks.sidebar];
+          },
+          at: e => e.getBoundingClientRect()[e.hasAttribute('data-sidebar-scrollport') ? 'bottom' : 'top'],
         };
         const store = createMascots({
           packs,
@@ -93,8 +102,10 @@ window.__ModuleLoader__.load({
             return true;
           },
           quakes: () => document.getElementById('root'),
-          places: [box, { id: 'floor' }, on('sidebar'), { id: 'ceiling', hang: true }],
+          places: [box, { id: 'floor' }, foot, ...spots()],
+          defaults: { places: ['box', 'sidebar', 'chat', 'cards', 'ceiling'] },
         });
+        if (localStorage.getItem(`${NAME}.debug`)) window.pixelMascots = store; // to look inside from the console
         const start = layer => {
           const stop = store.mount(layer),
             w = store.world;

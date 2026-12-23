@@ -25,7 +25,12 @@ export function createMascots({
   quakes,
 }) {
   const ears = new Set(),
-    rules = { ids: packs.map(p => p.id), places: places.map(p => p.id), defaults };
+    rules = {
+      ids: packs.map(p => p.id),
+      places: places.map(p => p.id),
+      fresh: places.filter(p => p.fresh).map(p => p.id),
+      defaults,
+    };
   const read = k => {
       try {
         return JSON.parse(localStorage.getItem(`${key}.${k}`));

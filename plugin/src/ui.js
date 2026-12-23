@@ -459,7 +459,7 @@ export function createUi(React, store, marks, start) {
       ),
       group(
         t('sPlace'),
-        h('div', null, t('places')),
+        h('div', null, t('places'), h('small', { className: 'pxm-tip' }, t('placesHelp'))),
         h(
           'div',
           { className: 'pxm-field', style: { justifyContent: 'flex-start', flexWrap: 'wrap' } },

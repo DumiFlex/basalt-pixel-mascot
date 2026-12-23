@@ -3,7 +3,7 @@ Little pixel mascots that live in your window. They stand on the message box, sh
 ## Who is in it
 
 - **Cobble**, a small boulder with a big hat
-- **Rollo**, a chameleon who can also hang from the top of the window
+- **Rollo**, a chameleon who can also hang from the title bar
 - **Bruno**, a capybara with a bird on his head that does all the work
 - **Gus**, a goose who takes things that are not his
 
@@ -17,11 +17,13 @@ Show one, or all of them at once.
 - **Finds.** Every mascot has its own secrets and achievements.
 - **Quiet.** Let them sit still, only peek over the edge, or hide, always or between two hours. By default they hold still while you type.
 
+Gus flies up to your messages and to the cards in the sidebar, Rollo hangs under the title bar, and you can put anybody anywhere. When a page goes away under their feet they fall, and climb back.
+
 They walk away from buttons they are standing in front of, and turn see-through when your pointer is on one.
 
 ## Use it
 
-Right-click a mascot, or press the dots beside it, to open its panel. The settings are there and on this page: which mascots, their size, where they may go, how much they wander, how many things they leave around and more.
+Right-click a mascot, or press the dots beside it, to open its panel. In a chat it opens as a tab of the right sidebar (DSH's own or the one from dsh-better-sidebar), elsewhere as a small window; a setting keeps it a window everywhere. Under Settings, Start over wipes the progress of one mascot or all of them. The settings are there and on this page: which mascots, their size, where they may go, how much they wander, how many things they leave around and more.
 
 It works on its own and next to the Claude Code Style plugin.
 

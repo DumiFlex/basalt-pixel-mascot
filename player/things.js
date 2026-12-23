@@ -127,7 +127,7 @@ const N = 9,
   });
 export class Ball {
   constructor(world, pet) {
-    const s = pet.roof ? pet.fallback() : pet.ground,
+    const s = pet.shelf(),
       [a, b] = pet.range(s);
     Object.assign(this, {
       world,

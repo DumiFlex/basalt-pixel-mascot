@@ -27,6 +27,7 @@ mascots.world.onState({ state: 'thinking', helpers: [], waiting: null });
 mascots.world.onMoment('done');
 ```
 
+- **Places**: `elements` gives what they stand on, asked again as the page changes. `hang: true` is for those who hang. `high: true` is for places only fliers go to by themselves; the others can be put there. `at: element => y` says where the edge is when it isn't the top (the bottom for `hang`). `fresh: true` marks a place you added later, so it also starts for people with older settings.
 - **States**: `idle` `thinking` `writing` `tool` `subagents` `compacting` `waiting`. `helpers` lists ids, one little one each. `waiting` is what `onOpen` gets.
 - **Moments**: `done` `failed` `tool`
 - **Settings**: `mascots.settings`, `set({ size: 'large' })`, `reset()`. All of them are in [`rules.js`](rules.js).

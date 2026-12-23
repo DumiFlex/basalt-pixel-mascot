@@ -11,7 +11,11 @@ import { Ball, Things } from './things.js';
 const CONTROLS =
   'button, input, select, textarea, [role=button], [role=radio], [role=checkbox], [role=option], [role=menuitem], [role=tab], [contenteditable=true]';
 export class World {
-  /* places: [{ id, elements(), hang }] in the order they are preferred. 'floor' and 'ceiling' are the edges of the layer and are always there. */
+  /* places: [{ id, elements(), hang, high, at(element) }] in the order they are preferred.
+       hang   they hang under it instead of standing on it
+       high   only those who fly get there on their own, the others when you put them there
+       at     where the edge is, in window pixels, when it isn't the top (or with hang the bottom) of the element
+     'floor' and 'ceiling' are the edges of the layer, unless their place finds elements of its own. */
   constructor({
     layer,
     packs,
@@ -178,19 +182,19 @@ export class World {
     this.measured = this.last;
     const b = this.layer.getBoundingClientRect(),
       out = [],
-      add = (place, key, x0, x1, y, hang) => out.push({ place, key, x0, x1, y, hang: !!hang });
+      add = (place, key, x0, x1, y, { hang, high } = {}) => out.push({ place, key, x0, x1, y, hang: !!hang, high: !!high });
     for (const p of this.places)
       for (const e of p.elements?.() || []) {
         const r = e.isConnected && this.shown(e) ? e.getBoundingClientRect() : null;
         if (!r || r.width < 60 || r.right < b.left + 60 || r.left > b.right - 60) continue;
-        const y = (p.hang ? r.bottom : r.top) - b.top;
+        const y = (p.at?.(e) ?? (p.hang ? r.bottom : r.top)) - b.top;
         if (y < 0 || y > b.height + 1 || (!p.hang && y < 40)) continue;
         let n = this.ids.get(e);
         if (!n) this.ids.set(e, (n = ++this.count_));
-        add(p.id, `${p.id}#${n}`, Math.max(0, r.left - b.left), Math.min(b.width, r.right - b.left), y, p.hang);
+        add(p.id, `${p.id}#${n}`, Math.max(0, r.left - b.left), Math.min(b.width, r.right - b.left), y, p);
       }
     add('floor', 'floor', 0, b.width, b.height);
-    add('ceiling', 'ceiling', 0, b.width, 0, true);
+    if (!out.some(s => s.place === 'ceiling')) add('ceiling', 'ceiling', 0, b.width, 0, { hang: true });
     return (this.all = out);
   }
   /* Another page may lie over an element that is still there, or it is only hidden: nobody stands on that. A small menu
@@ -223,6 +227,15 @@ export class World {
     return this.surfaces().find(s => s.key === key);
   }
   /* where this mascot may be right now, best first */
+  /* the ones it gets to without you */
+  reach(pet) {
+    return this.standing(pet).filter(s => s.hang || ((!s.high || pet.flies) && s.y > pet.tall * pet.cell * 0.9));
+  }
+  /* is there room for one more? */
+  roomy(pet, s) {
+    const l = this.pets.filter(p => p !== pet && !p.gone && (p.heading || p.on) === s.key);
+    return l.reduce((sum, p) => sum + p.half * 1.7, pet.half * 1.7) <= s.x1 - s.x0;
+  }
   standing(pet) {
     const l = this.surfaces().filter(s => this.settings.places.includes(s.place) && (!s.hang || pet.pack.hang));
     return l.some(s => !s.hang) ? l : [...l, this.surface('floor')];
