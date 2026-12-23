@@ -27,6 +27,7 @@ Start with one, end up with all of them at once.
 - **Seasons.** New Year, Valentine's, spring, Easter, summer, autumn, Halloween, Christmas and winter each bring everybody something to wear. It is free once the season is here and stays theirs, or you buy it earlier. In festive times they put on something small by themselves, another thing every day, and the whole costume on the day itself.
 - **Moving in.** You choose your first mascot. The others follow as those you have gain levels, or sooner for 5 coins. A setting opens everything right away.
 - **Finds.** Every mascot has its own secrets and achievements. One you have found can be switched off, so that it only plays when you click it.
+- **Your own.** Under Settings, _Add a mascot_ takes a mascot file, a Codex pet, or a sheet from Aseprite. You see it move before it moves in, and read what is wrong when something is. Two animations are enough to begin with, and a list of steps gives it easter eggs, special moves and scenes with the others. [Make one](https://dumiflex.github.io/pixel-mascots/make.html): no programming needed.
 - **Quiet.** Let them sit still, only peek over the edge, or hide, always or between two hours. By default they hold still while you type.
 
 Gus flies up to your messages and to the cards in the sidebar, Rollo hangs under the title bar, and you can put anybody anywhere. When a page goes away under their feet they fall, and climb back.
@@ -42,6 +43,8 @@ It works on its own and next to the Claude Code Style plugin.
 ## What it reads and keeps
 
 It reads the state of your chats in this window (running, waiting, done), not what is written in them. Settings and progress are kept in your DSH profile and in this browser. It sends nothing anywhere.
+
+Mascots you add yourself are files in `pixel-mascots` in your DSH home (`~/.dsh`), so every browser has them. Only you can reach them while signed in. Where DSH has no web server, this browser keeps them. A mascot file holds pictures and a list of steps, and nothing in it is ever run as a program.
 
 Cobble is fan art: the character belongs to the [Basalt](https://github.com/jesdga95/basalt) project. Moby is a fan-made take on the DeepSeek whale. This plugin is not connected to Basalt or DeepSeek. The MIT license covers everything except Cobble's drawings, see NOTICE.md.
 

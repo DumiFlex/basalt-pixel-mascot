@@ -63,3 +63,27 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `little.js` `things.js` | Helpers, things, food and the ball                       |
 | `rules.js` `book.js`    | Levels, saving, secrets and achievements, without a page |
 | `icons.js`              | The pictures of the achievements                         |
+
+## Mascots people add themselves
+
+`createShelf` keeps them, `open` reads their files, and the store takes them in and out while the page is open.
+
+```js
+import { createShelf } from './pixel-mascots.mjs';
+
+const shelf = createShelf({ store: mascots, name: 'my-app', url: 'my-app/files' }); // without url, or when nothing answers there: this browser keeps them
+const stop = shelf.start(); // reads what is kept
+
+const found = await shelf.look(input.files); // a .mascot, its files one by one, a Codex pet, or Aseprite's sheet and JSON
+if (found.pack)
+  await shelf.keep(found); // it moves in; `found.old` is the one it replaces
+else show(found.problems); // [{ at: 'animations.walk.row', text: 'is 7, but ...', level: 'error' }]
+
+shelf.bytes('morel'); // its file, to save
+await shelf.remove('morel');
+```
+
+- What `url` has to answer is in [`plugin/files.js`](../plugin/files.js). `shelf.broken` lists files that are kept but can't be used, `shelf.shared` says whether the host keeps them.
+- They need no room and aren't counted for `starter`. `pack.custom` is true for them. Settings and progress wait when one is taken out or not read yet.
+- `mascots.world.together.nameOf(id)` is what a scene is called that one of them brought.
+- The format is one table in [`format.js`](format.js): the check, the schema, the guide and the page all come from it. [`custom.js`](custom.js) makes a pack of it, [`steps.js`](steps.js) plays the steps.

@@ -46,6 +46,12 @@ A small whale, and a fan-made take on the DeepSeek whale. Everything you lose is
 
 There are 123 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
 
+## Your own
+
+<p><img src="starter/trampoline.gif" width="420" alt="Gus bouncing on Morel, a mushroom from the starter file"></p>
+
+Draw at least two animations, write down what it can do, and it lives with the others: **[make your own](https://dumiflex.github.io/pixel-mascots/make.html)**. No programming. The starter is in [`starter/`](starter), with [every field](starter/FORMAT.md). Codex pets and sheets from Aseprite work too.
+
 ## Emojis
 
 The GIFs of Rollo, Bruno, Gus and Moby are cut close around what happens in them, so they work as emojis on Discord. One that is over Discord's 256 KB has a lighter copy in `gifs/small/`.
@@ -88,6 +94,7 @@ There are also still ones, 128 x 128 pixels, 22 for each of Rollo, Bruno, Gus an
 | [`mascots/`](mascots) | One folder per mascot: `art.js` (drawings), `pack.js` (what the player needs to know), `secrets.js`, `gifs/`, `emojis/`. [How to add one](mascots/README.md) |
 | [`player/`](player)   | What makes them live on a page: moving, reacting, levels, saving. No libraries                                                                               |
 | [`plugin/`](plugin)   | The DeepSeek Harness plugin                                                                                                                                  |
+| [`starter/`](starter) | A mascot made of pictures to start your own from, and every field of the format                                                                              |
 | [`dist/`](dist)       | The player and all mascots in one file, made by `npm run build`                                                                                              |
 | [`test/`](test)       | Tests, run with `npm test`                                                                                                                                   |
 | [`site/`](site)       | The live pages' script, styles and pictures; the `.html` pages stay in the root for GitHub Pages                                                             |

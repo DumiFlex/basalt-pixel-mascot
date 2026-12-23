@@ -1,5 +1,7 @@
 # Adding a mascot
 
+This is about mascots drawn in code that come with the project. For one made of pictures that people add themselves, see [starter](../starter/README.md).
+
 A mascot is a folder here with up to four plain scripts. `npm run build` finds every folder that has a `pack.js`, and nothing outside the folder has to change.
 
 | File         | What is in it                                                                                                                     |
