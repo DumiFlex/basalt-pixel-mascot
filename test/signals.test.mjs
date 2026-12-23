@@ -4,7 +4,7 @@ import { phaseOf, readStatus } from '../plugin/src/signals.js';
 
 const base = { session: 'a', status: new Map(), list: { ids: ['a', 'b'], byId: {} }, phase: null, compacting: false };
 const kids = (...ids) => ({ a: { values: { subagentCatalog: ids.map(id => ({ id })) } } });
-test('nothing going on', () => assert.deepEqual(readStatus(base), { state: 'idle', waiting: null, helpers: [] }));
+test('nothing going on', () => assert.deepEqual(readStatus(base), { state: 'idle', waiting: null, here: false, helpers: [] }));
 test('a host that tells nothing', () =>
   assert.equal(readStatus({ session: null, status: null, list: null, phase: null, compacting: false }).state, 'idle'));
 test('the open chat', () => {

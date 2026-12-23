@@ -11,16 +11,18 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 
 const mascots = createMascots({
   packs,
-  key: 'my-app',                                                     // where this browser keeps things
+  key: 'my-app', // where this browser keeps things
   places: [
-    { id: 'bar', elements: () => document.querySelectorAll('.bar') },   // they stand on its top edge
-    { id: 'floor' },                                                    // the edges of the layer are built in
+    { id: 'bar', elements: () => document.querySelectorAll('.bar') }, // they stand on its top edge
+    { id: 'floor' }, // the edges of the layer are built in
     { id: 'ceiling', hang: true },
   ],
-  onOpen: id => {},                                                  // somebody pressed "needs you"
+  onOpen: id => {}, // somebody pressed "needs you"
+  onPanel: (id, tab) => false, // show its panel your own way and return true; otherwise the store's `open` is set
+  quakes: () => document.body, // what shakes when something heavy lands (setting `shake`)
 });
 
-const stop = mascots.mount(layer);      // an empty element over the page
+const stop = mascots.mount(layer); // an empty element over the page
 mascots.world.onState({ state: 'thinking', helpers: [], waiting: null });
 mascots.world.onMoment('done');
 ```
@@ -38,12 +40,12 @@ mascots.world.onMoment('done');
 
 They stay out of the way: a mascot in front of a button walks aside, and turns see-through while the pointer is on that button. People who ask for less motion get still poses.
 
-| File | What it does |
-| --- | --- |
-| `store.js` | Settings and progress, the front door |
-| `world.js` | The layer: places, clock, what the page says |
-| `pet.js` | One mascot: moving, reacting, your hand |
-| `animator.js` | Plays the drawings and changes smoothly between them |
-| `scene.js` | The stage for secrets |
-| `little.js` `things.js` | Helpers, things, food and the ball |
-| `rules.js` `book.js` | Levels, saving, secrets and achievements, without a page |
+| File                    | What it does                                             |
+| ----------------------- | -------------------------------------------------------- |
+| `store.js`              | Settings and progress, the front door                    |
+| `world.js`              | The layer: places, clock, what the page says             |
+| `pet.js`                | One mascot: moving, reacting, your hand                  |
+| `animator.js`           | Plays the drawings and changes smoothly between them     |
+| `scene.js`              | The stage for secrets                                    |
+| `little.js` `things.js` | Helpers, things, food and the ball                       |
+| `rules.js` `book.js`    | Levels, saving, secrets and achievements, without a page |

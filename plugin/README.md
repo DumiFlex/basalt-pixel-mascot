@@ -25,7 +25,7 @@ They walk away from buttons they are standing in front of, and turn see-through 
 
 ## Use it
 
-Right-click a mascot, or press the dots beside it, to open its panel. The settings are there and on this page: which mascots, their size, where they may go, how much they wander, how many things they leave around and more.
+Right-click a mascot, or press the dots beside it, to open its panel. In a chat it opens as a tab of the right sidebar (DSH's own or the one from dsh-better-sidebar), elsewhere as a small window; a setting keeps it a window everywhere. Under Settings, Start over wipes the progress of one mascot or all of them. The settings are there and on this page: which mascots, their size, where they may go, how much they wander, how many things they leave around and more.
 
 It works on its own and next to the Claude Code Style plugin.
 

@@ -23,7 +23,7 @@ const frame = (id, f, o = {}) => {
   if (id === 'star-alone') { const d = layer(); ox = OX; oy = OY; ITEMS.star(d, 26, 14, f); return d; }
   const was = o.from, k = was?.P ? o.mix : 1, last = was?.P?._, opts = { ...o, joined: JOIN[last?.id]?.includes(id) }, P = poseAt(id, f, opts);
   if (k < 1) { for (const key in REST) P[key] = lerp(was.P[key], P[key], ease(k)); if (A[last.id].curl && !A[id].curl && k < .8) curl(P, .8 - k); }
-  if (OWN_HATS.includes(o.outfit) && !P.hat) { P.hat = o.outfit; opts.outfit = 'plain'; }
+  if (OWN_HATS.includes(o.outfit) && !P.hat) { P.hat = o.outfit; P.bare = o.outfit === 'none'; opts.outfit = 'plain'; }
   const d = render(P, opts);
   if (k < 1) { if (last.left > 5 && last.id !== id && !opts.joined) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); } if (worn_(was.P) !== worn_(P)) puff(d, k * 5 - 1, 0, 18, 1.2); }
   const c = LAVAS[o.lava]; if (c) for (let i = 0; i < d.length; i++) if (c.has(d[i])) d[i] = c.get(d[i]); d.P = P; d.o = opts; return d;
@@ -35,7 +35,7 @@ const THINGS = [
 ];
 const JOBS = ['hammer', 'read', 'think'];
 PIXEL_MASCOTS.cobble = {
-  id: 'cobble', name: 'Cobble', about: 'A small boulder with a big hat', W, H, feet: { x: 26 + OX, y: FLOOR + 1 + OY }, body: { w: 34, h: 44, over: 10 }, turn: 'dir',
+  id: 'cobble', name: 'Cobble', about: 'A small boulder with a big hat', W, H, feet: { x: 26 + OX, y: FLOOR + 1 + OY }, body: { w: 34, h: 44, over: 10 }, turn: 'dir', heavy: 1,
   anims: { ...Object.fromEntries([...ANIMS, ...Object.keys(SOLO)].map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])) },
   draw: frame, total: (id, cycles = 1) => (id === 'star-alone' ? 48 : total(id, cycles)), intro: id => (A[id]?.item ? PULL : 0), outro: id => (A[id]?.item ? PULL : 0), fps: id => (A[id] ? fpsOf(id) : FPS),
   states: {

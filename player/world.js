@@ -1,6 +1,6 @@
 /* Everything on one transparent layer over a page: the mascots, their helpers, the things they bring and the ball.
    It knows nothing about the page it is on, and nothing about any one mascot. */
-import { el, now, cellOf } from './util.js';
+import { el, now, unitOf } from './util.js';
 import { MAX_SNACKS, XP, inQuietHours, levelOf, one, reached, unlocks } from './rules.js';
 import { collect, watched } from './book.js';
 import { Pet } from './pet.js';
@@ -10,7 +10,6 @@ import { Ball, Things } from './things.js';
 /* what a mascot must never stand in front of for long */
 const CONTROLS =
   'button, input, select, textarea, [role=button], [role=radio], [role=checkbox], [role=option], [role=menuitem], [role=tab], [contenteditable=true]';
-const CELL = { small: 1, medium: 1.5, large: 2, huge: 3 };
 export class World {
   /* places: [{ id, elements(), hang }] in the order they are preferred. 'floor' and 'ceiling' are the edges of the layer and are always there. */
   constructor({
@@ -25,6 +24,7 @@ export class World {
     onOpen = () => {},
     homeSide = () => 'right',
     still,
+    quakes = () => layer,
   }) {
     Object.assign(this, {
       layer,
@@ -37,6 +37,7 @@ export class World {
       onPanel,
       onOpen,
       homeSide,
+      quakes,
       pets: [],
       littles: new Set(),
       toy: null,
@@ -48,6 +49,7 @@ export class World {
       looks: Math.floor(Math.random() * 60),
       state: { state: 'idle', helpers: [], waiting: null },
       ids: new WeakMap(),
+      seen: new WeakMap(),
       count_: 0,
       tops: {},
     });
@@ -71,12 +73,49 @@ export class World {
         touch();
         const b = layer.getBoundingClientRect();
         this.look = { x: e.clientX - b.left, y: e.clientY - b.top };
-        this.pointer = { x: e.clientX, y: e.clientY, down: e.buttons > 0 };
+        this.pointer = { x: e.clientX, y: e.clientY, down: e.buttons > 0, touch: e.pointerType === 'touch' };
         this.yield();
       },
       { passive: true },
     );
-    on('pointerdown', touch, { passive: true });
+    on(
+      'pointerdown',
+      e => {
+        touch();
+        const b = layer.getBoundingClientRect(); // a tap on what one of them says sends it away; what is under it gets the tap as well
+        for (const p of this.pets) {
+          const s = p.bubble && !p.asking && p.said;
+          if (
+            s &&
+            e.clientX - b.left > s.x &&
+            e.clientX - b.left < s.x + s.w &&
+            e.clientY - b.top > s.y &&
+            e.clientY - b.top < s.y + s.h
+          )
+            if (!p.bubble.contains(e.target)) p.hush();
+        }
+      },
+      { passive: true },
+    );
+    /* a finger that is lifted points at nothing any more */
+    const up = e => {
+      if (this.pointer) this.pointer.down = false;
+      this.yield();
+      if (e.pointerType === 'touch') this.pointer = null;
+    };
+    on('pointerup', up, { passive: true });
+    on('pointercancel', up, { passive: true });
+    on('blur', () => {
+      this.pointer = null;
+      this.yield();
+    });
+    on(
+      'pointerout',
+      e => {
+        if (!e.relatedTarget && e.pointerType !== 'touch') this.pointer = null;
+      },
+      { passive: true },
+    );
     on('keydown', touch, true);
     on(
       'input',
@@ -100,7 +139,7 @@ export class World {
   /* ---- settings ---- */
   apply(s) {
     this.settings = s;
-    this.unit = cellOf(CELL[s.size]);
+    this.unit = unitOf(s.size);
     this.layer.classList.toggle('pxm-through', s.through);
     this.layer.classList.toggle('pxm-hidden', this.mode() === 'hidden');
     this.measured = 0;
@@ -119,7 +158,10 @@ export class World {
         p.x = p.free(p.homeX());
         p.react(this.state.state);
       }
-    for (const p of this.pets) p.dressUp();
+    for (const p of this.pets) {
+      p.dressUp();
+      if (!s.bubbles && !p.asking) p.hush();
+    }
     this.things.trim(s.things);
     this.sync();
   }
@@ -139,7 +181,7 @@ export class World {
       add = (place, key, x0, x1, y, hang) => out.push({ place, key, x0, x1, y, hang: !!hang });
     for (const p of this.places)
       for (const e of p.elements?.() || []) {
-        const r = e.isConnected ? e.getBoundingClientRect() : null;
+        const r = e.isConnected && this.shown(e) ? e.getBoundingClientRect() : null;
         if (!r || r.width < 60 || r.right < b.left + 60 || r.left > b.right - 60) continue;
         const y = (p.hang ? r.bottom : r.top) - b.top;
         if (y < 0 || y > b.height + 1 || (!p.hang && y < 40)) continue;
@@ -150,6 +192,32 @@ export class World {
     add('floor', 'floor', 0, b.width, b.height);
     add('ceiling', 'ceiling', 0, b.width, 0, true);
     return (this.all = out);
+  }
+  /* Another page may lie over an element that is still there, or it is only hidden: nobody stands on that. A small menu
+     over a part of it doesn't count. Looked at a few times a second. */
+  shown(e) {
+    const was = this.seen.get(e);
+    if (was && this.last - was.at < 250) return was.ok;
+    const r = e.getBoundingClientRect(),
+      hits = [0.1, 0.35, 0.65, 0.9].map(k => {
+        const l = document.elementsFromPoint?.(r.left + r.width * k, r.top + Math.min(4, r.height / 2)) || [],
+          q = l.find(x => !this.layer.contains(x));
+        return !q || e.contains(q) || q.contains(e) || !this.solid(q, e);
+      }),
+      ok =
+        e.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false &&
+        (r.height < 2 || hits.some(Boolean));
+    this.seen.set(e, { at: this.last, ok });
+    return ok;
+  }
+  /* a page of its own is opaque; a dialog and what darkens the page behind it are not a reason to fall */
+  solid(q, e) {
+    for (let x = q; x && !x.contains(e); x = x.parentElement) {
+      if (x.matches('dialog, [role=dialog], [role=menu], [role=listbox], [aria-modal=true]')) return false;
+      const c = getComputedStyle(x).backgroundColor;
+      if (!/^(transparent|rgba|.*\/)/.test(c)) return true;
+    }
+    return false;
   }
   surface(key) {
     return this.surfaces().find(s => s.key === key);
@@ -167,21 +235,24 @@ export class World {
     if (!e || a) return links && a ? a : null; // text with a link in it scrolls by all the time: no reason to move
     return e.closest(CONTROLS) || (getComputedStyle(e).cursor === 'pointer' ? e : null);
   }
-  /* a control right under the pointer goes first: the mascot in front of it turns see-through and lets the click pass */
+  /* What the pointer is near: a control right under it goes first, so the mascot in front turns see-through and lets the
+     click pass. Its own button shows up beside it and stays solid. */
   yield() {
-    const at = this.pointer;
-    if (!at) return;
-    const b = this.layer.getBoundingClientRect(),
-      x = at.x - b.left,
-      y = at.y - b.top;
+    const at = this.pointer,
+      b = at && this.layer.getBoundingClientRect(),
+      x = at && at.x - b.left,
+      y = at && at.y - b.top,
+      t = now();
     for (const p of this.pets) {
-      const up = p.roof ? y - p.y : p.y - y, // how far from its feet, towards its head
-        near = Math.abs(x - p.x) < p.half + 6 && up > -2 && up < (p.pack.body.h + (p.pack.body.over ?? 8)) * p.cell + 6,
-        on = !p.held && !at.down && near && !!this.control(x, y, true);
-      if (on !== !!p.yields) {
-        p.yields = on;
-        p.root.classList.toggle('pxm-yield', on);
-      }
+      const up = at && (p.roof ? y - p.y : p.y - y), // how far from its feet, towards its head
+        far = at && x - p.x,
+        near = at && Math.abs(far) < p.half + 6 && up > -2 && up < p.high + 6,
+        on = !!near && !p.held && !at.down && !!this.control(x, y, true);
+      if (at && !at.down && !p.silent && !p.air && Math.abs(far) < p.half + 36 && up > -8 && up < p.high + 34)
+        p.nearTo = t + (at.touch ? 3000 : 400);
+      const close = !p.held && !p.silent && t < (p.nearTo || 0);
+      if (on !== !!p.yields) p.root.classList.toggle('pxm-yield', (p.yields = on));
+      if (close !== !!p.close) p.root.classList.toggle('pxm-near', (p.close = close));
     }
   }
   /* would it hide a control there? */
@@ -237,13 +308,23 @@ export class World {
   }
   sync() {
     this.crew.sync(this.mode() === 'hidden' ? [] : this.state.helpers.slice(0, this.settings.helpers));
+    this.ask();
+  }
+  /* The first mascot asks for you, once for every question: after you pressed it, or have the chat open in front of you, that is enough. */
+  ask() {
     const p = this.pets[0],
-      w = this.state.waiting;
-    if (!p) return;
-    if (w && p.asking !== w) {
-      p.say(this.t('needsYou'), () => this.onOpen(w), 0);
-      p.asking = w;
-    } else if (!w && p.asking) p.hush();
+      { waiting: w, here } = this.state;
+    if (w !== this.answered) this.answered = null;
+    const due = !!w && !this.answered;
+    for (const q of this.pets) if (q.asking && (q !== p || !due || q.asking !== w)) q.hush();
+    if (due && p && !p.asking && !p.silent && !p.air && !p.scene)
+      p.say(this.t('needsYou'), () => this.answer(), here ? 5000 : 0, w);
+  }
+  answer() {
+    const w = this.state.waiting;
+    this.answered = w;
+    this.ask();
+    if (w) this.onOpen(w);
   }
   nextLook() {
     return this.looks++;
@@ -290,11 +371,11 @@ export class World {
     p.telling = true;
     const next = () => {
       const s = p.queue.shift();
-      if (!s || this.gone) {
+      if (!s || this.gone || p.dead) {
         p.telling = false;
         return;
       }
-      if (p.scene || p.gone || p.air) {
+      if (p.scene || p.air || p.silent) {
         p.queue.unshift(s);
         setTimeout(next, 400);
         return;
@@ -313,7 +394,7 @@ export class World {
     if (b === a) return;
     const list = this.settings.unlocked ? [] : unlocks(p.pack, a, b),
       up = (tries = 0) => {
-        if (this.gone || tries > 40) return;
+        if (this.gone || p.dead || tries > 40) return;
         if (p.held || p.air || p.busy === 'secret' || p.busy === 'moment') setTimeout(() => up(tries + 1), 1500);
         else p.growUp(b, list);
       };
@@ -329,6 +410,27 @@ export class World {
       if (pet.roof) pet.go(() => pet.down()); // nobody plays ball from up there
       this.toy = new Ball(this, pet);
     }
+  }
+  /* somebody heavy came down: only when you asked for it. Everything that stands around jumps */
+  quake(from, force = 1, asked = false) {
+    if ((!this.settings.shake && !asked) || this.still) return;
+    const px = 5 + 7 * force;
+    this.quakes()?.animate(
+      [0, px, -px * 0.6, px * 0.35, -px * 0.2, 0].map(y => ({ transform: `translateY(${y}px)` })),
+      { duration: 340 },
+    );
+    for (const t of this.things.set) {
+      t.alt = Math.max(1, t.alt);
+      t.v = -(260 + 260 * force * Math.random());
+    }
+    for (const l of this.littles) if (!l.lift && !l.leaving) l.hop(16 + 26 * force);
+    if (this.toy && !this.toy.held) this.toy.vy = -500 * force;
+    for (const p of this.pets)
+      if (p !== from && !p.held && !p.air && !p.silent && !p.roof && !['secret', 'moment', 'group'].includes(p.busy))
+        p.go(async () => {
+          await p.fall(Math.sign(p.x - from.x || 1) * (60 + 200 * force), -380 - 420 * force);
+          await p.back();
+        }, 'drop');
   }
   /* two of them walk up to each other and have a moment */
   meet() {
@@ -367,6 +469,7 @@ export class World {
     this.thought = t;
     this.yield(); // it may have walked there while the pointer stood still
     for (const p of this.pets) p.think(t);
+    this.ask();
     if (this.settings.tidy) this.things.old(this.settings.tidy * 60000);
     const hidden = this.mode() === 'hidden';
     if (hidden !== this.layer.classList.contains('pxm-hidden')) {

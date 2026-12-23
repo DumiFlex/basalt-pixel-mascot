@@ -88,15 +88,46 @@ export class Little {
     this.dir = x > a ? 1 : -1;
     this.pace = clamp(ms / 1500, 1, 4);
     this.set('walking');
+    this.canvas.classList.add('pxm-back'); // behind the mascot, not across its face
     await this.over(Math.min(1500, ms), t => {
       this.x = lerp(a, x, t);
     });
+    this.canvas.classList.remove('pxm-back');
     this.pace = 1;
+  }
+  /* an end in the middle of the page is an edge to jump off, not a way out */
+  ledge(side) {
+    const s = this.ground;
+    return s.key !== 'floor' && (side > 0 ? s.x1 < this.world.layer.clientWidth - 12 : s.x0 > 12);
+  }
+  /* over the edge and down out of the window, or the same way back up: t runs from standing there to being gone */
+  async leap(side, out) {
+    const s = this.ground,
+      p = this.pack,
+      a = side > 0 ? s.x1 - 6 : s.x0 + 6,
+      b = a + side * 46 * this.world.unit,
+      deep = this.world.layer.clientHeight - s.y + p.h * this.cell,
+      ms = clamp(260 + Math.sqrt(deep) * 26, 420, 1000);
+    this.dir = out ? side : -side;
+    this.set('jumping');
+    this.sink = 0;
+    await this.over(ms, k => {
+      const t = out ? k : 1 - k;
+      this.x = lerp(a, b, t);
+      this.lift = 26 * this.world.unit * hill(Math.min(1, t * 1.6)) - deep * Math.max(0, t * 1.25 - 0.25) ** 2;
+    });
+    if (!out) this.lift = 0;
   }
   async rise() {
     if (!this.aside || this.sink !== 1) return this.up();
     const x = this.x,
       side = this.nearer;
+    if (this.ledge(side)) {
+      await this.leap(side, false);
+      await this.scurry(x);
+      this.set('resting');
+      return;
+    }
     this.x = this.past(side);
     this.side = side;
     this.sink = 0;
@@ -107,6 +138,13 @@ export class Little {
   async duck() {
     if (!this.aside || this.sink) return this.under();
     const side = this.side || this.nearer;
+    if (!this.side && this.ledge(side)) {
+      await this.scurry(side > 0 ? this.ground.x1 - 6 : this.ground.x0 + 6);
+      if (this.ground) await this.leap(side, true);
+      this.lift = 0;
+      this.sink = 1;
+      return;
+    }
     this.side = side;
     await this.scurry(this.past(side));
     this.sink = 1;
@@ -255,6 +293,7 @@ export class Crew {
   async home(l) {
     l.busy = true;
     await l.play('done');
+    await new Promise(ok => setTimeout(ok, (l.slot || 0) * 160)); // one after the other
     await l.leave();
   }
   friend(pet, x) {

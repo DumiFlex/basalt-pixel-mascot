@@ -27,7 +27,7 @@ export function readStatus({ session, status, list, phase, compacting }) {
           : session
             ? phase || 'thinking'
             : 'writing';
-  return { state, waiting, helpers };
+  return { state, waiting, here: !!waiting && waiting === session, helpers };
 }
 /* thinking, writing or tool, from the newest open turn of the chat; null when nothing is open */
 export function phaseOf(chat) {

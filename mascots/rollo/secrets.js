@@ -139,8 +139,8 @@ const SCENES = {
   /* the connection is gone, so he plays the game */
   runner: async s => { s.pet.dir = -1; s.set('look'); s.say('No internet', 1500); await s.wait(1500); for (let i = 0; i < 3; i++) await s.play('egg-runner', { score: i * 96 }); s.say('Game over. 00288', 3000); await s.play('egg-over'); },
   /* down on a wire, the cookie, up again. Never touch the floor */
-  wire: s => { const u = s.u, on = s.ground, roof = s.over(), cookie = R.item('cookie'), x = s.pet.x; const c = s.prop(cookie, x - 13 * u, on.y); return away(s, async () => {
-    const low = on.y - 34 * u, top = roof.y - 26 * u; let y = top, go = true; s.line('#f3f6ff', u, () => (go ? [x + 5 * u, roof.y, x + 5 * u, y - 18 * u] : null));
+  wire: s => { const u = s.u, on = s.ground, roof = s.over(), cookie = R.item('cookie'), x = s.inside(s.pet.x, 40 * u); const c = s.prop(cookie, x - 13 * u, on.y); return away(s, async () => {
+    const low = on.y - 34 * u, top = roof.y - 26 * u; let y = top, go = true; s.line('#f3f6ff', u, () => (go ? [x + 5.5 * u, roof.y, x + 5.5 * u, y + 5 * u] : null));
     await s.actor('egg-wire', 7200, t => { y = t < .2 ? lerp(top, low, .55 * smooth(t / .2)) : t < .32 ? lerp(top, low, .55) : t < .45 ? lerp(top, low, .55 + .45 * smooth((t - .32) / .13)) : t < .8 ? low : lerp(low, top, smooth((t - .8) / .2)); if (t > .68) c.away(0); return { x, y, o: { lick: t < .62 ? 0 : t < .68 ? 18 * (t - .62) / .06 : t < .76 ? 18 * (1 - (t - .68) / .08) : 0, got: t > .68 } }; }); go = false;
   }).then(() => s.play('eat', { item: 'cookie' })); },
   /* ---- what the things do ---- */

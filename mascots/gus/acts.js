@@ -1,0 +1,11 @@
+/* What you can ask Gus for: { id, name, play }. */
+PIXEL_MASCOTS.gus.acts = [
+  { id: 'lap', name: 'Fly a round', play: async s => {
+    const p = s.pet, on = s.ground, x = p.x, high = Math.max(p.high * 1.3, on.y - 150 * s.u);
+    if (s.still) { await s.play('flap'); return; }
+    p.dir = x > s.w / 2 ? 1 : -1; await s.fly(p.dir > 0 ? s.w + 70 * s.u : -70 * s.u, high); const from = p.dir > 0 ? -70 * s.u : s.w + 70 * s.u; s.show(from, high); await s.fly(x, on.y); s.land(on, x); await s.play('land');
+  } },
+  { id: 'honk', name: 'HONK', play: async s => { const h = s.play('honk'); await s.wait(520); s.quake(.4); await h; } },
+  { id: 'dance', name: 'Dance', play: 'dance' },
+  { id: 'puddle', name: 'Jump in a puddle', play: 'puddle' },
+];

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { packs, cleanSave, cleanSettings, mergeSaves, levelOf, achievementsOf } from '../dist/pixel-mascots.mjs';
 import { HUNGRY, coloured, greet, hungry, inQuietHours, levelXp, wearing } from '../player/rules.js';
 import { collect } from '../player/book.js';
+import { unitOf } from '../player/util.js';
 
 const here = { ids: ['cobble', 'rollo'], places: ['box', 'floor'] };
 const fresh = () => cleanSave(null, packs);
@@ -102,4 +103,29 @@ test('an achievement is given once', () => {
   assert.ok(collect(cobble, own).some(a => a.id === 'fed-1'));
   assert.deepEqual(collect(cobble, own), []);
   assert.equal(achievementsOf(cobble, own).find(a => a.id === 'fed-1').got, true);
+});
+test('starting over survives a copy from before it, on either side', () => {
+  const old = fresh(),
+    again = fresh();
+  old.pets.cobble.xp = 900;
+  old.pets.cobble.secrets = ['moai'];
+  again.pets.cobble.again = 1;
+  for (const m of [mergeSaves(old, again, packs), mergeSaves(again, old, packs)]) {
+    assert.equal(m.pets.cobble.xp, 0);
+    assert.deepEqual(m.pets.cobble.secrets, []);
+    assert.equal(m.pets.cobble.again, 1);
+  }
+});
+test('all four sizes differ, also on a screen with scaling', () => {
+  for (const ratio of [1, 1.25, 1.5, 2, 3]) {
+    globalThis.devicePixelRatio = ratio;
+    const l = ['small', 'medium', 'large', 'huge'].map(unitOf);
+    for (let i = 1; i < 4; i++) assert.ok((l[i] - l[i - 1]) * ratio > 0.99, `${ratio}: ${l}`);
+  }
+  delete globalThis.devicePixelRatio;
+});
+test('every special move has a name and something that exists to play', () => {
+  for (const p of packs)
+    for (const a of p.acts || [])
+      assert.ok(a.id && a.name && (typeof a.play === 'function' || p.anims[a.play]), `${p.id} ${a.id}`);
 });

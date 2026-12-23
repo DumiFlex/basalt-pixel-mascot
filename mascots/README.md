@@ -1,11 +1,12 @@
 # Adding a mascot
 
-A mascot is a folder here with up to three plain scripts. `npm run build` finds every folder that has a `pack.js`, and nothing outside the folder has to change.
+A mascot is a folder here with up to four plain scripts. `npm run build` finds every folder that has a `pack.js`, and nothing outside the folder has to change.
 
 | File | What is in it |
 | --- | --- |
 | `art.js` | The drawings and animations. It can also work alone on a page with a script tag |
 | `secrets.js` | Optional: secrets that need more than one animation |
+| `acts.js` | Optional: special moves people can ask for, `{ id, name, play }`; `play` is an animation or a scene like the ones in `secrets.js` |
 | `pack.js` | What the player needs to know, left in `PIXEL_MASCOTS.<id>` |
 
 The three share one scope, in that order, so `pack.js` can use whatever `art.js` declares. Nothing leaks to other mascots.

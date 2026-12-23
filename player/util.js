@@ -15,6 +15,17 @@ export const crisp = v => {
   const dpr = devicePixelRatio || 1;
   return Math.round(v * dpr) / dpr;
 };
+/* The four sizes. Each is at least one screen pixel more than the one before: rounding must never make two of them the same. */
+const SIZES = { small: 1, medium: 1.5, large: 2, huge: 3 };
+export function unitOf(size) {
+  const dpr = devicePixelRatio || 1;
+  let n = 0;
+  for (const k in SIZES) {
+    n = Math.max(n + 1, Math.round(SIZES[k] * dpr));
+    if (k === size) break;
+  }
+  return n / dpr;
+}
 /* the size of one drawn pixel, always a whole number of screen pixels */
 export const cellOf = k => {
   const dpr = devicePixelRatio || 1;

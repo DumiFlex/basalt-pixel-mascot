@@ -1,16 +1,29 @@
 /* Settings and progress for one page: kept in this browser right away and, when the host has a place for them, there too.
 
-   createMascots({ packs, places, key, defaults, t, homeSide, onOpen, still }) gives a store:
+   createMascots({ packs, places, key, defaults, t, homeSide, onOpen, onPanel, still, quakes }) gives a store:
      mount(layer)  starts the mascots on an element, returns a function that stops them
      link(remote)  a second place to keep things: { write(kind, value) }; then call receive(kind, value) with what it sends
      still()       says whether to hold still; without it the browser's own setting counts
+     onPanel(id, tab)  shows a mascot's panel your own way; return true when you did, otherwise show() runs
+     quakes()  the element that shakes when something heavy lands (the setting "shake")
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
 import { cleanSave, cleanSettings, greet, mergeSaves, wearing } from './rules.js';
 import { World } from './world.js';
 
 const SLOW = 45000,
   same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-export function createMascots({ packs, places, key = 'pixel-mascots', defaults = {}, t, homeSide, onOpen, still }) {
+export function createMascots({
+  packs,
+  places,
+  key = 'pixel-mascots',
+  defaults = {},
+  t,
+  homeSide,
+  onOpen,
+  onPanel,
+  still,
+  quakes,
+}) {
   const ears = new Set(),
     rules = { ids: packs.map(p => p.id), places: places.map(p => p.id), defaults };
   const read = k => {
@@ -54,6 +67,16 @@ export function createMascots({ packs, places, key = 'pixel-mascots', defaults =
       s.world?.apply(s.settings);
       if (s.open && !s.settings.pets.includes(s.open)) s.open = s.settings.pets[0] || null;
       s.tell();
+    },
+    /* progress starts over, for one mascot or for all of them; your settings stay */
+    restart(id) {
+      const blank = cleanSave(null, packs);
+      s.edit(v => {
+        for (const p of packs)
+          if (!id || p.id === id) v.pets[p.id] = { ...blank.pets[p.id], name: v.pets[p.id].name, again: v.pets[p.id].again + 1 };
+      });
+      for (const p of s.world?.pets || []) if (!id || p.id === id) p.renew();
+      s.push();
     },
     reset() {
       s.set({ ...cleanSettings({}, rules), pets: s.settings.pets });
@@ -133,7 +156,10 @@ export function createMascots({ packs, places, key = 'pixel-mascots', defaults =
         still,
         onOpen,
         onSave: s.keep,
-        onPanel: s.show,
+        onPanel: (id, tab) => {
+          if (!onPanel?.(id, tab)) s.show(id, tab);
+        },
+        quakes,
       }));
       for (const p of w.pets) if (greet(p.own)) w.check(p);
       const day = setInterval(() => {
@@ -172,7 +198,7 @@ export function createMascots({ packs, places, key = 'pixel-mascots', defaults =
       } else {
         const next = mergeSaves(s.save, value, packs);
         if (same(next, s.save)) return;
-        for (const p of packs) Object.assign(s.save.pets[p.id], next.pets[p.id]);
+        for (const p of packs) s.save.pets[p.id] = next.pets[p.id];
         for (const p of s.world?.pets || []) p.dressUp();
       }
       s.tell();

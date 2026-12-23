@@ -60,7 +60,8 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         const marks = { box: new Set(), sidebar: new Set() },
           on = k => ({ id: k, elements: () => [...marks[k]] });
-        let signals = null;
+        let signals = null,
+          side = null;
         /* DSH marks the message box itself; the line above it is only the second best, because it can be wider or further up */
         const box = {
           id: 'box',
@@ -75,6 +76,23 @@ window.__ModuleLoader__.load({
           t: say,
           homeSide,
           onOpen: id => signals?.open(id),
+          /* the sidebar of the open chat, DSH's own or the one from dsh-better-sidebar; without a chat it is the window */
+          onPanel: (id, tab) => {
+            if (store.settings.panel !== 'side' || !side) return false;
+            const before = store.docked;
+            store.docked = id;
+            if (tab) store.tab = tab;
+            try {
+              side.openTab(NAME);
+            } catch {
+              store.docked = before;
+              return false;
+            }
+            store.open = null;
+            store.tell();
+            return true;
+          },
+          quakes: () => document.getElementById('root'),
           places: [box, { id: 'floor' }, on('sidebar'), { id: 'ceiling', hang: true }],
         });
         const start = layer => {
@@ -103,6 +121,33 @@ window.__ModuleLoader__.load({
         ctx.inject(['configForms'], scope => {
           scope.effect(() => profile(scope, store), `${NAME}: profile`);
         }); // whenever it turns up
+        ctx.inject(['sidebarRight', 'sidebarRightTabs'], scope => {
+          scope.effect(() => {
+            side = scope.sidebarRight;
+            return () => {
+              side = null;
+            };
+          }, `${NAME}: sidebar`);
+          scope.effect(
+            () =>
+              scope.sidebarRightTabs.register({
+                id: NAME,
+                kind: NAME,
+                title: () => say('tabTitle'),
+                guide: [
+                  { id: 'open', order: 90, title: () => say('tabTitle'), description: () => say('tabHelp'), icon: ui.Icon },
+                ],
+              }),
+            `${NAME}: sidebar page`,
+          );
+          scope.effect(
+            () =>
+              scope.slots.inject('sidebar.right.pane.tab', () =>
+                scope.slots.register({ name: 'sidebar.right.pane.tab', key: NAME }, ui.Dock),
+              ),
+            `${NAME}: sidebar body`,
+          );
+        });
         put('shell.overlay', { id: ROW, order: 5 }, ui.Layer);
         put('shell.overlay', { id: `${ROW}-panel`, order: 60 }, ui.Panel);
         put('conversation.input.dock', { id: ROW, order: 100 }, () => h(ui.Mark, { id: 'box' }));

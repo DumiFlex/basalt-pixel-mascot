@@ -135,6 +135,8 @@ export const FRIENDS = {
   rollo: {
     scene: rollo,
     branch: true,
+    /* pieces of something you can ask him for */
+    part: { 'fish-catch': 'fish', 'fish-boot': 'fish', 'fish-huff': 'fish' },
     hello: 'Hello! What are we rolling today?',
     helpers: 'Asking the little ones',
     answers: [
@@ -173,6 +175,7 @@ export const FRIENDS = {
   },
   bruno: {
     scene: bruno,
+    part: { swim: 'flood', float: 'flood' },
     hello: 'Oh, hello. Come in, the water is warm.',
     helpers: 'Giving the little ones a lift',
     answers: [
@@ -185,6 +188,7 @@ export const FRIENDS = {
   },
   gus: {
     scene: gus,
+    part: { fly: 'lap', glide: 'lap' },
     hello: 'Honk. State your business.',
     helpers: 'Shouting for the goslings',
     answers: [

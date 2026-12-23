@@ -13,6 +13,11 @@ export class Things {
   get size() {
     return this.set.size;
   }
+  /* where something may lie: with enough room to stand beside it */
+  room(x, s) {
+    const edge = 14 * this.world.unit;
+    return clamp(x, s.x0 + edge, Math.max(s.x0 + edge, s.x1 - edge));
+  }
   /* puts something down beside a mascot; a meal can't be clicked, and there is only one */
   drop(pet, thing, { x = pet.x + pet.dir * pet.reach, falls = false, meal = false } = {}) {
     const w = this.world,
@@ -70,11 +75,26 @@ export class Things {
     for (const t of [...this.set]) if (now() - t.born > ms) this.lift(t, true);
   }
   place(t) {
-    const s = this.world.surface(t.surface);
+    const w = this.world,
+      s = w.surface(t.surface);
+    if (s && w.settings.places.includes(s.place)) t.lost = 0;
+    else {
+      /* what it lay on is gone, or nobody goes there any more: after a moment it drops down where they are */
+      t.lost ||= w.last;
+      const pet = w.last - t.lost > 900 && w.pets.find(p => p.on && !p.roof && !p.silent);
+      if (pet && pet.key !== t.surface) {
+        const to = pet.ground;
+        t.surface = to.key;
+        t.alt = w.still ? 0 : 130;
+        t.v = 0;
+        t.x = this.room(t.x, to);
+        t.lost = 0;
+      }
+    }
     t.el.style.visibility = s ? '' : 'hidden';
     if (!s) return;
-    const k = this.world.unit;
-    t.x = clamp(t.x, s.x0 + 6, Math.max(s.x0 + 6, s.x1 - 6));
+    const k = w.unit;
+    t.x = this.room(t.x, s);
     t.c.style.width = t.w * k + 'px';
     t.el.style.transform = `translate(${crisp(t.x - (t.w * k) / 2)}px,${crisp(s.y - (t.h - 1) * k - t.alt)}px)`;
   }

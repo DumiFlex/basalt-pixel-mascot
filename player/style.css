@@ -20,11 +20,13 @@
   z-index: 1;
   transition: opacity 0.12s;
 }
-.pxm-layer .pxm-yield {
+.pxm-pet .pxm-art {
+  transition: opacity 0.12s;
+}
+.pxm-layer .pxm-yield .pxm-art {
   opacity: 0.3;
 }
-.pxm-layer .pxm-yield .pxm-hit,
-.pxm-layer .pxm-yield .pxm-more {
+.pxm-layer .pxm-yield .pxm-hit {
   pointer-events: none;
 }
 .pxm-layer canvas {
@@ -57,25 +59,37 @@
   outline-offset: 2px;
 }
 .pxm-layer .pxm-more {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
   pointer-events: none;
   cursor: pointer;
   opacity: 0;
-  line-height: 16px;
-  background: var(--pxm-bg, #fff);
   color: var(--pxm-text-soft, #555);
-  border: 1px solid var(--pxm-line, #ddd);
   transition: opacity 0.12s;
 }
-.pxm-layer .pxm-pet:hover .pxm-more,
-.pxm-layer .pxm-more:focus-visible {
+/* the round part is smaller than what can be pressed */
+.pxm-layer .pxm-more i {
+  display: block;
+  margin: 4px;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  font-style: normal;
+  line-height: 20px;
+  text-align: center;
+  background: var(--pxm-bg, #fff);
+  border: 1px solid var(--pxm-line, #ddd);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+}
+.pxm-layer .pxm-more:hover i {
+  color: var(--pxm-text, #222);
+  border-color: var(--pxm-text-soft, #555);
+}
+/* only while the pointer is near, and never in your hand */
+.pxm-layer .pxm-near .pxm-more {
   opacity: 1;
   pointer-events: auto;
-}
-.pxm-layer .pxm-held .pxm-more {
-  opacity: 0 !important;
 }
 .pxm-layer .pxm-thing,
 .pxm-layer .pxm-ball {
@@ -108,7 +122,8 @@
 .pxm-layer .pxm-front {
   z-index: 3;
 }
-.pxm-layer .pxm-back {
+.pxm-layer .pxm-back,
+.pxm-layer .pxm-little.pxm-back {
   z-index: 0;
 }
 .pxm-layer .pxm-shade {
@@ -150,6 +165,7 @@
   }
 }
 .pxm-layer.pxm-through .pxm-hit,
+.pxm-layer.pxm-through .pxm-more,
 .pxm-layer.pxm-through .pxm-thing,
 .pxm-layer.pxm-through canvas,
 .pxm-layer.pxm-through .pxm-ball {

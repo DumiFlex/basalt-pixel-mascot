@@ -64,6 +64,11 @@ export class Animator {
       this.done = ok;
     });
   }
+  /* it comes back from out of sight: nothing to ease out of */
+  forget() {
+    this.pic = this.from = null;
+    this.mix = 1;
+  }
   settle(ok) {
     const d = this.done;
     this.done = null;

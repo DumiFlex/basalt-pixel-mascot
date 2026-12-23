@@ -159,6 +159,19 @@ export function createUi(React, store, marks, start) {
           ),
         ),
       ),
+      pack.acts?.length > 0 &&
+        h(
+          'section',
+          null,
+          h('h3', null, t('special')),
+          h(
+            'div',
+            { className: 'pxm-row' },
+            pack.acts.map(a =>
+              h('button', { key: a.id, type: 'button', disabled: !free, onClick: () => pet.special(a.id) }, a.name),
+            ),
+          ),
+        ),
     );
   }
 
@@ -314,6 +327,49 @@ export function createUi(React, store, marks, start) {
   const Field = ({ label, help, children }) =>
     h('div', { className: 'pxm-field' }, h('span', null, label, help && h('small', null, help)), children);
 
+  /* progress from the beginning, for one mascot or all of them, after a second click */
+  function Again({ off }) {
+    const s = useStore(),
+      [ask, setAsk] = React.useState(null),
+      name = id => (id === 'all' ? t('againAll') : s.nameOf(id));
+    return h(
+      'section',
+      null,
+      h('h3', null, t('sAgain')),
+      h('p', { style: { marginBottom: 8 } }, t('againHelp')),
+      ask
+        ? h(
+            'div',
+            { role: 'alertdialog', 'aria-label': t('sAgain') },
+            h('div', { style: { marginBottom: 8 } }, t(ask === 'all' ? 'againSureAll' : 'againSure', { name: name(ask) })),
+            h(
+              'div',
+              { className: 'pxm-row' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'pxm-risk',
+                  onClick: () => {
+                    s.restart(ask === 'all' ? undefined : ask);
+                    setAsk(null);
+                  },
+                },
+                t('againYes'),
+              ),
+              h('button', { type: 'button', autoFocus: true, onClick: () => setAsk(null) }, t('againNo')),
+            ),
+          )
+        : h(
+            'div',
+            { className: 'pxm-row' },
+            [...s.packs.map(p => p.id), 'all'].map(id =>
+              h('button', { key: id, type: 'button', disabled: off, onClick: () => setAsk(id) }, name(id)),
+            ),
+          ),
+    );
+  }
+
   function Settings() {
     const s = useStore(),
       v = s.settings,
@@ -345,10 +401,10 @@ export function createUi(React, store, marks, start) {
           onChange: e => s.set({ [k]: e.target.checked }),
         }),
       );
-    const slide = (k, label, max) =>
+    const slide = (k, label, max, help) =>
       h(
         Field,
-        { label },
+        { label, help },
         h('input', {
           type: 'range',
           'aria-label': label,
@@ -402,7 +458,7 @@ export function createUi(React, store, marks, start) {
       ),
       group(
         t('sThings'),
-        slide('things', t('things'), MAX_THINGS),
+        slide('things', t('things'), MAX_THINGS, t('thingsHelp')),
         pick('tidy', t('tidy'), minutesOr),
         slide('helpers', t('helpers'), MAX_HELPERS),
         pick('surprises', t('surprisesOften')),
@@ -431,44 +487,39 @@ export function createUi(React, store, marks, start) {
         tick('bubbles', t('bubbles')),
         tick('eyes', t('eyes')),
         tick('through', t('through'), t('throughHelp')),
+        tick('shake', t('shake'), t('shakeHelp')),
         tick('season', t('season')),
         tick('snacks', t('earn')),
         tick('hunger', t('hunger')),
         tick('unlocked', t('unlocked')),
         pick('sleep', t('sleep'), minutesOr),
+        pick('panel', t('panel'), undefined, t('panelHelp')),
       ),
+      h(Again, { off }),
       h('div', null, h('button', { type: 'button', disabled: off, onClick: () => s.reset() }, t('reset'))),
     );
   }
 
-  function Panel() {
+  /* everything about one mascot: the tabs, who it is about, and the page itself. The window and the sidebar both show it. */
+  function Inside({ id, choose, close }) {
     const s = useStore(),
       tab = s.tab,
-      setTab = x => s.show(s.open, x),
       ref = React.useRef(null),
-      id = s.open;
-    React.useEffect(() => {
-      if (!id) return undefined;
-      const back = document.activeElement;
-      ref.current?.querySelector('[role=tab][aria-selected=true]')?.focus();
-      return () => back?.isConnected && back.focus?.();
-    }, [id !== null]);
-    const pack = s.packs.find(p => p.id === id);
-    if (!pack) return null;
-    const View = { care: Care, finds: Finds, looks: Looks, settings: Settings }[tab];
+      pack = s.packs.find(p => p.id === id),
+      View = { care: Care, finds: Finds, looks: Looks, settings: Settings }[tab];
+    const turn = x => {
+      s.tab = x;
+      s.tell();
+    };
     const keys = e => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        s.show(null);
-      } else if (e.target.getAttribute('role') === 'tab' && /^Arrow(Left|Right)$/.test(e.key)) {
-        const next = TABS[(TABS.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
-        setTab(next);
-        ref.current.querySelector(`[data-tab=${next}]`).focus();
-      }
+      if (e.target.getAttribute('role') !== 'tab' || !/^Arrow(Left|Right)$/.test(e.key)) return;
+      const next = TABS[(TABS.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+      turn(next);
+      ref.current.querySelector(`[data-tab=${next}]`).focus();
     };
     return h(
       'div',
-      { ref, className: 'pxm-panel pxm-ui', role: 'dialog', 'aria-label': pack.name, onKeyDown: keys },
+      { ref, className: 'pxm-inside', onKeyDown: keys },
       h(
         'div',
         { className: 'pxm-head' },
@@ -486,13 +537,13 @@ export function createUi(React, store, marks, start) {
                 className: 'pxm-tab',
                 tabIndex: x === tab ? 0 : -1,
                 'aria-selected': x === tab,
-                onClick: () => setTab(x),
+                onClick: () => turn(x),
               },
               t(x),
             ),
           ),
         ),
-        h('button', { type: 'button', className: 'pxm-x', 'aria-label': t('close'), onClick: () => s.show(null) }, '\u00d7'),
+        close && h('button', { type: 'button', className: 'pxm-x', 'aria-label': t('close'), onClick: close }, '\u00d7'),
       ),
       h(
         'div',
@@ -503,16 +554,48 @@ export function createUi(React, store, marks, start) {
             'div',
             { className: 'pxm-row' },
             s.settings.pets.map(x =>
-              h(
-                'button',
-                { key: x, type: 'button', 'aria-pressed': x === id, onClick: () => s.show(x) },
-                s.save.pets[x].name || s.packs.find(p => p.id === x).name,
-              ),
+              h('button', { key: x, type: 'button', 'aria-pressed': x === id, onClick: () => choose(x) }, s.nameOf(x)),
             ),
           ),
-        h(View, { pack }),
+        pack ? h(View, { pack }) : h(Settings),
       ),
     );
+  }
+
+  /* the small window */
+  function Panel() {
+    const s = useStore(),
+      ref = React.useRef(null),
+      id = s.open;
+    React.useEffect(() => {
+      if (!id) return undefined;
+      const back = document.activeElement;
+      ref.current?.querySelector('[role=tab][aria-selected=true]')?.focus();
+      return () => back?.isConnected && back.focus?.();
+    }, [id !== null]);
+    const pack = s.packs.find(p => p.id === id);
+    if (!pack) return null;
+    const keys = e => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      s.show(null);
+    };
+    return h(
+      'div',
+      { ref, className: 'pxm-panel pxm-ui', role: 'dialog', 'aria-label': pack.name, onKeyDown: keys },
+      h(Inside, { id, choose: x => s.show(x), close: () => s.show(null) }),
+    );
+  }
+
+  /* the same as a page of the sidebar */
+  function Dock() {
+    const s = useStore(),
+      list = s.settings.pets,
+      choose = x => {
+        s.docked = x;
+        s.tell();
+      };
+    return h('div', { className: 'pxm-dock pxm-ui' }, h(Inside, { id: list.includes(s.docked) ? s.docked : list[0], choose }));
   }
 
   const Card = () =>
@@ -533,5 +616,14 @@ export function createUi(React, store, marks, start) {
     }, []);
     return h('div', { ref, className: `pxm-mark${id === 'box' ? ' pxm-block' : ''}`, 'aria-hidden': true });
   };
-  return { Layer, Mark, Panel, Card };
+  /* a little face for the sidebar's list of pages */
+  const Icon = ({ size = 24 }) =>
+    h(
+      'svg',
+      { width: size, height: size, viewBox: '0 0 12 12', shapeRendering: 'crispEdges', 'aria-hidden': true },
+      h('path', { fill: '#7cb85c', d: 'M3 2h6v1h1v1h1v5h-1v1H2V9H1V4h1V3h1z' }),
+      h('path', { fill: '#fff', d: 'M3 4h2v3H3zM7 4h2v3H7z' }),
+      h('path', { fill: '#23241f', d: 'M4 5h1v2H4zM8 5h1v2H8z' }),
+    );
+  return { Layer, Mark, Panel, Dock, Icon, Card };
 }

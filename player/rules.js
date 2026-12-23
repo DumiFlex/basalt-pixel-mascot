@@ -16,12 +16,14 @@ export const DEFAULTS = {
   surprises: 'sometimes',
   sleep: 5,
   quiet: 'off',
+  panel: 'side',
   quietTyping: true,
   quietFrom: '',
   quietTo: '',
   bubbles: true,
   eyes: true,
   through: false,
+  shake: false,
   snacks: true,
   hunger: true,
   unlocked: false,
@@ -35,8 +37,9 @@ export const CHOICES = {
   surprises: ['never', 'rarely', 'sometimes', 'often'],
   sleep: [1, 5, 15, 0],
   quiet: ['off', 'calm', 'peek', 'hidden'],
+  panel: ['side', 'window'],
 };
-const SWITCHES = ['bubbles', 'quietTyping', 'eyes', 'through', 'snacks', 'hunger', 'season', 'unlocked'];
+const SWITCHES = ['bubbles', 'quietTyping', 'eyes', 'through', 'shake', 'snacks', 'hunger', 'season', 'unlocked'];
 
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 export const one = list => list[Math.floor(Math.random() * list.length)];
@@ -154,6 +157,8 @@ export function cleanSave(raw, packs) {
         p.achievements.map(x => x.id),
       ),
       n: counters(q.n),
+      /* how often it was started over: the later start always wins over an older copy */
+      again: count(q.again),
       day: /^\d{4}-\d\d-\d\d$/.test(q.day) ? q.day : '',
       days: count(q.days),
     };
@@ -168,6 +173,10 @@ export function mergeSaves(a, b, packs) {
     const x = out.pets[p.id],
       y = other.pets[p.id],
       z = (out.pets[p.id] = y.xp > x.xp ? y : x);
+    if (x.again !== y.again) {
+      out.pets[p.id] = x.again > y.again ? x : y;
+      continue;
+    }
     z.n = Object.fromEntries(
       [...new Set([...Object.keys(x.n), ...Object.keys(y.n)])].map(k => [k, Math.max(x.n[k] || 0, y.n[k] || 0)]),
     );

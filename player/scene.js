@@ -64,6 +64,15 @@ export class Scene {
   rise() {
     return this._(this.pet.rise());
   }
+  /* flies there, for whoever has wings */
+  fly(x, y) {
+    this.pet.air = true;
+    this.pet.on = '';
+    return this._(this.pet.flap(x, y));
+  }
+  quake(force = 1) {
+    this.world.quake(this.pet, force, true);
+  }
   stand() {
     return this._(this.pet.down());
   } // off the ceiling first, if that is where it is
@@ -75,6 +84,7 @@ export class Scene {
   }
   show(x, y) {
     const p = this.pet;
+    if (p.gone) p.player.forget();
     p.gone = false;
     p.sink = 0;
     p.side = 0;

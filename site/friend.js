@@ -1,7 +1,7 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { FRIENDS } from './friends.js?v=15';
+import { FRIENDS } from './friends.js?v=16';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;
@@ -51,10 +51,10 @@ $('box').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); 
 /* ---- buttons ---- */
 const button = (text, onclick, ...before) => { const b = make('button', { type: 'button' }, ...before, text); b.onclick = () => { world.touched = performance.now(); onclick(b); }; return b; };
 let deck = [];
-const surprise = () => { if (!deck.length) deck = pack.secrets.filter(s => !s.on && !s.byHand).sort(() => Math.random() - 0.5); const s = deck.pop(); if (s.wear && !s.wear.includes(me().wears)) mascots.wear(id, s.wear[0]); me().secret(s.id); };
+const reveal = () => { if (!deck.length) deck = pack.secrets.filter(s => !s.on && !s.byHand).sort(() => Math.random() - 0.5); const s = deck.pop(); if (s.wear && !s.wear.includes(me().wears)) mascots.wear(id, s.wear[0]); me().secret(s.id); };
+$('do').before(surprise(() => { world.touched = performance.now(); reveal(); }, still, id));
 $('do').append(
-  button('Surprise me', surprise), button('Bring me something', () => me().fetch()), button('Play ball', () => world.ball(me())), ...(!about.branch ? [] : [button('Up to the branch', () => { const p = me(); p.go(async () => { const s = world.surfaces().find(q => q.place === 'ceiling'); if (!p.roof) await p.jump(s, p.x); }); })]),
-  button('Little helpers', () => ask('Can you all help me with this?')), button('Sleep', () => me().sleep()));
+  button('Bring me something', () => me().fetch()), button('Play ball', () => world.ball(me())), ...(pack.acts || []).map(a => button(a.name, () => me().special(a.id))), button('Little helpers', () => ask('Can you all help me with this?')), button('Sleep', () => me().sleep()));
 const icon = pic => { const c = make('canvas'); paint(c, pic.w, pic.h, pic.px); return c; };
 $('food').append(...pack.foods.map(f => button(f.name, () => { own().snacks[f.id] = 99; me().feed(f.id); }, icon(pack.thing(f.id)))));
 const choice = (box, list, now, set) => { for (const x of list) { const b = button(x.name, () => { set(x.id); mark(); }, ...(x.swatch ? [make('span', { className: 'dot', style: `background:${x.swatch}` })] : [])); b.dataset.id = x.id; box.append(b); } const mark = () => box.querySelectorAll('button').forEach(b => { b.ariaPressed = String(b.dataset.id === now()); }); mark(); return mark; };
@@ -81,13 +81,34 @@ const put = (c, f) => { const x = c.getContext('2d'); x.clearRect(0, 0, pack.W, 
 document.body.style.setProperty('--shape', `${pack.W}/${pack.H}`);
 $('count').textContent = ids.length;
 $('rows').append(...groups.map(g => { const [title, about] = TITLES[g] || [g, '']; return make('div', { className: 'row' }, make('div', {}, make('h3', { textContent: title }), make('p', { textContent: about })), make('div', { className: 'g' }, ...ids.filter(k => pack.anims[k].group === g).map(k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, () => { show(); perform(k); }, c), make('a', { href: `mascots/${id}/gifs/${k}.gif`, textContent: 'GIF' })); }))); }));
-/* a move moves, what belongs on the branch goes there, everything else plays where he is */
+/* The real thing, not just its picture: a part of a secret plays the secret it is from, a snack gets eaten, a move moves,
+   what belongs on the branch goes there, and everything else plays where he is. */
+const lists = k => new RegExp(`["'\`]${k}["'\`]`), scenes = l => l.filter(x => typeof x.play === 'function');
+const PART = /^(part|egg|Easter eggs)$/;
+function whole(k) {
+  const known = pack.secrets.find(x => ((x.play || x.id) === k && !x.on) || x.id === about.part?.[k]) || (PART.test(pack.anims[k].group) && scenes(pack.secrets).filter(x => !x.on).find(x => lists(k).test(x.play)));
+  if (known) return p => p.secret(known.id);
+  const act = (pack.acts || []).find(x => x.play === k || x.id === k || about.part?.[k] === x.id);
+  if (act) return p => p.special(act.id);
+  const food = pack.foods.find(f => (f.after || f.eat) === k);
+  if (food) return p => { own().snacks[food.id] = 99; p.feed(food.id); };
+  return null;
+}
+const HANG = new Set(Object.values(pack.hang?.states || {}).flat()), AIR = new Set([...(pack.states.air || []), ...(pack.states.land || []), ...(pack.states.drag || [])]);
+const AWAY = new Set(['peek', ...(pack.states.leap || [])]);
 function perform(k) {
-  const p = me(), up = Object.values(pack.hang?.states || {}).flat().includes(k) || pack.anims[k].group === 'roof', s = pack.secrets.find(x => (x.play || x.id) === k && !x.on), move = Object.keys(pack.moves).find(m => pack.moves[m].id === k);
-  if (s) { p.secret(s.id); return; }
+  const p = me(), it = whole(k), move = Object.keys(pack.moves).find(m => pack.moves[m].id === k);
+  if (it) return void it(p);
+  if (k === 'crew') return void ask('Can you all help me with this?');
   p.go(async () => {
+    const up = HANG.has(k) || pack.anims[k].group === 'roof';
     if (up && !p.roof) await p.jump(world.surfaces().find(q => q.place === 'ceiling'), p.x); else if (!up) await p.down();
-    if (move) { const [a, b] = p.range(); await p.walk(p.x < (a + b) / 2 ? b : a, move); } else await p.play(k, { cycles: pack.anims[k].once ? 1 : 2 });
+    if (AWAY.has(k)) { await p.duck(); await p.wait(700); await p.rise(); }
+    else if (k === 'float' && about.branch) await p.jump(world.surfaces().find(q => q.place === 'ceiling'), p.x, { anim: k });
+    else if (k === 'jump') { const [a, b] = p.range(); await p.jump(p.ground, p.x + (p.x > (a + b) / 2 ? -1 : 1) * Math.min(220, (b - a) / 3), { high: 90 }); }
+    else if (AIR.has(k)) { p.on = ''; p.air = true; p.y = Math.max(p.high + 8, p.y - stage.clientHeight * 0.45); p.loop(k); await p.wait(500); await p.drop(); }
+    else if (move || k === pack.hang?.walk?.id) { const [a, b] = p.range(); await p.walk(p.x < (a + b) / 2 ? b : a, move); }
+    else await p.play(k, { cycles: pack.anims[k].once ? 1 : 2 });
   });
 }
 if (!still) { const tick = t => { requestAnimationFrame(tick); for (const c of seen) { const f = Math.floor((t / 1000) * pack.fps(c.k)) % pack.total(c.k); if (f !== c.f) put(c, (c.f = f)); } }; requestAnimationFrame(tick); }

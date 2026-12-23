@@ -12,6 +12,10 @@
 .friend #msgs .me { background: var(--on); }
 .friend #msgs .st { background: color-mix(in srgb, var(--bg) 82%, transparent); }
 #layer { position: absolute; inset: 0; z-index: 4; --pxm-bg: #f6fbef; --pxm-text: #16241c; --pxm-text-soft: #46584c; --pxm-line: #cddcc4; --pxm-accent: #ffd45e; --pxm-font: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.surprise span { left: 0; right: 0; text-align: center; }
+.surprise.rollo span { top: 92px; text-shadow: 3px 0 #173a22, -3px 0 #173a22, 0 3px #173a22, 0 -3px #173a22; }
+.surprise.bruno span { top: 88px; text-shadow: 3px 0 #4a2c14, 0 3px #4a2c14; }
+.surprise.gus span { top: 64px; text-shadow: 3px 0 #6b1021, 0 3px #6b1021; }
 #branch { position: absolute; inset: 0 0 auto; height: 20px; }
 .friend fieldset button { min-height: 44px; background: var(--s2); border-radius: 4px; padding: 6px 14px; display: flex; align-items: center; gap: 9px; }
 .friend fieldset button:hover { background: var(--line); }
