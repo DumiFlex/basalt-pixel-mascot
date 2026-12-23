@@ -152,7 +152,7 @@ $('do').before(surprise(() => { touch = now(); clearStone(); go(egg); }, still))
 const dress = o => { M.opts.outfit = o; marked?.(); scene(); for (const m of extras) m.opts.outfit = o; if (typeof regrid === 'function') regrid(); }, extras = [];
 /* what he can put on comes with the player: a hat, something round the neck and something to hold go together */
 let marked = null;
-Promise.all([import('../dist/pixel-mascots.mjs'), import('./wardrobe.js?v=22')]).then(([{ packs, isOn, putOn }, { wardrobe }]) => {
+Promise.all([import('../dist/pixel-mascots.mjs'), import('./wardrobe.js?v=23')]).then(([{ packs, isOn, putOn }, { wardrobe }]) => {
   const pack = packs.find(p => p.id === 'cobble'), button = (text, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = onclick; return b; };
   marked = wardrobe($('wear'), pack, { button, isOn: x => isOn(pack, M.opts.outfit || 'plain', x), putOn: x => { touch = now(); dress(putOn(pack, M.opts.outfit || 'plain', x)); if (!R.busy || R.asleep) go(r => play('bow', r)); } });
 });
