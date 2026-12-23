@@ -30,6 +30,7 @@ PIXEL_MASCOTS.pip = {
   W: 100, H: 80,                       // size of a drawing
   feet: { x: 50, y: 70 },              // where it touches the ground
   body: { w: 30, h: 40, over: 8 },     // what you can press; over: how far a hat sticks out above it
+                                       // lays (optional): how far from it a thing it brings ends up, when that isn't reach
                                        // reach (optional): how far in front of it things lie when it puts down, picks up or eats
   turn: 'dir',                         // 'dir': draw() gets dir and turns by itself. 'flip': the player mirrors it
   faces: 1,                            // with 'flip': the way the drawings look, 1 is right

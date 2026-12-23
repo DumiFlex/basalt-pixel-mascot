@@ -188,7 +188,8 @@ export class World {
     this.measured = this.last;
     const b = this.layer.getBoundingClientRect(),
       out = [],
-      add = (place, key, x0, x1, y, { hang, high } = {}) => out.push({ place, key, x0, x1, y, hang: !!hang, high: !!high });
+      add = (place, key, x0, x1, y, { hang, high } = {}, e = null) =>
+        out.push({ place, key, x0, x1, y, hang: !!hang, high: !!high, el: e });
     for (const p of this.places)
       for (const e of p.elements?.() || []) {
         const r = e.isConnected && this.shown(e) ? e.getBoundingClientRect() : null;
@@ -197,7 +198,7 @@ export class World {
         if (y < 0 || y > b.height + 1 || (!p.hang && y < 40)) continue;
         let n = this.ids.get(e);
         if (!n) this.ids.set(e, (n = ++this.count_));
-        add(p.id, `${p.id}#${n}`, Math.max(0, r.left - b.left), Math.min(b.width, r.right - b.left), y, p);
+        add(p.id, `${p.id}#${n}`, Math.max(0, r.left - b.left), Math.min(b.width, r.right - b.left), y, p, e);
       }
     add('floor', 'floor', 0, b.width, b.height);
     if (!out.some(s => s.place === 'ceiling')) add('ceiling', 'ceiling', 0, b.width, 0, { hang: true });
@@ -450,22 +451,35 @@ export class World {
       this.toy = new Ball(this, pet);
     }
   }
-  /* somebody heavy came down: only when you asked for it. Everything that stands around jumps */
-  quake(from, force = 1, asked = false) {
-    if ((!this.settings.shake && !asked) || this.still) return;
-    const px = 5 + 7 * force;
-    this.quakes()?.animate(
-      [0, px, -px * 0.6, px * 0.35, -px * 0.2, 0].map(y => ({ transform: `translateY(${y}px)` })),
-      { duration: 340 },
-    );
+  /* Somebody heavy came down: whoever and whatever stands on the same edge is thrown in the air. The page itself shakes
+     only when you asked for it, and then nobody stays down */
+  quake(from, force = 1, asked = false, on = from.key) {
+    if (this.still) return;
+    const px = 5 + 7 * force,
+      all = this.settings.shake || asked,
+      near = key => all || key === on;
+    if (all)
+      this.quakes()?.animate(
+        [0, px, -px * 0.6, px * 0.35, -px * 0.2, 0].map(y => ({ transform: `translateY(${y}px)` })),
+        { duration: 340 },
+      );
     for (const t of this.things.set) {
+      if (t.by || !near(t.surface)) continue;
       t.alt = Math.max(1, t.alt);
       t.v = -(260 + 260 * force * Math.random());
     }
-    for (const l of this.littles) if (!l.lift && !l.leaving) l.hop(16 + 26 * force);
-    if (this.toy && !this.toy.held) this.toy.vy = -500 * force;
+    for (const l of this.littles) if (!l.lift && !l.leaving && near(l.surface)) l.hop(16 + 26 * force);
+    if (this.toy && !this.toy.held && near(this.toy.surface)) this.toy.vy = -500 * force;
     for (const p of this.pets)
-      if (p !== from && !p.held && !p.air && !p.silent && !p.roof && !['secret', 'moment', 'group'].includes(p.busy))
+      if (
+        p !== from &&
+        near(p.key) &&
+        !p.held &&
+        !p.air &&
+        !p.silent &&
+        !p.roof &&
+        !['secret', 'moment', 'group'].includes(p.busy)
+      )
         p.go(async () => {
           await p.fall(Math.sign(p.x - from.x || 1) * (60 + 200 * force), -380 - 420 * force);
           await p.back();

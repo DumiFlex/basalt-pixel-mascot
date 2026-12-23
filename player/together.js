@@ -464,8 +464,9 @@ export class Together {
     if (!p) return;
     t.by = null;
     t.surface = p.shelf().key;
-    t.x = p.x + p.dir * p.reach;
-    t.alt = 10 * this.world.unit;
+    /* it falls from where it was carried */
+    t.x = p.x + p.dir * p.reach * 0.75;
+    t.alt = Math.max(1, p.pack.body.h * p.cell * 0.38 - (t.h * this.world.unit) / 2);
     t.v = 0;
   }
 }

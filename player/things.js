@@ -1,5 +1,5 @@
 /* What lies around: the things a mascot brings, its meal, and the ball. */
-import { clamp, one } from './rules.js';
+import { along, clamp, one } from './rules.js';
 import { el, now, crisp } from './util.js';
 import { paint } from './animator.js';
 
@@ -19,7 +19,7 @@ export class Things {
     return clamp(x, s.x0 + edge, Math.max(s.x0 + edge, s.x1 - edge));
   }
   /* puts something down beside a mascot; a meal can't be clicked, and there is only one */
-  drop(pet, thing, { x = pet.x + pet.dir * pet.reach, falls = false, meal = false } = {}) {
+  drop(pet, thing, { x = pet.x + pet.dir * pet.lays, falls = false, meal = false } = {}) {
     const w = this.world,
       pic = pet.pack.thing(thing.id);
     if (!meal) this.trim(Math.max(1, w.settings.things) - 1);
@@ -39,6 +39,7 @@ export class Things {
         w: pic.w,
         h: pic.h,
       };
+    if (!meal && pet.flip) c.style.transform = 'scaleX(-1)'; // the way round it was carried
     paint(c, pic.w, pic.h, pic.px);
     if (meal) {
       this.lift(this.meal);
@@ -102,25 +103,39 @@ export class Things {
       t.el.style.transform = `translate(${crisp(p.x + p.dir * p.reach * 0.75 - (t.w * k) / 2)}px,${crisp(p.y - p.pack.body.h * p.cell * 0.38 - (t.h * k) / 2)}px)`;
       return;
     }
-    if (s && w.settings.places.includes(s.place)) t.lost = 0;
-    else {
-      /* what it lay on is gone, or nobody goes there any more: after a moment it drops down where they are */
+    if (s && (w.settings.places.includes(s.place) || s.place !== t.place)) {
+      t.lost = 0;
+      t.on = s;
+      t.place = w.settings.places.includes(s.place) ? s.place : '';
+    } else {
+      /* what it lay on is gone, or nobody goes there any more. Scrolled out of view is not gone: it stays on it */
       t.lost ||= w.last;
-      const pet = w.last - t.lost > 900 && w.pets.find(p => p.on && !p.roof && !p.silent);
-      if (pet && pet.key !== t.surface) {
-        const to = pet.ground;
-        t.surface = to.key;
-        t.alt = w.still ? 0 : 130;
-        t.v = 0;
-        t.x = this.room(t.x, to);
-        t.lost = 0;
-      }
+      if (w.last - t.lost > 300 && (s || !t.on?.el?.getClientRects().length)) return this.loose(t);
     }
     t.el.style.visibility = s ? '' : 'hidden';
     if (!s) return;
     t.x = this.room(t.x, s);
     t.c.style.width = t.w * k + 'px';
     t.el.style.transform = `translate(${crisp(t.x - (t.w * k) / 2)}px,${crisp(s.y - (t.h - 1) * k - t.alt)}px)`;
+  }
+  /* The page drew the same edge anew: it lies there as before. Else it falls straight down from where it was, onto the first
+     edge below it; with nothing there it goes. */
+  loose(t) {
+    const w = this.world,
+      was = t.on,
+      open = w.surfaces().filter(s => !s.hang && s.key !== t.surface && w.settings.places.includes(s.place)),
+      twin = was && open.filter(s => s.place === was.place),
+      same = twin?.length === 1 && !twin[0].high && twin[0],
+      to = same || (was && open.filter(s => s.y >= was.y - 2 && t.x > s.x0 && t.x < s.x1).sort((a, b) => a.y - b.y)[0]);
+    if (!to) return this.lift(t, true);
+    if (same) t.x = along(t.x, was, to, (t.w * w.unit) / 2);
+    else if (!w.still) {
+      t.alt += to.y - was.y;
+      t.v = 0;
+    }
+    t.surface = to.key;
+    t.lost = 0;
+    this.place(t);
   }
   step(dt) {
     for (const t of this.meal ? [...this.set, this.meal] : this.set) {

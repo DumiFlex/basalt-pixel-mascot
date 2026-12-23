@@ -93,7 +93,7 @@ export const WORDS = {
   things: 'Things they may leave around',
   thingsHelp: 'All mascots together.',
   shake: 'Shake the window when something heavy lands',
-  shakeHelp: 'Whoever stands nearby gets thrown in the air.',
+  shakeHelp: 'And it throws everybody in the air, not only those beside it.',
   panel: 'Open this panel',
   panel_side: 'In the sidebar',
   panel_window: 'As a small window',

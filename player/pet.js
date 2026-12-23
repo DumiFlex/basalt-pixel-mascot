@@ -74,6 +74,10 @@ export class Pet {
   get reach() {
     return (this.pack.body.reach ?? this.pack.body.w * 0.625) * this.cell;
   }
+  /* where it puts something down, when that is not where it stands to pick it up; body.lays in the pack */
+  get lays() {
+    return this.pack.body.lays ? this.pack.body.lays * this.cell : this.reach;
+  }
   get half() {
     return (this.pack.body.w / 2) * this.cell;
   }
@@ -518,7 +522,7 @@ export class Pet {
       bounced = true;
       vy *= -0.22;
       vx *= 0.4;
-      if (this.pack.heavy) w.quake(this, this.pack.heavy);
+      if (this.pack.heavy) w.quake(this, this.pack.heavy, false, s?.key || 'floor');
       return false;
     });
     if (s) this.land(s, this.x);
@@ -580,7 +584,10 @@ export class Pet {
     });
     this.land(this.world.surface(s.key) || s, way.x);
     if (hang) await this.act('tap');
-    else if (!anim) await this.act('land', { rate: 1.5 });
+    else if (!anim) {
+      if (this.pack.heavy) this.world.quake(this, this.pack.heavy * 0.5);
+      await this.act('land', { rate: 1.5 });
+    }
   }
   async down() {
     if (this.roof) await this.fall();
@@ -663,6 +670,12 @@ export class Pet {
     if (w.calm() || w.still) return;
     const roam = ROAM[s.wander],
       old = one([...w.things.set].filter(q => !q.by && q.surface === this.key && t - q.born > 15000)); // whoever brought it
+    const due = this.due(t);
+    if (due) {
+      due.tried = t;
+      this.use(due);
+      return;
+    }
     let p = Math.random();
     const may = (chance, ok = true) => {
       if (!ok) return false;
@@ -676,6 +689,18 @@ export class Pet {
     else if (may(0.14, !!old)) this.use(old);
     else if (may(0.3, roam > 0)) this.stroll(roam);
     else this.idly();
+  }
+  /* Something nobody clicked on for a while is not left to be tidied away: whoever brought it uses it, or somebody who
+     stands next to it when that one doesn't come */
+  due(t) {
+    const w = this.world,
+      wait = Math.min(75000, (w.settings.tidy || 5) * 30000);
+    return [...w.things.set].find(q => {
+      const age = t - q.born,
+        here = q.surface === this.key;
+      if (q.by || age < wait || t - (q.tried || 0) < 15000 || !w.surface(q.surface)) return false;
+      return q.pet === this ? here || w.reach(this).some(s => s.key === q.surface) : here && age > wait * 1.5;
+    });
   }
   /* standing in front of a button, or in somebody else, is fine for a moment, staying there is not */
   makeWay(t) {
@@ -823,7 +848,10 @@ export class Pet {
         [a, b] = this.range(),
         from = this.x,
         left = from - a < b - from,
-        room = (b - a) * Math.max(0.12, ROAM[w.settings.wander] * 0.5);
+        room = (b - a) * Math.max(0.12, ROAM[w.settings.wander] * 0.5),
+        /* the side it holds things on; it stops where there is still room for it on that side */
+        side = this.pack.turn === 'dir' || left ? 1 : -1,
+        fits = x => w.things.room(x + side * this.lays, this.ground) - side * this.lays;
       await this.walk(left ? a : b, 'run');
       await this.duck();
       await this.wait(700);
@@ -831,9 +859,11 @@ export class Pet {
       this.item = t.id;
       this.loop(this.pack.moves.carry.id, { item: t.id });
       await this.rise();
-      await this.walk(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20)), 'carry');
-      const reach = this.pack.body.reach ? this.reach : this.half * 1.3;
-      if (this.x + this.dir * reach > b + this.half || this.x + this.dir * reach < a - this.half) this.dir *= -1;
+      await this.walk(
+        clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b),
+        'carry',
+      );
+      this.dir = side;
       this.item = null;
       await this._(this.player.play(this.pick('give'), { item: t.id, dir: this.dir }));
       w.things.drop(this, t);

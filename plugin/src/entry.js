@@ -3,6 +3,7 @@
 import { createMascots, css, packs } from '../../player/all.js';
 import own from './style.css';
 import { createSignals } from './signals.js';
+import { profile } from './profile.js';
 import { createUi } from './ui.js';
 import { spots, typing } from './spots.js';
 import { say } from './words.js';
@@ -16,44 +17,13 @@ const homeSide = place => {
   return b.hasAttribute('data-dsh-claude-style') && m !== null && m !== 'off' && place === 'box' ? 'left' : 'right';
 };
 
-/* settings and progress also go into the DSH profile, when it has room for them */
-function profile(ctx, store) {
-  let form = null,
-    off = null;
+const profileOf = ctx => {
   try {
-    form = ctx.get('configForms')?.get(ROW) || null;
+    return ctx.get('configForms')?.get(ROW) || null;
   } catch {
-    /* an older DSH: this browser keeps them */
+    return null; // an older DSH: this browser keeps them
   }
-  if (!form) {
-    store.known = true;
-    return () => {};
-  }
-  const read = () => {
-    const f = form.getSnapshot();
-    if (f?.status !== 'ready') return;
-    store.known = true;
-    store.writable = f.writable !== false;
-    store.link(
-      store.writable
-        ? {
-            write: (k, v) => {
-              Promise.resolve(form.set(k, v)).catch(() => {});
-            },
-          }
-        : null,
-    );
-    for (const k of ['settings', 'save']) if (f.value?.[k]) store.receive(k, f.value[k]);
-    store.tell();
-  };
-  off = form.subscribe(read);
-  read();
-  return () => {
-    store.push();
-    store.link(null);
-    off?.();
-  };
-}
+};
 
 window.__ModuleLoader__.load({
   id: NAME,
@@ -143,7 +113,7 @@ window.__ModuleLoader__.load({
           return () => clearTimeout(wait);
         }, `${NAME}: first mascot`);
         ctx.inject(['configForms'], scope => {
-          scope.effect(() => profile(scope, store), `${NAME}: profile`);
+          scope.effect(() => profile(profileOf(scope), store), `${NAME}: profile`);
         }); // whenever it turns up
         ctx.inject(['sidebarRight', 'sidebarRightTabs'], scope => {
           scope.effect(() => {
