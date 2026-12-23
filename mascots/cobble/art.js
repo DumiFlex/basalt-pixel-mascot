@@ -333,7 +333,9 @@ function kid(d, x, y, kind, f = 0, { job, hop = 0, face = 0, mood, gear } = {}) 
 const pull = (a, k, P) => {                             // k 0 → 1 over the whole move
   const lift = bump(k, .1, .42, .62, .86), up = bump(k, .02, .4, .6, .95), out = ease(ramp(k, .3, .95)), [tx, ty] = a.at;
   Object.assign(P, { hy: P.hy - 8 * lift, tilt: P.tilt - 1.2 * lift, ax: lerp(P.ax, 42, up), ay: lerp(P.ay, 23, up) });
-  return { x: lerp(33, tx, out), y: lerp(29, ty, out) - 2 * arc(out), under: k < .62, k };
+  const x = lerp(33, tx, out), y = lerp(29, ty, out) - 2 * arc(out);
+  if (a.fist) { const on = ease(ramp(k, .36, .6)); P.ax = lerp(P.ax, x + MUG, on); P.ay = lerp(P.ay, y - 3, on); }   // by the handle, all the way
+  return { x, y, under: k < .62, k };
 };
 const walkFeet = (f, v, n, lift) => { // the foot on the ground slides back exactly as fast as he moves on
   const foot = k => { k = ((k % n) + n) % n; const h = n / 2; return k < h ? [v * (h / 2 - k), 0] : [v * (-h / 2 + (k - h) * 1), -lift * arc((k - h + .5) / h)]; };
@@ -435,7 +437,25 @@ add('fishing', 'Little stories', 'Goes lava fishing', { len: 144, pose: f => {
   return { ...staff(0, f < 6 ? -3 * arc(f / 6) : 0, -10 * cast + 7 * t1 + 9 * t2), tx: -2 * cast, lx: -1.6 * cast, ly: cast > .5 && t2 < .3 ? .8 : -.4, heat: sad ? .4 : 0, glow: sad ? 1.8 : 1 + t2 * .7, eye: sad ? 'cross' : f > 26 && f < 46 && f % 20 > 8 ? 'half' : f > 104 && f < 134 ? 'happy' : f > 94 && f < 104 ? 'wide' : 'open', mouth: sad ? 'flat' : f > 102 && f < 134 ? 'grin' : f > 46 && f < 56 ? 'o' : 'flat', hy: sad && f % 4 < 2 ? -1 : 0, br: f % 24 < 12 ? 1 : 0, l2y: sad && f % 8 < 4 ? -2 : 0, ay: 39 - 10 * t2, ax: 43 + 2 * t2 };
 }, bg: (d, f) => { const k = ease(ramp(f, 4, 12)) * (1 - ease(ramp(f, 134, 143))); if (k > .1) { ell(d, -8, 47, 9 * k, 2.4 * k, INK); ell(d, -8, 47, 8 * k, 1.7 * k, L1); if (k > .8) { rect(d, -12 + (f >> 3) % 4, 47, 3, 1, L2); rect(d, -5 - (f >> 3) % 3, 46, 2, 1, L2); } } }, fx: (d, f, P) => { const [x, y] = gemAt(P); if (f > 11 && f < 130) { const t1 = bump(f, 48, 51, 56, 64), t2 = bump(f, 100, 103, 122, 126), out = ease(ramp(f, 11, 18)) * (1 - ease(ramp(f, 122, 130))), e = lerp(y + 5, 46 - 14 * t1 - 26 * t2, out) - 10 * arc(out), bob = f > 92 && f < 100 ? f % 2 * 2 : f % 12 < 6 ? 0 : 1, u = lerp(x, -8 + 2 * t2, out); line(d, [[x, y + 3], [u, e - 2 + bob]], '#cfc6d6'); if (f < 101) { rect(d, u - 1, e - 1 + bob, 2, 2, '#e8374a'); put(d, u - 1, e - 1 + bob, WHITE); } else grow(d, 1 - ease(ramp(f, 124, 130)) * .8, u, e, d => { const w = f % 4 < 2 ? 0 : 1; part(d, t => art(t, u - 3, e - 1, w ? ['..##...', '.#####.#', '########', '.#####.#', '..##....'] : ['..##....', '.#####.#', '#######.', '.#####.#', '..##....'], { '#': L2 })); put(d, u - 1, e, INK); }); embers(d, f, -8, 44, 5, 14, 7, 12, 100, 106); } if (f > 128 && f < 134) star(d, x, y, 134 - f > 3 ? 2 : 1, L2); smoke(d, f, 26, 0, 2, 59, 66); } });
 add('marshmallow', 'Little stories', 'Toasts a marshmallow', { item: 'marsh', back: 'stick', at: [46, 38], len: 96, pose: f => ({ sit: 1, by: 2, tx: 2, lx: 1.5, ly: .5, ax: 44, ay: 38 + wave(f, 2) * .7, mouth: f > 72 ? (f % 8 < 4 ? 'open' : 'dot') : 'smile', eye: f > 72 ? 'happy' : 'open', ...(f > 60 ? { ax: lerp(44, 36, ease(ramp(f, 60, 70)) * (1 - ramp(f, 88, 95))), ay: lerp(38, 42, ease(ramp(f, 60, 70))) } : {}), glow: 1.2 }), always: (d, g, P, k) => A.campfire.always(d, g, P, k), fx: (d, f, P) => { const b = ramp(f, 14, 56), x = P.ax, y = P.ay, up = ease(ramp(f, 60, 70)); if (f < 88) { part(d, t => line(t, [[x, y], [x + lerp(8, -1, up), y - lerp(5, 5, up)]], WOOD[2])); const u = x + lerp(8, -2, up), v = y - 8; if (f < 78) part(d, t => rect(t, u, v, f > 72 ? 2 : 4, 4, mix('#fff6ea', '#a8642c', b * .8))); } } });
-add('drink', 'Little stories', 'Lava break', { item: 'mug', at: [45, 38], pose: f => { const k = bump(f, 8, 15, 26, 33); return { ax: lerp(45, 30, k), ay: lerp(37, 37, k), eye: k > .4 ? 'shut' : f > 33 ? 'happy' : 'open', mouth: k > .7 ? 'o' : 'smile', glow: 1 + .9 * bump(f, 18, 28, 40, 47), heat: .3 * bump(f, 18, 28, 40, 47), br: k > .7 && f % 6 < 3 ? 1 : 0, ly: -k }; }, fx: (d, f, P) => ITEMS.mug(d, P.ax + 1, P.ay + 2, f) });
+/* The mug in his fist, leaning over by a (radians, towards his mouth). He has it by the handle, so the elbow goes up as he drinks. */
+const MUG = 4.5, mugAt = (d, x, y, a) => part(d, t => {
+  const s = Math.sin(a), c = Math.cos(a), cx = x - MUG * c, cy = y + MUG * s;
+  for (let v = Math.floor(cy) - 8; v <= cy + 8; v++) for (let u = Math.floor(cx) - 8; u <= cx + 8; u++) {
+    const p = Math.round((u - cx) * c - (v - cy) * s + .5), q = Math.round((u - cx) * s + (v - cy) * c);   // back to how it stands upright
+    if (p > -4 && p < 3 && q > -4 && q < 4) put(t, u, v, q === -3 && p > -3 && p < 2 ? L1 : p === -3 ? '#a9bccf' : '#7b8fa6');
+    else if (p > 2 && p < 6 && q > -2 && q < 2 && (p === 5 || q)) put(t, u, v, '#7b8fa6');
+  }
+});
+const knuckles = (d, x, y, c, ink) => { x = Math.round(x); y = Math.round(y); part(d, t => { rect(t, x - 1, y - 1, 4, 3, c[2]); rect(t, x, y - 2, 2, 5, c[2]); }); rect(d, x, y - 2, 2, 1, c[3]); rect(d, x - 1, y, 2, 1, ink); };   // his fist, closed over the handle
+const SIPS = [16, 20, 24], sip = f => Math.max(...SIPS.map(s => bump(f, s, s + 1, s + 1, s + 4))), lean = f => .8 * ease(ramp(f, 10, 15)) * (1 - ease(ramp(f, 27, 32)));
+add('drink', 'Little stories', 'Lava break', { item: 'mug', at: [44, 38], fist: 1, pose: f => {
+  const k = ease(ramp(f, 3, 11)) * (1 - ease(ramp(f, 31, 38))), a = lean(f), warm = ease(ramp(f, 16, 26)) * (1 - ease(ramp(f, 38, 47)));
+  return { ax: lerp(44 + MUG - .1, 30.5 + MUG * Math.cos(a), k), ay: lerp(35, 37 - MUG * Math.sin(a), k), eye: f > 6 && f < 31 ? 'shut' : f > 30 && f < 46 ? 'happy' : 'open', mouth: f > 8 && f < 32 ? 'o' : f > 35 && f < 43 ? 'open' : 'smile', lx: 1.4 * (1 - k), ly: .6 * (1 - k), tilt: -1.2 * a, tipx: 1.5 * a, br: f > 14 && f < 29 ? Math.round(1.4 * sip(f)) : f > 35 && f < 42 ? -1 : 0, glow: 1 + .8 * warm, heat: .28 * warm };
+}, fx: (d, f, P) => {
+  const a = lean(f), x = P.ax - MUG, y = P.ay; mugAt(d, P.ax, P.ay, a);
+  if (P.ax > 46) { put(d, x - 1 + (f % 12 < 6), y - 6, L2); put(d, x + 1 - (f % 12 < 6), y - 8, L1); }
+  for (const [n, z] of [[36, 0], [38, -1], [41, 1]]) { const q = f - n; if (q >= 0 && q < 8) rect(d, 24 - q * 1.2, 35 + z - q * .6, q > 1 && q < 6 ? 2 : 1, q > 1 && q < 6 ? 2 : 1, q < 3 ? L2 : '#d9d4dc'); }   // aah
+} });
 add('glow', 'Little stories', 'Lights the runes', { once: 1, len: 60, pose: f => { const k = bump(f, 8, 20, 40, 54); return { glow: 1 + k, gem: 1 + k, dy: -4 * k, hold: 1, ly: -k, ...staff(0, 0), ax: 43 + 5 * k, ay: 39 - 10 * k, tipy: -3 * k, eye: k > .6 ? 'shut' : 'open', mouth: 'smile', l1y: k * 1, l2y: k * 1, air: k > .5 ? 1 : 0 }; }, bg: (d, f) => { const k = bump(f, 8, 20, 40, 54); if (k > .1) for (let i = 0; i < 6; i++) { const a = TAU * (i / 6 + f / 120), x = 26 + Math.cos(a) * 28 * k, y = 20 + Math.sin(a) * 24 * k; art(d, x - 1, y - 2, [['##', '#.', '##', '#.'], ['#.#', '.#.', '#.#'], ['.#.', '###', '.#.'], ['##.', '.#.', '.##'], ['#.#', '###', '#..'], ['###', '.#.', '.#.']][i], { '#': i % 2 ? L2 : L1 }); } } });
 
 // working with subagents: the pebble crew
@@ -579,6 +599,7 @@ function render(P, o = {}) {
   const thing = () => { ITEMS[phase === 'out' && a.back || a.item](d, it.x, it.y, f); };
   figure(d, P, { ...o, sit: P.sit, hold: P.hold, eye: P.eye, mouth: P.mouth, blush: P.blush, ball: P.ball, melt: P.melt, under: phase === 'loop' && a.under ? l => { const x = ox, y = oy; a.under(l, g, P); ox = x; oy = y; } : null, front: P.front, f, behindHat: it?.under && it.k > .28 ? () => { const x = ox, y = oy; ox = OX; oy = OY; thing(); ox = x; oy = y; } : null });
   if (it && !it.under) thing(); if (phase === 'loop' && a.fx) props(l => a.fx(l, g, P, o, f));
+  if (a.fist && !it?.under) knuckles(d, P.ax, P.ay, ROCK.map((c, i) => mix(c, HOT[i], P.heat)), ROCK[0]);
   const e = phase === 'loop' && a.post ? a.post(d, g, P) : d; return o.dark ? e.map(c => c && (c.length > 7 ? null : '#1b1420')) : e;
 }
 /* only what is around him, in two layers: behind and in front */
