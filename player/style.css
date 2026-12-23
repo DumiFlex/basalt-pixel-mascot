@@ -142,6 +142,46 @@
   opacity: 0;
   transition: opacity 0.2s;
 }
+.pxm-layer .pxm-picked {
+  pointer-events: none;
+}
+.pxm-picked canvas {
+  animation: pxm-picked 0.7s ease-out forwards;
+}
+.pxm-picked::after {
+  content: '+1';
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  font:
+    700 14px/1 system-ui,
+    sans-serif;
+  color: #ffd34d;
+  -webkit-text-stroke: 3px #3b2210;
+  paint-order: stroke fill;
+  animation: pxm-plus 0.7s ease-out forwards;
+}
+@keyframes pxm-picked {
+  40% {
+    transform: translateY(-14px);
+  }
+  100% {
+    transform: translateY(-22px);
+    opacity: 0;
+  }
+}
+@keyframes pxm-plus {
+  0% {
+    transform: translate(-50%, 0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -30px);
+    opacity: 0;
+  }
+}
 .pxm-layer .pxm-say {
   z-index: 4;
   max-width: 240px;

@@ -19,11 +19,13 @@ Start with one, end up with all of them at once.
 ## What they do
 
 - **Status.** They think, write and use tools along with the answer. Subagents show up as little helpers. When a chat needs you, a mascot says so, and clicking it opens that chat.
-- **Care.** Finished answers earn snacks. Feeding and playing gives experience, and new levels bring outfits, colours and food. A hat, something round the neck and, for Cobble, a staff can be mixed. Nobody starves and nothing is ever lost.
+- **Care.** Finished answers earn snacks. Feeding and playing gives experience. A hat, something round the neck and, for Cobble, a staff can be mixed. Nobody starves and nothing is ever lost.
 - **Play.** Throw them, tickle them, pass the ball. What they bring you does something when you click it; leave it lying around and they use it themselves.
 - **Together.** They throw parties, race, have snowball fights, dress up as heroes, run from Cobble's boulder and Rollo's yarn, and use, kick or steal each other's things. They also play hide and seek and football, take baths and group photos, swap hats, watch each other's secrets and steal the show, and end up friends or rivals.
 - **Characters.** Gus chases the others, honks sleepers awake and steals fish (Cobble catches lava fish). Bruno doesn't care, Rollo makes himself invisible, Cobble hits back. Moby sings everybody to sleep, Bruno is good to stand on, and whoever slides over the ice leaves some behind for the others to slip on.
-- **Moving in.** You choose your first mascot. The others follow as those you have gain levels, or right away with the setting that opens everything.
+- **Coins.** Every new level brings a coin, so does every day you see each other, and very rarely a mascot finds one. Outfits, colours and new kinds of snacks cost 1 to 5.
+- **Seasons.** New Year, Valentine's, spring, Easter, summer, autumn, Halloween, Christmas and winter each bring everybody something to wear. It is free once the season is here and stays theirs, or you buy it earlier. On festive days they put it on by themselves.
+- **Moving in.** You choose your first mascot. The others follow as those you have gain levels, or sooner for 5 coins. A setting opens everything right away.
 - **Finds.** Every mascot has its own secrets and achievements. One you have found can be switched off, so that it only plays when you click it.
 - **Quiet.** Let them sit still, only peek over the edge, or hide, always or between two hours. By default they hold still while you type.
 

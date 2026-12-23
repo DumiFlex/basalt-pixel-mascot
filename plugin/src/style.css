@@ -207,6 +207,31 @@
   margin-bottom: 4px;
   color: inherit;
 }
+.pxm-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pxm-price img {
+  image-rendering: pixelated;
+}
+.pxm-purse {
+  margin-left: auto;
+  padding: 0 6px;
+}
+.pxm-purse + .pxm-x {
+  margin-left: 0;
+}
+.pxm-ui .pxm-shop {
+  border-style: dashed;
+}
+.pxm-ui .pxm-shop:has(.pxm-sure),
+.pxm-ui .pxm-dot:has(.pxm-sure) {
+  border-style: solid;
+  border-color: var(--pxm-accent);
+}
 .pxm-shut .pxm-pic {
   filter: brightness(0);
   opacity: 0.28;

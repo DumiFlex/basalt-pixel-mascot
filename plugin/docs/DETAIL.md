@@ -12,8 +12,9 @@ Show one, or all of them at once.
 ## What they do
 
 - **Status.** They think, write and use tools along with the answer. Subagents show up as little helpers. When a chat needs you, a mascot says so, and clicking it opens that chat.
-- **Care.** Finished answers earn snacks. Feeding and playing gives experience, and new levels bring outfits, colours and food. Nobody starves and nothing is ever lost.
+- **Care.** Finished answers earn snacks. Feeding and playing gives experience. Nobody starves and nothing is ever lost.
 - **Play.** Throw them, tickle them, pass the ball. What they bring you does something when you click it.
+- **Coins and seasons.** Levels and days together bring coins for outfits, colours and snacks. Every season has clothes of its own, free once it is here.
 - **Finds.** Every mascot has its own secrets and achievements.
 - **Quiet.** Let them sit still, only peek over the edge, or hide, always or between two hours. By default they hold still while you type.
 

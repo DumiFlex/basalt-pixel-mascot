@@ -139,7 +139,7 @@ const bitten = (d, item, x, y, left) => {
 };
 const ID = 'moby', NAME = 'Moby', SHADE = 38, WIDE = 20, PULL = 24;
 /* something for his head and something for his face or tail go together ("scarf+sailor"); a costume goes with nothing */
-const SLOTS = { head: ['sailor', 'winter', 'santa', 'party', 'pirate', 'crown', 'tophat', 'octopus', 'viking'], neck: ['snorkel', 'scarf', 'bow', 'monocle', 'ring', 'flowers'], full: ['giant', 'sub'] };
+const SLOTS = { head: ['sailor', 'winter', 'santa', 'party', 'pirate', 'crown', 'tophat', 'octopus', 'viking', 'rocket', 'tulip', 'chick', 'sunhat', 'umbrella', 'witch'], neck: ['snorkel', 'scarf', 'bow', 'monocle', 'ring', 'flowers', 'balloon'], full: ['giant', 'sub'] };
 const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = o => (o?.outfit || 'plain').split('+'), hatOf = o => wears(o).find(k => SLOTS.head.includes(k));
 /* skin, belly (shade, base), far fin, freckles, and the eye when ink would not show */
 const COLOURS = {
@@ -182,7 +182,16 @@ const TAIL0 = [54, 47], swing = (P, x, y) => { const a = P.tail * DEG, c = Math.
 const tailEnd = P => spot(P, () => swing(P, 66.5, 33));
 const only = (d, s, fn) => { const m = layer(); fn(m); m.forEach((c, i) => { if (c && s[i] && s[i] !== INK) d[i] = c; }); };
 
+/* an open umbrella, rows of letters like the hats: r and o are its panels, its stick stands in his blowhole */
+const canopy = () => { const rows = ['..........k..........']; for (let j = 0; j < 8; j++) { const w = 10.4 * Math.sqrt(1 - ((7.4 - j) / 8) ** 2), row = []; for (let i = -10; i <= 10; i++) { const k = i / Math.max(1, w); row.push(Math.abs(i) > w || j === 7 && [-7, 0, 7].includes(i) ? (j === 7 && !i ? 'k' : '.') : Math.abs(k) < .34 ? (j < 3 && k < 0 ? 'h' : 'o') : Math.abs(k) < .75 ? (k > 0 ? 's' : 'r') : k > 0 ? 'q' : 'o'); } rows.push(row.join('')); } for (let j = 0; j < 7; j++) rows.push('..........k..........'); return rows; };
 const HATS = {
+  /* one for every season */
+  rocket: [['.....r.....', '....hrr....', '...hrrrs...', '...hrrrs...', '..hrrrrrs..', '...wwwwv...', '...wwywv...', '...wyyyv...', '...wwywv...', '...bbbbn...', '...wwwwv...', '..rbbbbns..', '.rrwwwwvss.', '.rr.yyo.ss.', '.r..yyo..s.'], { r: '#e8465a', h: '#ff9aa6', s: '#a82a3c', w: WHITE, v: '#c9cbe6', b: '#4a58d6', n: '#2f3a9e', y: '#ffc73a', o: '#d99526' }, 5],
+  tulip: [['.r..r..r.', '.rr.h.rs.', '.rrhrrrs.', '.rhrrrss.', '.rhrrrss.', '..rrrss..', '....g....', '....g....', 'l...g..d.', 'll..g.dd.', '.ll.gdd..', '..llgd...', '....g....'], { r: '#ff6b8a', h: '#ffc0cf', s: '#c93f63', g: '#2c8a4b', l: '#5fd07f', d: '#37a85c' }, 4.5],
+  chick: [['.....yy.....', '...hyyyyy...', '..hyyyyyyo..', '..ykyyykyo..', '..yybbbyyo..', '..yyybyyyo..', 'w.yyyyyyyo.v', 'wwywwyywwyvv', 'wwwwwwwwwwvv', 'wppwwbbwwavv', '.wwwwwwwwvv.', '..wwwwwvvv..'], { y: '#ffd84d', h: '#fff1a8', o: '#e0a02c', k: INK, b: '#ff8b3d', w: WHITE, v: '#cfd3ea', p: '#ff9dc0', a: '#8fdc95' }],
+  sunhat: [['............ppp....', '..........ppwwwpp..', '.........pwwpppwwp.', '............t......', '......hsss..t......', '.....hsssssst......', '.....hssssssd......', '.....rrrrrrrq......', '.....rrrrrrrq......', '.hssssssssssssssd..', 'ssdssdssdssdssdssd.', '..ssssssssssssdd...'], { s: '#f2cf82', h: '#fff0bd', d: '#c99a4a', r: '#2fa8a0', q: '#1f7d78', p: '#ff6f91', w: WHITE, t: '#8a5a33' }, 9],
+  umbrella: [canopy(), { r: '#d1473a', o: '#f0913a', h: '#ffc98a', s: '#a83228', q: '#c96c22', k: '#5a3a26' }, 10],
+  witch: [['.........ppp...', '.......hpppqq..', '......hppq..q..', '......hppq.....', '.....hppppq....', '.....hppppq....', '....ooyyyoos...', '....ooy.yoos...', '....ooyyyoos...', '.hppppppppppqq.', 'hppppppppppppqq', '..qqqqqqqqqqq..'], { p: '#5b3a94', h: '#9270d6', q: '#3b2468', o: '#f0813a', s: '#c05a20', y: '#ffd34d' }, 7],
   tophat: [['..khhkkkk..', '..khkkkkk..', '..khkkkkk..', '..khkkkkk..', '..khkkkkk..', '..rrrrrrr..', 'khhhkkkkkkk'], { k: '#2f2d45', h: '#5c5a7d', r: REDS[1] }],
   octopus: [['...ppppp....', '..phhpppp...', '.phhpppppp..', '.ppwkppwkpp.', '.ppkkppkkpq.', '.pppppppppq.', 'pppqppqppqpp', 'p.pp.pp.pp.p', '..p..p...p..'], { p: '#b45ad6', h: '#dda0f2', q: '#8738a8', w: WHITE, k: INK }],
   viking: [['w...........w', 'ww.........ww', 'vww..hgg..wwv', '.vwwhgggywwv.', '..vhggggygv..', '..gggggyggd..', '..yyyyyyyyy..', '..dyddyddyd..'], { w: WHITE, v: '#d9cfae', g: '#9aa3b8', h: '#d3daea', y: '#ffc94d', d: '#6a7288' }],
@@ -277,7 +286,7 @@ function figure(d, P, o = {}) {
       const x0 = 2 - 3 * P.face; part(d, l => poly(l, [[20, 33.4], [20, 29], [24, 25], [27, 26], [30, 21.6], [34, 24.6], [38, 21], [41, 25], [46, 24], [45, 29], [49, 30.4], [43, 30.4], [40, 33], [36, 30], [32, 33.4], [28, 30.4], [24, 34]].map(([x, y]) => B(P, x + x0, y))), ['#141a26', '#26304a', '#4b587a'], { tidy: false });
     }
     const horn = o.colour === 'narwhal';                   // a hat makes room for the horn
-    if (hat) { const [x, y0] = B(P, 33 - 1.5 * P.face + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : y0, h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], put2 = () => inked(d, u - 6, v - g[0].length + 2, g[0], g[1]); if (M[0] < .85) inked(d, x - 6, y - h - g[0].length + 2, g[0], g[1]); else still(put2); }
+    if (hat) { const [x, y0] = B(P, 33 - 1.5 * P.face + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : y0, h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], put2 = () => inked(d, u - (g[2] ?? 6), v - g[0].length + 2, g[0], g[1]); if (M[0] < .85) inked(d, x - (g[2] ?? 6), y - h - g[0].length + 2, g[0], g[1]); else still(put2); }
     if (horn) tusk(d, P);
     const under = d.slice((FLOOR + OY + 1) * W);
     if (on.includes('scarf')) { const a = swing(P, 63.4, 43), t = P.tail * DEG; inFrame(a[0], a[1], t, 0, 0, () => { part(d, l => poly(l, [[1, 2], [5, 1], [8 - P.vx, 8 - P.vy], [4 - P.vx, 9 - P.vy]]), SCARF, { tidy: false }); part(d, l => poly(l, [[-5, -2.4], [6, -1], [6, 3], [-5, 1.6]]), SCARF, { tidy: false }); for (const i of [-3, 0, 3]) rect(d, i, -1 + (i > 0 ? 1 : 0), 1, 2, GOLD[1]); }); }
@@ -286,6 +295,11 @@ function figure(d, P, o = {}) {
     }
     if (on.includes('ring')) { const a = swing(P, 62.4, 43.6); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { part(d, l => blob(l, [[-8.4, -2], [-7, -4.6], [0, -3], [7, -3.6], [8.6, -.6], [7, 2.4], [0, 3.4], [-7, 1.6]]), ['#c9cbe6', '#ffffff', '#ffffff'], { tidy: false }); for (const i of [-6, 0, 5.4]) poly(d, [[i - 1, -2.6], [i + 1.6, -2.4], [i + 1.6, 1.8], [i - 1, 1.8]], REDS[1]); }); }
     if (on.includes('flowers')) { const a = swing(P, 63, 43.4); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { part(d, l => poly(l, [[-6, -1.6], [6, -.6], [6, 1.6], [-6, .8]]), GREEN, { tidy: false }); [[-7.4, -.8, '#ff9db0'], [-2.6, .6, WHITE], [2.4, .8, '#ffd166'], [7, .2, '#c79bff']].forEach(([x, y, c]) => { part(d, l => ell(l, x, y, 2.6, 2.6), [c, c, c], { tidy: false }); rect(d, x, y, 1, 1, c === '#ffd166' ? '#f0703a' : '#ffc94d'); }); }); }
+    if (on.includes('balloon')) {                       // tied to his tail, and up it goes however he lies
+      const a = swing(P, 63.4, 43); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { part(d, l => poly(l, [[-5, -1.8], [5.4, -.8], [5.4, 1.4], [-5, .6]]), REDS, { tidy: false }); });
+      const [u, v] = at(...a).map(Math.round), x = clamp(u + 4 + Math.round(wave(f, 2)) - Math.round(P.tail * .06), -8, 81), y = Math.max(-13, v - 25 + 1.5 * Math.max(0, v - 50));
+      still(() => { for (let i = 0; i <= 12; i++) { const t = i / 12, w = Math.sin(t * Math.PI * 2) * 1.2; line(d, lerp(u, x, t) + w, lerp(v - 1, y + 7, t), lerp(u, x, t) + w, lerp(v - 1, y + 7, Math.min(1, t + .09)), '#7f84a3', 1); } inked(d, x - 5, y - 6, ['..rr...rr..', '.rhhr.rrrr.', 'rhhrrrrrrrs', 'rhrrrrrrrrs', 'rrrrrrrrrrs', '.rrrrrrrrs.', '..rrrrrrs..', '...rrrrs...', '....rrs....', '.....r.....', '....sss....'], { r: '#ff5d7d', h: '#ffc0cf', s: '#c2375a' }); });
+    }
     if (on.includes('bow')) { const a = swing(P, 63.4, 43); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { part(d, l => { poly(l, [[0, 0], [-7, -4.4], [-7, 3.6]]); poly(l, [[0, 0], [7, -4.4], [7, 3.6]]); }, REDS, { tidy: false }); part(d, l => ell(l, 0, -.2, 1.8, 1.8), REDS, { tidy: false }); }); }
     if (onFloor(P)) under.forEach((c, i) => { d[(FLOOR + OY + 1) * W + i] = c; });   // nothing on his tail goes through the floor
     o.onHim?.(d, P);
@@ -369,7 +383,7 @@ const baby = (d, x, y, f = 0, o = {}) => {
 const A = {}, add = (id, group, name, def) => { A[id] = { group, name, len: LOOP, ...def }; }, EGG = 'Easter eggs';
 const pose = (a, k) => Object.fromEntries(Object.entries(a).map(([n, v]) => [n, (REST[n] || 0) + (v - (REST[n] || 0)) * k]));
 const breathe = f => ({ sq: wave(f, 1) > .3 ? .036 : 0, tail: 5 * wave(f, 1, .1) });
-const onHat = o => (hatOf(o) ? { party: 9, crown: 5, octopus: 8, tophat: 7 }[hatOf(o)] ?? 6 : 0);   // what he balances sits on top of a hat
+const onHat = o => (hatOf(o) ? { party: 9, crown: 5, octopus: 8, tophat: 7, rocket: 16, tulip: 14, chick: 13, sunhat: 9, umbrella: 18, witch: 13 }[hatOf(o)] ?? 6 : 0);   // what he balances sits on top of a hat
 const NEAR = { n1x: 2, n1y: -15 }, WIDEUP = { n1x: 2, n1y: -15, n2x: -7, n2y: -13 };
 /* on his fins: v is how far he gets per frame, n how long one stroke takes */
 const crawl = (f, v, n, lift) => { const fn = k => { k = ((k % n) + n) % n; const h = n / 2; return k < h ? [v * (k - h / 2), 0] : [v * (h / 2 - (k - h)), -lift * arc((k - h) / h)]; }, [a, b] = fn(f), [c, e] = fn(f + n / 2); return { n1x: a - 3, n1y: b, n2x: c - 1, n2y: e }; };
@@ -385,6 +399,15 @@ add('sway', 'Waiting', 'Wags his tail', { len: 96, pose: f => { const k = bump(f
 add('stare', 'Waiting', 'Looks at you', { len: 96, pose: f => { const k = bump(f, 6, 16, 80, 92); return { ...breathe(f), face: REST.face * (1 - k), eye: f > 28 && f < 31 || f > 60 && f < 63 ? 'shut' : k > .5 ? 'open' : 'calm', lean: 4 * bump(f, 40, 48, 70, 78) }; } });
 add('quiet', 'Waiting', 'Holds his breath', { len: 96, pose: f => { const k = bump(f, 4, 16, 74, 82), o = bump(f, 78, 81, 86, 90); return { fat: .07 * k, sq: .05 * o, mouth: .22 * o, eye: k > .3 ? 'shut' : 'calm', tail: 3 * wave(f / 2, 1) }; }, fx: (d, f, P) => { const [x, y] = tip(P), k = f - 80; if (k > 0 && k < 15) airy(d, x - 3 - k * .3, y - k * 1.1, 1.2 + k * .06); } });
 add('spout', 'Small moments', 'Blows a fountain', { len: 64, once: 1, pose: f => { const a = bump(f, 2, 12, 14, 17), k = bump(f, 15, 21, 46, 56); return { fat: .06 * a, sq: .08 * a - .05 * k, sp: k * (1 + .06 * wave(f, 5)), tail: -14 * k, mouth: 0, smile: k > .5, eye: a > .4 ? 'shut' : k > .3 ? 'happy' : 'calm' }; } });
+const COIN = ['..kkkkk..', '.khhhyyk.', 'khyyyyydk', 'khydydydk', 'khyyyyydk', 'kyydddydk', 'kyyyyyydk', '.kyyyddk.', '..kkkkk..'], PENNY = { k: '#6d3f17', h: '#fff1a8', y: '#ffd34d', d: '#d99526' };
+/* the coin round (x, y), w how much of its face you see while it turns */
+const coin = (d, x, y, w = 1) => { const n = Math.max(1, Math.round(4 * Math.abs(w))); for (let j = 0; j < 9; j++) for (let i = -n; i <= n; i++) { const k = COIN[j][n === 4 ? i + 4 : Math.abs(i) === n ? (i < 0 ? COIN[j].search(/k/) : COIN[j].lastIndexOf('k')) : Math.round(i / n * 4) + 4]; if (PENNY[k]) raw(d, Math.round(x) + i, Math.round(y) - 4 + j, PENNY[k]); } };
+add('coin', 'Small moments', 'Finds a coin in his fountain', { len: 52, once: 1, keep: 1, pose: f => {
+  const a = bump(f, 1, 8, 10, 13), k = bump(f, 11, 15, 22, 28); return { fat: .07 * a, sq: .09 * a - .05 * k + .04 * bump(f, 33, 35, 35, 38), sp: k, tail: -12 * k, eye: a > .4 ? 'shut' : f > 12 && f < 36 ? 'wide' : f > 38 && f < 50 ? 'happy' : 'calm', ly: f > 12 && f < 24 ? -1 : f > 28 && f < 38 ? 1 : 0, lx: f > 26 && f < 38 ? -1 : 0, smile: f > 38 };
+}, fx: (d, f, P) => {
+  if (f < 12) return; const [hx, hy] = hole(P), up = go(f, 11, 17), t = ramp(f, 20, 34), b = arc(ramp(f, 34, 39)) * 4 + arc(ramp(f, 39, 42)) * 1.5, x = t ? lerp(hx, 4, t) : hx, y = t ? lerp(2, 51, t * t) - 9 * arc(t) : lerp(hy, 2, up) + (up >= 1 ? wave(f, 6) : 0);
+  coin(d, x, y - b, f < 39 ? Math.cos((f - 39) * .7) : 1); if (f > 40) twinkle(d, f - 40, [[-4, 42, 0], [12, 45, 3]]); else if (f > 34) dust(d, f - 34, 4, 5);
+} });
 add('yawn', 'Small moments', 'Yawns', { len: 56, once: 1, pose: f => { const k = bump(f, 4, 16, 32, 44); return { mouth: 1.25 * k, lean: 9 * k, sq: -.05 * k, tail: -12 * k, n1x: 2 * k, eye: k > .25 ? 'shut' : 'calm' }; } });
 add('banana', 'Small moments', 'Does the banana', { len: 72, once: 1, pose: f => { const k = bump(f, 4, 14, 52, 64), s = k > .95 ? wave(f, 3) : 0; return { ...pose(WIDEUP, k), lean: 20 * k + 1.5 * s, tail: -34 * k - 4 * s, eye: k > .5 ? 'happy' : 'calm', smile: k > .5 }; } });
 add('bubbles', 'Small moments', 'Blows bubbles', { len: 80, once: 1, pose: f => { const n = [6, 22, 38].map(s => bump(f, s, s + 4, s + 6, s + 10)).reduce((a, b) => Math.max(a, b)); return { mouth: .28 * n, fat: .05 * n, lean: 5 * bump(f, 4, 10, 60, 70), ly: f > 48 && f < 70 ? -1 : 0, eye: f > 46 && f < 70 ? 'open' : 'calm' }; }, fx: (d, f) => { [[6, 3], [22, 4.4], [38, 2.6]].forEach(([s, r], i) => { const k = f - s - 3, e = 28 + i * 3; if (k < 0) return; const x = 13 - k * .35 + 2 * Math.sin(k / 6 + i), y = 44 - k * 1.25; if (k < e) airy(d, x, y, r * clamp(k / 7, .2)); else if (k < e + 4) for (let j = 0; j < 6; j++) raw(d, x + Math.cos(j) * (r + k - e), y + Math.sin(j) * (r + k - e), FOAM); }); } });

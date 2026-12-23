@@ -123,15 +123,22 @@ Object.assign(STAFF, {
     for (let v = -12; v < -5; v++) { const w = Math.round(3.4 * Math.sin((v + 13) / 7 * Math.PI)); for (const s of [-1, 1]) { pl(s * w, v, s < 0 ? '#ab8a43' : '#7d5f2b'); pl(s * w + s, v, s < 0 ? '#ab8a43' : '#4d3a1c'); } }
     ['.3.', '322', '321', '.1.'].forEach((row, j) => [...row].forEach((k, i) => { if (g[k]) pl(i - 1, j - 10, g[k]); }));
     for (const [x, y, s] of [[4, -4, 1], [-4, -13, -1], [3, -13, 1]]) ['.LLd', 'LLd.', 'd...'].forEach((row, j) => [...row].forEach((k, i) => { if (k !== '.') pl(x + s * (i - (s < 0 ? 0 : 0)), y - 1 + j, k === 'L' ? '#7cc05a' : '#3f8a3a'); })); } },
+  heart: { wood: ['#7a3550', '#b05a7c', '#e39ab4'], gem: ['#a81f4b', '#e8456f', '#ff8fa8', '#fff0f3'], tip: [0, -6], whole: (pl, g) => {
+    ['.11...11.', '1322.2221', '132222221', '122222221', '.1222221.', '..12220..', '...120...', '....0....'].forEach((row, j) => [...row].forEach((k, i) => { if (g[k]) pl(i - 4, j - 10, g[k]); }));
+    for (const [u, v, c] of [[-2, -2, 1], [-3, -3, 2], [2, -2, 0], [3, -3, 1], [-1, -1, 1], [0, -1, 1], [1, -1, 0], [-1, 0, 1], [0, 0, 1], [1, 0, 0]]) pl(u, v, ['#a8721c', '#e0a52a', '#ffd45e'][c]); } },
+  lolly: { wood: ['#b98a4e', '#dcb377', '#f3d9a8'], gem: ['#d0456f', '#ff6f91', '#ffa3b8', '#ffe3ea'], tip: [0, -9], whole: (pl, g) => {
+    for (let v = -15; v < 0; v++) for (let u = -4; u < 5; u++) { if (v < -13 && Math.abs(u) > 2 || v < -14 && Math.abs(u) > 1 || v === -1 && Math.abs(u) > 3) continue; if (u > 1 && v < -12 || u > 2 && v < -10) continue;      // a bite is gone
+      const c = v < -10 ? ['#c98a1c', '#ffc23d', '#ffe08a'] : v < -5 ? [g[0], g[1], g[2]] : ['#2f8fa8', '#4fc3d9', '#a3e8f2']; pl(u, v, u < -2 ? c[2] : u > 2 ? c[0] : u === 0 && v > -12 && v < -2 ? c[0] : c[1]); }
+    pl(-2, -12, '#fff6dc'); pl(-2, -9, g[3]); pl(-2, -8, g[3]); } },
 });
 /* what goes where. The hat he came with is 'plain'; one of each kind can be on, as 'scarf+tophat+moon' */
-const SLOTS = { neck: ['scarf', 'bow', 'amulet', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon'] };
+const SLOTS = { neck: ['scarf', 'bow', 'amulet', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'] };
 const OPEN_TOP = ['none', 'party', 'flowers', 'crown'];   // the stone shows round it
 const clothes = o => { const l = String(o.outfit || 'plain').split('+'), of = k => l.find(x => SLOTS[k].includes(x)); return { head: of('head') || 'plain', neck: of('neck'), hand: of('hand') }; };
 const OUTFITS = ['plain', 'santa', 'frost', 'woolly'];
 
 /* costumes for the easter eggs */
-const HATS = { grey: ['#4a4852', '#6b6975', '#92909c', '#bab8c4'], blue: ['#1b2a5e', '#263d86', '#3559b5', '#6f93e6'] };
+const HATS = { grey: ['#4a4852', '#6b6975', '#92909c', '#bab8c4'], blue: ['#1b2a5e', '#263d86', '#3559b5', '#6f93e6'], midnight: ['#0b0d22', '#171b40', '#262d63', '#5d6cc0'], meadow: ['#2b5a2c', '#417f38', '#5fa848', '#a4da78'], bunny: ['#7f6299', '#a88bc4', '#cdb4e4', '#efe2fa'], maple: ['#6e2412', '#9c3c1a', '#c75f26', '#ee9b45'] };
 const SABER = ['#2f8fff', '#9fd4ff'];
 function moai(d, look, o) {
   const G = ['#4a4944', '#6d6b63', '#8c8a80', '#adaba0'];
@@ -175,6 +182,40 @@ const NEW_HATS = {
     part(d, t => { poly(t, rim, GOLD[1]); poly(t, Q([[33, 12], [36, 19], [42, 14], [41, 26], [34, 26]]), GOLD[0]); line(t, Q([[11, 16], [12, 22]]), GOLD[3]); line(t, Q([[19, 14], [19, 20]]), GOLD[2]); line(t, Q([[26, 12], [26, 18]]), GOLD[2]); poly(t, Q([[11, 23], [41, 23], [41, 26], [11, 26]]), GOLD[2]); line(t, Q([[11, 26], [41, 26]]), GOLD[0]); }, rim);
     for (const [x, c, l] of [[17, '#3f8fd0', '#b9ecfb'], [26, '#d62f3f', '#ffb0ba'], [35, '#3f9b57', '#c9f5a8']]) { const [u, v] = q([x, 22]).map(Math.round); rect(d, u - 1, v - 1, 3, 3, c); put(d, u - 1, v - 1, l); }
   },
+};
+/* a carved pumpkin: his own light shines out of it */
+NEW_HATS.pumpkin = (d, q, Q, P) => {
+  const C = ['#9c4312', '#d46a1a', '#f08c2c', '#ffbb66'], on = Math.max(0, Math.min(1, P.glow)), lit = mix('#3a1a0c', '#ffd45e', on), shell = Q([[10, 25], [8, 17], [12, 9], [19, 5], [33, 5], [40, 9], [44, 17], [42, 25], [36, 27], [16, 27]], [0, 0, .1, .2, .2, .1, 0, 0, 0, 0]);
+  part(d, t => { poly(t, Q([[24, 6], [24, 1], [28, -2], [31, -1], [28, 2], [29, 6]], [.2, .5, 1, 1, .5, .2]), '#5d8a3a'); line(t, Q([[25, 5], [25, 1], [28, -1]], [.2, .5, 1]), '#9cc466'); });
+  part(d, t => {
+    poly(t, shell, C[2]); poly(t, Q([[34, 5], [40, 9], [44, 17], [42, 25], [36, 27], [38, 17]], [.2, .1, 0, 0, 0, 0]), C[1]); line(t, Q([[11, 14], [13, 10], [18, 7]], [0, .1, .2]), C[3]);
+    for (const [a, b] of [[20, 15], [26, 26], [32, 37]]) line(t, Q([[a, 6], [b, 16], [a, 26]], [.2, 0, 0]), C[b > 30 ? 0 : 1]);
+  }, shell);
+  for (const x of [15, 29]) poly(d, Q([[x, 16], [x + 4, 11], [x + 7, 16]]), lit);
+  poly(d, Q([[13, 19], [17, 21], [35, 21], [39, 19], [36, 24], [16, 24]]), lit); for (const [x, y] of [[20, 21], [31, 21], [25, 23]]) rect(d, ...q([x, y]).map(Math.round), 3, 2, C[2]);
+};
+/* what is on his own hat in a season. back: behind it, front: on it */
+const TRIMS = {
+  midnight: { front(d, q) {
+    const [x, y] = q([26, 13], .05).map(Math.round);
+    for (const [u, v, n] of [[34, 17, 0], [18, 16, 0], [31, 5, 0], [38, 9, 1]]) star(d, ...q([u, v], v < 10 ? .6 : 0).map(Math.round), n, '#ffe08a');
+    part(d, t => { ell(t, x, y, 5, 5, GOLD[1]); line(t, [[x - 4, y - 2], [x - 2, y - 4]], GOLD[3]); ell(t, x, y, 3.6, 3.6, '#fff6e2'); for (const [u, v] of [[0, -3], [3, 0], [0, 3], [-3, 0]]) put(t, x + u, y + v, GOLD[0]); });
+    line(d, [[x, y], [x, y - 2]], INK); line(d, [[x, y], [x - 1, y - 2]], INK); put(d, x, y, '#d62f3f');          // a minute to twelve
+  } },
+  meadow: { front(d, q) {
+    for (const [x, c, m] of [[13, '#ffffff', '#ffd45e'], [20, '#ff8fa3', '#ffe08a'], [27, '#ffe08a', '#e0752a'], [34, '#ffffff', '#ffd45e'], [40, '#c9a3ff', '#ffe08a']]) { const [u, v] = q([x, 20]).map(Math.round); part(d, t => { rect(t, u - 1, v - 2, 3, 5, c); rect(t, u - 2, v - 1, 5, 3, c); rect(t, u, v, 1, 1, m); }); }
+    const [x, y] = q([26, 10], .15).map(Math.round); part(d, t => { rect(t, x - 2, y - 1, 5, 3, '#e23b32'); rect(t, x - 1, y - 2, 3, 1, '#e23b32'); rect(t, x + 3, y - 1, 1, 3, INK); put(t, x - 1, y - 1, INK); put(t, x + 1, y - 1, '#ffb0a8'); put(t, x + 1, y + 1, INK); put(t, x - 2, y + 1, INK); });
+  } },
+  bunny: { back(d, q, Q) {
+    for (const [pts, inn] of [[[[14, 21], [10, 8], [9, -4], [12, -9], [16, -6], [19, 6], [20, 18]], [[14, 15], [12, 5], [12, -4], [14, -4], [16, 6], [17, 15]]], [[[33, 18], [38, 6], [41, -3], [46, -5], [48, 0], [45, 10], [40, 21]], [[37, 15], [41, 6], [44, -1], [45, 1], [43, 9], [39, 16]]]]) {
+      const w = pts.map(p => (20 - p[1]) / 55); part(d, t => { poly(t, Q(pts, w), '#f6f0ea'); poly(t, Q(inn, inn.map(p => (20 - p[1]) / 55)), '#ffb3c4'); });
+    } },
+  front(d, q) { [['#ffd45e', '#e8a52a'], ['#8fe3d6', '#4fb8a8'], ['#ff9fb8', '#e8688c']].forEach(([c, e], i) => { const [x, y] = q([17 + i * 9, 20]).map(Math.round); part(d, t => { rect(t, x - 2, y - 1, 5, 4, c); rect(t, x - 1, y - 3, 3, 6, c); rect(t, x - 2, y, 5, 1, WHITE); put(t, x + 2, y + 1, e); put(t, x + 1, y + 2, e); }); }); } },
+  maple: { front(d, q) {
+    const LEAF = ['...#...', '.#.#.#.', '#######', '.#####.', '##.#.##', '...#...'];
+    for (const [x, y, c, v] of [[10, 23, '#e0a52a', '#a8721c'], [42, 23, '#e0a52a', '#a8721c'], [17, 21, '#d6402a', '#8f1f16'], [35, 21, '#d6402a', '#8f1f16'], [26, 21, '#f08c2c', '#a8481a']]) { const [a, b] = q([x, y]).map(Math.round); part(d, t => LEAF.forEach((row, j) => [...row].forEach((k, i) => { if (k === '#') put(t, a - 3 + i, b - 3 + j, i === 3 && j > 1 ? v : c); }))); }
+    const [x, y] = q([41, 14], 1).map(Math.round); part(d, t => { rect(t, x - 2, y + 1, 5, 4, '#c98a4a'); rect(t, x - 1, y + 5, 3, 1, '#c98a4a'); put(t, x - 1, y + 2, '#f0c080'); rect(t, x - 3, y - 1, 7, 2, '#6b4a2a'); rect(t, x - 2, y - 2, 5, 1, '#8a6238'); put(t, x, y - 3, '#6b4a2a'); });
+  } },
 };
 /* round the neck, for somebody who hasn't got one: g is how low he sits, c where his face turned */
 const NECK = {
@@ -313,6 +354,7 @@ function figure(d, P, o) {
   } else {
     const HAT_ = HATS[hat_] || HAT, BAND_ = HATS[hat_] ? HAT_[0] : BAND, cold = hat_ === 'frost', brim = Q([[6, 25], [14, 21], [38, 21], [46, 25], [45, 28], [36, 26], [16, 26], [8, 28]]);
     if (cold) part(d, t => { for (const [x, h] of [[11, 4], [15, 2], [21, 3], [33, 2], [38, 4], [42, 3]]) line(t, [q([x, 27]), q([x, 27 + h])], h > 3 ? ICE[1] : ICE[2]); });
+    TRIMS[hat_]?.back?.(d, q, Q);
     part(d, t => { poly(t, brim, HAT_[2]); poly(t, Q([[8, 27], [16, 25], [36, 25], [45, 27], [45, 28], [36, 27], [16, 27], [8, 28]]), HAT_[0]); line(t, Q([[8, 24], [14, 22]]), HAT_[3]); });
     const cone = Q([[12, 21], [17, 13], [22, 6], [28, 3], [33, 3], [37, 5], [41, 8], [42, 13], [39, 14], [37, 10], [34, 10], [36, 15], [40, 21]], [0, 0, .1, .3, .45, .7, 1, 1, 1, .8, .5, 0, 0]);
     part(d, t => {
@@ -322,6 +364,7 @@ function figure(d, P, o) {
     const base = cold ? '#234a6b' : BAND, lit = hat_ === 'grey' ? HAT_[1] : cold ? ICE[2] : RUNE, rune = P.glow < 1 ? mix(base, lit, Math.max(.25, P.glow)) : mix(lit, '#fff0c0', P.glow - 1);
     [[16, 19], [17, 20], [20, 20], [21, 19], [24, 19], [25, 20], [28, 20], [29, 19], [32, 19], [33, 20]].forEach(p => put(d, ...q(p), rune));
     if (hat_ === 'blue') { for (const [x, y, n] of [[21, 13, 1], [32, 16, 1], [27, 8, 1], [18, 16, 0], [36, 12, 0]]) star(d, ...q([x, y]).map(Math.round), n, '#ffe08a'); }
+    TRIMS[hat_]?.front?.(d, q, Q);
     if (cold) {                                          // snow lies on whatever faces up
       const lay = (pts, w) => part(d, t => { for (let i = 0; i < pts.length; i++) { const [x, y, a] = pts[i], [u, v] = q([x, y], w[i]); ell(t, u, v, a, a * .62, SNOW); } for (let i = 0; i < pts.length; i++) { const [x, y, a] = pts[i], [u, v] = q([x, y], w[i]); line(t, [[u - a / 2, v + a * .5], [u + a / 2, v + a * .5]], SHADE); } });
       lay([[22, 7, 2.4], [26, 4, 3.2], [31, 3, 3.4], [36, 4, 2.6]], [.1, .2, .4, .7]); lay([[9, 24, 2.6], [13, 22, 3]], [0, 0]); lay([[38, 22, 3], [43, 24, 2.6]], [0, 0]);
@@ -506,6 +549,21 @@ add('tap-foot', 'Needs you', 'Taps a foot', { pose: f => ({ l2y: f % 12 < 5 ? -2
 
 // done
 add('fireworks', 'Done', 'Fireworks', { once: 1, len: 60, pose: f => { const s = [6, 18, 30].some(t => f >= t && f < t + 3), k = bump(f, 0, 5, 46, 56); return { ...staff(k, -5 * k - (s ? 2 : 0), 0), br: s ? 1 : 0, lx: f < 18 ? -1 : f < 30 ? 1 : 0, ly: -1, eye: f > 40 && f < 56 ? 'happy' : 'open', mouth: 'grin', gem: 1.3 + (s ? .7 : 0), ay: 39 - 12 * k, ax: 43 + 3 * k }; }, fx: (d, f, P) => { const [x, y] = gemAt(P); [[6, -8, -8, L1], [18, 50, -8, '#5fd0c0'], [30, 24, -10, L2]].forEach(([t, u, v, c]) => { const k = f - t; if (k >= 0 && k < 6) { const j = k / 6; put(d, lerp(x, u, j), lerp(y - 5, v, j), GEM[3]); put(d, lerp(x, u, j - .12), lerp(y - 5, v, j - .12), L1); } confetti(d, f, u, v, t + 6, c); }); } });
+/* Something rattles up there. He lifts the hat, out jumps a coin, and it comes to rest in front of him. */
+const COIN = ['..kkkkk..', '.khhhyyk.', 'khyyyyydk', 'khydydydk', 'khyyyyydk', 'kyydddydk', 'kyyyyyydk', '.kyyyddk.', '..kkkkk..'], COINS = { k: '#6d3f17', h: '#fff1a8', y: '#ffd34d', d: '#d99526' };
+const coin = (d, x, y, turn = 1) => {                   // (x, y) is the middle of its bottom row; turn 0 is edge on
+  const w = Math.max(1, Math.round(4 * Math.abs(turn)));
+  COIN.forEach((row, j) => { for (let i = -w; i <= w; i++) { const k = Math.abs(i) === w && row[4 + Math.round(i / w * 4)] === '.' ? '.' : w < 4 && Math.abs(i) === w ? (j && j < 8 ? 'k' : '.') : row[4 + Math.round(i / w * 4)]; if (COINS[k]) put(d, Math.round(x) + i, y - 8 + j, COINS[k]); } });
+};
+add('coin', 'Bringing you things', 'Finds a coin in the hat', { once: 1, len: 52, pose: f => {
+  const rattle = f > 3 && f < 13, up = ease(ramp(f, 13, 18)) * (1 - ease(ramp(f, 27, 31))), after = ramp(f, 31, 35);
+  return { hy: -9 * up + (f > 30 && f < 34 ? 1.5 : 0), hx: rattle ? (f % 4 < 2 ? 1 : -1) : -2 * up, tilt: rattle ? (f % 4 < 2 ? .8 : -.8) : -2.5 * up, ax: lerp(43, 42, up), ay: lerp(39, 21, ease(ramp(f, 11, 16)) * (1 - ease(ramp(f, 29, 34)))), br: f > 30 && f < 34 ? 2 : f > 10 && f < 14 ? 1 : 0,
+    tx: f > 20 ? 2.5 : 0, lx: f < 18 ? 0 : 1.6, ly: f < 20 ? -1 : f < 26 ? 0 : 1, eye: f > 40 ? 'happy' : f > 17 && f < 30 ? 'wide' : 'open', mouth: f > 34 ? 'grin' : f > 3 && f < 30 ? 'o' : 'smile', blush: after ? 2 : 0 };
+}, always: (d, f) => {
+  if (f < 17) return;
+  const a = ramp(f, 17, 27), b = ramp(f, 27, 32), c = ramp(f, 32, 35), x = a < 1 ? lerp(37, 54, a) : b < 1 ? lerp(54, 59, b) : lerp(59, 60, c), y = a < 1 ? lerp(27, 47, a) - 12 * arc(a) : b < 1 ? 47 - 7 * arc(b) : 47 - 2 * arc(c);
+  coin(d, x, Math.round(y), c < 1 ? Math.cos((f - 17) * .85) : 1); if (f > 37 && f < 46) star(d, 64, 38, f > 39 && f < 44 ? 1 : 0, '#fff1a8');
+} });
 add('hattoss', 'Done', 'Tosses the hat', { once: 1, pose: f => { const t = ramp(f, 10, 30), up = f >= 10 && f <= 30; return { hy: up ? -19 * arc(t) : f > 30 && f < 34 ? 1.5 : 0, tipy: up ? 4 * (t - .5) * -2 : f > 30 && f < 35 ? 2 : 0, tilt: up ? 2 * Math.sin(t * TAU) : 0, br: f > 5 && f < 10 ? 2 : f > 29 && f < 33 ? 2 : 0, ay: f > 6 && f < 34 ? 24 : 39, ax: f > 6 && f < 34 ? 46 : 43, ly: up ? -1 : 0, eye: f > 32 ? 'happy' : 'open', mouth: 'grin' }; }, fx: (d, f) => { if (f > 30 && f < 40) for (const s of [-1, 1]) star(d, 26 + s * (18 + (f - 30)), 20 - (f - 30) / 2, 1); } });
 add('dance', 'Done', 'Little dance', { once: 1, len: 60, pose: f => { const s = flip(f, 6, 3), k = bump(f, 0, 3, 54, 60); return { dx: 2 * s * k, tilt: -1.4 * s * k, tipx: -3 * s * k, l1y: -3 * Math.max(0, s) * k, l2y: -3 * Math.max(0, -s) * k, ax: 45, ay: 39 - (9 + 6 * s) * k, ...staff(0, -5 * Math.max(0, -s) * k), br: f % 6 < 2 ? 1 : 0, eye: 'happy', mouth: 'grin', glow: 1.5 }; }, fx: (d, f) => { for (let i = 0; i < 2; i++) { const k = (f + i * 15) % 30; if (k < 24) art(d, (i ? 48 : -4) + wave(k, 3) * 2, 14 - k / 2, ['.##', '.#.', '##.', '##.'], { '#': i ? L2 : L1 }); } } });
 

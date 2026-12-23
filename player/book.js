@@ -9,7 +9,7 @@
 import { MAX_LEVEL, levelOf } from './rules.js';
 
 /* Every mascot has these; a pack adds its own. */
-export const common = pack => [
+const common = pack => [
   { id: 'first-secret', name: 'First secret', how: 'Find one secret', when: { secrets: 1 } },
   { id: 'half-secrets', name: 'Halfway there', how: 'Find half of the secrets', when: { secrets: 'half' } },
   { id: 'all-secrets', name: 'Nothing left to hide', how: 'Find every secret', when: { secrets: 'all' } },
@@ -38,11 +38,20 @@ export const common = pack => [
   {
     id: 'wardrobe',
     name: 'Dressed for everything',
-    how: 'Try on every outfit',
+    how: 'Try on every outfit that is there all year',
     when: { each: pack.wear.map(w => 'wear:' + w.id) },
   },
+  { id: 'coins', name: 'Finders keepers', how: 'Bring you 10 coins', when: { count: 'coin', of: 10 } },
   { id: 'grown', name: 'All grown up', how: `Reach level ${MAX_LEVEL}`, when: { level: 'max' } },
 ];
+
+/* all of them. Trying on every hat leaves out what belongs to a season: that would take a year */
+export const achievementsFor = pack => {
+  const later = pack.wear.filter(w => w.season).map(w => 'wear:' + w.id);
+  return [...common(pack), ...(pack.achievements || [])].map(a =>
+    a.when.each ? { ...a, when: { ...a.when, each: a.when.each.filter(k => !later.includes(k)) } } : a,
+  );
+};
 
 /* [how far, how far it goes] */
 export function reach(pack, own, when) {

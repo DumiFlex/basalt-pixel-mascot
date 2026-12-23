@@ -40,6 +40,12 @@ footer{border-top:1px solid var(--line);padding-block:26px 40px}footer p{font-si
 .who [aria-current] { color: var(--ink); border-color: var(--lava); }
 :is(#all, #use, #crew) { scroll-margin-top: 54px; }
 [hidden] { display: none !important; }
+.year { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 24px; }
+.year button { display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: flex-end; padding: 16px 12px 12px; background: var(--s2); border-radius: 4px; }
+.year button:hover { background: var(--line); }
+.year [aria-pressed='true'] { background: var(--line); outline: 2px solid var(--gold); }
+.year span { display: flex; align-items: flex-end; justify-content: center; gap: 4px; width: 100%; }
+.year canvas { image-rendering: pixelated; min-width: 0; height: auto; }
 #wear .slot { display: grid; grid-template-columns: 92px 1fr; padding-bottom: 12px; color: var(--mut); }
 #wear .slot > span { padding-top: 11px; }
 #wear .slot > div { display: flex; flex-wrap: wrap; gap: 8px; color: var(--ink); }

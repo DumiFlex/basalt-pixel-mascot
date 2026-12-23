@@ -2,6 +2,7 @@
 import { along, clamp, one } from './rules.js';
 import { el, now, crisp } from './util.js';
 import { paint } from './animator.js';
+import { COIN } from './coin.js';
 
 const GRAVITY = 2600;
 export class Things {
@@ -9,6 +10,7 @@ export class Things {
     this.world = world;
     this.set = new Set();
     this.meal = null;
+    this.coins = new Set();
   }
   get size() {
     return this.set.size;
@@ -59,6 +61,40 @@ export class Things {
     this.place(t);
     return t;
   }
+  /* A coin on the floor. It is in the purse already: picked up by a click, or by itself after a while */
+  coin(pet, x) {
+    const w = this.world,
+      b = el('button', 'pxm-thing pxm-coin', w.layer),
+      t = {
+        el: b,
+        c: el('canvas', 'pxm-art', b),
+        pet,
+        x,
+        surface: pet.key,
+        live: true,
+        born: now(),
+        alt: 0,
+        v: 0,
+        w: COIN.w,
+        h: COIN.h + 1, // as high as it lies in the drawing
+      };
+    paint(t.c, COIN.w, COIN.h, COIN.px);
+    b.title = b.ariaLabel = w.t('coin');
+    b.onclick = () => {
+      w.touched = now();
+      this.pick(t);
+    };
+    this.coins.add(t);
+    this.place(t);
+    return t;
+  }
+  pick(t) {
+    if (!t.live) return;
+    t.live = false;
+    this.coins.delete(t);
+    t.el.classList.add('pxm-picked');
+    setTimeout(() => t.el.remove(), 700);
+  }
   /* Whoever brought it does something with it, or somebody else who stands nearer to it */
   press(t) {
     const w = this.world,
@@ -80,6 +116,7 @@ export class Things {
     if (!t?.live) return;
     t.live = false;
     this.set.delete(t);
+    this.coins.delete(t);
     if (this.meal === t) this.meal = null;
     if (fade && !this.world.still) {
       t.el.classList.add('pxm-fade');
@@ -138,7 +175,8 @@ export class Things {
     this.place(t);
   }
   step(dt) {
-    for (const t of this.meal ? [...this.set, this.meal] : this.set) {
+    for (const t of this.coins) if (now() - t.born > 9000) this.pick(t);
+    for (const t of [...this.set, ...this.coins, ...(this.meal ? [this.meal] : [])]) {
       if (t.by && (t.by.dead || t.by.run !== t.held)) {
         if (t.held === undefined && !t.by.dead) t.held = t.by.run;
         else this.world.together.put(t); // it was interrupted, and lets go
@@ -165,6 +203,7 @@ export class Things {
   clear() {
     this.trim(0);
     this.lift(this.meal);
+    for (const t of [...this.coins]) this.lift(t);
   }
 }
 

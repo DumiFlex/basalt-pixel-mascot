@@ -1,6 +1,7 @@
 /* The panel and the settings card. Both read the same store, so they always agree. */
 import { paint } from '../../player/animator.js';
 import { achievementsOf, secretsOf } from '../../player/book.js';
+import { coinIcon } from '../../player/coin.js';
 import { icon } from '../../player/icons.js';
 import {
   CHOICES,
@@ -10,10 +11,10 @@ import {
   coloured,
   has,
   hungry,
-  inSeason,
   levelOf,
   progress,
-  reached,
+  bought,
+  priceOf,
 } from '../../player/rules.js';
 import { say } from './words.js';
 
@@ -59,6 +60,45 @@ export function createUi(React, store, marks, start) {
     return h(Pic, { data, max: 40 });
   }
 
+  const Coins = ({ n }) => h('span', { className: 'pxm-price' }, h('img', { src: coinIcon, alt: '', width: 16, height: 16 }), n);
+  /* What is under something you don't have yet: the price, or what is still missing, and when it comes for free */
+  const Price = ({ thing, sure }) => {
+    const s = useStore(),
+      n = priceOf(thing);
+    return h(
+      React.Fragment,
+      null,
+      sure ? h('span', { className: 'pxm-price pxm-sure' }, t('buySure'), h(Coins, { n })) : h(Coins, { n }),
+      thing.season && h('small', null, t(`free_${thing.season}`)),
+      !sure && n > s.coins && h('small', null, t('short', { n: n - s.coins })),
+    );
+  };
+  /* The first click asks, the second one buys. Somewhere else, and it has forgotten */
+  function useShop(pack, kind, then) {
+    const s = useStore(),
+      [ask, setAsk] = React.useState(null);
+    return x => {
+      const open = bought(kind, x, s.save.pets[pack.id], s.settings);
+      if (open) return { open };
+      const key = `${kind}:${x.id}`,
+        sure = ask === key;
+      return {
+        open,
+        price: h(Price, { thing: x, sure }),
+        props: {
+          disabled: !s.writable || priceOf(x) > s.coins,
+          'aria-label': `${t('buyFor', { name: x.name, n: priceOf(x) })}${sure ? `. ${t('buySure')}` : ''}`,
+          onBlur: () => setAsk(null),
+          onClick: () => {
+            if (!sure) return setAsk(key);
+            setAsk(null);
+            if (s.buy(pack.id, kind, x.id)) then?.(x);
+          },
+        },
+      };
+    };
+  }
+
   /* moving, so you see who they are before you choose */
   function Alive({ pack, anim, size }) {
     const [f, set] = React.useState(0),
@@ -82,16 +122,17 @@ export function createUi(React, store, marks, start) {
     return h(Pic, { data, max: size });
   }
   /* who moves in: the first one, or one more */
-  function Choose({ size = 84 }) {
+  function Choose({ size = 84, coins = false }) {
     const s = useStore(),
       [on, setOn] = React.useState(null);
-    if (!s.room) return null;
-    const first = !s.met.length;
+    if (coins ? !s.roomPrice : !s.room) return null;
+    const first = !s.met.length,
+      word = first ? 'first' : coins ? 'sooner' : 'more';
     return h(
       'section',
       { className: 'pxm-choose' },
-      h('h3', null, t(first ? 'first' : 'more')),
-      h('p', { style: { marginBottom: 10 } }, t(first ? 'firstHelp' : 'moreHelp')),
+      h('h3', null, t(word)),
+      h('p', { style: { marginBottom: 10 } }, t(`${word}Help`, s.next)),
       h(
         'div',
         { className: 'pxm-grid' },
@@ -104,8 +145,8 @@ export function createUi(React, store, marks, start) {
                 key: p.id,
                 type: 'button',
                 className: 'pxm-card',
-                disabled: !s.writable,
-                'aria-label': t('take', { name: p.name }),
+                disabled: !s.writable || s.roomPrice > s.coins,
+                'aria-label': s.roomPrice ? t('buyFor', { name: p.name, n: s.roomPrice }) : t('take', { name: p.name }),
                 onClick: () => s.choose(p.id),
                 onMouseEnter: () => setOn(p.id),
                 onMouseLeave: () => setOn(null),
@@ -115,6 +156,8 @@ export function createUi(React, store, marks, start) {
               h(Alive, { pack: p, anim: on === p.id ? 'party' : 'idle', size }),
               h('b', null, p.name),
               h('small', null, p.about),
+              s.roomPrice > 0 && h(Coins, { n: s.roomPrice }),
+              s.roomPrice > s.coins && h('small', null, t('short', { n: s.roomPrice - s.coins })),
             ),
           ),
       ),
@@ -150,7 +193,8 @@ export function createUi(React, store, marks, start) {
       pet = s.pet(pack.id),
       hidden = s.world?.mode() === 'hidden',
       free = !!pet && !hidden,
-      count = k => own.n[k] || 0;
+      count = k => own.n[k] || 0,
+      shop = useShop(pack, 'foods');
     return h(
       React.Fragment,
       null,
@@ -196,23 +240,24 @@ export function createUi(React, store, marks, start) {
           'div',
           { className: 'pxm-grid' },
           pack.foods.map(f => {
-            const open = reached(f, own, s.settings),
+            const { open, price, props } = shop(f),
               n = own.snacks[f.id];
             return h(
               'button',
               {
                 key: f.id,
                 type: 'button',
-                className: `pxm-card${open ? '' : ' pxm-shut'}`,
-                disabled: !open || !n || !free,
+                className: `pxm-card${open ? '' : ' pxm-shop'}`,
+                disabled: !n || !free,
                 onClick: () => {
                   pet.feed(f.id);
                   s.tell();
                 },
+                ...props,
               },
               h(Thing, { pack, id: f.id }),
               f.name,
-              h('small', null, open ? t('left', { n }) : t('atLevel', { n: f.level })),
+              open ? h('small', null, t('left', { n })) : price,
             );
           }),
         ),
@@ -280,6 +325,7 @@ export function createUi(React, store, marks, start) {
             ),
           ),
         ),
+      h(Choose, { coins: true }),
     );
   }
 
@@ -401,10 +447,13 @@ export function createUi(React, store, marks, start) {
             ])
             .filter(([, l]) => l.length)
         : [[t('wardrobe'), pack.wear]],
-      colour = coloured(pack, own, s.settings);
+      colour = coloured(pack, own, s.settings),
+      clothes = useShop(pack, 'wear', w => s.putOn(pack.id, w.id)),
+      paints = useShop(pack, 'colours', c => s.colour(pack.id, c.id));
     return h(
       React.Fragment,
       null,
+      !s.settings.unlocked && h('p', null, t('coinsHelp')),
       ...racks.map(([title, list]) =>
         h(
           'section',
@@ -414,20 +463,20 @@ export function createUi(React, store, marks, start) {
             'div',
             { className: 'pxm-grid' },
             list.map(w => {
-              const open = reached(w, own, s.settings) || inSeason(w, s.settings, new Date());
+              const { open, price, props } = clothes(w);
               return h(
                 'button',
                 {
                   key: w.id,
                   type: 'button',
-                  className: `pxm-card${open ? '' : ' pxm-shut'}`,
-                  disabled: !open,
-                  'aria-pressed': s.isOn(pack.id, w.id),
+                  className: `pxm-card${open ? '' : ' pxm-shop'}`,
+                  'aria-pressed': open ? s.isOn(pack.id, w.id) : undefined,
                   onClick: () => s.putOn(pack.id, w.id),
+                  ...props,
                 },
                 h(Portrait, { pack, wear: w.id, colour, size: 60 }),
                 w.name,
-                !open && h('small', null, t('atLevel', { n: w.level })),
+                price,
               );
             }),
           ),
@@ -442,20 +491,20 @@ export function createUi(React, store, marks, start) {
             'div',
             { className: 'pxm-row' },
             pack.colours.map(c => {
-              const open = reached(c, own, s.settings);
+              const { open, price, props } = paints(c);
               return h(
                 'button',
                 {
                   key: c.id,
                   type: 'button',
                   className: 'pxm-dot',
-                  disabled: !open,
-                  'aria-pressed': colour === c.id,
+                  'aria-pressed': open ? colour === c.id : undefined,
                   onClick: () => s.colour(pack.id, c.id),
+                  ...props,
                 },
                 h('i', { style: { background: c.swatch } }),
                 c.name,
-                !open && h('small', null, t('atLevel', { n: c.level })),
+                price,
               );
             }),
           ),
@@ -582,9 +631,9 @@ export function createUi(React, store, marks, start) {
             .filter(p => s.met.includes(p.id))
             .map(p => several('pets', p.id, v.pets.includes(p.id), s.save.pets[p.id].name || p.name)),
         ),
-        !s.room && s.next && h('p', null, t('nextIn', s.next)),
         pick('size', t('size')),
       ),
+      h(Choose, { coins: true }),
       group(
         t('sPlace'),
         h('div', null, t('places'), h('small', { className: 'pxm-tip' }, t('placesHelp'))),
@@ -686,6 +735,13 @@ export function createUi(React, store, marks, start) {
             ),
           ),
         ),
+        !s.settings.unlocked &&
+          s.met.length > 0 &&
+          h(
+            'span',
+            { className: 'pxm-purse', title: t('coins', { n: s.coins }), role: 'img', 'aria-label': t('coins', { n: s.coins }) },
+            h(Coins, { n: s.coins }),
+          ),
         close && h('button', { type: 'button', className: 'pxm-x', 'aria-label': t('close'), onClick: close }, '\u00d7'),
       ),
       h(

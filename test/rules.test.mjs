@@ -3,13 +3,20 @@ import assert from 'node:assert/strict';
 import { packs, cleanSave, cleanSettings, mergeSaves, levelOf, achievementsOf, createMascots } from '../dist/pixel-mascots.mjs';
 import {
   HUNGRY,
+  KINDS,
+  SEASONS,
   along,
+  coinsOf,
   coloured,
+  easter,
+  gifts,
   greet,
   hungry,
   inQuietHours,
   isOn,
+  levelCoins,
   levelXp,
+  priceOf,
   putOn,
   roomAt,
   roomFor,
@@ -176,6 +183,79 @@ test('Cobble wears one of each: a hat, something round the neck and a staff', ()
   assert.equal(cleanSave({ pets: { cobble: { wear: all } } }, packs).pets.cobble.wear, all);
 });
 
+test('each season has its days, and Easter is on the right Sunday', () => {
+  for (const [y, m, d] of [
+    [2024, 3, 31],
+    [2025, 4, 20],
+    [2026, 4, 5],
+    [2027, 3, 28],
+    [2038, 4, 25],
+  ])
+    assert.equal(+easter(y), +new Date(y, m - 1, d));
+  const on = (m, d) => Object.keys(SEASONS).filter(k => SEASONS[k].is(new Date(2026, m - 1, d, 12)));
+  assert.deepEqual(on(12, 31), ['newyear', 'christmas', 'winter']);
+  assert.deepEqual(on(2, 14), ['valentine', 'winter']);
+  assert.deepEqual(on(3, 21), ['spring']);
+  assert.deepEqual(on(3, 22), ['easter', 'spring']);
+  assert.deepEqual(on(4, 7), ['spring']);
+  assert.deepEqual(on(10, 31), ['halloween', 'autumn']);
+  for (let i = 0; i < 366; i++) assert.ok(on(1, 1 + i).length, `day ${i} has no season`);
+});
+test('every mascot has something for every season, at a fair price', () => {
+  for (const p of packs) {
+    for (const k in SEASONS)
+      assert.ok(k === 'winter' || p.wear.some(w => w.season === k) || (p.id === 'rollo' && !p.states.coin), `${p.id} ${k}`);
+    for (const x of KINDS.flatMap(k => p[k])) assert.ok(Number.isInteger(priceOf(x)) && priceOf(x) >= 0 && priceOf(x) <= 5, x.id);
+    assert.equal(priceOf(p.wear[0]), 0);
+    assert.ok(!p.achievements.some(a => a.when.each?.some(k => p.wear.some(w => w.season && k === 'wear:' + w.id))));
+  }
+});
+test('a season gives its clothes once, for good, and festivals are worn by themselves', () => {
+  const own = fresh().pets.cobble,
+    pumpkin = new Date(2026, 9, 31),
+    later = new Date(2026, 10, 20);
+  assert.equal(wearing(cobble, own, { season: true }, pumpkin), 'pumpkin');
+  assert.deepEqual(
+    gifts(cobble, own, pumpkin).map(x => x.id),
+    ['maple', 'pumpkin'].sort((a, b) => cobble.wear.findIndex(w => w.id === a) - cobble.wear.findIndex(w => w.id === b)),
+  );
+  assert.deepEqual(gifts(cobble, own, pumpkin), []);
+  assert.equal(wearing(cobble, own, { season: true }, later), 'plain');
+  own.wear = 'pumpkin';
+  assert.equal(wearing(cobble, own, {}, later), 'pumpkin');
+});
+test('what a level had opened before there were coins stays open', () => {
+  const s = cleanSave({ pets: { cobble: { xp: levelXp(6), wear: 'tophat' } } }, packs);
+  assert.equal(s.pets.cobble.bought['wear:tophat'], 0);
+  assert.equal(s.pets.cobble.wear, 'tophat');
+  assert.ok(!('wear:crown' in s.pets.cobble.bought));
+  assert.equal(coinsOf(s), levelCoins(6));
+  assert.deepEqual(cleanSave(s, packs), s);
+});
+test('two windows never make or lose coins', () => {
+  const a = fresh();
+  a.pets.cobble.xp = levelXp(8);
+  const b = structuredClone(a);
+  a.pets.cobble.bought['wear:crown'] = 5;
+  b.purse.found = 2;
+  for (const m of [mergeSaves(a, b, packs), mergeSaves(b, a, packs)]) assert.equal(coinsOf(m), levelCoins(8) + 2 - 5);
+});
+test('a mascot that is not here right now keeps what it has', () => {
+  const s = fresh();
+  s.pets.gus.xp = 500;
+  s.pets.gus.bought['wear:bow'] = 1;
+  s.met = ['cobble', 'gus'];
+  const without = packs.filter(p => p.id !== 'gus'),
+    coins = coinsOf(s),
+    away = mergeSaves(cleanSave(s, without), cleanSave(null, without), without);
+  assert.deepEqual(away.met, ['cobble']);
+  assert.equal(coinsOf(away), coins);
+  const back = cleanSave(JSON.parse(JSON.stringify(away)), packs);
+  assert.equal(back.pets.gus.xp, 500);
+  assert.equal(back.pets.gus.bought['wear:bow'], 1);
+  assert.ok(back.met.includes('gus'));
+});
+
 /* a browser's storage, enough for a store that is not on a page */
 const store = (o = {}) => {
   const kept = {};
@@ -255,4 +335,39 @@ test('switched off secrets: kept in the settings, nonsense is not', () => {
   const rules = { ids: packs.map(p => p.id), places: ['floor'] };
   assert.deepEqual(cleanSettings({}, rules).muted, []);
   assert.deepEqual(cleanSettings({ muted: ['bruno:flood', 'bruno:flood', 3, 'x y', null] }, rules).muted, ['bruno:flood']);
+});
+
+test('buying: once, only with enough coins, and starting over never leaves a debt', () => {
+  const s = store();
+  s.choose('cobble');
+  assert.equal(s.buy('cobble', 'wear', 'crown'), false);
+  s.save.pets.cobble.xp = levelXp(5);
+  assert.equal(s.coins, 6);
+  assert.equal(s.owns('cobble', 'wear', 'crown'), false);
+  assert.equal(s.buy('cobble', 'wear', 'crown'), true);
+  assert.equal(s.buy('cobble', 'wear', 'crown'), false);
+  assert.equal(s.buy('cobble', 'wear', 'nonsense'), false);
+  assert.deepEqual([s.coins, s.owns('cobble', 'wear', 'crown')], [1, true]);
+  s.choose('gus');
+  s.save.pets.gus.xp = levelXp(5);
+  assert.equal(s.coins, 7);
+  assert.equal(s.buy('gus', 'wear', 'bat'), true);
+  s.restart('cobble');
+  assert.deepEqual([s.coins, s.owns('cobble', 'wear', 'crown'), s.owns('gus', 'wear', 'bat')], [1, false, true]);
+  s.restart('gus');
+  assert.ok(s.coins >= 0);
+  s.restart();
+  assert.deepEqual([s.coins, s.met], [0, []]);
+});
+test('somebody new comes with the levels, or for coins before that', () => {
+  const s = store();
+  s.choose('cobble');
+  assert.equal(s.roomPrice, 5);
+  s.choose('gus');
+  assert.deepEqual(s.met, ['cobble']);
+  s.save.purse.found = 6;
+  s.choose('gus');
+  assert.deepEqual([s.met, s.coins, s.roomPrice], [['cobble', 'gus'], 1, 5]);
+  s.save.pets.cobble.xp = levelXp(6);
+  assert.equal(s.roomPrice, 0);
 });

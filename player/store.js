@@ -5,10 +5,32 @@
      link(remote)  a second place to keep things: { write(kind, value) }; then call receive(kind, value) with what it sends
      still()       says whether to hold still; without it the browser's own setting counts
      onPanel(id, tab)  shows a mascot's panel your own way; return true when you did, otherwise show() runs
+     coins, owns(pet, kind, id), priceOf(thing), buy(pet, kind, id)   the purse; kind is 'wear', 'colours' or 'foods'
      starter   you begin with one mascot of your choice, and the others move in later: met, choose(id), room, next
      quakes()  the element that shakes when something heavy lands (the setting "shake")
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
-import { cleanSave, cleanSettings, greet, isOn, levelsOf, mergeSaves, pieces, putOn, roomAt, roomFor, wearing } from './rules.js';
+import {
+  KINDS,
+  MASCOT_PRICE,
+  bought,
+  cleanSave,
+  cleanSettings,
+  coinsOf,
+  dayOf,
+  gifts,
+  greet,
+  isOn,
+  keyOf,
+  levelsOf,
+  mergeSaves,
+  pieces,
+  priceOf,
+  purse,
+  putOn,
+  roomAt,
+  roomFor,
+  wearing,
+} from './rules.js';
 import { World } from './world.js';
 
 const SLOW = 45000,
@@ -74,14 +96,41 @@ export function createMascots({
     get room() {
       return s.met.length < Math.min(packs.length, roomFor(s.save));
     },
+    /* what somebody new costs right now: nothing when there is room, null when everybody is here */
+    get roomPrice() {
+      return s.met.length >= packs.length ? null : s.room ? 0 : MASCOT_PRICE;
+    },
+    get coins() {
+      return coinsOf(s.save);
+    },
+    priceOf,
+    owns(id, kind, what) {
+      const x = s.pack(id)[kind].find(y => y.id === what);
+      return !!x && bought(kind, x, s.save.pets[id], s.settings);
+    },
+    /* false when it is theirs already, or there are not enough coins */
+    buy(id, kind, what) {
+      const x = KINDS.includes(kind) && s.pack(id)?.[kind].find(y => y.id === what);
+      if (!x || !s.writable || s.owns(id, kind, what) || priceOf(x) > s.coins) return false;
+      s.edit(v => {
+        v.pets[id].bought[keyOf(kind, what)] = priceOf(x);
+      });
+      s.push();
+      return true;
+    },
     /* the levels there are, and how many the next one waits for; null when everybody is here */
     get next() {
       return s.met.length < packs.length ? { n: levelsOf(s.save), of: roomAt(Math.max(1, s.met.length)) } : null;
     },
     choose(id) {
-      if (!s.room || s.met.includes(id) || !s.pack(id)) return;
-      s.edit(v => v.met.push(id));
+      const price = s.roomPrice;
+      if (price === null || price > s.coins || s.met.includes(id) || !s.pack(id)) return;
+      s.edit(v => {
+        if (price) v.purse.rooms[id] = price;
+        v.met.push(id);
+      });
       s.set({ pets: [...s.settings.pets, id] });
+      today();
       s.push();
     },
     set(change) {
@@ -102,9 +151,13 @@ export function createMascots({
     restart(id) {
       const blank = cleanSave(null, packs);
       s.edit(v => {
+        if (!id) v.away = {};
+        if (!id) v.purse = { ...blank.purse, day: v.purse.day, lucky: v.purse.lucky };
         for (const p of packs)
           if (!id || p.id === id) v.pets[p.id] = { ...blank.pets[p.id], name: v.pets[p.id].name, again: v.pets[p.id].again + 1 };
         for (const k of Object.keys(v.bonds)) if (!id || k.split('|').includes(id)) delete v.bonds[k];
+        /* what the others wear was paid with its levels too, so nobody ends up owing anything */
+        v.purse.made += Math.max(0, -purse(v));
       });
       for (const p of s.world?.pets || []) if (!id || p.id === id) p.renew();
       if (starter && !id) {
@@ -208,10 +261,8 @@ export function createMascots({
         },
         quakes,
       }));
-      for (const p of w.pets) if (greet(p.own)) w.check(p);
-      const day = setInterval(() => {
-          for (const p of w.pets) if (greet(p.own)) w.check(p);
-        }, 600000),
+      today();
+      const day = setInterval(today, 600000),
         leave = () => {
           if (document.visibilityState === 'hidden') s.push();
         };
@@ -249,10 +300,31 @@ export function createMascots({
         s.save.met = next.met;
         s.save.anew = next.anew;
         s.save.bonds = next.bonds;
+        s.save.purse = next.purse;
+        s.save.away = next.away;
         fit();
       }
       s.tell();
     },
+  };
+  /* the first time they see you on a day: that is worth a coin, and a season that has begun brings its clothes */
+  const today = () => {
+    const w = s.world,
+      date = dayOf(new Date());
+    if (!w) return;
+    for (const p of w.pets) if (greet(p.own)) w.check(p);
+    if (s.settings.unlocked) return;
+    for (const id of s.met) {
+      const l = gifts(s.pack(id), s.save.pets[id]);
+      if (!l.length) continue;
+      w.store();
+      const p = s.pet(id);
+      if (p) w.news(p, t('seasonNew', { what: l.map(x => x.name).join(', ') }), 'looks');
+    }
+    for (const p of w.pets) p.dressUp();
+    if (s.save.purse.day === date || !w.pets.length) return;
+    Object.assign(s.save.purse, { day: date, lucky: 0 });
+    w.coin(w.pets[Math.floor(Math.random() * w.pets.length)], t('coinToday'));
   };
   /* your settings as they can be right now: only those who live here can be out */
   let wish = cleanSettings(read('settings'), rules);

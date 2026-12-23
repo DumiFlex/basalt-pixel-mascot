@@ -1,7 +1,8 @@
 /* Everything on one transparent layer over a page: the mascots, their helpers, the things they bring and the ball.
    It knows nothing about the page it is on, and nothing about any one mascot. */
 import { el, now, unitOf } from './util.js';
-import { along, MAX_SNACKS, XP, inQuietHours, levelOf, one, reached, unlocks } from './rules.js';
+import { LUCKY, MAX_SNACKS, TOOLS, XP, along, bought, inQuietHours, levelCoins, levelOf, one } from './rules.js';
+import { coinIcon } from './coin.js';
 import { collect, watched } from './book.js';
 import { icon } from './icons.js';
 import { Pet } from './pet.js';
@@ -62,6 +63,7 @@ export class World {
       ids: new WeakMap(),
       seen: new WeakMap(),
       count_: 0,
+      steps: 0,
       ends: new Map(),
       tops: {},
     });
@@ -363,8 +365,9 @@ export class World {
   }
   onMoment(kind) {
     const p = this.pets[0];
+    this.steps = kind === 'tool' || kind === 'slip' ? this.steps + 1 : 0;
     if (!p) return;
-    if (kind === 'tool') this.earn(p, 'tool');
+    if (kind === 'tool' && this.steps <= TOOLS) this.earn(p, 'tool');
     if (kind === 'failed') for (const q of this.pets) q.moment('failed');
     if (kind === 'done') {
       const news = this.settings.snacks ? this.snack(p) : '';
@@ -403,10 +406,31 @@ export class World {
     this.onSave(this.save);
   }
   snack(p) {
-    const f = one(p.pack.foods.filter(x => reached(x, p.own, this.settings)));
+    const f = one(p.pack.foods.filter(x => bought('foods', x, p.own, this.settings)));
     p.own.snacks[f.id] = Math.min(MAX_SNACKS, p.own.snacks[f.id] + 1);
     this.store();
     return this.t('snack', { name: f.name });
+  }
+  /* A coin for the purse. It counts at once; who found it brings it as soon as there is a moment for that. */
+  coin(p, text) {
+    this.save.purse.found++;
+    this.store();
+    this.count(p, 'coin');
+    const bring = (tries = 0) => {
+      if (this.gone || p.dead) return;
+      if (this.still || this.mode() !== 'off' || tries > 40) this.news(p, text, 'looks', coinIcon);
+      else if (p.held || p.air || p.silent || p.status !== 'idle' || (p.busy && p.busy !== 'sleep'))
+        setTimeout(() => bring(tries + 1), 1500);
+      else p.coin(text);
+    };
+    bring();
+  }
+  /* very rarely it is a coin that turns up, and never more than so many a day */
+  lucky() {
+    const { purse } = this.save;
+    if (this.settings.unlocked || purse.lucky >= LUCKY || Math.random() > 1 / 15) return false;
+    purse.lucky++;
+    return true;
   }
   count(p, what) {
     p.own.n[what] = (p.own.n[what] || 0) + 1;
@@ -478,11 +502,11 @@ export class World {
     this.store();
     if (b === a) return;
     this.onLevel(p);
-    const list = this.settings.unlocked ? [] : unlocks(p.pack, a, b),
+    const coins = this.settings.unlocked ? 0 : levelCoins(b) - levelCoins(a),
       up = (tries = 0) => {
         if (this.gone || p.dead || tries > 40) return;
         if (p.held || p.air || p.busy === 'secret' || p.busy === 'moment') setTimeout(() => up(tries + 1), 1500);
-        else p.growUp(b, list);
+        else p.growUp(b, coins);
       };
     setTimeout(up, 1500);
   }

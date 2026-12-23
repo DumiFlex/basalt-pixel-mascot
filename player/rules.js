@@ -93,6 +93,8 @@ export function along(x, was, is, half = 0) {
 }
 
 /* ---- levels ---- */
+/* the first TOOLS steps of an answer count, so hundreds of them don't make a grown-up overnight */
+export const TOOLS = 4;
 export const XP = { done: 6, tool: 1, helper: 2, fed: 3, play: 2, secret: 5, thing: 2, badge: 8 };
 export const levelXp = level => 15 * (level - 1) ** 2;
 export const levelOf = xp => Math.min(MAX_LEVEL, 1 + Math.floor(Math.sqrt(Math.max(0, xp) / 15)));
@@ -114,11 +116,30 @@ export function roomFor(save) {
   return n;
 }
 export const allowed = (thing, level) => (thing.level || 1) <= level;
-/* the same for food and looks, which can also be opened all at once */
-export const reached = (thing, own, settings) => settings.unlocked || allowed(thing, levelOf(own.xp));
-/* what a mascot gets between two levels */
-export const unlocks = (pack, from, to) =>
-  ['wear', 'colours', 'foods'].flatMap(k => pack[k].filter(x => (x.level || 1) > from && (x.level || 1) <= to));
+
+/* ---- coins ----
+   Outfits, colours and snacks cost 1 to 5 coins, once, for the mascot they are for. One purse for everybody. Coins come
+   from every new level of any mascot, from the first time you see each other on a day, and now and then one is found.
+   What is in the purse is worked out from what was earned and what was paid, so two windows can't make it more or less. */
+export const PRICES = [1, 2, 3, 4, 5],
+  MASCOT_PRICE = 5,
+  /* one more than this a day, at most, on top of the one that is there every day */
+  LUCKY = 1;
+export const KINDS = ['wear', 'colours', 'foods'];
+/* a level brings one coin, every fifth one three */
+export const levelCoins = level => level - 1 + 2 * Math.floor(level / 5);
+/* packs from before the coins say from which level on */
+export const priceOf = thing => Math.min(5, thing.price ?? (thing.level > 1 ? [1, 1, 2, 2, 3, 3, 4][thing.level - 2] || 5 : 0));
+/* from which level on something of that price was open before there were coins */
+const ONCE = [1, 2, 4, 6, 8, 9];
+export const keyOf = (kind, id) => `${kind}:${id}`;
+export const bought = (kind, thing, own, settings) => settings.unlocked || !priceOf(thing) || keyOf(kind, thing.id) in own.bought;
+export const purse = save =>
+  [...Object.values(save.pets), ...Object.values(save.away)].reduce(
+    (n, p) => n + levelCoins(levelOf(p.xp)) - Object.values(p.bought || {}).reduce((a, b) => a + b, 0),
+    save.purse.found + save.purse.made - Object.values(save.purse.rooms).reduce((a, b) => a + b, 0),
+  );
+export const coinsOf = save => Math.max(0, purse(save));
 
 /* ---- the calendar ---- */
 export const isChristmas = d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
@@ -131,8 +152,55 @@ export function inQuietHours(s, d) {
   return a < b ? n >= a && n < b : n >= a || n < b;
 }
 export const isWinter = d => [11, 0, 1].includes(d.getMonth());
-export const inSeason = (x, settings, now) =>
-  settings.season && ((x.season === 'christmas' && isChristmas(now)) || (x.season === 'winter' && isWinter(now)));
+/* the Sunday of Easter, by the usual sum */
+export function easter(year) {
+  const a = year % 19,
+    b = Math.floor(year / 100),
+    c = year % 100,
+    h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
+    l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7,
+    m = Math.floor((a + 11 * h + 22 * l) / 451),
+    n = h + l - 7 * m + 114;
+  return new Date(year, Math.floor(n / 31) - 1, (n % 31) + 1);
+}
+/* The seasons, from the shortest to the longest: when two are on at once, the first one says what they put on. What
+   belongs to one is theirs for good once it has begun. In those with `on` they put it on by themselves. */
+const day = d => (d.getMonth() + 1) * 100 + d.getDate();
+export const SEASONS = {
+  newyear: { on: true, is: d => day(d) >= 1231 || day(d) <= 102 },
+  valentine: { on: true, is: d => day(d) >= 207 && day(d) <= 215 },
+  easter: {
+    on: true,
+    is: d => {
+      const e = easter(d.getFullYear()),
+        n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - e) / 864e5);
+      return n >= -14 && n <= 1;
+    },
+  },
+  halloween: { on: true, is: d => day(d) >= 1015 && day(d) <= 1031 },
+  christmas: { on: true, is: isChristmas },
+  winter: { on: true, is: isWinter },
+  spring: { is: d => [2, 3, 4].includes(d.getMonth()) },
+  summer: { is: d => [5, 6, 7].includes(d.getMonth()) },
+  autumn: { is: d => [8, 9, 10].includes(d.getMonth()) },
+};
+export const isNow = (x, now = new Date()) => !!SEASONS[x.season]?.is(now);
+/* what the season brings: it is theirs from now on */
+export function gifts(pack, own, now = new Date()) {
+  const l = KINDS.flatMap(k =>
+    pack[k].filter(x => priceOf(x) && isNow(x, now) && !(keyOf(k, x.id) in own.bought)).map(x => [k, x]),
+  );
+  for (const [k, x] of l) own.bought[keyOf(k, x.id)] = 0;
+  return l.map(x => x[1]);
+}
+/* what it puts on by itself today */
+export const festive = (pack, settings, now = new Date()) =>
+  settings.season
+    ? Object.keys(SEASONS)
+        .filter(k => SEASONS[k].on && SEASONS[k].is(now))
+        .map(k => pack.wear.find(x => x.season === k && x.auto !== false))
+        .find(Boolean)
+    : undefined;
 /* A hat, something round the neck and something to hold go together, as "bow+tophat", when the pack says what goes where:
    slots: { neck: [ids], head: [ids], hand: [ids], full: [ids] }. Of each kind it wears one; a full costume goes with
    nothing. The first outfit can be in a slot too: it is what is there when nothing else of that slot is. */
@@ -165,15 +233,16 @@ export function isOn(pack, now, id) {
 }
 /* what it wears: your pick, or something for the season while you have picked nothing */
 export function wearing(pack, own, settings, now = new Date()) {
-  const open = id => {
-    const x = pack.wear.find(w => w.id === id);
-    return !!x && (reached(x, own, settings) || inSeason(x, settings, now));
-  };
+  const auto = festive(pack, settings, now),
+    open = id => {
+      const x = pack.wear.find(w => w.id === id);
+      return !!x && (x === auto || bought('wear', x, own, settings));
+    };
   if (own.wear && fits(pack, own.wear) && pieces(own.wear).every(open)) return own.wear;
-  return (pack.wear.find(x => inSeason(x, settings, now)) || pack.wear[0]).id;
+  return (auto || pack.wear[0]).id;
 }
 export const coloured = (pack, own, settings) =>
-  pack.colours.find(x => x.id === own.colour && reached(x, own, settings))?.id || pack.colours[0]?.id || '';
+  pack.colours.find(x => x.id === own.colour && bought('colours', x, own, settings))?.id || pack.colours[0]?.id || '';
 export const dayOf = d =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 /* days in a row: today counts once, a day missed starts over */
@@ -195,7 +264,9 @@ export const hungry = (own, settings) => settings.hunger && own.empty >= HUNGRY;
 
 /* ---- what is saved ----
    { v, met: [ids of those who moved in], anew: how often everything was started over,
-     pets: { <id>: { name, xp, wear, colour, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], n: { <counter>: n }, day, days } } } */
+     purse: { found: coins found, made: coins to make up for a mascot that started over, rooms: { <id>: paid }, day, lucky: found by luck that day },
+     away: the same as pets, for mascots that are not here right now,
+     pets: { <id>: { name, xp, bought: { 'wear:<id>': paid }, wear, colour, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], n: { <counter>: n }, day, days } } } */
 const counters = raw =>
   Object.fromEntries(
     Object.entries(raw && typeof raw === 'object' ? raw : {})
@@ -218,11 +289,30 @@ const bonds = (raw, packs) => {
     }
   return out;
 };
+/* a price for each of these; free ones count as 0 */
+const paid = (raw, ok) =>
+  Object.fromEntries(
+    Object.entries(raw && typeof raw === 'object' ? raw : {})
+      .filter(([k]) => ok(k))
+      .map(([k, v]) => [k, Math.min(5, count(v))]),
+  );
+const isDay = d => /^\d{4}-\d\d-\d\d$/.test(d);
+const cleanPurse = raw => {
+  const p = raw && typeof raw === 'object' ? raw : {};
+  return {
+    found: count(p.found),
+    made: count(p.made),
+    rooms: paid(p.rooms, k => /^[a-z][\w-]{0,40}$/i.test(k)),
+    day: isDay(p.day) ? p.day : '',
+    lucky: count(p.lucky),
+  };
+};
 export function cleanSave(raw, packs) {
   const s = raw && typeof raw === 'object' ? raw : {},
-    out = { v: 1, met: [], anew: count(s.anew), pets: {}, bonds: bonds(s.bonds, packs) };
+    out = { v: 1, met: [], anew: count(s.anew), pets: {}, away: {}, purse: cleanPurse(s.purse), bonds: bonds(s.bonds, packs) };
+
   for (const p of packs) {
-    const q = s.pets?.[p.id] || {};
+    const q = s.pets?.[p.id] || s.away?.[p.id] || {};
     out.pets[p.id] = {
       name: text(q.name, 24),
       xp: count(q.xp),
@@ -245,14 +335,34 @@ export function cleanSave(raw, packs) {
       n: counters(q.n),
       /* how often it was started over: the later start always wins over an older copy */
       again: count(q.again),
-      day: /^\d{4}-\d\d-\d\d$/.test(q.day) ? q.day : '',
+      day: isDay(q.day) ? q.day : '',
       days: count(q.days),
     };
+    /* from before the coins: what its level had opened stays its own */
+    const own = out.pets[p.id],
+      all = Object.fromEntries(KINDS.flatMap(k => p[k].map(x => [keyOf(k, x.id), x])));
+    own.bought = q.bought
+      ? paid(q.bought, k => k in all)
+      : Object.fromEntries(
+          Object.entries(all)
+            .filter(([, x]) => priceOf(x) && levelOf(own.xp) >= (x.level || ONCE[priceOf(x)]))
+            .map(([k]) => [k, 0]),
+        );
   }
+  /* Mascots that are not here right now, such as one somebody added and took out again: kept as they are for when they
+     come back */
+  for (const [id, q] of Object.entries({ ...s.away, ...s.pets }).slice(0, 60))
+    if (!out.pets[id] && /^[a-z][\w-]{0,40}$/i.test(id) && q && typeof q === 'object')
+      out.away[id] = {
+        ...q,
+        xp: count(q.xp),
+        bought: q.bought && paid(q.bought, () => true),
+        here: q.here ?? !!s.met?.includes?.(id),
+      };
   /* from before you had to choose: whoever used them keeps them all */
   const ids = packs.map(p => p.id);
   out.met = Array.isArray(s.met)
-    ? [...new Set(s.met)].filter(x => ids.includes(x))
+    ? [...new Set([...s.met, ...ids.filter(id => s.away?.[id]?.here)])].filter(x => ids.includes(x))
     : ids.some(id => out.pets[id].xp > 0)
       ? ids
       : [];
@@ -274,6 +384,21 @@ export function mergeSaves(a, b, packs) {
       n = later > 0 ? theirs[k] : later < 0 ? mine[k] : ahead ? (theirs[k] ?? mine[k]) : (mine[k] ?? theirs[k]);
     if (n) out.bonds[k] = n;
   }
+  if (other.anew > out.anew) out.away = other.away;
+  else if (other.anew === out.anew)
+    for (const [id, q] of Object.entries(other.away)) if (!(out.away[id]?.xp >= q.xp)) out.away[id] = q;
+  const [c, d] = [out.purse, other.purse];
+  if (other.anew > out.anew) out.purse = d;
+  else if (other.anew === out.anew) {
+    const late = c.day >= d.day ? c : d;
+    out.purse = {
+      found: Math.max(c.found, d.found),
+      made: Math.max(c.made, d.made),
+      rooms: { ...d.rooms, ...c.rooms },
+      day: late.day,
+      lucky: c.day === d.day ? Math.max(c.lucky, d.lucky) : late.lucky,
+    };
+  }
   out.anew = Math.max(out.anew, other.anew);
   for (const p of packs) {
     const x = out.pets[p.id],
@@ -288,6 +413,7 @@ export function mergeSaves(a, b, packs) {
     );
     for (const k of ['secrets', 'badges'])
       z[k] = p[k === 'badges' ? 'achievements' : k].map(s => s.id).filter(s => x[k].includes(s) || y[k].includes(s));
+    z.bought = { ...y.bought, ...x.bought };
     const late = x.day > y.day ? x : x.day < y.day ? y : x.days > y.days ? x : y;
     [z.day, z.days] = [late.day, late.days];
   }

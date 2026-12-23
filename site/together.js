@@ -1,7 +1,7 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=32';
-import { TOGETHER } from './friends.js?v=32';
+import { portrait } from './wardrobe.js?v=33';
+import { TOGETHER } from './friends.js?v=33';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -249,6 +249,35 @@ $('ties').append(
     return make('div', {}, make('dt', { textContent: title }), make('dd', { textContent: text }), b);
   }),
 );
+/* a card for each season, with everybody in what it brings. A second click takes it off again */
+const YEAR = [
+    ['newyear', 'New Year'],
+    ['winter', 'Winter'],
+    ['valentine', "Valentine's"],
+    ['spring', 'Spring'],
+    ['easter', 'Easter'],
+    ['summer', 'Summer'],
+    ['autumn', 'Autumn'],
+    ['halloween', 'Halloween'],
+    ['christmas', 'Christmas'],
+  ],
+  bring = (p, k) => p.wear.find(w => w.season === k && w.auto !== false) || p.wear.find(w => w.season === k);
+let dressed = null;
+const seasons = YEAR.map(([k, name]) => {
+  const b = make('button', { type: 'button' }),
+    row = make('span', { ariaHidden: 'true' });
+  row.append(...packs.filter(p => bring(p, k)).map(p => portrait(p, bring(p, k).id)));
+  b.append(row, name);
+  b.ariaPressed = 'false';
+  b.onclick = () => {
+    dressed = dressed === k ? null : k;
+    for (const p of packs) mascots.wear(p.id, dressed ? bring(p, k)?.id || '' : '');
+    seasons.forEach((x, i) => (x.ariaPressed = String(YEAR[i][0] === dressed)));
+    stage.scrollIntoView({ block: 'center' });
+  };
+  return b;
+});
+$('seasons').append(...seasons);
 const refresh = () => {
   const l = mascots.settings.pets;
   for (const b of faces) b.ariaPressed = String(l.includes(b.pet));

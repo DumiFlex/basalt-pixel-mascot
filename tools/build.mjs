@@ -22,11 +22,11 @@ const mascot = id =>
     .filter(f => existsSync(at(`mascots/${id}/${f}.js`)))
     .map(f => read(`mascots/${id}/${f}.js`))
     .join('\n');
-const packs = `import { common } from ${JSON.stringify(at('player/book.js').pathname)};
+const packs = `import { achievementsFor } from ${JSON.stringify(at('player/book.js').pathname)};
 import { badge } from ${JSON.stringify(at('player/icons.js').pathname)};
 const PIXEL_MASCOTS = {}, HOME = { PIXEL_MASCOTS };
 ${ids.map(id => `(function (globalThis, module) {\n${mascot(id)}\n})(HOME);`).join('\n')}
-export const packs = ${JSON.stringify(ids)}.map(id => { const p = PIXEL_MASCOTS[id]; p.achievements = [...common(p), ...(p.achievements || [])]; p.badge = (a, got) => badge(id, a, got); p.colours ||= []; return p; });`;
+export const packs = ${JSON.stringify(ids)}.map(id => { const p = PIXEL_MASCOTS[id]; p.colours ||= []; p.achievements = achievementsFor(p); p.badge = (a, got) => badge(id, a, got); return p; });`;
 const plugins = [
   {
     name: 'mascots',

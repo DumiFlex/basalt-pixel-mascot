@@ -1,5 +1,6 @@
 /* One mascot: where it is, what it is doing, and what it does when you touch it. */
 import { NEVER, crisp, cutAt, ease, el, hill, lerp, now } from './util.js';
+import { coinIcon } from './coin.js';
 import { HUNGRY, allowed, clamp, coloured, has, hungry, levelOf, one, wearing } from './rules.js';
 import { Animator } from './animator.js';
 import { Scene } from './scene.js';
@@ -13,6 +14,8 @@ const GRAVITY = 2600,
   PAUSE = { none: 11000, little: 11000, some: 7000, lots: 3500 };
 
 const BRIEF = ['done', 'tap', 'tickle', 'failed', 'thanks', 'thinking', 'full', 'meet'];
+/* how far in front of it the coin comes to rest in its `coin` animation, in drawn pixels */
+const COIN_AT = 34.5;
 export class Pet {
   constructor(world, pack) {
     Object.assign(this, {
@@ -978,7 +981,27 @@ export class Pet {
     else this.idly();
   }
   /* ---- things and food ---- */
+  /* it has found a coin: takes it out, and puts it down in front of itself */
+  coin(text) {
+    this.go(async () => {
+      await this.down();
+      const w = this.world,
+        far = COIN_AT * this.cell,
+        [a, b] = this.range();
+      /* never over the edge: it turns round, or looks for a spot with room on the side it puts things down */
+      if (this.pack.turn !== 'dir') await this.walk(clamp(this.x, a, Math.max(a, b - far)));
+      else if (this.x + this.dir * far > b || this.x + this.dir * far < a) this.dir *= -1;
+      const side = this.pack.turn === 'dir' ? this.dir : 1;
+      this.dir = side;
+      await this.act(this.has('coin') ? 'coin' : 'give');
+      this.dir = side;
+      w.things.coin(this, this.x + this.dir * far);
+      this.say(text, () => w.onPanel(this.id, 'looks'), 5000, null, coinIcon);
+      await this.act('done');
+    }, 'moment');
+  }
   fetch(id) {
+    if (!id && this.world.lucky()) return this.world.coin(this, this.world.t('coinFound'));
     this.go(async () => {
       await this.down();
       const w = this.world,
@@ -1075,7 +1098,7 @@ export class Pet {
     });
     return true;
   }
-  growUp(level, list) {
+  growUp(level, coins) {
     this.go(async () => {
       if (!this.has('growing')) await this.down();
       await this.act('growing');
@@ -1084,9 +1107,11 @@ export class Pet {
         await this.wait(90);
       }
       this.say(
-        this.world.t(list.length ? 'levelWith' : 'level', { n: level, what: list.map(x => x.name).join(', ') }),
-        () => this.world.onPanel(this.id),
+        this.world.t(coins ? 'levelCoins' : 'level', { n: level, coins }),
+        () => this.world.onPanel(this.id, coins ? 'looks' : 'care'),
         9000,
+        null,
+        coins ? coinIcon : '',
       );
       await this.act('done');
       await this.back();
