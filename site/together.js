@@ -1,6 +1,7 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint } from '../dist/pixel-mascots.mjs';
-import { TOGETHER } from './friends.js?v=26';
+import { portrait } from './wardrobe.js?v=27';
+import { TOGETHER } from './friends.js?v=27';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -80,9 +81,29 @@ const here = () => world.pets.filter(p => !p.gone),
     ['Light a campfire', 'campfire'],
   ],
   runs = [
-    ['Roll the boulder', 'cobble', 'boulder'],
-    ['Let the yarn loose', 'rollo', 'yarn'],
+    ['Roll the boulder', 'boulder'],
+    ['Let the yarn loose', 'yarn'],
   ];
+/* whoever the scene cannot do without comes along first */
+const LEADS = {
+  chase: 'gus',
+  wake: 'gus',
+  fish: 'gus',
+  lullaby: 'moby',
+  tower: 'bruno',
+  campfire: 'cobble',
+  boulder: 'cobble',
+  yarn: 'rollo',
+};
+async function start(id, secret) {
+  const lead = LEADS[id],
+    l = mascots.settings.pets;
+  if (lead && !l.includes(lead)) mascots.set({ pets: ids.filter(x => l.includes(x) || x === lead) });
+  for (let i = 0; lead && i < 20 && !(mascots.pet(lead) && !mascots.pet(lead).gone && !mascots.pet(lead).busy); i++)
+    await new Promise(ok => setTimeout(ok, 250));
+  if (secret) mascots.pet(lead)?.secret(id);
+  else world.together.play(id, null, true);
+}
 const button = (text, onclick) => {
   const b = make('button', { type: 'button', textContent: text });
   b.onclick = () => {
@@ -93,48 +114,90 @@ const button = (text, onclick) => {
 };
 $('do').append(
   ...scenes.map(([name, id]) => button(name, () => world.together.play(id, one(here().filter(p => !p.held)), true))),
-  ...pranks.map(([name, id]) => {
-    const b = button(name, () => world.together.play(id, null, true));
-    b.prank = id;
-    return b;
-  }),
-  ...runs.map(([name, id, secret]) => {
-    const b = button(name, () => mascots.pet(id)?.secret(secret));
-    b.needs = id;
-    return b;
-  }),
+  ...pranks.map(([name, id]) => button(name, () => start(id))),
+  ...runs.map(([name, id]) => button(name, () => start(id, true))),
   button('Throw them a ball', () => world.ball(one(here()))),
   button('Everybody bring something', () => here().forEach((p, i) => setTimeout(() => p.fetch(), i * 400))),
 );
 
 /* who is on the stage */
 const faces = packs.map(p => {
-  /* only the part of the picture he is in */
-  const px = p.draw(p.states.idle[0], 0, p.dress(p.wear[0].id, p.colours[0]?.id)),
-    on = px.flatMap((c, i) => (c ? [[i % p.W, Math.floor(i / p.W)]] : [])),
-    [x0, x1, y0, y1] = [0, 1].flatMap(k => [Math.min(...on.map(q => q[k])), Math.max(...on.map(q => q[k])) + 1]),
-    c = make('canvas');
-  paint(
-    c,
-    x1 - x0,
-    y1 - y0,
-    Array.from({ length: (x1 - x0) * (y1 - y0) }, (_, i) => px[(y0 + Math.floor(i / (x1 - x0))) * p.W + x0 + (i % (x1 - x0))]),
-  );
   const b = button(p.name, () => {
     const l = mascots.settings.pets,
       next = l.includes(p.id) ? l.filter(x => x !== p.id) : ids.filter(x => l.includes(x) || x === p.id);
     if (next.length) mascots.set({ pets: next });
   });
-  b.prepend(c);
+  b.prepend(portrait(p, p.wear[0].id));
   b.pet = p.id;
   return b;
 });
 $('who').append(...faces);
+
+/* who they are, and what they do to each other */
+const WHO = {
+    cobble: ['./', 'A small boulder with a big hat. So heavy that everybody jumps when he lands.'],
+    rollo: ['rollo.html', 'A chameleon with a long tongue. Turns invisible when somebody is after him.'],
+    bruno: ['bruno.html', 'A capybara, and the bird that lives on him. Nothing upsets either of them.'],
+    gus: ['gus.html', 'A goose. Most of the trouble below is his.'],
+    moby: ['moby.html', 'A small whale who has swallowed most of what you lost. He sings.'],
+  },
+  TIES = [
+    ['Gus chases people', 'Rollo turns invisible, Cobble stomps, and Bruno does not move at all.', 'chase'],
+    ['Gus cannot stand sleepers', 'One honk, right next to the ear.', 'wake'],
+    ['Gus steals fish', 'He swallows them whole. Cobble fishes in lava, which Gus finds out too late.', 'fish'],
+    ['Somebody left ice behind', 'One of them slides, and the next one slips on it.', 'ice'],
+    ['Moby sings', 'The others lie down one by one.', 'lullaby'],
+    ['Bruno is a good place to sit', 'They climb up on him until it is a tower.', 'tower'],
+    ['Cobble makes a fire', 'Everybody comes to sit around it.', 'campfire'],
+    ['The boulder is loose', 'They run, jump over it, or get knocked flat.', 'boulder', true],
+  ];
+const movers = [];
+$('faces').append(
+  ...packs
+    .filter(p => WHO[p.id])
+    .map(p => {
+      const c = make('canvas', { ariaHidden: 'true' });
+      movers.push({ c, p });
+      return make('a', { href: WHO[p.id][0] }, c, make('h3', { textContent: p.name }), make('p', { textContent: WHO[p.id][1] }));
+    }),
+);
+/* they breathe, and look alive when you point at them */
+const pose = (m, t) => {
+  const anim = m.c.parentNode.matches(':hover, :focus-visible')
+    ? m.p.states.hello?.[0] || m.p.states.idle[0]
+    : m.p.states.idle[0];
+  if (m.anim !== anim) Object.assign(m, { anim, from: t });
+  const f = Math.floor(((t - m.from) / 1000) * m.p.fps(anim)) % m.p.total(anim);
+  if (f !== m.f || anim !== m.drawn) paint(m.c, m.p.W, m.p.H, m.p.draw(anim, f, m.p.dress(m.p.wear[0].id, m.p.colours[0]?.id)));
+  Object.assign(m, { f, drawn: anim });
+};
+movers.forEach(m => pose(m, 0));
+if (!still) {
+  let on = false;
+  const tick = t => {
+    if (!on) return;
+    movers.forEach(m => pose(m, t));
+    requestAnimationFrame(tick);
+  };
+  new IntersectionObserver(l => {
+    const was = on;
+    on = l.at(-1).isIntersecting;
+    if (on && !was) requestAnimationFrame(tick);
+  }).observe($('faces'));
+}
+$('ties').append(
+  ...TIES.map(([title, text, id, secret]) => {
+    const b = button('Watch', () => {
+      stage.scrollIntoView({ block: 'center' });
+      setTimeout(() => start(id, secret), still ? 0 : 500);
+    });
+    b.ariaLabel = `Watch: ${title}`;
+    return make('div', {}, make('dt', { textContent: title }), make('dd', { textContent: text }), b);
+  }),
+);
 const refresh = () => {
   const l = mascots.settings.pets;
   for (const b of faces) b.ariaPressed = String(l.includes(b.pet));
-  for (const b of $('do').children)
-    b.disabled = b.needs ? !l.includes(b.needs) : b.prank ? !world.together.possible(b.prank, l) : false;
 };
 mascots.subscribe(refresh);
 refresh();

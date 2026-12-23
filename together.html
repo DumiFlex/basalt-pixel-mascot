@@ -2,18 +2,21 @@
 <html lang="en"><head><meta charset="utf-8"><title>Pixel mascots, all of them</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="All the pixel mascots at once: parties, races, heroes, and one very large boulder.">
-<link rel="icon" href="site/logo.png">
+<link rel="icon" href="site/logo.png"><meta property="og:title" content="Pixel mascots, all of them"><meta property="og:description" content="All the pixel mascots at once: parties, races, heroes, and one very large boulder."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-together.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site/style.css?v=26"><link rel="stylesheet" href="site/friend.css?v=26"></head>
+<link rel="stylesheet" href="site/style.css?v=27"><link rel="stylesheet" href="site/friend.css?v=27"></head>
 <body class="friend" data-mascot="together">
-<header><div class="in"><div><nav class="who" aria-label="Mascots"><a href="./">Cobble</a><a href="rollo.html">Rollo</a><a href="bruno.html">Bruno</a><a href="gus.html">Gus</a><a href="moby.html">Moby</a><a href="together.html" aria-current="page">Everybody</a></nav><h1>Everybody</h1><p>They know each other. They party, race, dress up as heroes, steal each other's things and run from anything that rolls. Click them, throw them, or leave them alone and see who starts it.</p></div><p><a href="#use">Use it</a></p></div></header>
+<nav class="who" aria-label="Mascots"><div class="in"><a href="./"><img src="site/icon.png" alt="" width="32" height="32">Cobble</a><a href="rollo.html"><img src="site/rollo.svg" alt="" width="32" height="32">Rollo</a><a href="bruno.html"><img src="site/bruno.svg" alt="" width="32" height="32">Bruno</a><a href="gus.html"><img src="site/gus.svg" alt="" width="32" height="32">Gus</a><a href="moby.html"><img src="site/moby.svg" alt="" width="32" height="32">Moby</a><a href="together.html" aria-current="page"><img src="site/logo.png" alt="" width="32" height="32">Everybody</a></div></nav>
+<header><div class="in"><div><h1>Everybody</h1><p>They know each other. They party, race, dress up as heroes, steal each other's things and run from anything that rolls. Click them, throw them, or leave them alone and see who starts it.</p></div><p><a href="#crew">Meet them</a> &nbsp; <a href="#use">Use it</a></p></div></header>
 <main>
 <div class="stage" id="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="branch" aria-hidden="true"></div>
 <div class="box" id="box"></div><div id="layer"></div></div>
 <div class="in">
 <div class="do" id="do"></div>
 <fieldset id="who"><legend>Who is here</legend></fieldset>
-<p class="note">In winter they also throw snowballs. Pull one out of a scene and the others carry on.</p></div>
+<p class="note">Pull one out of a scene and the others carry on.</p></div>
+<section class="band alt" id="crew"><div class="in"><h2>Meet them</h2><p>Each has a page of their own, with every animation, secrets to find and a wardrobe.</p><div class="crew" id="faces"></div>
+<h2 style="margin-top:56px">What goes on between them</h2><p>All of this happens by itself when you leave them alone. Or start it here.</p><dl class="ties" id="ties"></dl></div></section>
 <section class="band" id="use"><div class="in two"><div><h2>Use it</h2><p>One file with the player and every mascot, <a href="dist/pixel-mascots.mjs" download>pixel-mascots.mjs</a>, no images and no libraries. They stand on whatever you give them, react to what your page is doing, and hold still for people who turn animations off. There is <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/player/README.md">a guide</a>.</p><p class="get">In DeepSeek Harness they live in your window and follow your chats. Open <b>Plugins &gt; Add plugin</b>, enter <code>dsh-pixel-mascots</code> and reload, or run:</p><pre class="cmd">dsh plugin add dsh-pixel-mascots</pre><p class="get">New versions show up on the same page. <a href="https://www.npmjs.com/package/dsh-pixel-mascots">See it on npm</a>.</p></div>
 <div><pre id="code">import { createMascots, packs, css } from './pixel-mascots.mjs';
 
@@ -31,4 +34,4 @@ mascots.mount(document.getElementById('layer'));
 mascots.world.onState({ state: 'thinking', helpers: [], waiting: null });</pre><button class="main" id="copy">Copy</button></div></div></section>
 </main>
 <footer><div class="in"><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. Cobble is fan art: the character belongs to the <a href="https://github.com/jesdga95/basalt">Basalt</a> project, which this page is not a part of.</p></div></footer>
-<script type="module" src="site/together.js?v=26"></script></body></html>
+<script type="module" src="site/together.js?v=27"></script></body></html>

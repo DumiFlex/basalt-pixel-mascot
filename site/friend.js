@@ -1,8 +1,9 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { FRIENDS } from './friends.js?v=26';
-import { wardrobe } from './wardrobe.js?v=26';
+import { FRIENDS } from './friends.js?v=27';
+import { gallery } from './gallery.js?v=27';
+import { wardrobe } from './wardrobe.js?v=27';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;
@@ -82,6 +83,7 @@ const put = (c, f) => { const x = c.getContext('2d'); x.clearRect(0, 0, pack.W, 
 document.body.style.setProperty('--shape', `${pack.W}/${pack.H}`);
 $('count').textContent = ids.length;
 $('rows').append(...groups.map(g => { const [title, about] = TITLES[g] || [g, '']; return make('div', { className: 'row' }, make('div', {}, make('h3', { textContent: title }), make('p', { textContent: about })), make('div', { className: 'g' }, ...ids.filter(k => pack.anims[k].group === g).map(k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, () => { show(); perform(k); }, c), make('a', { href: `mascots/${id}/gifs/${k}.gif`, textContent: 'GIF' })); }))); }));
+gallery($('rows'));
 /* The real thing, not just its picture: a part of a secret plays the secret it is from, a snack gets eaten, a move moves,
    what belongs on the branch goes there, and everything else plays where he is. */
 const lists = k => new RegExp(`["'\`]${k}["'\`]`), scenes = l => l.filter(x => typeof x.play === 'function');
