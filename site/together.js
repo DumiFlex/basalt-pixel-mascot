@@ -1,6 +1,6 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint } from '../dist/pixel-mascots.mjs';
-import { TOGETHER } from './friends.js?v=23';
+import { TOGETHER } from './friends.js?v=24';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
