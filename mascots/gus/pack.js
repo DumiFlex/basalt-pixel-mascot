@@ -11,7 +11,7 @@ Object.assign(kit.ITEMS, {
 const SOLO = { feather: () => { const l = kit.layer(); kit.feather(l, 36, 25, 0); return l; } };
 const KIDS = ['yellow', 'grey', 'gold', 'pink', 'blue'];
 Object.assign(own, {
-  about: 'A goose. He knows what he did', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 38, h: 36, over: 8, reach: 30 }, turn: 'flip', faces: -1,
+  about: 'A goose. He knows what he did', inspiredBy: 'Desktop Goose and Untitled Goose Game', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 38, h: 36, over: 8, reach: 30 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, fps: id => ANIM[id]?.fps || RATE,
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], moment: ['preen', 'yawn', 'flap', 'butterfly', 'puddle', 'sneeze', 'honk', 'nest', 'ball', 'oneleg', 'gum', 'loud', 'selfie'],

@@ -166,7 +166,7 @@ function side(a, P, f, o) {
   const pre = a.slice();
   const b = layer(); ell(b, 38, 35 + dn, 10.4 + fat * .7, 6.8 + fat - low * .2, 1); poly(b, [[hx + 2, hy], [35, 27.5 + dn], [41, 30 + dn], [39, 40 + dn], [29, 39 + dn]], 1);
   for (const [x, y] of [[39, 27], [43, 28], [46, 31]]) rect(b, x, y + dn - Math.round(fat), 2, 3, 1);
-  const tl = layer(), pts = tail(tl, P, 44, 35 + dn, 56, 30 + dn + (P.ty || 0)); tl.forEach((v, i) => { if (v) b[i] = 1; }); part('body', 0, dn, tl); stamp(a, paint(b), { thin: tl }); SUIT?.over?.(a, 0, dn, pts, false); if (o.lights) lights(a, pts, f);
+  const tl = layer(), pts = tail(tl, P, 44, 35 + dn, 56, 30 + dn + (P.ty || 0)); tl.forEach((v, i) => { if (v) b[i] = 1; }); part('body', 0, dn, tl); stamp(a, paint(b), { thin: tl }); SUIT?.over?.(a, 0, dn, pts, false, f); if (o.lights) lights(a, pts, f);
   for (const [x, y] of [[38, 31], [42, 31], [45, 35], [39, 35]]) if (!SUIT?.smooth) rect(a, x, y + dn, 2, 2, mix(fill(x, y), '#2a1f66', .26));
   if (bare()) for (let x = 32; x < 44; x++) { put(a, x, 39 + dn, mix(fill(x, 39), '#fff3c4', .85)); if (x > 32 && x < 43) put(a, x, 40 + dn, mix(fill(x, 40), '#fff3c4', .85)); }
   leg(30, 0, false); leg(41, 1, false); const over = () => { P.over = a.map((c, i) => c !== pre[i]); }, neck = NECKS[o.neck];
@@ -199,7 +199,7 @@ function front(a, P, f, o) { // facing you: both turret eyes, each going its own
   const fill = P.fill || SKIN, paint = l => { l.forEach((v, i) => { if (v === 1) l[i] = fill(i % W, Math.floor(i / W)); }); return l; };
   const br = P.br || 0, hy = 31 + (P.hy || 0) + br, hx = 32 + (P.hx || 0);
   if (!P.headOnly) {
-    if (!P.notail) { const t = layer(), pts = tail(t, P, 36, 42, 46.5, 37, 6, 4.4, 2.4); part('body', 0, 0, t); stamp(a, paint(t), { thin: t }); SUIT?.over?.(a, 0, 0, pts, 'tail'); if (o.lights) lights(a, pts, f); }
+    if (!P.notail) { const t = layer(), pts = tail(t, P, 36, 42, 46.5, 37, 6, 4.4, 2.4); part('body', 0, 0, t); stamp(a, paint(t), { thin: t }); SUIT?.over?.(a, 0, 0, pts, 'tail', f); if (o.lights) lights(a, pts, f); }
     if (SUIT?.back) SUIT.back(a, 32, 38, f, true);
     P.pre = a.slice(); if (P.pawR && P.back) armF(a, 1, P.pawR, paint);
     const b = layer(); part('belly'); ell(b, 32, 41, 8, 6, 1); stamp(a, paint(b)); SUIT?.over?.(a, 0, 0, null, 'belly'); const y = layer(); if (bare()) { ell(y, 32, 42.5, 4.4, 4.2, mix(fill(32, 43), '#fff3c4', .75)); stamp(a, y, { ink: false, shade: false }); }
@@ -360,6 +360,10 @@ const A = {
   'tickle-giggle': { group: 'tickle', name: 'Giggles', once: 1, pose: f => ({ eye: 'happy', mouth: f % 6 < 3 ? 'grin' : 'smile', dx: f % 4 < 2 ? 1 : 0, bob: f % 6 < 3 ? 1 : 0, tap: f % 6 < 3 ? 2 : 0, curl: .6 * wave(f, 6), fill: tinge((x, y) => kind((y + f) / 5), pop(f + 1, 0, 48, 6)) }), after: (d, f) => { for (const q of [0, 16, 32]) { const k = (f + q) % 48; heart(d, 8 + q / 3 + 2 * wave(k, 2), 20 - k / 2.4, k + 1, 35 - k); } } },
   'tickle-roll': { group: 'tickle', name: 'Rolls over laughing', once: 1, pose: f => f < 6 || f > 44 ? { eye: 'happy', mouth: 'grin' } : f < 10 || f > 40 ? { ball: Math.floor(f / 1.4), air: true, dy: 1 } : { flipV: true, onBack: true, hy: 9, paddle: true, eye: 'happy', mouth: 'grin', dx: f % 6 < 3 ? 1 : -1, curl: .5 * wave(f, 5) }, after: (d, f) => { if (f > 8 && f < 42) { const a = f % 12 < 6; word(d, a ? 8 : 46, a ? 14 : 52, l => { art(l, a ? 8 : 46, a ? 18 : 15, ['#.#', '###', '#.#'], { '#': GOLD }); art(l, a ? 12 : 50, a ? 18 : 15, ['.#.', '#.#', '###'], { '#': GOLD }); }); } } },
   // picked up
+  shaken: { group: 'drag', name: 'Gets shaken', len: 24, about: 'Hold him and shake', pose: f => { const w = Math.sin(TAU * f / 6); return { air: true, dy: -5, paddle: true, eye: 'wide', lx: 1.4 * w, l2: -1.4 * w, ly: Math.cos(TAU * f / 6), mouth: f % 6 < 4 ? 'open' : 'flat', hx: Math.round(2 * w), hy: Math.round(Math.abs(w)), uncurl: .5 + .4 * w, ty: Math.round(-2 * w) }; },
+    prop: (d, f, P) => { const k = f % 6 < 3 ? 0 : 1; for (const [x, y, s] of [[P.head[0] - 14, P.head[1] - 6, -1], [P.head[0] + 15, P.head[1] - 13, 1]]) for (let j = 0; j < 7; j++) put(d, x + s * (k + (j - 3) ** 2 * -.25), y + j, '#cfc8ff'); } },
+  woozy: { group: 'stuck', name: 'Sees stars', once: 1, len: 28, about: 'After being shaken', pose: f => { const k = 1 - ease(ramp(f, 19, 25)), w = Math.sin(TAU * f / 12); return { hx: Math.round(3 * w * k), hy: Math.round(2 * k + Math.abs(w) * k), dx: Math.round(Math.sin(TAU * f / 12 - .9) * k), low: 2 * k, uncurl: .35 * k, eye: f < 20 ? 'cross' : f < 23 ? 'shut' : f < 25 ? 'half' : 'open', lx: 0, mouth: f < 22 ? 'sad' : 'flat', blush: false }; },
+    prop: (d, f, P) => { const k = ease(ramp(f, 0, 4)) * (1 - ease(ramp(f, 18, 23))); if (k > .1) for (let i = 0; i < 3; i++) { const g = TAU * (f / 14 + i / 3); star(d, P.head[0] + 4 + Math.cos(g) * 11 * k, P.head[1] - 13 + Math.sin(g) * 3 * k, k > .6 ? 1 : 0, GOLD); } } },
   'drag-paddle': { group: 'drag', name: 'Paddles in the air', pose: f => ({ air: true, dy: -5, paddle: true, eye: 'wide', lx: f % 24 < 12 ? -1 : 1, mouth: 'open', uncurl: .7 + .2 * wave(f, 2), fill: () => '#fbbf24' }), prop: (d, f, P) => sweat(d, f, P.head[0] - 9, P.head[1] - 12) },
   // moving about
   walk: { group: 'move', name: 'Walks', pose: f => ({ walk: f, bob: f % 4 < 2 ? 0 : 1, lx: -1, curl: .2 * wave(f, 4) }) },
@@ -454,6 +458,13 @@ const HATS = {
   hearts: { s: (a, x, y, w, f) => bopper(a, [[x + 1, y - 7, x - 3, y - 15], [x + 5, y - 7, x + 7, y - 15]], [x - 4, y - 7, x + 9, y - 5], f), f: (a, x, y, w, f) => bopper(a, [[x - 4, y - 7, x - 7, y - 15], [x + 4, y - 7, x + 7, y - 15]], [x - 7, y - 7, x + 7, y - 7], f) },
   bunny: { s: (a, x, y, w, f) => bunny(a, x + 1, x + 6, y, [x - 4, y - 7, x + 9, y - 5], w), f: (a, x, y, w, f) => bunny(a, x - 4, x + 4, y, [x - 7, y - 7, x + 7, y - 7], w) },
   toadstool: { s: (a, x, y) => toadstool(a, x + 3, y - 5, -.12), f: (a, x, y) => toadstool(a, x, y - 5, 0) },
+  witch: { s: (a, x, y, w) => witch(a, [[-3, -8], [0, -14], [4, -19], [10, -22], [15, -20 + w], [14, -17 + w], [10, -17], [9, -12], [10, -6]], [-9, -8, 16, -5], x, y), f: (a, x, y, w) => witch(a, [[-6, -8], [-4, -14], [-1, -20], [4, -23], [9, -21 + w], [8, -18 + w], [4, -18], [5, -13], [6, -8]], [-13, -7, 13, -7], x, y) },
+  wreath: { s: (a, x, y) => wreath(a, [x - 5, y - 6, x + 9, y - 4], x, y), f: (a, x, y) => wreath(a, [x - 8, y - 6, x + 8, y - 6], x, y) },
+  // these four belong to costumes
+  rocket: { s: (a, x, y, w, f) => rocket(a, x + 3, y - 6, f), f: (a, x, y, w, f) => rocket(a, x, y - 6, f) },
+  shell: { s: (a, x, y) => shell(a, x + 3, y - 4, .14), f: (a, x, y) => shell(a, x, y - 5, 0) },
+  acorn: { s: (a, x, y) => acorn(a, x + 3, y - 5, .14), f: (a, x, y) => acorn(a, x, y - 5, 0) },
+  antlers: { s: (a, x, y, w, f) => antlers(a, [[x + 1, y - 6, -1], [x + 6, y - 5, 1]], f), f: (a, x, y, w, f) => antlers(a, [[x - 4, y - 6, -1], [x + 4, y - 6, 1]], f) },
   prop: { s: (a, x, y, w, f) => propeller(a, x + 3, y, 7, -4, 3, f), f: (a, x, y, w, f) => propeller(a, x, y, 6.5, 0, 0, f) },
 };
 /* round his neck, under his head: s from the side, f from the front. x, y is the middle of his head; loose ends don't hang up on the roof */
@@ -464,6 +475,7 @@ const NECKS = {
     f: (a, x, y, f, up) => { if (!up) { const l = layer(), w = Math.round(wave(f)); poly(l, [[x + 1, y + 9], [x + 6, y + 9], [x + 6 + w, y + 16], [x + 1 + w, y + 16]], 1); woolly(a, l, y); } const l = layer(); rect(l, Math.round(x - 7), Math.round(y + 7), 15, 4, 1); woolly(a, l, y, true); },
   },
   bandana: { s: (a, x, y) => kerchief(a, [[x + 11, y + 1], [x + 9, y + 6], [x + 4, y + 13], [x - 2, y + 7]], x, y), f: (a, x, y) => kerchief(a, [[x - 8, y + 6], [x + 9, y + 6], [x + .5, y + 15]], x, y) },
+  lei: { s: (a, x, y) => blossoms(a, [[x + 10, y + 3], [x + 8, y + 6], [x + 5, y + 8], [x + 2, y + 9], [x - 1, y + 9]]), f: (a, x, y) => blossoms(a, [[x - 6, y + 8], [x - 3, y + 10], [x, y + 11], [x + 3, y + 10], [x + 6, y + 8]]) },
   medal: { s: (a, x, y, f) => { strap(a, x, y, '#4f8df5', 2); coin(a, x + 4, y + 11, f); }, f: (a, x, y, f) => { const l = layer(); line(l, x - 5, y + 6, x, y + 10, '#4f8df5', 2); line(l, x + 5, y + 6, x, y + 10, '#4f8df5', 2); stamp(a, l, { thin: l }); coin(a, x, y + 11, f); } },
 };
 function neckOn(a, draw, x, y, P, f) { const l = layer(); draw(l, Math.round(x), Math.round(y), f, P.hang2 || P.hang); l.forEach((c, i) => { if (c && i < FLOOR * W) a[i] = c; }); }
@@ -498,15 +510,52 @@ function toadstool(a, cx, y, tilt) {
   stamp(a, g, { shade: false }); stamp(a, l);
   for (const [i, j, r] of [[-7, -5, 1.6], [-1, -9, 2], [6, -6, 2], [0, -3, 1], [11, -3, .8], [-11, -3, .8]]) { const q = layer(); circ(q, cx + i, low(cx + i) + j - 1, r, '#fffaf0'); q.forEach((c, i) => { if (c && l[i]) a[i] = c; }); }
 }
+function witch(a, top, b, x, y) {
+  brimmed(a, x, y, top, b, '#5a3f9e', '#ff9a3c'); const k = layer(), m = Math.round(x + (b[0] + b[2]) / 2), n = Math.round(y + (b[1] + b[3]) / 2) - 4; rect(k, m - 1, n, 4, 3, '#ffd84d'); k.forEach((c, i) => { if (c) a[i] = c; }); put(a, m, n + 1, '#5a3f9e'); put(a, m + 1, n + 1, '#5a3f9e');
+}
+const PETALS = ['#ff8fb1', '#ffffff', '#ffd84d', '#b48cff', '#ff8a5c'];
+/* a flower of five pixels, all of them one shape with their outline round it */
+function blossoms(a, at, from = 0) {
+  const l = layer(); at.forEach(([x, y], n) => { x = Math.round(x); y = Math.round(y); const c = PETALS[(n + from) % 5]; for (const [i, j] of [[0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1]]) put(l, x + i, y + j, i && j ? mix(c, '#7a4a8c', .18) : c); put(l, x, y, c === '#ffd84d' ? '#c9722a' : '#ffc94d'); });
+  stamp(a, l, { shade: false });
+}
+function wreath(a, b) {
+  const g = layer(); line(g, b[0], b[1], b[2], b[3], '#3f9e4d', 2); for (let n = 0; n < 5; n++) { const k = (n + .5) / 5; put(g, b[0] + (b[2] - b[0]) * k, b[1] + (b[3] - b[1]) * k - 3, '#6cc95f'); } stamp(a, g, { thin: g });
+  blossoms(a, [0, 1, 2, 3].map(n => [b[0] + (b[2] - b[0]) * n / 3, b[1] + (b[3] - b[1]) * n / 3 - (n % 2 ? 2 : 1)]));
+}
+function rocket(a, x, y, f) {
+  x = Math.round(x); const u = Math.floor(f / 3) % 2, fire = layer(); poly(fire, [[x - 2, y - 2], [x + 2, y - 2], [x + 1, y + 1 + u], [x - 1, y + 1 + u]], '#ff9a3c'); stamp(a, fire, { shade: false }); put(a, x, y - 1, '#fff3a8');
+  const l = layer(); poly(l, [[x - 7, y - 2], [x - 6, y - 5], [x - 3, y - 9], [x + 3, y - 9], [x + 6, y - 5], [x + 7, y - 2], [x + 4, y - 4], [x - 4, y - 4]], '#f04a55'); stamp(a, l); const b = layer(); rect(b, x - 2, y - 13, 5, 11, '#fbf5ea'); stamp(a, b); const t = layer(); poly(t, [[x - 3, y - 13], [x, y - 19], [x + 3, y - 13]], '#f04a55'); stamp(a, t); rect(a, x - 1, y - 11, 3, 3, '#4f8df5'); put(a, x - 1, y - 11, '#cfe4ff');
+}
+/* half an egg, with a jagged edge where it broke */
+function shell(a, cx, y, tilt) {
+  const l = layer(); cx = Math.round(cx); for (let x = cx - 9; x <= cx + 9; x++) { const u = (x - cx) / 9.4, h = 12 * Math.sqrt(1 - u * u), low = y + (x - cx) * tilt - [0, 1, 2, 1][(x - cx + 40) % 4]; for (let j = Math.round(y - h); j <= low; j++) put(l, x, j, '#fffaf0'); }
+  for (const [i, j, c] of [[-5, -4, '#ff9fbd'], [0, -8, '#7fd6e8'], [5, -5, '#b48cff'], [0, -3, '#ffd166']]) for (const [p, q] of [[0, 0], [1, 0], [0, 1], [1, 1]]) if (get(l, cx + i + p, Math.round(y) + j + q)) put(l, cx + i + p, Math.round(y) + j + q, c);
+  stamp(a, l);
+}
+function acorn(a, cx, y, tilt) {
+  const l = layer(); cx = Math.round(cx); for (let x = cx - 10; x <= cx + 10; x++) { const u = (x - cx) / 10.4, h = 8.5 * Math.sqrt(1 - u * u), low = Math.round(y + (x - cx) * tilt); for (let j = Math.round(low - h); j <= low; j++) put(l, x, j, (x + (low - j) + 60) % 4 === 0 || (x - (low - j) + 60) % 4 === 0 ? '#7a4a24' : '#a8703a'); }
+  const s = layer(); line(s, cx, y - 9, cx + 2, y - 13, '#7a4a24', 2); stamp(a, s, { shade: false }); stamp(a, l); const v = layer(); poly(v, [[cx + 3, y - 11], [cx + 7, y - 15], [cx + 12, y - 14], [cx + 8, y - 10]], '#ff9a3c'); stamp(a, v); line(a, cx + 4, y - 11, cx + 9, y - 13, '#c9502a');
+}
+/* a string of lights is caught in them */
+function antlers(a, two, f) {
+  const l = layer(); for (const [x, y, s] of two) { line(l, x, y, x + s * 3, y - 8, '#d9a566', 2); line(l, x + s * 3, y - 8, x + s * 2, y - 14, '#d9a566', 2); line(l, x + s * 2, y - 6, x + s * 7, y - 10, '#d9a566', 2); line(l, x + s * 7, y - 10, x + s * 7, y - 13, '#d9a566', 1); } stamp(a, l, { thin: l });
+  two.forEach(([x, y, s], m) => [[2, -5], [6, -9], [3, -11]].forEach(([i, j], n) => { const on = (Math.floor(f / 8) + n + m) % 3, c = ['#ff5a5a', '#ffd84d', '#5ac8ff'][(n + m) % 3]; rect(a, Math.round(x + s * i), Math.round(y + j), 2, 2, on ? c : mix(c, '#3a2f5c', .5)); }));
+}
 /* what he looks through: at = the middle of each eye. ear: where the arm of the frame ends when you see him from the side */
+const RIM = { shades: '#ff7a59', stars: '#ffc94d', hearts: '#ff4f86' };
 function specs(a, o, eyes, ear) {
   const kind = SUIT?.specs || o.face; if (!kind) return;
-  if (ear !== undefined) { const [x, y] = eyes[0], l = layer(); line(l, x + 5, y - 1, ear, y - 2, kind === 'shades' ? '#ff7a59' : '#ffc94d', 1); stamp(a, l, { shade: false }); } else { const [p, q] = eyes, l = layer(); line(l, p[0] + 5, p[1] - 1, q[0] - 5, q[1] - 1, kind === 'shades' ? '#ff7a59' : '#ffc94d', 1); stamp(a, l, { shade: false }); }
+  if (ear !== undefined) { const [x, y] = eyes[0], l = layer(); line(l, x + 5, y - 1, ear, y - 2, RIM[kind], 1); stamp(a, l, { shade: false }); } else { const [p, q] = eyes, l = layer(); line(l, p[0] + 5, p[1] - 1, q[0] - 5, q[1] - 1, RIM[kind], 1); stamp(a, l, { shade: false }); }
   for (const [ex, ey] of eyes) {
     const x = Math.round(ex), y = Math.round(ey);
     if (kind === 'shades') { // you still see where he looks
       const l = layer(); for (let j = -5; j <= 5; j++) for (let i = -6; i <= 6; i++) if (Math.abs(i) + Math.max(0, j) <= 7 && j < 5 && j > -5) { if (j === -4 || Math.abs(i) === 6 || Math.abs(i) + Math.max(0, j) === 7 || j === 4) put(l, x + i, y + j, '#ff7a59'); else put(a, x + i, y + j, mix(get(a, x + i, y + j) || INK, '#2b1f5c', .68)); }
       stamp(a, l, { shade: false, ink: false }); line(a, x - 3, y, x - 1, y - 2, '#b9b2e6'); put(a, x + 1, y - 2, '#b9b2e6');
+    } else if (kind === 'hearts') {
+      const l = layer(), inside = (i, j) => { const u = Math.abs(i) / 8.6, v = -(j - 1) / 8.2, q = u * u + v * v - .62; return q * q * q - u * u * v * v * v * 1.5 < 0; };
+      for (let j = -10; j <= 10; j++) for (let i = -9; i <= 9; i++) if (inside(i, j) && Math.hypot(i, j) > 4.4) put(l, x + i, y + j, '#ff4f86');
+      stamp(a, l, { thin: l }); put(a, x - 5, y - 4, '#ffd0e0'); put(a, x - 4, y - 5, '#ffd0e0');
     } else { // a star round each eye
       const l = layer(); for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) { const d = Math.hypot(i, j), g = Math.atan2(i, -j) / TAU * 5, v = Math.abs(g - Math.round(g)) * 2, r = 9.4 - 4 * v ** .8; if (d <= r && d > 4.4) put(l, x + i, y + j, '#ffc94d'); }
       stamp(a, l, { thin: l }); put(a, x - 1, y - 7, '#ffffff'); put(a, x + 6, y - 2, '#fff3cf');
@@ -528,6 +577,17 @@ const SUITS = {
     back: (a, x, y, f, front) => { if (!front) return; const l = layer(); ell(l, x, y, 16, 10, '#f04a4a'); stamp(a, l); for (const s of [-1, 1]) for (const [i, j] of [[12, -3], [13, 3]]) { const q = layer(); circ(q, x + s * i, y + j, 1.4, '#4a4266'); q.forEach((c, i) => { if (c && l[i]) a[i] = c; }); } } },
   summer: { smooth: true, specs: 'shades', bare: false, fill: (x, y, q = {}) => { if (q.k === 'sleeve' ? y > 43 : q.k === 'leg' ? q.x > 36 || y > 40 + q.y : q.k !== 'sleeve' && q.k !== 'body' && q.k !== 'belly' && q.k !== 'ball' || q.tail?.[Math.floor(y) * W + Math.floor(x)] && (q.k !== 'body' || x > 47)) return GREEN; return flower(Math.floor(x), Math.floor(y) - (q.y || 0), [[32, 34], [38, 31], [36, 38], [43, 34], [41, 40], [46, 30], [27, 39], [38, 44], [47, 39]], '#ffffff', '#ffc94d') || '#1fb6d6'; },
     over: (a, x, y, pts, front) => { if (front === 'belly') { const l = layer(); for (let j = 36; j < 48; j++) for (let i = 30 - (j > 42 ? 1 : 0); i <= 34 + (j > 42 ? 1 : 0); i++) if (get(a, i, j)) put(a, i, j, i === 30 - (j > 42 ? 1 : 0) || i === 34 + (j > 42 ? 1 : 0) ? '#148aa6' : mix(GREEN, '#fff3c4', .75)); } } },
+  // the night sky with fireworks in it, and the tip of his tail is a sparkler
+  fireworks: { smooth: true, hat: 'rocket', fill: (x, y, q = {}) => { const v = y - (q.y || 0); for (const [i, j, c] of SKY[q.k === 'head' ? 'head' : q.k === 'belly' || q.k === 'sleeve' ? 'belly' : q.tail && x > 48 ? 'tail' : 'body']) { const u = Math.round(x - i), w = Math.round(v - j), n = Math.max(Math.abs(u), Math.abs(w)); if (!n) return '#ffffff'; if (n === 1 && (!u || !w)) return mix(c, '#ffffff', .5); if (n < 4 && (!u || !w) && n > 1 || n === 2 && Math.abs(u) === Math.abs(w)) return c; } return '#3a3a86'; },
+    over: (a, x, y, pts, front, f) => { if (front === 'belly' || !pts?.length) return; const [u, v] = pts[pts.length - 1].map(Math.round), k = Math.floor(f / 2) % 4; for (let n = 0; n < 8; n++) { const g = n * TAU / 8 + k * .4, r = 3 + (n + k) % 3; put(a, u + Math.cos(g) * r, v + Math.sin(g) * r, ['#ffd84d', '#ffffff', '#ff9a3c'][(n + k) % 3]); } rect(a, u - 1, v - 1, 2, 2, '#fffbe0'); } },
+  // half of his egg is still on his head
+  hatched: { smooth: true, bare: false, hat: 'shell', fill: (x, y, q = {}) => (q.k === 'leg' || q.k === 'sleeve' || q.k === 'arm') && y > 44 ? '#ff9a3c' : q.k === 'belly' ? '#fff0a8' : '#ffd84d',
+    face: (a, h, x, y, w) => { const l = layer(); if (w > 10) poly(l, [[x - 3, y + 2], [x + 3, y + 2], [x + 2, y + 4], [x, y + 5], [x - 2, y + 4]], '#ff9a3c'); else poly(l, [[x - 7, y - 1], [x - 7, y + 3], [x - 12, y + 2]], '#ff9a3c'); stamp(a, l, { shade: false }); },
+    back: (a, x, y, f, front) => { const u = wave(f, 2) > .2 ? 1 : 0; for (const s of front ? [-1, 1] : [1]) { const l = layer(), m = x + (front ? s * 9 : 0); poly(l, [[0, 2], [0, -4], [5, -8 - u], [9, -7 - u], [8, -4 - u], [10, -3], [7, 0], [8, 2], [4, 4]].map(([i, j]) => [m + s * i, y + j]), '#ffc233'); stamp(a, l); } } },
+  // he hides in a heap of leaves, or he is one
+  autumn: { smooth: true, bare: false, hat: 'acorn', fill: (x, y, q = {}) => { const v = y - (q.y || 0), cx = Math.floor(x / 5), cy = Math.floor(v / 5); let b = 99, b2 = 99, c = 0; for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) { const h = ((i * 73 + j * 151 + 9999) * 37) % 97, d = Math.hypot(x - (i + .2 + h % 7 / 10) * 5, v - (j + .2 + h % 5 / 7) * 5); if (d < b) { b2 = b; b = d; c = h % 4; } else if (d < b2) b2 = d; } const leaf = ['#e8622e', '#f2a63b', '#c93f35', '#ffcf4a'][c]; return b2 - b < .7 ? mix(leaf, '#6b2f1c', .4) : leaf; } },
+  reindeer: { smooth: true, bare: false, hat: 'antlers', fill: (x, y, q = {}) => (q.k === 'leg' || q.k === 'sleeve' || q.k === 'arm') && y > 44 ? '#5c3a2a' : q.k === 'belly' ? '#f0d9b5' : q.k === 'body' && near(x, y - (q.y || 0), [[37, 32], [42, 30], [41, 35], [46, 33]], .8) ? '#f0d9b5' : '#b5753f',
+    face: (a, h, x, y, w, f) => { const l = layer(), [i, j] = w > 10 ? [x, y + 1] : [x - 8, y - 1]; circ(l, i, j, 2.4, '#ff3b4e'); stamp(a, l); put(a, i - 1, j - 1, '#ffd0d4'); } },
   // bones on a dark suit, and a skull with his own eyes in it
   bones: { smooth: true, mask: true, fill: (x, y, q = {}) => q.k === 'head' || q.k === 'ball' && Math.abs(Math.hypot(x - 36, y - 37) - 6.4) < 1.6 && Math.floor((Math.atan2(y - 37, x - 36) / TAU + 1) * 14) % 2 ? BONE : '#56509a',
     leg: (a, x, x1, y0, y1) => { for (let j = 0; j < 3; j++) put(a, x1 + 1, y1 - 2 + j, BONE); put(a, x1 - 1, y1 + 1, BONE); put(a, x1 + 1, y1 + 1, BONE); put(a, x1 + 3, y1 + 1, BONE); },
@@ -538,6 +598,7 @@ const SUITS = {
       const m = w > 10 ? [x - 4, x + 4, y + 6] : [x - 7, x + 3, y + 4]; if (w > 10) { put(a, x - 1, y + 2, '#3a3354'); put(a, x + 1, y + 2, '#3a3354'); } for (let i = Math.round(m[0]); i <= m[1]; i++) { put(a, i, m[2], '#3a3354'); if ((i - Math.round(m[0])) % 2) put(a, i, m[2] + 1, '#3a3354'), put(a, i, m[2] - 1, '#3a3354'); } } },
 };
 const BONE = '#f4efe2';
+const SKY = { head: [[29, 31, '#5fe3c8']], belly: [[32, 41, '#ffd84d']], tail: [[55, 38, '#ffd84d'], [63, 28, '#ff7fae']], body: [[40, 34, '#ff7fae']] };
 const SPIDER = new Set(['hero', 'egg-spider', 'egg-spin', 'egg-land']), OWN_SUIT = new Set([...SPIDER, 'egg-wire']); // here he plays somebody else
 const look = e => SUIT?.eye && ['open', 'half', 'wide', 'angry'].includes(e) ? SUIT.eye : e, hushed = m => !!SUIT?.mask && !['open', 'yawn', 'blep', 'grit'].includes(m);
 /* a hat that would go through the floor, or out of the picture, is squashed until it fits; `top` is the last row that is free */

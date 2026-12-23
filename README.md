@@ -20,7 +20,7 @@ A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. He walks on whatev
 
 <p><img src="mascots/rollo/gifs/hello.gif" width="200" alt="Saying hello"> <img src="mascots/rollo/gifs/work-laptop.gif" width="200" alt="At a laptop"> <img src="mascots/rollo/gifs/hang-gum.gif" width="200" alt="Bubble gum, upside down"></p>
 
-There are 147 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
+There are 149 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
 
 ## Bruno
 
@@ -109,5 +109,7 @@ python tools/emojis.py gus                      # his emojis again
 ## Credits
 
 Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek.
+
+Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. Many easter eggs and costumes are a nod to films, games and memes, all in our own drawings: see the [credits](CREDITS.md).
 
 The code and the drawings are under the [MIT license](LICENSE), except Cobble's drawings, which it does not cover. [NOTICE.md](NOTICE.md) has the details.

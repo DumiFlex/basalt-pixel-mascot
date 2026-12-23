@@ -31,7 +31,8 @@ PIXEL_MASCOTS.pip = {
   name: 'Pip',
   about: 'A small bird',
   // basedOn (only for fan art): { what: 'the mascot of Nest', owner: 'the Nest project' }. The plugin then says so, and
-  // the same sentence belongs on its page and in NOTICE.md, which also says what the license covers
+  // the same sentence belongs on its page and in NOTICE.md, which also says what the license covers.
+  // inspiredBy: 'Some Game', when some of its tricks come from somewhere: said in the same places, and in CREDITS.md
   W: 100,
   H: 80, // size of a drawing
   feet: { x: 50, y: 70 }, // where it touches the ground

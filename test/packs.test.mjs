@@ -174,4 +174,18 @@ test('who is based on somebody else says so everywhere', () => {
       assert.ok(text.includes(`${p.name} is a fan-made mascot based on ${p.basedOn.what}`), `${p.id} in ${f}`);
       assert.ok(text.includes(`Not affiliated with ${p.basedOn.owner}.`), `${p.id} in ${f}`);
     }
+  for (const p of packs.filter(q => q.inspiredBy))
+    for (const f of [
+      'README.md',
+      'NOTICE.md',
+      'CREDITS.md',
+      'plugin/README.md',
+      'plugin/NOTICE.md',
+      'together.html',
+      p.id + '.html',
+    ])
+      assert.ok(
+        read(f).includes(`Some of ${p.name}'s tricks are inspired by ${p.inspiredBy}. Not affiliated with them.`),
+        `${p.id} in ${f}`,
+      );
 });

@@ -22,6 +22,7 @@ import {
 } from '../../player/rules.js';
 import { say } from './words.js';
 
+const CREDITS = 'https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md';
 const TABS = ['care', 'finds', 'looks', 'settings'];
 export function createUi(React, store, marks, start) {
   const h = React.createElement,
@@ -707,7 +708,21 @@ export function createUi(React, store, marks, start) {
       ),
       h(Again, { off }),
       h('div', null, h('button', { type: 'button', disabled: off, onClick: () => s.reset() }, t('reset'))),
-      ...s.packs.filter(p => p.basedOn).map(p => h('p', { key: p.id }, t('basedOn', { name: p.name, ...p.basedOn }))),
+      ...s.packs.map(
+        p =>
+          (p.basedOn || p.inspiredBy) &&
+          h(
+            'p',
+            { key: p.id },
+            [
+              p.basedOn && t('basedOn', { name: p.name, ...p.basedOn }),
+              p.inspiredBy && t('inspiredBy', { name: p.name, what: p.inspiredBy }),
+            ]
+              .filter(Boolean)
+              .join(' '),
+          ),
+      ),
+      h('p', null, t('credits'), ' ', h('a', { href: CREDITS, target: '_blank', rel: 'noreferrer' }, t('creditsAll'))),
     );
   }
 

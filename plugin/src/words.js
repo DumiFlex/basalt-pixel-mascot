@@ -198,6 +198,9 @@ export const WORDS = {
   againYes: 'Yes, start over',
   againNo: 'Keep everything',
   basedOn: '{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.',
+  inspiredBy: "Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",
+  credits: 'Many easter eggs and costumes are a nod to films, games and memes.',
+  creditsAll: 'All credits',
   forget: 'Send them back to their home spot',
 };
 export const say = (k, v = {}) => (WORDS[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
