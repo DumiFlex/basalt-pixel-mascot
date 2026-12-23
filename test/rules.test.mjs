@@ -1,7 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packs, cleanSave, cleanSettings, mergeSaves, levelOf, achievementsOf, createMascots } from '../dist/pixel-mascots.mjs';
-import { HUNGRY, coloured, greet, hungry, inQuietHours, levelXp, putOn, roomAt, roomFor, wearing } from '../player/rules.js';
+import {
+  HUNGRY,
+  along,
+  coloured,
+  greet,
+  hungry,
+  inQuietHours,
+  levelXp,
+  putOn,
+  roomAt,
+  roomFor,
+  wearing,
+} from '../player/rules.js';
 import { collect } from '../player/book.js';
 import { unitOf } from '../player/util.js';
 
@@ -203,4 +215,13 @@ test('there is a next room for any number of mascots', () => {
   for (let n = 1; n < 12; n++) assert.ok(roomAt(n + 1) > roomAt(n));
   const v = fresh();
   assert.equal(roomFor(v), 1);
+});
+test('what stands on something that moves goes along', () => {
+  const was = { x0: 100, x1: 700 };
+  assert.equal(along(400, was, { x0: 0, x1: 600 }, 40), 300);
+  assert.equal(along(660, was, { x0: 0, x1: 300 }, 40), 260); // right at the end, and still there when it is narrower
+  assert.equal(along(260, { x0: 0, x1: 300 }, was, 40), 660);
+  assert.equal(along(750, was, { x0: 0, x1: 300 }, 40), 350); // on its way out
+  const there = { x0: 30, x1: 390 };
+  for (const x of [150, 333, 640]) assert.ok(Math.abs(along(along(x, was, there, 40), there, was, 40) - x) < 1e-9);
 });

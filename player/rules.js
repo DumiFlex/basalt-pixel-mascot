@@ -76,6 +76,18 @@ export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
   return out;
 }
 
+/* What stands on something that moved sideways or got another width goes along: x keeps its place between the ends, half
+   is how far it stays away from them. Past an end it keeps its distance to that end. */
+export function along(x, was, is, half = 0) {
+  const a = was.x0 + half,
+    b = was.x1 - half,
+    a2 = is.x0 + half,
+    b2 = is.x1 - half;
+  if (x <= a || b <= a) return x + is.x0 - was.x0;
+  if (x >= b) return x + is.x1 - was.x1;
+  return b2 > a2 ? a2 + ((x - a) / (b - a)) * (b2 - a2) : (a2 + b2) / 2;
+}
+
 /* ---- levels ---- */
 export const XP = { done: 6, tool: 1, helper: 2, fed: 3, play: 2, secret: 5, thing: 2, badge: 8 };
 export const levelXp = level => 15 * (level - 1) ** 2;

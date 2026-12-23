@@ -1,3 +1,5 @@
+<img src="site/logo.png" width="96" alt="">
+
 # Pixel mascots
 
 Small living mascots, drawn in code. No images, no libraries.

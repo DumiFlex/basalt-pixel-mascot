@@ -89,8 +89,9 @@ export class Little {
     this.pace = clamp(ms / 1500, 1, 4);
     this.set('walking');
     this.canvas.classList.add('pxm-back'); // behind the mascot, not across its face
+    this.way = [a, x];
     await this.over(Math.min(1500, ms), t => {
-      this.x = lerp(a, x, t);
+      this.x = lerp(...this.way, t);
     });
     this.canvas.classList.remove('pxm-back');
     this.pace = 1;
@@ -168,8 +169,9 @@ export class Little {
     if (far < 3) return;
     this.dir = x > a ? 1 : -1;
     this.set(state, opts);
+    this.way = [a, x];
     await this.over((far / (this.pack.speed * this.cell)) * 1000, t => {
-      this.x = lerp(a, x, t);
+      this.x = lerp(...this.way, t);
     });
     this.set('resting');
   }
@@ -178,8 +180,9 @@ export class Little {
       b = this.lift;
     if (Math.abs(x - a) > 4) this.dir = x > a ? 1 : -1;
     this.set('jumping');
+    this.way = [a, x];
     await this.over(420, t => {
-      this.x = lerp(a, x, t);
+      this.x = lerp(...this.way, t);
       this.lift = lerp(b, lift, t) + high * hill(t);
     });
     this.set('resting');

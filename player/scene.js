@@ -35,6 +35,10 @@ export class Scene {
   get ground() {
     return this.pet.ground;
   }
+  /* is there anything on the stage besides the mascot? */
+  get busy() {
+    return !!(this.parts.size || this.extras.size || this.guests.length || this.steps.size || this.risks.length);
+  }
   found() {} // for a secret you have to do something for
   _(p) {
     return Promise.resolve(p).then(v => (this.open ? v : NEVER));

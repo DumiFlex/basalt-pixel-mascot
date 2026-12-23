@@ -154,6 +154,7 @@ export class Pet {
     const r = ++this.run,
       dozing = this.asleep;
     this.moves = [];
+    this.way = null;
     this.scene?.close();
     this.scene = null;
     this.busy = busy;
@@ -277,16 +278,28 @@ export class Pet {
     await this.away();
     await this.stride(x, m);
   }
+  /* the page moved what it stands on, or where it is going. A scene is built around one spot, so it ends when that moves */
+  slide(key, to) {
+    if (this.way?.key === key) this.way.x = to(this.way.x, this.half);
+    if (this.held || this.air || this.on !== key) return;
+    const x = this.x;
+    this.x = to(x, this.half);
+    if (this.scene?.busy) {
+      this.moved = (this.moved || 0) + Math.abs(this.x - x);
+      if (this.moved > 24) this.go(() => this.back());
+    } else this.moved = 0;
+  }
   /* the walking itself, also past the end of the ground */
   async stride(x, m) {
     if (Math.abs(x - this.x) < 1) return;
     this.dir = x > this.x ? 1 : -1;
+    const way = (this.way = { key: this.on, x });
     this.loop(m.id, { rate: m.rate, item: this.item });
     await this.each(n => {
-      const left = x - this.x,
+      const left = way.x - this.x,
         d = Math.min(Math.abs(left), m.speed * this.cell * Math.min(n, 4));
       this.x += Math.sign(left) * d;
-      return Math.abs(x - this.x) < 1;
+      return Math.abs(way.x - this.x) < 1;
     });
   }
   /* ---- out of sight and back: by the nearer end of what it stands on, and only straight down (or up, on the roof) when that
@@ -399,8 +412,10 @@ export class Pet {
   get flies() {
     return !!this.pack.moves.fly && !this.world.still;
   }
-  async flap(x, y) {
-    const m = this.pack.moves.fly,
+  async flap(to, y) {
+    const way = typeof to === 'object' ? to : { x: to },
+      x = way.x,
+      m = this.pack.moves.fly,
       x0 = this.x,
       y0 = this.y,
       far = Math.hypot(x - x0, y - y0);
@@ -410,7 +425,7 @@ export class Pet {
     const high = Math.min(60 * this.world.unit, far * 0.25);
     await this.over(1000 * clamp(far / (m.speed * this.cell * this.pack.fps(m.id) * 1.6), 0.5, 5), t => {
       const k = ease(t);
-      this.x = lerp(x0, x, k);
+      this.x = lerp(x0, way.x, k);
       this.y = Math.max(this.high * 1.05, lerp(y0, y, k) - high * hill(k) + 3 * this.cell * Math.sin(t * far * 0.03) * hill(t));
     });
   }
@@ -542,14 +557,15 @@ export class Pet {
       this.land(s, x);
       return;
     }
+    const way = (this.way = { key: s.key, x });
     this.heading = s.key; // the others count this one there already
     await this.away();
     if (Math.abs(x - x0) > 4) this.dir = x > x0 ? 1 : -1;
     if (this.flies && !anim && !hang && (Math.abs(x - x0) > 220 || y0 - s.y > 90)) {
       this.air = true;
       this.on = '';
-      await this.flap(x, s.y);
-      this.land(s, x);
+      await this.flap(way, s.y);
+      this.land(this.world.surface(s.key) || s, way.x);
       await this.act(this.pack.states.touchdown ? 'touchdown' : 'land', { rate: 1.5 });
       return;
     }
@@ -559,10 +575,10 @@ export class Pet {
     const y1 = hang ? s.y + this.pack.body.h * this.cell : s.y,
       up = hang ? 10 : (high ?? Math.max(46, (y0 - y1) * 0.25 + 46));
     await this.over(1000 * clamp(Math.hypot(x - x0, y1 - y0) / 700, 0.42, 1), t => {
-      this.x = lerp(x0, x, t);
+      this.x = lerp(x0, way.x, t);
       this.y = lerp(y0, y1, t) - up * hill(t);
     });
-    this.land(s, x);
+    this.land(this.world.surface(s.key) || s, way.x);
     if (hang) await this.act('tap');
     else if (!anim) await this.act('land', { rate: 1.5 });
   }

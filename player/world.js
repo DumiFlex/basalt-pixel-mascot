@@ -1,7 +1,7 @@
 /* Everything on one transparent layer over a page: the mascots, their helpers, the things they bring and the ball.
    It knows nothing about the page it is on, and nothing about any one mascot. */
 import { el, now, unitOf } from './util.js';
-import { MAX_SNACKS, XP, inQuietHours, levelOf, one, reached, unlocks } from './rules.js';
+import { along, MAX_SNACKS, XP, inQuietHours, levelOf, one, reached, unlocks } from './rules.js';
 import { collect, watched } from './book.js';
 import { Pet } from './pet.js';
 import { Crew } from './little.js';
@@ -58,6 +58,7 @@ export class World {
       ids: new WeakMap(),
       seen: new WeakMap(),
       count_: 0,
+      ends: new Map(),
       tops: {},
     });
     const less = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -201,6 +202,25 @@ export class World {
     add('floor', 'floor', 0, b.width, b.height);
     if (!out.some(s => s.place === 'ceiling')) add('ceiling', 'ceiling', 0, b.width, 0, { hang: true });
     return (this.all = out);
+  }
+  /* The page moved or resized what they stand on, a sidebar opened for example: everybody and everything on it goes along,
+     and whoever is on the way to a spot gets to the same spot */
+  slide() {
+    for (const s of this.surfaces()) {
+      const was = this.ends.get(s.key);
+      this.ends.set(s.key, s);
+      if (!was || (Math.abs(was.x0 - s.x0) < 0.1 && Math.abs(was.x1 - s.x1) < 0.1)) continue;
+      const to = (x, half) => along(x, was, s, half);
+      for (const p of this.pets) p.slide(s.key, to);
+      for (const l of this.littles)
+        if (l.surface === s.key) {
+          l.x = to(l.x, 0);
+          if (l.way) l.way = l.way.map(x => to(x, 0));
+        }
+      for (const q of this.things.meal ? [...this.things.set, this.things.meal] : this.things.set)
+        if (q.surface === s.key && !q.by) q.x = to(q.x, (q.w * this.unit) / 2);
+      if (this.toy && this.toy.surface === s.key && !this.toy.held) this.toy.x = to(this.toy.x, 0);
+    }
   }
   /* Another page may lie over an element that is still there, or it is only hidden: nobody stands on that. A small menu
      over a part of it doesn't count. Looked at a few times a second. */
@@ -479,6 +499,7 @@ export class World {
     this.last = t;
     if (document.hidden) return;
     const look = this.settings.eyes && t - this.touched < 4000 ? this.look : null;
+    this.slide();
     for (const p of [...this.pets]) p.step(t, dt, look);
     this.crew.step(t);
     this.together.step(t);

@@ -1,3 +1,5 @@
+<img src="https://dumiflex.github.io/pixel-mascots/site/logo.png" width="96" alt="">
+
 # Pixel mascots for DeepSeek Harness
 
 The mascots of [this repository](https://github.com/DumiFlex/pixel-mascots) as a plugin for DSH 0.2.2 or newer.
