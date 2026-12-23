@@ -285,7 +285,7 @@ export function createUi(React, store, marks, start) {
                     },
                     t('ownYes'),
                   ),
-                  h('button', { type: 'button', autoFocus: true, onClick: () => setAsk(null) }, t('againNo')),
+                  h('button', { type: 'button', autoFocus: true, onClick: () => setAsk(null) }, t('ownKeep')),
                 ),
               )
             : h(

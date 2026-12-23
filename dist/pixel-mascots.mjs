@@ -1591,27 +1591,27 @@ little:{names:["small"],...small,feet:{x:Math.round(feet[0]/half),y:Math.round(f
 dir}={})=>{let a2=A[smallAnim(s)];return{...smallOf(a2.at[a2.seq[f%a2.seq.length]]),flip:dir*faces<0}}},drawn:Object.keys(A),missing,ok:(is,pet,them)=>run.ok(is,pet,them)},blank={n:{},
 secrets:[],badges:[],xp:0,days:0};return pack.achievements=achievementsFor(pack).filter(a2=>{let[n,of]=reach(pack,blank,a2.when);return of>0&&n<of&&(a2.id!=="wardrobe"||pack.wear.length>
 1)}),pack.badge=(a2,got)=>badge(m.id,a2,got),{pack,problems}}var main=p=>{let n=new Map;for(let c of p.px)c&&n.set(c.slice(0,7),(n.get(c.slice(0,7))||0)+1);let l=[...n].sort((a2,b)=>b[1]-
-a2[1]),light=c=>[1,3,5].reduce((s,i)=>s+parseInt(c.slice(i,i+2),16),0);return(l.find(([c])=>light(c)>150&&light(c)<700)||l[0])[0]};var MB=n=>`${Math.round(n/1048576*10)/10} MB`,oops=(at,text3)=>({at,text:text3,level:"error"}),Unreadable=class extends Error{},no=text3=>{throw new Unreadable(text3)},u16=(b,i)=>b[i]|
-b[i+1]<<8,u32=(b,i)=>(u16(b,i)|u16(b,i+2)<<16)>>>0,isZip=b=>u32(b,0)===67324752;async function inflate(bytes,most){let reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream(
-"deflate-raw")).getReader(),parts=[],n=0;for(;;){let{done,value}=await reader.read();if(done)break;(n+=value.length)>most&&(reader.cancel().catch(()=>{}),no(`unpacks to more than ${MB(
-LIMITS.unpacked)}`)),parts.push(value)}let out=new Uint8Array(n),at=0;for(let p of parts)out.set(p,at),at+=p.length;return out}async function unzip(b){let end=b.length-22;for(;end>=
-0&&end>b.length-65600&&u32(b,end)!==101010256;)end--;(end<0||u32(b,end)!==101010256)&&no("is cut off or damaged: the end of the zip is missing");let count2=u16(b,end+10),out=[],at=u32(
-b,end+16),left=LIMITS.unpacked;count2>500&&no(`holds ${count2} files, that is no mascot`);for(let i=0;i<count2;i++){(at+46>b.length||u32(b,at)!==33639248)&&no("is damaged");let flags=u16(
-b,at+8),how=u16(b,at+10),size2=u32(b,at+20),named=u16(b,at+28),name=new TextDecoder().decode(b.subarray(at+46,at+46+named)),head=u32(b,at+42);at+=46+named+u16(b,at+30)+u16(b,at+32);
-let base=name.split(/[\\/]/).pop();if(!base||base.startsWith(".")||name.startsWith("__MACOSX")||!/\.(json|png|webp)$/i.test(base))continue;out.length>=LIMITS.files&&no(`holds more \
-than ${LIMITS.files} files`),flags&1&&no("has a password"),(head+30>b.length||u32(b,head)!==67324752)&&no("is damaged");let from=head+30+u16(b,head+26)+u16(b,head+28),raw=b.subarray(
-from,from+size2);how&&how!==8&&no("is packed in a way that can’t be read here. Make a normal zip"),!how&&raw.length>left&&no(`unpacks to more than ${MB(LIMITS.unpacked)}`);let bytes=raw;
-if(how)try{bytes=await inflate(raw,left)}catch(e2){if(e2 instanceof Unreadable)throw e2;no(`is damaged: ${base} can’t be unpacked`)}left-=bytes.length,out.push({name:base,bytes})}
-return out}var table,crc=b=>{table||=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?3988292384^n>>>1:n>>>1;return n});let c=-1;for(let i=0;i<b.length;i++)c=table[(c^
-b[i])&255]^c>>>8;return~c>>>0};function zip(files){let heads=[],parts=[],at=0;for(let{name,bytes}of files){let n=new TextEncoder().encode(name),h=new DataView(new ArrayBuffer(46));
-h.setUint32(0,33639248,!0),h.setUint16(4,20,!0),h.setUint16(6,20,!0),h.setUint16(8,2048,!0),h.setUint16(14,33,!0),h.setUint32(16,crc(bytes),!0),h.setUint32(20,bytes.length,!0),h.setUint32(
-24,bytes.length,!0),h.setUint16(28,n.length,!0),h.setUint32(42,at,!0);let front=new Uint8Array(30);front.set(new Uint8Array(h.buffer,6,26),4),new DataView(front.buffer).setUint32(0,
-67324752,!0),parts.push(front,n,bytes),heads.push(new Uint8Array(h.buffer),n),at+=30+n.length+bytes.length}let size2=heads.reduce((s,x)=>s+x.length,0),end=new DataView(new ArrayBuffer(
-22));end.setUint32(0,101010256,!0),end.setUint16(8,files.length,!0),end.setUint16(10,files.length,!0),end.setUint32(12,size2,!0),end.setUint32(16,at,!0);let out=new Uint8Array(at+size2+
-22),to=0;for(let p of[...parts,...heads,new Uint8Array(end.buffer)])out.set(p,to),to+=p.length;return out}function sizeOf(b){let be=i=>(b[i]<<24|b[i+1]<<16|b[i+2]<<8|b[i+3])>>>0,word2=i=>String.
-fromCharCode(...b.subarray(i,i+4));if(b.length>24&&be(0)===2303741511&&be(4)===218765834&&word2(12)==="IHDR")return{type:"image/png",w:be(16),h:be(20)};if(b.length>30&&word2(0)==="\
-RIFF"&&word2(8)==="WEBP"){let u24=i=>b[i]|b[i+1]<<8|b[i+2]<<16,kind=word2(12);if(kind==="VP8X")return{type:"image/webp",w:u24(24)+1,h:u24(27)+1};if(kind==="VP8 ")return{type:"image\
-/webp",w:u16(b,26)&16383,h:u16(b,28)&16383};if(kind==="VP8L"){let n=u32(b,21);return{type:"image/webp",w:(n&16383)+1,h:(n>>>14&16383)+1}}}return null}async function pixels(bytes,type){
+a2[1]),light=c=>[1,3,5].reduce((s,i)=>s+parseInt(c.slice(i,i+2),16),0);return(l.find(([c])=>light(c)>150&&light(c)<700)||l[0])[0]};var MB=n=>`${Math.round(n/1048576*10)/10} MB`,oops=(at,text3)=>({at,text:text3,level:"error"}),Unreadable=class extends Error{},no=(text3,named)=>{throw new Unreadable(named?text3:
+`The file ${text3}`)},u16=(b,i)=>b[i]|b[i+1]<<8,u32=(b,i)=>(u16(b,i)|u16(b,i+2)<<16)>>>0,isZip=b=>u32(b,0)===67324752;async function inflate(bytes,most){let reader=new Blob([bytes]).
+stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(),parts=[],n=0;for(;;){let{done,value}=await reader.read();if(done)break;(n+=value.length)>most&&(reader.cancel().
+catch(()=>{}),no(`unpacks to more than ${MB(LIMITS.unpacked)}`)),parts.push(value)}let out=new Uint8Array(n),at=0;for(let p of parts)out.set(p,at),at+=p.length;return out}async function unzip(b){
+let end=b.length-22;for(;end>=0&&end>b.length-65600&&u32(b,end)!==101010256;)end--;(end<0||u32(b,end)!==101010256)&&no("is cut off or damaged: the end of the zip is missing");let count2=u16(
+b,end+10),out=[],at=u32(b,end+16),left=LIMITS.unpacked;count2>500&&no(`holds ${count2} files, that is no mascot`);for(let i=0;i<count2;i++){(at+46>b.length||u32(b,at)!==33639248)&&
+no("is damaged");let flags=u16(b,at+8),how=u16(b,at+10),size2=u32(b,at+20),named=u16(b,at+28),name=new TextDecoder().decode(b.subarray(at+46,at+46+named)),head=u32(b,at+42);at+=46+
+named+u16(b,at+30)+u16(b,at+32);let base=name.split(/[\\/]/).pop();if(!base||base.startsWith(".")||name.startsWith("__MACOSX")||!/\.(json|png|webp)$/i.test(base))continue;out.length>=
+LIMITS.files&&no(`holds more than ${LIMITS.files} files`),flags&1&&no("has a password"),(head+30>b.length||u32(b,head)!==67324752)&&no("is damaged");let from=head+30+u16(b,head+26)+
+u16(b,head+28),raw=b.subarray(from,from+size2);how&&how!==8&&no("is packed in a way that can’t be read here. Make a normal zip"),!how&&raw.length>left&&no(`unpacks to more than ${MB(
+LIMITS.unpacked)}`);let bytes=raw;if(how)try{bytes=await inflate(raw,left)}catch(e2){if(e2 instanceof Unreadable)throw e2;no(`is damaged: ${base} can’t be unpacked`)}left-=bytes.
+length,out.push({name:base,bytes})}return out}var table,crc=b=>{table||=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?3988292384^n>>>1:n>>>1;return n});let c=-1;for(let i=0;i<
+b.length;i++)c=table[(c^b[i])&255]^c>>>8;return~c>>>0};function zip(files){let heads=[],parts=[],at=0;for(let{name,bytes}of files){let n=new TextEncoder().encode(name),h=new DataView(
+new ArrayBuffer(46));h.setUint32(0,33639248,!0),h.setUint16(4,20,!0),h.setUint16(6,20,!0),h.setUint16(8,2048,!0),h.setUint16(14,33,!0),h.setUint32(16,crc(bytes),!0),h.setUint32(20,
+bytes.length,!0),h.setUint32(24,bytes.length,!0),h.setUint16(28,n.length,!0),h.setUint32(42,at,!0);let front=new Uint8Array(30);front.set(new Uint8Array(h.buffer,6,26),4),new DataView(
+front.buffer).setUint32(0,67324752,!0),parts.push(front,n,bytes),heads.push(new Uint8Array(h.buffer),n),at+=30+n.length+bytes.length}let size2=heads.reduce((s,x)=>s+x.length,0),end=new DataView(
+new ArrayBuffer(22));end.setUint32(0,101010256,!0),end.setUint16(8,files.length,!0),end.setUint16(10,files.length,!0),end.setUint32(12,size2,!0),end.setUint32(16,at,!0);let out=new Uint8Array(
+at+size2+22),to=0;for(let p of[...parts,...heads,new Uint8Array(end.buffer)])out.set(p,to),to+=p.length;return out}function sizeOf(b){let be=i=>(b[i]<<24|b[i+1]<<16|b[i+2]<<8|b[i+3])>>>
+0,word2=i=>String.fromCharCode(...b.subarray(i,i+4));if(b.length>24&&be(0)===2303741511&&be(4)===218765834&&word2(12)==="IHDR")return{type:"image/png",w:be(16),h:be(20)};if(b.length>
+30&&word2(0)==="RIFF"&&word2(8)==="WEBP"){let u24=i=>b[i]|b[i+1]<<8|b[i+2]<<16,kind=word2(12);if(kind==="VP8X")return{type:"image/webp",w:u24(24)+1,h:u24(27)+1};if(kind==="VP8 ")return{
+type:"image/webp",w:u16(b,26)&16383,h:u16(b,28)&16383};if(kind==="VP8L"){let n=u32(b,21);return{type:"image/webp",w:(n&16383)+1,h:(n>>>14&16383)+1}}}return null}async function pixels(bytes,type){
 let img=await createImageBitmap(new Blob([bytes],{type}),{premultiplyAlpha:"none",colorSpaceConversion:"none"}),c=Object.assign(document.createElement("canvas"),{width:img.width,height:img.
 height}),g=c.getContext("2d",{willReadFrequently:!0});return g.drawImage(img,0,0),img.close(),{width:c.width,height:c.height,data:g.getImageData(0,0,c.width,c.height).data}}var NAMES={
 stand:"idle",standing:"idle",walking:"walk",move:"walk",running:"run",sleeping:"sleep",jumping:"jump",falling:"fall",flying:"fly",waving:"wave",eating:"eat",working:"work",reading:"\
@@ -1632,14 +1632,14 @@ taken=[],known=[],decode=pixels}){let total=files.reduce((n,f)=>n+f.bytes.length
 LIMITS.file)}`);let packed=files.find(f=>f.bytes.length>22&&isZip(f.bytes));packed&&(files=await unzip(packed.bytes));let at=new Map;for(let f of files)at.set(f.name.toLowerCase(),
 f);let get=n=>at.get(n?.toLowerCase()),json=f=>{try{return JSON.parse(new TextDecoder().decode(f.bytes))}catch(e2){let n=+/position (\d+)/.exec(e2.message)?.[1],row2=Number.isFinite(
 n)?new TextDecoder().decode(f.bytes).slice(0,n).split(`
-`).length:+/line (\d+)/.exec(e2.message)?.[1];no(`${f.name} can’t be read${row2?`, look at line ${row2}`:""}. Often a comma is missing or there is one too many`)}},pictures=files.
+`).length:+/line (\d+)/.exec(e2.message)?.[1];no(`${f.name} can’t be read${row2?`, look at line ${row2}`:""}. Often a comma is missing or there is one too many`,!0)}},pictures=files.
 filter(f=>/\.(png|webp)$/i.test(f.name)),jsons=files.filter(f=>/\.json$/i.test(f.name)),raw,from="mascot",tags=null,own2=get("mascot.json")||jsons.find(f=>/"format"\s*:/.test(new TextDecoder().
 decode(f.bytes.subarray(0,4e3)))&&json(f)?.sheet),pet=get("pet.json"),codex=pictures.find(p=>isCodex(sizeOf(p.bytes)));if(own2)raw=json(own2);else if(codex&&(pet||pictures.length===
 1)){let p=pet?json(pet):{},sheet=get(typeof p.spritesheetPath=="string"?p.spritesheetPath.split(/[\\/]/).pop():"")||codex,plain2=codex.name.replace(/\.\w+$/,""),name=line(p.displayName,
 24)||(/^(sprite)?sheet$/i.test(plain2)?"My pet":line(plain2,24));from="codex",raw={format:FORMAT,id:free(slug(line(p.id,60)||name),taken),name,...line(p.description,120)&&{about:line(
 p.description,120)},sheet:{file:sheet.name,cell:[CODEX.w,CODEX.h],shrink:3},animations:ROWS2}}else{let ase=jsons.find(f=>json(f)?.frames);if(ase){let j=json(ase),sheet=get(typeof j.
 meta?.image=="string"?j.meta.image.split(/[\\/]/).pop():"")||pictures.length===1&&pictures[0],plain2=ase.name.replace(/\.\w+$/,"");sheet||no(`${ase.name} is from Aseprite, but its \
-picture isn’t here. Choose both files together`),from="aseprite",raw={format:FORMAT,id:free(slug(plain2),taken),name:line(plain2,24)||"My mascot",sheet:{file:sheet.name,aseprite:ase.
+picture isn’t here. Choose both files together`,!0),from="aseprite",raw={format:FORMAT,id:free(slug(plain2),taken),name:line(plain2,24)||"My mascot",sheet:{file:sheet.name,aseprite:ase.
 name},animations:{}};let s=tagsOf(j).size,big=s&&Math.ceil(Math.max(...s)/LIMITS.cell);big>1&&(raw.sheet.shrink=big)}else pet?no("has a pet.json, but no sheet of 1536 by 1872 besid\
 e it"):jsons.length?no("holds no mascot.json"):pictures.length?no("is only a picture. It needs a mascot.json beside it that says where the animations are, or the JSON that Aseprite\
  exports. Choose both files together"):no("is no mascot. It should be a .mascot file, or a zip with a mascot.json in it")}if(raw?.sheet?.aseprite){let f=get(raw.sheet.aseprite),t=f?
@@ -1659,18 +1659,18 @@ error||`${r2.status}`),{status:r2.status});return r2};return{names:async()=>{let
 x=>typeof x=="string")},get:async n=>new Uint8Array(await(await call(`/${encodeURIComponent(n)}`)).arrayBuffer()),put:(n,bytes)=>call(`/${encodeURIComponent(n)}`,{method:"PUT",body:bytes}),
 del:n=>call(`/${encodeURIComponent(n)}`,{method:"DELETE"})}}function createShelf({store,name,url}){let own2=drawer(name),host=url&&folder(url),built=store.packs.filter(p=>!p.custom).
 map(p=>p.id),here=new Map,place2=own2,talk=null,over2=!1,busy=Promise.resolve(),known=()=>store.packs.map(p=>p.id),s={broken:[],ready:!1,get shared(){return place2===host},bytes:id2=>here.
-get(id2)?.bytes,async look(files){let l=await Promise.all([...files].slice(0,60).map(async f=>({name:f.name,bytes:f.bytes||new Uint8Array(await f.arrayBuffer())}))),r2=await open(l,
-{taken:built,known:known()});return{...r2,old:r2.pack&&store.pack(r2.pack.id)||null}},keep:r2=>turn(async()=>{let id2=r2.pack.id,before=here.get(id2),file2=before?.file||fileOf(id2);
-await place2.put(file2,r2.file),here.set(id2,{file:file2,bytes:r2.file}),store.add(r2.pack,!0),talk?.postMessage(id2)}),remove:id2=>turn(async()=>{let x=here.get(id2);x&&await place2.
-del(x.file),here.delete(id2),store.remove(id2),talk?.postMessage(id2)}),drop:file2=>turn(async()=>{await place2.del(file2),s.broken=s.broken.filter(x=>x.file!==file2),store.tell(),
-talk?.postMessage("")}),start(){return over2=!1,typeof BroadcastChannel=="function"&&(talk=new BroadcastChannel(name),talk.onmessage=()=>turn(fresh)),turn(async()=>{try{host&&(await host.
-names(),place2=host,await move())}catch{place2=own2}await fresh()}),()=>{over2=!0,talk?.close(),talk=null}}},turn=fn=>{let p=busy.then(fn);return busy=p.catch(()=>{}),p},move=async()=>{
-let l=await own2.names().catch(()=>[]);if(!l.length)return;let there=await host.names();for(let n of l)there.includes(n)||await host.put(n,await own2.get(n)),await own2.del(n)},fresh=async()=>{
-let l;try{l=await place2.names()}catch{l=null}if(l&&!over2){let seen=new Set,broken=[];for(let file2 of l){let was=[...here].find(([,x])=>x.file===file2),r2;try{let bytes=await place2.
-get(file2);if(over2)return;if(was&&same2(was[1].bytes,bytes)){seen.add(was[0]);continue}r2=await open([{name:file2,bytes}],{taken:built,known:known()}),r2.pack&&seen.has(r2.pack.id)?
-r2={problems:[{at:"id",text:`"${r2.pack.id}" is there twice`,level:"error"}]}:r2.pack&&(here.set(r2.pack.id,{file:file2,bytes}),seen.add(r2.pack.id),store.add(r2.pack))}catch{was&&
-seen.add(was[0]);continue}r2.pack||broken.push({file:file2,problems:r2.problems.filter(p=>p.level==="error")})}for(let id2 of[...here.keys()])seen.has(id2)||(here.delete(id2),store.
-remove(id2));s.broken=broken}s.ready=!0,store.tell()};return store.shelf=s,s}var PIXEL_MASCOTS={},HOME={PIXEL_MASCOTS};(function(globalThis,module){let INK4="#17131c",WHITE="#ffffff",ROCK=["#2c2b35","#41414c","#5a5b67","#777986","#9da0ab"],HOT=["#5a180c","#\
+get(id2)?.bytes,async look(files){let l=await Promise.all([...files].slice(0,60).map(async f=>({name:f.name,bytes:f.bytes instanceof Uint8Array?f.bytes:new Uint8Array(await f.arrayBuffer())}))),
+r2=await open(l,{taken:built,known:known()});return{...r2,old:r2.pack&&store.pack(r2.pack.id)||null}},keep:r2=>turn(async()=>{let id2=r2.pack.id,before=here.get(id2),file2=before?.
+file||fileOf(id2);await place2.put(file2,r2.file),here.set(id2,{file:file2,bytes:r2.file}),store.add(r2.pack,!0),talk?.postMessage(id2)}),remove:id2=>turn(async()=>{let x=here.get(
+id2);x&&await place2.del(x.file),here.delete(id2),store.remove(id2),talk?.postMessage(id2)}),drop:file2=>turn(async()=>{await place2.del(file2),s.broken=s.broken.filter(x=>x.file!==
+file2),store.tell(),talk?.postMessage("")}),start(){return over2=!1,typeof BroadcastChannel=="function"&&(talk=new BroadcastChannel(name),talk.onmessage=()=>turn(fresh)),turn(async()=>{
+try{host&&(await host.names(),place2=host,await move())}catch{place2=own2}await fresh()}),()=>{over2=!0,talk?.close(),talk=null}}},turn=fn=>{let p=busy.then(fn);return busy=p.catch(
+()=>{}),p},move=async()=>{let l=await own2.names().catch(()=>[]);if(!l.length)return;let there=await host.names();for(let n of l)there.includes(n)||await host.put(n,await own2.get(
+n)),await own2.del(n)},fresh=async()=>{let l;try{l=await place2.names()}catch{l=null}if(l&&!over2){let seen=new Set,broken=[];for(let file2 of l){let was=[...here].find(([,x])=>x.file===
+file2),r2;try{let bytes=await place2.get(file2);if(over2)return;if(was&&same2(was[1].bytes,bytes)){seen.add(was[0]);continue}r2=await open([{name:file2,bytes}],{taken:built,known:known()}),
+r2.pack&&seen.has(r2.pack.id)?r2={problems:[{at:"id",text:`"${r2.pack.id}" is there twice`,level:"error"}]}:r2.pack&&(here.set(r2.pack.id,{file:file2,bytes}),seen.add(r2.pack.id),store.
+add(r2.pack))}catch{was&&seen.add(was[0]);continue}r2.pack||broken.push({file:file2,problems:r2.problems.filter(p=>p.level==="error")})}for(let id2 of[...here.keys()])seen.has(id2)||
+(here.delete(id2),store.remove(id2));s.broken=broken}s.ready=!0,store.tell()};return store.shelf=s,s}var PIXEL_MASCOTS={},HOME={PIXEL_MASCOTS};(function(globalThis,module){let INK4="#17131c",WHITE="#ffffff",ROCK=["#2c2b35","#41414c","#5a5b67","#777986","#9da0ab"],HOT=["#5a180c","#\
 8a2810","#b84216","#dc6a26","#ffa04a"],L0="#c23a10",L1="#ff6b1c",L2="#ffc04d",COLD="#38343f",HAT=["#7a2412","#a93a17","#d4531f","#f07a35"],BAND="#54180f",RUNE="#ffa53d",RED=["#7d12\
 20","#a81b2c","#d62f3f","#f0616a"],WOOD2=["#4d2c1c","#7d4b2b","#ab7343"],GEM=["#ee7f27","#ffb545","#ffe08a","#fffbe6"],PAPER="#f6ead2",EMBER=[L1,L2,"#ffe9b0",L0],ox=25,oy=30,layer=()=>new Array(
 8e3).fill(null),put2=(l,x,y,c)=>{x=Math.round(x)+ox,y=Math.round(y)+oy,x>=0&&y>=0&&x<100&&y<80&&(l[y*100+x]=c)},line2=(l,pts,c)=>{for(let i=1;i<pts.length;i++){let[x,y]=pts[i-1].map(

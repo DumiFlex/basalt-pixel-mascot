@@ -162,6 +162,7 @@ export const WORDS = {
   ownOutOf: 'Remove {name}',
   ownSure: 'Remove {name}? Its level and secrets are kept in case it comes back, the file is not.',
   ownYes: 'Yes, remove',
+  ownKeep: 'Keep it',
   ownBroken: '{file} is kept, but can’t be used:',
   sPlace: 'Where and how much',
   sThings: 'Things and helpers',

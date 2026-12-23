@@ -10,8 +10,9 @@ import { custom } from './custom.js';
 const MB = n => `${Math.round((n / 1048576) * 10) / 10} MB`;
 const oops = (at, text) => ({ at, text, level: 'error' });
 class Unreadable extends Error {}
-const no = text => {
-  throw new Unreadable(text);
+/* named: the text says itself what it is about */
+const no = (text, named) => {
+  throw new Unreadable(named ? text : `The file ${text}`);
 };
 const u16 = (b, i) => b[i] | (b[i + 1] << 8),
   u32 = (b, i) => (u16(b, i) | (u16(b, i + 2) << 16)) >>> 0;
@@ -272,7 +273,10 @@ async function read(files, { taken = [], known = [], decode = pixels }) {
           row = Number.isFinite(n)
             ? new TextDecoder().decode(f.bytes).slice(0, n).split('\n').length
             : +/line (\d+)/.exec(e.message)?.[1];
-        no(`${f.name} can’t be read${row ? `, look at line ${row}` : ''}. Often a comma is missing or there is one too many`);
+        no(
+          `${f.name} can’t be read${row ? `, look at line ${row}` : ''}. Often a comma is missing or there is one too many`,
+          true,
+        );
       }
     },
     pictures = files.filter(f => /\.(png|webp)$/i.test(f.name)),
@@ -308,7 +312,7 @@ async function read(files, { taken = [], known = [], decode = pixels }) {
           get(typeof j.meta?.image === 'string' ? j.meta.image.split(/[\\/]/).pop() : '') ||
           (pictures.length === 1 && pictures[0]),
         plain = ase.name.replace(/\.\w+$/, '');
-      if (!sheet) no(`${ase.name} is from Aseprite, but its picture isn’t here. Choose both files together`);
+      if (!sheet) no(`${ase.name} is from Aseprite, but its picture isn’t here. Choose both files together`, true);
       from = 'aseprite';
       raw = {
         format: FORMAT,

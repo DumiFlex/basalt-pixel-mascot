@@ -80,7 +80,12 @@ export function createShelf({ store, name, url }) {
     /* only looks at what was dropped: { pack, file, problems, from, old } */
     async look(files) {
       const l = await Promise.all(
-        [...files].slice(0, 60).map(async f => ({ name: f.name, bytes: f.bytes || new Uint8Array(await f.arrayBuffer()) })),
+        [...files]
+          .slice(0, 60)
+          .map(async f => ({
+            name: f.name,
+            bytes: f.bytes instanceof Uint8Array ? f.bytes : new Uint8Array(await f.arrayBuffer()),
+          })),
       );
       const r = await open(l, { taken: built, known: known() });
       return { ...r, old: r.pack ? store.pack(r.pack.id) || null : null };
