@@ -256,43 +256,45 @@ bought||{}).reduce((a2,b)=>a2+b,0),save.purse.found+save.purse.made-Object.value
 11||d.getMonth()===0&&d.getDate()<=6,minutes=t=>+t.slice(0,2)*60+ +t.slice(3);function inQuietHours(s,d){if(!s.quietFrom||!s.quietTo||s.quietFrom===s.quietTo)return!1;let n=d.getHours()*
 60+d.getMinutes(),a2=minutes(s.quietFrom),b=minutes(s.quietTo);return a2<b?n>=a2&&n<b:n>=a2||n<b}var isWinter=d=>[11,0,1].includes(d.getMonth());function easter(year){let a2=year%19,
 b=Math.floor(year/100),c=year%100,h=(19*a2+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a2+11*h+22*l)/451),
-n=h+l-7*m+114;return new Date(year,Math.floor(n/31)-1,n%31+1)}var day=d=>(d.getMonth()+1)*100+d.getDate(),SEASONS={newyear:{on:!0,is:d=>day(d)>=1231||day(d)<=102},valentine:{on:!0,
-is:d=>day(d)>=207&&day(d)<=215},easter:{on:!0,is:d=>{let e2=easter(d.getFullYear()),n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-e2)/864e5);return n>=-14&&n<=1}},
-halloween:{on:!0,is:d=>day(d)>=1015&&day(d)<=1031},christmas:{on:!0,is:isChristmas},winter:{on:!0,is:isWinter},spring:{is:d=>[2,3,4].includes(d.getMonth())},summer:{is:d=>[5,6,7].includes(
-d.getMonth())},autumn:{is:d=>[8,9,10].includes(d.getMonth())}},isNow=(x,now2=new Date)=>!!SEASONS[x.season]?.is(now2);function gifts(pack,own2,now2=new Date){let l=KINDS.flatMap(k=>pack[k].
-filter(x=>priceOf(x)&&isNow(x,now2)&&!(keyOf(k,x.id)in own2.bought)).map(x=>[k,x]));for(let[k,x]of l)own2.bought[keyOf(k,x.id)]=0;return l.map(x=>x[1])}var festive=(pack,settings,now2=new Date)=>settings.
-season?Object.keys(SEASONS).filter(k=>SEASONS[k].on&&SEASONS[k].is(now2)).map(k=>pack.wear.find(x=>x.season===k&&x.auto!==!1)).find(Boolean):void 0,SLOTS=["neck","head","hand"],pieces=wear=>String(
-wear||"").split("+"),has=(wear,list)=>list.includes(wear)||pieces(wear).some(x=>list.includes(x)),slotOf=(pack,id)=>SLOTS.findIndex(k=>pack.slots?.[k]?.includes(id));function fits(pack,wear){
-let l=pieces(wear);if(!l.every(x=>pack.wear.some(w=>w.id===x)))return!1;if(l.length===1)return!0;let at=l.map(x=>slotOf(pack,x));return!l.includes(pack.wear[0].id)&&at.every((n,i)=>n>=
-0&&(!i||n>at[i-1]))}function putOn(pack,now2,id){let bare=pack.wear[0].id,slot=slotOf(pack,id);if(slot<0)return id;let on=SLOTS.map((_,n)=>pieces(now2).find(x=>x!==bare&&slotOf(pack,
-x)===n));return on[slot]=id===bare||on[slot]===id?void 0:id,on.filter(Boolean).join("+")||bare}function isOn(pack,now2,id){let l=pieces(now2),slot=slotOf(pack,id);return l.includes(
-id)?!0:id===pack.wear[0].id&&slot>=0&&l.every(x=>slotOf(pack,x)>=0&&slotOf(pack,x)!==slot)}function wearing(pack,own2,settings,now2=new Date){let auto=festive(pack,settings,now2),open=id=>{
-let x=pack.wear.find(w=>w.id===id);return!!x&&(x===auto||bought("wear",x,own2,settings))};return own2.wear&&fits(pack,own2.wear)&&pieces(own2.wear).every(open)?own2.wear:(auto||pack.
-wear[0]).id}var coloured=(pack,own2,settings)=>pack.colours.find(x=>x.id===own2.colour&&bought("colours",x,own2,settings))?.id||pack.colours[0]?.id||"",dayOf=d=>`${d.getFullYear()}\
--${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;function greet(own2,now2=new Date){let today=dayOf(now2),y=new Date(now2);return y.setDate(y.getDate()-
-1),own2.day===today?!1:(own2.days=own2.day===dayOf(y)?own2.days+1:1,own2.day=today,!0)}var HUNGRY=90,hungry=(own2,settings)=>settings.hunger&&own2.empty>=HUNGRY,counters=raw=>Object.
-fromEntries(Object.entries(raw&&typeof raw=="object"?raw:{}).filter(([k,v])=>/^[a-z][\w:-]{0,40}$/.test(k)&&count(v)>0).slice(0,200).map(([k,v])=>[k,count(v)])),BOND=12,FRIENDS=5,RIVALS=-5,
-pair=(a2,b)=>[a2,b].sort().join("|"),bonds=(raw,packs2)=>{let ids=packs2.map(p=>p.id),out={};for(let a2 of ids)for(let b of ids){let n=raw?.[pair(a2,b)];a2<b&&Number.isFinite(n)&&n&&
-(out[pair(a2,b)]=clamp(Math.round(n),-BOND,BOND))}return out},paid=(raw,ok)=>Object.fromEntries(Object.entries(raw&&typeof raw=="object"?raw:{}).filter(([k])=>ok(k)).map(([k,v])=>[
-k,Math.min(5,count(v))])),isDay=d=>/^\d{4}-\d\d-\d\d$/.test(d),cleanPurse=raw=>{let p=raw&&typeof raw=="object"?raw:{};return{found:count(p.found),made:count(p.made),rooms:paid(p.rooms,
-k=>/^[a-z][\w-]{0,40}$/i.test(k)),day:isDay(p.day)?p.day:"",lucky:count(p.lucky)}};function cleanSave(raw,packs2){let s=raw&&typeof raw=="object"?raw:{},out={v:1,met:[],anew:count(
-s.anew),pets:{},away:{},purse:cleanPurse(s.purse),bonds:bonds(s.bonds,packs2)};for(let p of packs2){let q=s.pets?.[p.id]||s.away?.[p.id]||{};out.pets[p.id]={name:text(q.name,24),xp:count(
-q.xp),wear:q.wear&&fits(p,q.wear)?q.wear:"",colour:p.colours.some(c=>c.id===q.colour)?q.colour:"",snacks:Object.fromEntries(p.foods.map((f,i)=>[f.id,q.snacks?Math.min(99,count(q.snacks[f.
-id])):i===0?3:0])),empty:Math.min(HUNGRY,count(q.empty)),place:text(q.place,24),at:Number.isFinite(q.at)?clamp(q.at,0,1):null,secrets:only(q.secrets,p.secrets.map(x=>x.id)),badges:only(
-q.badges,p.achievements.map(x=>x.id)),n:counters(q.n),again:count(q.again),day:isDay(q.day)?q.day:"",days:count(q.days)};let own2=out.pets[p.id],all=Object.fromEntries(KINDS.flatMap(
-k=>p[k].map(x=>[keyOf(k,x.id),x])));own2.bought=q.bought?paid(q.bought,k=>k in all):Object.fromEntries(Object.entries(all).filter(([,x])=>priceOf(x)&&levelOf(own2.xp)>=(x.level||RARITY[rarityOf(
-x)].from)).map(([k])=>[k,0]))}for(let[id,q]of Object.entries({...s.away,...s.pets}).slice(0,60))!out.pets[id]&&/^[a-z][\w-]{0,40}$/i.test(id)&&q&&typeof q=="object"&&(out.away[id]=
-{...q,xp:count(q.xp),bought:q.bought&&paid(q.bought,()=>!0),here:q.here??!!s.met?.includes?.(id)});let ids=packs2.map(p=>p.id);return out.met=Array.isArray(s.met)?[...new Set([...s.
-met,...ids.filter(id=>s.away?.[id]?.here)])].filter(x=>ids.includes(x)):ids.some(id=>out.pets[id].xp>0)?ids:[],out}function mergeSaves(a2,b,packs2){let out=cleanSave(a2,packs2),other=cleanSave(
-b,packs2);out.met=out.anew===other.anew?[...new Set([...out.met,...other.met])]:out.anew>other.anew?out.met:other.met;let known=s=>Object.values(s.pets).reduce((n,p)=>n+p.xp,0),again=(s,k)=>k.
-split("|").reduce((n,id)=>n+s.pets[id].again,s.anew*1e6),ahead=known(other)>known(out),[mine,theirs]=[out.bonds,other.bonds];out.bonds={};for(let k of new Set([...Object.keys(mine),
-...Object.keys(theirs)])){let later=again(other,k)-again(out,k),n=later>0?theirs[k]:later<0?mine[k]:ahead?theirs[k]??mine[k]:mine[k]??theirs[k];n&&(out.bonds[k]=n)}if(other.anew>out.
-anew)out.away=other.away;else if(other.anew===out.anew)for(let[id,q]of Object.entries(other.away))out.away[id]?.xp>=q.xp||(out.away[id]=q);let[c,d]=[out.purse,other.purse];if(other.
-anew>out.anew)out.purse=d;else if(other.anew===out.anew){let late=c.day>=d.day?c:d;out.purse={found:Math.max(c.found,d.found),made:Math.max(c.made,d.made),rooms:{...d.rooms,...c.rooms},
-day:late.day,lucky:c.day===d.day?Math.max(c.lucky,d.lucky):late.lucky}}out.anew=Math.max(out.anew,other.anew);for(let p of packs2){let x=out.pets[p.id],y=other.pets[p.id],z=out.pets[p.
-id]=y.xp>x.xp?y:x;if(x.again!==y.again){out.pets[p.id]=x.again>y.again?x:y;continue}z.n=Object.fromEntries([...new Set([...Object.keys(x.n),...Object.keys(y.n)])].map(k=>[k,Math.max(
-x.n[k]||0,y.n[k]||0)]));for(let k of["secrets","badges"])z[k]=p[k==="badges"?"achievements":k].map(s=>s.id).filter(s=>x[k].includes(s)||y[k].includes(s));z.bought={...y.bought,...x.
-bought};let late=x.day>y.day?x:x.day<y.day?y:x.days>y.days?x:y;[z.day,z.days]=[late.day,late.days]}return out}var NEVER=new Promise(()=>{});var now=()=>performance.now(),lerp=(a2,b,t)=>a2+(b-a2)*t,ease=t=>t*t*(3-2*t),hill=t=>4*t*(1-t),row=(pets,x,d,space=1/0,k=.92)=>{let need=pets.reduce((n,p,i)=>n+(i?p.half+pets[i-1].
+n=h+l-7*m+114;return new Date(year,Math.floor(n/31)-1,n%31+1)}var day=d=>(d.getMonth()+1)*100+d.getDate(),sinceEaster=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-
+easter(d.getFullYear()))/864e5),SEASONS={newyear:{on:!0,is:d=>day(d)>=1231||day(d)<=102,big:()=>!0},valentine:{on:!0,is:d=>day(d)>=207&&day(d)<=215,big:d=>day(d)===214},easter:{on:!0,
+is:d=>{let n=sinceEaster(d);return n>=-14&&n<=1},big:d=>sinceEaster(d)>=0},halloween:{on:!0,is:d=>day(d)>=1015&&day(d)<=1031,big:d=>day(d)>=1030},christmas:{on:!0,is:isChristmas,big:d=>day(
+d)>=1224&&day(d)<=1226},winter:{on:!0,is:isWinter},spring:{is:d=>[2,3,4].includes(d.getMonth())},summer:{is:d=>[5,6,7].includes(d.getMonth())},autumn:{is:d=>[8,9,10].includes(d.getMonth())}},
+isNow=(x,now2=new Date)=>!!SEASONS[x.season]?.is(now2);function gifts(pack,own2,now2=new Date){let l=KINDS.flatMap(k=>pack[k].filter(x=>priceOf(x)&&isNow(x,now2)&&!(keyOf(k,x.id)in
+own2.bought)).map(x=>[k,x]));for(let[k,x]of l)own2.bought[keyOf(k,x.id)]=0;return l.map(x=>x[1])}function festive(pack,settings,now2=new Date){if(settings.season)for(let[k,s]of Object.
+entries(SEASONS)){if(!s.on||!s.is(now2))continue;let all=pack.wear.filter(x=>x.season===k&&x.auto!==!1),whole=x=>!!pack.slots?.full?.includes(x.id)==!!s.big?.(now2),l=all.some(whole)?
+all.filter(whole):all;if(l.length)return l[now2.getDate()%l.length]}}var SLOTS=["neck","head","hand"],pieces=wear=>String(wear||"").split("+"),has=(wear,list)=>list.includes(wear)||
+pieces(wear).some(x=>list.includes(x)),slotOf=(pack,id)=>SLOTS.findIndex(k=>pack.slots?.[k]?.includes(id));function fits(pack,wear){let l=pieces(wear);if(!l.every(x=>pack.wear.some(
+w=>w.id===x)))return!1;if(l.length===1)return!0;let at=l.map(x=>slotOf(pack,x));return!l.includes(pack.wear[0].id)&&at.every((n,i)=>n>=0&&(!i||n>at[i-1]))}function putOn(pack,now2,id){
+let bare=pack.wear[0].id,slot=slotOf(pack,id);if(slot<0)return id;let on=SLOTS.map((_,n)=>pieces(now2).find(x=>x!==bare&&slotOf(pack,x)===n));return on[slot]=id===bare||on[slot]===
+id?void 0:id,on.filter(Boolean).join("+")||bare}function isOn(pack,now2,id){let l=pieces(now2),slot=slotOf(pack,id);return l.includes(id)?!0:id===pack.wear[0].id&&slot>=0&&l.every(
+x=>slotOf(pack,x)>=0&&slotOf(pack,x)!==slot)}function wearing(pack,own2,settings,now2=new Date){let auto=festive(pack,settings,now2),open=id=>{let x=pack.wear.find(w=>w.id===id);return!!x&&
+(x===auto||bought("wear",x,own2,settings))};return own2.wear&&fits(pack,own2.wear)&&pieces(own2.wear).every(open)?own2.wear:(auto||pack.wear[0]).id}var coloured=(pack,own2,settings)=>pack.
+colours.find(x=>x.id===own2.colour&&bought("colours",x,own2,settings))?.id||pack.colours[0]?.id||"",dayOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(
+d.getDate()).padStart(2,"0")}`;function greet(own2,now2=new Date){let today=dayOf(now2),y=new Date(now2);return y.setDate(y.getDate()-1),own2.day===today?!1:(own2.days=own2.day===dayOf(
+y)?own2.days+1:1,own2.day=today,!0)}var HUNGRY=90,hungry=(own2,settings)=>settings.hunger&&own2.empty>=HUNGRY,counters=raw=>Object.fromEntries(Object.entries(raw&&typeof raw=="obje\
+ct"?raw:{}).filter(([k,v])=>/^[a-z][\w:-]{0,40}$/.test(k)&&count(v)>0).slice(0,200).map(([k,v])=>[k,count(v)])),BOND=12,FRIENDS=5,RIVALS=-5,pair=(a2,b)=>[a2,b].sort().join("|"),bonds=(raw,packs2)=>{
+let ids=packs2.map(p=>p.id),out={};for(let a2 of ids)for(let b of ids){let n=raw?.[pair(a2,b)];a2<b&&Number.isFinite(n)&&n&&(out[pair(a2,b)]=clamp(Math.round(n),-BOND,BOND))}return out},
+paid=(raw,ok)=>Object.fromEntries(Object.entries(raw&&typeof raw=="object"?raw:{}).filter(([k])=>ok(k)).map(([k,v])=>[k,Math.min(5,count(v))])),isDay=d=>/^\d{4}-\d\d-\d\d$/.test(d),
+cleanPurse=raw=>{let p=raw&&typeof raw=="object"?raw:{};return{found:count(p.found),made:count(p.made),rooms:paid(p.rooms,k=>/^[a-z][\w-]{0,40}$/i.test(k)),day:isDay(p.day)?p.day:"",
+lucky:count(p.lucky)}};function cleanSave(raw,packs2){let s=raw&&typeof raw=="object"?raw:{},out={v:1,met:[],anew:count(s.anew),pets:{},away:{},purse:cleanPurse(s.purse),bonds:bonds(
+s.bonds,packs2)};for(let p of packs2){let q=s.pets?.[p.id]||s.away?.[p.id]||{};out.pets[p.id]={name:text(q.name,24),xp:count(q.xp),wear:q.wear&&fits(p,q.wear)?q.wear:"",colour:p.colours.
+some(c=>c.id===q.colour)?q.colour:"",snacks:Object.fromEntries(p.foods.map((f,i)=>[f.id,q.snacks?Math.min(99,count(q.snacks[f.id])):i===0?3:0])),empty:Math.min(HUNGRY,count(q.empty)),
+place:text(q.place,24),at:Number.isFinite(q.at)?clamp(q.at,0,1):null,secrets:only(q.secrets,p.secrets.map(x=>x.id)),badges:only(q.badges,p.achievements.map(x=>x.id)),n:counters(q.n),
+again:count(q.again),day:isDay(q.day)?q.day:"",days:count(q.days)};let own2=out.pets[p.id],all=Object.fromEntries(KINDS.flatMap(k=>p[k].map(x=>[keyOf(k,x.id),x])));own2.bought=q.bought?
+paid(q.bought,k=>k in all):Object.fromEntries(Object.entries(all).filter(([,x])=>priceOf(x)&&levelOf(own2.xp)>=(x.level||RARITY[rarityOf(x)].from)).map(([k])=>[k,0]))}for(let[id,q]of Object.
+entries({...s.away,...s.pets}).slice(0,60))!out.pets[id]&&/^[a-z][\w-]{0,40}$/i.test(id)&&q&&typeof q=="object"&&(out.away[id]={...q,xp:count(q.xp),bought:q.bought&&paid(q.bought,()=>!0),
+here:q.here??!!s.met?.includes?.(id)});let ids=packs2.map(p=>p.id);return out.met=Array.isArray(s.met)?[...new Set([...s.met,...ids.filter(id=>s.away?.[id]?.here)])].filter(x=>ids.
+includes(x)):ids.some(id=>out.pets[id].xp>0)?ids:[],out}function mergeSaves(a2,b,packs2){let out=cleanSave(a2,packs2),other=cleanSave(b,packs2);out.met=out.anew===other.anew?[...new Set(
+[...out.met,...other.met])]:out.anew>other.anew?out.met:other.met;let known=s=>Object.values(s.pets).reduce((n,p)=>n+p.xp,0),again=(s,k)=>k.split("|").reduce((n,id)=>n+s.pets[id].again,
+s.anew*1e6),ahead=known(other)>known(out),[mine,theirs]=[out.bonds,other.bonds];out.bonds={};for(let k of new Set([...Object.keys(mine),...Object.keys(theirs)])){let later=again(other,
+k)-again(out,k),n=later>0?theirs[k]:later<0?mine[k]:ahead?theirs[k]??mine[k]:mine[k]??theirs[k];n&&(out.bonds[k]=n)}if(other.anew>out.anew)out.away=other.away;else if(other.anew===
+out.anew)for(let[id,q]of Object.entries(other.away))out.away[id]?.xp>=q.xp||(out.away[id]=q);let[c,d]=[out.purse,other.purse];if(other.anew>out.anew)out.purse=d;else if(other.anew===
+out.anew){let late=c.day>=d.day?c:d;out.purse={found:Math.max(c.found,d.found),made:Math.max(c.made,d.made),rooms:{...d.rooms,...c.rooms},day:late.day,lucky:c.day===d.day?Math.max(
+c.lucky,d.lucky):late.lucky}}out.anew=Math.max(out.anew,other.anew);for(let p of packs2){let x=out.pets[p.id],y=other.pets[p.id],z=out.pets[p.id]=y.xp>x.xp?y:x;if(x.again!==y.again){
+out.pets[p.id]=x.again>y.again?x:y;continue}z.n=Object.fromEntries([...new Set([...Object.keys(x.n),...Object.keys(y.n)])].map(k=>[k,Math.max(x.n[k]||0,y.n[k]||0)]));for(let k of["\
+secrets","badges"])z[k]=p[k==="badges"?"achievements":k].map(s=>s.id).filter(s=>x[k].includes(s)||y[k].includes(s));z.bought={...y.bought,...x.bought};let late=x.day>y.day?x:x.day<
+y.day?y:x.days>y.days?x:y;[z.day,z.days]=[late.day,late.days]}return out}var NEVER=new Promise(()=>{});var now=()=>performance.now(),lerp=(a2,b,t)=>a2+(b-a2)*t,ease=t=>t*t*(3-2*t),hill=t=>4*t*(1-t),row=(pets,x,d,space=1/0,k=.92)=>{let need=pets.reduce((n,p,i)=>n+(i?p.half+pets[i-1].
 half:0),0)*k,tight=need>space?Math.max(0,space/need):1,places=new Map;return pets.forEach((p,i)=>{i&&(x+=d*(p.half+pets[i-1].half)*k*tight),places.set(p,x)}),places},el=(tag,cls,parent)=>{
 let e2=document.createElement(tag);return e2.className=cls,tag==="button"&&(e2.type="button"),parent?.append(e2),e2},crisp=v=>{let dpr=devicePixelRatio||1;return Math.round(v*dpr)/
 dpr},SIZES={small:1,medium:1.5,large:2,huge:3};function unitOf(size2){let dpr=devicePixelRatio||1,n=0;for(let k in SIZES)if(n=Math.max(n+1,Math.round(SIZES[k]*dpr)),k===size2)break;
@@ -1268,10 +1270,10 @@ push()};return addEventListener("storage",other),addEventListener("pagehide",s.p
 s.world===w&&(s.world=null)}},link(r2){remote=r2},receive(kind,value){if(kind==="settings"){let next=cleanSettings(value,rules);if(same(next,wish))return;wish=next,write("settings",
 next),fit()}else{let next=mergeSaves(s.save,value,packs2);if(same(next,s.save))return;for(let p of packs2)s.save.pets[p.id]=next.pets[p.id];s.save.met=next.met,s.save.anew=next.anew,
 s.save.bonds=next.bonds,s.save.purse=next.purse,s.save.away=next.away,fit()}s.tell()}},today=()=>{let w=s.world,date=dayOf(new Date);if(w){for(let p of w.pets)greet(p.own)&&w.check(
-p);if(!s.settings.unlocked){for(let id of s.met){let l=gifts(s.pack(id),s.save.pets[id]);if(!l.length)continue;w.store();let p=s.pet(id);p&&w.news(p,t("seasonNew",{what:l.map(x=>x.
-name).join(", ")}),"looks")}for(let p of w.pets)p.dressUp();s.save.purse.day===date||!w.pets.length||(Object.assign(s.save.purse,{day:date,lucky:0}),w.coin(w.pets[Math.floor(Math.random()*
-w.pets.length)],t("coinToday")))}}},wish=cleanSettings(read("settings"),rules),fit=()=>{s.settings=wish,s.settings={...wish,pets:wish.pets.filter(id=>s.met.includes(id))},s.world?.
-apply(s.settings)};fit();let other=e2=>{for(let k of["save","settings"])e2.key===`${key}.${k}`&&e2.newValue&&s.receive(k,read(k))};return s}var PIXEL_MASCOTS={},HOME={PIXEL_MASCOTS};(function(globalThis,module){let INK3="#17131c",WHITE="#ffffff",ROCK=["#2c2b35","#41414c","#5a5b67","#777986","#9da0ab"],HOT=["#5a180c","#\
+p);if(!s.settings.unlocked){for(let id of s.met){let l=gifts(s.pack(id),s.save.pets[id]);if(!l.length)continue;w.store();let p=s.pet(id);p&&w.news(p,t("seasonNew",{what:l.slice(0,3).
+map(x=>x.name).join(", ")+(l.length>3?" …":"")}),"looks")}for(let p of w.pets)p.dressUp();s.save.purse.day===date||!w.pets.length||(Object.assign(s.save.purse,{day:date,lucky:0}),
+w.coin(w.pets[Math.floor(Math.random()*w.pets.length)],t("coinToday")))}}},wish=cleanSettings(read("settings"),rules),fit=()=>{s.settings=wish,s.settings={...wish,pets:wish.pets.filter(
+id=>s.met.includes(id))},s.world?.apply(s.settings)};fit();let other=e2=>{for(let k of["save","settings"])e2.key===`${key}.${k}`&&e2.newValue&&s.receive(k,read(k))};return s}var PIXEL_MASCOTS={},HOME={PIXEL_MASCOTS};(function(globalThis,module){let INK3="#17131c",WHITE="#ffffff",ROCK=["#2c2b35","#41414c","#5a5b67","#777986","#9da0ab"],HOT=["#5a180c","#\
 8a2810","#b84216","#dc6a26","#ffa04a"],L0="#c23a10",L1="#ff6b1c",L2="#ffc04d",COLD="#38343f",HAT=["#7a2412","#a93a17","#d4531f","#f07a35"],BAND="#54180f",RUNE="#ffa53d",RED=["#7d12\
 20","#a81b2c","#d62f3f","#f0616a"],WOOD2=["#4d2c1c","#7d4b2b","#ab7343"],GEM=["#ee7f27","#ffb545","#ffe08a","#fffbe6"],PAPER="#f6ead2",EMBER=[L1,L2,"#ffe9b0",L0],ox=25,oy=30,layer=()=>new Array(
 8e3).fill(null),put2=(l,x,y,c)=>{x=Math.round(x)+ox,y=Math.round(y)+oy,x>=0&&y>=0&&x<100&&y<80&&(l[y*100+x]=c)},line=(l,pts,c)=>{for(let i=1;i<pts.length;i++){let[x,y]=pts[i-1].map(

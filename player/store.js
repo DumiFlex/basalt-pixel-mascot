@@ -319,7 +319,18 @@ export function createMascots({
       if (!l.length) continue;
       w.store();
       const p = s.pet(id);
-      if (p) w.news(p, t('seasonNew', { what: l.map(x => x.name).join(', ') }), 'looks');
+      if (p)
+        w.news(
+          p,
+          t('seasonNew', {
+            what:
+              l
+                .slice(0, 3)
+                .map(x => x.name)
+                .join(', ') + (l.length > 3 ? ' …' : ''),
+          }),
+          'looks',
+        );
     }
     for (const p of w.pets) p.dressUp();
     if (s.save.purse.day === date || !w.pets.length) return;

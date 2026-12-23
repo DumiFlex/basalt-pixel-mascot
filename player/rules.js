@@ -173,21 +173,23 @@ export function easter(year) {
   return new Date(year, Math.floor(n / 31) - 1, (n % 31) + 1);
 }
 /* The seasons, from the shortest to the longest: when two are on at once, the first one says what they put on. What
-   belongs to one is theirs for good once it has begun. In those with `on` they put it on by themselves. */
+   belongs to one is theirs for good once it has begun. In those with `on` they put it on by themselves: the small things,
+   another one every day, and the whole costume on the days with `big`. */
 const day = d => (d.getMonth() + 1) * 100 + d.getDate();
+const sinceEaster = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - easter(d.getFullYear())) / 864e5);
 export const SEASONS = {
-  newyear: { on: true, is: d => day(d) >= 1231 || day(d) <= 102 },
-  valentine: { on: true, is: d => day(d) >= 207 && day(d) <= 215 },
+  newyear: { on: true, is: d => day(d) >= 1231 || day(d) <= 102, big: () => true },
+  valentine: { on: true, is: d => day(d) >= 207 && day(d) <= 215, big: d => day(d) === 214 },
   easter: {
     on: true,
     is: d => {
-      const e = easter(d.getFullYear()),
-        n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - e) / 864e5);
+      const n = sinceEaster(d);
       return n >= -14 && n <= 1;
     },
+    big: d => sinceEaster(d) >= 0,
   },
-  halloween: { on: true, is: d => day(d) >= 1015 && day(d) <= 1031 },
-  christmas: { on: true, is: isChristmas },
+  halloween: { on: true, is: d => day(d) >= 1015 && day(d) <= 1031, big: d => day(d) >= 1030 },
+  christmas: { on: true, is: isChristmas, big: d => day(d) >= 1224 && day(d) <= 1226 },
   winter: { on: true, is: isWinter },
   spring: { is: d => [2, 3, 4].includes(d.getMonth()) },
   summer: { is: d => [5, 6, 7].includes(d.getMonth()) },
@@ -203,13 +205,17 @@ export function gifts(pack, own, now = new Date()) {
   return l.map(x => x[1]);
 }
 /* what it puts on by itself today */
-export const festive = (pack, settings, now = new Date()) =>
-  settings.season
-    ? Object.keys(SEASONS)
-        .filter(k => SEASONS[k].on && SEASONS[k].is(now))
-        .map(k => pack.wear.find(x => x.season === k && x.auto !== false))
-        .find(Boolean)
-    : undefined;
+export function festive(pack, settings, now = new Date()) {
+  if (!settings.season) return undefined;
+  for (const [k, s] of Object.entries(SEASONS)) {
+    if (!s.on || !s.is(now)) continue;
+    const all = pack.wear.filter(x => x.season === k && x.auto !== false),
+      whole = x => !!pack.slots?.full?.includes(x.id) === !!s.big?.(now),
+      l = all.some(whole) ? all.filter(whole) : all;
+    if (l.length) return l[now.getDate() % l.length];
+  }
+  return undefined;
+}
 /* A hat, something round the neck and something to hold go together, as "bow+tophat", when the pack says what goes where:
    slots: { neck: [ids], head: [ids], hand: [ids], full: [ids] }. Of each kind it wears one; a full costume goes with
    nothing. The first outfit can be in a slot too: it is what is there when nothing else of that slot is. */
