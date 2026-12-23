@@ -715,20 +715,20 @@ export const MASCOT = object(
 
 /* ---- what only shows when you look at all of it ---- */
 const LISTS = ['things', 'foods', 'outfits', 'colours', 'secrets', 'tricks', 'together', 'achievements'];
-/* how many steps run at most, everything inside a repeat as often as it does */
-const cost = l =>
+/* how many steps run at most, everything inside a repeat as often as it does. A list with a mistake in it may be missing */
+const cost = (l = []) =>
   l.reduce(
     (n, x) =>
       n +
       1 +
       (x.do === 'repeat'
-        ? x.times * cost(x.steps)
+        ? (x.times || 1) * cost(x.steps)
         : x.do === 'all'
           ? cost(x.steps)
           : x.do === 'one-of'
-            ? Math.max(...x.lists.map(cost))
+            ? Math.max(0, ...(x.lists || []).map(y => cost(y)))
             : x.do === 'if'
-              ? Math.max(cost(x.then), cost(x.else || []))
+              ? Math.max(cost(x.then), cost(x.else))
               : 0),
     0,
   );
@@ -791,12 +791,14 @@ export function check(raw, { taken = [], known = [], aseprite = false } = {}) {
     outfit = (x, at) => x && !wear.includes(x) && bad(c, at, `there is no outfit "${x}"${maybe(x, wear)}`),
     run = (l, at, them) => {
       if (!l) return;
-      if (!l.length) bad(c, at, 'is empty');
+      if (!l.length && !c.problems.some(p => p.at.startsWith(at))) bad(c, at, 'is empty');
       const n = cost(l);
       if (n > LIMITS.steps) bad(c, at, `comes to ${n} steps with everything that repeats, ${LIMITS.steps} is the most`);
       inside(l, at, (x, p) => {
         const other =
-          x.who === 'them' || [x.to, x.at].some(y => typeof y === 'string' && y.endsWith('them')) || (x.do === 'if' && x.is.mood);
+          x.who === 'them' ||
+          [x.to, x.at].some(y => typeof y === 'string' && y.endsWith('them')) ||
+          (x.do === 'if' && x.is?.mood);
         if (other && !them) bad(c, p, 'speaks of "them", but nobody else is in this. That works in "together"');
         if (x.do === 'play' || x.do === 'keep') {
           if (x.who !== 'them') anim(x.what, `${p}.what`);
@@ -809,7 +811,7 @@ export function check(raw, { taken = [], known = [], aseprite = false } = {}) {
         }
         if (x.do === 'throw' || x.do === 'show') pic(x.picture, `${p}.picture`);
         if (x.do === 'throw' && (x.at || 'ahead') === (x.who || 'me')) bad(c, `${p}.at`, "can't be the one who throws");
-        if (x.do === 'if') outfit(x.is.wears, `${p}.is.wears`);
+        if (x.do === 'if') outfit(x.is?.wears, `${p}.is.wears`);
         if (
           ['walk', 'run', 'jump', 'fly', 'turn'].includes(x.do) &&
           typeof x.to === 'string' &&
@@ -900,7 +902,9 @@ export function tables() {
     },
     names = (id, title, about, o) =>
       out.push({ id, title, about, rows: Object.entries(o).map(([name, x]) => ({ name, need: false, says: '', about: x })) });
+  seen.add(cond);
   walk(MASCOT, '', 'The file, `mascot.json`');
+  seen.delete(cond);
   out.push(
     ...Object.entries(STEPS).map(([name, x]) => ({
       id: `steps.${name}`,

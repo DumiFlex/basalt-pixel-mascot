@@ -33,7 +33,7 @@ const cobble = packs.find(p => p.id === 'cobble');
 
 test('odd settings fall back to their defaults', () => {
   const s = cleanSettings(
-    { size: 'gigantic', things: 999, helpers: -4, pets: ['nobody', 'rollo'], places: ['moon'], quietFrom: '25:00' },
+    { size: 'gigantic', things: 999, helpers: -4, pets: ['no body', 7, 'rollo'], places: ['moon'], quietFrom: '25:00' },
     here,
   );
   assert.equal(s.size, 'medium');
@@ -359,7 +359,7 @@ test('what stands on something that moves goes along', () => {
 
 test('friends and rivals are kept, held in bounds, and survive two windows', () => {
   const a = cleanSave(
-    { bonds: { 'cobble|rollo': 40, 'rollo|cobble': 3, 'gus|nobody': 4, 'gus|moby': 'x', 'bruno|gus': -5 } },
+    { bonds: { 'cobble|rollo': 40, 'rollo|cobble': 3, 'gus|gus': 4, nobody: 2, 'gus|moby': 'x', 'bruno|gus': -5 } },
     packs,
   );
   assert.deepEqual(a.bonds, { 'cobble|rollo': 12, 'bruno|gus': -5 });

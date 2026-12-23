@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hasIcon, icon, packs } from '../dist/pixel-mascots.mjs';
+import { starter } from '../tools/starter.mjs';
 import { reach } from '../player/book.js';
 import { PRANKS } from '../player/pranks.js';
 import { PLAYS } from '../player/plays.js';
@@ -48,7 +49,8 @@ const drawn = (px, w, h) => {
 };
 const unique = l => assert.equal(new Set(l).size, l.length, `twice in: ${l}`);
 
-for (const p of packs)
+/* the starter goes through the same: whatever people make gets everything the others have */
+for (const p of [...packs, (await starter()).pack])
   test(p.id, async t => {
     const known = id => assert.ok(p.anims[id], `no animation called ${id}`);
     await t.test('states and moves', () => {

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Make your own pixel mascot</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Draw a few pictures, write down what it can do, and it lives with the others. No programming.">
+<link rel="icon" href="site/logo.png?v=40"><meta property="og:title" content="Make your own pixel mascot"><meta property="og:description" content="Draw a few pictures, write down what it can do, and it lives with the others. No programming."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-together.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/style.css?v=40"><link rel="stylesheet" href="site/friend.css?v=40"><link rel="stylesheet" href="site/make.css?v=40"></head>
+<body class="friend" data-mascot="make">
+<nav class="who" aria-label="Mascots"><div class="in"><a href="./"><img src="site/cobble.svg?v=40" alt="" width="32" height="32">Cobble</a><a href="rollo.html"><img src="site/rollo.svg?v=40" alt="" width="32" height="32">Rollo</a><a href="bruno.html"><img src="site/bruno.svg?v=40" alt="" width="32" height="32">Bruno</a><a href="gus.html"><img src="site/gus.svg?v=40" alt="" width="32" height="32">Gus</a><a href="moby.html"><img src="site/moby.svg?v=40" alt="" width="32" height="32">Moby</a><a href="together.html"><img src="site/logo.png?v=40" alt="" width="32" height="32">Everybody</a><a href="make.html" aria-current="page"><img src="site/morel.svg?v=40" alt="" width="32" height="32">Your own</a></div></nav>
+<header><div class="in"><div><h1>Make your own</h1><p>Draw a few pictures and write down what it can do. It walks, sleeps, eats and follows your chats like the others, and plays with them. No programming.</p></div><p><a href="#how">How it works</a> &nbsp; <a href="#format">Every field</a></p></div></header>
+<main>
+<div class="stage" id="stage"><canvas id="scene" aria-hidden="true"></canvas>
+<div class="box" id="box"></div><div id="layer"></div><div id="drop" hidden>Let go to try it</div></div>
+<div class="in">
+<div class="do"><button class="main" id="open" type="button">Try your file</button><a class="main second" href="site/morel.mascot" download>Get the starter file</a><button id="save" type="button" hidden>Save as .mascot</button><input type="file" id="file" hidden multiple accept=".mascot,.zip,.json,.png,.webp"></div>
+<p class="note">Or drop it anywhere on this page: a .mascot, a mascot.json with its pictures, a Codex pet, or a sheet from Aseprite with its JSON. It stays in your browser.</p>
+<div id="report" role="status"></div>
+<div id="try"></div>
+<fieldset id="who"><legend>With</legend></fieldset>
+</div>
+<section class="band alt" id="how"><div class="in"><h2>How it works</h2>
+<div class="row"><h3>1. Draw it</h3><div><p>One picture with all animations: a row for each, the pictures of it side by side, all in cells of the same size. PNG or WebP with a clear background, looking to the right. 48 by 48 is a good size, up to 128 works.</p><p>Only <b>idle</b> and <b>walk</b> are needed. Everything else is played with those until you draw it: it hops when an answer is done, sinks when something fails, lies down when it faints.</p><canvas id="sheet" aria-label="The sheet of the starter mascot: standing, walking, puffing and sleeping, a row each"></canvas></div></div>
+<div class="row"><h3>2. Say where things are</h3><div><p>A text file called <code>mascot.json</code>. This is a whole one:</p><pre id="least">{
+  "format": 1,
+  "id": "morel",
+  "name": "Morel",
+  "sheet": { "file": "morel.png", "cell": [48, 48] },
+  "animations": {
+    "idle": { "row": 0 },
+    "walk": { "row": 1, "fps": 14 },
+    "sleep": { "row": 3, "fps": 4 }
+  }
+}</pre></div></div>
+<div class="row"><h3>3. Try it here</h3><div><p>Choose both files together, or zip them. If something is wrong you read what and where, down to the typing mistake. Change it, drop it again.</p></div></div>
+<div class="row"><h3>4. Teach it things</h3><div><p>What makes it special is a list of steps: walk there, jump on its head, throw a snowball, say something, call some little ones. A list can be an easter egg, a special move, something that happens with a thing it brings you, or its answer to something.</p><pre id="trick">"secrets": [
+  {
+    "id": "giant",
+    "name": "The other side of the mushroom",
+    "hint": "One side makes you taller",
+    "steps": [
+      { "do": "play", "what": "puff" },
+      { "do": "grow", "size": 2.4 },
+      { "do": "shake" },
+      { "do": "say", "text": "Wrong side." }
+    ]
+  }
+]</pre></div></div>
+<div class="row"><h3>5. Let it meet the others</h3><div><p>Under <code>together</code> it can do something with anybody, with one of them, or only with those that fly or are heavy. <code>"who": "them"</code> tells the other one what to do. They become friends or rivals from it. The others know nothing about yours and still chase it, party with it and steal its show.</p><pre>"together": [
+  {
+    "id": "trampoline",
+    "name": "Trampoline",
+    "with": "anyone",
+    "mood": 2,
+    "steps": [
+      { "do": "say", "text": "Hop on!" },
+      { "who": "them", "do": "jump", "to": "on-me" },
+      { "do": "play", "what": "puff" },
+      { "who": "them", "do": "jump", "to": "me" }
+    ]
+  }
+]</pre></div></div>
+<div class="row"><h3>6. Let it move in</h3><div><p>In DeepSeek Harness open the mascots' <b>Settings</b> and choose <b>Add a mascot</b>. It is kept with your DSH files, so it is there in every browser. Give the .mascot to somebody else and they can add it too: nothing in such a file is ever run as a program.</p></div></div>
+</div></section>
+<section class="band" id="from"><div class="in two"><div><h2>You already have one</h2><p><b>A Codex pet.</b> Drop its sheet of 1536 by 1872, with the pet.json if you have it. All nine rows are used.</p><p class="get"><b>Aseprite.</b> Give each animation a tag named <code>idle</code>, <code>walk</code>, <code>sleep</code> and so on. Then choose File &gt; Export &gt; Export Sprite Sheet, with JSON Data and Tags switched on, and drop both files.</p><p class="get">Save it as a .mascot afterwards. The mascot.json in it is a good start for more.</p></div>
+<div><h2>Let an assistant write it</h2><p>The list of steps is easy to write for an AI. Give it your sheet, say what your mascot is like, and paste this:</p><pre class="cmd" id="ask">Write a mascot.json for my pixel mascot. The format is described here, every field and every step:
+https://raw.githubusercontent.com/DumiFlex/pixel-mascots/main/starter/FORMAT.md
+A complete example:
+https://raw.githubusercontent.com/DumiFlex/pixel-mascots/main/starter/mascot.json
+My sheet is called sheet.png, each picture is 48 by 48, and the rows are: idle, walk, ...
+It should be: ...</pre><button class="main" id="copy" type="button">Copy</button></div></div></section>
+<section class="band alt" id="format"><div class="in"><h2>Every field</h2><p>For completion while you type, put <code>"$schema": "https://dumiflex.github.io/pixel-mascots/site/mascot.schema.json"</code> at the top of the file. Also <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/starter/FORMAT.md">as one page</a>.</p><div id="tables"></div></div></section>
+</main>
+<footer><div class="in"><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. Draw your own characters, or ask the people they belong to before you share them.</p></div></footer>
+<script type="module" src="site/make.js?v=40"></script></body></html>

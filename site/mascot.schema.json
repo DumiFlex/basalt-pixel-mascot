@@ -1,0 +1,2210 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "A custom mascot",
+ "type": "object",
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "format": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 99,
+   "description": "The version of this format: 1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,30}$",
+   "description": "A name nobody else has. Progress is kept under it, so don’t change it later"
+  },
+  "name": {
+   "type": "string",
+   "maxLength": 24,
+   "description": "What it is called"
+  },
+  "about": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "One line about it"
+  },
+  "by": {
+   "type": "string",
+   "maxLength": 60,
+   "description": "Who made it"
+  },
+  "sheet": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "pattern": "\\.(png|webp)$",
+     "description": "The picture with all animations"
+    },
+    "cell": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 512
+     },
+     "minItems": 2,
+     "maxItems": 2,
+     "description": "Size of one picture in the sheet"
+    },
+    "shrink": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 8,
+     "description": "For large drawings: 3 makes one pixel out of 3 by 3"
+    },
+    "aseprite": {
+     "type": "string",
+     "pattern": "\\.json$",
+     "description": "The JSON that Aseprite exported with it. Every tag is an animation then, and cell and row aren’t needed"
+    }
+   },
+   "required": [
+    "file"
+   ],
+   "additionalProperties": false,
+   "patternProperties": {
+    "^//": {}
+   },
+   "description": "Where the drawings are"
+  },
+  "feet": {
+   "type": "array",
+   "items": {
+    "type": "number",
+    "minimum": -64,
+    "maximum": 512
+   },
+   "minItems": 2,
+   "maxItems": 2,
+   "description": "Where it touches the ground, seen from the top left of a picture. Found by itself without it"
+  },
+  "body": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 4,
+    "maximum": 512
+   },
+   "minItems": 2,
+   "maxItems": 2,
+   "description": "How large the part is you can press. Found by itself without it"
+  },
+  "faces": {
+   "enum": [
+    "right",
+    "left"
+   ],
+   "description": "Which way it looks in the drawings. right without it"
+  },
+  "points": {
+   "type": "object",
+   "properties": {
+    "head": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -64,
+      "maximum": 512
+     },
+     "minItems": 2,
+     "maxItems": 2,
+     "description": "Where hats sit: the middle of the top of the head"
+    },
+    "neck": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -64,
+      "maximum": 512
+     },
+     "minItems": 2,
+     "maxItems": 2,
+     "description": "Where scarves sit"
+    },
+    "hand": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -64,
+      "maximum": 512
+     },
+     "minItems": 2,
+     "maxItems": 2,
+     "description": "Where it holds things"
+    },
+    "mouth": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -64,
+      "maximum": 512
+     },
+     "minItems": 2,
+     "maxItems": 2,
+     "description": "Where food goes"
+    }
+   },
+   "required": [],
+   "additionalProperties": false,
+   "patternProperties": {
+    "^//": {}
+   },
+   "description": "Places on the first standing picture. They move along with it; an animation can say it more exactly"
+  },
+  "animations": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "row": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200,
+      "description": "Which row of the sheet, the top one is 0"
+     },
+     "from": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200,
+      "description": "The first column, when it isn’t 0"
+     },
+     "frames": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 400
+        },
+        "maxItems": 120,
+        "minItems": 1
+       }
+      ],
+      "description": "How many pictures, or their columns in the order they play, like [0, 1, 2, 1]. Without it: all that are drawn in the row"
+     },
+     "fps": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 30,
+      "description": "Pictures per second. 8 without it"
+     },
+     "times": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 20,
+       "maximum": 5000
+      },
+      "maxItems": 120,
+      "minItems": 1,
+      "description": "How long each picture stays, in ms, instead of fps"
+     },
+     "once": {
+      "type": "boolean",
+      "description": "Ends on its last picture instead of starting over"
+     },
+     "intro": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 60,
+      "description": "So many pictures at the start play only once, such as taking something out"
+     },
+     "outro": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 60,
+      "description": "So many at the end play only once, such as putting it away"
+     },
+     "speed": {
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 12,
+      "description": "For walking: drawn pixels it moves per picture, so the feet don’t slide"
+     },
+     "for": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "idle",
+        "quiet",
+        "moment",
+        "thinking",
+        "writing",
+        "tool",
+        "subagents",
+        "calling",
+        "thanks",
+        "compacting",
+        "waiting",
+        "done",
+        "failed",
+        "asleep",
+        "waking",
+        "tap",
+        "tickle",
+        "drag",
+        "shaken",
+        "woozy",
+        "air",
+        "land",
+        "kick",
+        "hungry",
+        "full",
+        "growing",
+        "hello",
+        "meet",
+        "give",
+        "coin",
+        "party",
+        "scared",
+        "faint",
+        "revive",
+        "leap",
+        "hero",
+        "slip",
+        "shout",
+        "snubbed"
+       ]
+      },
+      "maxItems": 40,
+      "description": "Moments it is used for, on top of the one it is named after"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What it is called in lists"
+     },
+     "head": {
+      "anyOf": [
+       {
+        "const": false
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number",
+          "minimum": -64,
+          "maximum": 512
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "maxItems": 120,
+        "minItems": 1
+       }
+      ],
+      "description": "Where the head is in each picture, for hats. false: no hat here"
+     },
+     "neck": {
+      "anyOf": [
+       {
+        "const": false
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number",
+          "minimum": -64,
+          "maximum": 512
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "maxItems": 120,
+        "minItems": 1
+       }
+      ],
+      "description": "The same for what goes round the neck"
+     },
+     "hand": {
+      "anyOf": [
+       {
+        "const": false
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number",
+          "minimum": -64,
+          "maximum": 512
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "maxItems": 120,
+        "minItems": 1
+       }
+      ],
+      "description": "The same for what it holds"
+     }
+    },
+    "required": [],
+    "additionalProperties": false,
+    "patternProperties": {
+     "^//": {}
+    }
+   },
+   "description": "By name. idle and walk are needed"
+  },
+  "pictures": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "file": {
+      "type": "string",
+      "pattern": "\\.(png|webp)$",
+      "description": "Another file. Without it, the sheet"
+     },
+     "at": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 8192
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "Which part of it"
+     }
+    },
+    "required": [],
+    "additionalProperties": false,
+    "patternProperties": {
+     "^//": {}
+    }
+   },
+   "description": "Small pictures for things, food and outfits. Always there: gift, flower, egg, cookie, apple, heart, star, note, drop, snowball"
+  },
+  "nature": {
+   "type": "object",
+   "properties": {
+    "weight": {
+     "enum": [
+      "light",
+      "heavy",
+      "very-heavy"
+     ],
+     "description": "What a heavy one lands on shakes, and the others go up in the air"
+    },
+    "flies": {
+     "type": "boolean",
+     "description": "Has wings. Needs an animation fly"
+    },
+    "hangs": {
+     "type": "boolean",
+     "description": "Can hang from the top of the page, upside down"
+    },
+    "sinks": {
+     "type": "boolean",
+     "description": "Stays at the bottom when the page is under water"
+    },
+    "chased": {
+     "enum": [
+      "run",
+      "ignore",
+      "hide",
+      "hit-back"
+     ],
+     "description": "What it does when somebody chases it"
+    },
+    "steals": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "description": "How often it walks off with somebody else’s thing"
+    },
+    "starts": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+     },
+     "description": "What it likes to start with the others, 1 to 5: chase wake fish lullaby tower campfire fountain bath ride hat"
+    }
+   },
+   "required": [],
+   "additionalProperties": false,
+   "patternProperties": {
+    "^//": {}
+   },
+   "description": "What it is like"
+  },
+  "things": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "A name for the file"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What people see"
+     },
+     "picture": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "What it looks like"
+     },
+     "use": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "The animation when somebody clicks it"
+     },
+     "steps": {
+      "$ref": "#/$defs/steps",
+      "description": "Or several steps"
+     },
+     "gives": {
+      "enum": [
+       "snack",
+       "friend"
+      ],
+      "description": "You get a snack, or a little one comes out"
+     },
+     "says": {
+      "type": "boolean",
+      "description": "It says one of its sayings"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "picture"
+    ],
+    "additionalProperties": false,
+    "patternProperties": {
+     "^//": {}
+    }
+   },
+   "maxItems": 16,
+   "description": "What it brings you. Without any: a present, a flower and an egg"
+  },
+  "foods": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "A name for the file"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What people see"
+     },
+     "picture": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "What it looks like"
+     },
+     "rarity": {
+      "enum": [
+       "common",
+       "uncommon",
+       "rare",
+       "epic",
+       "legendary"
+      ],
+      "description": "Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start"
+     },
+     "season": {
+      "enum": [
+       "newyear",
+       "valentine",
+       "easter",
+       "halloween",
+       "christmas",
+       "winter",
+       "spring",
+       "summer",
+       "autumn"
+      ],
+      "description": "A present once this season has begun"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "picture"
+    ],
+    "additionalProperties": false,
+    "patternProperties": {
+     "^//": {}
+    }
+   },
+   "maxItems": 16,
+   "description": "What it eats. Without any: a cookie and an apple"
+  },
+  "outfits": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "A name for the file"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What people see"
+     },
+     "on": {
+      "enum": [
+       "head",
+       "neck",
+       "hand",
+       "full"
+      ],
+      "description": "Where it goes. One of each can be on at once, full goes alone"
+     },
+     "picture": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "The hat, scarf or stick"
+     },
+     "pin": {
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -64,
+       "maximum": 512
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "The spot of that picture which sits on the head, neck or hand"
+     },
+     "behind": {
+      "type": "boolean",
+      "description": "Behind the body, such as a cape"
+     },
+     "sheet": {
+      "type": "string",
+      "pattern": "\\.(png|webp)$",
+      "description": "For full: the whole sheet again in other clothes, laid out the same"
+     },
+     "auto": {
+      "type": "boolean",
+      "description": "false: it doesn’t put this on by itself in its season"
+     },
+     "rarity": {
+      "enum": [
+       "common",
+       "uncommon",
+       "rare",
+       "epic",
+       "legendary"
+      ],
+      "description": "Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start"
+     },
+     "season": {
+      "enum": [
+       "newyear",
+       "valentine",
+       "easter",
+       "halloween",
+       "christmas",
+       "winter",
+       "spring",
+       "summer",
+       "autumn"
+      ],
+      "description": "A present once this season has begun"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "on"
+    ],
+    "additionalProperties": false,
+    "patternProperties": {
+     "^//": {}
+    }
+   },
+   "maxItems": 40,
+   "description": "Clothes"
+  },
+  "colours": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "A name for the file"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What people see"
+     },
+     "swatch": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "The dot in the list"
+     },
+     "swap": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "description": "Colours of the drawing and what they turn into"
+     },
+     "rarity": {
+      "enum": [
+       "common",
+       "uncommon",
+       "rare",
+       "epic",
+       "legendary"
+      ],
+      "description": "Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start"
+     },
+     "season": {
+      "enum": [
+       "newyear",
+       "valentine",
+       "easter",
+       "halloween",
+       "christmas",
+       "winter",
+       "spring",
+       "summer",
+       "autumn"
+      ],
+      "description": "A present once this season has begun"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "swatch",
+     "swap"
+    ],
+    "additionalProperties": false,
+    "patternProperties": {
+     "^//": {}
+    }
+   },
+   "maxItems": 24,
+   "description": "Other colours for it"
+  },
+  "sayings": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "maxLength": 120
+   },
+   "maxItems": 60,
+   "description": "For things with says"
+  },
+  "secrets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "A name for the file"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What people see"
+     },
+     "hint": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "What people read before they have found it"
+     },
+     "play": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "One animation, when that is all"
+     },
+     "steps": {
+      "$ref": "#/$defs/steps",
+      "description": "Or several steps"
+     },
+     "on": {
+      "enum": [
+       "wall",
+       "space"
+      ],
+      "description": "Found by throwing it at the side of the window, or up out of it"
+     },
+     "level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "description": "From this level on"
+     },
+     "wear": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "Only with this outfit on"
+     },
+     "others": {
+      "enum": [
+       "scared",
+       "laugh",
+       "dance"
+      ],
+      "description": "How the others take it. They watch without it"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "hint"
+    ],
+    "additionalProperties": false,
+    "patternProperties": {
+     "^//": {}
+    }
+   },
+   "maxItems": 60,
+   "description": "Easter eggs: they happen by themselves now and then. Without any it gets three simple ones"
+  },
+  "tricks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "A name for the file"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What people see"
+     },
+     "play": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "One animation, when that is all"
+     },
+     "steps": {
+      "$ref": "#/$defs/steps",
+      "description": "Or several steps"
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ],
+    "additionalProperties": false,
+    "patternProperties": {
+     "^//": {}
+    }
+   },
+   "maxItems": 24,
+   "description": "What people can ask it for, a button each"
+  },
+  "when": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "on": {
+      "enum": [
+       "done",
+       "failed",
+       "thanks",
+       "tap",
+       "tickle",
+       "waking",
+       "full",
+       "hungry",
+       "growing",
+       "hello",
+       "idle",
+       "arrives",
+       "secret"
+      ],
+      "description": "When: done an answer is finished, failed something went wrong, thanks the helpers are done, tap you click it, tickle you click it many times, waking it wakes up, full it has eaten well, hungry it is hungry, growing it reaches a new level, hello it has just arrived, idle nothing is going on, arrives somebody else arrives, secret it watches somebody else’s easter egg"
+     },
+     "of": {
+      "type": "string",
+      "description": "For arrives and secret: only with this one"
+     },
+     "often": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How often, 0.5 is every other time. Always without it"
+     },
+     "if": {
+      "type": "object",
+      "properties": {
+       "level": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "description": "From this level on"
+       },
+       "mood": {
+        "enum": [
+         "friends",
+         "rivals",
+         "neither"
+        ],
+        "description": "How the two get along"
+       },
+       "wears": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,30}$",
+        "description": "It has this outfit on"
+       },
+       "here": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,30}$",
+        "description": "This mascot is out as well"
+       },
+       "hour": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 24
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "From this hour to that one, also over midnight"
+       },
+       "season": {
+        "enum": [
+         "newyear",
+         "valentine",
+         "easter",
+         "halloween",
+         "christmas",
+         "winter",
+         "spring",
+         "summer",
+         "autumn"
+        ],
+        "description": "In this season"
+       },
+       "room": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2000,
+        "description": "So many drawn pixels free in front of it"
+       },
+       "chance": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "So often, 0.5 is every other time"
+       }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Only when all of this is so"
+     },
+     "steps": {
+      "$ref": "#/$defs/steps",
+      "description": "What it does"
+     }
+    },
+    "required": [
+     "on",
+     "steps"
+    ],
+    "additionalProperties": false,
+    "patternProperties": {
+     "^//": {}
+    }
+   },
+   "maxItems": 40,
+   "description": "How it reacts to what happens"
+  },
+  "together": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "A name for the file"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What people see"
+     },
+     "with": {
+      "type": "string",
+      "description": "Who with. anyone without it"
+     },
+     "only": {
+      "enum": [
+       "friends",
+       "rivals"
+      ],
+      "description": "Only with those"
+     },
+     "starts": {
+      "enum": [
+       "me",
+       "them"
+      ],
+      "description": "them: the others walk up and start it, such as using something it offers"
+     },
+     "often": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "How much it likes to. 2 without it"
+     },
+     "mood": {
+      "type": "integer",
+      "minimum": -4,
+      "maximum": 4,
+      "description": "What it does to how they get along: more than 0 makes friends"
+     },
+     "if": {
+      "type": "object",
+      "properties": {
+       "level": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "description": "From this level on"
+       },
+       "mood": {
+        "enum": [
+         "friends",
+         "rivals",
+         "neither"
+        ],
+        "description": "How the two get along"
+       },
+       "wears": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,30}$",
+        "description": "It has this outfit on"
+       },
+       "here": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,30}$",
+        "description": "This mascot is out as well"
+       },
+       "hour": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 24
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "From this hour to that one, also over midnight"
+       },
+       "season": {
+        "enum": [
+         "newyear",
+         "valentine",
+         "easter",
+         "halloween",
+         "christmas",
+         "winter",
+         "spring",
+         "summer",
+         "autumn"
+        ],
+        "description": "In this season"
+       },
+       "room": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2000,
+        "description": "So many drawn pixels free in front of it"
+       },
+       "chance": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "So often, 0.5 is every other time"
+       }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Only when all of this is so"
+     },
+     "steps": {
+      "$ref": "#/$defs/steps",
+      "description": "What happens"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "steps"
+    ],
+    "additionalProperties": false,
+    "patternProperties": {
+     "^//": {}
+    }
+   },
+   "maxItems": 30,
+   "description": "Scenes with the others"
+  },
+  "achievements": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "description": "A name for the file"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What people see"
+     },
+     "how": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "How to get it"
+     },
+     "when": {
+      "type": "object",
+      "properties": {
+       "count": {
+        "type": "string",
+        "description": "tap feed play wake done party won friend, or feed:<food> item:<thing> wear:<outfit> anim:<animation>"
+       },
+       "of": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "How often"
+       },
+       "secrets": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60,
+        "description": "So many easter eggs found"
+       },
+       "secretsOf": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]{0,30}$"
+        },
+        "maxItems": 60,
+        "minItems": 1,
+        "description": "These easter eggs found"
+       },
+       "level": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 20,
+        "description": "This level"
+       },
+       "days": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 365,
+        "description": "So many days in a row"
+       }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "What has to be reached"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "how",
+     "when"
+    ],
+    "additionalProperties": false,
+    "patternProperties": {
+     "^//": {}
+    }
+   },
+   "maxItems": 40,
+   "description": "On top of the ones everybody has"
+  }
+ },
+ "required": [
+  "format",
+  "id",
+  "name",
+  "sheet",
+  "animations"
+ ],
+ "additionalProperties": false,
+ "patternProperties": {
+  "^//": {}
+ },
+ "$defs": {
+  "steps": {
+   "type": "array",
+   "maxItems": 100,
+   "items": {
+    "oneOf": [
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "play"
+       },
+       "what": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,30}$",
+        "description": "One of your animations, or a state. The other one only knows states"
+       },
+       "or": {
+        "enum": [
+         "idle",
+         "quiet",
+         "moment",
+         "thinking",
+         "writing",
+         "tool",
+         "subagents",
+         "calling",
+         "thanks",
+         "compacting",
+         "waiting",
+         "done",
+         "failed",
+         "asleep",
+         "waking",
+         "tap",
+         "tickle",
+         "drag",
+         "shaken",
+         "woozy",
+         "air",
+         "land",
+         "kick",
+         "hungry",
+         "full",
+         "growing",
+         "hello",
+         "meet",
+         "give",
+         "coin",
+         "party",
+         "scared",
+         "faint",
+         "revive",
+         "leap",
+         "hero",
+         "slip",
+         "shout",
+         "snubbed"
+        ],
+        "description": "For them: this instead when it has no such animation"
+       },
+       "move": {
+        "enum": [
+         "hop",
+         "nod",
+         "shake",
+         "squash",
+         "droop",
+         "fall",
+         "getup",
+         "grow",
+         "lean",
+         "spin",
+         "duck",
+         "doze",
+         "munch"
+        ],
+        "description": "Moves the drawing as well"
+       },
+       "rate": {
+        "type": "number",
+        "minimum": 0.25,
+        "maximum": 4,
+        "description": "How fast, 1 is normal"
+       },
+       "times": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "description": "How often"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "what"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Plays an animation to its end"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "keep"
+       },
+       "what": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,30}$",
+        "description": "As in play"
+       },
+       "or": {
+        "enum": [
+         "idle",
+         "quiet",
+         "moment",
+         "thinking",
+         "writing",
+         "tool",
+         "subagents",
+         "calling",
+         "thanks",
+         "compacting",
+         "waiting",
+         "done",
+         "failed",
+         "asleep",
+         "waking",
+         "tap",
+         "tickle",
+         "drag",
+         "shaken",
+         "woozy",
+         "air",
+         "land",
+         "kick",
+         "hungry",
+         "full",
+         "growing",
+         "hello",
+         "meet",
+         "give",
+         "coin",
+         "party",
+         "scared",
+         "faint",
+         "revive",
+         "leap",
+         "hero",
+         "slip",
+         "shout",
+         "snubbed"
+        ],
+        "description": "As in play"
+       },
+       "move": {
+        "enum": [
+         "hop",
+         "nod",
+         "shake",
+         "squash",
+         "droop",
+         "fall",
+         "getup",
+         "grow",
+         "lean",
+         "spin",
+         "duck",
+         "doze",
+         "munch"
+        ],
+        "description": "Moves the drawing as well"
+       },
+       "rate": {
+        "type": "number",
+        "minimum": 0.25,
+        "maximum": 4,
+        "description": "How fast, 1 is normal"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "what"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Starts an animation and goes on with the next step while it plays"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "walk"
+       },
+       "to": {
+        "anyOf": [
+         {
+          "type": "number",
+          "minimum": -400,
+          "maximum": 400
+         },
+         {
+          "enum": [
+           "them",
+           "on-them",
+           "past-them",
+           "me",
+           "on-me",
+           "past-me",
+           "start",
+           "left",
+           "right",
+           "middle"
+          ]
+         }
+        ],
+        "description": "A place, or how many drawn pixels forward"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "to"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Walks there"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "run"
+       },
+       "to": {
+        "anyOf": [
+         {
+          "type": "number",
+          "minimum": -400,
+          "maximum": 400
+         },
+         {
+          "enum": [
+           "them",
+           "on-them",
+           "past-them",
+           "me",
+           "on-me",
+           "past-me",
+           "start",
+           "left",
+           "right",
+           "middle"
+          ]
+         }
+        ],
+        "description": "As in walk"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "to"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Runs there"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "jump"
+       },
+       "to": {
+        "anyOf": [
+         {
+          "type": "number",
+          "minimum": -400,
+          "maximum": 400
+         },
+         {
+          "enum": [
+           "them",
+           "on-them",
+           "past-them",
+           "me",
+           "on-me",
+           "past-me",
+           "start",
+           "left",
+           "right",
+           "middle"
+          ]
+         }
+        ],
+        "description": "As in walk"
+       },
+       "high": {
+        "type": "integer",
+        "minimum": 4,
+        "maximum": 160,
+        "description": "How high, in drawn pixels"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Jumps, up and down again where it is, or to a place"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "fly"
+       },
+       "to": {
+        "anyOf": [
+         {
+          "type": "number",
+          "minimum": -400,
+          "maximum": 400
+         },
+         {
+          "enum": [
+           "them",
+           "on-them",
+           "past-them",
+           "me",
+           "on-me",
+           "past-me",
+           "start",
+           "left",
+           "right",
+           "middle"
+          ]
+         }
+        ],
+        "description": "As in walk"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "to"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Flies there. One that has no wings jumps"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "leave"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Goes out of sight by the nearer side"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "return"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Comes back in"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "turn"
+       },
+       "to": {
+        "enum": [
+         "them",
+         "me",
+         "left",
+         "right",
+         "round"
+        ],
+        "description": "Which way it looks then"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "to"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Turns round"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "wait"
+       },
+       "ms": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000,
+        "description": "Thousandths of a second"
+       }
+      },
+      "required": [
+       "do",
+       "ms"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Waits"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "say"
+       },
+       "text": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 120
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 120
+          },
+          "maxItems": 20,
+          "minItems": 1
+         }
+        ],
+        "description": "The words, or a list to take one from"
+       },
+       "ms": {
+        "type": "integer",
+        "minimum": 500,
+        "maximum": 10000,
+        "description": "How long it stays there"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "text"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Says something in a bubble"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "burst"
+       },
+       "colours": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "maxItems": 12,
+        "minItems": 1,
+        "description": "Which colours they have"
+       },
+       "from": {
+        "enum": [
+         "head",
+         "middle",
+         "feet",
+         "front"
+        ],
+        "description": "Where they come from"
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 40,
+        "description": "How many"
+       },
+       "far": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 200,
+        "description": "How far they fly"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "colours"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Little squares fly off"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "throw"
+       },
+       "picture": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,30}$",
+        "description": "What it throws"
+       },
+       "at": {
+        "enum": [
+         "them",
+         "me",
+         "ahead",
+         "up"
+        ],
+        "description": "Where to"
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12,
+        "description": "How many, one after another"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "picture"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Throws a picture"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "show"
+       },
+       "picture": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,30}$",
+        "description": "What to show"
+       },
+       "at": {
+        "enum": [
+         "here",
+         "front",
+         "behind",
+         "above",
+         "left",
+         "right",
+         "middle"
+        ],
+        "description": "Where"
+       },
+       "ms": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 30000,
+        "description": "How long it stays. Without it: to the end"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "picture"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Puts a picture there. It goes when the scene ends"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "shake"
+       },
+       "force": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "description": "How hard"
+       }
+      },
+      "required": [
+       "do"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "The ground shakes"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "dark"
+       },
+       "how": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.8,
+        "description": "0 is light again"
+       }
+      },
+      "required": [
+       "do",
+       "how"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Darkens the page behind them"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "grow"
+       },
+       "size": {
+        "type": "number",
+        "minimum": 0.4,
+        "maximum": 2.5,
+        "description": "1 is normal"
+       },
+       "ms": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4000,
+        "description": "How long that takes"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "size"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Gets bigger or smaller. It is back to normal when the scene ends"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "little"
+       },
+       "act": {
+        "enum": [
+         "happy",
+         "jumping",
+         "working",
+         "resting"
+        ],
+        "description": "What they do"
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5,
+        "description": "How many"
+       },
+       "ms": {
+        "type": "integer",
+        "minimum": 500,
+        "maximum": 15000,
+        "description": "How long they stay"
+       }
+      },
+      "required": [
+       "do"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Little ones of its own come, do something and go again"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "everybody"
+       },
+       "what": {
+        "enum": [
+         "party",
+         "race",
+         "heroes",
+         "snow"
+        ],
+        "description": "What they do"
+       }
+      },
+      "required": [
+       "do",
+       "what"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "All who are free join in"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "repeat"
+       },
+       "times": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "description": "How often"
+       },
+       "steps": {
+        "$ref": "#/$defs/steps",
+        "description": "What"
+       }
+      },
+      "required": [
+       "do",
+       "times",
+       "steps"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Does some steps several times"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "all"
+       },
+       "steps": {
+        "$ref": "#/$defs/steps",
+        "description": "What"
+       }
+      },
+      "required": [
+       "do",
+       "steps"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Does several steps at the same time"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "one-of"
+       },
+       "lists": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/steps"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "description": "The lists of steps"
+       }
+      },
+      "required": [
+       "do",
+       "lists"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Takes one of several lists by chance"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "if"
+       },
+       "is": {
+        "type": "object",
+        "properties": {
+         "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "From this level on"
+         },
+         "mood": {
+          "enum": [
+           "friends",
+           "rivals",
+           "neither"
+          ],
+          "description": "How the two get along"
+         },
+         "wears": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,30}$",
+          "description": "It has this outfit on"
+         },
+         "here": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,30}$",
+          "description": "This mascot is out as well"
+         },
+         "hour": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 0,
+           "maximum": 24
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "From this hour to that one, also over midnight"
+         },
+         "season": {
+          "enum": [
+           "newyear",
+           "valentine",
+           "easter",
+           "halloween",
+           "christmas",
+           "winter",
+           "spring",
+           "summer",
+           "autumn"
+          ],
+          "description": "In this season"
+         },
+         "room": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000,
+          "description": "So many drawn pixels free in front of it"
+         },
+         "chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "So often, 0.5 is every other time"
+         }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "patternProperties": {
+         "^//": {}
+        },
+        "description": "All of these"
+       },
+       "then": {
+        "$ref": "#/$defs/steps",
+        "description": "What it does then"
+       },
+       "else": {
+        "$ref": "#/$defs/steps",
+        "description": "What it does otherwise"
+       }
+      },
+      "required": [
+       "do",
+       "is",
+       "then"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Only when something is so"
+     }
+    ]
+   }
+  }
+ }
+}

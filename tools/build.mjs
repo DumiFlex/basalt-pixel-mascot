@@ -4,6 +4,8 @@
    `node tools/build.mjs --check` fails when either is out of date. */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
+import { schema, tables } from '../player/format.js';
+import { zip } from '../player/open.js';
 
 const root = new URL('..', import.meta.url),
   at = p => new URL(p, root),
@@ -70,10 +72,38 @@ if (existsSync(at('plugin/src/entry.js')))
     'iife',
     '/* Built by tools/build.mjs from plugin/src, player/ and mascots/. Change those, not this file. */',
   );
+/* What people need to make a mascot of their own: the starter as one file, the format as a page and for editors */
+const line = s => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+out['site/mascot.schema.json'] = JSON.stringify(schema(), null, 1) + '\n';
+out['starter/FORMAT.md'] = `<!-- Built by tools/build.mjs from player/format.js -->
+# The format of a mascot
+
+Every field of \`mascot.json\`. How to begin is in [README.md](README.md). A name in **bold** has to be there.
+${tables()
+  .map(
+    t => `
+## ${t.title}
+${t.about ? `\n${t.about}\n` : ''}
+${t.rows.some(r => r.says) ? '| Field | What it holds | What it is for |\n| --- | --- | --- |' : '| Name | What it is |\n| --- | --- |'}
+${t.rows
+  .map(r => `| ${r.need ? `**\`${r.name}\`**` : `\`${r.name}\``} |${r.says ? ` ${line(r.says)} |` : ''} ${line(r.about)} |`)
+  .join('\n')}
+`,
+  )
+  .join('')}`;
+out['site/morel.mascot'] = Buffer.from(
+  zip(
+    ['mascot.json', 'morel.png', 'bits.png'].map(name => ({
+      name,
+      bytes: name.endsWith('.json') ? new TextEncoder().encode(read(`starter/${name}`)) : readFileSync(at(`starter/${name}`)),
+    })),
+  ),
+);
+const same = (file, x) => existsSync(at(file)) && (typeof x === 'string' ? read(file) === x : readFileSync(at(file)).equals(x));
 let old = 0;
 for (const [file, text] of Object.entries(out)) {
   if (process.argv.includes('--check')) {
-    if (!existsSync(at(file)) || read(file) !== text) {
+    if (!same(file, text)) {
       old++;
       console.error(`${file} is out of date: run npm run build`);
     }

@@ -1413,51 +1413,51 @@ cot, not ${show(v)}`),schema:()=>({type:"string"}),says:`${TIE.map(x=>`\`${x}\``
 "Only with those"],starts:[word(["me","them"]),"`them`: the others walk up and start it, such as using something it offers"],often:[whole(1,5),"How much it likes to. 2 without it"],
 mood:[whole(-4,4),"What it does to how they get along: more than 0 makes friends"],if:[cond,"Only when all of this is so"],steps:[steps,"What happens",!0]}),30),"Scenes with the ot\
 hers"],achievements:[list(object({...goods,how:[text2(100),"How to get it",!0],when:[when,"What has to be reached",!0]}),40),"On top of the ones everybody has"]},"a mascot"),LISTS=[
-"things","foods","outfits","colours","secrets","tricks","together","achievements"],cost=l=>l.reduce((n,x)=>n+1+(x.do==="repeat"?x.times*cost(x.steps):x.do==="all"?cost(x.steps):x.do===
-"one-of"?Math.max(...x.lists.map(cost)):x.do==="if"?Math.max(cost(x.then),cost(x.else||[])):0),0),inside=(l,at,fn)=>l.forEach((x,i)=>{let p=`${at}[${i}]`;fn(x,p),x.steps&&inside(x.
-steps,`${p}.steps`,fn),x.lists?.forEach((y,k)=>inside(y,`${p}.lists[${k}]`,fn)),x.then&&inside(x.then,`${p}.then`,fn),x.else&&inside(x.else,`${p}.else`,fn)});function check(raw,{taken=[],
-known=[],aseprite=!1}={}){let c={problems:[]},m=MASCOT.check(raw,"",c);if(!m)return{mascot:null,problems:c.problems};m.format>FORMAT&&bad(c,"format",`is ${m.format}, this version k\
-nows ${FORMAT}. The mascot is newer than the plugin: update the plugin`),taken.includes(m.id)&&bad(c,"id",`can't be "${m.id}", that is one of the built-in mascots`),m.sheet&&!m.sheet.
-cell&&!m.sheet.aseprite&&bad(c,"sheet.cell","is missing: how large is one picture, like [48, 48]?");let k=m.sheet?.shrink||1;for(let[i,n]of(m.sheet?.cell||[]).entries())n/k>LIMITS.
-cell&&bad(c,`sheet.cell[${i}]`,`is ${n}, the largest is ${LIMITS.cell}. Add "shrink": ${Math.ceil(n/LIMITS.cell)} to make it smaller`);let A=m.animations||{};if(m.animations&&!aseprite)
-for(let x of["idle","walk"])!A[x]&&!c.problems.some(p=>p.at.startsWith(`animations.${x}`))&&bad(c,`animations.${x}`,"is missing. Every mascot needs idle and walk");for(let[n,a2]of Object.
-entries(A)){let p=`animations.${n}`,l=Array.isArray(a2.frames)?a2.frames.length:a2.frames;a2.row===void 0&&!aseprite&&bad(c,`${p}.row`,"is missing: which row of the sheet?"),a2.fps&&
-a2.times&&tip(c,`${p}.fps`,'does nothing beside "times"'),l&&a2.times&&a2.times.length!==l&&a2.times.length!==1&&bad(c,`${p}.times`,`has ${a2.times.length} entries, but there are ${l}\
- pictures`),l&&(a2.intro||0)+(a2.outro||0)>=l&&bad(c,`${p}.intro`,"and outro leave nothing in between that could go on and on"),!Object.hasOwn(STATES,n)&&!Object.hasOwn(GROUPS,n)&&
-!a2.for&&(a2.own=!0)}for(let l of LISTS){let seen=new Set;m[l]?.forEach((x,i)=>{x.id&&seen.has(x.id)&&bad(c,`${l}[${i}].id`,`"${x.id}" is there twice`),seen.add(x.id)})}let anims=[
-...Object.keys(A),...Object.keys(STATES)],pics=[...PICTURES,...Object.keys(m.pictures||{})],wear=(m.outfits||[]).map(x=>x.id),anim=(x,at)=>x&&!anims.includes(x)&&!aseprite&&bad(c,at,
-`there is no animation "${x}"${maybe(x,anims)}`),pic2=(x,at)=>x&&!pics.includes(x)&&bad(c,at,`there is no picture "${x}"${maybe(x,pics)}`),outfit=(x,at)=>x&&!wear.includes(x)&&bad(
-c,at,`there is no outfit "${x}"${maybe(x,wear)}`),run=(l,at,them)=>{if(!l)return;l.length||bad(c,at,"is empty");let n=cost(l);n>LIMITS.steps&&bad(c,at,`comes to ${n} steps with eve\
-rything that repeats, ${LIMITS.steps} is the most`),inside(l,at,(x,p)=>{(x.who==="them"||[x.to,x.at].some(y=>typeof y=="string"&&y.endsWith("them"))||x.do==="if"&&x.is.mood)&&!them&&
-bad(c,p,'speaks of "them", but nobody else is in this. That works in "together"'),(x.do==="play"||x.do==="keep")&&(x.who!=="them"?anim(x.what,`${p}.what`):!Object.hasOwn(STATES,x.what)&&
-!x.or&&bad(c,`${p}.what`,`the other one may not have "${x.what}". Add "or" with a state everybody has, like "party"${maybe(x.what,Object.keys(STATES)).replace(". Did",", or did")}`)),
-(x.do==="throw"||x.do==="show")&&pic2(x.picture,`${p}.picture`),x.do==="throw"&&(x.at||"ahead")===(x.who||"me")&&bad(c,`${p}.at`,"can't be the one who throws"),x.do==="if"&&outfit(
-x.is.wears,`${p}.is.wears`),["walk","run","jump","fly","turn"].includes(x.do)&&typeof x.to=="string"&&new RegExp(`${x.who||"me"}$`).test(x.to)&&x.to!=="start"&&bad(c,`${p}.to`,`can\
-'t be "${x.to}" for ${x.who==="them"?"them":"your own mascot"}`)})},act=(x,at,need=!0)=>{anim(x.play,`${at}.play`),run(x.steps,`${at}.steps`),need&&!x.play&&!x.steps&&!anims.includes(
-x.id)&&bad(c,at,'does nothing: give it "play" or "steps"')};m.things?.forEach((x,i)=>{pic2(x.picture,`things[${i}].picture`),anim(x.use,`things[${i}].use`),run(x.steps,`things[${i}\
-].steps`)}),m.foods?.forEach((x,i)=>pic2(x.picture,`foods[${i}].picture`)),m.foods?.length&&m.foods.every(x=>x.rarity)&&bad(c,"foods","all cost coins. One has to be there from the \
-start"),m.outfits?.forEach((x,i)=>{let p=`outfits[${i}]`;pic2(x.picture,`${p}.picture`),x.id==="plain"&&bad(c,`${p}.id`,`can't be "plain", that is what it wears without anything`),
-(x.on==="full"?!x.sheet&&!x.picture:x.on&&!x.picture)&&bad(c,p,x.on==="full"?'needs a "sheet" or a "picture"':'needs a "picture"'),x.sheet&&x.on!=="full"&&tip(c,`${p}.sheet`,'is on\
-ly for "on": "full"')}),m.colours?.forEach((x,i)=>x.id==="own"&&bad(c,`colours[${i}].id`,`can't be "own", that is the colour it is drawn in`)),m.secrets?.forEach((x,i)=>{act(x,`sec\
-rets[${i}]`,!x.on),outfit(x.wear,`secrets[${i}].wear`)}),m.tricks?.forEach((x,i)=>act(x,`tricks[${i}]`)),m.when?.forEach((x,i)=>{outfit(x.if?.wears,`when[${i}].if.wears`);let other=[
-"arrives","secret"].includes(x.on);x.of&&!other&&tip(c,`when[${i}].of`,`does nothing for "${x.on}"`),x.of?.includes(":")&&x.on==="arrives"&&bad(c,`when[${i}].of`,"should only be a \
-mascot here"),run(x.steps,`when[${i}].steps`,x.on==="arrives")}),m.together?.forEach((x,i)=>{outfit(x.if?.wears,`together[${i}].if.wears`),x.with===m.id?bad(c,`together[${i}].with`,
-"is the mascot itself"):x.with&&!TIE.includes(x.with)&&known.length&&!known.includes(x.with)&&tip(c,`together[${i}].with`,`there is no mascot "${x.with}" here right now${maybe(x.with,
-[...known,...TIE])}. The scene waits until it moves in`),x.starts==="them"&&x.with==="everybody"&&bad(c,`together[${i}].starts`,`can't be "them" when it is with everybody`),run(x.steps,
-`together[${i}].steps`,!0)}),m.achievements?.forEach((x,i)=>x.when?.secretsOf?.forEach(y=>m.secrets?.some(s=>s.id===y)||bad(c,`achievements[${i}].when.secretsOf`,`there is no easte\
-r egg "${y}"`))),m.nature?.flies&&!A.fly&&!aseprite&&bad(c,"nature.flies",'needs an animation "fly"'),m.things?.some(x=>x.says)&&!m.sayings?.length&&bad(c,"sayings","is missing: on\
-e of the things says something");let files=[...new Set([m.sheet?.file,...Object.values(m.pictures||{}).map(x=>x.file),...(m.outfits||[]).map(x=>x.sheet)].filter(Boolean))];return{mascot:c.
-problems.some(p=>p.level==="error")?null:m,files,problems:c.problems,draft:m}}function tables(){let seen=new Set,out=[],walk=(type,id2,title)=>{if(!type.fields||seen.has(type))return(type.
-of||[]).forEach(x=>walk(x,id2,title));seen.add(type),out.push({id:id2,title,rows:Object.entries(type.fields).map(([name,[t,about,need]])=>({name,need:!!need,says:t.says,about}))});
-for(let[name,[t]]of Object.entries(type.fields))t!==steps&&walk(t,id2?`${id2}.${name}`:name,`\`${name}\``)},names=(id2,title,about,o)=>out.push({id:id2,title,about,rows:Object.entries(
-o).map(([name,x])=>({name,need:!1,says:"",about:x}))});return walk(MASCOT,"","The file, `mascot.json`"),out.push(...Object.entries(STEPS2).map(([name,x])=>({id:`steps.${name}`,title:`\
-Step \`${name}\``,about:x.about,rows:Object.entries(x.type.fields).map(([n,[t,about,need]])=>({name:n,need:!!need,says:t.says,about}))}))),walk(cond,"if","Conditions, for `if` and \
-`is`"),names("places","Places, for `to`","Or a number: so many drawn pixels forward, a negative one is backward.",PLACES),names("moves","Moves, for `move`","The player moves the dr\
-awing by itself, on top of the animation.",MOTIONS),names("states","Moments","An animation with one of these names, or with it in its `for`, plays then. All are optional.",STATES),
-names("groups","Names for several moments","Draw one of these and it is used wherever you have drawn nothing closer.",GROUPS),names("events","What `when` can wait for","After `on`:\
- it does your steps when this happens.",EVENTS),out}var schema=()=>({$schema:"https://json-schema.org/draft/2020-12/schema",title:"A custom mascot",...(s=>({...s,properties:{$schema:{
-type:"string"},...s.properties}}))(MASCOT.schema()),$defs:{steps:{type:"array",maxItems:100,items:{oneOf:Object.entries(STEPS2).map(([k,x])=>{let s=x.type.schema();return{...s,description:x.
-about,properties:{do:{const:k},...s.properties},required:["do",...s.required]}})}}}});var INK3={k:"#2b2433",r:"#e2495b",R:"#a82c47",p:"#ff8fa8",y:"#ffd45e",Y:"#d99526",w:"#ffffff",c:"#f1e3c4",g:"#6fbf5a",G:"#3f8449",b:"#6cc4ec",B:"#3f86c0",o:"#c98647",O:"#8a5428"},picture3=(...rows)=>{
+"things","foods","outfits","colours","secrets","tricks","together","achievements"],cost=(l=[])=>l.reduce((n,x)=>n+1+(x.do==="repeat"?(x.times||1)*cost(x.steps):x.do==="all"?cost(x.
+steps):x.do==="one-of"?Math.max(0,...(x.lists||[]).map(y=>cost(y))):x.do==="if"?Math.max(cost(x.then),cost(x.else)):0),0),inside=(l,at,fn)=>l.forEach((x,i)=>{let p=`${at}[${i}]`;fn(
+x,p),x.steps&&inside(x.steps,`${p}.steps`,fn),x.lists?.forEach((y,k)=>inside(y,`${p}.lists[${k}]`,fn)),x.then&&inside(x.then,`${p}.then`,fn),x.else&&inside(x.else,`${p}.else`,fn)});
+function check(raw,{taken=[],known=[],aseprite=!1}={}){let c={problems:[]},m=MASCOT.check(raw,"",c);if(!m)return{mascot:null,problems:c.problems};m.format>FORMAT&&bad(c,"format",`i\
+s ${m.format}, this version knows ${FORMAT}. The mascot is newer than the plugin: update the plugin`),taken.includes(m.id)&&bad(c,"id",`can't be "${m.id}", that is one of the built\
+-in mascots`),m.sheet&&!m.sheet.cell&&!m.sheet.aseprite&&bad(c,"sheet.cell","is missing: how large is one picture, like [48, 48]?");let k=m.sheet?.shrink||1;for(let[i,n]of(m.sheet?.
+cell||[]).entries())n/k>LIMITS.cell&&bad(c,`sheet.cell[${i}]`,`is ${n}, the largest is ${LIMITS.cell}. Add "shrink": ${Math.ceil(n/LIMITS.cell)} to make it smaller`);let A=m.animations||
+{};if(m.animations&&!aseprite)for(let x of["idle","walk"])!A[x]&&!c.problems.some(p=>p.at.startsWith(`animations.${x}`))&&bad(c,`animations.${x}`,"is missing. Every mascot needs id\
+le and walk");for(let[n,a2]of Object.entries(A)){let p=`animations.${n}`,l=Array.isArray(a2.frames)?a2.frames.length:a2.frames;a2.row===void 0&&!aseprite&&bad(c,`${p}.row`,"is miss\
+ing: which row of the sheet?"),a2.fps&&a2.times&&tip(c,`${p}.fps`,'does nothing beside "times"'),l&&a2.times&&a2.times.length!==l&&a2.times.length!==1&&bad(c,`${p}.times`,`has ${a2.
+times.length} entries, but there are ${l} pictures`),l&&(a2.intro||0)+(a2.outro||0)>=l&&bad(c,`${p}.intro`,"and outro leave nothing in between that could go on and on"),!Object.hasOwn(
+STATES,n)&&!Object.hasOwn(GROUPS,n)&&!a2.for&&(a2.own=!0)}for(let l of LISTS){let seen=new Set;m[l]?.forEach((x,i)=>{x.id&&seen.has(x.id)&&bad(c,`${l}[${i}].id`,`"${x.id}" is there\
+ twice`),seen.add(x.id)})}let anims=[...Object.keys(A),...Object.keys(STATES)],pics=[...PICTURES,...Object.keys(m.pictures||{})],wear=(m.outfits||[]).map(x=>x.id),anim=(x,at)=>x&&!anims.
+includes(x)&&!aseprite&&bad(c,at,`there is no animation "${x}"${maybe(x,anims)}`),pic2=(x,at)=>x&&!pics.includes(x)&&bad(c,at,`there is no picture "${x}"${maybe(x,pics)}`),outfit=(x,at)=>x&&
+!wear.includes(x)&&bad(c,at,`there is no outfit "${x}"${maybe(x,wear)}`),run=(l,at,them)=>{if(!l)return;!l.length&&!c.problems.some(p=>p.at.startsWith(at))&&bad(c,at,"is empty");let n=cost(
+l);n>LIMITS.steps&&bad(c,at,`comes to ${n} steps with everything that repeats, ${LIMITS.steps} is the most`),inside(l,at,(x,p)=>{(x.who==="them"||[x.to,x.at].some(y=>typeof y=="str\
+ing"&&y.endsWith("them"))||x.do==="if"&&x.is?.mood)&&!them&&bad(c,p,'speaks of "them", but nobody else is in this. That works in "together"'),(x.do==="play"||x.do==="keep")&&(x.who!==
+"them"?anim(x.what,`${p}.what`):!Object.hasOwn(STATES,x.what)&&!x.or&&bad(c,`${p}.what`,`the other one may not have "${x.what}". Add "or" with a state everybody has, like "party"${maybe(
+x.what,Object.keys(STATES)).replace(". Did",", or did")}`)),(x.do==="throw"||x.do==="show")&&pic2(x.picture,`${p}.picture`),x.do==="throw"&&(x.at||"ahead")===(x.who||"me")&&bad(c,`${p}\
+.at`,"can't be the one who throws"),x.do==="if"&&outfit(x.is?.wears,`${p}.is.wears`),["walk","run","jump","fly","turn"].includes(x.do)&&typeof x.to=="string"&&new RegExp(`${x.who||
+"me"}$`).test(x.to)&&x.to!=="start"&&bad(c,`${p}.to`,`can't be "${x.to}" for ${x.who==="them"?"them":"your own mascot"}`)})},act=(x,at,need=!0)=>{anim(x.play,`${at}.play`),run(x.steps,
+`${at}.steps`),need&&!x.play&&!x.steps&&!anims.includes(x.id)&&bad(c,at,'does nothing: give it "play" or "steps"')};m.things?.forEach((x,i)=>{pic2(x.picture,`things[${i}].picture`),
+anim(x.use,`things[${i}].use`),run(x.steps,`things[${i}].steps`)}),m.foods?.forEach((x,i)=>pic2(x.picture,`foods[${i}].picture`)),m.foods?.length&&m.foods.every(x=>x.rarity)&&bad(c,
+"foods","all cost coins. One has to be there from the start"),m.outfits?.forEach((x,i)=>{let p=`outfits[${i}]`;pic2(x.picture,`${p}.picture`),x.id==="plain"&&bad(c,`${p}.id`,`can't\
+ be "plain", that is what it wears without anything`),(x.on==="full"?!x.sheet&&!x.picture:x.on&&!x.picture)&&bad(c,p,x.on==="full"?'needs a "sheet" or a "picture"':'needs a "pictur\
+e"'),x.sheet&&x.on!=="full"&&tip(c,`${p}.sheet`,'is only for "on": "full"')}),m.colours?.forEach((x,i)=>x.id==="own"&&bad(c,`colours[${i}].id`,`can't be "own", that is the colour i\
+t is drawn in`)),m.secrets?.forEach((x,i)=>{act(x,`secrets[${i}]`,!x.on),outfit(x.wear,`secrets[${i}].wear`)}),m.tricks?.forEach((x,i)=>act(x,`tricks[${i}]`)),m.when?.forEach((x,i)=>{
+outfit(x.if?.wears,`when[${i}].if.wears`);let other=["arrives","secret"].includes(x.on);x.of&&!other&&tip(c,`when[${i}].of`,`does nothing for "${x.on}"`),x.of?.includes(":")&&x.on===
+"arrives"&&bad(c,`when[${i}].of`,"should only be a mascot here"),run(x.steps,`when[${i}].steps`,x.on==="arrives")}),m.together?.forEach((x,i)=>{outfit(x.if?.wears,`together[${i}].i\
+f.wears`),x.with===m.id?bad(c,`together[${i}].with`,"is the mascot itself"):x.with&&!TIE.includes(x.with)&&known.length&&!known.includes(x.with)&&tip(c,`together[${i}].with`,`there\
+ is no mascot "${x.with}" here right now${maybe(x.with,[...known,...TIE])}. The scene waits until it moves in`),x.starts==="them"&&x.with==="everybody"&&bad(c,`together[${i}].start\
+s`,`can't be "them" when it is with everybody`),run(x.steps,`together[${i}].steps`,!0)}),m.achievements?.forEach((x,i)=>x.when?.secretsOf?.forEach(y=>m.secrets?.some(s=>s.id===y)||
+bad(c,`achievements[${i}].when.secretsOf`,`there is no easter egg "${y}"`))),m.nature?.flies&&!A.fly&&!aseprite&&bad(c,"nature.flies",'needs an animation "fly"'),m.things?.some(x=>x.
+says)&&!m.sayings?.length&&bad(c,"sayings","is missing: one of the things says something");let files=[...new Set([m.sheet?.file,...Object.values(m.pictures||{}).map(x=>x.file),...(m.
+outfits||[]).map(x=>x.sheet)].filter(Boolean))];return{mascot:c.problems.some(p=>p.level==="error")?null:m,files,problems:c.problems,draft:m}}function tables(){let seen=new Set,out=[],
+walk=(type,id2,title)=>{if(!type.fields||seen.has(type))return(type.of||[]).forEach(x=>walk(x,id2,title));seen.add(type),out.push({id:id2,title,rows:Object.entries(type.fields).map(
+([name,[t,about,need]])=>({name,need:!!need,says:t.says,about}))});for(let[name,[t]]of Object.entries(type.fields))t!==steps&&walk(t,id2?`${id2}.${name}`:name,`\`${name}\``)},names=(id2,title,about,o)=>out.
+push({id:id2,title,about,rows:Object.entries(o).map(([name,x])=>({name,need:!1,says:"",about:x}))});return seen.add(cond),walk(MASCOT,"","The file, `mascot.json`"),seen.delete(cond),
+out.push(...Object.entries(STEPS2).map(([name,x])=>({id:`steps.${name}`,title:`Step \`${name}\``,about:x.about,rows:Object.entries(x.type.fields).map(([n,[t,about,need]])=>({name:n,
+need:!!need,says:t.says,about}))}))),walk(cond,"if","Conditions, for `if` and `is`"),names("places","Places, for `to`","Or a number: so many drawn pixels forward, a negative one is\
+ backward.",PLACES),names("moves","Moves, for `move`","The player moves the drawing by itself, on top of the animation.",MOTIONS),names("states","Moments","An animation with one of\
+ these names, or with it in its `for`, plays then. All are optional.",STATES),names("groups","Names for several moments","Draw one of these and it is used wherever you have drawn n\
+othing closer.",GROUPS),names("events","What `when` can wait for","After `on`: it does your steps when this happens.",EVENTS),out}var schema=()=>({$schema:"https://json-schema.org/\
+draft/2020-12/schema",title:"A custom mascot",...(s=>({...s,properties:{$schema:{type:"string"},...s.properties}}))(MASCOT.schema()),$defs:{steps:{type:"array",maxItems:100,items:{
+oneOf:Object.entries(STEPS2).map(([k,x])=>{let s=x.type.schema();return{...s,description:x.about,properties:{do:{const:k},...s.properties},required:["do",...s.required]}})}}}});var INK3={k:"#2b2433",r:"#e2495b",R:"#a82c47",p:"#ff8fa8",y:"#ffd45e",Y:"#d99526",w:"#ffffff",c:"#f1e3c4",g:"#6fbf5a",G:"#3f8449",b:"#6cc4ec",B:"#3f86c0",o:"#c98647",O:"#8a5428"},picture3=(...rows)=>{
 let w=Math.max(...rows.map(r2=>r2.length));return{w,h:rows.length,px:rows.flatMap(r2=>[...r2.padEnd(w,".")].map(c=>INK3[c]||null))}},PICS={gift:picture3("..kk.kk..",".kyykyyk.","..\
 kyyyk..","kkkkkkkkk","krrryrrrk","kkkkykkkk","krrryrrrk","krrryrrRk","krrryrRRk","kkkkkkkkk"),flower:picture3("..kkk..",".kpppk.","kppyppk","kpyyypk","kppyppk",".kpppk.","..kgk..",
 ".kkgkk.","kGkgkGk",".kkgkk.","..kgk.."),egg:picture3("...kkk...","..kwwck..",".kwwwcck.",".kwbwcck.","kwwwwbcck","kwwwwwcck","kwbwwwcck","kcwwwbcck",".kccccck.","..kkkkk.."),cookie:picture3(

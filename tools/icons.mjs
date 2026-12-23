@@ -3,8 +3,9 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { packs } from '../dist/pixel-mascots.mjs';
+import { starter } from './starter.mjs';
 
-for (const p of packs) {
+for (const p of [...packs, (await starter()).pack]) {
   const px = p.draw(p.states.idle[0], 0, { ...p.dress(p.wear[0].id, p.colours[0].id), shadow: false }),
     on = px.flatMap((c, i) => (c ? [[i % p.W, Math.floor(i / p.W)]] : [])),
     xs = on.map(q => q[0]),
