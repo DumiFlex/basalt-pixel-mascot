@@ -24,7 +24,7 @@ import {
   roomFor,
   wearing,
 } from '../player/rules.js';
-import { collect } from '../player/book.js';
+import { achievementsFor, collect } from '../player/book.js';
 import { unitOf } from '../player/util.js';
 
 const here = { ids: ['cobble', 'rollo'], places: ['box', 'floor'] };
@@ -421,4 +421,47 @@ test('somebody new comes with the levels, or for coins before that', () => {
   assert.deepEqual([s.met, s.coins, s.roomPrice], [['cobble', 'gus'], 1, 5]);
   s.save.pets.cobble.xp = levelXp(6);
   assert.equal(s.roomPrice, 0);
+});
+
+test('a legendary piece stays paid in full when it is loaded again', () => {
+  const s = fresh(),
+    dear = packs.flatMap(p => p.wear.filter(w => w.rarity === 'legendary').map(w => [p.id, w]))[0];
+  s.purse.found = 20;
+  s.pets[dear[0]].bought[`wear:${dear[1].id}`] = priceOf(dear[1]);
+  assert.equal(coinsOf(cleanSave(s, packs)), coinsOf(s));
+});
+test('a reward comes only with its award, and stays', () => {
+  const wear = { id: 'postbag', name: 'Postbag', rarity: 'epic', reward: 'shared' },
+    list = packs.map(p => ({ ...p, wear: [...p.wear, wear] })),
+    has = (save, id = 'rollo') => 'wear:postbag' in save.pets[id].bought,
+    make = (packs, kept = {}) => {
+      globalThis.localStorage = { getItem: k => kept[k] ?? null, setItem: (k, v) => (kept[k] = v) };
+      return createMascots({ packs, key: 't', places: [{ id: 'floor' }], t: k => k, starter: true });
+    },
+    m = make(list);
+  m.edit(v => (v.purse.found = 50));
+  m.set({ unlocked: true });
+  assert.equal(priceOf(wear), 0);
+  assert.equal(m.owns('rollo', 'wear', 'postbag'), false);
+  assert.equal(m.buy('rollo', 'wear', 'postbag'), false);
+  assert.equal(has(cleanSave({ pets: { rollo: { xp: 1e6 } } }, list)), false);
+  assert.ok(!achievementsFor(list[0]).some(a => a.when.each?.includes('wear:postbag')));
+  assert.equal(m.award('No such thing'), false);
+  assert.equal(m.award('shared'), true);
+  assert.equal(m.award('shared'), false);
+  assert.ok(list.every(p => m.owns(p.id, 'wear', 'postbag')));
+  assert.equal(m.coins, 50);
+  m.restart();
+  assert.ok(has(m.save));
+  /* two windows, from either side, also when the other one started over since */
+  const later = { ...cleanSave(null, list), anew: 9 };
+  assert.ok(has(mergeSaves(later, m.save, list)) && has(mergeSaves(m.save, later, list)));
+  const other = make(list);
+  other.receive('save', m.save);
+  assert.ok(other.owns('gus', 'wear', 'postbag'));
+  assert.equal(other.award('shared'), false);
+  /* drawn, or added, only after the award */
+  const early = make(packs);
+  assert.equal(early.award('shared'), false);
+  assert.ok(has(cleanSave(early.save, list)));
 });

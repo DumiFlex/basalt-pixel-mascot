@@ -26,6 +26,7 @@ export {
   levelOf,
   isNow,
   mergeSaves,
+  onShow,
   priceOf,
   rarityOf,
   progress,

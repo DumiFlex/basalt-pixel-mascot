@@ -6,6 +6,7 @@
      still()       says whether to hold still; without it the browser's own setting counts
      onPanel(id, tab)  shows a mascot's panel your own way; return true when you did, otherwise show() runs
      coins, owns(pet, kind, id), priceOf(thing), buy(pet, kind, id)   the purse; kind is 'wear', 'colours' or 'foods'
+     award(id)  gives every mascot what its pack has with `reward: id`, for good; true when that was new
      starter   you begin with one mascot of your choice, and the others move in later: met, choose(id), room, next
      quakes()  the element that shakes when something heavy lands (the setting "shake")
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
@@ -18,6 +19,7 @@ import {
   coinsOf,
   dayOf,
   gifts,
+  isAward,
   greet,
   isOn,
   keyOf,
@@ -27,6 +29,7 @@ import {
   priceOf,
   purse,
   putOn,
+  rewards,
   roomAt,
   roomFor,
   wearing,
@@ -117,12 +120,36 @@ export function createMascots({
     /* false when it is theirs already, or there are not enough coins */
     buy(id, kind, what) {
       const x = KINDS.includes(kind) && s.pack(id)?.[kind].find(y => y.id === what);
-      if (!x || !s.writable || s.owns(id, kind, what) || priceOf(x) > s.coins) return false;
+      if (!x || x.reward || !s.writable || s.owns(id, kind, what) || priceOf(x) > s.coins) return false;
       s.edit(v => {
         v.pets[id].bought[keyOf(kind, what)] = priceOf(x);
       });
       s.push();
       return true;
+    },
+    /* Something you did on this page, once and for good: also for those who move in later or get their reward drawn later.
+       One of those on the page shows what it got */
+    award(id) {
+      if (!isAward(id) || s.save.awards.includes(id)) return false;
+      const got = new Map();
+      s.edit(v => {
+        v.awards.push(id);
+        for (const p of packs) got.set(p.id, rewards(p, v.pets[p.id], v.awards));
+      });
+      s.push();
+      const p = s.world?.pets.find(q => got.get(q.id)?.length);
+      if (p)
+        s.world.news(
+          p,
+          t('rewardNew', {
+            what: got
+              .get(p.id)
+              .map(x => x.name)
+              .join(', '),
+          }),
+          'looks',
+        );
+      return [...got.values()].some(l => l.length);
     },
     /* the levels there are, and how many the next one waits for; null when everybody is here */
     get next() {
@@ -199,6 +226,7 @@ export function createMascots({
         for (const p of packs)
           if (!id || p.id === id) v.pets[p.id] = { ...blank.pets[p.id], name: v.pets[p.id].name, again: v.pets[p.id].again + 1 };
         for (const k of Object.keys(v.bonds)) if (!id || k.split('|').includes(id)) delete v.bonds[k];
+        for (const p of packs) rewards(p, v.pets[p.id], v.awards);
         /* what the others wear was paid with its levels too, so nobody ends up owing anything */
         v.purse.made += Math.max(0, -purse(v));
       });
@@ -341,6 +369,7 @@ export function createMascots({
         if (same(next, s.save)) return;
         for (const p of packs) s.save.pets[p.id] = next.pets[p.id];
         s.save.met = next.met;
+        s.save.awards = next.awards;
         s.save.anew = next.anew;
         s.save.bonds = next.bonds;
         s.save.purse = next.purse;

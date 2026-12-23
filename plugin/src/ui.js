@@ -16,6 +16,7 @@ import {
   levelOf,
   progress,
   bought,
+  onShow,
   priceOf,
   rarityOf,
   RARITY,
@@ -727,7 +728,7 @@ export function createUi(React, store, marks, start) {
           h(
             'div',
             { className: 'pxm-grid' },
-            byRarity(list).map(w => {
+            byRarity(list.filter(w => onShow('wear', w, own))).map(w => {
               const { open, price, props } = clothes(w);
               return h(
                 'button',

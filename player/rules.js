@@ -55,6 +55,7 @@ const text = (v, n) =>
         .trim()
         .slice(0, n)
     : '';
+export const isAward = x => typeof x === 'string' && /^[a-z][\w-]{0,40}$/i.test(x);
 const isId = x => /^[a-z][\w-]{0,40}$/i.test(x);
 const count = v => (Number.isFinite(v) ? clamp(Math.floor(v), 0, 1e7) : 0);
 const only = (list, known) => known.filter(x => Array.isArray(list) && list.includes(x));
@@ -138,7 +139,8 @@ export const RARITY = {
   epic: { price: 5, colour: '#7c3fc4', ink: '#ffffff', from: 8 },
   legendary: { price: 8, colour: '#f2b632', ink: '#2a1c04', from: 9 },
 };
-const TIERS = Object.keys(RARITY);
+const TIERS = Object.keys(RARITY),
+  DEAREST = Math.max(...Object.values(RARITY).map(r => r.price));
 export const MASCOT_PRICE = 5,
   /* one more than this a day, at most, on top of the one that is there every day */
   LUCKY = 1;
@@ -147,12 +149,24 @@ export const KINDS = ['wear', 'colours', 'foods'];
 export const levelCoins = level => level - 1 + 2 * Math.floor(level / 5);
 /* what comes with the mascot has no rarity of its own: it is common, and costs nothing */
 export const rarityOf = thing => (Object.hasOwn(RARITY, thing.rarity || '') ? thing.rarity : 'common');
-export const priceOf = thing => (thing.rarity ? RARITY[rarityOf(thing)].price : 0);
+export const priceOf = thing => (thing.rarity && !thing.reward ? RARITY[rarityOf(thing)].price : 0);
 /* the way they hang in a shop: what is there from the start, then from common to legendary */
 export const byRarity = list =>
-  [...list].sort((a, b) => !!priceOf(a) - !!priceOf(b) || TIERS.indexOf(rarityOf(a)) - TIERS.indexOf(rarityOf(b)));
+  [...list].sort((a, b) => !!a.rarity - !!b.rarity || TIERS.indexOf(rarityOf(a)) - TIERS.indexOf(rarityOf(b)));
 export const keyOf = (kind, id) => `${kind}:${id}`;
-export const bought = (kind, thing, own, settings) => settings.unlocked || !priceOf(thing) || keyOf(kind, thing.id) in own.bought;
+export const bought = (kind, thing, own, settings) =>
+  keyOf(kind, thing.id) in own.bought || (!thing.reward && (settings.unlocked || !priceOf(thing)));
+/* A reward (`reward: '<award>'`) is given for something you did on the page they live on, and can't be had any other way.
+   Until then it isn't shown, so nobody looks for a price */
+export const onShow = (kind, thing, own) => !thing.reward || keyOf(kind, thing.id) in own.bought;
+/* what the awards in a save are worth to a mascot: theirs from now on. Gives back what is new */
+export function rewards(pack, own, awards) {
+  const l = KINDS.flatMap(k =>
+    pack[k].filter(x => awards.includes(x.reward) && !(keyOf(k, x.id) in own.bought)).map(x => [k, x]),
+  );
+  for (const [k, x] of l) own.bought[keyOf(k, x.id)] = 0;
+  return l.map(x => x[1]);
+}
 export const purse = save =>
   [...Object.values(save.pets), ...Object.values(save.away)].reduce(
     (n, p) => n + levelCoins(levelOf(p.xp)) - Object.values(p.bought || {}).reduce((a, b) => a + b, 0),
@@ -289,7 +303,7 @@ export const HUNGRY = 90;
 export const hungry = (own, settings) => settings.hunger && own.empty >= HUNGRY;
 
 /* ---- what is saved ----
-   { v, met: [ids of those who moved in], anew: how often everything was started over,
+   { v, awards: [what was earned on the page they live on, for good], met: [ids of those who moved in], anew: how often everything was started over,
      purse: { found: coins found, made: coins to make up for a mascot that started over, rooms: { <id>: paid }, day, lucky: found by luck that day },
      away: the same as pets, for mascots that are not here right now,
      pets: { <id>: { name, xp, bought: { 'wear:<id>': paid }, wear, colour, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], n: { <counter>: n }, day, days } } } */
@@ -319,7 +333,7 @@ const paid = (raw, ok) =>
   Object.fromEntries(
     Object.entries(raw && typeof raw === 'object' ? raw : {})
       .filter(([k]) => ok(k))
-      .map(([k, v]) => [k, Math.min(5, count(v))]),
+      .map(([k, v]) => [k, Math.min(DEAREST, count(v))]),
   );
 const isDay = d => /^\d{4}-\d\d-\d\d$/.test(d);
 const cleanPurse = raw => {
@@ -335,6 +349,7 @@ const cleanPurse = raw => {
 export function cleanSave(raw, packs) {
   const s = raw && typeof raw === 'object' ? raw : {},
     out = { v: 1, met: [], anew: count(s.anew), pets: {}, away: {}, purse: cleanPurse(s.purse), bonds: bonds(s.bonds) };
+  out.awards = Array.isArray(s.awards) ? [...new Set(s.awards.filter(isAward))].slice(0, 40) : [];
 
   for (const p of packs) {
     const q = s.pets?.[p.id] || s.away?.[p.id] || {};
@@ -373,6 +388,7 @@ export function cleanSave(raw, packs) {
             .filter(([, x]) => priceOf(x) && levelOf(own.xp) >= (x.level || RARITY[rarityOf(x)].from))
             .map(([k]) => [k, 0]),
         );
+    rewards(p, own, out.awards);
   }
   /* Mascots that are not here right now, such as one somebody added and took out again: kept as they are for when they
      come back */
@@ -442,5 +458,8 @@ export function mergeSaves(a, b, packs) {
     const late = x.day > y.day ? x : x.day < y.day ? y : x.days > y.days ? x : y;
     [z.day, z.days] = [late.day, late.days];
   }
+  /* an award is for something you did: starting over doesn't take it back */
+  out.awards = [...new Set([...out.awards, ...other.awards])];
+  for (const p of packs) rewards(p, out.pets[p.id], out.awards);
   return out;
 }

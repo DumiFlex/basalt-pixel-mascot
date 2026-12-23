@@ -53,7 +53,7 @@ export function wardrobe(box, pack, { button, isOn, putOn, legend = 'Outfit' }) 
     f.role = 'group';
     f.ariaLabel = l.textContent = name;
     row.append(
-      ...byRarity(list).map(w => {
+      ...byRarity(list.filter(w => !w.reward)).map(w => {
         const b = button(w.name, () => {
           putOn(w.id);
           mark();

@@ -45,9 +45,9 @@ const common = pack => [
   { id: 'grown', name: 'All grown up', how: `Reach level ${MAX_LEVEL}`, when: { level: 'max' } },
 ];
 
-/* all of them. Trying on every hat leaves out what belongs to a season: that would take a year */
+/* all of them. Trying on every hat leaves out what belongs to a season (that would take a year) and what is a reward */
 export const achievementsFor = pack => {
-  const later = pack.wear.filter(w => w.season).map(w => 'wear:' + w.id);
+  const later = pack.wear.filter(w => w.season || w.reward).map(w => 'wear:' + w.id);
   return [...common(pack), ...(pack.achievements || [])].map(a =>
     a.when.each ? { ...a, when: { ...a.when, each: a.when.each.filter(k => !later.includes(k)) } } : a,
   );

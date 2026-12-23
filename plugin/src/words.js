@@ -9,6 +9,7 @@ export const WORDS = {
   coinToday: 'Your coin for today',
   coinFound: 'Look what I found!',
   seasonNew: 'New for the season: {what}',
+  rewardNew: 'A present for you: {what}',
   coins: 'Coins: {n}',
   coinsHelp:
     'Every new level brings a coin, and so does every day you see them. Now and then one of them finds one. The rarer something is, the more it costs. Season clothes are free once their season is here.',
