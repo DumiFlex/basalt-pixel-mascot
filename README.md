@@ -18,7 +18,7 @@ There are 117 animations: waiting, getting peckish, loading a model, thinking, w
 
 A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. He walks on whatever you give him and hangs from what is above.
 
-<p><img src="mascots/rollo/gifs/hello.gif" width="250" alt="Saying hello"> <img src="mascots/rollo/gifs/work-laptop.gif" width="250" alt="At a laptop"> <img src="mascots/rollo/gifs/hang-gum.gif" width="250" alt="Bubble gum, upside down"></p>
+<p><img src="mascots/rollo/gifs/hello.gif" width="200" alt="Saying hello"> <img src="mascots/rollo/gifs/work-laptop.gif" width="200" alt="At a laptop"> <img src="mascots/rollo/gifs/hang-gum.gif" width="200" alt="Bubble gum, upside down"></p>
 
 There are 146 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
 
@@ -26,7 +26,7 @@ There are 146 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rol
 
 A capybara, and the bird that lives on him. He does the lying down, the bird does the work.
 
-<p><img src="mascots/bruno/gifs/work.gif" width="250" alt="The bird types"> <img src="mascots/bruno/gifs/bath.gif" width="250" alt="A hot bath"> <img src="mascots/bruno/gifs/crew.gif" width="250" alt="Giving the little ones a lift"></p>
+<p><img src="mascots/bruno/gifs/work.gif" width="200" alt="The bird types"> <img src="mascots/bruno/gifs/bath.gif" width="200" alt="A hot bath"> <img src="mascots/bruno/gifs/crew.gif" width="200" alt="Giving the little ones a lift"></p>
 
 There are 118 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bruno/gifs).
 
@@ -34,7 +34,7 @@ There are 118 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bru
 
 A goose. He knows what he did.
 
-<p><img src="mascots/gus/gifs/honk.gif" width="250" alt="Honking"> <img src="mascots/gus/gifs/window.gif" width="250" alt="Dragging in a window"> <img src="mascots/gus/gifs/crew.gif" width="250" alt="Marching with the goslings"></p>
+<p><img src="mascots/gus/gifs/honk.gif" width="200" alt="Honking"> <img src="mascots/gus/gifs/window.gif" width="200" alt="Dragging in a window"> <img src="mascots/gus/gifs/crew.gif" width="200" alt="Marching with the goslings"></p>
 
 There are 117 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
 
@@ -42,9 +42,17 @@ There are 117 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/g
 
 A small whale. Everything you lose is probably in him.
 
-<p><img src="mascots/moby/gifs/spout.gif" width="250" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="250" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="250" alt="With his pod"></p>
+<p><img src="mascots/moby/gifs/spout.gif" width="200" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="200" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="200" alt="With his pod"></p>
 
 There are 121 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
+
+## Emojis
+
+The GIFs of Rollo, Bruno, Gus and Moby are cut close around what happens in them, so they work as emojis on Discord. One that is over Discord's 256 KB has a lighter copy in `gifs/small/`.
+
+There are also still ones, 128 x 128 pixels, 22 for each of Rollo, Bruno, Gus and Moby. The pages have them one by one or as a zip.
+
+<p><img src="mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in rainbow colours, laughing"> <img src="mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno with a yuzu on his head"> <img src="mascots/gus/emojis/gus_knife.png" width="64" alt="Gus with a knife"> <img src="mascots/moby/emojis/moby_popcorn.png" width="64" alt="Moby eating popcorn"></p>
 
 ## In DeepSeek Harness
 
@@ -77,7 +85,7 @@ There are 121 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby
 
 | Folder | What is in it |
 | --- | --- |
-| [`mascots/`](mascots) | One folder per mascot: `art.js` (drawings), `pack.js` (what the player needs to know), `secrets.js`, `gifs/`. [How to add one](mascots/README.md) |
+| [`mascots/`](mascots) | One folder per mascot: `art.js` (drawings), `pack.js` (what the player needs to know), `secrets.js`, `gifs/`, `emojis/`. [How to add one](mascots/README.md) |
 | [`player/`](player) | What makes them live on a page: moving, reacting, levels, saving. No libraries |
 | [`plugin/`](plugin) | The DeepSeek Harness plugin |
 | [`dist/`](dist) | The player and all mascots in one file, made by `npm run build` |
@@ -95,6 +103,7 @@ They need Node, and Python with Pillow and NumPy for the pictures.
 node tools/check.js cobble                      # jumps, pop-ins, clipping, stray holes, per animation
 python tools/sheet.py cobble hello:0:20 wave    # frames side by side in sheet.png
 python tools/gifs.py cobble                     # every GIF again
+python tools/emojis.py gus                      # his emojis again
 ```
 
 ## Credits

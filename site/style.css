@@ -38,7 +38,7 @@ footer{border-top:1px solid var(--line);padding-block:26px 40px}footer p{font-si
 .who img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
 .who a:hover { background: var(--s2); color: var(--ink); }
 .who [aria-current] { color: var(--ink); border-color: var(--lava); }
-:is(#all, #use, #crew) { scroll-margin-top: 54px; }
+:is(#all, #use, #crew, #emojis) { scroll-margin-top: 54px; }
 [hidden] { display: none !important; }
 .year { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 24px; }
 .year button { display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: flex-end; padding: 16px 12px 12px; background: var(--s2); border-radius: 4px; }
@@ -63,6 +63,12 @@ footer{border-top:1px solid var(--line);padding-block:26px 40px}footer p{font-si
 .chips [aria-pressed='true'] small { color: var(--ink); }
 .say { margin-bottom: 14px; }
 .g + .main { margin-top: 24px; }
+.g p { display: flex; justify-content: center; gap: 14px; max-width: none; }
+.emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; margin: 20px 0 24px; }
+.emojis a { display: grid; justify-items: center; gap: 6px; padding: 12px 6px 10px; border-radius: 4px; background: var(--s1); color: var(--ink); font-size: 15px; text-align: center; text-decoration: none; }
+.emojis a:hover { background: var(--s2); }
+.emojis img { width: 96px; height: 96px; }
+a.main { display: inline-flex; align-items: center; text-decoration: none; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 pre { font-size: 14px; }
 @media (max-width: 760px) {

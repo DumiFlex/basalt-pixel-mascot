@@ -1,9 +1,11 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, icon as badge, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { FRIENDS } from './friends.js?v=33';
-import { gallery } from './gallery.js?v=33';
-import { wardrobe } from './wardrobe.js?v=33';
+import { FRIENDS } from './friends.js?v=34';
+import { emojis } from './emojis.js?v=34';
+import { gallery } from './gallery.js?v=34';
+import { SMALL } from './small.js?v=34';
+import { wardrobe } from './wardrobe.js?v=34';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;
@@ -79,11 +81,13 @@ const TITLES = about.titles || {};
 const ids = Object.keys(pack.anims), groups = [...new Set(ids.map(k => pack.anims[k].group))], cache = new Map(), seen = new Set();
 const io = new IntersectionObserver(l => l.forEach(e => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))), { rootMargin: '80px' });
 const picture = (k, f) => { const key = `${k} ${f} ${me().wears} ${me().colour}`; let c = cache.get(key); if (!c) { c = make('canvas'); paint(c, pack.W, pack.H, pack.draw(k, f, pack.dress(me().wears, me().colour))); if (cache.size > 6000) cache.clear(); cache.set(key, c); } return c; };
+const gif = (file, textContent) => make('a', { href: `mascots/${id}/gifs/${file}.gif`, download: `${id}_${file.replace('small/', '').replaceAll('-', '_')}.gif`, textContent });
 const put = (c, f) => { const x = c.getContext('2d'); x.clearRect(0, 0, pack.W, pack.H); x.drawImage(picture(c.k, f), 0, 0); };
 document.body.style.setProperty('--shape', `${pack.W}/${pack.H}`);
 $('count').textContent = ids.length;
-$('rows').append(...groups.map(g => { const [title, about] = TITLES[g] || [g, '']; return make('div', { className: 'row' }, make('div', {}, make('h3', { textContent: title }), make('p', { textContent: about })), make('div', { className: 'g' }, ...ids.filter(k => pack.anims[k].group === g).map(k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, () => { show(); perform(k); }, c), make('a', { href: `mascots/${id}/gifs/${k}.gif`, textContent: 'GIF' })); }))); }));
+$('rows').append(...groups.map(g => { const [title, about] = TITLES[g] || [g, '']; return make('div', { className: 'row' }, make('div', {}, make('h3', { textContent: title }), make('p', { textContent: about })), make('div', { className: 'g' }, ...ids.filter(k => pack.anims[k].group === g).map(k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, () => { show(); perform(k); }, c), make('p', {}, gif(k, 'GIF'), ...(SMALL[id]?.includes(k) ? [gif(`small/${k}`, 'Emoji')] : []))); }))); }));
 gallery($('rows'));
+emojis($('faces'), id);
 /* The real thing, not just its picture: a part of a secret plays the secret it is from, a snack gets eaten, a move moves,
    what belongs on the branch goes there, and everything else plays where he is. */
 const lists = k => new RegExp(`["'\`]${k}["'\`]`), scenes = l => l.filter(x => typeof x.play === 'function');
