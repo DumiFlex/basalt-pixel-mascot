@@ -8,6 +8,7 @@ import {
   MAX_HELPERS,
   MAX_LEVEL,
   MAX_THINGS,
+  MAX_VOLUME,
   coloured,
   has,
   hungry,
@@ -22,6 +23,7 @@ import {
 import { say } from './words.js';
 
 const GUIDE = 'https://dumiflex.github.io/pixel-mascots/make.html';
+const CREDITS = 'https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md';
 const TABS = ['care', 'finds', 'looks', 'settings'];
 export function createUi(React, store, marks, start) {
   const h = React.createElement,
@@ -853,14 +855,14 @@ export function createUi(React, store, marks, start) {
           onChange: e => s.set({ [k]: e.target.checked }),
         }),
       );
-    const slide = (k, label, max, help) =>
+    const slide = (k, label, max, help, idle) =>
       h(
         Field,
         { label, help },
         h('input', {
           type: 'range',
           'aria-label': label,
-          disabled: off,
+          disabled: off || idle,
           min: 0,
           max,
           value: v[k],
@@ -940,6 +942,11 @@ export function createUi(React, store, marks, start) {
         ),
       ),
       group(
+        t('sSound'),
+        tick('sound', t('sound'), t('soundHelp')),
+        slide('volume', t('volume'), MAX_VOLUME, undefined, !v.sound),
+      ),
+      group(
         t('sLook'),
         tick('bubbles', t('bubbles')),
         tick('eyes', t('eyes')),
@@ -954,6 +961,21 @@ export function createUi(React, store, marks, start) {
       ),
       h(Again, { off }),
       h('div', null, h('button', { type: 'button', disabled: off, onClick: () => s.reset() }, t('reset'))),
+      ...s.packs.map(
+        p =>
+          (p.basedOn || p.inspiredBy) &&
+          h(
+            'p',
+            { key: p.id },
+            [
+              p.basedOn && t('basedOn', { name: p.name, ...p.basedOn }),
+              p.inspiredBy && t('inspiredBy', { name: p.name, what: p.inspiredBy }),
+            ]
+              .filter(Boolean)
+              .join(' '),
+          ),
+      ),
+      h('p', null, t('credits'), ' ', h('a', { href: CREDITS, target: '_blank', rel: 'noreferrer' }, t('creditsAll'))),
     );
   }
 

@@ -10,6 +10,7 @@ import { Scene } from './scene.js';
 import { Crew } from './little.js';
 import { Ball, Things } from './things.js';
 import { Together } from './together.js';
+import { Sounds } from './sound.js';
 
 const STEP = 28; // px between two cards they just step over
 
@@ -74,6 +75,7 @@ export class World {
     this.things = new Things(this);
     this.crew = new Crew(this);
     this.together = new Together(this);
+    this.sounds = new Sounds(this);
     this.offs = [];
     const on = (name, fn, o) => {
         addEventListener(name, fn, o);
@@ -133,6 +135,7 @@ export class World {
       { passive: true },
     );
     on('keydown', touch, true);
+    for (const e of ['pointerup', 'click', 'keydown']) on(e, q => this.sounds.touch(q), { passive: true, capture: true });
     on(
       'input',
       () => {
@@ -181,6 +184,7 @@ export class World {
       if (!s.bubbles && !p.asking) p.hush();
     }
     this.things.trim(s.things);
+    if (!this.sounds.on) this.sounds.close();
     this.sync();
   }
   /* a mascot was added or taken out while the page is open */
@@ -620,6 +624,7 @@ export class World {
   }
   dispose() {
     this.water?.end();
+    this.sounds.close();
     this.gone = true;
     cancelAnimationFrame(this.raf);
     for (const f of this.offs) f();

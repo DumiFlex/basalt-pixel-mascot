@@ -28,6 +28,7 @@ Start with one, end up with all of them at once.
 - **Moving in.** You choose your first mascot. The others follow as those you have gain levels, or sooner for 5 coins. A setting opens everything right away.
 - **Finds.** Every mascot has its own secrets and achievements. One you have found can be switched off, so that it only plays when you click it.
 - **Your own.** Under Settings, _Add a mascot_ takes a mascot file, a Codex pet, or a sheet from Aseprite. You see it move before it moves in, and read what is wrong when something is. Two animations are enough to begin with, and a list of steps gives it easter eggs, special moves and scenes with the others. [Make one](https://dumiflex.github.io/pixel-mascots/make.html): no programming needed.
+- **Sound.** Off until you switch it on under Settings. Then Gus honks, Moby sings and Bruno's bird tweets, like on an old handheld, with a volume of its own. One sound at a time for all of them, and none while you type, in quiet mode or when you are in another window.
 - **Quiet.** Let them sit still, only peek over the edge, or hide, always or between two hours. By default they hold still while you type.
 
 Gus flies up to your messages and to the cards in the sidebar, Rollo hangs under the title bar, and you can put anybody anywhere. When a page goes away under their feet they fall, and climb back.
@@ -46,7 +47,11 @@ It reads the state of your chats in this window (running, waiting, done), not wh
 
 Mascots you add yourself are files in `pixel-mascots` in your DSH home (`~/.dsh`), so every browser has them. Only you can reach them while signed in. Where DSH has no web server, this browser keeps them. A mascot file holds pictures and a list of steps, and nothing in it is ever run as a program.
 
-Cobble is fan art: the character belongs to the [Basalt](https://github.com/jesdga95/basalt) project. Moby is a fan-made take on the DeepSeek whale. This plugin is not connected to Basalt or DeepSeek. The MIT license covers everything except Cobble's drawings, see NOTICE.md.
+Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek.
+
+Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. Many easter eggs and costumes are a nod to films, games and memes, all in our own drawings: see the [credits](https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md).
+
+The MIT license covers everything except Cobble's drawings, see NOTICE.md.
 
 ## Install
 

@@ -146,6 +146,7 @@ export function createMascots({
       write('settings', wish);
       remote?.write('settings', wish);
       fit();
+      if ('sound' in change || 'volume' in change) s.world?.sounds.sample();
       if (s.open && !s.settings.pets.includes(s.open)) s.open = s.settings.pets[0] || null;
       s.tell();
     },

@@ -167,6 +167,10 @@ export const WORDS = {
   sPlace: 'Where and how much',
   sThings: 'Things and helpers',
   sQuiet: 'Quiet',
+  sSound: 'Sound',
+  sound: 'Sounds, like an old handheld',
+  soundHelp: 'One at a time, and never while you type, in quiet mode or when you are in another window.',
+  volume: 'Volume',
   sLook: 'Behaviour',
   size: 'Size',
   size_small: 'Small',
@@ -239,6 +243,10 @@ export const WORDS = {
   againSureAll: 'Start over with every mascot? This cannot be undone.',
   againYes: 'Yes, start over',
   againNo: 'Keep everything',
+  basedOn: '{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.',
+  inspiredBy: "Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",
+  credits: 'Many easter eggs and costumes are a nod to films, games and memes.',
+  creditsAll: 'All credits',
   forget: 'Send them back to their home spot',
 };
 export const say = (k, v = {}) => (WORDS[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');

@@ -1,6 +1,7 @@
 /* Every mascot has all the player asks for, and every picture in it can be drawn. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { hasIcon, icon, packs } from '../dist/pixel-mascots.mjs';
 import { starter } from '../tools/starter.mjs';
 import { reach } from '../player/book.js';
@@ -158,4 +159,35 @@ test('every achievement has a picture of its own, in colour and in grey', () => 
       assert.equal(p.badge(a.id, true).px.length, 24 * 24);
     }
   }
+});
+
+test('who is based on somebody else says so everywhere', () => {
+  const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8').replace(/<[^>]+>|\[|\]\([^)]*\)/g, '');
+  for (const p of packs.filter(q => q.basedOn))
+    for (const f of [
+      'README.md',
+      'NOTICE.md',
+      'plugin/README.md',
+      'plugin/NOTICE.md',
+      'together.html',
+      p.id === 'cobble' ? 'index.html' : p.id + '.html',
+    ]) {
+      const text = read(f);
+      assert.ok(text.includes(`${p.name} is a fan-made mascot based on ${p.basedOn.what}`), `${p.id} in ${f}`);
+      assert.ok(text.includes(`Not affiliated with ${p.basedOn.owner}.`), `${p.id} in ${f}`);
+    }
+  for (const p of packs.filter(q => q.inspiredBy))
+    for (const f of [
+      'README.md',
+      'NOTICE.md',
+      'CREDITS.md',
+      'plugin/README.md',
+      'plugin/NOTICE.md',
+      'together.html',
+      p.id + '.html',
+    ])
+      assert.ok(
+        read(f).includes(`Some of ${p.name}'s tricks are inspired by ${p.inspiredBy}. Not affiliated with them.`),
+        `${p.id} in ${f}`,
+      );
 });

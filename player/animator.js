@@ -62,6 +62,7 @@ export class Animator {
       f: -1,
       t0: now - (skip ? (this.pack.intro(id) / this.pack.fps(id) / rate) * 1000 : 0),
     });
+    this.begun?.();
     return new Promise(ok => {
       this.done = ok;
     });
@@ -104,6 +105,7 @@ export class Animator {
     this.redraw = false;
     const n = this.f < 0 ? 1 : Math.max(0, f - this.f),
       len = this.length;
+    if (f > this.f) this.heard?.(this.f + 1, Math.min(f, len - 1));
     this.f = f;
     if (f >= len) {
       const id = this.id;
