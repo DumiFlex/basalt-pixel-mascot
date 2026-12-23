@@ -1,6 +1,6 @@
 # Adding a mascot
 
-A mascot is a folder here with up to four plain scripts. `npm run build` finds every folder that has a `pack.js`, and nothing outside the folder has to change.
+A mascot is a folder here with up to five plain scripts. `npm run build` finds every folder that has a `pack.js`, and nothing outside the folder has to change.
 
 | File         | What is in it                                                                                                                     |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -8,8 +8,9 @@ A mascot is a folder here with up to four plain scripts. `npm run build` finds e
 | `secrets.js` | Optional: secrets that need more than one animation                                                                               |
 | `acts.js`    | Optional: special moves people can ask for, `{ id, name, play }`; `play` is an animation or a scene like the ones in `secrets.js` |
 | `pack.js`    | What the player needs to know, left in `PIXEL_MASCOTS.<id>`                                                                       |
+| `sounds.js`  | Optional: what it sounds like                                                                                                     |
 
-The three share one scope, in that order, so `pack.js` can use whatever `art.js` declares. Nothing leaks to other mascots.
+They share one scope, in that order, so `pack.js` can use whatever `art.js` declares. Nothing leaks to other mascots.
 
 Then run:
 
@@ -110,6 +111,23 @@ A mascot that can hang from the top has `hang: { feet, up, walk, states }` as we
 - `dress(wear, colour)`: the options `draw` gets for that look
 - `costume` (optional): the outfit it puts on when everybody plays heroes. Without it, `hero` brings its own
 - `sayings`: lines for things with `says`
+
+### `sounds` (optional)
+
+For people who switch sounds on. Everything is worked out in code, the way an old handheld would play it; there are no files.
+
+```js
+PIXEL_MASCOTS.gus.sounds = {
+  hello: 'honk', // what you hear when you switch sounds on
+  cues: { honk: { 8: 'honk', 26: 'honk' } }, // animation: { frame: sound }
+  make: { honk: k => k.mix([k.chip(0, 0.07, 294), k.chip(0.07, 0.25, 494, { duty: 0.125 })]) },
+};
+```
+
+- `cues`: frames count from where the animation itself begins, without taking a prop out, so they are the ones in `art.js`. One that goes round and round is only heard the first time
+- `make`: `k.chip(start, seconds, pitch, { w, duty, arp, vib, env, g })` is one voice. `w` is `'pulse'`, `'noise'`, `'metal'`, `k.TRI`, or a wave of your own from `k.table(fn)` or `k.throat(pitch, form)`. A pitch or `env` can be a line, `[[0, 300], [1, 500]]`. `k.tune(start, [[note, frames], ...])` plays a melody, and `k.mix(parts, { loud, echo })` puts it all together, as loud as everybody else
+- `coin` `hop` `thump` `knock` `pop` `gulp` `splash` `flap` `whoosh` `tummy` `levelup` `fanfare` are there for everybody (`SHARED` in `player/sound.js`)
+- Leave out what goes on for long, such as walking and working
 
 ### `secrets`
 

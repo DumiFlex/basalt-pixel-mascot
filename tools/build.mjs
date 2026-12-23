@@ -16,9 +16,9 @@ const ids = readdirSync(at('mascots/'), { withFileTypes: true })
   .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 
 /* The drawings are plain scripts, so a page can load one with a script tag. Here each mascot gets a scope of its own.
-   Its files (art, secrets, pack, acts) share that scope and leave the finished pack in PIXEL_MASCOTS. */
+   Its files (art, secrets, pack, acts, sounds) share that scope and leave the finished pack in PIXEL_MASCOTS. */
 const mascot = id =>
-  ['art', 'secrets', 'pack', 'acts']
+  ['art', 'secrets', 'pack', 'acts', 'sounds']
     .filter(f => existsSync(at(`mascots/${id}/${f}.js`)))
     .map(f => read(`mascots/${id}/${f}.js`))
     .join('\n');

@@ -53,6 +53,8 @@ export class Pet {
     this.more.tabIndex = -1; // the keyboard opens the panel from the mascot itself
     el('i', '', this.more).textContent = '\u22ef';
     this.player = new Animator(pack, this.canvas, () => world.still);
+    this.player.begun = () => world.sounds.prepare(pack, this.player.id);
+    this.player.heard = (from, to) => world.sounds.frames(this, from, to);
     this.nextAt = now() + 4000;
     this.dressUp();
     this.pointer();
@@ -184,6 +186,12 @@ export class Pet {
     this.own.at = b > a ? clamp((this.x - a) / (b - a), 0, 1) : 0;
     this.world.store();
   }
+  /* is this because of something you did just now? */
+  get answers() {
+    return (
+      this.asked || !!this.held || ['tap', 'drop'].includes(this.busy) || this.pack.foods.some(f => f.eat === this.player.id)
+    );
+  }
   /* ---- one thing at a time: a new wish ends the old one ----
      An interrupted story is never resumed; what it waits for simply never happens. */
   async go(fn, busy = 'act') {
@@ -195,6 +203,7 @@ export class Pet {
     this.scene?.close();
     this.scene = null;
     this.busy = busy;
+    this.asked = false; // whether you pressed a button for this
     this.clumsy = undefined; // sure to slip, or sure not to
     this.cast = null; // the scene for several it takes part in
     this.item = null;
@@ -956,6 +965,7 @@ export class Pet {
       clearTimeout(soon);
       if (!s.byHand) found();
     }, 'secret');
+    this.asked = !!id && !turn;
   }
   /* one of the things you can ask it for */
   special(id) {
@@ -967,6 +977,7 @@ export class Pet {
       if (typeof a.play === 'function') await stage._(a.play(stage));
       else await this.play(a.play);
     });
+    this.asked = true;
   }
   /* a secret that answers something you did */
   meet(what) {

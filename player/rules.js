@@ -1,6 +1,7 @@
 /* The rules that need no page: settings, levels, and what is saved. */
 export const MAX_THINGS = 8,
   MAX_HELPERS = 8,
+  MAX_VOLUME = 10,
   MAX_LEVEL = 20,
   MAX_SNACKS = 99;
 
@@ -29,6 +30,8 @@ export const DEFAULTS = {
   hunger: true,
   unlocked: false,
   season: true,
+  sound: false,
+  volume: 5,
 };
 export const CHOICES = {
   size: ['small', 'medium', 'large', 'huge'],
@@ -40,7 +43,7 @@ export const CHOICES = {
   quiet: ['off', 'calm', 'peek', 'hidden'],
   panel: ['side', 'window'],
 };
-const SWITCHES = ['bubbles', 'quietTyping', 'eyes', 'through', 'shake', 'snacks', 'hunger', 'season', 'unlocked'];
+const SWITCHES = ['bubbles', 'quietTyping', 'eyes', 'through', 'shake', 'snacks', 'hunger', 'season', 'unlocked', 'sound'];
 
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 export const one = list => list[Math.floor(Math.random() * list.length)];
@@ -65,6 +68,7 @@ export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
   for (const k of SWITCHES) if (typeof s[k] === 'boolean') out[k] = s[k];
   if (Number.isFinite(s.things)) out.things = clamp(Math.round(s.things), 0, MAX_THINGS);
   if (Number.isFinite(s.helpers)) out.helpers = clamp(Math.round(s.helpers), 0, MAX_HELPERS);
+  if (Number.isFinite(s.volume)) out.volume = clamp(Math.round(s.volume), 0, MAX_VOLUME);
   for (const k of ['quietFrom', 'quietTo']) if (isTime(s[k])) out[k] = s[k];
   if (Array.isArray(s.pets)) out.pets = only(s.pets, ids);
   /* secrets that don't play by themselves any more, 'mascot:secret' */

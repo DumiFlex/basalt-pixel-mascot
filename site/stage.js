@@ -152,7 +152,7 @@ $('do').before(surprise(() => { touch = now(); clearStone(); go(egg); }, still))
 const dress = o => { M.opts.outfit = o; marked?.(); scene(); for (const m of extras) m.opts.outfit = o; if (typeof regrid === 'function') regrid(); }, extras = [];
 /* what he can put on comes with the player: a hat, something round the neck and something to hold go together */
 let marked = null;
-Promise.all([import('../dist/pixel-mascots.mjs'), import('./wardrobe.js?v=39')]).then(([{ packs, isOn, putOn }, { wardrobe }]) => {
+Promise.all([import('../dist/pixel-mascots.mjs'), import('./wardrobe.js?v=40')]).then(([{ packs, isOn, putOn }, { wardrobe }]) => {
   const pack = packs.find(p => p.id === 'cobble'), button = (text, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = onclick; return b; };
   marked = wardrobe($('wear'), pack, { button, isOn: x => isOn(pack, M.opts.outfit || 'plain', x), putOn: x => { touch = now(); dress(putOn(pack, M.opts.outfit || 'plain', x)); if (!R.busy || R.asleep) go(r => play('bow', r)); } });
 });
@@ -242,7 +242,7 @@ $('count').textContent = ANIMS.length;
 $('rows').innerHTML = groups.map(g => `<div class="row"><div><h3>${g}</h3><p>${ABOUT[g] || ''}</p></div><div class="g">${ANIMS.filter(k => A[k].group === g).map(k => `<div><button type="button" data-k="${k}"><canvas width="${W}" height="${H}"></canvas>${A[k].name}</button><a href="mascots/cobble/gifs/${k}.gif">GIF</a></div>`).join('')}</div></div>`).join('');
 const look = () => ({ outfit: M.opts.outfit }), regrid = () => { cache.clear(); for (const c of $('rows').querySelectorAll('canvas')) paint(c, draw(c.k, A[c.k].item ? PULL + 20 : 20, look())); };
 for (const c of $('rows').querySelectorAll('canvas')) { c.k = c.parentNode.dataset.k; io.observe(c); } regrid();
-import('./gallery.js?v=39').then(({ gallery }) => gallery($('rows')));
+import('./gallery.js?v=40').then(({ gallery }) => gallery($('rows')));
 $('rows').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k) return; touch = now(); clearStone(); stage.scrollIntoView({ block: 'center' }); go(async r => { if (k === 'boulder') return cross(r); if (k === 'moonride') return moon(r); if (EGGS[k]) return EGGS[k](r); if (A[k].speed) { await walk(R.x < wide() / 2 ? wide() - 160 : 120, r, k); return; } if (k === 'fly') return acts.fly(r); if (k === 'peek') return acts.peek(r); if (k === 'stone') return acts.stone(r); if (k === 'crew') return crew(r); if (k === 'fall') { R.y = Math.max(46 * R.S, floor() * .4); place(); R.up = true; return down(r); } await play(k, r, { cycles: A[k].once || A[k].len > 60 || A[k].item ? 1 : 3 }); }); };
 const grid = t => { requestAnimationFrame(grid); if (still) return; for (const c of seen) { const f = Math.floor(t / 1000 * fpsOf(c.k)); if (f === c.f) continue; c.f = f; const g = f % total(c.k), key = c.k + g; let im = cache.get(key); if (!im) { im = document.createElement('canvas'); im.width = W; im.height = H; paint(im, draw(c.k, g, { ...look(), alone: 1, steady: !A[c.k].once })); cache.set(key, im); } const x = c.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(im, 0, 0); } }; requestAnimationFrame(grid);
 for (const s of [1, 2, 3]) { const c = document.createElement('canvas'); c.style.width = W * s + 'px'; c.ariaHidden = 'true'; $('sizes').append(c); const m = new Mascot(c); extras.push(m); m.play(['idle', 'think', 'work'][s - 1], { cycles: 0 }); }

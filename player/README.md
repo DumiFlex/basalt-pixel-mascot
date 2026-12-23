@@ -40,6 +40,7 @@ mascots.world.onMoment('done');
 - **Secrets**: whoever is near watches, and somebody may walk in and take the bow (`twists.js`). `mascots.mute('bruno', 'flood')` stops one that was found from playing by itself, `mascots.mute('bruno', 'flood', false)` lets it again; the list is `settings.muted`. It still counts as found and plays when you ask for it.
 - **Water**: a secret can flood the page (`s.water()`, `water.js`). Everybody lower than the surface swims, or sinks.
 - **Playing together**: when several stand on the same ground they throw parties, race, have snowball fights in winter, dress up as heroes, run from what rolls, and use, kick or steal each other's things. `world.together.play('party', world.pets[0], true)` starts one by hand; `world.together.choices` lists what fits right now.
+- **Sound**: off until somebody sets `sound: true`, best from a click: browsers keep a page silent until you have touched it. `volume` goes from 0 to 10. One sound at a time for everybody, what you do to a mascot answers at once, and what they do by themselves waits for some quiet. Nothing is heard in quiet mode, while you type (`quietTyping`), or when the page isn't in front. The sounds are made in [`sound.js`](sound.js), without any files; which ones there are is up to each pack.
 - **Holding still**: pass `still: () => boolean` when your page has a switch of its own; it is asked every time.
 - **Progress**: `mascots.save`, `wear(id, outfit)`, `colour(id, colour)`, `pet(id)`, `subscribe(fn)`. For lists of secrets and achievements there are `secretsOf(pack, own)` and `achievementsOf(pack, own)`; `icon(pack.id, id, got)` is the picture of an achievement as an image address, `pack.badge(id, got)` the same for `paint()`.
 - **Words**: pass `t: (key, values) => string` for `found` `badge` `snack` `level` `levelCoins` `coin` `coinToday` `coinFound` `seasonNew` `needsYou` `ball` and `open` (the name of the button on each mascot).
@@ -56,6 +57,7 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `pet.js`                | One mascot: moving, reacting, your hand                  |
 | `animator.js`           | Plays the drawings and changes smoothly between them     |
 | `scene.js`              | The stage for secrets                                    |
+| `sound.js`              | Makes the sounds and decides when one is heard           |
 | `plays.js`, `twists.js` | More scenes for several, and other endings for secrets   |
 | `water.js`              | Water over the page                                      |
 | `together.js`           | What they do with each other                             |
