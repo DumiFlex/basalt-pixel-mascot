@@ -17,7 +17,7 @@ Object.assign(own, {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], moment: ['preen', 'yawn', 'flap', 'butterfly', 'puddle', 'sneeze', 'honk', 'nest', 'ball', 'oneleg', 'gum', 'loud', 'selfie'],
     thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'dig'], subagents: ['teach'], calling: ['call'], thanks: ['thanks'], compacting: ['load', 'nest'],
     waiting: ['honk', 'loud', 'wave', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'sulk'], asleep: ['sleep', 'oneleg'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ruffle'], tickle: ['ruffle', 'snap'],
-    hungry: ['hungry', 'tummy', 'wilt', 'beg'], full: ['full'], kick: ['flap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['honk', 'wave', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], air: ['fall'], land: ['land'],
+    hungry: ['hungry', 'tummy', 'wilt', 'beg'], full: ['full'], kick: ['flap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['honk', 'wave', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
     music: ['loud'], scared: ['scared'], snatch: ['snatch'], gobble: ['gobble'], burn: ['burn'], slip: ['slip'], faint: ['ko'], revive: ['getup'], shout: ['honk'], snubbed: ['sulk'], leap: ['leap'], party: ['cheer'], hero: ['hero'], takeoff: ['takeoff'], touchdown: ['touchdown'],
   },
   moves: Object.fromEntries([['walk'], ['run'], ['flee', { hidden: true }], ['chase', { hidden: true }], ['carry'], ['sneak'], ['fly', { level: 2 }], ['glide', { hidden: true }], ['mine', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
@@ -37,6 +37,7 @@ Object.assign(own, {
   mouth: [21, 32],
   swim: { id: 'walk', deep: 9 },                                                                     // when the page is under water (player/water.js)
   crowd: { kong: 'scared', scream: 'scared', knife: 'scared', roll: 'dance', flappy: 'laugh', wall: 'laugh', sling: 'laugh', crate: 'scared', choir: 'dance' }, // how the others take his easter eggs
+  shake: { after: ['tantrum'] }, // held and shaken: what flies off, and what he thinks of it afterwards
   slots: LOOKS,
   dress: (outfit, colour) => ({ outfit, colour }),
   secrets: [

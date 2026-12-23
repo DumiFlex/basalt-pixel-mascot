@@ -40,7 +40,7 @@ PIXEL_MASCOTS.cobble = {
     idle: ['idle', 'idle', 'sway', 'stars'], quiet: ['idle'], moment: ['hatslip', 'relight', 'chip', 'yawn', 'firefly', 'twirl', 'sneeze', 'glow', 'cairn', 'pushups', 'solo', 'slam', 'fishing', 'marshmallow', 'bubble'],
     thinking: ['think', 'ponder', 'deep', 'guess'], writing: ['work', 'scribe', 'turbo', 'juggle', 'gauge'], tool: ['read', 'search', 'cast'], subagents: ['conduct'], calling: ['tapcall'], thanks: ['cheer'], compacting: ['quantize', 'charge', 'load'],
     waiting: ['wave', 'ask', 'knock', 'tap-foot'], done: ['fireworks', 'hattoss', 'dance'], failed: ['cold', 'dizzy', 'grumpy', 'overload'], asleep: ['sleep', 'campfire'], tale: ['tale'], waking: ['wake', 'stretch'], tap: ['hearts', 'bow'], tickle: ['giggle', 'pop'],
-    hungry: ['rumble', 'crave', 'lowfire', 'plate', 'tempted'], full: ['stuffed', 'hearts', 'crystals'], kick: ['giggle'], growing: ['charge', 'glow'], hello: ['hello'], coin: ['coin'], meet: ['bow', 'hearts', 'wave', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], air: ['fall'], land: ['land'],
+    hungry: ['rumble', 'crave', 'lowfire', 'plate', 'tempted'], full: ['stuffed', 'hearts', 'crystals'], kick: ['giggle'], growing: ['charge', 'glow'], hello: ['hello'], coin: ['coin'], meet: ['bow', 'hearts', 'wave', 'dance'], give: ['give'], take: ['take'], woozy: ['dizzy'], drag: ['drag'], shaken: ['shaken'], air: ['fall'], land: ['land'],
     music: ['solo'], scared: ['scared'], faint: ['ko'], revive: ['getup'], leap: ['leap'], party: ['cheer-all'], hero: ['hero'], slip: ['slip'], catch: ['fish-show'], robbed: ['fish-robbed'], stomp: ['slam'], // for scenes with the others
   },
   moves: { walk: { id: 'walk', speed: 1.5 }, run: { id: 'run', speed: 3 }, carry: { id: 'carry', speed: 3 }, roll: { id: 'roll', speed: A.roll.speed, level: 2 }, slide: { id: 'slide', speed: A.slide.speed || 3.5, wear: ['santa', 'frost', 'woolly'], ice: true }, boulder: { id: 'boulder', speed: 4.4, hidden: true }, flee: { id: 'flee', speed: 3, hidden: true } },
@@ -56,6 +56,7 @@ PIXEL_MASCOTS.cobble = {
   mouth: [5, 15], bald: 'none', hot: true,                                                   // for the scenes with the others: where his mouth is, what he wears without a hat, and that water boils around him
   swim: { sinks: true, after: 'sneeze', say: 'Rocks do not float.' },                                // when the page is under water (player/water.js)
   crowd: { lava: 'scared', green: 'scared', rps: 'laugh', press: 'scared', moai: 'laugh', space: 'scared', dragon: 'scared', giant: 'scared', melt: 'scared', chase: 'laugh', party: 'dance', joke: 'laugh', broom: 'laugh', snowball: 'laugh' }, // how the others take his easter eggs
+  shake: { bits: ['#6d6a7a', '#8a8494', '#4a4756', L1], after: ['grumpy', 'relight'] }, // held and shaken: what flies off, and what he thinks of it afterwards
   slots: SLOTS,
   colours: [{ id: 'lava', name: 'Lava', swatch: L1 }, { id: 'blue', name: 'Blue flame', swatch: turned(L1, LAVA.blue), rarity: 'common' }, { id: 'green', name: 'Green flame', swatch: turned(L1, LAVA.green), rarity: 'uncommon' }, { id: 'violet', name: 'Violet flame', swatch: turned(L1, LAVA.violet), rarity: 'rare' }],
   dress: (outfit, lava) => ({ outfit, lava }),

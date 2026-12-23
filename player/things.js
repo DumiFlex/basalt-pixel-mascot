@@ -21,7 +21,17 @@ export class Things {
     return clamp(x, s.x0 + edge, Math.max(s.x0 + edge, s.x1 - edge));
   }
   /* puts something down beside a mascot; a meal can't be clicked, and there is only one */
-  drop(pet, thing, { x = pet.x + pet.dir * pet.lays, falls = false, meal = false } = {}) {
+  drop(
+    pet,
+    thing,
+    {
+      x = pet.x + pet.dir * pet.lays,
+      falls = false,
+      meal = false,
+      on = pet.key,
+      alt = falls && !this.world.still ? 130 : 0,
+    } = {},
+  ) {
     const w = this.world,
       pic = pet.pack.thing(thing.id);
     if (!meal) this.trim(Math.max(1, w.settings.things) - 1);
@@ -33,10 +43,10 @@ export class Things {
         pet,
         thing,
         x,
-        surface: pet.key,
+        surface: on,
         live: true,
         born: now(),
-        alt: falls && !w.still ? 130 : 0,
+        alt,
         v: 0,
         w: pic.w,
         h: pic.h,
@@ -62,7 +72,7 @@ export class Things {
     return t;
   }
   /* A coin on the floor. It is in the purse already: picked up by a click, or by itself after a while */
-  coin(pet, x) {
+  coin(pet, x, { on = pet.key, alt = 0 } = {}) {
     const w = this.world,
       b = el('button', 'pxm-thing pxm-coin', w.layer),
       t = {
@@ -70,10 +80,10 @@ export class Things {
         c: el('canvas', 'pxm-art', b),
         pet,
         x,
-        surface: pet.key,
+        surface: on,
         live: true,
         born: now(),
-        alt: 0,
+        alt,
         v: 0,
         w: COIN.w,
         h: COIN.h + 1, // as high as it lies in the drawing

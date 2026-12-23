@@ -17,7 +17,7 @@
   import { createMascots, packs, css } from '../dist/pixel-mascots.mjs';
   document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
   const $ = id => document.getElementById(id), words = { found: 'You found: {name}', badge: 'Achievement: {name}', snack: 'I got a snack: {name}', level: 'Level {n}!', levelWith: 'Level {n}! New: {what}', needsYou: 'A chat needs you', ball: 'Ball', open: 'Open {name}' };
-  const m = createMascots({ packs, key: 'pxm-play', places: [{ id: 'box', elements: () => [$('box')] }, { id: 'card', elements: () => [$('card')] }, { id: 'floor' }, { id: 'under', hang: true, elements: () => [$('card')] }, { id: 'ceiling', hang: true }], t: (k, v = {}) => words[k].replace(/\{(\w+)\}/g, (_, n) => v[n]), defaults: { places: ['box', 'floor', 'card', 'under', 'ceiling'] } });
+  const m = createMascots({ packs, key: 'pxm-play', places: [{ id: 'box', elements: () => [$('box')] }, { id: 'card', elements: () => [$('card')] }, { id: 'floor' }, { id: 'under', hang: true, elements: () => [$('card')] }, { id: 'ceiling', hang: true }], t: (k, v = {}) => (words[k] || k).replace(/\{(\w+)\}/g, (_, n) => v[n]), defaults: { places: ['box', 'floor', 'card', 'under', 'ceiling'] } });
   m.mount($('layer')); window.m = m;
   const fill = (e, l) => e.replaceChildren(...l.map(x => new Option(x)));
   fill($('who'), packs.map(p => p.id)); const pick = () => { const p = m.pack($('who').value); fill($('secret'), ['secret', ...p.secrets.map(s => s.id)]); }; pick();

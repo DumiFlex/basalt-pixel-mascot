@@ -39,6 +39,8 @@ export const STATES = {
   tap: 'You clicked it',
   tickle: 'You clicked it many times',
   drag: 'You carry it',
+  shaken: 'You hold it and shake it. Without it: drag, only faster',
+  woozy: 'It is dizzy from that. Without it: failed',
   air: 'Falling or jumping',
   land: 'Its feet touch the ground',
   kick: 'Kicks or throws something',
@@ -202,6 +204,7 @@ const list = (of, max, min = 0) => ({
       .map((x, i) => of.check(x, `${at}[${i}]`, c))
       .filter(x => x !== undefined);
   },
+  of: [of],
   schema: () => ({ type: 'array', items: of.schema(), maxItems: max, ...(min && { minItems: min }) }),
   says: `list of: ${of.says}`,
 });
@@ -228,6 +231,7 @@ const map = (of, max, key = id) => ({
     }
     return out;
   },
+  of: [of],
   schema: () => ({ type: 'object', additionalProperties: of.schema() }),
   says: `names, each with: ${of.says}`,
 });
@@ -269,6 +273,7 @@ const either = (...l) => ({
     const x = l.find(([is]) => is(v));
     return x ? x[1].check(v, at, c) : bad(c, at, `should be ${l.map(y => y[1].says).join(', or ')}, not ${show(v)}`);
   },
+  of: l.map(x => x[1]),
   schema: () => ({ anyOf: l.map(x => x[1].schema()) }),
   says: l.map(x => x[1].says).join(', or '),
 });
@@ -475,6 +480,9 @@ const when = {
   },
   schema: () => WHEN.schema(),
   says: 'what has to be reached',
+  get fields() {
+    return WHEN.fields;
+  },
 };
 const WHEN = object({
   count: [
@@ -876,11 +884,55 @@ export function check(raw, { taken = [], known = [], aseprite = false } = {}) {
   return { mascot: c.problems.some(p => p.level === 'error') ? null : m, files, problems: c.problems, draft: m };
 }
 
+/* the whole format as tables, for the guide: [{ id, title, about, rows: [{ name, need, says, about }] }]. Backticks are code */
+export function tables() {
+  const seen = new Set(),
+    out = [],
+    walk = (type, id, title) => {
+      if (!type.fields || seen.has(type)) return (type.of || []).forEach(x => walk(x, id, title));
+      seen.add(type);
+      out.push({
+        id,
+        title,
+        rows: Object.entries(type.fields).map(([name, [t, about, need]]) => ({ name, need: !!need, says: t.says, about })),
+      });
+      for (const [name, [t]] of Object.entries(type.fields)) if (t !== steps) walk(t, id ? `${id}.${name}` : name, `\`${name}\``);
+    },
+    names = (id, title, about, o) =>
+      out.push({ id, title, about, rows: Object.entries(o).map(([name, x]) => ({ name, need: false, says: '', about: x })) });
+  walk(MASCOT, '', 'The file, `mascot.json`');
+  out.push(
+    ...Object.entries(STEPS).map(([name, x]) => ({
+      id: `steps.${name}`,
+      title: `Step \`${name}\``,
+      about: x.about,
+      rows: Object.entries(x.type.fields).map(([n, [t, about, need]]) => ({ name: n, need: !!need, says: t.says, about })),
+    })),
+  );
+  walk(cond, 'if', 'Conditions, for `if` and `is`');
+  names('places', 'Places, for `to`', 'Or a number: so many drawn pixels forward, a negative one is backward.', PLACES);
+  names('moves', 'Moves, for `move`', 'The player moves the drawing by itself, on top of the animation.', MOTIONS);
+  names(
+    'states',
+    'Moments',
+    'An animation with one of these names, or with it in its `for`, plays then. All are optional.',
+    STATES,
+  );
+  names(
+    'groups',
+    'Names for several moments',
+    'Draw one of these and it is used wherever you have drawn nothing closer.',
+    GROUPS,
+  );
+  names('events', 'What `when` can wait for', 'After `on`: it does your steps when this happens.', EVENTS);
+  return out;
+}
+
 /* for editors that help while you type */
 export const schema = () => ({
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   title: 'A custom mascot',
-  ...MASCOT.schema(),
+  ...(s => ({ ...s, properties: { $schema: { type: 'string' }, ...s.properties } }))(MASCOT.schema()),
   $defs: {
     steps: {
       type: 'array',

@@ -9,6 +9,7 @@ import {
   coinsOf,
   coloured,
   easter,
+  festive,
   gifts,
   greet,
   hungry,
@@ -242,6 +243,24 @@ test('a season gives its clothes once, for good, and festivals are worn by thems
   assert.equal(wearing(cobble, own, { season: true }, later), 'plain');
   own.wear = 'pumpkin';
   assert.equal(wearing(cobble, own, {}, later), 'pumpkin');
+});
+test('small things through the season, the whole costume on the day itself', () => {
+  const pack = {
+      wear: [
+        { id: 'plain' },
+        { id: 'bat', season: 'halloween', rarity: 'common' },
+        { id: 'web', season: 'halloween', rarity: 'common' },
+        { id: 'ghost', season: 'halloween', rarity: 'epic' },
+        { id: 'hearts', season: 'valentine', rarity: 'epic' },
+      ],
+      slots: { full: ['ghost', 'hearts'] },
+    },
+    on = (m, d) => festive(pack, { season: true }, new Date(2027, m - 1, d))?.id;
+  assert.deepEqual([on(10, 20), on(10, 21)].sort(), ['bat', 'web']);
+  assert.equal(on(10, 31), 'ghost');
+  assert.equal(on(2, 8), 'hearts');
+  assert.equal(on(11, 5), undefined);
+  assert.equal(festive(pack, {}, new Date(2027, 9, 31)), undefined);
 });
 test('what a level had opened before there were coins stays open', () => {
   const s = cleanSave({ pets: { cobble: { xp: levelXp(6), wear: 'tophat' } } }, packs);

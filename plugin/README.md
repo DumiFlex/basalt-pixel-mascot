@@ -24,7 +24,7 @@ Start with one, end up with all of them at once.
 - **Together.** They throw parties, race, have snowball fights, dress up as heroes, run from Cobble's boulder and Rollo's yarn, and use, kick or steal each other's things. They also play hide and seek and football, take baths and group photos, swap hats, watch each other's secrets and steal the show, and end up friends or rivals.
 - **Characters.** Gus chases the others, honks sleepers awake and steals fish (Cobble catches lava fish). Bruno doesn't care, Rollo makes himself invisible, Cobble hits back. Moby sings everybody to sleep, Bruno is good to stand on, and whoever slides over the ice leaves some behind for the others to slip on.
 - **Coins.** Every new level brings a coin, so does every day you see each other, and very rarely a mascot finds one. Outfits, colours and new kinds of snacks cost 1 to 5.
-- **Seasons.** New Year, Valentine's, spring, Easter, summer, autumn, Halloween, Christmas and winter each bring everybody something to wear. It is free once the season is here and stays theirs, or you buy it earlier. On festive days they put it on by themselves.
+- **Seasons.** New Year, Valentine's, spring, Easter, summer, autumn, Halloween, Christmas and winter each bring everybody something to wear. It is free once the season is here and stays theirs, or you buy it earlier. In festive times they put on something small by themselves, another thing every day, and the whole costume on the day itself.
 - **Moving in.** You choose your first mascot. The others follow as those you have gain levels, or sooner for 5 coins. A setting opens everything right away.
 - **Finds.** Every mascot has its own secrets and achievements. One you have found can be switched off, so that it only plays when you click it.
 - **Quiet.** Let them sit still, only peek over the edge, or hide, always or between two hours. By default they hold still while you type.
@@ -43,7 +43,7 @@ It works on its own and next to the Claude Code Style plugin.
 
 It reads the state of your chats in this window (running, waiting, done), not what is written in them. Settings and progress are kept in your DSH profile and in this browser. It sends nothing anywhere.
 
-Cobble is fan art: the character belongs to the [Basalt](https://github.com/jesdga95/basalt) project, which this plugin is not part of.
+Cobble is fan art: the character belongs to the [Basalt](https://github.com/jesdga95/basalt) project. Moby is a fan-made take on the DeepSeek whale. This plugin is not connected to Basalt or DeepSeek. The MIT license covers everything except Cobble's drawings, see NOTICE.md.
 
 ## Install
 
