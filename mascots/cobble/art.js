@@ -393,6 +393,8 @@ function bareTop(d, T, R, lava, P, f) {
 }
 /* what only sits on top of the head doesn't slip down over the eyes when he nods off, as a hat with a brim does */
 const ON_TOP = ['party', 'flowers', 'crown', 'disco', 'quartz', 'cactus', 'beach', 'pudding', 'snow'];
+/* the tops that belong to the body: they don't fly up when he is dropped or shaken, only when something comes out of him */
+const STUCK = ['disco', 'quartz', 'cactus', 'beach', 'cauldron', 'pudding'], OPENS = ['coin', 'hattoss', 'pop', 'crystals', 'dragon', 'scarves'];
 function figure(d, P, o) {
   if (P.hy > 1.5 && ON_TOP.includes(P.hat || o.outfit)) P = { ...P, hy: 1.5 };
   ox = OX + Math.round(P.dx); oy = OY + Math.round(P.dy);
@@ -1071,6 +1073,7 @@ function render(P, o = {}) {
   if (!o.outfit && o.santa) o = { ...o, outfit: 'santa' };
   const d = layer(), { id, g, f, phase, it, k } = P._, a = A[id]; ox = OX; oy = OY; const on = clothes(o), egg = P.hat || P.rod || P.moai; o = { ...o, outfit: on.head, neck: egg ? '' : on.neck }; P.staff = egg ? 'plain' : on.hand || on.head;
   const hero = id === 'hero' && on.full === 'clay'; o.full = hero || !egg ? on.full : null; if (hero) { P.hat = P.bare = undefined; P.rod = 'none'; P.hold = 0; P.big = true; } if (o.full === 'clay') P.clay = 1; else if (egg && on.full) o.outfit = 'plain';
+  if (STUCK.includes(o.full) && phase === 'loop' && !a.under && !OPENS.includes(id)) Object.assign(P, { hy: Math.max(0, P.hy), hx: 0, tilt: 0, tipx: 0, tipy: 0 });
   if (!P.air && o.shadow !== false) { const w = 15 + P.dy * .5; for (let x = Math.round(26 - w); x <= 26 + w; x++) { put(d, x + P.dx, 48, '#0000004d'); if (Math.abs(x - 26) < w - 2) put(d, x + P.dx, 49, '#0000004d'); } }
   const size = a.item || o.steady || a.keep && !o.alone ? 1 : Math.min(1, (P._.left + 1) / 6, o.joined || a.held && !o.alone ? 1 : (P._.age + 1) / 6), props = fn => { if (size >= 1) return fn(d); const t = layer(); fn(t); pieces(d, t, size); };
   if (phase === 'loop' && a.bg) props(l => a.bg(l, g, P, o)); a.always?.(d, f, P, a.item ? k : fire(id, f, o));
