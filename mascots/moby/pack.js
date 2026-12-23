@@ -14,11 +14,11 @@ Object.assign(own, {
     thinking: ['think', 'ponder', 'sink', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'sonar', 'dig'], subagents: ['teach'], calling: ['call'], thanks: ['thanks'], compacting: ['gulp', 'load'],
     waiting: ['wave', 'horn', 'slap', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ruffle'], tickle: ['ruffle', 'squirt'],
     hungry: ['hungry', 'tummy', 'beg', 'wilt'], full: ['full'], kick: ['slap'], growing: ['grow'], hello: ['wave'], meet: ['wave', 'song', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], air: ['fall'], land: ['land'],
-    scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['horn'], stomp: ['slap'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'],
+    music: ['song'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['horn'], stomp: ['slap'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'],
   },
   moves: Object.fromEntries([['walk'], ['run'], ['carry'], ['sneak'], ['roll', { level: 2 }], ['fly', { level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   lifts: { at: 9 },                                                               // his take-off: in the air from frame 9
-  heavy: .5, pranks: { lullaby: 4 },                                                // what he starts with the others
+  heavy: .5, pranks: { lullaby: 4, fountain: 3 },                                                // what he starts with the others
   foods: [{ id: 'shrimp', name: 'Shrimp', eat: 'eat' }, { id: 'krill', name: 'Bowl of krill', eat: 'eat-krill' }, { id: 'kelp', name: 'Kelp', eat: 'eat-kelp' }, { id: 'fish', name: 'Fish', eat: 'eat-fish' }, { id: 'sushi', name: 'Sushi', eat: 'eat-sushi', level: 3 }, { id: 'cone', name: 'Ice cream', eat: 'eat-cone', level: 4 }].map(f => ({ ...f, skip: true })),
   things: [
     { id: 'shell', name: 'Seashell', use: 'listen', quick: true }, { id: 'bottle', name: 'Message in a bottle', use: 'stare', says: true }, { id: 'boat', name: 'Toy boat', use: 'boat', quick: true }, { id: 'duck', name: 'Rubber duck', use: 'duck', quick: true }, { id: 'ball', name: 'Beach ball', use: 'ball', quick: true },
@@ -28,6 +28,9 @@ Object.assign(own, {
   wear: [{ id: 'plain', name: 'Just whale' }, { id: 'sailor', name: 'Sailor hat', level: 2 }, { id: 'bow', name: 'Bow on his tail', level: 2 }, { id: 'snorkel', name: 'Snorkel', level: 3 }, { id: 'scarf', name: 'Tail scarf', level: 3 }, { id: 'winter', name: 'Bobble hat', level: 3, season: 'winter' }, { id: 'tophat', name: 'Top hat', level: 4 }, { id: 'monocle', name: 'Monocle', level: 4 }, { id: 'santa', name: 'Santa hat', level: 4 }, { id: 'ring', name: 'Life ring', level: 5 }, { id: 'party', name: 'Party hat', level: 5 }, { id: 'flowers', name: 'Flowers on his tail', level: 6 }, { id: 'pirate', name: 'Pirate hat', level: 6 }, { id: 'octopus', name: 'Octopus', level: 7 }, { id: 'viking', name: 'Viking helmet', level: 7 }, { id: 'crown', name: 'King of whales', level: 8 }, { id: 'giant', name: 'Big green smasher', level: 9 }, { id: 'sub', name: 'Yellow submarine', level: 10 }],
   colours: [{ id: 'blue', name: 'Blue' }, { id: 'orca', name: 'Orca', level: 2 }, { id: 'beluga', name: 'Beluga', level: 3 }, { id: 'coral', name: 'Coral', level: 4 }, { id: 'narwhal', name: 'Narwhal', level: 5 }, { id: 'mint', name: 'Lagoon', level: 6 }, { id: 'abyss', name: 'Deep sea', level: 7 }].map(c => ({ swatch: SKINS[c.id][0][1], ...c })),
   costume: 'giant', // what he wears among the heroes
+  mouth: [19, 8],
+  swim: { id: 'walk', deep: 9, say: 'Finally.' },                                                    // when the page is under water (player/water.js)
+  crowd: { angry: 'scared', kaiju: 'scared', petunia: 'scared', probe: 'scared', orchestra: 'dance', rainbow: 'dance', fluent: 'laugh', balloon: 'laugh' }, // how the others take his easter eggs
   slots: LOOKS, slotNames: { neck: 'Face and tail' },
   dress: (outfit, colour) => ({ outfit, colour }),
   secrets: [
@@ -41,7 +44,7 @@ Object.assign(own, {
     { id: 'frozen', name: 'It was colder than he thought', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'snowwhale', name: 'A whale made of snow', hint: 'He needs something warm to wear', wear: SNOWY },
   ],
   /* whose easter egg he can take over, and what he makes of it */
-  takesOver: { 'rollo:magic': 'steal-magic', 'gus:ballet': 'steal-ballet', 'bruno:bow': 'steal-bow', 'rollo:chomp': 'steal-chomp' },
+  copies:    { 'rollo:magic': 'steal-magic', 'gus:ballet': 'steal-ballet', 'bruno:bow': 'steal-bow', 'rollo:chomp': 'steal-chomp' },
   achievements: [
     { id: 'spout-25', name: 'Thar he blows', how: 'See his fountain 25 times', when: { count: 'anim:spout', of: 25 } }, { id: 'krill-10', name: 'Only 40 million to go', how: 'Give him 10 bowls of krill', when: { count: 'feed:krill', of: 10 } }, { id: 'bottles-5', name: 'Pen pals', how: 'Give him 5 bottles', when: { count: 'item:bottle', of: 5 } }, { id: 'clams-5', name: 'A whole pod', how: 'Open 5 clams', when: { count: 'item:clam', of: 5 } },
     { id: 'hats', name: 'A hat for every wave', how: 'Try on every hat', when: { each: LOOKS.head.map(c => 'wear:' + c) } },

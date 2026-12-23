@@ -519,6 +519,7 @@ export class World {
     for (const l of [...this.littles]) l.step(t);
     this.toy?.step(dt, t);
     this.things.step(dt);
+    this.water?.step(dt);
     if (t - this.thought < 300) return;
     this.thought = t;
     this.yield(); // it may have walked there while the pointer stood still
@@ -532,6 +533,7 @@ export class World {
     }
   }
   dispose() {
+    this.water?.end();
     this.gone = true;
     cancelAnimationFrame(this.raf);
     for (const f of this.offs) f();

@@ -11,8 +11,9 @@ const SCENES = {
   },
   /* the water rises. He does not mind */
   flood: async s => {
-    const p = s.pet, u = s.u, on = s.ground, top = on.y - 9 * u; await s.walk((on.x0 + on.x1) / 2); s.set('stare'); const sea = s.box(0, s.h, s.w, s.h, `background:linear-gradient(#a9e0eacc 0 ${u}px,#5b9becb0 ${u}px ${4 * u}px,#3568b8b0);`); let level = s.h; const to = async (y, ms) => { const a = level; await s.carry(ms, t => { level = lerp(a, y, smooth(t)); sea.at(0, level); }); };
-    await to(top, 2600); s.set('float'); const crew = [0, 1, 2].map(i => s.actor('swim', 7000, t => ({ x: lerp(-60, s.w + 60 + 52 * u, t) - i * 26 * u, y: top - 5 * u + 1.5 * Math.sin(t * 50 + i), flip: true }), { look: i })), a = p.x; await s.wait(600); await s.walk(on.x0 + 60, 'float'); await s.walk(on.x1 - 60, 'float'); await s.all(crew); await s.walk(a, 'float'); s.set('stare'); await to(s.h, 1800); sea.away(0); await s.play('giggle');
+    const p = s.pet, u = s.u; if (s.still) { await s.play('giggle'); return; } const sea = s.water(), top = sea.top; if (p.y < top + 9 * u) await s.jump(s.world.surface('floor'), p.x);
+    s.set('stare'); await s.all([sea.rise()]); await s.wait(500); s.set('float'); const crew = [0, 1, 2].map(i => s.actor('swim', 7000, t => ({ x: lerp(-60, s.w + 60 + 52 * u, t) - i * 26 * u, y: top - 5 * u + 1.5 * Math.sin(t * 50 + i), flip: true }), { look: i })), a = p.x, side = a > s.w / 2 ? -1 : 1; await s.wait(600);
+    await s.swim(a + side * 70 * u); await s.swim(a - side * 40 * u); await s.all(crew); await s.swim(a); s.set('stare'); await s.all([sea.drain()]); await s.play('giggle');
   },
   /* it rains yuzus, and one of them is made of gold */
   rain: async s => {

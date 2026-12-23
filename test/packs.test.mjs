@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { packs } from '../dist/pixel-mascots.mjs';
 import { reach } from '../player/book.js';
 import { PRANKS } from '../player/pranks.js';
+import { PLAYS } from '../player/plays.js';
+import { TWISTS } from '../player/twists.js';
 
 const STATES = [
   'party',
@@ -59,7 +61,7 @@ for (const p of packs)
       }
     });
     await t.test('what it starts with the others', () => {
-      for (const id in p.pranks || {}) assert.ok(PRANKS[id]?.lead({ pack: p }), `no scene called ${id}`);
+      for (const id in p.pranks || {}) assert.ok((PRANKS[id] || PLAYS[id])?.lead({ pack: p }), `no scene called ${id}`);
       if (p.fishes) {
         p.fishes.first.forEach(known);
         assert.ok(p.states.catch && p.states.robbed && p.fishes.item && p.fishes.at);

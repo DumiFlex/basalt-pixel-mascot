@@ -1,10 +1,12 @@
 /* What they do with each other: scenes for everybody, running from something that rolls, and other people's things.
    Any number of mascots can take part; a pack only has states for it (scared, faint, revive, party, hero), nothing here
    knows who is who. */
-import { clamp, isWinter, one } from './rules.js';
+import { BOND, FRIENDS, RIVALS, clamp, isWinter, one, pair } from './rules.js';
 import { ease, hill, now } from './util.js';
 import { Scene } from './scene.js';
 import { PRANKS, Ice } from './pranks.js';
+import { PLAYS } from './plays.js';
+import { TWISTS } from './twists.js';
 
 const COLOURS = ['#ff5f6d', '#ffd45e', '#5fd0c0', '#c39bff', '#7fd46a', '#6cc4ec'];
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -201,11 +203,34 @@ export const GROUP = {
   },
 };
 
+/* everything somebody has in mind with somebody else */
+const SCENES = { ...PRANKS, ...PLAYS };
+/* what a scene does to how they get along, where it doesn't say so itself */
+const MOODS = {
+  party: 1,
+  heroes: 1,
+  snow: 1,
+  campfire: 2,
+  tower: 1,
+  lullaby: 1,
+  chase: -2,
+  wake: -2,
+  fish: -2,
+};
+const NEAR = 380, // how far away somebody still notices, at normal size
+  TRY = 0.4; // how often an easter egg takes another turn, where there is one for it
+/* one of a list, the ones with more weight more often */
+const pickBy = (l, weight) => {
+  let n = Math.random() * l.reduce((sum, x) => sum + weight(x), 0);
+  return l.find(x => (n -= weight(x)) < 0) ?? l[0];
+};
+
 export class Together {
   constructor(world) {
     this.world = world;
     this.dangers = new Set();
     this.ice = new Ice(world);
+    this.score = new Map(); // who has been at the others lately, and how often
   }
   /* who could join in. asked: you want it now, so whatever they do can wait */
   others(lead, asked = false) {
@@ -226,17 +251,56 @@ export class Together {
     const s = this.world.settings;
     return Object.keys(GROUP).filter(k => k !== 'snow' || (s.season && isWinter(new Date())));
   }
+  /* ---- friends and rivals ---- */
+  /* -12 to 12: 5 is a friend, -5 a rival */
+  mood(p, q) {
+    return this.world.save.bonds[pair(p.id, q.id)] || 0;
+  }
+  bond(p, q, n) {
+    if (!n || p === q) return;
+    const w = this.world,
+      k = pair(p.id, q.id),
+      was = w.save.bonds[k] || 0,
+      is = clamp(was + n, -BOND, BOND);
+    if (is) w.save.bonds[k] = is;
+    else delete w.save.bonds[k];
+    if (is >= FRIENDS && was < FRIENDS) for (const x of [p, q]) w.count(x, 'friend');
+    w.store();
+  }
+  /* what a scene did to those who were in it: how each of them gets along with the one who started it */
+  after(id, lead, pets) {
+    const n = SCENES[id]?.mood ?? MOODS[id] ?? 0;
+    for (const q of pets) {
+      this.bond(lead, q, n);
+      if (n < 0 && (MOODS[id] || SCENES[id])) this.score.set(lead.id, (this.score.get(lead.id) || 0) + 1);
+    }
+  }
+  /* they got their own back */
+  even(q) {
+    this.score.delete(q.id);
+  }
   /* by itself, now and then */
   any(lead) {
-    if (!this.others(lead).length) return;
-    /* what it is like: the one who has something in mind mostly does that */
-    const own = Object.entries(lead.pack.pranks || {}).filter(([id]) => id !== 'wake' && this.ready(id, lead));
-    if (own.length && Math.random() < 0.6) {
-      let n = Math.random() * own.reduce((sum, [, k]) => sum + k, 0);
-      this.play(own.find(([, k]) => (n -= k) < 0)?.[0] || own[0][0], lead);
-    } else if (Math.random() < 0.15 && this.ready('ice', lead)) this.play('ice', lead);
-    else if (Math.random() < 0.5) this.world.meet();
-    else this.play(one(this.choices), lead);
+    const l = this.others(lead);
+    if (!l.length) return;
+    const can = id => this.ready(id, lead),
+      close = l.some(q => this.mood(lead, q) >= FRIENDS),
+      sour = l.some(q => this.mood(lead, q) <= RIVALS),
+      fed = l.some(q => (this.score.get(q.id) || 0) >= 3);
+    const wish = [
+      /* what it is like: the one who has something in mind mostly does that */
+      ...Object.entries(lead.pack.pranks || {}).map(([id, k]) => [id, id === 'wake' ? 0 : k * 4]),
+      ['revenge', fed ? 30 : 0],
+      ['share', close ? 8 : sour ? 5 : 2],
+      ['sit', close ? 8 : 0],
+      ['huff', sour ? 8 : 0],
+      ...['hide', 'goal', 'copy', 'band', 'photo', 'yawn'].map(id => [id, 3]),
+      ['ice', 3],
+    ].filter(([id, k]) => k > 0 && can(id));
+    wish.push(['', 5], ...this.choices.map(id => [id, 2]));
+    const [id] = pickBy(wish, x => x[1]);
+    if (id) this.play(id, lead);
+    else this.world.meet();
   }
   /* Somebody dozed off next to one who can't leave that alone. Not all the time: a nap has to be possible */
   rouse(lead) {
@@ -247,26 +311,29 @@ export class Together {
   }
   /* can this one happen now? With no lead: is there anybody who could start it? */
   ready(id, lead, asked = false) {
-    const make = PRANKS[id];
+    if (id === 'steal') return this.world.pets.length > 1;
+    const make = SCENES[id];
     if (!make) return !!GROUP[id] && !!lead && this.others(lead, asked).length > 0;
     const l = lead ? [lead] : this.world.pets;
     return l.some(p => !p.held && make.lead(p) && this.partners(id, p, asked).length > 0);
   }
   /* do these mascots have what it takes for it? For a button, whatever they are doing now */
   possible(id, ids) {
-    const make = PRANKS[id],
+    if (id === 'steal') return ids.length > 1;
+    const make = SCENES[id],
       l = this.world.packs.filter(p => ids.includes(p.id)).map(pack => ({ pack }));
     return l.some(p => make.lead(p) && l.some(q => q !== p && (!make.with || make.with(q))));
   }
   partners(id, lead, asked) {
-    const make = PRANKS[id];
+    const make = SCENES[id];
     return (make.sleepers && !asked ? this.asleep(lead) : this.others(lead, asked)).filter(p => !make.with || make.with(p));
   }
   asleep(lead) {
     return this.world.pets.filter(p => p !== lead && p.asleep && !p.roof && !p.held && p.key === lead.key);
   }
   play(id, lead, asked = false) {
-    if (PRANKS[id]) return this.prank(id, lead, asked);
+    if (id === 'steal') return this.steal(lead, asked);
+    if (SCENES[id]) return this.prank(id, lead, asked);
     if (!GROUP[id] || this.world.still || !lead) return;
     lead.go(async () => {
       await lead.down();
@@ -276,6 +343,11 @@ export class Together {
       if (!l.length) return;
       await s.gather(l);
       await s._(GROUP[id](s, l));
+      this.after(
+        id,
+        lead,
+        l.map(g => g.pet),
+      );
     }, 'group');
   }
   /* one of the scenes in pranks.js: somebody has something in mind with somebody else */
@@ -289,10 +361,14 @@ export class Together {
     }, 'group');
   }
   async act(id, s, asked) {
-    const make = PRANKS[id],
+    const make = SCENES[id],
       l = this.partners(id, s.pet, asked);
     if (!l.length) return;
-    await s._(make.play(s, make.several ? s.invite(asked) : one(l)));
+    /* friends for the nice ones, rivals for the others */
+    const n = make.mood ?? MOODS[id] ?? 0,
+      who = make.several ? s.invite(asked) : pickBy(l, q => Math.max(1, 6 + Math.sign(n) * this.mood(s.pet, q)));
+    await s._(make.play(s, who));
+    this.after(id, s.pet, make.several ? who.map(g => g.pet).filter(q => !make.with || make.with(q)) : [who]);
   }
   guests(lead, asked, only) {
     return this.others(lead, asked)
@@ -321,6 +397,92 @@ export class Together {
         p.loop(p.idle());
       };
     await stage.all([go(lead), ...guests.map(g => g.do(go))]);
+  }
+
+  /* ---- an easter egg has a crowd ---- */
+  /* Whoever is near and has nothing to do turns round, watches, and has an opinion. `crowd` in the pack of the one on
+     stage says what it is about: { ghost: 'scared', joke: 'laugh', disco: 'dance' } */
+  onStage(p, stage) {
+    const w = this.world;
+    if (w.still) return;
+    this.others(p)
+      .filter(q => Math.abs(q.x - p.x) < NEAR * w.unit + p.half + q.half)
+      .forEach((q, i) => {
+        if (Math.random() < 0.85) setTimeout(() => this.watch(q, p, stage), 700 + i * 350 + Math.random() * 400);
+      });
+  }
+  watch(q, p, stage) {
+    if (!stage.open || !this.others(p).includes(q)) return;
+    const like = p.pack.crowd?.[stage.secret.id],
+      mood = this.mood(q, p),
+      look = () => {
+        if (!p.gone && Math.abs(p.x - q.x) > 8) q.dir = p.x < q.x ? -1 : 1;
+      };
+    q.go(async () => {
+      look();
+      q.loop(q.pick(like === 'dance' ? 'party' : 'quiet'));
+      const t0 = now(),
+        there = () => stage.open && now() - t0 < 20000;
+      let next = t0 + 1500 + Math.random() * 1500;
+      while (there()) {
+        await q.wait(200);
+        look();
+        if (now() < next || like === 'dance') continue;
+        next = now() + 3500 + Math.random() * 3000;
+        await q.act(like === 'laugh' ? 'tickle' : like === 'scared' ? 'scared' : 'meet');
+        q.loop(q.pick('quiet'));
+      }
+      look();
+      if (!p.gone && mood <= RIVALS) await q.act(q.pack.states.snubbed ? 'snubbed' : 'failed');
+      else
+        await q.act(
+          like === 'scared' ? one(['scared', 'waking']) : like === 'laugh' ? 'tickle' : one(['done', 'tickle', 'thanks']),
+        );
+      if (mood > RIVALS && Math.random() < 0.3) this.bond(q, p, 1);
+      /* and then it shows how it would have done it */
+      const own = q.pack.copies?.[`${p.id}:${stage.secret.id}`];
+      if (own && Math.random() < TRY) await q.play(own);
+      await q.back();
+    }, 'watch');
+  }
+  /* ---- somebody walks into it, from twists.js ----
+     Every turn this easter egg could take right now: which twist, who does it, how likely */
+  turns(p, egg, asked = false) {
+    if (egg.on || egg.byHand || this.world.still || p.roof) return [];
+    const drawn = !egg.play || typeof egg.play === 'string',
+      l = this.others(p, asked);
+    return Object.entries(TWISTS).flatMap(([id, t]) =>
+      (t.for ? t.for.includes(`${p.id}:${egg.id}`) : drawn)
+        ? l.filter(q => !t.by || t.by(q)).map(q => ({ id, egg, by: q, often: t.for ? 1 : 0.1 }))
+        : [],
+    );
+  }
+  /* does it take another turn this time? */
+  turn(p, egg) {
+    const l = this.turns(p, egg);
+    if (!l.length || Math.random() > TRY * Math.max(...l.map(x => x.often))) return null;
+    return pickBy(l, x => x.often * (2 - Math.sign(this.mood(p, x.by))));
+  }
+  async twist(stage, { id, egg, by }) {
+    const p = stage.pet,
+      [g] = stage.invite(true, by);
+    if (!g) return;
+    p.cast = p;
+    await stage._(TWISTS[id].play(stage, g, egg.play || egg.id));
+    this.world.count(by, 'stage');
+    if (!TWISTS[id].nice) this.bond(p, by, -1);
+  }
+  /* for a button: somebody starts an easter egg, and somebody else walks into it. Not the same one twice in a row */
+  steal(star, asked = true) {
+    const l = this.world.pets
+      .filter(p => (!star || p === star) && !p.held)
+      .flatMap(p => p.pack.secrets.flatMap(egg => this.turns(p, egg, asked).map(x => ({ ...x, star: p }))));
+    if (!l.length) return;
+    const kinds = [...new Set(l.map(x => x.id))],
+      kind = one(kinds.filter(k => k !== this.stole)) || kinds[0],
+      x = one(l.filter(y => y.id === kind));
+    this.stole = kind;
+    x.star.secret(x.egg.id, x);
   }
 
   /* ---- something that rolls ----
@@ -460,7 +622,7 @@ export class Together {
       await p.walk(t.x + side * (p.half + 4 * w.unit));
       if (!t.live || t.by) return;
       p.dir = t.x > p.x ? 1 : -1;
-      if (Math.random() < (p.pack.steals ?? 0.3)) await this.steal(p, t, owner, free);
+      if (Math.random() < (p.pack.steals ?? 0.3)) await this.grab(p, t, owner, free);
       else {
         /* kicked over to whoever brought it, who may then do something with it */
         const to = free(owner) && owner !== p ? Math.sign(owner.x - t.x) || p.dir : p.dir;
@@ -479,7 +641,8 @@ export class Together {
     });
   }
   /* off with it; whoever brought it runs after, and gets it back */
-  async steal(p, t, owner, free) {
+  async grab(p, t, owner, free) {
+    this.bond(p, owner, -1);
     const w = this.world,
       [a, b] = p.range(),
       to = p.x - a > b - p.x ? a : b,

@@ -1,0 +1,1430 @@
+/* More of what they do with each other, one entry per scene, in the same shape as in pranks.js:
+     lead(p)      who may start it
+     with(p)      who it can be done to
+     several      `play` gets everybody else as guests, not one of them
+     mood         what it does to how they get along: more than 0 brings them together
+   Nothing here knows who is who. What a scene needs from a mascot is in its pack, and props are drawn here. */
+import { clamp, one, pieces, putOn, isOn } from './rules.js';
+import { crisp, ease, hill, lerp, now } from './util.js';
+import { paint } from './animator.js';
+import { BALL, BALL_SIZE } from './things.js';
+
+const rnd = (a, b) => a + Math.random() * (b - a),
+  has = (p, state) => !!p.pack.states[state],
+  anybody = () => true,
+  heavy = p => p.pack.heavy || 0,
+  tough = p => heavy(p) >= 1,
+  size = p => heavy(p) * 1e4 + p.pack.body.w * p.pack.body.h,
+  back = p => (p.pack.body.h - (p.pack.body.over || 0)) * p.cell * 0.86,
+  runs = p => p.pack.moves.flee || p.pack.moves.run || p.pack.moves.walk,
+  face = (p, x) => {
+    p.dir = x < p.x ? -1 : 1;
+  },
+  mix = l =>
+    l
+      .map(x => [Math.random(), x])
+      .sort((a, b) => a[0] - b[0])
+      .map(x => x[1]);
+export const until = (p, ok, most = 8000) => {
+  const t0 = now();
+  return p.every(() => ok() || now() - t0 > most);
+};
+/* tells any of them what to do, whether it started the scene or came along */
+const teller = (s, l) => (p, fn, most) =>
+  p === s.pet ? s._(fn(p)) : (l.find(g => g.pet === p)?.do(fn, most) ?? Promise.resolve());
+const everyone = (s, l) => [s.pet, ...l.map(g => g.pet)];
+export const come = async (x, s, to, kind = 'run') => {
+  if (x.key !== s.pet.key) await x.jump(s.ground, to);
+  else await x.walk(to, kind);
+};
+/* onto somebody or something, in one leap */
+export const hop = async (x, to, y, high, ms = 620) => {
+  const x0 = x.x,
+    y0 = x.y;
+  face(x, to);
+  x.air = true;
+  x.on = '';
+  x.loop(x.pick('leap'));
+  await x.over(ms, t => {
+    x.x = lerp(x0, to, t);
+    x.y = lerp(y0, typeof y === 'function' ? y() : y, t) - high * hill(t);
+  });
+};
+
+/* ---- props ---- */
+export const pic = (w, h, fn) => ({ w, h, px: Array.from({ length: w * h }, (_, i) => fn(i % w, Math.floor(i / w)) || null) });
+export const sketch = (key, ...rows) => {
+  const w = Math.max(...rows.map(r => r.length));
+  return pic(w, rows.length, (x, y) => key[rows[y][x]]);
+};
+const INK = '#2a1a22',
+  WOOD = ['#c08a4e', '#a06a3a', '#8a562f', '#6e4226'];
+const TUB = 17;
+const tub = w =>
+  pic(w, TUB, (x, y) => {
+    const e = Math.min(x, w - 1 - x);
+    if (e < Math.floor(y / 6)) return null;
+    if (e === Math.floor(y / 6) || y === TUB - 1 || (y === 0 && e > 0)) return INK;
+    if (y < 3) return y === 1 ? WOOD[0] : WOOD[1];
+    if (y === 6 || y === 12) return '#d9a441';
+    return x % 9 === 4 ? WOOD[3] : y > 12 ? WOOD[3] : WOOD[x % 9 < 4 ? 1 : 2];
+  });
+const BUSH = pic(46, 25, (x, y) => {
+  const blobs = [
+    [10, 16, 10],
+    [23, 12, 12],
+    [36, 16, 10],
+  ];
+  let near = 9;
+  for (const [a, b, r] of blobs) near = Math.min(near, Math.hypot(x - a, (y - b) * 1.05) - r);
+  if (y > 14) near = Math.min(near, x < 1 || x > 44 ? 9 : -1);
+  if (near > 0) return null;
+  if (near > -1.2 || y === 24) return '#173a24';
+  const berry = (x * 7 + y * 13) % 53 === 0;
+  return berry ? '#ff6b6b' : y < 8 || (x + y * 3) % 11 < 2 ? '#7fd46a' : (x * 5 + y * 7) % 13 < 3 ? '#2f7a3c' : '#49a653';
+});
+const CRATE = pic(42, 25, (x, y) => {
+  const e = Math.min(x, 41 - x, y, 24 - y);
+  if (!e) return INK;
+  if (e < 4) return e === 1 ? WOOD[0] : WOOD[1];
+  if (e === 4) return WOOD[3];
+  const slope = Math.abs((y - 4) * 2 - (x - 4)) < 4;
+  return slope ? WOOD[0] : y % 6 === 2 ? WOOD[3] : WOOD[2];
+});
+const SNOWY = pic(44, 23, (x, y) => {
+  const top = 3 + 5 * Math.abs(Math.sin(x / 7.2)) * (x / 44) + Math.max(0, 7 - x) * 1.6 + Math.max(0, x - 36) * 1.6;
+  if (y < top) return null;
+  return y < top + 1 ? '#7d9cc4' : y < top + 4 ? '#ffffff' : (x + y) % 9 === 0 ? '#c9dcf0' : y > 18 ? '#b9cfe8' : '#e8f1fb';
+});
+const BUCKET = sketch(
+  { k: INK, a: '#c3ccd8', b: '#8b97a8', c: '#667184', w: '#6cc4ec', l: '#c8ecff' },
+  '..kkkkkkkkk..',
+  '.k.........k.',
+  'k...........k',
+  'kkkkkkkkkkkkk',
+  'kwlwwwwwlwwwk',
+  'kaabbbbbbbcck',
+  'kaabbbbbbbcck',
+  '.kabbbbbbcck.',
+  '.kaabbbbbcck.',
+  '..kabbbbcck..',
+  '..kkkkkkkkk..',
+);
+const CAMERA = sketch(
+  { k: INK, a: '#4a4560', b: '#6b6588', l: '#9fdcff', w: '#ffffff', r: '#ff5f6d', o: WOOD[1] },
+  '....kkkkk......',
+  '..kkkaaakkkkkk.',
+  '.kaabbbbbbbbark',
+  '.kabbkkkkbbbbak',
+  '.kabkllwkkbbbak',
+  '.kabklllkkbbbak',
+  '.kabbkkkkbbbbak',
+  '.kaaaaaaaaaaaak',
+  '..kkkkkkkkkkkk.',
+  '......kok......',
+  '......kok......',
+  '.....kookk.....',
+  '.....kokok.....',
+  '....kok.kok....',
+  '....kok.kok....',
+  '...kok...kok...',
+  '...kok...kok...',
+  '..kok.....kok..',
+  '..kok.....kok..',
+  '.kok.......kok.',
+  '.kkk.......kkk.',
+);
+const GOAL = pic(26, 48, (x, y) => {
+  if (y < 3 || x < 3) return y === 0 || x === 0 || (y === 2 && x > 2) || (x === 2 && y > 2) ? '#8e93b5' : '#ffffff';
+  if (x > 26 - 2 - (47 - y) * 0.12) return x < 26 - (47 - y) * 0.12 ? '#c9cde4' : null;
+  return (x + y) % 5 === 0 || (x - y + 60) % 5 === 0 ? '#c9cde488' : null;
+});
+/* what makes room for itself: it comes up out of the ground, and goes back there */
+const put = async (s, l, up = true) => {
+  await s.carry(380, t => {
+    const k = up ? 1 - ease(t) : ease(t);
+    for (const p of l) p.at(p.x, p.y, k * p.h);
+  });
+  if (!up) for (const p of l) p.away(0);
+};
+const stand = (s, picture, x, cls) => {
+  const p = s.prop(picture, x, s.ground.y, cls);
+  Object.assign(p, { x, y: s.ground.y });
+  p.at(x, p.y, p.h);
+  return p;
+};
+/* something somebody carries in front of him for as long as `by` says who. It ends where the ground ends, like he does */
+const held = (s, picture, first, lift = 0.38) => {
+  const p = s.prop(picture, -999, -999, 'pxm-front'),
+    it = { by: first, away: () => ((it.by = null), p.away(0)), el: p.el, at: p.at, h: p.h, tilt: 0 };
+  s.tick(() => {
+    const q = it.by;
+    if (!q) return false;
+    const { x0, x1 } = s.ground,
+      w = picture.w * s.u,
+      a = q.x + (it.dx ? it.dx(q) : q.dir * q.reach * 0.75) - w / 2,
+      b = q.y - (it.dy ? it.dy(q) : q.pack.body.h * q.cell * lift + p.h / 2);
+    p.el.style.visibility = q.gone ? 'hidden' : '';
+    p.el.style.transformOrigin = '50% 100%';
+    p.el.style.transform = `translate(${crisp(a)}px,${crisp(b)}px) rotate(${it.tilt}rad) scaleX(${it.flip ? -1 : 1})`;
+    p.el.style.clipPath = `inset(-40px ${Math.max(0, a + w - x1)}px -40px ${Math.max(0, x0 - a)}px)`;
+    return true;
+  });
+  return it;
+};
+/* thrown from one point to another */
+const toss = (s, it, from, to, ms = 520, high = 60) => {
+  it.by = null;
+  return s.carry(ms, t => {
+    it.at(lerp(from[0], to[0], t), lerp(from[1], to[1], t) - high * s.u * hill(t));
+  });
+};
+const splash = (s, x, y, n = 14, far = 40) => s.burst(x, y, ['#6cc4ec', '#c8ecff', '#4a8fe0'], n, far * s.u, 2 * s.u);
+const steam = (s, x, y) =>
+  s.bit(x, y, {
+    color: one(['#ffffffcc', '#dfe6f0cc']),
+    size: rnd(3, 6) * s.u,
+    ms: rnd(900, 1500),
+    to: [
+      [rnd(-6, 6) * s.u, -18 * s.u, 0.8],
+      [rnd(-12, 12) * s.u, -38 * s.u, 0],
+    ],
+  });
+const NOTES = ['#ffd45e', '#6cc4ec', '#ff7f8f', '#8fe07a', '#c39bff'];
+const note = (s, p) =>
+  s.bit(p.x + rnd(-0.6, 0.6) * p.half, p.y - p.high - 4 * s.u, {
+    text: one(['♪', '♫']),
+    color: one(NOTES),
+    size: 12 + 4 * s.u,
+    ms: 1300,
+    to: [
+      [rnd(-8, 8) * s.u, -14 * s.u, 1],
+      [rnd(-18, 18) * s.u, -34 * s.u, 0],
+    ],
+  });
+
+/* ---- hats ----
+   What somebody has on his head as a thing of its own: what differs between a drawing with it and one without. */
+const headOf = p => pieces(p.wears).find(x => p.pack.slots?.head?.includes(x)) || (p.pack.bald ? p.pack.wear[0].id : null);
+const single = p => !p.pack.slots?.full?.includes(p.wears) || p.wears === p.pack.wear[0].id;
+const without = (p, wears) =>
+  p.pack.bald ? putOn(p.pack, wears, p.pack.bald) : putOn(p.pack, wears, headOf({ pack: p.pack, wears }));
+const hatPic = (p, on, off) => {
+  const P = p.pack,
+    id = P.states.idle[0],
+    a = P.draw(id, 0, { ...P.dress(on, p.colour), shadow: false }),
+    b = P.draw(id, 0, { ...P.dress(off, p.colour), shadow: false }),
+    hits = a.flatMap((c, i) => (c && c !== b[i] ? [[i % P.W, Math.floor(i / P.W)]] : []));
+  if (!hits.length) return null;
+  const xs = hits.map(q => q[0]),
+    ys = hits.map(q => q[1]),
+    [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)],
+    w = x1 - x0 + 1;
+  return {
+    ...pic(w, y1 - y0 + 1, (x, y) => {
+      const i = (y0 + y) * P.W + x0 + x;
+      return a[i] !== b[i] ? a[i] : null;
+    }),
+    /* its bottom middle, seen from the feet of somebody who looks the way he is drawn */
+    dx: x0 + w / 2 - P.feet.x,
+    dy: P.feet.y - y1 - 1,
+  };
+};
+const facing = p => (p.pack.turn === 'flip' ? p.dir * p.pack.faces : 1);
+/* where a hat sits on him: where one of his own does */
+const crown = p => {
+  const id = p.pack.slots?.head?.find(x => x !== p.pack.bald && x !== p.pack.wear[0].id),
+    bare = p.pack.bald || p.pack.wear[0].id,
+    h = id && hatPic(p, id, bare);
+  return h ? { x: h.dx, y: h.dy } : { x: 0, y: p.pack.body.h };
+};
+
+/* ---- the scenes ---- */
+export const PLAYS = {
+  /* lifts them up on a jet of water. Somebody is always too heavy for it */
+  fountain: {
+    lead: p => !!p.pack.pranks?.fountain,
+    several: true,
+    mood: 2,
+    play: async (s, l) => {
+      const p = s.pet,
+        u = s.u,
+        big = l.find(g => tough(g.pet)),
+        riders = [...mix(l.filter(g => g !== big)).slice(0, big ? 2 : 3), ...(big ? [big] : [])],
+        [a, b] = p.range(),
+        room = Math.min(110 * u, (b - a) / 2);
+      await s.walk(clamp(p.x, a + room, b - room), 'run');
+      await s.gather(l);
+      const H = Math.round(Math.min(62, (s.ground.y - p.high) / u - 44)),
+        W = 18;
+      let frame = 0;
+      const water = () =>
+        pic(W, 80, (x, y) => {
+          const e = Math.min(x, W - 1 - x);
+          if (y < 5) return e >= 3 - y ? (y === 0 || e === 3 - y ? '#ffffff' : (x + frame) % 4 ? '#c8ecff' : '#ffffff') : null;
+          if (e < 4) return y < 9 && e > y - 6 ? '#8fd4f5' : null;
+          return e === 4 ? '#4a8fe0' : (y + frame * 3 + x * 2) % 9 < 3 ? '#c8ecff' : '#6cc4ec';
+        });
+      const col = s.prop(water(), p.x, p.y, 'pxm-front');
+      let level = 0;
+      const foot = () => p.y - back(p) * 0.92,
+        top = () => foot() - level * H * u;
+      s.every(90, () => {
+        frame++;
+        paint(col.el, W, 80, water().px);
+      });
+      s.tick(() => {
+        const low = 80 * u - level * H * u;
+        col.at(p.x, foot(), low);
+        return true;
+      });
+      s.every(160, () => {
+        if (level < 0.05) return;
+        const d = one([-1, 1]);
+        s.bit(p.x + d * 7 * u, top() + 3 * u, {
+          color: one(['#6cc4ec', '#c8ecff']),
+          size: 2 * u,
+          ms: 620,
+          to: [
+            [d * 10 * u, -5 * u],
+            [d * 18 * u, (level * H + 14) * u, 0.2],
+          ],
+        });
+      });
+      for (const g of riders) {
+        if (!g.here) continue;
+        const q = g.pet;
+        for (const o of l) if (o !== g) o.do(x => (face(x, p.x), x.loop(x.pick('party'))));
+        p.loop(p.pack.anims.shower ? 'shower' : p.pick('party'));
+        let up = false,
+          off = false;
+        const ride = g.do(async x => {
+          await hop(x, p.x, () => top() + u, 46 * u);
+          up = true;
+          if (tough(x)) splash(s, p.x, foot(), 10);
+          x.loop(x.pick('scared'));
+          await x.every(() => {
+            x.x = p.x + Math.sin(now() / 260) * 3 * u * level;
+            x.y = top() + u + Math.sin(now() / 130) * 1.5 * u * level;
+            return off;
+          });
+          await x.fall(one([-1, 1]) * rnd(170, 260), -240);
+          await x.act(tough(x) ? 'failed' : 'done', { rate: 1.3 });
+        }, 20000);
+        await until(p, () => up || !g.here, 2500);
+        if (!g.here) continue;
+        if (tough(q)) {
+          /* it pushes and pushes, and all that comes is steam */
+          await s.carry(900, t => (level = 0.14 * Math.abs(Math.sin(t * 9))));
+          p.loop(p.pick('scared'));
+          s.every(110, () => level && steam(s, p.x + rnd(-1, 1) * q.half, top()));
+          await s.carry(1500, t => (level = 0.1 + 0.05 * Math.sin(t * 40)));
+          s.burst(p.x, foot(), ['#ffffff', '#c8ecff', '#6cc4ec'], 26, 90 * u, 3 * u);
+          off = true;
+          level = 0;
+          p.loop(p.pick('tickle'));
+        } else {
+          await s.carry(900, t => (level = ease(t)));
+          q.loop(q.pick('party'));
+          await s.wait(2300);
+          off = true;
+          await s.carry(420, t => (level = 1 - ease(t)));
+        }
+        await s._(ride);
+      }
+      level = 0;
+      col.away(0);
+      await s._(p.act('done'));
+      for (const x of everyone(s, l)) s.world.count(x, 'fountain');
+    },
+  },
+  /* a tub for everybody. It gets a little warm when the one with the fire inside climbs in */
+  bath: {
+    lead: p => !!p.pack.pranks?.bath,
+    several: true,
+    mood: 2,
+    play: async (s, l) => {
+      const p = s.pet,
+        u = s.u,
+        tell = teller(s, l),
+        { x0, x1, y } = s.ground,
+        gap = 0.72,
+        in_ = [p];
+      let wide = p.half * 2;
+      const queue = l.map(g => g.pet).sort((a, b) => (a.pack.hot ? 1 : 0) - (b.pack.hot ? 1 : 0) || size(b) - size(a));
+      for (const q of queue)
+        if (wide + q.half * 2 * gap < x1 - x0 - 30 * u || q.pack.hot) {
+          in_.push(q);
+          wide += q.half * 2 * gap;
+        }
+      wide = Math.min(wide, x1 - x0 - 16 * u);
+      const mid = clamp(p.x, x0 + wide / 2 + 8 * u, x1 - wide / 2 - 8 * u);
+      /* from left to right as they stand now, so nobody has to pass anybody */
+      const seats = new Map();
+      let at = mid - wide / 2;
+      const row = [...in_].sort((a, b) => a.x - b.x),
+        k = wide / row.reduce((n, q) => n + q.half * 2, 0);
+      for (const q of row) {
+        seats.set(q, at + q.half * k);
+        at += q.half * 2 * k;
+      }
+      const edge = q => (q.x < mid ? mid - wide / 2 - q.half * 1.1 : mid + wide / 2 + q.half * 1.1);
+      await s.all(row.map(q => tell(q, x => come(x, s, clamp(edge(x), ...x.range())).then(() => face(x, mid)))));
+      const box = stand(s, tub(Math.round(wide / u) + 8), mid, 'pxm-front');
+      await put(s, [box]);
+      let hot = 0;
+      const brim = y - TUB * u;
+      s.every(260, () => steam(s, mid + rnd(-0.45, 0.45) * wide, brim));
+      s.every(70, () => {
+        if (hot)
+          s.bit(mid + rnd(-0.47, 0.47) * wide, brim + u, {
+            color: one(['#ffb35c', '#ff7a33', '#ffffff']),
+            size: rnd(2, 4) * u,
+            ms: 420,
+            to: [[rnd(-3, 3) * u, -rnd(6, 16) * u, 0]],
+          });
+      });
+      const enter = async x => {
+        const to = seats.get(x);
+        await x.jump(s.ground, to, { high: 44 * u });
+        splash(s, x.x, brim, 12, 26);
+        face(x, mid);
+        x.loop(x.pick(has(x, 'bathing') ? 'bathing' : 'quiet'));
+      };
+      const warm = in_.filter(q => q.pack.hot);
+      for (const q of in_.filter(x => !x.pack.hot)) {
+        await tell(q, enter);
+        await s.wait(350);
+      }
+      await s.wait(2600);
+      for (const q of warm) {
+        await tell(q, enter);
+        await s.wait(900);
+        hot = 1;
+        box.el.animate(
+          [0, 1, -1, 1, 0].map(n => ({ marginLeft: n * u + 'px' })),
+          { duration: 160, iterations: 16 },
+        );
+        for (const x of in_)
+          if (x !== q && !has(x, 'unmoved')) x === p ? p.loop(p.pick('scared')) : tell(x, z => z.loop(z.pick('scared')));
+        await s.wait(1300);
+        /* everybody out, except for him and whoever nothing can upset */
+        const jump = x => async z => {
+          splash(s, z.x, brim, 10, 34);
+          const d = z.x < mid ? -1 : 1,
+            to = clamp(mid + d * (wide / 2 + rnd(0.9, 1.6) * z.half), ...z.range());
+          await z.jump(s.ground, to, { high: 90 * u });
+          await z.act('scared', { rate: 1.3 });
+          face(z, mid);
+          z.loop(z.idle());
+        };
+        await s.all(in_.filter(x => x !== q && !has(x, 'unmoved')).map(x => tell(x, jump(x))));
+        await tell(q, x => x.act('done'));
+        hot = 0;
+      }
+      await s.wait(1800);
+      await put(s, [box], false);
+      for (const x of in_) s.world.count(x, 'bath');
+      await s.all(in_.map(x => tell(x, z => z.act('tap'), 6000)));
+    },
+  },
+  /* sits on his back and is carried across. The end comes sooner than expected */
+  ride: {
+    lead: p => !!p.pack.pranks?.ride,
+    with: p => !tough(p),
+    mood: 3,
+    play: async (s, q) => {
+      const p = s.pet,
+        [g] = s.invite(true, q);
+      if (!g) return;
+      const [a, b] = p.range(),
+        far = p.x - a > b - p.x ? a : b,
+        near = far === a ? b : a;
+      await s.walk(Math.abs(far - p.x) < 200 * s.u ? near : p.x, 'run');
+      await s._(g.do(x => come(x, s, clamp(p.x - Math.sign(far - p.x) * (p.half + x.half), ...x.range()))));
+      p.dir = Math.sign(far - p.x) || 1;
+      p.loop(p.idle());
+      let up = false,
+        off = false;
+      const sudden = Math.random() < 0.5;
+      const ride = g.do(async x => {
+        await hop(x, p.x, p.y - back(p), 34 * s.u);
+        x.dir = p.dir;
+        x.loop(x.pick('party'));
+        up = true;
+        await x.every(() => {
+          x.x = p.x;
+          x.y = p.y - back(p) + Math.abs(Math.sin(now() / 150)) * 1.5 * s.u;
+          return off;
+        });
+        await x.fall(p.dir * (sudden ? -420 : 160), sudden ? -420 : -200);
+        face(x, p.x);
+        await x.act(sudden ? 'failed' : 'meet', { rate: 1.2 });
+      }, 30000);
+      await until(p, () => up || !g.here, 2500);
+      if (!g.here) return;
+      await s.wait(500);
+      const m = { ...p.pack.moves.walk, rate: 1.8 };
+      await s._(p.stride(p.x + (far - p.x) * 0.55, m));
+      if (sudden) {
+        off = true; // he has seen something to eat
+        await s._(p.stride(far, p.pack.moves.run || m));
+        await s._(p.act('thinking'));
+      } else {
+        await s._(p.stride(far, m));
+        off = true;
+      }
+      await s._(ride);
+      face(p, q.x);
+      await s._(p.act('tap'));
+      s.world.count(p, 'rides');
+      s.world.count(q, 'rides');
+    },
+  },
+  /* takes the hat off somebody's head and wears it himself */
+  hat: {
+    lead: p => !!p.pack.pranks?.hat,
+    with: p => !!p.pack.slots?.head,
+    mood: -2,
+    play: async (s, q) => {
+      const p = s.pet,
+        u = s.u,
+        [g] = s.invite(true, q);
+      if (!g) return;
+      /* somebody without a hat has just got a new one */
+      let on = q.wears;
+      if (!single(q) || !headOf(q)) on = one(q.pack.slots.head.filter(x => x !== q.pack.bald && x !== q.pack.wear[0].id));
+      const bare = without(q, on),
+        hat = hatPic(q, on, bare);
+      if (!hat) return;
+      const [a, b] = p.range(),
+        side = q.x - a > b - q.x ? 1 : -1; // he comes from where there is less room, and has the rest to run
+      let gone = false,
+        again = false;
+      const owner = g.do(async x => {
+        if (x.key !== p.key) await x.jump(p.ground, x.x);
+        x.dir = -side;
+        if (on !== x.wears) x.costume(on);
+        await x.act('done');
+        x.loop(x.idle());
+        await until(x, () => gone, 15000);
+        x.costume(bare);
+        await x.act('scared', { rate: 1.4 });
+        x.loop(x.pick('thinking'));
+        await x.wait(900);
+        face(x, p.x);
+        const m = { ...runs(x), rate: (runs(x).rate || 1) * 1.1 };
+        x.loop(m.id, { rate: m.rate });
+        await x.each(n => {
+          const d = p.x - x.x,
+            gap = (x.half + p.half) * 0.95;
+          x.dir = Math.sign(d) || 1;
+          if (Math.abs(d) <= gap) return true;
+          x.x = clamp(x.x + x.dir * Math.min(Math.abs(d) - gap, m.speed * x.cell * Math.min(n, 4)), ...x.range());
+        });
+        x.loop(x.pick('waiting'));
+        await until(x, () => again, 9000);
+        x.costume(on === x.wears ? undefined : on);
+        await x.act('tap');
+      }, 40000);
+      const spot = clamp(q.x + side * (q.half + p.half) * 0.95, a, b);
+      await s.walk(clamp(spot + side * 60 * u, a, b));
+      await s.wait(700);
+      await s._(p.stride(spot, p.pack.moves.sneak || p.pack.moves.walk));
+      face(p, q.x);
+      const grab = p.pick(has(p, 'snatch') ? 'snatch' : 'take'),
+        got = s.play(grab, { item: null });
+      await s.wait((p.pack.total(grab) / p.pack.fps(grab)) * 1000 * (p.pack.grabs ?? 0.45));
+      if (!g.here) return;
+      q.costume(bare);
+      gone = true;
+      const it = held(s, hat, p, 0.6);
+      it.flip = facing(q) < 0;
+      await s._(got);
+      const end = side > 0 ? a : b;
+      /* past him and away */
+      await s.jump(s.ground, clamp(q.x - side * (q.half + p.half) * 1.3, a, b), { high: q.high + 12 * u });
+      await s._(p.stride(end, p.pack.moves.run || p.pack.moves.walk));
+      p.dir = side;
+      const seat = crown(p);
+      it.dx = z => facing(z) * seat.x * z.cell;
+      it.dy = z => seat.y * z.cell + it.h;
+      p.loop(p.pick('quiet'));
+      s.burst(p.x, p.y - p.high, ['#ffd45e', '#ffffff'], 10, 30 * u, 2 * u);
+      await until(p, () => Math.abs(q.x - p.x) < (q.half + p.half) * 1.1 || !g.here, 9000);
+      if (!g.here) return;
+      await s.wait(900);
+      p.loop(p.pick('scared'));
+      const own = [q.x + facing(q) * hat.dx * q.cell, q.y - hat.dy * q.cell];
+      it.flip = false;
+      it.el.style.clipPath = '';
+      await toss(s, it, [p.x + facing(p) * seat.x * p.cell, p.y - seat.y * p.cell], own, 520, 30);
+      again = true;
+      it.el.remove();
+      await s._(p.act(has(p, 'snubbed') ? 'snubbed' : 'failed'));
+      await s._(owner);
+      s.world.count(p, 'hats');
+    },
+  },
+  /* a snack lies there, and then it doesn't. Works from the other end of the page */
+  tongue: {
+    lead: p => !!p.pack.pranks?.tongue && !!p.pack.tongue,
+    mood: -1,
+    play: async (s, q) => {
+      const p = s.pet,
+        u = s.u,
+        T = p.pack.tongue,
+        [g] = s.invite(true, q);
+      if (!g) return;
+      const [a, b] = p.range(),
+        side = q.x - a > b - q.x ? -1 : 1, // where he will be, seen from the snack
+        food = one(q.pack.foods),
+        picture = q.pack.thing(food.id);
+      if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
+      const x0 = clamp(q.x + side * (q.half + (picture.w / 2 + 4) * u), a, b),
+        y0 = s.ground.y;
+      const from = clamp(x0 + side * rnd(120, 190) * u, a, b);
+      g.do(x => {
+        x.dir = side;
+        x.loop(x.idle());
+      });
+      await s.walk(from, 'run');
+      p.dir = -side;
+      const it = s.prop(picture, x0, y0 - 90 * u, 'pxm-front');
+      await s.carry(420, t => it.at(x0, y0 - 90 * u * (1 - t * t)));
+      g.do(async x => {
+        await x.act('tap', { rate: 1.3 });
+        x.loop(x.pick('quiet'));
+      });
+      p.loop(p.pick('quiet'));
+      await s.wait(1700);
+      p.loop(T.open);
+      await s.wait(420);
+      const mouth = () => [p.x + p.dir * T.at[0] * p.cell, p.y - T.at[1] * p.cell],
+        goal = [x0, y0 - (picture.h / 2) * u];
+      let out = 0,
+        full = false;
+      s.line(T.colour, 3 * u, () => {
+        if (out < 0) return null;
+        const [mx, my] = mouth();
+        return [mx, my, lerp(mx, goal[0], out), lerp(my, goal[1], out)];
+      });
+      await s.carry(170, t => (out = t));
+      full = true;
+      await s.carry(300, t => {
+        out = 1 - t;
+        const [mx, my] = mouth();
+        it.at(lerp(mx, goal[0], out), lerp(my, goal[1], out) + (picture.h / 2) * u);
+      });
+      out = -1;
+      it.away(0);
+      const wonders = g.do(async x => {
+        await x.act('scared', { rate: 1.4 });
+        for (const d of [-side, side, -side]) {
+          x.dir = d;
+          x.loop(x.pick('thinking'));
+          await x.wait(700);
+        }
+        x.dir = side;
+        x.loop(x.pick('waiting'));
+        await x.wait(900);
+      }, 12000);
+      await s._(p.act('tap', { rate: 1.2 }));
+      if (full && has(p, 'hide')) await s._(p.act('hide'));
+      else await s._(p.act('tickle'));
+      await s._(wonders);
+      await s._(g.do(x => x.act('failed', { rate: 1.2 })));
+      s.world.count(p, 'tongue');
+    },
+  },
+  /* the others have had enough of him. One bucket of cold water, and they are even */
+  revenge: {
+    lead: p => !p.pack.pranks?.chase,
+    with: p => !!p.pack.pranks?.chase,
+    several: true,
+    mood: 1,
+    play: async (s, l) => {
+      const p = s.pet,
+        u = s.u,
+        T = s.world.together,
+        bad = l.find(g => g.pet.pack.pranks?.chase);
+      if (!bad) return;
+      const q = bad.pet,
+        rest = l.filter(g => g !== bad),
+        [a, b] = p.range(),
+        side = p.x < q.x ? -1 : 1,
+        /* room on both sides of him */
+        x0 = clamp(q.x, a + 70 * u, Math.max(a + 70 * u, b - 70 * u));
+      let wet = false,
+        done = false;
+      const victim = bad.do(async x => {
+        await come(x, s, x0, 'walk');
+        x.dir = -side;
+        x.loop(x.pick('asleep'));
+        await until(x, () => wet, 40000);
+        await x.fall(0, -620);
+        for (let i = 0, d = -side; i < 2; i++, d = -d) {
+          const [c, e] = x.range();
+          await x.stride(d > 0 ? Math.min(e, x.x + 190 * u) : Math.max(c, x.x - 190 * u), runs(x));
+        }
+        face(x, p.x);
+        await x.act('snubbed' in x.pack.states ? 'snubbed' : 'failed');
+        done = true;
+      }, 60000);
+      /* he goes to get it, the others wait beside the bed */
+      rest.forEach((g, i) =>
+        g.do(async x => {
+          const d = i % 2 ? side : -side;
+          await come(x, s, clamp(x0 + d * (q.half + x.half * (1.3 + Math.floor(i / 2) * 1.6) + 26 * u), ...x.range()), 'run');
+          face(x, x0);
+          x.loop(x.idle());
+        }),
+      );
+      await s.walk(p.nearer < 0 ? a : b, 'run');
+      await s.duck();
+      await s.wait(600);
+      const it = held(s, BUCKET, p, 0.5);
+      await s.rise();
+      const at = clamp(x0 + (p.x < x0 ? -1 : 1) * (q.half + p.half + 8 * u), a, b),
+        d = Math.sign(x0 - at) || 1;
+      await s.walk(clamp(at - d * 40 * u, a, b));
+      await s._(p.stride(at, p.pack.moves.sneak || { ...p.pack.moves.walk, rate: 0.6 }));
+      p.dir = d;
+      p.loop(p.idle());
+      await s.wait(900);
+      it.dy = z => z.high * 0.9 + it.h * 0.4;
+      await s.carry(260, t => {
+        it.tilt = d * 1.9 * ease(t);
+      });
+      const [bx, by] = [p.x + d * p.reach * 0.9, p.y - p.high];
+      for (let i = 0; i < 34; i++)
+        s.bit(bx + rnd(-3, 3) * u, by, {
+          color: one(['#6cc4ec', '#c8ecff', '#4a8fe0']),
+          size: rnd(2, 4) * u,
+          delay: i * 8,
+          ms: 460,
+          to: [[q.x - bx + rnd(-16, 16) * u, s.ground.y - by - rnd(0, 24) * u, 0.8]],
+        });
+      await s.wait(330);
+      wet = true;
+      splash(s, q.x, s.ground.y - q.high * 0.5, 26, 60);
+      s.every(140, () => {
+        if (!done && !q.gone)
+          s.bit(q.x + rnd(-1, 1) * q.half, q.y - rnd(0.2, 0.9) * q.high, {
+            color: '#8fd4f5',
+            size: 2 * u,
+            ms: 480,
+            to: [[0, 26 * u, 0]],
+          });
+      });
+      for (const g of rest) g.do(x => x.act('tickle').then(() => x.loop(x.pick('party'))));
+      await s.wait(500);
+      await s.carry(240, t => (it.tilt = d * 1.9 * (1 - ease(t))));
+      it.dy = null;
+      p.loop(p.pick('party'));
+      await s.wait(2600);
+      it.away();
+      s.burst(p.x + p.dir * p.reach * 0.75, p.y - p.high * 0.4, ['#ffffff', '#cfc8d4'], 8, 24 * u, 3 * u);
+      await s._(victim);
+      T.even(q);
+      for (const x of [p, ...rest.map(g => g.pet)]) s.world.count(x, 'revenge');
+    },
+  },
+  /* one counts, the others hide. They are not very good at it */
+  hide: {
+    lead: anybody,
+    several: true,
+    mood: 1,
+    play: async (s, l) => {
+      const p = s.pet,
+        u = s.u,
+        { x0, x1 } = s.ground,
+        [a, b] = p.range(),
+        left = p.x - a < b - p.x,
+        d = left ? 1 : -1,
+        /* what somebody can hide behind, with room to walk between */
+        need = Math.max(...l.map(g => g.pet.half * 2)) + 26 * u,
+        n = Math.min(l.length, Math.max(1, Math.floor((x1 - x0 - p.half * 4) / need))),
+        hiders = mix(l).slice(0, n),
+        step = (x1 - x0 - p.half * 3) / n,
+        winter = s.world.settings.season && [11, 0, 1].includes(new Date().getMonth());
+      const spots = hiders.map((g, i) => (left ? x0 + p.half * 3 : x1 - p.half * 3) + d * step * (i + 0.5));
+      await s.walk(left ? a : b, 'run');
+      p.dir = -d;
+      p.loop(p.pick('quiet'));
+      const kinds = mix([BUSH, CRATE, winter ? SNOWY : BUSH, BUSH, CRATE]),
+        bare = g => has(g.pet, 'hide');
+      const props = hiders.map((g, i) => (bare(g) ? null : stand(s, kinds[i % kinds.length], spots[i], 'pxm-front')));
+      await put(s, props.filter(Boolean));
+      const found = new Set();
+      hiders.forEach((g, i) =>
+        g.do(async x => {
+          await x.wait(i * 200);
+          await come(x, s, spots[i], 'run');
+          x.dir = -d;
+          if (bare(g)) {
+            /* it needs nothing to hide behind */
+            await until(x, () => p.dir === d, 9000);
+            while (!found.has(g)) await x.act('hide', { rate: 0.6 });
+            return;
+          }
+          x.loop(x.pick('quiet'));
+          await x.over(260, t => (x.sink = 0.42 * t));
+          await until(x, () => found.has(g), 60000);
+          await x.over(160, t => (x.sink = 0.42 * (1 - t)));
+          x.sink = 0;
+          await x.fall(0, -520);
+          await x.act('tickle', { rate: 1.2 });
+          x.loop(x.idle());
+        }, 70000),
+      );
+      for (const g of l) if (!hiders.includes(g)) g.do(x => (face(x, p.x), x.loop(x.pick('quiet'))));
+      for (const text of ['1', '2', '3', '4', '5']) {
+        s.bit(p.x, p.y - p.high - 6 * u, {
+          text,
+          color: '#ffd45e',
+          size: 26,
+          ms: 800,
+          to: [
+            [0, -8 * u, 1],
+            [0, -18 * u, 0],
+          ],
+        });
+        await s.wait(700);
+      }
+      p.dir = d;
+      await s._(p.act('meet', { rate: 1.3 }));
+      let best = null;
+      for (const [i, g] of hiders.entries()) {
+        if (!g.here) continue;
+        const beside = clamp(spots[i] - d * (g.pet.half + p.half * 0.7), a, b);
+        await s.walk(beside, 'walk');
+        p.dir = d;
+        p.loop(p.pick('thinking'));
+        await s.wait(1100);
+        if (bare(g)) {
+          best = g; // looks right through him
+          await s.jump(s.ground, clamp(spots[i] + d * (g.pet.half + p.half), a, b), { high: g.pet.high + 14 * u });
+          continue;
+        }
+        found.add(g);
+        props[i].el.animate(
+          [0, 2, -2, 2, 0].map(k => ({ marginLeft: k * u + 'px' })),
+          { duration: 200 },
+        );
+        await s._(p.act(has(p, 'shout') ? 'shout' : 'meet', { rate: 1.5 }));
+        s.world.count(p, 'found');
+      }
+      await put(s, props.filter(Boolean), false);
+      if (best?.here) {
+        for (const k of [-d, d, -d]) {
+          p.dir = k;
+          p.loop(p.pick('thinking'));
+          await s.wait(700);
+        }
+        found.add(best);
+        await s.wait(900);
+        s.burst(best.pet.x, best.pet.y - best.pet.high, NOTES, 20, 70 * u, 2 * u);
+        for (const g of l) g.do(x => x.act(g === best ? 'party' : 'tickle'));
+        s.world.count(best.pet, 'hidden');
+        await s._(p.act('failed', { rate: 1.2 }));
+      } else {
+        for (const g of l) g.do(x => x.act('party'));
+        await s._(p.act('done'));
+      }
+    },
+  },
+  /* a penalty each */
+  goal: {
+    lead: anybody,
+    several: true,
+    mood: 1,
+    play: async (s, l) => {
+      const p = s.pet,
+        u = s.u,
+        tell = teller(s, l),
+        all = everyone(s, l),
+        { x0, x1, y } = s.ground,
+        mid = (x0 + x1) / 2,
+        right = p.x < mid,
+        d = right ? 1 : -1,
+        long = Math.min(x1 - x0, 360 * u),
+        keeper = one(l).pet,
+        line = (right ? x1 : x0) - d * (30 * u + keeper.half),
+        spot = line - d * (long - 30 * u - keeper.half - all.reduce((m, q) => Math.max(m, q.half), 0) * 2.4);
+      const net = { ...GOAL };
+      if (right) net.px = GOAL.px.map((_, i) => GOAL.px[i]);
+      else net.px = GOAL.px.map((_, i) => GOAL.px[Math.floor(i / 26) * 26 + 25 - (i % 26)]);
+      const goal = stand(s, net, (right ? x1 : x0) - d * 15 * u, 'pxm-back');
+      const team = all.filter(q => q !== keeper);
+      tell(keeper, async x => {
+        await come(x, s, line);
+        x.dir = -d;
+        x.loop(x.pick('waiting'));
+      });
+      await put(s, [goal]);
+      await s.all(
+        team.map((q, i) =>
+          tell(q, async x => {
+            await come(x, s, clamp(spot - d * (x.half * 1.4 + 6 * u + i * x.half * 0.9), ...x.range()));
+            x.dir = d;
+            x.loop(x.idle());
+          }),
+        ),
+      );
+      const kid = s.little({ x: s.inside(mid) });
+      kid.rise();
+      const ball = s.prop({ w: BALL_SIZE, h: BALL_SIZE, px: BALL }, spot, y, 'pxm-front');
+      ball.el.style.transformOrigin = '50% 50%';
+      let goals = 0;
+      for (const q of team) {
+        if (q !== p && !l.find(g => g.pet === q)?.here) continue;
+        ball.at(spot, y);
+        const save = Math.random() < 0.42,
+          high = rnd(4, 26) * u,
+          into = (right ? x1 : x0) - d * 12 * u,
+          hands = line - d * keeper.half * 0.6;
+        await tell(q, async x => {
+          await x.walk(clamp(spot - d * (x.half + 26 * u), ...x.range()));
+          x.dir = d;
+          x.loop(x.idle());
+          await x.wait(400);
+          await x.stride(spot - d * x.half * 0.95, x.pack.moves.run || x.pack.moves.walk);
+        });
+        tell(q, x => x.act('kick', { rate: 1.6 }));
+        tell(keeper, async x => {
+          await x.wait(120);
+          if (save || Math.random() < 0.5) await x.jump(s.ground, x.x - d * 4 * u, { high: 24 * u });
+          else await x.act('scared', { rate: 1.6 });
+          x.dir = -d;
+          x.loop(x.pick('waiting'));
+        });
+        const to = save ? hands : into;
+        await s.carry(430, t => ball.at(lerp(spot, to, t), y - high * t - 16 * u * hill(t)));
+        if (save) {
+          s.burst(hands, y - high, ['#ffffff', '#ffd45e'], 8, 24 * u, 2 * u);
+          tell(q, x => x.act('failed', { rate: 1.6 }));
+          await s.carry(700, t =>
+            ball.at(lerp(hands, spot + d * 40 * u, t), y - high * (1 - t) - 50 * u * Math.abs(Math.sin(t * 7)) * (1 - t)),
+          );
+          s.world.count(keeper, 'saves');
+        } else {
+          goals++;
+          s.bit(mid, y - 96 * u, {
+            text: 'GOAL!',
+            color: '#ffd45e',
+            size: 30,
+            ms: 1300,
+            to: [
+              [0, -10, 1],
+              [0, -22, 0],
+            ],
+          });
+          s.burst(q.x, q.y - q.high, NOTES, 16, 60 * u, 2 * u);
+          tell(q, x => x.act('party', { rate: 1.2 }));
+          await s.carry(420, t => ball.at(into, y - high * (1 - t) * (1 - t)));
+          s.world.count(q, 'goals');
+        }
+        await s.wait(900);
+        tell(q, async x => {
+          await x.walk(clamp(spot - d * (x.half * 2.2 + 30 * u), ...x.range()));
+          x.dir = d;
+          x.loop(x.idle());
+        });
+      }
+      ball.away();
+      const won = goals * 2 >= team.length;
+      if (kid.alive) kid.hop();
+      for (const q of all) if (q !== p) tell(q, x => x.act((q === keeper) !== won ? 'party' : 'failed'));
+      await s._(p.act((p === keeper) !== won ? 'party' : 'failed'));
+      await put(s, [goal], false);
+    },
+  },
+  /* everything he does, they do. He notices */
+  copy: {
+    lead: anybody,
+    several: true,
+    mood: 1,
+    play: async (s, l) => {
+      const p = s.pet;
+      await s.gather(l);
+      const mid = (s.ground.x0 + s.ground.x1) / 2,
+        same = async (state, o) => {
+          const rest = l.map((g, i) =>
+            g.do(async x => {
+              await x.wait(260 + i * 170);
+              x.dir = p.dir;
+              await x.act(state, o);
+              x.dir = p.dir;
+              x.loop(x.idle());
+            }),
+          );
+          await s._(p.act(state, o));
+          p.loop(p.idle());
+          await s.all(rest);
+        };
+      p.dir = p.x < mid ? 1 : -1;
+      await same('hello', { rate: 1.3 });
+      p.dir = -p.dir;
+      p.loop(p.idle());
+      await s.wait(500);
+      await same('kick', { rate: 1.2 });
+      /* he looks at them; they look at something else */
+      for (const g of l) g.do(x => ((x.dir = -x.dir), x.loop(x.idle())));
+      p.dir = -p.dir;
+      p.loop(p.pick('thinking'));
+      await s.wait(1700);
+      await same('tickle', { rate: 1.2 });
+      await same(has(p, 'faint') ? 'faint' : 'failed', { rate: 1.1 });
+      /* now they are all lying there, and he gets up again and walks off */
+      for (const g of l) if (has(g.pet, 'faint')) g.do(x => x.loop(x.pick('faint'), { cut: 0 }));
+      if (has(p, 'revive')) await s._(p.act('revive', { rate: 1.4 }));
+      await s._(p.act('done'));
+      await s.all(l.map(g => g.do(x => x.act(has(x, 'revive') ? 'revive' : 'tap'))));
+    },
+  },
+  /* each with what it can. Somebody has no sense of rhythm */
+  band: {
+    lead: p => has(p, 'music'),
+    several: true,
+    mood: 2,
+    play: async (s, l) => {
+      const p = s.pet,
+        u = s.u,
+        tell = teller(s, l),
+        all = everyone(s, l),
+        bad = l.find(g => has(g.pet, 'shout') && g.pet.pack.pranks?.wake)?.pet;
+      await s.gather(l);
+      s.shade(0.45);
+      const playing = new Set();
+      s.every(380, () => {
+        for (const q of playing) if (Math.random() < 0.7) note(s, q);
+      });
+      const start = q => {
+        playing.add(q);
+        return tell(q, x => {
+          x.dir = q === p ? x.dir : p.x > x.x ? 1 : -1;
+          x.loop(x.pick(has(x, 'music') ? 'music' : 'party'));
+        });
+      };
+      start(p);
+      await s.wait(2000);
+      for (const g of mix(l))
+        if (g.pet !== bad) {
+          start(g.pet);
+          await s.wait(1500);
+        }
+      if (bad) {
+        for (let i = 0; i < 2; i++) {
+          await s.wait(900);
+          const call = tell(bad, x => x.act('shout', { rate: 1.1 }));
+          await s.wait(500);
+          if (i) break;
+          /* everybody stops and looks at him */
+          const quiet = [...playing];
+          playing.clear();
+          for (const q of quiet) tell(q, x => (face(x, bad.x), x.loop(x.pick('quiet'))));
+          await s._(call);
+          tell(bad, x => x.loop(x.pick('quiet')));
+          await s.wait(1300);
+          for (const q of quiet) start(q);
+          await s.wait(900);
+        }
+        start(bad); // and now it fits
+      }
+      s.every(520, () => s.burst(one(all).x + rnd(-30, 30) * u, s.ground.y - rnd(60, 110) * u, NOTES, 10, 40 * u, 2 * u));
+      await s.wait(3600);
+      playing.clear();
+      s.shade(0);
+      for (const q of all) s.world.count(q, 'band');
+      await s.all(all.map(q => tell(q, x => x.act('done'), 7000)));
+    },
+  },
+  /* a story by the fire. There is something behind him */
+  story: {
+    lead: p => !!p.pack.pranks?.story && !!p.pack.anims.campfire,
+    several: true,
+    mood: 2,
+    play: async (s, l) => {
+      const p = s.pet,
+        u = s.u,
+        { x1, y } = s.ground;
+      await s.walk(Math.min(p.x, x1 - p.half - 56 * u), 'run');
+      await s.gather(l, 52 * u);
+      p.dir = 1;
+      const watch = g => g.do(x => (face(x, p.x), x.loop(x.pick('quiet'))));
+      l.forEach(watch);
+      s.shade(0.62);
+      await s.play('marshmallow', { rate: 1.6 });
+      p.loop('campfire');
+      /* its own shadow, and it grows */
+      const P = p.pack,
+        shape = {
+          w: P.W,
+          h: P.H,
+          px: P.draw(P.states.scared?.[0] || P.states.idle[0], 6, { ...P.dress(p.wears, p.colour), shadow: false }).map(c =>
+            c ? '#05030c' : null,
+          ),
+        },
+        dark = s.prop(shape, p.x, y, 'pxm-back');
+      let big = 0.2;
+      const st = dark.el.style;
+      st.transformOrigin = `${(P.feet.x / P.W) * 100}% ${(P.feet.y / P.H) * 100}%`;
+      st.opacity = 0;
+      const eyes = [-1, 1].map(k => s.box(0, 0, 4 * u, 3 * u, 'background:#ff4a2a;opacity:0'));
+      s.tick(() => {
+        const z = big + 0.03 * Math.sin(now() / 160);
+        st.transform = `translate(${p.x - P.feet.x * u}px,${y - P.feet.y * u}px) scale(${z})`;
+        eyes.forEach((e, i) => e.at(p.x + (i ? 5 : -9) * u * z, y - P.body.h * 0.42 * z * u));
+        return true;
+      });
+      st.transition = 'opacity .8s';
+      st.opacity = 0.85;
+      const max = Math.min(3, (y - 10) / (P.body.h * 1.25 * u));
+      for (const [k, g] of [
+        [0.45, null],
+        [0.75, one(l)],
+        [1, one(l)],
+      ]) {
+        const from = big,
+          to = 0.4 + (max - 0.4) * k;
+        g?.do(async x => {
+          await x.act('scared', { rate: 1.2 });
+          x.loop(x.pick('quiet'));
+        });
+        await s.carry(1500, t => (big = lerp(from, to, ease(t))));
+        await s.wait(500);
+      }
+      for (const e of eyes) e.el.style.opacity = 1;
+      for (const g of l) g.do(x => x.loop(x.pick('scared')));
+      await s.wait(1100);
+      s.bit(p.x, y - P.body.h * u * 1.9, {
+        text: 'BOO!',
+        color: '#ff6b3d',
+        size: 44,
+        ms: 1200,
+        to: [
+          [0, -10, 1],
+          [0, -20, 0],
+        ],
+      });
+      /* into the arms of the one who never minds, or of the biggest */
+      const brave = l.find(g => has(g.pet, 'unmoved')) || l.reduce((m, g) => (size(g.pet) > size(m.pet) ? g : m)),
+        rest = l.filter(g => g !== brave);
+      brave.do(x => (face(x, p.x), x.loop(x.pick(has(x, 'unmoved') ? 'unmoved' : 'scared'))));
+      const pile = rest.map((g, i) =>
+        g.do(async x => {
+          await x.fall(0, -rnd(420, 560));
+          const q = brave.pet,
+            top = q.y - back(q);
+          if (!i && !tough(x)) {
+            await hop(x, q.x, top, 40 * u, 480);
+            x.loop(x.pick('scared'));
+            await x.wait(2600);
+            await x.fall(-(q.dir || 1) * 130, -220);
+          } else {
+            await x.jump(s.ground, clamp(q.x + (i % 2 ? 1 : -1) * (q.half + x.half) * 0.62, ...x.range()), { high: 50 * u });
+            face(x, p.x);
+            x.loop(x.pick('scared'));
+            await x.wait(2400);
+          }
+        }, 14000),
+      );
+      await s.wait(1600);
+      /* and then it was only one of the little ones */
+      const from = big;
+      s.shade(0.25);
+      for (const e of eyes) e.el.style.opacity = 0;
+      await s.carry(700, t => (big = lerp(from, 0.3, ease(t))));
+      st.opacity = 0;
+      const kid = s.little({ x: s.inside(p.x - (p.half + 14 * u)) });
+      kid.rise().then(() => kid.alive && kid.set('happy'));
+      await s._(p.act('tickle'));
+      s.shade(0);
+      await s.all(pile);
+      for (const x of everyone(s, l)) s.world.count(x, 'story');
+      await s.all(l.map(g => g.do(x => x.act('tickle'))));
+    },
+  },
+  /* everybody in the picture? */
+  photo: {
+    lead: anybody,
+    several: true,
+    mood: 2,
+    play: async (s, l) => {
+      const p = s.pet,
+        u = s.u,
+        tell = teller(s, l),
+        all = everyone(s, l),
+        [a, b] = p.range(),
+        d = p.x - a < b - p.x ? -1 : 1;
+      await s.gather(l);
+      const own = p.x,
+        x = clamp(
+          d < 0 ? Math.min(...all.map(q => q.x - q.half)) - 34 * u : Math.max(...all.map(q => q.x + q.half)) + 34 * u,
+          s.ground.x0 + 10 * u,
+          s.ground.x1 - 10 * u,
+        );
+      const cam = { ...CAMERA };
+      if (d < 0) cam.px = CAMERA.px.map((_, i) => CAMERA.px[Math.floor(i / 15) * 15 + 14 - (i % 15)]);
+      const box = stand(s, cam, x, 'pxm-front');
+      await put(s, [box]);
+      await s.walk(clamp(x - d * (p.half + 8 * u), a, b), 'run');
+      p.dir = d;
+      await s._(p.act('take', { rate: 1.3 }));
+      for (const g of l) g.do(z => ((z.dir = d), z.loop(z.pick('party'))));
+      s.every(500, () => s.bit(x, box.y - 23 * u, { color: '#ff5f6d', size: 3 * u, ms: 240, to: [[0, 0, 1]] }));
+      await s.walk(own, 'run');
+      p.dir = d;
+      p.loop(p.pick('party'));
+      const away = l.length > 1 && Math.random() < 0.6 ? one(l) : null; // there is always one
+      away?.do(z => ((z.dir = -d), z.loop(z.pick('moment'))));
+      await s.wait(1500);
+      const flash = s.box(0, 0, s.w, s.h, 'background:#fff;opacity:0;z-index:4;transition:opacity .08s');
+      void flash.el.offsetWidth;
+      flash.el.style.opacity = 0.9;
+      const shot = picture(s, all);
+      await s.wait(110);
+      flash.away(500);
+      await s.wait(500);
+      for (const q of all) tell(q, z => z.loop(z.idle()));
+      /* it comes out of the camera, and everybody wants to see it */
+      const W = shot.w * shot.k,
+        H = shot.h * shot.k,
+        cx = clamp((Math.min(...all.map(q => q.x)) + Math.max(...all.map(q => q.x))) / 2, W / 2 + 8, s.w - W / 2 - 8),
+        cy = Math.max(H / 2 + 10, s.ground.y - Math.max(...all.map(q => q.high)) - H / 2 - 26 * u);
+      const at = (px, py, z, turn) => {
+        shot.el.style.transform = `translate(${crisp(px - W / 2)}px,${crisp(py - H / 2)}px) rotate(${turn}deg) scale(${z})`;
+      };
+      await s.carry(760, t => at(lerp(x, cx, ease(t)), lerp(box.y - 18 * u, cy, ease(t)), 0.08 + 0.92 * ease(t), -14 + 11 * t));
+      s.burst(cx, cy, NOTES, 18, W * 0.5, 2 * u);
+      await s.wait(3400);
+      const laugh = s.all(all.map(q => tell(q, z => z.act(z === away?.pet ? 'failed' : 'tickle'), 7000)));
+      await s.wait(1500);
+      await s.carry(520, t => {
+        at(cx, cy - 20 * u * ease(t), 1 - 0.2 * t, -3);
+        shot.el.style.opacity = 1 - t;
+      });
+      await laugh;
+      await put(s, [box], false);
+      for (const q of all) s.world.count(q, 'photo');
+    },
+  },
+  /* one yawns, and that was that */
+  yawn: {
+    lead: p => !!p.pack.anims.yawn,
+    several: true,
+    mood: 1,
+    play: async (s, l) => {
+      const p = s.pet,
+        line = [...l].sort((a, b) => Math.abs(a.pet.x - p.x) - Math.abs(b.pet.x - p.x)),
+        yawn = x => x.play(x.pack.anims.yawn ? 'yawn' : x.pick('moment'), { rate: 1.1 });
+      line.forEach((g, i) =>
+        g.do(async x => {
+          x.loop(x.idle());
+          await x.wait(1500 + i * 1300);
+          await yawn(x);
+          x.loop(x.pick('asleep'));
+          await x.wait(60000);
+        }, 1),
+      );
+      await s._(yawn(p));
+      p.loop(p.idle());
+      await s.wait(1500 + line.length * 1300 + 2200);
+      /* now he is the only one who is awake */
+      for (const g of [line[0], line.at(-1)]) {
+        face(p, g.pet.x);
+        p.loop(p.pick('thinking'));
+        await s.wait(1000);
+      }
+      await s._(yawn(p));
+      p.loop(p.pick('asleep'));
+      await s.wait(5000);
+    },
+  },
+  /* half for you, half for me. Also the way to say sorry */
+  share: {
+    lead: anybody,
+    mood: 4,
+    play: async (s, q) => {
+      const p = s.pet,
+        u = s.u,
+        [g] = s.invite(true, q);
+      if (!g) return;
+      const sour = s.world.together.mood(p, q) < -2,
+        d = q.x > p.x ? 1 : -1,
+        food = one(p.pack.foods),
+        thing = p.pack.thing(food.id);
+      g.do(async x => {
+        if (x.key !== p.key) await x.jump(p.ground, x.x);
+        if (sour) {
+          x.dir = d;
+          await x.act(has(x, 'snubbed') ? 'snubbed' : 'failed');
+          x.dir = d;
+        } else face(x, p.x);
+        x.loop(x.idle());
+      });
+      /* he goes and gets it */
+      await s.walk(p.nearer < 0 ? p.range()[0] : p.range()[1], 'run');
+      await s.duck();
+      await s.wait(500);
+      const it = held(s, thing, p, 0.42);
+      await s.rise();
+      const side = p.x < q.x ? -1 : 1,
+        mid = clamp(q.x + side * (q.half + (thing.w / 2 + 5) * u), s.ground.x0, s.ground.x1);
+      await s.walk(clamp(mid + side * (p.half + (thing.w / 2 + 5) * u), ...p.range()));
+      face(p, q.x);
+      p.loop(p.idle());
+      await toss(s, it, [p.x + p.dir * p.reach * 0.75, p.y - p.high * 0.3], [mid, s.ground.y], 360, 12);
+      await s._(
+        g.do(async x => {
+          face(x, p.x);
+          await x.act(sour ? 'thinking' : 'tap', { rate: 1.3 });
+          x.loop(x.idle());
+        }),
+      );
+      /* broken in two */
+      it.el.remove();
+      const w = Math.ceil(thing.w / 2),
+        halves = [0, 1].map(k => ({
+          pet: k === (side > 0 ? 1 : 0) ? p : q,
+          prop: s.prop(
+            pic(w, thing.h, (x, y) => (x + k * (thing.w - w) < thing.w ? thing.px[y * thing.w + x + k * (thing.w - w)] : null)),
+            mid + (k ? 1 : -1) * (w / 2) * u,
+            s.ground.y,
+            'pxm-front',
+          ),
+        }));
+      await s.carry(300, t =>
+        halves.forEach((h, k) => h.prop.at(mid + (k ? 1 : -1) * (w / 2 + 3 * t) * u, s.ground.y - 8 * u * hill(t))),
+      );
+      const bite = async (x, h) => {
+        await x.wait(250);
+        h.prop.away(120);
+        for (let i = 0; i < 6; i++) {
+          s.bit(x.x + x.dir * x.half * 0.8, x.y - x.high * 0.4, {
+            color: one(thing.px.filter(Boolean)),
+            size: 2 * u,
+            delay: i * 130,
+            ms: 420,
+            to: [[rnd(-6, 6) * u, 14 * u, 0]],
+          });
+        }
+        await x.act('take', { rate: 1.2 });
+        await x.act('tap', { rate: 1.1 });
+      };
+      await s.all(halves.map(h => (h.pet === p ? s._(bite(p, h)) : g.do(x => bite(x, h)))));
+      for (const x of [p, q]) s.world.count(x, 'shared');
+    },
+  },
+  /* friends sit together for a while */
+  sit: {
+    lead: anybody,
+    mood: 1,
+    play: async (s, q) => {
+      const p = s.pet,
+        [g] = s.invite(true, q);
+      if (!g) return;
+      const side = p.x < q.x ? -1 : 1;
+      if (q.key !== p.key) await s.jump(q.ground);
+      g.do(x => (face(x, p.x), x.loop(x.idle())));
+      await s.walk(clamp(q.x + side * (q.half + p.half) * 0.86, ...p.range()));
+      face(p, q.x);
+      await s._(p.act('meet'));
+      await s._(g.do(x => x.act('tap')));
+      /* and now they look the same way */
+      const d = p.x < (s.ground.x0 + s.ground.x1) / 2 ? 1 : -1;
+      g.do(x => ((x.dir = d), x.loop(x.pick('quiet'))));
+      p.dir = d;
+      p.loop(p.pick('quiet'));
+      s.every(1500, () =>
+        s.bit((p.x + q.x) / 2 + rnd(-8, 8) * s.u, p.y - Math.max(p.high, q.high) - 2 * s.u, {
+          text: '♥',
+          color: '#ff7f9f',
+          size: 10 + 4 * s.u,
+          ms: 1500,
+          to: [
+            [rnd(-6, 6) * s.u, -14 * s.u, 1],
+            [rnd(-10, 10) * s.u, -30 * s.u, 0],
+          ],
+        }),
+      );
+      await s.wait(rnd(7000, 11000));
+    },
+  },
+  /* two who don't get along, and too little room */
+  huff: {
+    lead: anybody,
+    mood: 0,
+    play: async (s, q) => {
+      const p = s.pet,
+        [g] = s.invite(true, q);
+      if (!g) return;
+      const side = p.x < q.x ? -1 : 1;
+      if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
+      g.do(x => x.loop(x.idle()));
+      await s.walk(clamp(q.x + side * (q.half + p.half) * 1.25, ...p.range()));
+      face(p, q.x);
+      p.loop(p.pick('scared'));
+      g.do(x => (face(x, p.x), x.loop(x.pick('scared'))));
+      await s.wait(900);
+      p.dir = side;
+      p.loop(p.idle());
+      g.do(x => ((x.dir = -side), x.loop(x.idle())));
+      await s.wait(1100);
+      const sulk = x => x.act(has(x, 'snubbed') ? 'snubbed' : 'waiting', { rate: 1.2 });
+      await s.all([s._(sulk(p)), g.do(sulk)]);
+      g.do(x => x.walk(x.x - side * rnd(50, 110) * s.u));
+      await s.walk(p.x + side * rnd(60, 130) * s.u);
+    },
+  },
+};
+
+/* what the camera saw: every one of them as he is drawn right now */
+function picture(s, all) {
+  const u = s.u,
+    edge = 4,
+    x0 = Math.min(...all.map(p => p.x - p.half)) - 10 * u,
+    x1 = Math.max(...all.map(p => p.x + p.half)) + 10 * u,
+    y1 = s.ground.y,
+    w = Math.round((x1 - x0) / u),
+    tall = Math.round(Math.max(...all.map(p => p.high)) / u) + 16,
+    W = w + edge * 2,
+    H = tall + 8 + edge + 12,
+    c = document.createElement('canvas'),
+    k = Math.max(1, Math.min(u * 0.8, (s.w * 0.6) / W, (y1 * 0.55) / H));
+  c.className = 'pxm-extra pxm-front';
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const fill = (col, ...r) => {
+    g.fillStyle = col;
+    g.fillRect(...r);
+  };
+  fill('#fffdf4', 0, 0, W, H);
+  ['#5b6fb8', '#8a86cf', '#c99bc4', '#f2b8a0'].forEach((col, i) =>
+    fill(col, edge, edge + Math.floor((tall * i) / 4), w, Math.ceil(tall / 4)),
+  );
+  fill('#4f7a55', edge, edge + tall, w, 8);
+  g.save();
+  g.beginPath();
+  g.rect(edge, edge, w, tall + 8);
+  g.clip();
+  for (const p of all) {
+    const flip = p.mirrored,
+      P = p.pack,
+      fx = edge + Math.round((p.x - x0) / u),
+      fy = edge + tall + 3;
+    g.save();
+    g.translate(fx, fy);
+    g.scale(flip ? -1 : 1, 1);
+    g.drawImage(p.canvas, -P.feet.x, -P.feet.y);
+    g.restore();
+  }
+  g.restore();
+  s.world.layer.append(c);
+  s.parts.add(c);
+  Object.assign(c.style, { width: W * k + 'px', filter: 'drop-shadow(0 4px 10px #0008)', zIndex: 4 });
+  return { el: c, w: W, h: H, k };
+}

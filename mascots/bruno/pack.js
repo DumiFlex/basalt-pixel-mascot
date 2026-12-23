@@ -23,10 +23,10 @@ Object.assign(own, {
     thinking: ['think', 'ponder', 'chew'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'sniff', 'dig'], subagents: ['teach'], calling: ['call'], thanks: ['thanks'], compacting: ['load', 'warmup'],
     waiting: ['hey', 'wave', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['faint', 'dizzy', 'sulk', 'oops'], asleep: ['sleep', 'bathnap'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'peck'], tickle: ['giggle', 'sit'],
     hungry: ['hungry', 'tummy', 'wilt', 'tempted', 'bowl'], full: ['full'], kick: ['stretch'], growing: ['grow'], hello: ['wave'], meet: ['nuzzle', 'wave', 'hearts', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], air: ['fall'], land: ['land'],
-    scared: ['scared'], slip: ['slip'], unmoved: ['stare'], faint: ['ko'], revive: ['getup'], leap: ['leap'], party: ['cheer'], hero: ['hero'],
+    music: ['chirp'], scared: ['scared'], slip: ['slip'], unmoved: ['stare'], faint: ['ko'], revive: ['getup'], leap: ['leap'], party: ['cheer'], hero: ['hero'],
   },
   moves: Object.fromEntries([['walk'], ['run'], ['flee', { hidden: true }], ['carry'], ['sneak'], ['crew', { level: 2 }], ['float', { hidden: true }], ['sled', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
-  pranks: { tower: 3 },                                                             // what he starts with the others
+  pranks: { tower: 3, bath: 3, ride: 3 },                                                             // what he starts with the others
   foods: [{ id: 'melon', name: 'Slice of melon', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'yuzu', name: 'Yuzu', eat: 'eat-yuzu', level: 3 }].map(f => ({ ...f, skip: true })),
   things: [
     { id: 'tea', name: 'Bowl of tea', use: 'drink', quick: true }, { id: 'bucket', name: 'Bucket for a bath', use: 'bath' }, { id: 'song', name: 'Sheet of music', use: 'chirp', says: true }, { id: 'ball', name: 'Ball', use: 'ball', quick: true }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
@@ -36,9 +36,12 @@ Object.assign(own, {
   costume: 'iron', // what it wears among the heroes
   wear: [{ id: 'plain', name: 'Just the bird' }, { id: 'yuzu', name: 'Yuzu on top', level: 2 }, { id: 'bow', name: 'Bow tie', level: 2 }, { id: 'winter', name: 'Woolly hats', level: 3 }, { id: 'scarf', name: 'Scarf', level: 3 }, { id: 'santa', name: 'Santa hats', level: 4, season: 'christmas' }, { id: 'straw', name: 'Straw hats', level: 4 }, { id: 'towel', name: 'Bath towels', level: 5 }, { id: 'lei', name: 'Garland of flowers', level: 5 }, { id: 'flowers', name: 'Flower crowns', level: 6 }, { id: 'bandana', name: 'Bandana', level: 4 }, { id: 'tophat', name: 'Top hats', level: 5 }, { id: 'bell', name: 'Little bell', level: 5 }, { id: 'party', name: 'Party hats', level: 6 }, { id: 'cowboy', name: 'Cowboy hats', level: 7 }, { id: 'crown', name: 'Crowns', level: 8 }, { id: 'frog', name: 'Frog suits', level: 8 }, { id: 'iron', name: 'Iron suits', level: 9 }],
   colours: [{ id: 'brown', name: 'Brown' }, { id: 'sand', name: 'Sand', level: 2 }, { id: 'cocoa', name: 'Cocoa', level: 3 }, { id: 'slate', name: 'Slate', level: 5 }, { id: 'mint', name: 'Mint', level: 6 }, { id: 'rose', name: 'Rose', level: 7 }, { id: 'snow', name: 'Snow', level: 10 }].map(c => ({ swatch: FURS[c.id][0][1], ...c })),
+  mouth: [22, 19],
+  swim: { id: 'float', deep: 9 },                                                                    // when the page is under water (player/water.js)
+  crowd: { ripple: 'scared', boom: 'scared', fine: 'scared', duel: 'scared', flood: 'scared', wig: 'laugh', cub: 'laugh', space: 'scared' }, // how the others take his easter eggs
   slots: LOOKS,
   dress: (outfit, colour) => ({ outfit, colour }),
-  takesOver: { 'cobble:boulder': 'steal-boulder', 'rollo:spider': 'steal-spider', 'gus:ballet': 'steal-ballet', 'moby:caught': 'steal-caught' },   // whose easter egg he barges into, and what he does there
+  copies:    { 'cobble:boulder': 'steal-boulder', 'rollo:spider': 'steal-spider', 'gus:ballet': 'steal-ballet', 'moby:caught': 'steal-caught' },   // whose easter egg he has a version of his own of, after he has watched it
   secrets: [
     { id: 'stop', name: 'The bus is late', hint: 'Two of them wait in the rain' }, { id: 'bench', name: 'A box of chocolates', hint: 'You never know what you are going to get' }, { id: 'surf', name: 'The big one', hint: 'He has waited for this wave all his life' }, { id: 'mona', name: 'What is he thinking', hint: 'Everybody comes to Paris to see him' },
     { id: 'balloons', name: 'Adventure is up there', hint: 'The bird bought a few balloons' }, { id: 'blocks', name: 'Two lines at once', hint: 'Somebody drops things on him, in the right order' }, { id: 'slab', name: 'A visitor from far away', hint: 'It is black, it is tall and it says nothing' }, { id: 'pullup', name: 'Pulls up', hint: 'He has a car now', play: SCENES.cruise },

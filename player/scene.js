@@ -6,6 +6,7 @@ import { one, clamp } from './rules.js';
 import { paint } from './animator.js';
 import { Little } from './little.js';
 import { GROUP } from './together.js';
+import { Water } from './water.js';
 
 export class Scene {
   constructor(pet) {
@@ -164,6 +165,23 @@ export class Scene {
     const off = this.world.together.danger({ from: this.pet, surface: this.pet.key, x, half });
     this.risks.push(off);
     return off;
+  }
+  /* Water over the page, see water.js: await rise(), swim(x) from here, await drain(). It runs off by itself when the scene
+     ends early. */
+  water() {
+    this.world.water?.end();
+    return (this.sea = this.world.water = new Water(this.world, this.pet));
+  }
+  /* the mascot itself, while the water carries it */
+  swim(x, speed = 30) {
+    const p = this.pet,
+      a = p.x,
+      b = clamp(x, p.half, this.w - p.half);
+    p.dir = b < a ? -1 : 1;
+    this.set(p.pack.swim?.id || p.pack.moves.walk.id, { shadow: false });
+    return this.carry((Math.abs(b - a) / (speed * this.u)) * 1000, t => {
+      p.x = lerp(a, b, t);
+    });
   }
   /* A drawing of the pack's own that follows a path: path(t) gives { x, y, turn, flip, size, fade, o, cut: [left, right] }, x and y its middle. */
   actor(id, ms, path, { onclick, ...o } = {}, scale = 1) {
@@ -331,6 +349,7 @@ export class Scene {
   close() {
     if (!this.open) return;
     this.open = false;
+    if (this.sea?.open && !this.sea.ebbs) this.sea.drain(900);
     for (const t of this.timers) clearInterval(t);
     this.steps.clear();
     for (const e of [...this.parts]) this.drop(e, e === this.dark ? 600 : 180);

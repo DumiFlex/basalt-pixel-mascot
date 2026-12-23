@@ -199,9 +199,24 @@ const counters = raw =>
       .slice(0, 200)
       .map(([k, v]) => [k, count(v)]),
   );
+/* how two of them get along: 'a|b', in alphabetical order, from rivals to friends. Nothing there means they don't mind */
+export const BOND = 12,
+  FRIENDS = 5,
+  RIVALS = -5;
+export const pair = (a, b) => [a, b].sort().join('|');
+const bonds = (raw, packs) => {
+  const ids = packs.map(p => p.id),
+    out = {};
+  for (const a of ids)
+    for (const b of ids) {
+      const n = raw?.[pair(a, b)];
+      if (a < b && Number.isFinite(n) && n) out[pair(a, b)] = clamp(Math.round(n), -BOND, BOND);
+    }
+  return out;
+};
 export function cleanSave(raw, packs) {
   const s = raw && typeof raw === 'object' ? raw : {},
-    out = { v: 1, met: [], anew: count(s.anew), pets: {} };
+    out = { v: 1, met: [], anew: count(s.anew), pets: {}, bonds: bonds(s.bonds, packs) };
   for (const p of packs) {
     const q = s.pets?.[p.id] || {};
     out.pets[p.id] = {
@@ -244,6 +259,17 @@ export function mergeSaves(a, b, packs) {
   const out = cleanSave(a, packs),
     other = cleanSave(b, packs);
   out.met = out.anew === other.anew ? [...new Set([...out.met, ...other.met])] : out.anew > other.anew ? out.met : other.met;
+  /* friends and rivals come from the one that knows more, what the other one has besides is kept */
+  const known = s => Object.values(s.pets).reduce((n, p) => n + p.xp, 0),
+    again = (s, k) => k.split('|').reduce((n, id) => n + s.pets[id].again, s.anew * 1e6),
+    ahead = known(other) > known(out),
+    [mine, theirs] = [out.bonds, other.bonds];
+  out.bonds = {};
+  for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+    const later = again(other, k) - again(out, k),
+      n = later > 0 ? theirs[k] : later < 0 ? mine[k] : ahead ? (theirs[k] ?? mine[k]) : (mine[k] ?? theirs[k]);
+    if (n) out.bonds[k] = n;
+  }
   out.anew = Math.max(out.anew, other.anew);
   for (const p of packs) {
     const x = out.pets[p.id],

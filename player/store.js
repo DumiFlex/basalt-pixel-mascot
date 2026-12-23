@@ -98,6 +98,7 @@ export function createMascots({
       s.edit(v => {
         for (const p of packs)
           if (!id || p.id === id) v.pets[p.id] = { ...blank.pets[p.id], name: v.pets[p.id].name, again: v.pets[p.id].again + 1 };
+        for (const k of Object.keys(v.bonds)) if (!id || k.split('|').includes(id)) delete v.bonds[k];
       });
       for (const p of s.world?.pets || []) if (!id || p.id === id) p.renew();
       if (starter && !id) {
@@ -241,6 +242,7 @@ export function createMascots({
         for (const p of packs) s.save.pets[p.id] = next.pets[p.id];
         s.save.met = next.met;
         s.save.anew = next.anew;
+        s.save.bonds = next.bonds;
         fit();
       }
       s.tell();

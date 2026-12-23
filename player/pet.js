@@ -194,7 +194,7 @@ export class Pet {
   /* back to normal after whatever was interrupted */
   async recover() {
     this.size = 1;
-    if (this.air) await this.fall();
+    if (this.air && !this.world.water?.holds(this)) await this.fall();
     if (this.gone) {
       this.gone = false;
       this.sink = 1;
@@ -319,6 +319,13 @@ export class Pet {
       });
       if (slips) await ice.slip(this);
     }
+    /* there, and nothing else comes right after it: nobody goes on walking on the spot */
+    const r = this.run,
+      at = this.x;
+    setTimeout(() => {
+      if (r === this.run && this.player.id === m.id && !this.item && !this.air && !this.side && !this.gone && !this.leaving)
+        if (Math.abs(this.x - at) < 1) this.rest();
+    }, 150);
   }
   /* ---- out of sight and back: by the nearer end of what it stands on, and only straight down (or up, on the roof) when that
      doesn't work. sink 1 is out of sight either way; side says at which end it is half gone, 0 when it isn't ---- */
@@ -596,6 +603,7 @@ export class Pet {
   }
   land(s, x = this.x) {
     const [a, b] = this.range(s);
+    if (this.on !== s.key) this.since = now(); // how long it has been on this level
     this.on = s.key;
     this.hopped = '';
     this.stray = 0;
@@ -696,9 +704,20 @@ export class Pet {
   think(t) {
     const w = this.world,
       s = w.settings;
-    if (this.held || this.air) return;
-    if (this.on && !w.standing(this).some(q => q.key === this.on) && !['secret', 'moment'].includes(this.busy)) {
+    if (this.held || this.air || w.water?.has(this)) return;
+    /* What it stands on isn't there any more: another page, a panel that closed. A story ends for that as well, but only
+       when it is really gone and not just being drawn again */
+    const there = w.surface(this.on),
+      story = ['secret', 'moment'].includes(this.busy);
+    this.lostAt = this.on && !there ? this.lostAt || t : 0;
+    if (this.on && !w.standing(this).some(q => q.key === this.on) && (!story || (!there && t - this.lostAt > 250))) {
       const to = this.fallback();
+      if (!there && (this.gone || this.sink || this.side)) {
+        this.on = to.key; // out of sight: it comes back where there is something to stand on
+        this.x = clamp(this.x, ...this.range(to));
+        this.go(() => this.back());
+        return;
+      }
       if (to.key !== this.on) {
         this.go(async () => {
           if (w.surface(this.on)) await this.jump(to);
@@ -831,7 +850,10 @@ export class Pet {
         others = now() < this.perched ? [] : w.reach(this).filter(s => s.key !== this.on && (s.hang || w.roomy(this, s))),
         up = others.filter(s => s.high || s.hang),
         far = this.flies || this.pack.hang ? 0.3 : 0.15; // whoever can get up there likes it up there
-      if (others.length && Math.random() < (k === 1 ? 0.4 : k > 0.4 ? Math.max(0.24, far) : 0.08)) {
+      if (
+        others.length &&
+        Math.random() < (k === 1 ? 0.4 : k > 0.4 ? Math.max(0.24, far) : 0.08) + (now() - this.since > 60000 ? k * 0.8 : 0)
+      ) {
         const s = one(up.length && Math.random() < 0.6 ? up : others);
         await this.jump(s, clamp(this.x, s.x0, s.x1));
         if (s.high || s.hang) this.perched = now() + 90000 + Math.random() * 180000;
@@ -862,8 +884,10 @@ export class Pet {
         (!s.needs || s.needs !== 'ceiling' || w.above(this.x)),
     );
   }
-  secret(id) {
-    const l = this.secrets(),
+  /* turn: what somebody else makes of it, from together.turns. By itself that is left to chance */
+  secret(id, turn) {
+    const w = this.world,
+      l = this.secrets(),
       fresh = l.filter(s => !this.own.secrets.includes(s.id)),
       s = id ? this.pack.secrets.find(x => x.id === id) : fresh.length && Math.random() < 0.7 ? one(fresh) : one(l);
     if (!s) return;
@@ -875,7 +899,11 @@ export class Pet {
         },
         soon = s.byHand ? 0 : setTimeout(found, 5000);
       stage.found = found;
-      if (typeof s.play === 'function') await stage._(s.play(stage));
+      stage.secret = s;
+      turn ||= w.together.turn(this, s);
+      if (!turn) w.together.onStage(this, stage);
+      if (turn) await stage._(w.together.twist(stage, turn));
+      else if (typeof s.play === 'function') await stage._(s.play(stage));
       else await this.play(s.play || s.id);
       clearTimeout(soon);
       if (!s.byHand) found();
