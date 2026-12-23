@@ -2,7 +2,7 @@
 
 Small living mascots, drawn in code. No images, no libraries.
 
-**[See them live](https://dumiflex.github.io/pixel-mascots/)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
+**[See Cobble live](https://dumiflex.github.io/pixel-mascots/)** and **[Rollo live](https://dumiflex.github.io/pixel-mascots/rollo.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
 
 ## Cobble
 
@@ -14,7 +14,11 @@ There are 99 animations: waiting, getting peckish, loading a model, thinking, wr
 
 ## Rollo
 
-A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. So far he lives in the plugin.
+A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. He walks on whatever you give him and hangs from what is above.
+
+<p><img src="mascots/rollo/gifs/hello.gif" width="250" alt="Saying hello"> <img src="mascots/rollo/gifs/work-laptop.gif" width="250" alt="At a laptop"> <img src="mascots/rollo/gifs/hang-gum.gif" width="250" alt="Bubble gum, upside down"></p>
+
+There are 129 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
 
 ## In DeepSeek Harness
 
@@ -52,10 +56,10 @@ A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. So far he lives in
 | [`plugin/`](plugin) | The DeepSeek Harness plugin |
 | [`dist/`](dist) | The player and all mascots in one file, made by `npm run build` |
 | [`test/`](test) | Tests, run with `npm test` |
-| [`site/`](site) | The live page's script, styles and pictures; `index.html` stays in the root for GitHub Pages |
+| [`site/`](site) | The live pages' script, styles and pictures; `index.html` and `rollo.html` stay in the root for GitHub Pages |
 | [`tools/`](tools) | Builds the files above, checks an animation for jumps and clipping, draws contact sheets, makes the GIFs |
 
-To run the page on your computer, open `index.html` in a browser.
+To run the pages on your computer, serve the folder (`python -m http.server`) and open `index.html` or `rollo.html`.
 
 ## Tools
 

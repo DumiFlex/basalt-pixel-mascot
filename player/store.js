@@ -1,15 +1,16 @@
 /* Settings and progress for one page: kept in this browser right away and, when the host has a place for them, there too.
 
-   createMascots({ packs, places, key, defaults, t, homeSide, onOpen }) gives a store:
+   createMascots({ packs, places, key, defaults, t, homeSide, onOpen, still }) gives a store:
      mount(layer)  starts the mascots on an element, returns a function that stops them
      link(remote)  a second place to keep things: { write(kind, value) }; then call receive(kind, value) with what it sends
+     still()       says whether to hold still; without it the browser's own setting counts
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
 import { cleanSave, cleanSettings, greet, mergeSaves, wearing } from './rules.js';
 import { World } from './world.js';
 
 const SLOW = 45000,
   same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-export function createMascots({ packs, places, key = 'pixel-mascots', defaults = {}, t, homeSide, onOpen }) {
+export function createMascots({ packs, places, key = 'pixel-mascots', defaults = {}, t, homeSide, onOpen, still }) {
   const ears = new Set(),
     rules = { ids: packs.map(p => p.id), places: places.map(p => p.id), defaults };
   const read = k => {
@@ -129,6 +130,7 @@ export function createMascots({ packs, places, key = 'pixel-mascots', defaults =
         save: s.save,
         t,
         homeSide,
+        still,
         onOpen,
         onSave: s.keep,
         onPanel: s.show,

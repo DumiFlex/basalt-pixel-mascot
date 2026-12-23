@@ -15,7 +15,10 @@ frames = lambda what: json.loads(subprocess.check_output(['node', HERE / 'frames
 
 
 def rgb(c):
-    return (28, 24, 32) if len(c) == 9 else tuple(bytes.fromhex(c[1:]))
+    if len(c) == 9:                               # the shadow, see-through elsewhere
+        return (28, 24, 32)
+    h = c[1:] if len(c) == 7 else ''.join(x * 2 for x in c[1:])
+    return tuple(bytes.fromhex(h))
 
 
 def make(name):

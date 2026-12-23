@@ -43,7 +43,7 @@ export class Pet {
     this.hit = el('button', 'pxm-hit', this.root);
     this.more = el('button', 'pxm-more', this.root);
     this.more.textContent = '\u22ef';
-    this.player = new Animator(pack, this.canvas, world.still);
+    this.player = new Animator(pack, this.canvas, () => world.still);
     this.nextAt = now() + 4000;
     this.dressUp();
     this.pointer();
@@ -102,6 +102,7 @@ export class Pet {
     const s = this.fallback();
     this.on = s.key;
     this.x = this.homeX(s);
+    if (this.world.covers(this, this.x, s)) this.x = this.world.clear(this, s) ?? this.x;
     this.y = s.y;
     this.go(async () => {
       if (!this.world.still) {
@@ -443,7 +444,7 @@ export class Pet {
   }
   /* standing in front of a button, or in somebody else, is fine for a moment, staying there is not */
   makeWay(t) {
-    if ((this.busy && this.busy !== 'work' && this.busy !== 'sleep') || this.gone) {
+    if ((this.busy && !['work', 'sleep', 'hello'].includes(this.busy)) || this.gone) {
       this.inWay = 0;
       return false;
     }
@@ -653,7 +654,7 @@ export class Pet {
   dressUp() {
     const s = this.world.settings,
       wear = wearing(this.pack, this.own, s),
-      colour = coloured(this.pack, this.own);
+      colour = coloured(this.pack, this.own, s);
     if (wear === this.wears && colour === this.colour) return;
     this.wears = wear;
     this.colour = colour;

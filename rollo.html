@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rollo, a pixel mascot</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Rollo is a small pixel chameleon. Feed him, throw him, hang him from the branch, find his secrets, or browse every animation.">
+<link rel="icon" href="site/rollo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/style.css?v=10"><link rel="stylesheet" href="site/friend.css?v=10"></head>
+<body class="friend" data-mascot="rollo">
+<header><div class="in"><div><nav class="who" aria-label="Mascots"><a href="./">Cobble</a><a href="rollo.html" aria-current="page">Rollo</a></nav><h1>Rollo</h1><p>The Wildcard Pipeline chameleon. Click him, throw him, or let go of him by the branch and he hangs on. What he brings you can be clicked, and he has more secrets than he admits.</p></div><p><a href="#all">See every animation</a> &nbsp; <a href="#use">Use it</a></p></div></header>
+<main>
+<div class="stage" id="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="branch" aria-hidden="true"></div><div id="msgs" aria-live="polite"></div>
+<form class="box" id="box"><input id="txt" aria-label="Message" placeholder="Send a message and watch" autocomplete="off" maxlength="200"><button>Send</button></form><div id="layer"></div></div>
+<div class="in">
+<div class="do" id="do"></div>
+<fieldset id="food"><legend>Feed him</legend></fieldset>
+<fieldset id="wear"><legend>Outfit</legend></fieldset>
+<fieldset id="colour"><legend>Colour</legend></fieldset>
+<p class="note">The replies are pretend: no model is running here. Leave him alone and he finds something to do.</p>
+<details class="sec"><summary id="found">Secrets</summary><ul id="hints"></ul></details>
+<details class="sec"><summary id="earned">Achievements</summary><ul id="badges"></ul></details></div>
+<section class="band alt" id="all"><div class="in"><h2>Every animation</h2><p>All <span id="count"></span> of them. Click one to play it on the stage, or take it as a GIF.</p><div id="rows" style="margin-top:22px"></div></div></section>
+<section class="band" id="use"><div class="in two"><div><h2>Use it</h2><p>One file with the player and every mascot, <a href="dist/pixel-mascots.mjs" download>pixel-mascots.mjs</a>, no images and no libraries. They stand on whatever you give them, react to what your page is doing, and hold still for people who turn animations off. There is <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/player/README.md">a guide</a>, and a <a href="https://github.com/DumiFlex/pixel-mascots/tree/main/plugin">plugin for DeepSeek Harness</a>.</p></div>
+<div><pre id="code">import { createMascots, packs, css } from './pixel-mascots.mjs';
+
+document.head.append(Object.assign(
+  document.createElement('style'), { textContent: css }));
+
+const mascots = createMascots({
+  packs,
+  defaults: { pets: ['rollo'] },
+  places: [
+    { id: 'bar', elements: () => document.querySelectorAll('.bar') },
+    { id: 'ceiling', hang: true },
+  ],
+});
+mascots.mount(document.getElementById('layer'));
+mascots.world.onState({ state: 'thinking', helpers: [], waiting: null });</pre><button class="main" id="copy">Copy</button></div></div></section>
+</main>
+<footer><div class="in"><p>Rollo is the mascot of the <a href="https://github.com/DumiFlex/ComfyUI-Wildcard-Pipeline">ComfyUI Wildcard Pipeline</a>. Made by <a href="https://github.com/DumiFlex">DumiFlex</a>.</p></div></footer>
+<script type="module" src="site/friend.js?v=10"></script></body></html>

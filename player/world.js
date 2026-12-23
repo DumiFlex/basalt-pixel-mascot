@@ -1,7 +1,7 @@
 /* Everything on one transparent layer over a page: the mascots, their helpers, the things they bring and the ball.
    It knows nothing about the page it is on, and nothing about any one mascot. */
 import { el, now, cellOf } from './util.js';
-import { MAX_SNACKS, XP, allowed, inQuietHours, levelOf, one, unlocks } from './rules.js';
+import { MAX_SNACKS, XP, inQuietHours, levelOf, one, reached, unlocks } from './rules.js';
 import { collect, watched } from './book.js';
 import { Pet } from './pet.js';
 import { Crew } from './little.js';
@@ -24,6 +24,7 @@ export class World {
     onPanel = () => {},
     onOpen = () => {},
     homeSide = () => 'right',
+    still,
   }) {
     Object.assign(this, {
       layer,
@@ -50,7 +51,8 @@ export class World {
       count_: 0,
       tops: {},
     });
-    this.still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const less = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    this.holds = still || (() => !!less?.matches);
     this.watched = Object.fromEntries(packs.map(p => [p.id, watched(p)]));
     this.things = new Things(this);
     this.crew = new Crew(this);
@@ -69,7 +71,8 @@ export class World {
         touch();
         const b = layer.getBoundingClientRect();
         this.look = { x: e.clientX - b.left, y: e.clientY - b.top };
-        this.yield(e);
+        this.pointer = { x: e.clientX, y: e.clientY, down: e.buttons > 0 };
+        this.yield();
       },
       { passive: true },
     );
@@ -89,6 +92,10 @@ export class World {
     };
     this.apply(settings);
     this.raf = requestAnimationFrame(tick);
+  }
+  /* asked every time, so a switch on the page works right away */
+  get still() {
+    return this.holds();
   }
   /* ---- settings ---- */
   apply(s) {
@@ -153,22 +160,25 @@ export class World {
     return l.some(s => !s.hang) ? l : [...l, this.surface('floor')];
   }
   /* the control of the page at this point of the layer, whatever of ours is in front of it */
-  control(x, y) {
+  control(x, y, links = false) {
     const b = this.layer.getBoundingClientRect(),
-      e = document.elementsFromPoint?.(x + b.left, y + b.top).find(q => !this.layer.contains(q));
-    return e?.closest(CONTROLS) || null;
+      e = document.elementsFromPoint?.(x + b.left, y + b.top).find(q => !this.layer.contains(q)),
+      a = e?.closest('a[href]');
+    if (!e || a) return links && a ? a : null; // text with a link in it scrolls by all the time: no reason to move
+    return e.closest(CONTROLS) || (getComputedStyle(e).cursor === 'pointer' ? e : null);
   }
   /* a control right under the pointer goes first: the mascot in front of it turns see-through and lets the click pass */
-  yield(e) {
+  yield() {
+    const at = this.pointer;
+    if (!at) return;
+    const b = this.layer.getBoundingClientRect(),
+      x = at.x - b.left,
+      y = at.y - b.top;
     for (const p of this.pets) {
-      const l = this.look,
-        on =
-          !p.held &&
-          Math.abs(l.x - p.x) < p.half + 6 &&
-          Math.abs(l.y - p.y) < (p.pack.body.h + (p.pack.body.over ?? 8)) * p.cell + 6 &&
-          !e.buttons &&
-          !!this.control(l.x, l.y);
-      if (on !== p.yields) {
+      const up = p.roof ? y - p.y : p.y - y, // how far from its feet, towards its head
+        near = Math.abs(x - p.x) < p.half + 6 && up > -2 && up < (p.pack.body.h + (p.pack.body.over ?? 8)) * p.cell + 6,
+        on = !p.held && !at.down && near && !!this.control(x, y, true);
+      if (on !== !!p.yields) {
         p.yields = on;
         p.root.classList.toggle('pxm-yield', on);
       }
@@ -241,7 +251,7 @@ export class World {
     this.onSave(this.save);
   }
   snack(p) {
-    const f = one(p.pack.foods.filter(x => allowed(x, p.level)));
+    const f = one(p.pack.foods.filter(x => reached(x, p.own, this.settings)));
     p.own.snacks[f.id] = Math.min(MAX_SNACKS, p.own.snacks[f.id] + 1);
     this.store();
     return this.t('snack', { name: f.name });
@@ -299,7 +309,7 @@ export class World {
     const b = levelOf(own.xp);
     this.store();
     if (b === a) return;
-    const list = unlocks(p.pack, a, b),
+    const list = this.settings.unlocked ? [] : unlocks(p.pack, a, b),
       up = (tries = 0) => {
         if (this.gone || tries > 40) return;
         if (p.held || p.air || p.busy === 'secret' || p.busy === 'moment') setTimeout(() => up(tries + 1), 1500);
@@ -353,6 +363,7 @@ export class World {
     this.things.step(dt);
     if (t - this.thought < 300) return;
     this.thought = t;
+    this.yield(); // it may have walked there while the pointer stood still
     for (const p of this.pets) p.think(t);
     if (this.settings.tidy) this.things.old(this.settings.tidy * 60000);
     const hidden = this.mode() === 'hidden';

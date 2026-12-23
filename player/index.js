@@ -15,4 +15,5 @@ export {
   levelOf,
   mergeSaves,
   progress,
+  reached,
 } from './rules.js';

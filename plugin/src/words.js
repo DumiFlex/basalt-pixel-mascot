@@ -94,6 +94,7 @@ export const WORDS = {
   through: 'Clicks go through them',
   throughHelp: 'You can still open this from Plugins.',
   season: 'Dress for the season',
+  unlocked: 'Open every outfit, colour and snack now',
   hunger: 'Get peckish now and then',
   earn: 'Earn snacks',
   sleep: 'Fall asleep after',

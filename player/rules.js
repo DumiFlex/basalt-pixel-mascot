@@ -24,6 +24,7 @@ export const DEFAULTS = {
   through: false,
   snacks: true,
   hunger: true,
+  unlocked: false,
   season: true,
 };
 export const CHOICES = {
@@ -35,7 +36,7 @@ export const CHOICES = {
   sleep: [1, 5, 15, 0],
   quiet: ['off', 'calm', 'peek', 'hidden'],
 };
-const SWITCHES = ['bubbles', 'quietTyping', 'eyes', 'through', 'snacks', 'hunger', 'season'];
+const SWITCHES = ['bubbles', 'quietTyping', 'eyes', 'through', 'snacks', 'hunger', 'season', 'unlocked'];
 
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 export const one = list => list[Math.floor(Math.random() * list.length)];
@@ -74,6 +75,8 @@ export const progress = xp => {
   return l >= MAX_LEVEL ? 1 : (xp - levelXp(l)) / (levelXp(l + 1) - levelXp(l));
 };
 export const allowed = (thing, level) => (thing.level || 1) <= level;
+/* the same for food and looks, which can also be opened all at once */
+export const reached = (thing, own, settings) => settings.unlocked || allowed(thing, levelOf(own.xp));
 /* what a mascot gets between two levels */
 export const unlocks = (pack, from, to) =>
   ['wear', 'colours', 'foods'].flatMap(k => pack[k].filter(x => (x.level || 1) > from && (x.level || 1) <= to));
@@ -91,11 +94,11 @@ export function inQuietHours(s, d) {
 export const inSeason = (x, settings, now) => settings.season && x.season === 'christmas' && isChristmas(now);
 /* what it wears: your pick, or something for the season while you have picked nothing */
 export function wearing(pack, own, settings, now = new Date()) {
-  const mine = pack.wear.find(x => x.id === own.wear && (allowed(x, levelOf(own.xp)) || inSeason(x, settings, now)));
+  const mine = pack.wear.find(x => x.id === own.wear && (reached(x, own, settings) || inSeason(x, settings, now)));
   return (mine || pack.wear.find(x => inSeason(x, settings, now)) || pack.wear[0]).id;
 }
-export const coloured = (pack, own) =>
-  pack.colours.find(x => x.id === own.colour && allowed(x, levelOf(own.xp)))?.id || pack.colours[0]?.id || '';
+export const coloured = (pack, own, settings) =>
+  pack.colours.find(x => x.id === own.colour && reached(x, own, settings))?.id || pack.colours[0]?.id || '';
 export const dayOf = d =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 /* days in a row: today counts once, a day missed starts over */

@@ -31,4 +31,8 @@ header .in{padding-block:26px 20px;display:flex;justify-content:space-between;al
 .sizes{display:flex;align-items:end;gap:22px;margin-top:22px;flex-wrap:wrap}
 footer{border-top:1px solid var(--line);padding-block:26px 40px}footer p{font-size:16px;max-width:80ch}
 @media(max-width:760px){.row,.two{grid-template-columns:minmax(0,1fr)}.g{grid-template-columns:1fr 1fr}.stage{height:500px}}
+.who { display: flex; gap: 6px; margin-bottom: 14px; }
+.who a { padding: 8px 15px; border-radius: 4px; background: var(--s2); color: var(--ink); text-decoration: none; }
+.who a:hover { background: var(--line); }
+.who [aria-current] { background: var(--on, #8a3214); }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

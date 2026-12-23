@@ -6,12 +6,12 @@ import {
   MAX_HELPERS,
   MAX_LEVEL,
   MAX_THINGS,
-  allowed,
   coloured,
   hungry,
   inSeason,
   levelOf,
   progress,
+  reached,
 } from '../../player/rules.js';
 import { say } from './words.js';
 
@@ -71,7 +71,7 @@ export function createUi(React, store, marks, start) {
       h(
         'div',
         { className: 'pxm-who' },
-        h(Portrait, { pack, wear: s.wears(pack), colour: coloured(pack, own), size: 84 }),
+        h(Portrait, { pack, wear: s.wears(pack), colour: coloured(pack, own, s.settings), size: 84 }),
         h(
           'div',
           null,
@@ -109,7 +109,7 @@ export function createUi(React, store, marks, start) {
           'div',
           { className: 'pxm-grid' },
           pack.foods.map(f => {
-            const open = allowed(f, level),
+            const open = reached(f, own, s.settings),
               n = own.snacks[f.id];
             return h(
               'button',
@@ -250,9 +250,8 @@ export function createUi(React, store, marks, start) {
   function Looks({ pack }) {
     const s = useStore(),
       own = s.save.pets[pack.id],
-      level = levelOf(own.xp),
       worn = s.wears(pack),
-      colour = coloured(pack, own);
+      colour = coloured(pack, own, s.settings);
     return h(
       React.Fragment,
       null,
@@ -264,7 +263,7 @@ export function createUi(React, store, marks, start) {
           'div',
           { className: 'pxm-grid' },
           pack.wear.map(w => {
-            const open = allowed(w, level) || inSeason(w, s.settings, new Date());
+            const open = reached(w, own, s.settings) || inSeason(w, s.settings, new Date());
             return h(
               'button',
               {
@@ -291,7 +290,7 @@ export function createUi(React, store, marks, start) {
             'div',
             { className: 'pxm-row' },
             pack.colours.map(c => {
-              const open = allowed(c, level);
+              const open = reached(c, own, s.settings);
               return h(
                 'button',
                 {
@@ -435,6 +434,7 @@ export function createUi(React, store, marks, start) {
         tick('season', t('season')),
         tick('snacks', t('earn')),
         tick('hunger', t('hunger')),
+        tick('unlocked', t('unlocked')),
         pick('sleep', t('sleep'), minutesOr),
       ),
       h('div', null, h('button', { type: 'button', disabled: off, onClick: () => s.reset() }, t('reset'))),

@@ -25,11 +25,11 @@ export function paint(canvas, w, h, px) {
 const STEPS = 5,
   ON_AND_ON = 1e6;
 export class Animator {
-  constructor(pack, canvas, still = false) {
+  constructor(pack, canvas, still = () => false) {
     Object.assign(this, {
       pack,
       canvas,
-      still,
+      holds: still,
       dress: {},
       id: '',
       opts: {},
@@ -42,6 +42,9 @@ export class Animator {
       from: null,
       done: null,
     });
+  }
+  get still() {
+    return this.holds();
   }
   /* cycles 0 goes on and on. skip: starts with the prop already in hand. The promise says whether it got to the end. */
   play(id, { cycles = 1, rate = 1, skip = false, ...opts } = {}, now = performance.now()) {

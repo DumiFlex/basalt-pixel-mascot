@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packs, cleanSave, cleanSettings, mergeSaves, levelOf, achievementsOf } from '../dist/pixel-mascots.mjs';
-import { HUNGRY, greet, hungry, inQuietHours, levelXp, wearing } from '../player/rules.js';
+import { HUNGRY, coloured, greet, hungry, inQuietHours, levelXp, wearing } from '../player/rules.js';
 import { collect } from '../player/book.js';
 
 const here = { ids: ['cobble', 'rollo'], places: ['box', 'floor'] };
@@ -59,6 +59,12 @@ test('the winter outfit is only for the season, and your own pick wins', () => {
   assert.equal(wearing(cobble, own, { season: false }, xmas), 'plain');
   own.wear = 'plain';
   assert.equal(wearing(cobble, own, on, xmas), 'plain');
+});
+test('everything can be opened at once', () => {
+  const own = fresh().pets.cobble;
+  own.colour = 'violet';
+  assert.equal(coloured(cobble, own, { unlocked: false }), 'lava');
+  assert.equal(coloured(cobble, own, { unlocked: true }), 'violet');
 });
 test('a broken save is still usable', () => {
   const s = cleanSave(

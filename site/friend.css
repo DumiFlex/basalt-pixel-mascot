@@ -1,0 +1,22 @@
+/* The page of any mascot that lives in the player. Goes on top of style.css. */
+.friend { --bg: #17201f; --s1: #1e2a28; --s2: #293835; --line: #3b4f4a; --ink: #f1f7ee; --mut: #b2c2ba; --lava: #7fd858; --gold: #ffd45e; --on: #2f6b3a; }
+.friend .stage { background: #101a20; }
+.friend .box { background: #24322f; border-color: #4d6a58; }
+.friend .box input { background: #131c1b; }
+.friend .box input::placeholder { color: #93a59c; }
+.friend :is(.box button, .main) { color: #10240d; }
+.friend #msgs { top: 34px; }
+.friend #msgs div { background: #283733f2; }
+.friend #msgs .me { background: #2f6b3a; }
+.friend #msgs .st { background: none; }
+#layer { position: absolute; inset: 0; z-index: 4; --pxm-bg: #f6fbef; --pxm-text: #16241c; --pxm-text-soft: #46584c; --pxm-line: #cddcc4; --pxm-accent: #ffd45e; --pxm-font: "Atkinson Hyperlegible", system-ui, sans-serif; }
+#branch { position: absolute; inset: 0 0 auto; height: 20px; }
+.friend fieldset button { min-height: 44px; background: var(--s2); border-radius: 4px; padding: 6px 14px; display: flex; align-items: center; gap: 9px; }
+.friend fieldset button:hover { background: var(--line); }
+.friend fieldset [aria-pressed='true'] { background: var(--on); }
+.friend fieldset canvas { height: 30px; width: auto; }
+.friend .dot { width: 16px; height: 16px; border-radius: 4px; }
+.friend .g canvas { aspect-ratio: var(--shape, 1); }
+.friend pre { background: #0f1716; color: #dcead8; }
+.sec b { font-weight: 700; }
+@media (max-width: 760px) { .friend #msgs { padding-inline: 12px; } }
