@@ -40,7 +40,7 @@ const mascots = createMascots({
   packs: [pack], key: `pixel-mascots-page-${id}`,
   defaults: { pets: [id], places: ['box', 'ceiling'], size: 'huge', side: 'middle', wander: 'lots', surprises: 'sometimes', season: false, snacks: false, unlocked: true },
   places: [{ id: 'box', elements: () => [$('box')] }, { id: 'ceiling', hang: true, elements: () => [$('branch')] }],
-  t: (key, v = {}) => ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', needsYou: 'Say something?' })[key] || '',
+  t: (key, v = {}) => ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', needsYou: 'Say something?', open: v.name })[key] || '',
 });
 mascots.edit(v => { const own = v.pets[id]; for (const f of pack.foods) own.snacks[f.id] = 99; });
 if (mascots.settings.size !== (stage.clientWidth < 600 ? 'large' : 'huge')) mascots.set({ size: stage.clientWidth < 600 ? 'large' : 'huge' });

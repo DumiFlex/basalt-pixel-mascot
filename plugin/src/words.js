@@ -6,6 +6,7 @@ export const WORDS = {
   level: 'Level {n}!',
   levelWith: 'Level {n}! New: {what}',
   needsYou: 'A chat needs you',
+  open: "Open {name}'s panel",
   ball: 'Ball',
   care: 'Care',
   finds: 'Finds',

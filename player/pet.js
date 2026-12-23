@@ -42,6 +42,7 @@ export class Pet {
     this.canvas.ariaHidden = 'true';
     this.hit = el('button', 'pxm-hit', this.root);
     this.more = el('button', 'pxm-more', this.root);
+    this.more.tabIndex = -1; // the keyboard opens the panel from the mascot itself
     this.more.textContent = '\u22ef';
     this.player = new Animator(pack, this.canvas, () => world.still);
     this.nextAt = now() + 4000;
@@ -98,11 +99,14 @@ export class Pet {
       ? Math.min(b, a + 18 + n * gap)
       : Math.max(a, b - 18 - n * gap);
   }
+  /* x, or the nearest spot where it stands in front of nothing */
+  free(x, s = this.ground) {
+    return this.world.covers(this, x, s) ? (this.world.clear(this, s, x) ?? x) : x;
+  }
   arrive() {
     const s = this.fallback();
     this.on = s.key;
-    this.x = this.homeX(s);
-    if (this.world.covers(this, this.x, s)) this.x = this.world.clear(this, s) ?? this.x;
+    this.x = this.free(this.homeX(s), s);
     this.y = s.y;
     this.go(async () => {
       if (!this.world.still) {
@@ -457,7 +461,7 @@ export class Pet {
       return false;
     }
     this.inWay ||= t;
-    if (t - this.inWay < 900) return false;
+    if (t - this.inWay < 600) return false;
     const x = w.clear(this, s);
     this.inWay = x === undefined ? t + 8000 : 0;
     if (x === undefined || Math.abs(x - this.x) < 5) return false;
@@ -505,7 +509,7 @@ export class Pet {
           !['walk', 'run', 'carry'].includes(m) && !q.hidden && allowed(q, this.level) && (!q.wear || q.wear.includes(this.wears))
         );
       });
-      await this.walk(x, this.roof || !odd.length || Math.random() < 0.7 ? undefined : one(odd));
+      await this.walk(this.free(x), this.roof || !odd.length || Math.random() < 0.7 ? undefined : one(odd));
     });
   }
   /* ---- secrets ---- */
@@ -568,7 +572,7 @@ export class Pet {
       this.item = t.id;
       this.loop(this.pack.moves.carry.id, { item: t.id });
       await this.rise();
-      await this.walk(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20), 'carry');
+      await this.walk(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20)), 'carry');
       const reach = this.half * 1.3;
       if (this.x + this.dir * reach > b + this.half || this.x + this.dir * reach < a - this.half) this.dir *= -1;
       this.item = null;
@@ -652,6 +656,7 @@ export class Pet {
     }, 'moment');
   }
   dressUp() {
+    this.hit.ariaLabel = this.more.ariaLabel = this.world.t('open', { name: this.name });
     const s = this.world.settings,
       wear = wearing(this.pack, this.own, s),
       colour = coloured(this.pack, this.own, s);

@@ -187,7 +187,7 @@ export class World {
   /* would it hide a control there? */
   covers(p, x, s, talk = true) {
     const high = p.pack.body.h * p.cell,
-      wide = p.half * 0.85;
+      wide = p.half + 4 * this.unit; // a staff or a tail sticks out a little
     for (const up of [0.12, 0.5, 0.92, 1 + (p.pack.body.over ?? 8) / p.pack.body.h])
       for (const side of [-1, 0, 1]) if (this.control(x + side * wide, s.hang ? s.y + high * up : s.y - high * up)) return true;
     const b = p.asking && p.bubble;
@@ -196,11 +196,11 @@ export class World {
     return [0.1, 0.5, 0.9].some(k => [0.15, 0.85].some(m => this.control(at.x + k * b.offsetWidth, at.y + m * b.offsetHeight)));
   }
   /* the nearest spot on the same place where it hides nothing and nobody stands */
-  clear(p, s) {
+  clear(p, s, near = p.x) {
     const [a, b] = p.range(s),
       l = [];
     for (let x = a; x <= b; x += 24) l.push(x);
-    l.sort((m, n) => Math.abs(m - p.x) - Math.abs(n - p.x));
+    l.sort((m, n) => Math.abs(m - near) - Math.abs(n - near));
     const free = talk => l.find(x => !this.covers(p, x, s, talk) && !this.crowded(p, x, s));
     return free(true) ?? free(false);
   }
@@ -346,7 +346,7 @@ export class World {
         for (let n = 0; there < 2 && n < 80; n++) await p.wait(100);
         p.dir = i ? -1 : 1;
         for (let n = 0; n < 2; n++) await p.act('meet');
-        await p.walk(p.homeX());
+        await p.walk(p.free(p.homeX()));
       }),
     );
   }

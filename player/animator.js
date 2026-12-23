@@ -74,6 +74,7 @@ export class Animator {
   }
   /* Puts the prop away from wherever it is now, so nothing vanishes. False when there is nothing to put away. */
   finish(rate = 2, now = performance.now()) {
+    if (!this.id) return false; // nothing has been drawn yet, so there is nothing to put away
     const p = this.pack,
       out = p.outro(this.id),
       f = Math.max(0, this.f),

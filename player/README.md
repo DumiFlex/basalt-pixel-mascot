@@ -31,6 +31,7 @@ mascots.world.onMoment('done');
 - **Everything open**: with the setting `unlocked`, all outfits, colours and food are there from the start. Levels go on as before.
 - **Holding still**: pass `still: () => boolean` when your page has a switch of its own; it is asked every time.
 - **Progress**: `mascots.save`, `wear(id, outfit)`, `colour(id, colour)`, `pet(id)`, `subscribe(fn)`. For lists of secrets and achievements there are `secretsOf(pack, own)` and `achievementsOf(pack, own)`.
+- **Words**: pass `t: (key, values) => string` for `found` `badge` `snack` `level` `levelWith` `needsYou` `ball` and `open` (the name of the button on each mascot).
 - **A panel** is up to the page. `open` and `show(id, tab)` say which one was asked for; the one for DSH is in [`plugin/src/ui.js`](../plugin/src/ui.js).
 - **Somewhere else to save**: `link({ write(kind, value) })`, and `receive(kind, value)` for what comes back. Two windows are merged, and nothing found is lost.
 - **Colours**: set `--pxm-bg` `--pxm-text` `--pxm-text-soft` `--pxm-line` `--pxm-accent` `--pxm-font` on the layer.
