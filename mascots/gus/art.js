@@ -44,6 +44,15 @@ function part(d, fn, ramp, o = {}) {
   return s;
 }
 const inked = (d, x, y, rows, pal, flip) => part(d, l => art(l, x, y, rows, pal, flip), [WHITE], { tidy: false });
+/* the star postie: a gold star, and the red bag it sits on with a letter looking out; (x, y) is the middle of its upper edge */
+const POST = { b: '#33479c', h: '#6b82d6', s: '#22306e', r: '#dc4654', q: '#a82438', k: '#23222f', y: '#ffc83d', w: '#fff0b0' };
+const badge = (d, x, y, big) => art(d, x - (big ? 3 : 2), y - 2, big ? ['...w...', '..wyy..', 'wwyyyyy', '.yyyyy.', '.yy.yy.'] : ['..w..', 'wyyyy', '.yyy.', 'yy.yy'], POST);
+const satchel = (d, x, y, w, h, tilt = 0) => {
+  const a = w / 2, box = (u, v, p, q) => [[x + u, y + v], [x + p, y + v], [x + p + tilt, y + q], [x + u + tilt, y + q]];
+  part(d, l => poly(l, [[x - a + 2.6, y - 2.4], [x + a - 3, y - 3.6], [x + a - 2, y + 2], [x - a + 3, y + 2]]), ['#cfd6ea', WHITE, WHITE], { tidy: false });
+  part(d, l => poly(l, box(-a, 0, a, h)), [POST.q, POST.r, '#ff8a86'], { tidy: false });
+  line(d, x - a + 1 + tilt * .5, y + h * .55, x + a - 1 + tilt * .5, y + h * .55, POST.q); badge(d, x + tilt * .5, y + h * .5, w > 13);
+};
 const shadow = (d, cx, w, k = 1) => { for (let i = 0; i < 2; i++) for (let x = Math.round(cx - w); x <= cx + w; x++) { const j = Math.round(FLOOR + 1 + i + OY) * W + x + OX; if (x + OX >= 0 && x + OX < W && !d[j] && Math.abs(x - cx) <= w - i * 3) d[j] = k > .6 ? '#00000070' : '#00000048'; } };
 
 /* ---- time ---- */
@@ -142,7 +151,7 @@ const bitten = (d, item, x, y, left) => {
 };
 const ID = 'gus', NAME = 'Gus', SHADE = 38, WIDE = 15, PULL = 18;
 /* what he can wear: one thing on his head and one round his neck, joined with a plus ('bow+tophat'), or a whole costume */
-const SLOTS = { head: ['santa', 'tophat', 'straw', 'sailor', 'party', 'crown', 'glitter', 'rain', 'shell', 'cap', 'flatcap'], neck: ['bow', 'tie', 'winter', 'bell', 'post', 'vampire'], full: ['bat', 'bee', 'peacock', 'berry', 'daisy', 'hen', 'flamingo', 'fox', 'ghost', 'penguin', 'tree'] };
+const SLOTS = { head: ['santa', 'tophat', 'straw', 'sailor', 'party', 'crown', 'glitter', 'rain', 'shell', 'cap', 'flatcap'], neck: ['bow', 'tie', 'winter', 'bell', 'post', 'vampire'], full: ['bat', 'bee', 'peacock', 'berry', 'daisy', 'hen', 'flamingo', 'fox', 'ghost', 'penguin', 'tree', 'postie'] };
 const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = o => (o.outfit || 'plain').split('+');
 const NAVY = ['#1c2036', '#2d3557', '#4d5a8c'];
 /* body, wing, line on the wing, beak and feet, and the eye when ink would not show */
@@ -189,6 +198,7 @@ HATS.bee = [['oo....oo', 'ok....ko', '.k....k.', '..k..k..', '.kkkkkk.', 'kkkkkk
 Object.assign(HATS, {
   glitter: [['..hpapppp..', '..hppppbp..', '..hbppapp..', '..happppb..', '..hppbppp..', '..yyywyyy..', 'hhppppppppd'], 5, { p: '#8a45c9', h: '#b983f0', d: '#5f2c94', y: GOLD[1], w: WHITE, a: WHITE, b: '#ff8fd0' }],
   rain: [['....hyyy.....', '...hyyyyy....', '..hyyyyyyy...', '..yyyyyyyyd..', '.dddddddddd..', 'hyyyyyyyyyyy.', '........yyyyy'], 5, { y: '#ffcf33', h: '#fff0a0', d: '#d08a1c' }],
+  postie: [['..hhhhhhh..', '.hbbybbbbs.', 'hbyyyyybbbs', '.bbyyybbbs.', '.bbybybbbs.', '.rrrrrrrqq.', 'kkkkkk.....'], 5, POST],
   shell: [['....ww....', '..hwwwww..', '.hwwwwwwv.', '.ppkppkpp.', 'wwwwwwwwwv', 'hwwwwwwwwv', 'w.ww.ww.wv'], 4, { w: '#8fdcd6', h: '#d8fbf5', v: '#5fb0b4', p: '#ff8fab', k: WHITE }],
   cap: [['.....w......', '...hbbbb....', '..hbbbbbb...', '.oooyoooybb.', '.oyookoyoobb', '.bookbbookbbb', '.bbbbbbbbbbdddd', '...........dddd'], 5, { b: '#2f7fd0', h: '#7fc0ff', d: '#1f4f94', k: '#1f4f94', w: WHITE, o: '#ff7a3c', y: '#ffd98a' }],
   flatcap: [['....htthtt...', '..htmttmttt..', '.ttmttmttmtt.', 'ttttttttttttt', 'bbbbbttttttt.'], 5, { t: '#a9764a', h: '#d2a272', m: '#7a4e30', b: '#5b3a29' }],
@@ -264,7 +274,7 @@ function figure(d, P, o = {}) {
     if (suit?.sheet) { const bare = d.slice(); if (suit.marks) suit.marks(d, P, body, o); else sheetMarks(d, P, body, low); if (w >= .12) body(() => part(d, l => blob(l, raised(w)), WING));
       if (top) for (let i = 0; i < top.length; i++) if (shape[i]) { if (top[i] > 1) d[i] = bare[i]; else if (!top[i] && (top[i - 1] > 1 || top[i - W] > 1)) d[i] = INK; } } else body(() => { if (suit?.ride) suit.ride(d, P, o); const fold = Math.abs(w) < .12; part(d, l => blob(l, fold ? wingAt(w) : raised(w)), bee ? ['#8fb4d6', '#cfe6f7', '#ffffff'] : WING); if (fold) { rect(d, 37, 44 + P.sq, 4, 1, LINE); rect(d, 41, 43 + P.sq, 3, 1, LINE); suit?.wing?.(d); } else { const a = lerp(4, -74, w) * DEG, q = (u, v) => [36.5 + u * Math.cos(a) - v * Math.sin(a), 43.4 + u * Math.sin(a) + v * Math.cos(a)]; line(d, ...q(6, 1.4), ...q(9.5, 1), LINE); line(d, ...q(4, 2.6), ...q(6, 2.4), LINE); } });
     const under = suit?.sheet || on.includes('bat') ? null : d.slice();
-    if (on.includes('bat')) cape(d, P, low, true); if (on.includes('vampire')) { if (Math.abs(P.wing) < .12) body(() => mantle(d, { ...P, by: 0 }, low)); collar(d, P, true); } if (on.includes('post')) post(d, P, low); if (on.includes('winter')) scarf(d, P); if (on.includes('flatcap') && on.length < 2) scarf(d, P, CHECK); if (on.includes('tie')) tie(d, P, low); if (on.includes('bell')) bell(d, P); if (on.includes('bow')) { const p = neck(P), [x, y] = along(p, .4), s = -clamp(P.face, -1, 1); for (const k of [-1, 1]) part(d, l => blob(l, [[x + s * 3, y], [x + s * 3 + k * 5.5, y - 3.4], [x + s * 3 + k * 6.4, y], [x + s * 3 + k * 5.5, y + 3.4]]), REDS); part(d, l => ell(l, x + s * 3, y, 1.8, 1.9), REDS, { tidy: false }); }
+    if (on.includes('bat')) cape(d, P, low, true); if (on.includes('vampire')) { if (Math.abs(P.wing) < .12) body(() => mantle(d, { ...P, by: 0 }, low)); collar(d, P, true); } if (on.includes('post') || on.includes('postie')) post(d, P, low, on.includes('postie')); if (on.includes('winter')) scarf(d, P); if (on.includes('flatcap') && on.length < 2) scarf(d, P, CHECK); if (on.includes('tie')) tie(d, P, low); if (on.includes('bell')) bell(d, P); if (on.includes('bow')) { const p = neck(P), [x, y] = along(p, .4), s = -clamp(P.face, -1, 1); for (const k of [-1, 1]) part(d, l => blob(l, [[x + s * 3, y], [x + s * 3 + k * 5.5, y - 3.4], [x + s * 3 + k * 6.4, y], [x + s * 3 + k * 5.5, y + 3.4]]), REDS); part(d, l => ell(l, x + s * 3, y, 1.8, 1.9), REDS, { tidy: false }); }
     if (under && P.hy > 4) { const h = headOn(P), was = d.slice(); for (let i = W; i < d.length; i++) if (shape[i]) { if (h[i] > 1) d[i] = under[i]; else if (was[i] !== under[i] && (h[i - 1] > 1 || h[i + 1] > 1 || h[i - W] > 1 || h[i + W] > 1)) d[i] = INK; } }     // bent down, his head lies over what he wears round his neck
     if (!(P.tuck > .6) || suit?.sheet || on.includes('vampire')) head(d, P, o, ORANGE);
   });
@@ -276,8 +286,9 @@ const bell = (d, P) => { const p = neck(P), [x, y] = along(p, .42), [u, v] = alo
 const VAMP = ['#17141f', '#2c2738', '#4d4560'], CHECK = ['#8a2f3a', '#c8505a', '#ec9a94'], RUBBER = ['#d08a1c', '#ffcf33', '#fff0a0'];
 const boot = (d, hx, hy, X, Y, t, C) => { line(d, hx - .6, hy, X, Y - 4, C[1], 2); part(d, l => blob(l, [[X - 2.4, Y - 4.4], [X + 3, Y - 4.4], [X + 3, Y + 1.9], [X - 5, Y + 1.9 + t], [X - 5, Y - .6 + t], [X - 2.4, Y - 1.4]]), RUBBER, { tidy: false }); };
 /* a bag for letters on a strap round his neck, one of them looks out */
-const post = (d, P, low) => { const p = neck(P), [ax, ay] = along(p, .42), [hx, hy] = hips(P, 32, 43.4), x = hx - P.vx * .5 - 6 * clamp(P.hy / 9) * clamp(-P.face), y = Math.min(hy, low(99) - 8), s = -clamp(P.face, -1, 1);
-  for (const k of [-4.6, 4.6]) line(d, ax + k * .9, ay - (k > 0 ? 0 : -1), x + k, y, '#6b3f28', 1.6);
+const post = (d, P, low, star) => { const p = neck(P), [ax, ay] = along(p, .42), [hx, hy] = hips(P, 32, 43.4), x = hx - P.vx * .5 - 6 * clamp(P.hy / 9) * clamp(-P.face), y = Math.min(hy, low(99) - 8), s = -clamp(P.face, -1, 1);
+  for (const k of [-4.6, 4.6]) line(d, ax + k * .9, ay - (k > 0 ? 0 : -1), x + k, y, star ? POST.q : '#6b3f28', 1.6);
+  if (star) return satchel(d, x, y - 1, 12, 8);
   part(d, l => poly(l, [[x - 3.4, y - 4], [x + 3.6, y - 4], [x + 3.6, y + 2], [x - 3.4, y + 2]]), ['#cfd6ea', WHITE, WHITE], { tidy: false }); rect(d, x - 1, y - 3, 1, 1, REDS[1]); rect(d, x + 1, y - 3, 1, 1, REDS[1]); rect(d, x - 1, y - 2, 3, 1, REDS[1]);
   part(d, l => poly(l, [[x - 6, y - 1], [x + 6, y - 1], [x + 6, y + 7], [x - 6, y + 7]]), ['#7a4a2e', '#b0713f', '#dca36a'], { tidy: false }); line(d, x - 5, y + 3, x + 5, y + 3, '#7a4a2e'); heart(d, x - 1, y + 1, REDS[1]); };
 /* the vampire's collar stands up round his neck: the back of it first, the front over his neck */

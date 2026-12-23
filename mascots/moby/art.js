@@ -44,6 +44,15 @@ function part(d, fn, ramp, o = {}) {
   return s;
 }
 const inked = (d, x, y, rows, pal, flip) => part(d, l => art(l, x, y, rows, pal, flip), [WHITE], { tidy: false });
+/* the star postie: a gold star, and the red bag it sits on with a letter looking out; (x, y) is the middle of its upper edge */
+const POST = { b: '#33479c', h: '#6b82d6', s: '#22306e', r: '#dc4654', q: '#a82438', k: '#23222f', y: '#ffc83d', w: '#fff0b0' };
+const badge = (d, x, y, big) => art(d, x - (big ? 3 : 2), y - 2, big ? ['...w...', '..wyy..', 'wwyyyyy', '.yyyyy.', '.yy.yy.'] : ['..w..', 'wyyyy', '.yyy.', 'yy.yy'], POST);
+const satchel = (d, x, y, w, h, tilt = 0) => {
+  const a = w / 2, box = (u, v, p, q) => [[x + u, y + v], [x + p, y + v], [x + p + tilt, y + q], [x + u + tilt, y + q]];
+  part(d, l => poly(l, [[x - a + 2.6, y - 2.4], [x + a - 3, y - 3.6], [x + a - 2, y + 2], [x - a + 3, y + 2]]), ['#cfd6ea', WHITE, WHITE], { tidy: false });
+  part(d, l => poly(l, box(-a, 0, a, h)), [POST.q, POST.r, '#ff8a86'], { tidy: false });
+  line(d, x - a + 1 + tilt * .5, y + h * .55, x + a - 1 + tilt * .5, y + h * .55, POST.q); badge(d, x + tilt * .5, y + h * .5, w > 13);
+};
 const shadow = (d, cx, w, k = 1) => { for (let i = 0; i < 2; i++) for (let x = Math.round(cx - w); x <= cx + w; x++) { const j = Math.round(FLOOR + 1 + i + OY) * W + x + OX; if (x + OX >= 0 && x + OX < W && !d[j] && Math.abs(x - cx) <= w - i * 3) d[j] = k > .6 ? '#00000070' : '#00000048'; } };
 
 /* ---- time ---- */
@@ -142,8 +151,8 @@ const bitten = (d, item, x, y, left) => {
 };
 const ID = 'moby', NAME = 'Moby', SHADE = 38, WIDE = 20, PULL = 24;
 /* something for his head and something for his face or tail go together ("scarf+sailor"); a costume goes with nothing */
-const SLOTS = { head: ['sailor', 'winter', 'santa', 'party', 'pirate', 'crown', 'tophat', 'octopus', 'viking', 'rocket', 'tulip', 'bunny', 'sunhat', 'umbrella', 'witch'], neck: ['snorkel', 'scarf', 'bow', 'monocle', 'ring', 'flowers', 'balloons'], full: ['giant', 'sub', 'firework', 'cupid', 'meadow', 'egg', 'island', 'toadstool', 'bones', 'ginger'] };
-const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = o => (o?.outfit || 'plain').split('+'), ON_TOP = { firework: 'rocket', egg: 'chick', island: 'island', toadstool: 'toadstool' }, hatOf = o => wears(o).find(k => SLOTS.head.includes(k)) || ON_TOP[wears(o)[0]];
+const SLOTS = { head: ['sailor', 'winter', 'santa', 'party', 'pirate', 'crown', 'tophat', 'octopus', 'viking', 'rocket', 'tulip', 'bunny', 'sunhat', 'umbrella', 'witch'], neck: ['snorkel', 'scarf', 'bow', 'monocle', 'ring', 'flowers', 'balloons'], full: ['giant', 'sub', 'firework', 'cupid', 'meadow', 'egg', 'island', 'toadstool', 'bones', 'ginger', 'postie'] };
+const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = o => (o?.outfit || 'plain').split('+'), ON_TOP = { firework: 'rocket', egg: 'chick', island: 'island', toadstool: 'toadstool', postie: 'postie' }, hatOf = o => wears(o).find(k => SLOTS.head.includes(k)) || ON_TOP[wears(o)[0]];
 /* skin, belly (shade, base), far fin, freckles, and the eye when ink would not show */
 const COLOURS = {
   blue: [['#3546c4', '#4f6bff', '#8ea4ff'], ['#b4dcfb', '#ffffff'], ['#2c3aa3', '#3f55dd'], '#8ea4ff'],
@@ -214,6 +223,7 @@ const HATS = {
   viking: [['w...........w', 'ww.........ww', 'vww..hgg..wwv', '.vwwhgggywwv.', '..vhggggygv..', '..gggggyggd..', '..yyyyyyyyy..', '..dyddyddyd..'], { w: WHITE, v: '#d9cfae', g: '#9aa3b8', h: '#d3daea', y: '#ffc94d', d: '#6a7288' }],
   santa: [['.....hhr......', '...hhrrrrr....', '..hrrrrrrrr...', '.hrrrrrrsrrr..', '.rrrrrrs..rrww', 'wwwwwwwwww.www', 'wwwwwwwwwwv.v.', '.vwwwwwwvv....'], { h: REDS[2], r: REDS[1], s: REDS[0], w: WHITE, v: FUR[0] }],
   sailor: [['...wwwwwww...', '.wwwwwwwwwww.', 'wwwwwwwwwwwwv', '.wwwwwwwwwwv.', '..bbbbbbbbb..', '..wwwwwwwwv..'], { w: WHITE, v: '#c9cbe6', b: '#2b3a8c' }],
+  postie: [['...hhhhhhhhhhh...', '.hhbbbbbybbbbbss.', 'hbbbbbbyyybbbbbbs', 'hbbbbyyyyyyybbbbs', '.bbbbbyyyyybbbbs.', '..bbbbyybyybbbs..', '..rrrrrrrrrrrqq..', '...kkkkkkkkkkk...'], POST, 8],
   party: [['.....y.....', '....yyy....', '.....p.....', '....ppb....', '....ypb....', '...pppyb...', '...ppyppb..', '..yppppyb..', '..ppyppppb.', '.ppppppyppb'], { y: '#ffd166', p: '#ff7d9c', b: '#c94a6c' }],
   pirate: [['.....kkkk.....', '...kkkwwkkk...', '..kkkkwwkkkkk.', '.kkkkwkkwkkkkk', 'kkkkkkkkkkkkkk', 'gkkkkkkkkkkkgg', '.ggggggggggg..'], { k: '#2b2d3d', w: WHITE, g: '#ffc94d' }],
   crown: [['..r.....r.....', '..y..y..y.....', 'y.yy.y.yy.y...', 'yyyyyyyyyyo...', 'yryybyyryyo...', 'yyyyyyyyyyo...'].map(q => q.slice(0, 11)), { y: '#ffd45e', o: '#d99a24', r: '#ff5d73', b: '#6cc4ec' }],
@@ -384,6 +394,7 @@ function figure(d, P, o = {}) {
     if (horn) tusk(d, P);
     const under = d.slice((FLOOR + OY + 1) * W);
     if (on.includes('scarf')) { const a = swing(P, 63.4, 43), t = P.tail * DEG; inFrame(a[0], a[1], t, 0, 0, () => { part(d, l => poly(l, [[1, 2], [5, 1], [8 - P.vx, 8 - P.vy], [4 - P.vx, 9 - P.vy]]), SCARF, { tidy: false }); part(d, l => poly(l, [[-5, -2.4], [6, -1], [6, 3], [-5, 1.6]]), SCARF, { tidy: false }); for (const i of [-3, 0, 3]) rect(d, i, -1 + (i > 0 ? 1 : 0), 1, 2, GOLD[1]); }); }
+    if (on.includes('postie')) mailbag(d, P, s);
     if (on.includes('monocle')) {
       const [x, y, z] = turned(P, eyeAt(P)[0], eyeY(P)); if (z > .12) { const [u, v] = B(P, 40, 53); line(d, x + 3, y + 3, lerp(x, u, .5) + 3, lerp(y, v, .5) + 2, GOLD[1], 1); line(d, lerp(x, u, .5) + 3, lerp(y, v, .5) + 2, u, v, GOLD[1], 1); for (let i = 0; i < 40; i++) { const a = i * TAU / 40; rect(d, x + .4 + Math.cos(a) * 4.4 * Math.max(.7, z), y + .4 + Math.sin(a) * 4.4, 1, 1, a > 3 && a < 5 ? GOLD[2] : GOLD[1]); } }
     }
@@ -405,6 +416,12 @@ function figure(d, P, o = {}) {
   });
   for (let i = 0; i < d.length; i++) if (d[i] === INK) d[i] = NAVY;     // softer lines than plain ink
 }
+/* the postie's bag: it goes round him with the rest when he turns, its strap comes from the top of his back */
+const mailbag = (d, P, s) => {
+  const t = (96 - P.face * 62) * DEG, z = Math.cos(t), u = 36.4 + Math.sin(t) * 18; if (z < -.3) return;
+  const [x, y0] = B(P, u, 40), [a, b] = B(P, lerp(36.4, u, .5), 27), y = onFloor(P) ? Math.min(y0, 43) : y0;
+  only(d, s, l => { line(l, a - 1, b, x - 3, y, INK, 5); line(l, a, b, x - 2, y, POST.r, 3); }); satchel(d, x, y, 14, 10, -(P.vx || 0) * .3);
+};
 const SCARF = ['#5a3fa8', '#8b62e0', '#b496f5'];
 function mask(d, P, dir, EYE, bare) {
   const l = eyeAt(P).map(a => turned(P, a, eyeY(P) + 1.2)), xs = l.filter(p => p[2] > 0).map(p => p[0]), a = Math.min(...xs) - 4 - (xs.length < 2 && dir > 0 ? 3 : 0), b = Math.max(...xs) + 4 + (xs.length < 2 && dir < 0 ? 3 : 0), y = l[0][1], t = B(P, 50, 34);
@@ -480,7 +497,7 @@ const baby = (d, x, y, f = 0, o = {}) => {
 const A = {}, add = (id, group, name, def) => { A[id] = { group, name, len: LOOP, ...def }; }, EGG = 'Easter eggs';
 const pose = (a, k) => Object.fromEntries(Object.entries(a).map(([n, v]) => [n, (REST[n] || 0) + (v - (REST[n] || 0)) * k]));
 const breathe = f => ({ sq: wave(f, 1) > .3 ? .036 : 0, tail: 5 * wave(f, 1, .1) });
-const onHat = o => (hatOf(o) ? { party: 9, crown: 5, octopus: 8, tophat: 7, rocket: 21, tulip: 22, bunny: 21, sunhat: 17, umbrella: 20, witch: 23, chick: 13, island: 24, toadstool: 19 }[hatOf(o)] ?? 6 : wears(o).includes('ginger') ? 5 : 0);   // what he balances sits on top of a hat
+const onHat = o => (hatOf(o) ? { party: 9, crown: 5, octopus: 8, tophat: 7, rocket: 21, tulip: 22, bunny: 21, sunhat: 17, umbrella: 20, witch: 23, chick: 13, island: 24, toadstool: 19, postie: 8 }[hatOf(o)] ?? 6 : wears(o).includes('ginger') ? 5 : 0);   // what he balances sits on top of a hat
 const NEAR = { n1x: 2, n1y: -15 }, WIDEUP = { n1x: 2, n1y: -15, n2x: -7, n2y: -13 };
 /* on his fins: v is how far he gets per frame, n how long one stroke takes */
 const crawl = (f, v, n, lift) => { const fn = k => { k = ((k % n) + n) % n; const h = n / 2; return k < h ? [v * (k - h / 2), 0] : [v * (h / 2 - (k - h)), -lift * arc((k - h) / h)]; }, [a, b] = fn(f), [c, e] = fn(f + n / 2); return { n1x: a - 3, n1y: b, n2x: c - 1, n2y: e }; };

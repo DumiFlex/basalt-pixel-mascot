@@ -430,6 +430,13 @@ test('a legendary piece stays paid in full when it is loaded again', () => {
   s.pets[dear[0]].bought[`wear:${dear[1].id}`] = priceOf(dear[1]);
   assert.equal(coinsOf(cleanSave(s, packs)), coinsOf(s));
 });
+test('everybody has the star postie costume for something shared, whole and never for sale', () => {
+  for (const p of packs) {
+    const x = p.wear.find(w => w.id === 'postie');
+    assert.ok(x?.reward === 'shared' && !x.season && p.slots.full.includes('postie'), p.id);
+    assert.equal(priceOf(x), 0);
+  }
+});
 test('a reward comes only with its award, and stays', () => {
   const wear = { id: 'postbag', name: 'Postbag', rarity: 'epic', reward: 'shared' },
     list = packs.map(p => ({ ...p, wear: [...p.wear, wear] })),
@@ -461,7 +468,7 @@ test('a reward comes only with its award, and stays', () => {
   assert.ok(other.owns('gus', 'wear', 'postbag'));
   assert.equal(other.award('shared'), false);
   /* drawn, or added, only after the award */
-  const early = make(packs);
+  const early = make(packs.map(p => ({ ...p, wear: p.wear.filter(w => !w.reward) })));
   assert.equal(early.award('shared'), false);
   assert.ok(has(cleanSave(early.save, list)));
 });

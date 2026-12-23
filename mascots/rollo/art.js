@@ -451,6 +451,7 @@ const HATS = {
   party: { s: (a, x, y, w) => cone(a, [[-3, -7], [6, -19], [10, -6]], [6, -20], x, y, w), f: (a, x, y, w) => cone(a, [[-6, -7], [0, -20], [6, -7]], [0, -21], x, y, w) },
   straw: { s: (a, x, y) => { brimmed(a, x, y, [[-1, -8], [0, -13], [4, -15], [8, -13], [9, -7]], [-9, -7, 16, -5], '#f2cf6b', '#e8507a'); }, f: (a, x, y) => { brimmed(a, x, y, [[-5, -8], [-4, -13], [0, -15], [4, -13], [5, -8]], [-12, -7, 12, -7], '#f2cf6b', '#e8507a'); } },
   top: { s: (a, x, y) => { brimmed(a, x, y, [[-2, -8], [-2, -18], [9, -17], [9, -6]], [-6, -8, 13, -6], '#4a4470', '#fbbf24'); }, f: (a, x, y) => { brimmed(a, x, y, [[-5, -8], [-5, -18], [5, -18], [5, -8]], [-9, -8, 9, -8], '#4a4470', '#fbbf24'); } },
+  postcap: { s: (a, x, y) => postcap(a, [[-4, -8], [-6, -12], [-2, -16], [8, -16], [13, -12], [10, -7]], [-4, -8, 10, -7], [[-9, -7], [-3, -9], [3, -8], [2, -7]], 3, x, y), f: (a, x, y) => postcap(a, [[-6, -8], [-9, -12], [-6, -16], [6, -16], [9, -12], [6, -8]], [-6, -8, 6, -8], [[-6, -6], [-5, -7], [5, -7], [6, -6]], 0, x, y) },
   crown: { s: (a, x, y) => crown(a, [[-4, -6], [-5, -13], [-1, -10], [2, -15], [5, -10], [9, -13], [9, -5]], [[-5, -14], [2, -16], [9, -14]], [2, -8], x, y), f: (a, x, y) => crown(a, [[-6, -7], [-7, -14], [-3, -11], [0, -16], [3, -11], [7, -14], [6, -7]], [[-7, -15], [0, -17], [7, -15]], [0, -9], x, y) },
   band: { s: (a, x, y, w, f) => headband(a, x, y, [-5, -8, 8, -6], [9, -5], f), f: (a, x, y, w, f) => headband(a, x, y, [-7, -7, 7, -7], [5, -11], f), sink: 4 }, // these two belong to costumes
   feelers: { s: (a, x, y, w, f) => feelers(a, [[x + 1, y - 7, x - 3, y - 14], [x + 5, y - 7, x + 5, y - 15]], f), f: (a, x, y, w, f) => feelers(a, [[x - 3, y - 7, x - 6, y - 14], [x + 3, y - 7, x + 6, y - 14]], f), sink: 3 },
@@ -474,6 +475,8 @@ const NECKS = {
     s: (a, x, y, f, up) => { if (!up) { const l = layer(), w = Math.round(wave(f)); poly(l, [[x + 5, y + 7], [x + 10, y + 6], [x + 11 + w, y + 14], [x + 6 + w, y + 15]], 1); woolly(a, l, y); } const l = layer(); strapOf(l, x, y, 4); woolly(a, l, y, true); },
     f: (a, x, y, f, up) => { if (!up) { const l = layer(), w = Math.round(wave(f)); poly(l, [[x + 1, y + 9], [x + 6, y + 9], [x + 6 + w, y + 16], [x + 1 + w, y + 16]], 1); woolly(a, l, y); } const l = layer(); rect(l, Math.round(x - 7), Math.round(y + 7), 15, 4, 1); woolly(a, l, y, true); },
   },
+  /* the star postie's bag hangs at his side, so it only follows his head a little */
+  satchel: { s: (a, x, y) => { strap(a, x, y, '#dc4654', 2); satchel(a, 46 + (x - 28) * .3, 36 + (y - 31) * .4); }, f: (a, x, y) => { const l = layer(); line(l, x - 6, y + 6, x + 8, y + 11, '#dc4654', 2); stamp(a, l, { thin: l }); satchel(a, x + 9, y + 9); } },
   bandana: { s: (a, x, y) => kerchief(a, [[x + 11, y + 1], [x + 9, y + 6], [x + 4, y + 13], [x - 2, y + 7]], x, y), f: (a, x, y) => kerchief(a, [[x - 8, y + 6], [x + 9, y + 6], [x + .5, y + 15]], x, y) },
   lei: { s: (a, x, y) => blossoms(a, [[x + 10, y + 3], [x + 8, y + 6], [x + 5, y + 8], [x + 2, y + 9], [x - 1, y + 9]]), f: (a, x, y) => blossoms(a, [[x - 6, y + 8], [x - 3, y + 10], [x, y + 11], [x + 3, y + 10], [x + 6, y + 8]]) },
   medal: { s: (a, x, y, f) => { strap(a, x, y, '#4f8df5', 2); coin(a, x + 4, y + 11, f); }, f: (a, x, y, f) => { const l = layer(); line(l, x - 5, y + 6, x, y + 10, '#4f8df5', 2); line(l, x + 5, y + 6, x, y + 10, '#4f8df5', 2); stamp(a, l, { thin: l }); coin(a, x, y + 11, f); } },
@@ -509,6 +512,15 @@ function toadstool(a, cx, y, tilt) {
   for (let x = cx - 13; x <= cx + 13; x++) { const u = (x - cx) / 13.4, h = 11.5 * Math.sqrt(1 - u * u); for (let j = 0; j < h; j++) put(l, x, low(x) - 2 - j, '#f04a55'); if (Math.abs(x - cx) < 11) rect(g, x, Math.round(low(x)) - 1, 1, 2, (x - cx) % 3 ? '#fbf5ea' : '#d9cdb8'); }
   stamp(a, g, { shade: false }); stamp(a, l);
   for (const [i, j, r] of [[-7, -5, 1.6], [-1, -9, 2], [6, -6, 2], [0, -3, 1], [11, -3, .8], [-11, -3, .8]]) { const q = layer(); circ(q, cx + i, low(cx + i) + j - 1, r, '#fffaf0'); q.forEach((c, i) => { if (c && l[i]) a[i] = c; }); }
+}
+const STAR = (a, x, y) => ['..w..', 'wyyyy', '.yyy.', 'yy.yy'].forEach((r, j) => [...r].forEach((k, i) => { if (k !== '.') put(a, Math.round(x) - 2 + i, Math.round(y) - 2 + j, k === 'w' ? '#fff0b0' : '#ffc83d'); }));
+/* the star postie: a blue cap, and a red bag with a letter in it (x, y: the middle of its upper edge) */
+function postcap(a, top, band, peak, mid, x, y) {
+  const l = layer(); poly(l, top.map(([i, j]) => [x + i, y + j]), '#3b52b0'); stamp(a, l); const b = layer(); line(b, x + band[0], y + band[1], x + band[2], y + band[3], '#dc4654', 2); stamp(a, b, { thin: b });
+  const p = layer(); poly(p, peak.map(([i, j]) => [x + i, y + j]), '#34333f'); line(p, x + peak[0][0], y + peak[0][1], x + peak[3][0], y + peak[3][1], '#34333f', 1); stamp(a, p, { shade: false }); STAR(a, x + mid, y - 12);
+}
+function satchel(a, x, y) {
+  x = Math.round(x); y = Math.round(y); const l = layer(); rect(l, x - 2, y - 3, 6, 4, '#ffffff'); stamp(a, l, { shade: false }); const b = layer(); rect(b, x - 5, y, 12, 8, '#dc4654'); stamp(a, b); rect(a, x - 4, y + 4, 10, 1, '#a82438'); STAR(a, x + 1, y + 4);
 }
 function witch(a, top, b, x, y) {
   brimmed(a, x, y, top, b, '#5a3f9e', '#ff9a3c'); const k = layer(), m = Math.round(x + (b[0] + b[2]) / 2), n = Math.round(y + (b[1] + b[3]) / 2) - 4; rect(k, m - 1, n, 4, 3, '#ffd84d'); k.forEach((c, i) => { if (c) a[i] = c; }); put(a, m, n + 1, '#5a3f9e'); put(a, m + 1, n + 1, '#5a3f9e');
@@ -666,7 +678,7 @@ function blend(q, p, k, up) {
   return { ...out, fill };
 }
 /* o.from: the pose to come from, o.src: what he was doing, o.mix: how far along he is, o.turn: 1 while he turns round */
-function draw(id, frame, o = {}) { const own = GREEN, was = UP, back = BACK, suit = SUIT; SUIT = o.suit && !o.tint && !SPIDER.has(id) && SUITS[o.suit] || null; if (SUIT?.hat && !o.hat) o = { ...o, hat: SUIT.hat }; UP = !!o.up; BACK = !!o.flip; if (o.tint) GREEN = o.tint; try { return paintRollo(id, frame, o); } finally { SUIT = suit; GREEN = own; UP = was; BACK = back; } }
+function draw(id, frame, o = {}) { const own = GREEN, was = UP, back = BACK, suit = SUIT; if (o.suit === 'postie') o = { ...o, suit: '', hat: 'postcap', neck: 'satchel' }; SUIT = o.suit && !o.tint && !SPIDER.has(id) && SUITS[o.suit] || null; if (SUIT?.hat && !o.hat) o = { ...o, hat: SUIT.hat }; UP = !!o.up; BACK = !!o.flip; if (o.tint) GREEN = o.tint; try { return paintRollo(id, frame, o); } finally { SUIT = suit; GREEN = own; UP = was; BACK = back; } }
 const poseOf = (a, f) => { const p = a.pose(f); if (p.arm !== undefined && !p.front) p.paw = [22 - 3 * p.arm, Math.min(43, 42 - 5 * p.arm)]; return p; };
 function paintRollo(id, frame, o) {
   if (A[id].flip) { const u = draw(A[id].flip, frame, { ...o, shadow: false, up: true }), z = layer(); z.P = u.P; z.src = { ...u.src, id }; for (let y = 3; y < H; y++) for (let x = 0; x < W; x++) z[y * W + x] = u[(54 - y) * W + x]; return z; }

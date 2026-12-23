@@ -153,9 +153,9 @@ const SKIN = {
   chick: [['#b8741a', '#e6a52a', '#ffd34d', '#ffe588', '#fff6c8'], '#e6a52a'], beach: [['#8f9ac0', '#c3cbe6', '#f6f8ff', '#ffffff', '#ffffff'], '#c3cbe6'], acorn: [['#6b3d1c', '#9a5c2a', '#c98544', '#e6ad6c', '#ffd9a0'], '#9a5c2a'], snow: [['#8fa3c9', '#c3d2ee', '#f2f7ff', '#ffffff', '#ffffff'], '#c3d2ee'], pudding: [['#3a1f1a', '#5a3226', '#7d4a34', '#a56a4a', '#cf9a74'], '#5a3226'], cauldron: [['#15161f', '#262835', '#3a3d4f', '#565b73', '#8289a6'], '#7be04a'],
 };
 /* what goes where. The hat he came with is 'plain'; one of each kind can be on, as 'scarf+tophat+moon' */
-const SLOTS = { neck: ['scarf', 'bow', 'amulet', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'], full: ['moss', 'hood', 'clay', 'disco', 'quartz', 'cactus', 'chick', 'beach', 'acorn', 'cauldron', 'snow', 'pudding'] };
-const OPEN_TOP = ['none', 'party', 'flowers', 'crown'];   // the stone shows round it
-const clothes = o => { const l = String(o.outfit || 'plain').split('+'), of = k => l.find(x => SLOTS[k].includes(x)); const full = of('full'); return full ? { full, ...FULL[full] } : { head: of('head') || 'plain', neck: of('neck'), hand: of('hand') }; };
+const SLOTS = { neck: ['scarf', 'bow', 'amulet', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'], full: ['moss', 'hood', 'clay', 'disco', 'quartz', 'cactus', 'chick', 'beach', 'acorn', 'cauldron', 'snow', 'pudding', 'postie'] };
+const OPEN_TOP = ['none', 'party', 'flowers', 'crown', 'postie'];   // the stone shows round it
+const clothes = o => { const l = String(o.outfit || 'plain').split('+'), of = k => l.find(x => SLOTS[k].includes(x)); const full = of('full'); return full === 'postie' ? { head: 'postcap', neck: 'satchel' } : full ? { full, ...FULL[full] } : { head: of('head') || 'plain', neck: of('neck'), hand: of('hand') }; };
 const OUTFITS = ['plain', 'santa', 'frost', 'woolly'];
 
 /* costumes for the easter eggs */
@@ -170,6 +170,7 @@ function moai(d, look, o) {
 
 /* hats he can put on instead of his own. q turns a point of the hat into a point of the drawing, so they lean and jump like it */
 const GOLD = ['#a8721c', '#e0a52a', '#ffd45e', '#fff0b8'];
+const STAR7 = ['...w...', '..wyy..', 'wwyyyyy', '.yyyyy.', '..yyy..', '.yy.yy.'];
 const NEW_HATS = {
   tophat(d, q, Q) {
     const C = ['#17141c', '#2b2733', '#453f52', '#6f6880'], tube = Q([[15, 23], [14, 3], [38, 3], [37, 23]], [0, .25, .25, 0]);
@@ -180,6 +181,14 @@ const NEW_HATS = {
     const C = ['#a87a2c', '#d9a945', '#f0cb6e', '#fbe6a4'], dome = Q([[13, 22], [15, 13], [20, 9], [32, 9], [37, 13], [39, 22]]);
     part(d, t => { poly(t, Q([[2, 25], [13, 21], [39, 21], [50, 25], [46, 28], [36, 26], [16, 26], [6, 28]]), C[2]); line(t, Q([[6, 28], [16, 26], [36, 26], [46, 28]]), C[0]); for (let x = 6; x < 47; x += 4) put(t, ...q([x, 24]), C[1]); for (const [x, y] of [[3, 26], [49, 26]]) put(t, ...q([x, y]), C[0]); });
     part(d, t => { poly(t, dome, C[2]); poly(t, Q([[33, 9], [37, 13], [39, 22], [34, 22], [34, 14]]), C[1]); line(t, Q([[16, 15], [20, 10], [25, 10]]), C[3]); for (let y = 11; y < 18; y += 2) for (let x = 17 + y % 4; x < 36; x += 4) put(t, ...q([x, y]), C[1]); poly(t, Q([[14, 18], [38, 18], [39, 21], [13, 21]]), '#3a7fb8'); line(t, Q([[14, 18], [30, 18]]), '#6cb3e0'); }, dome);
+  },
+  /* the star postie's cap */
+  postcap(d, q, Q) {
+    const top = Q([[12, 20], [9, 14], [12, 10], [19, 7], [33, 7], [40, 10], [43, 14], [40, 20]]), [x, y] = q([26, 14]).map(Math.round);
+    part(d, t => { poly(t, top, '#33479c'); poly(t, Q([[36, 8], [40, 10], [43, 14], [40, 20], [36, 20], [38, 14]]), '#22306e'); line(t, Q([[11, 13], [13, 10], [19, 8], [30, 8]]), '#6b82d6'); }, top);
+    part(d, t => { poly(t, Q([[12, 19], [40, 19], [40, 22], [12, 22]]), RED[1]); line(t, Q([[12, 19], [32, 19]]), RED[2]); });
+    part(d, t => { poly(t, Q([[11, 24], [41, 24], [37, 26], [15, 26]]), '#2b2a38'); line(t, Q([[14, 24], [30, 24]]), '#6a697c'); });
+    art(d, x - 3, y - 3, STAR7, { y: '#ffc83d', w: '#fff0b0' });
   },
   party(d, q, Q) {
     const cone = Q([[15, 23], [26, 2], [37, 23]], [0, .3, 0]);
@@ -312,6 +321,14 @@ const NECK = {
     part(d, t => { poly(t, [[31 + c, 41 + g], [36 + c, 41 + g], [38 + c + w, e], [33 + c + w, e]], C[1]); line(t, [[33 + c + w, e - 3], [37 + c + w, e - 3]], C[3]); line(t, [[33 + c + w, e], [38 + c + w, e]], C[3]); });
     const band = [[12, 37 + g], [18, 39 + g], [26, 40 + g], [34, 39 + g], [41, 36 + g], [41, 40 + g], [35, 43 + g], [26, 44 + g], [17, 43 + g], [12, 41 + g]];
     part(d, t => { poly(t, band, C[1]); line(t, [[13, 38 + g], [19, 40 + g], [26, 41 + g]], C[2]); line(t, [[17, 43 + g], [26, 44 + g], [35, 43 + g], [40, 40 + g]], C[0]); for (const x of [17, 23, 30, 36]) line(t, [[x + c, 39 + g], [x - 1 + c, 43 + g]], C[3]); }, band);
+  },
+  /* a red bag with a star on it and a letter looking out */
+  satchel(d, g, c, P, f) {
+    const y = Math.min(39 + g, P.sit ? 38 : 40), x = 34 + Math.round(wave(f, 48) * .4 - P.dx * .1);
+    part(d, t => { poly(t, [[12, 36 + g], [20, 39 + g], [x + 2, y + 2], [x + 2, y + 3], [20, 41 + g], [12, 38 + g]], RED[1]); line(t, [[12, 36 + g], [20, 39 + g]], RED[2]); });
+    part(d, t => { poly(t, [[x + 3, y - 2], [x + 9, y - 3], [x + 10, y + 1], [x + 3, y + 1]], '#ffffff'); line(t, [[x + 4, y - 1], [x + 8, y - 1]], '#cfd6ea'); });
+    part(d, t => { rect(t, x, y, 13, 8, RED[1]); line(t, [[x, y], [x + 11, y]], RED[3]); line(t, [[x, y + 1], [x, y + 6]], RED[2]); line(t, [[x + 1, y + 7], [x + 12, y + 7], [x + 12, y + 1]], RED[0]); line(t, [[x + 1, y + 4], [x + 11, y + 4]], RED[0]); });
+    art(d, x + 4, y + 2, ['..w..', 'wyyyy', '.yyy.', 'yy.yy'], { y: '#ffc83d', w: '#fff0b0' });
   },
   bow(d, g, c) {
     const x = 26 + c, y = 41 + g;
