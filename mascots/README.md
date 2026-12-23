@@ -29,6 +29,7 @@ PIXEL_MASCOTS.pip = {
   W: 100, H: 80,                       // size of a drawing
   feet: { x: 50, y: 70 },              // where it touches the ground
   body: { w: 30, h: 40, over: 8 },     // what you can press; over: how far a hat sticks out above it
+                                       // reach (optional): how far in front of it things lie when it puts down, picks up or eats
   turn: 'dir',                         // 'dir': draw() gets dir and turns by itself. 'flip': the player mirrors it
   faces: 1,                            // with 'flip': the way the drawings look, 1 is right
 
@@ -41,7 +42,7 @@ PIXEL_MASCOTS.pip = {
 };
 ```
 
-`draw` gets `cycles`, `dir`, `lx` and `ly` (where to look, -1 to 1), `item` (what it holds), `from` and `mix` (the last drawing and how far to have moved on from it, for smooth changes), and whatever `dress` returned.
+`draw` gets `cycles`, `dir`, `lx` and `ly` (where to look, -1 to 1), `item` (what it holds), `from` and `mix` (the last drawing and how far to have moved on from it, for smooth changes), `flip` (true while the player shows the drawing mirrored, so mirror letters and they can be read), and whatever `dress` returned.
 
 ### `states`
 
@@ -67,7 +68,7 @@ A mascot that can hang from the top has `hang: { feet, up, walk, states }` as we
 - `things`: `{ id, name, use }`. `use` is an animation id or a scene (see below). `gives: 'snack'` or `'friend'` and `says: true` add something to it. Every thing must do something.
 - `foods`: `{ id, name, eat, level }`
 - `thing(id)`: the picture of either one, as `{ w, h, px }`
-- `wear` and `colours`: `{ id, name, level, season: 'christmas' }`, colours also with a `swatch`. The first outfit is the one it starts with
+- `wear` and `colours`: `{ id, name, level, season }`, where `season` is `'christmas'` or `'winter'` (December to February) for something it puts on by itself then, colours also with a `swatch`. The first outfit is the one it starts with
 - `dress(wear, colour)`: the options `draw` gets for that look
 - `sayings`: lines for things with `says`
 
@@ -90,6 +91,8 @@ play: async s => {
   s.burst(s.pet.x, s.ground.y - 60, ['#fff', '#ffd45e']);
 }
 ```
+
+Mascots leave by the nearer side: `s.duck()` walks out at that end and `s.rise()` walks back in. They only go straight down when there is no side, such as on the roof. Little ones do the same; `s.little({ below: true })` makes one come up where it is, out of an egg or a basket.
 
 All it can do is in [`player/scene.js`](../player/scene.js). Whatever a scene puts on the stage goes away by itself when it ends or is interrupted.
 

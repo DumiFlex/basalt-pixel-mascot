@@ -77,6 +77,7 @@ export class Scene {
     const p = this.pet;
     p.gone = false;
     p.sink = 0;
+    p.side = 0;
     if (x !== undefined) p.x = x;
     if (y !== undefined) {
       p.y = y;

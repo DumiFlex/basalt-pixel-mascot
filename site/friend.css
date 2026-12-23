@@ -1,14 +1,16 @@
 /* The page of any mascot that lives in the player. Goes on top of style.css. */
 .friend { --bg: #17201f; --s1: #1e2a28; --s2: #293835; --line: #3b4f4a; --ink: #f1f7ee; --mut: #b2c2ba; --lava: #7fd858; --gold: #ffd45e; --on: #2f6b3a; }
+.friend[data-mascot='bruno'] { --bg: #211c26; --s1: #2a2431; --s2: #3a3143; --line: #55475f; --ink: #f8f0ea; --mut: #c8b9c4; --lava: #f0a24a; --on: #7a4a2c; }
+.friend[data-mascot='gus'] { --bg: #17212b; --s1: #1e2b38; --s2: #2a3b4b; --line: #3e5569; --ink: #eef5fa; --mut: #b0c1cd; --lava: #ff9d3c; --on: #1f5f80; }
 .friend .stage { background: #101a20; }
-.friend .box { background: #24322f; border-color: #4d6a58; }
-.friend .box input { background: #131c1b; }
-.friend .box input::placeholder { color: #93a59c; }
-.friend :is(.box button, .main) { color: #10240d; }
+.friend .box { background: var(--s1); border-color: var(--line); }
+.friend .box input { background: var(--bg); }
+.friend .box input::placeholder { color: var(--mut); }
+.friend :is(.box button, .main) { color: #14160d; }
 .friend #msgs { top: 34px; }
-.friend #msgs div { background: #283733f2; }
-.friend #msgs .me { background: #2f6b3a; }
-.friend #msgs .st { background: none; }
+.friend #msgs div { background: var(--s2); }
+.friend #msgs .me { background: var(--on); }
+.friend #msgs .st { background: color-mix(in srgb, var(--bg) 82%, transparent); }
 #layer { position: absolute; inset: 0; z-index: 4; --pxm-bg: #f6fbef; --pxm-text: #16241c; --pxm-text-soft: #46584c; --pxm-line: #cddcc4; --pxm-accent: #ffd45e; --pxm-font: "Atkinson Hyperlegible", system-ui, sans-serif; }
 #branch { position: absolute; inset: 0 0 auto; height: 20px; }
 .friend fieldset button { min-height: 44px; background: var(--s2); border-radius: 4px; padding: 6px 14px; display: flex; align-items: center; gap: 9px; }

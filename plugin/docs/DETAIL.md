@@ -4,6 +4,8 @@ Little pixel mascots that live in your window. They stand on the message box, sh
 
 - **Cobble**, a small boulder with a big hat
 - **Rollo**, a chameleon who can also hang from the top of the window
+- **Bruno**, a capybara with a bird on his head that does all the work
+- **Gus**, a goose who takes things that are not his
 
 Show one, or all of them at once.
 

@@ -1,10 +1,12 @@
 /* The little ones: helpers at work, friends that tag along, and extras in a secret. */
-import { crisp, ease, el, hill, lerp, now, cellOf } from './util.js';
+import { crisp, cutAt, ease, el, hill, lerp, now, cellOf } from './util.js';
 import { paint } from './animator.js';
+import { clamp } from './rules.js';
 
 export class Little {
-  /* look: which of the pack's little ones. sink: 1 is out of sight below the ground, 0 stands on it. lift: how far above it. */
-  constructor(world, pet, { look = 0, x = pet.x, surface = pet.key, sink = 1 } = {}) {
+  /* look: which of the pack's little ones. sink: 1 is out of sight, 0 stands there. lift: how far above the ground.
+     Little ones come and go by the nearer end of what they stand on. below: true makes one come up where it is, out of an egg or a basket. */
+  constructor(world, pet, { look = 0, x = pet.x, surface = pet.key, sink = 1, below = false } = {}) {
     Object.assign(this, {
       world,
       pet,
@@ -13,6 +15,9 @@ export class Little {
       x,
       surface,
       sink,
+      below,
+      side: 0,
+      pace: 1,
       lift: 0,
       dir: -1,
       state: 'resting',
@@ -63,13 +68,57 @@ export class Little {
       this.moves.push({ t0: now(), ms: this.world.still ? 1 : ms, fn, ok });
     });
   }
-  rise() {
+  /* by the side, and by the ground only when that doesn't work */
+  get aside() {
+    return !this.below && !this.lift && !!this.ground && !this.world.still;
+  }
+  get nearer() {
+    const s = this.ground;
+    return this.x - s.x0 < s.x1 - this.x ? -1 : 1;
+  }
+  past(side) {
+    const s = this.ground,
+      p = this.pack;
+    return side > 0 ? s.x1 + p.w * this.cell : s.x0 - p.w * this.cell;
+  }
+  /* they are small and in a hurry: never longer than a moment */
+  async scurry(x) {
+    const a = this.x,
+      ms = (Math.abs(x - a) / (this.pack.speed * this.cell)) * 1000;
+    this.dir = x > a ? 1 : -1;
+    this.pace = clamp(ms / 1500, 1, 4);
+    this.set('walking');
+    await this.over(Math.min(1500, ms), t => {
+      this.x = lerp(a, x, t);
+    });
+    this.pace = 1;
+  }
+  async rise() {
+    if (!this.aside || this.sink !== 1) return this.up();
+    const x = this.x,
+      side = this.nearer;
+    this.x = this.past(side);
+    this.side = side;
+    this.sink = 0;
+    await this.scurry(x);
+    this.side = 0;
+    this.set('resting');
+  }
+  async duck() {
+    if (!this.aside || this.sink) return this.under();
+    const side = this.side || this.nearer;
+    this.side = side;
+    await this.scurry(this.past(side));
+    this.sink = 1;
+    this.side = 0;
+  }
+  up() {
     const a = this.sink;
     return this.over(300, t => {
       this.sink = lerp(a, 0, t);
     });
   }
-  duck() {
+  under() {
     const a = this.sink;
     return this.over(300, t => {
       this.sink = lerp(a, 1, t);
@@ -138,7 +187,7 @@ export class Little {
     }
     if (!this.alive) return;
     const p = this.pack,
-      f = this.world.still ? 20 : Math.floor(((t - this.start) / 1000) * p.fps),
+      f = this.world.still ? 20 : Math.floor(((t - this.start) / 1000) * p.fps * this.pace),
       k = this.cell,
       s = this.ground,
       c = this.canvas.style;
@@ -164,7 +213,14 @@ export class Little {
     const low = ease(this.sink) * p.feet.y * k;
     c.visibility = this.sink >= 1 ? 'hidden' : '';
     c.transform = `translate(${crisp(this.x - p.feet.x * k)}px,${crisp(s.y - p.feet.y * k - this.lift + low)}px)${this.flip ? ` translateX(${2 * p.feet.x * k}px) scaleX(-1)` : ''}`;
-    c.clipPath = low ? `inset(-20px -20px ${Math.max(0, (p.h - p.feet.y) * k + low)}px)` : '';
+    c.clipPath = cutAt({
+      left: this.x - (this.flip ? p.w - p.feet.x : p.feet.x) * k,
+      wide: p.w * k,
+      side: this.side,
+      edge: this.side > 0 ? s.x1 : s.x0,
+      flip: this.flip,
+      low: low && Math.max(0, (p.h - p.feet.y) * k + low),
+    });
   }
 }
 
@@ -202,7 +258,7 @@ export class Crew {
     await l.leave();
   }
   friend(pet, x) {
-    const l = new Little(this.world, pet, { look: this.world.nextLook(), x });
+    const l = new Little(this.world, pet, { look: this.world.nextLook(), x, below: true });
     l.slot = this.jobs.size;
     l.friend = now() + 60000;
     l.rise();

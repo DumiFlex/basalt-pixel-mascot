@@ -8,7 +8,7 @@ import { build } from 'esbuild';
 const root = new URL('..', import.meta.url),
   at = p => new URL(p, root),
   read = p => readFileSync(at(p), 'utf8').replace(/\r\n/g, '\n');
-const FIRST = ['cobble', 'rollo'],
+const FIRST = ['cobble', 'rollo', 'bruno', 'gus'],
   rank = id => FIRST.indexOf(id) + 1 || 99;
 const ids = readdirSync(at('mascots/'), { withFileTypes: true })
   .filter(d => d.isDirectory() && existsSync(at(`mascots/${d.name}/pack.js`)))

@@ -2,7 +2,7 @@
 
 Small living mascots, drawn in code. No images, no libraries.
 
-**[See Cobble live](https://dumiflex.github.io/pixel-mascots/)** and **[Rollo live](https://dumiflex.github.io/pixel-mascots/rollo.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
+See **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)** and **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)** live: click, throw, send a message, click what you are brought, or leave them alone and watch.
 
 ## Cobble
 
@@ -19,6 +19,22 @@ A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. He walks on whatev
 <p><img src="mascots/rollo/gifs/hello.gif" width="250" alt="Saying hello"> <img src="mascots/rollo/gifs/work-laptop.gif" width="250" alt="At a laptop"> <img src="mascots/rollo/gifs/hang-gum.gif" width="250" alt="Bubble gum, upside down"></p>
 
 There are 129 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
+
+## Bruno
+
+A capybara, and the bird that lives on him. He does the lying down, the bird does the work.
+
+<p><img src="mascots/bruno/gifs/work.gif" width="250" alt="The bird types"> <img src="mascots/bruno/gifs/bath.gif" width="250" alt="A hot bath"> <img src="mascots/bruno/gifs/crew.gif" width="250" alt="Giving the little ones a lift"></p>
+
+There are 89 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bruno/gifs).
+
+## Gus
+
+A goose. He knows what he did.
+
+<p><img src="mascots/gus/gifs/honk.gif" width="250" alt="Honking"> <img src="mascots/gus/gifs/window.gif" width="250" alt="Dragging in a window"> <img src="mascots/gus/gifs/crew.gif" width="250" alt="Marching with the goslings"></p>
+
+There are 84 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
 
 ## In DeepSeek Harness
 
@@ -56,10 +72,10 @@ There are 129 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rol
 | [`plugin/`](plugin) | The DeepSeek Harness plugin |
 | [`dist/`](dist) | The player and all mascots in one file, made by `npm run build` |
 | [`test/`](test) | Tests, run with `npm test` |
-| [`site/`](site) | The live pages' script, styles and pictures; `index.html` and `rollo.html` stay in the root for GitHub Pages |
+| [`site/`](site) | The live pages' script, styles and pictures; the `.html` pages stay in the root for GitHub Pages |
 | [`tools/`](tools) | Builds the files above, checks an animation for jumps and clipping, draws contact sheets, makes the GIFs |
 
-To run the pages on your computer, serve the folder (`python -m http.server`) and open `index.html` or `rollo.html`.
+To run the pages on your computer, serve the folder (`python -m http.server`) and open `index.html`, or `rollo.html`, `bruno.html` or `gus.html`.
 
 ## Tools
 

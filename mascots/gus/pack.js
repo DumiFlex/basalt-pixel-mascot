@@ -1,0 +1,49 @@
+/* What the player needs to know about Gus the goose. The drawing is in art.js, the longer secrets are in secrets.js. The format is described in ../README.md. */
+const { kit, COLOURS: FEATHERS, W: PIC_W, H: PIC_H, OX: LEFT, OY: TOP, FLOOR: GROUND, FPS: RATE, A: ANIM } = PIXEL_MASCOTS.gus, own = PIXEL_MASCOTS.gus;
+const { lerp } = kit, SNOWY = ['winter', 'santa'];
+Object.assign(kit.ITEMS, {
+  feather: (d, x, y) => kit.feather(d, x - 2, y, .5),
+  book: (d, x, y) => { kit.part(d, l => kit.rect(l, x - 5, y - 6, 11, 7), ['#5a3fa8', '#8b62e0', '#b496f5'], { tidy: false }); kit.rect(d, x - 4, y, 10, 1, kit.PAPER); kit.rect(d, x - 2, y - 4, 5, 1, '#ffd166'); },
+  egg: (d, x, y, gold) => { kit.part(d, l => kit.ell(l, x, y - 3.4, 3.4, 4.2), gold ? ['#c98a1b', '#ffc94d', '#ffe9a0'] : ['#c9b79a', '#f4e7d0', '#ffffff']); },
+  puddle: (d, x, y) => { kit.part(d, l => kit.rect(l, x - 4, y - 7, 9, 8), ['#8a8c9c', '#c3c6d4', '#eef0f8'], { tidy: false }); kit.rect(d, x - 4, y - 6, 9, 2, '#7cc7ff'); kit.line(d, x - 5, y - 9, x + 5, y - 9, '#5a5b67'); },
+});
+/* a single feather, for one of the secrets */
+const SOLO = { feather: () => { const l = kit.layer(); kit.feather(l, 36, 25, 0); return l; } };
+const KIDS = ['yellow', 'grey', 'gold', 'pink', 'blue'];
+Object.assign(own, {
+  about: 'A goose. He knows what he did', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 38, h: 36, over: 8, reach: 30 }, turn: 'flip', faces: -1,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, fps: id => ANIM[id]?.fps || RATE,
+  states: {
+    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], moment: ['preen', 'yawn', 'flap', 'butterfly', 'puddle', 'sneeze', 'honk', 'nest', 'ball', 'oneleg'],
+    thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'dig'], subagents: ['teach'], calling: ['call'], thanks: ['thanks'], compacting: ['load', 'nest'],
+    waiting: ['honk', 'wave', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'sulk'], asleep: ['sleep', 'oneleg'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ruffle'], tickle: ['ruffle', 'snap'],
+    hungry: ['hungry', 'tummy', 'wilt', 'beg'], full: ['full'], kick: ['flap'], growing: ['grow'], hello: ['wave'], meet: ['honk', 'wave', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], air: ['fall'], land: ['land'],
+  },
+  moves: Object.fromEntries([['walk'], ['run'], ['carry'], ['sneak'], ['fly', { level: 2 }], ['glide', { hidden: true }], ['mine', { hidden: true }], ['skate', { wear: SNOWY }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
+  foods: [{ id: 'bread', name: 'Bread', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'fish', name: 'Fish', eat: 'eat-fish', level: 3 }].map(f => ({ ...f, skip: true })),
+  things: [
+    { id: 'shoe', name: 'Somebody\'s shoe', use: 'boots', quick: true }, { id: 'note', name: 'A note', use: 'stare', says: true }, { id: 'feather', name: 'Feather', use: 'scribe' }, { id: 'egg', name: 'An egg', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
+    { id: 'book', name: 'Book', use: 'read', quick: true }, { id: 'puddle', name: 'Bucket of water', use: 'puddle' }, { id: 'key', name: 'Your key', use: 'dig' }, { id: 'ball', name: 'Ball', use: 'ball', quick: true },
+  ],
+  thing: id => kit.crop(l => kit.ITEMS[id](l, 30, 50)),
+  wear: [{ id: 'plain', name: 'Just feathers' }, { id: 'bow', name: 'Bow tie', level: 2 }, { id: 'winter', name: 'Winter scarf', level: 3, season: 'winter' }, { id: 'santa', name: 'Santa hat', level: 4 }],
+  colours: [{ id: 'white', name: 'White' }, { id: 'grey', name: 'Greylag', level: 2 }, { id: 'brown', name: 'Brown', level: 3 }, { id: 'blossom', name: 'Blossom', level: 5 }, { id: 'night', name: 'Black swan', level: 7 }].map(c => ({ swatch: FEATHERS[c.id][0][1], ...c })),
+  dress: (outfit, colour) => ({ outfit, colour }),
+  secrets: [
+    { id: 'thief', name: 'He has your pointer', hint: 'Do not leave things lying around', play: SCENES.thief }, { id: 'window', name: 'Home delivery', hint: 'He found it on the internet' }, { id: 'knife', name: 'Nobody knows where he got it', hint: 'Everybody stay calm' }, { id: 'crate', name: 'Just a box', hint: 'Nothing to see here' },
+    { id: 'mirror', name: 'What he sees in the mirror', hint: 'He is very sure of himself' }, { id: 'ballet', name: 'Swan for a day', hint: 'He has always wanted to dance' }, { id: 'wingman', name: 'Talk to me, goose', hint: 'He has a need for speed' }, { id: 'sling', name: 'Launched at the pigs', hint: 'They took the eggs' },
+    { id: 'reeds', name: 'It is laughing at you', hint: 'Something hides in the reeds' }, { id: 'golden', name: 'The golden egg', hint: 'An old story, and he is in it', play: SCENES.clutch }, { id: 'migrate', name: 'Wrong flock', hint: 'Every autumn they fly past', play: SCENES.migrate }, { id: 'choir', name: 'The choir', hint: 'They have been practising', play: SCENES.choir },
+    { id: 'feather', name: 'A feather for you', hint: 'Catch it before it lands', play: SCENES.feather, byHand: true }, { id: 'wall', name: 'Goose meets wall', hint: 'Throw him at the side of the window, hard', on: 'wall', play: SCENES.wall }, { id: 'space', name: 'Higher than geese go', hint: 'Throw him straight up, out of sight', on: 'space', play: SCENES.space },
+    { id: 'flake', name: 'First snow', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'snowgoose', name: 'A friend made of snow', hint: 'He needs something warm to wear', wear: SNOWY },
+  ],
+  achievements: [
+    { id: 'honk-25', name: 'Honk', how: 'Hear him honk 25 times', when: { count: 'anim:honk', of: 25 } }, { id: 'shoes-5', name: 'Shoe collection', how: 'Give him 5 shoes', when: { count: 'item:shoe', of: 5 } }, { id: 'eggs-5', name: 'Mother goose', how: 'Hatch 5 eggs', when: { count: 'item:egg', of: 5 } }, { id: 'keys-5', name: 'Where are my keys', how: 'Let him bury your key 5 times', when: { count: 'item:key', of: 5 } },
+    { id: 'thrown', name: 'Not that kind of flying', how: 'Throw him into a wall and into space', when: { secretsOf: ['wall', 'space'] } }, { id: 'trouble', name: 'A horrible day', how: 'See him steal, sneak and wave a knife', when: { secretsOf: ['thief', 'crate', 'knife'] } }, { id: 'feathers', name: 'Every feather', how: 'Try on all of his colours', when: { each: ['white', 'grey', 'brown', 'blossom', 'night'].map(c => 'colour:' + c) } },
+  ],
+  sayings: ['Honk.', 'Your bread or your semicolons.', 'I moved one of your brackets. Good luck.', 'It was like that when I got here.', 'Peace was never an option in this meeting.', 'This desk is mine now.'],
+  /* the goslings */
+  little: {
+    names: KIDS, w: 28, h: 22, feet: { x: 14, y: 21 }, gap: 22, scale: 1, speed: 24, fps: RATE, total: (i, state) => (state === 'happy' ? 24 : 48),
+    draw: (i, state, f, { dir } = {}) => ({ ...kit.picture(28, 22, l => { const air = state === 'jumping'; kit.gosling(l, 2, 0 - (state === 'happy' ? Math.round(2 * Math.abs(Math.sin(f / 3))) : 0), f, { kind: i % 5, walk: state === 'walking' || air, open: (state === 'happy' || state === 'done') && f % 12 < 7, up: state === 'happy' || state === 'done' ? 2 : 0 }); if (state === 'working') kit.task(l, i, -7, 0, f); }), flip: dir > 0 }),
+  },
+});

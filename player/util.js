@@ -20,3 +20,12 @@ export const cellOf = k => {
   const dpr = devicePixelRatio || 1;
   return Math.max(1, Math.round(k * dpr)) / dpr;
 };
+
+/* The clip-path of a picture that is partly past a side (`side` 1: right, -1: left) of what it stands on, or partly below it.
+   left: where the picture starts. flip: mirrored, so its own left and right have changed places. */
+export function cutAt({ left, wide, side, edge, flip, low = 0 }) {
+  if (!side) return low ? `inset(-40px -40px ${low}px)` : '';
+  const out = Math.max(0, side > 0 ? left + wide - edge : edge - left),
+    right = side > 0 !== !!flip;
+  return `inset(-40px ${right ? out : -40}px ${low}px ${right ? -40 : out}px)`;
+}

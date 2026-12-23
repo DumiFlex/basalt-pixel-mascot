@@ -91,7 +91,9 @@ export function inQuietHours(s, d) {
     b = minutes(s.quietTo);
   return a < b ? n >= a && n < b : n >= a || n < b;
 }
-export const inSeason = (x, settings, now) => settings.season && x.season === 'christmas' && isChristmas(now);
+export const isWinter = d => [11, 0, 1].includes(d.getMonth());
+export const inSeason = (x, settings, now) =>
+  settings.season && ((x.season === 'christmas' && isChristmas(now)) || (x.season === 'winter' && isWinter(now)));
 /* what it wears: your pick, or something for the season while you have picked nothing */
 export function wearing(pack, own, settings, now = new Date()) {
   const mine = pack.wear.find(x => x.id === own.wear && (reached(x, own, settings) || inSeason(x, settings, now)));

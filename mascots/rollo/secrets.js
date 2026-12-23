@@ -72,7 +72,7 @@ const SCENES = {
   },
   /* the little ones throw snowballs */
   snowballs: async s => {
-    const p = s.pet, u = s.u, z = u / 2, on = s.ground; await s.walk((on.x0 + on.x1) / 2); s.set('look'); const far = Math.min(190, (on.x1 - on.x0) / 2 - 30), crew = [-1, 1].map(k => { const l = s.little({ look: k > 0 ? 2 : 0, x: p.x + k * far }); l.dir = -k; l.rise(); return l; }); await s.wait(700);
+    const p = s.pet, u = s.u, z = u / 2, on = s.ground; await s.walk((on.x0 + on.x1) / 2); s.set('look'); const far = Math.min(190, (on.x1 - on.x0) / 2 - 30), up = [], crew = [-1, 1].map(k => { const l = s.little({ look: k > 0 ? 2 : 0, x: p.x + k * far }); up.push(l.rise().then(() => { l.dir = -k; })); return l; }); await s.all(up); await s.wait(300);
     for (let i = 0; i < 6; i++) { const l = crew[i % 2], x = l.x, y = on.y - 16 * z, tx = p.x + rnd(30) - 15, ty = on.y - (14 + rnd(16)) * u; l.hop(12); s.bit(x, y, { color: '#f3f6ff', size: 12, ms: 520, to: Array.from({ length: 8 }, (_, k) => { const t = (k + 1) / 8; return [(tx - x) * t, (ty - y) * t - 80 * arch(t)]; }) }); await s.wait(480); s.burst(tx, ty, ['#fff'], 7, 34, 5); p.dir = i % 2 ? 1 : -1; if (i < 5) s.play('egg-hit'); }
     crew.forEach(l => l.play('tickle-giggle')); await s.play('egg-snowed');
   },

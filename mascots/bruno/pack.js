@@ -1,0 +1,53 @@
+/* What the player needs to know about Bruno the capybara and his bird. The drawing is in art.js, the longer secrets are in secrets.js. The format is described in ../README.md. */
+const own = PIXEL_MASCOTS.bruno, { kit, COLOURS: FURS, OX: LEFT, OY: TOP, FLOOR: GROUND, FPS: RATE, A: ANIM } = own;
+const { lerp } = kit, SNOWY = ['winter', 'santa'], WOODEN = ['#5b3a29', '#8a5a3b', '#b98154'];
+Object.assign(kit.ITEMS, {
+  bucket: (d, x, y) => { kit.part(d, l => kit.poly(l, [[x - 6, y - 8], [x + 7, y - 8], [x + 5, y + .9], [x - 4, y + .9]]), WOODEN, { tidy: false }); kit.rect(d, x - 5, y - 8, 11, 2, '#a9e0ea'); kit.rect(d, x - 5, y - 3, 11, 1, '#c9a24a'); },
+  song: (d, x, y) => { kit.ITEMS.note(d, x, y); kit.rect(d, x - 2, y - 7, 5, 6, kit.PAPER); kit.rect(d, x + 1, y - 7, 1, 5, kit.INK); kit.rect(d, x - 1, y - 3, 2, 2, kit.INK); kit.rect(d, x + 2, y - 6, 1, 1, kit.INK); },
+  book: (d, x, y) => { kit.part(d, l => kit.rect(l, x - 5, y - 6, 11, 7), ['#5a3fa8', '#8b62e0', '#b496f5'], { tidy: false }); kit.rect(d, x - 4, y, 10, 1, kit.PAPER); kit.rect(d, x - 2, y - 4, 5, 1, '#ffd166'); },
+  lily: (d, x, y) => { kit.part(d, l => kit.ell(l, x, y - 1, 7, 2.2), ['#2c7a4b', '#46b06a', '#8fdc95'], { tidy: false }); kit.part(d, l => kit.ell(l, x + 2, y - 4, 2.4, 2), ['#e77fa4', '#ffb9d1', '#fff2f7'], { tidy: false }); },
+  basket: (d, x, y) => { kit.pup(d, x, y - 3, 0, { kind: 1, lie: 1 }); kit.part(d, l => kit.poly(l, [[x - 9, y - 5], [x + 10, y - 5], [x + 8, y + .9], [x - 7, y + .9]]), ['#a8742f', '#d8a868', '#f2d29a'], { tidy: false }); },
+});
+/* pictures of their own, for the secrets: another bird, a little one, a yuzu */
+const middle = fn => { const l = kit.layer(); fn(l); return l; };
+const SOLO = {
+  bird: (f, o = {}) => middle(l => kit.birdie(l, 36, 25, FURS[o.colour || 'sand'][3], { flap: o.fly ? .55 + .5 * Math.sin(f * 1.7) : 0, air: !!o.fly, eye: o.fly || f % 60 > 3 ? 'open' : 'shut' })), pup: (f, o = {}) => middle(l => kit.pup(l, 36, 27, f, { kind: o.look || 0, walk: true })),
+  yuzu: (f, o = {}) => middle(l => (o.gold ? kit.part(l, q => kit.ell(q, 36, 20, 4.4, 4.2), ['#c98a1b', '#ffe066', '#ffffff']) : kit.ITEMS.yuzu(l, 36, 23))),
+};
+Object.assign(own, {
+  about: 'A capybara, and the bird that lives on him', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 50, h: 38, over: 12, reach: 34 }, turn: 'flip', faces: -1,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f, o) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, fps: id => ANIM[id]?.fps || RATE,
+  states: {
+    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], moment: ['preen', 'yawn', 'scratch', 'chirp', 'butterfly', 'stalk', 'bath', 'soak', 'sneeze', 'ball', 'warmup'],
+    thinking: ['think', 'ponder', 'chew'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'sniff', 'dig'], subagents: ['teach'], calling: ['call'], thanks: ['thanks'], compacting: ['load', 'warmup'],
+    waiting: ['hey', 'wave', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['faint', 'dizzy', 'sulk', 'oops'], asleep: ['sleep', 'bathnap'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'peck'], tickle: ['giggle', 'sit'],
+    hungry: ['hungry', 'tummy', 'wilt', 'tempted', 'bowl'], full: ['full'], kick: ['stretch'], growing: ['grow'], hello: ['wave'], meet: ['nuzzle', 'wave', 'hearts', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], air: ['fall'], land: ['land'],
+  },
+  moves: Object.fromEntries([['walk'], ['run'], ['carry'], ['sneak'], ['crew', { level: 2 }], ['float', { hidden: true }], ['sled', { wear: SNOWY }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
+  foods: [{ id: 'melon', name: 'Slice of melon', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'yuzu', name: 'Yuzu', eat: 'eat-yuzu', level: 3 }].map(f => ({ ...f, skip: true })),
+  things: [
+    { id: 'tea', name: 'Bowl of tea', use: 'drink', quick: true }, { id: 'bucket', name: 'Bucket for a bath', use: 'bath' }, { id: 'song', name: 'Sheet of music', use: 'chirp', says: true }, { id: 'ball', name: 'Ball', use: 'ball', quick: true }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
+    { id: 'book', name: 'Book', use: 'read', quick: true }, { id: 'lily', name: 'Water lily', use: 'ride' }, { id: 'basket', name: 'Basket', gives: 'friend' },
+  ],
+  thing: id => kit.crop(l => kit.ITEMS[id](l, 30, 50)),
+  wear: [{ id: 'plain', name: 'Just the bird' }, { id: 'yuzu', name: 'Yuzu on top', level: 2 }, { id: 'winter', name: 'Woolly hats', level: 3 }, { id: 'santa', name: 'Santa hats', level: 4, season: 'christmas' }],
+  colours: [{ id: 'brown', name: 'Brown' }, { id: 'sand', name: 'Sand', level: 2 }, { id: 'cocoa', name: 'Cocoa', level: 3 }, { id: 'slate', name: 'Slate', level: 5 }, { id: 'rose', name: 'Rose', level: 7 }].map(c => ({ swatch: FURS[c.id][0][1], ...c })),
+  dress: (outfit, colour) => ({ outfit, colour }),
+  secrets: [
+    { id: 'boom', name: 'Never looks back', hint: 'Cool capybaras do not' }, { id: 'fine', name: 'Everything is fine', hint: 'It is a bit warm in here' }, { id: 'bow', name: 'King of the pond', hint: 'On the front of a very big ship' }, { id: 'cub', name: 'Everything the light touches', hint: 'One day all this will belong to the bird' },
+    { id: 'zen', name: 'Enlightened', hint: 'He has let go of everything' }, { id: 'wig', name: 'Slow motion at the beach', hint: 'He is on duty today' }, { id: 'duel', name: 'High noon', hint: 'This pond is not big enough for both' }, { id: 'sub', name: 'Dive, dive, dive', hint: 'He goes below' },
+    { id: 'yuzus', name: 'The tower of yuzus', hint: 'The bird has a plan and he holds still' }, { id: 'flock', name: 'Popular', hint: 'The bird told its friends', play: SCENES.flock }, { id: 'flood', name: 'High water', hint: 'He does not mind at all', play: SCENES.flood }, { id: 'rain', name: 'One in a hundred', hint: 'It rains fruit. Catch the golden one', play: SCENES.rain, byHand: true },
+    { id: 'wall', name: 'Made friends with the wall', hint: 'Throw him at the side of the window, hard', on: 'wall', play: SCENES.wall }, { id: 'space', name: 'Did not come back alone', hint: 'Throw him straight up, out of sight', on: 'space', play: SCENES.space },
+    { id: 'flake', name: 'A snowflake on his nose', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'snowcap', name: 'Snowed in', hint: 'He needs something warm to wear', wear: SNOWY },
+  ],
+  achievements: [
+    { id: 'baths-10', name: 'Squeaky clean', how: 'Run him 10 baths', when: { count: 'item:bucket', of: 10 } }, { id: 'tea-10', name: 'Tea time', how: 'Give him 10 bowls of tea', when: { count: 'item:tea', of: 10 } }, { id: 'pups-5', name: 'Room for one more', how: 'Open 5 baskets', when: { count: 'item:basket', of: 5 } }, { id: 'sit-5', name: 'End of discussion', how: 'Make him sit down 5 times', when: { count: 'anim:sit', of: 5 } },
+    { id: 'thrown', name: 'Did not mind', how: 'Throw him into a wall and into space', when: { secretsOf: ['wall', 'space'] } }, { id: 'movies', name: 'Star of the show', how: 'See five of his famous scenes', when: { secretsOf: ['boom', 'bow', 'cub', 'wig', 'duel'] } }, { id: 'furs', name: 'Every coat', how: 'Try on all of his colours', when: { each: ['brown', 'sand', 'cocoa', 'slate', 'rose'].map(c => 'colour:' + c) } },
+  ],
+  sayings: ['It will compile when it compiles.', 'Have you tried sitting in warm water?', 'The bird says hi.', 'No rush.', 'Everyone is welcome here.', 'He is not asleep. He is reviewing.'],
+  /* the little ones */
+  little: {
+    names: ['brown', 'sand', 'slate', 'cocoa', 'rose'], w: 34, h: 22, feet: { x: 17, y: 21 }, gap: 26, scale: 1, speed: 22, fps: RATE, total: (i, state) => (state === 'happy' ? 24 : 48),
+    draw: (i, state, f, { dir } = {}) => ({ ...kit.picture(34, 22, l => { const up = state === 'happy' || state === 'done'; kit.pup(l, 4, up ? -Math.round(2 * Math.abs(Math.sin(f / 4))) : 0, f, { kind: i % 5, walk: state === 'walking' || state === 'jumping', shut: up || (state === 'resting' && f % 48 > 44), open: state === 'done' && f % 16 < 8 }); if (state === 'working') kit.task(l, i, -8, 0, f); }), flip: dir > 0 }),
+  },
+});

@@ -14,7 +14,7 @@ export class Things {
     return this.set.size;
   }
   /* puts something down beside a mascot; a meal can't be clicked, and there is only one */
-  drop(pet, thing, { x = pet.x + pet.dir * pet.half * 1.25, falls = false, meal = false } = {}) {
+  drop(pet, thing, { x = pet.x + pet.dir * pet.reach, falls = false, meal = false } = {}) {
     const w = this.world,
       pic = pet.pack.thing(thing.id);
     if (!meal) this.trim(Math.max(1, w.settings.things) - 1);
