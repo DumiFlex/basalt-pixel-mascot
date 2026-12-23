@@ -4,9 +4,9 @@ A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95
 
 <p><img src="gifs/hello.gif" width="280" alt="Waving hello"> <img src="gifs/crew.gif" width="280" alt="Running the pebble crew"> <img src="gifs/slam.gif" width="280" alt="Shaking the ground"></p>
 
-**[See it live](https://dumiflex.github.io/basalt-pixel-mascot/)**: click it, throw it, send it a message, click what it brings you, or leave it alone and watch.
+**[See it live](https://dumiflex.github.io/pixel-mascots/)**: click it, throw it, send it a message, click what it brings you, or leave it alone and watch.
 
-There are 83 animations: waiting, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep and more. Each one is also a GIF in [`gifs/`](gifs).
+There are 93 animations: waiting, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, ten easter eggs and more. Each one is also a GIF in [`gifs/`](gifs).
 
 ## Use it
 
