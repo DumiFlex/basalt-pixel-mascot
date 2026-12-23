@@ -175,6 +175,7 @@ const N = 9,
       d = Math.hypot(x - 4, y - 4);
     return d > 4.4 ? null : d > 3.5 ? '#1d1420' : x < 3 && y < 4 ? '#ffffff' : (x + y) % 6 < 3 ? '#ff5f6d' : '#ffe08a';
   });
+export { BALL, N as BALL_SIZE };
 export class Ball {
   constructor(world, pet) {
     const s = pet.shelf(),

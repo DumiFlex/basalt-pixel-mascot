@@ -162,8 +162,9 @@ async function flight(s, p, g, legs) {
   while (run && g.here) {
     await s._(after(p, q, m, () => !run || q.air, 1.15));
     if (!run) break;
-    p.loop(m.id, { rate: m.rate });
-    await s.wait(120);
+    /* it is out of reach for a moment: nobody runs on the spot */
+    p.loop(p.idle());
+    await s._(until(p, () => !run || (!q.air && Math.abs(q.x - p.x) > beside(p, q, 1.3)), 1500));
   }
   if (g.here) await s._(after(p, q, m));
 }

@@ -380,14 +380,14 @@ export class Together {
     await p.every(() => !h.on || far() < nerve);
     if (h.on) {
       const m = P.moves.flee || P.moves.run || P.moves.walk,
-        end = p.range()[h.dir > 0 ? 1 : 0];
-      if (Math.abs(end - p.x) > 12) {
+        end = () => p.range()[h.dir > 0 ? 1 : 0];
+      if (Math.abs(end() - p.x) > 12) {
         p.dir = h.dir;
         p.loop(m.id, { rate: m.rate });
         await p.each(n => {
-          const left = end - p.x;
+          const left = end() - p.x;
           p.x += Math.sign(left) * Math.min(Math.abs(left), m.speed * p.cell * Math.min(n, 4));
-          return close() || Math.abs(end - p.x) < 1;
+          return close() || Math.abs(end() - p.x) < 1;
         });
         if (!close()) {
           p.dir = -h.dir;
@@ -504,7 +504,7 @@ export class Together {
             owner.x + owner.dir * Math.min(Math.abs(d) - gap, m.speed * owner.cell * 1.25 * Math.min(n, 4)),
             ...owner.range(),
           );
-          return false;
+          return owner.x === owner.range()[owner.dir > 0 ? 1 : 0]; // no further that way
         });
         caught = true;
         await owner.wait(500);

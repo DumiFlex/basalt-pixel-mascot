@@ -478,7 +478,7 @@ export class World {
       if (weight(p) > weight(from) || (from.cast && p.cast === from.cast)) continue;
       const slept = p.asleep;
       p.go(async () => {
-        await p.fall(Math.sign(p.x - from.x || 1) * (60 + 200 * force), -380 - 420 * force);
+        await p.fall(Math.sign(p.x - from.x || 1) * (60 + 200 * force), -380 - 420 * force, false); // wherever it lands
         if (slept) await p.act('waking', { rate: 1.3 });
         await p.back();
       }, 'thrown');

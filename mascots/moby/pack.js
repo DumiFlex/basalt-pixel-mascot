@@ -15,6 +15,7 @@ Object.assign(own, {
     scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['horn'], stomp: ['slap'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'],
   },
   moves: Object.fromEntries([['walk'], ['run'], ['carry'], ['sneak'], ['roll', { level: 2 }], ['fly', { level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
+  lifts: { at: 9 },                                                               // his take-off: in the air from frame 9
   heavy: .5, pranks: { lullaby: 4 },                                                // what he starts with the others
   foods: [{ id: 'shrimp', name: 'Shrimp', eat: 'eat' }, { id: 'krill', name: 'Bowl of krill', eat: 'eat-krill' }, { id: 'kelp', name: 'Kelp', eat: 'eat-kelp' }, { id: 'fish', name: 'Fish', eat: 'eat-fish' }, { id: 'sushi', name: 'Sushi', eat: 'eat-sushi', level: 3 }, { id: 'cone', name: 'Ice cream', eat: 'eat-cone', level: 4 }].map(f => ({ ...f, skip: true })),
   things: [

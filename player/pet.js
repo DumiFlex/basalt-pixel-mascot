@@ -4,6 +4,8 @@ import { HUNGRY, allowed, clamp, coloured, has, hungry, levelOf, one, wearing } 
 import { Animator } from './animator.js';
 import { Scene } from './scene.js';
 
+/* how fast the take-off is played */
+const RUNUP = 1.4;
 const GRAVITY = 2600,
   THROW = 1500,
   ROAM = { none: 0, little: 0.16, some: 0.45, lots: 1 },
@@ -146,6 +148,7 @@ export class Pet {
   stay() {
     const s = this.ground,
       [a, b] = this.range(s);
+    this.stray = 0;
     this.own.place = s.place;
     this.perched = now() + (s.high || s.hang ? 600000 : 0); // you put it there, so it stays a while
     this.own.at = b > a ? clamp((this.x - a) / (b - a), 0, 1) : 0;
@@ -299,18 +302,20 @@ export class Pet {
   async stride(x, m) {
     if (Math.abs(x - this.x) < 1) return;
     this.dir = x > this.x ? 1 : -1;
-    const way = (this.way = { key: this.on, x });
+    const way = (this.way = { key: this.on, x }),
+      /* past the end only on the way out: anywhere else the end is as far as it gets, and it stops there */
+      goal = () => (this.side || this.leaving || this.air ? way.x : clamp(way.x, ...this.range()));
     const ice = this.world.together.ice;
     for (let slips = true; slips;) {
       this.loop(m.id, { rate: m.rate, item: this.item });
       slips = false;
       await this.each(n => {
-        const left = way.x - this.x,
+        const left = goal() - this.x,
           d = Math.min(Math.abs(left), m.speed * this.cell * Math.min(n, 4));
         this.x += Math.sign(left) * d;
         if (m.ice) ice.lay(this);
         else slips = ice.under(this);
-        return slips || Math.abs(way.x - this.x) < 1;
+        return slips || Math.abs(goal() - this.x) < 1;
       });
       if (slips) await ice.slip(this);
     }
@@ -362,12 +367,12 @@ export class Pet {
       P = this.pack,
       edge = side > 0 ? s.x1 : s.x0;
     this.leaving = true;
-    await this.stride(edge - side * this.half * 0.5, P.moves.run && Math.abs(edge - this.x) > 200 ? P.moves.run : P.moves.walk);
+    const wings = this.flies && !this.item,
+      to = edge - side * (this.half * 0.5 + (wings ? this.runup : 0));
+    if ((to - this.x) * side > 0)
+      await this.stride(to, P.moves.run && Math.abs(edge - this.x) > 200 ? P.moves.run : P.moves.walk);
     this.dir = side;
-    if (this.flies && !this.item) {
-      this.leaving = false;
-      this.air = true;
-      this.on = '';
+    if (wings) {
       await this.flap(side > 0 ? w.clientWidth + this.half * 2 : -this.half * 2, Math.max(this.high * 1.2, s.y - 180));
     } else {
       let vy = -560;
@@ -425,22 +430,48 @@ export class Pet {
   get flies() {
     return !!this.pack.moves.fly && !this.world.still;
   }
+  /* how far it runs before its feet leave the ground; `lifts` in the pack: the drawing of its take-off runs on the spot from
+     frame `run` on (none: it goes straight up) and is off the ground at frame `at` */
+  get runup() {
+    const l = this.pack.lifts;
+    return l?.run === undefined ? 0 : (l.at - l.run) * this.pack.moves.run.speed * this.cell;
+  }
   async flap(to, y) {
     const way = typeof to === 'object' ? to : { x: to },
-      x = way.x,
       m = this.pack.moves.fly,
-      x0 = this.x,
+      l = this.pack.lifts,
+      s = this.air ? null : this.ground;
+    if (Math.abs(way.x - this.x) > 4) this.dir = way.x > this.x ? 1 : -1;
+    const ahead = s && (this.dir > 0 ? s.x1 - this.x : this.x - s.x0);
+    await this.away();
+    this.leaving = false;
+    this.air = true;
+    this.on = '';
+    let up = false,
+      pace = 0;
+    /* no room for the run-up: it just flies off */
+    if (l && s && this.has('takeoff') && ahead >= this.runup) {
+      this.act('takeoff', { rate: RUNUP }).then(() => up && this.loop(m.id));
+      await this.each(n => {
+        const f = this.player.f;
+        if (l.run !== undefined && f > l.run) this.x += this.dir * this.pack.moves.run.speed * this.cell * Math.min(n, 4);
+        return f >= l.at;
+      });
+      up = true;
+      pace = this.runup ? this.pack.moves.run.speed * this.cell * this.pack.fps('takeoff') * RUNUP : 0;
+    } else this.loop(m.id);
+    const x0 = this.x,
       y0 = this.y,
-      far = Math.hypot(x - x0, y - y0);
-    if (Math.abs(x - x0) > 4) this.dir = x > x0 ? 1 : -1;
-    if (this.pack.states.takeoff && this.sink === 0 && !this.world.still) await this.act('takeoff');
-    this.loop(m.id);
-    const high = Math.min(60 * this.world.unit, far * 0.25);
-    await this.over(1000 * clamp(far / (m.speed * this.cell * this.pack.fps(m.id) * 1.6), 0.5, 5), t => {
+      far = Math.hypot(way.x - x0, y - y0),
+      high = Math.min(60 * this.world.unit, far * 0.25),
+      time = clamp(far / (m.speed * this.cell * this.pack.fps(m.id) * 1.6), up ? 1.3 : 0.5, 5),
+      push = Math.min(2.5, (pace * time) / Math.max(1, Math.abs(way.x - x0))); // as fast as it was running
+    await this.over(1000 * time, t => {
       const k = ease(t);
-      this.x = lerp(x0, way.x, k);
+      this.x = lerp(x0, way.x, t * t * (3 - 2 * t) + push * t * (1 - t) ** 2);
       this.y = Math.max(this.high * 1.05, lerp(y0, y, k) - high * hill(k) + 3 * this.cell * Math.sin(t * far * 0.03) * hill(t));
     });
+    up = false;
   }
   /* comes in as far as it was going to, but never makes you wait for a long walk */
   async enter(side = 0) {
@@ -487,8 +518,13 @@ export class Pet {
     });
   }
   /* falls like what it is, and lands on the first place below that it may stand on */
+  /* onto: the only thing it may land on. By itself that is what it hopped up from, with false whatever comes first */
   async fall(vx = 0, vy = 0, onto = null) {
-    const w = this.world;
+    const w = this.world,
+      was = this.on;
+    if (onto === false) onto = '';
+    else onto ||= this.air ? this.hopped : this.on && !this.ground.hang ? this.on : '';
+    this.hopped = onto;
     this.air = true;
     this.side = 0;
     this.on = '';
@@ -511,6 +547,14 @@ export class Pet {
         this.x = clamp(this.x, this.half, wide - this.half);
         vx *= -0.45;
       }
+      const home = onto && w.surface(onto);
+      if (home) {
+        const [a, b] = this.range(home);
+        if (this.x < a || this.x > b) {
+          this.x = clamp(this.x, a, b);
+          vx *= -0.45;
+        }
+      }
       if (this.y < -this.pack.body.h * this.cell * 1.5 && vy < -200) this.meet('space');
       s =
         w
@@ -518,7 +562,7 @@ export class Pet {
           .filter(
             q =>
               !q.hang &&
-              (!onto || q.key === onto) &&
+              (!home || q.key === onto) &&
               this.x >= q.x0 - 4 &&
               this.x <= q.x1 + 4 &&
               before <= q.y + 3 &&
@@ -536,6 +580,7 @@ export class Pet {
     });
     if (s) this.land(s, this.x);
     else this.land(w.surface('floor'), this.x);
+    if (was && was !== this.on) this.stray = now() + 5000 + Math.random() * 9000;
     await this.act('land', { rate: 1.4 });
     if (!s && !w.standing(this).includes(this.ground)) await this.jump(this.fallback());
   }
@@ -552,6 +597,8 @@ export class Pet {
   land(s, x = this.x) {
     const [a, b] = this.range(s);
     this.on = s.key;
+    this.hopped = '';
+    this.stray = 0;
     this.heading = '';
     this.air = false;
     this.side = 0;
@@ -575,8 +622,6 @@ export class Pet {
     await this.away();
     if (Math.abs(x - x0) > 4) this.dir = x > x0 ? 1 : -1;
     if (this.flies && !anim && !hang && (Math.abs(x - x0) > 220 || y0 - s.y > 90)) {
-      this.air = true;
-      this.on = '';
       await this.flap(way, s.y);
       this.land(this.world.surface(s.key) || s, way.x);
       await this.act(this.pack.states.touchdown ? 'touchdown' : 'land', { rate: 1.5 });
@@ -679,7 +724,18 @@ export class Pet {
     this.nextAt = t + 2000;
     if (w.calm() || w.still) return;
     const roam = ROAM[s.wander],
+      lost = this.stray && t > this.stray,
       old = one([...w.things.set].filter(q => !q.by && q.surface === this.key && t - q.born > 15000)); // whoever brought it
+    /* something threw it onto another level: it has a look round there, and moves on */
+    if (lost) {
+      const l = w.reach(this).filter(q => q.key !== this.on && !q.hang),
+        to = roam > 0 ? one(l.filter(q => w.roomy(this, q))) || one(l) : this.fallback();
+      this.stray = 0;
+      if (to && to.key !== this.on) {
+        this.go(() => this.jump(to, roam > 0 ? this.x : this.free(this.homeX(to), to)));
+        return;
+      }
+    }
     const due = this.due(t);
     if (due) {
       due.tried = t;
@@ -775,7 +831,7 @@ export class Pet {
         others = now() < this.perched ? [] : w.reach(this).filter(s => s.key !== this.on && (s.hang || w.roomy(this, s))),
         up = others.filter(s => s.high || s.hang),
         far = this.flies || this.pack.hang ? 0.3 : 0.15; // whoever can get up there likes it up there
-      if (others.length && Math.random() < (k === 1 ? 0.4 : k > 0.4 ? far : 0)) {
+      if (others.length && Math.random() < (k === 1 ? 0.4 : k > 0.4 ? Math.max(0.24, far) : 0.08)) {
         const s = one(up.length && Math.random() < 0.6 ? up : others);
         await this.jump(s, clamp(this.x, s.x0, s.x1));
         if (s.high || s.hang) this.perched = now() + 90000 + Math.random() * 180000;
@@ -1092,6 +1148,7 @@ export class Pet {
         this.go(async () => {
           this.air = true;
           this.on = '';
+          this.hopped = '';
           this.gone = false;
           this.sink = 0;
           this.side = 0;
