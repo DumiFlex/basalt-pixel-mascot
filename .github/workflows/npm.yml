@@ -1,0 +1,38 @@
+name: npm
+
+# A tag vX.Y.Z puts plugin/ on npm as dsh-pixel-mascots X.Y.Z, waiting for a
+# maintainer to approve it (Staged Packages on npmjs.com, or `npm stage
+# approve`). npm trusts this workflow file, so there is no token to keep: it is
+# set up once on npmjs.com, package settings > Trusted publisher.
+#
+# To release: set the version in plugin/package.json, commit, then
+#   git tag vX.Y.Z && git push origin vX.Y.Z
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Staged publishing needs npm 11.15.0 or newer.
+      - run: npm install -g npm@^11.15.0
+      - name: The tag and the version agree
+        run: test "v$(node -p "require('./plugin/package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      # Also fails when plugin/client.js was not rebuilt.
+      - run: npm test
+      - run: npm stage publish --access public
+        working-directory: plugin

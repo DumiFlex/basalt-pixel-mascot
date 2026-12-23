@@ -41,10 +41,12 @@ Cobble is fan art: the character belongs to the [Basalt](https://github.com/jesd
 
 ## Install
 
-Clone the repository, then in DSH open **Plugins > Add plugin** and choose the `plugin` folder. Or from a terminal:
+In DSH open **Plugins > Add plugin**, enter `dsh-pixel-mascots` and reload the window. Or from a terminal:
 
 ```bash
-dsh plugin add path/to/pixel-mascots/plugin
+dsh plugin add dsh-pixel-mascots
 ```
 
-Reload the window afterwards.
+DSH shows new versions on the **Plugins** page, where you can update.
+
+To run it from the repository instead, clone it and add the `plugin` folder: `dsh plugin add path/to/pixel-mascots/plugin`.

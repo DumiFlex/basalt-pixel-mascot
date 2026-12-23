@@ -1,17 +1,61 @@
 {
   "name": "dsh-pixel-mascots",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Pixel mascots that live in DeepSeek Harness: they show what your chats are doing, bring you things, eat, grow and play.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "mascot",
+    "pixel-art",
+    "desktop-pet",
+    "web-ui"
+  ],
   "license": "MIT",
   "type": "module",
-  "repository": { "type": "git", "url": "git+https://github.com/DumiFlex/pixel-mascots.git", "directory": "plugin" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DumiFlex/pixel-mascots.git",
+    "directory": "plugin"
+  },
   "homepage": "https://dumiflex.github.io/pixel-mascots/",
-  "exports": { ".": "./index.js", "./client": "./client.js", "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg", "./package.json": "./package.json" },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg"],
-  "scripts": { "build": "npm --prefix .. run build" },
+  "bugs": {
+    "url": "https://github.com/DumiFlex/pixel-mascots/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "scripts": {
+    "build": "npm --prefix .. run build"
+  },
   "dsh": {
-    "engines": { "dsh": ">=0.2.2-rc.3" },
-    "bundle": { "patch": "./cordis.patch.yml" },
-    "client": { "platform": "web", "immediately": true, "inject": [] }
+    "engines": {
+      "dsh": ">=0.2.2-rc.3"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  },
+  "author": "DumiFlex (https://github.com/DumiFlex)",
+  "publishConfig": {
+    "access": "public"
   }
 }
