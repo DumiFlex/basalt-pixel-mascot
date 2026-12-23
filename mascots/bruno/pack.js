@@ -23,9 +23,10 @@ Object.assign(own, {
     thinking: ['think', 'ponder', 'chew'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'sniff', 'dig'], subagents: ['teach'], calling: ['call'], thanks: ['thanks'], compacting: ['load', 'warmup'],
     waiting: ['hey', 'wave', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['faint', 'dizzy', 'sulk', 'oops'], asleep: ['sleep', 'bathnap'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'peck'], tickle: ['giggle', 'sit'],
     hungry: ['hungry', 'tummy', 'wilt', 'tempted', 'bowl'], full: ['full'], kick: ['stretch'], growing: ['grow'], hello: ['wave'], meet: ['nuzzle', 'wave', 'hearts', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], air: ['fall'], land: ['land'],
-    scared: ['scared'], faint: ['ko'], revive: ['getup'], leap: ['leap'], party: ['cheer'], hero: ['hero'],
+    scared: ['scared'], slip: ['slip'], unmoved: ['stare'], faint: ['ko'], revive: ['getup'], leap: ['leap'], party: ['cheer'], hero: ['hero'],
   },
-  moves: Object.fromEntries([['walk'], ['run'], ['flee', { hidden: true }], ['carry'], ['sneak'], ['crew', { level: 2 }], ['float', { hidden: true }], ['sled', { wear: SNOWY }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
+  moves: Object.fromEntries([['walk'], ['run'], ['flee', { hidden: true }], ['carry'], ['sneak'], ['crew', { level: 2 }], ['float', { hidden: true }], ['sled', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
+  pranks: { tower: 3 },                                                             // what he starts with the others
   foods: [{ id: 'melon', name: 'Slice of melon', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'yuzu', name: 'Yuzu', eat: 'eat-yuzu', level: 3 }].map(f => ({ ...f, skip: true })),
   things: [
     { id: 'tea', name: 'Bowl of tea', use: 'drink', quick: true }, { id: 'bucket', name: 'Bucket for a bath', use: 'bath' }, { id: 'song', name: 'Sheet of music', use: 'chirp', says: true }, { id: 'ball', name: 'Ball', use: 'ball', quick: true }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },

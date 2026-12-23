@@ -56,6 +56,7 @@ Lists of animation ids. One is picked at random; repeat one to see it more often
 | Chat status | `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` |
 | Your hand | `tap` `tickle` `drag` `air` `land` `kick` |
 | With the others | `party` `scared` `faint` `revive` `leap` `hero`, and `flat` (optional): run over by something that rolls |
+| Its character (all optional) | `slip` on somebody's ice, `shout`, `snubbed`; being chased or woken: `unmoved` doesn't care, `hide` can't be seen, `stomp` hits back; a stolen fish: `catch` `robbed`, `snatch` `gobble` `burn` |
 | Things and levels | `give` `take` (optional) `growing` |
 
 `quiet` is what plays while you type or in quiet mode, so keep it calm. `hungry` moments are jokes: a mascot never suffers or begs.
@@ -64,6 +65,8 @@ Lists of animation ids. One is picked at random; repeat one to see it more often
 
 `{ walk: { id, speed, rate } }`. `speed` is how many drawn pixels it moves per frame, so make it match the feet. `walk` and `carry` are needed. `run` is used for longer ways. Any other one turns up now and then on a stroll, and may have a `level`, a list of outfits in `wear`, or `hidden: true` for secrets only.
 
+`ice: true` on a move leaves ice behind, and the others may slip on it. `chase` is how it runs after somebody.
+
 `flee` is how it runs from something that rolls behind it; without one it uses `run`.
 
 A mascot that can hang from the top has `hang: { feet, up, walk, states }` as well.
@@ -71,6 +74,9 @@ A mascot that can hang from the top has `hang: { feet, up, walk, states }` as we
 ### Things, food and looks
 
 - `things`: `{ id, name, use }`. `use` is an animation id or a scene (see below). `gives: 'snack'` or `'friend'` and `says: true` add something to it. Every thing must do something.
+- `pranks` (optional): what it starts with the others by itself and how much it likes to, such as `{ chase: 4, wake: 3 }`. The scenes are in `player/pranks.js`: `chase`, `wake` (somebody who sleeps), `fish` (takes somebody's catch), `lullaby`, `tower`, `campfire`
+- `fishes` (optional): `{ first: [animations], item, at }` for one that goes fishing and can lose its catch: what plays until it has it, what it is, and how far in front of it that hangs. Needs the states `catch` and `robbed`
+- `heavy` (optional): 0 to 1. What it lands on shakes and everybody there goes up in the air, except whoever is heavier
 - `steals` (optional): how often it walks off with somebody else's thing instead of playing with it, 0 to 1
 - `foods`: `{ id, name, eat, level }`
 - `thing(id)`: the picture of either one, as `{ w, h, px }`

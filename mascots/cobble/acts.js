@@ -9,4 +9,6 @@ PIXEL_MASCOTS.cobble.acts = [
   { id: 'boulder', name: 'Be the boulder', play: SCENES.boulder },
   { id: 'load', name: 'Load a model', play: async s => { await s.play('charge'); await s.play('load'); await s.play('quantize'); } },
   { id: 'magic', name: 'Juggle sparks', play: 'juggle' },
+  /* with one of the others; on its own it does something else */
+  { id: 'campfire', name: 'Light a campfire', play: async s => { await s.prank('campfire') || await s.play('marshmallow'); } },
 ];

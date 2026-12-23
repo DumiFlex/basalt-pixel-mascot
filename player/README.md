@@ -33,6 +33,7 @@ mascots.world.onMoment('done');
 - **Settings**: `mascots.settings`, `set({ size: 'large' })`, `reset()`. All of them are in [`rules.js`](rules.js).
 - **Everything open**: with the setting `unlocked`, all outfits, colours and food are there from the start. Levels go on as before.
 - **Choosing one first**: with `starter: true` people begin with one mascot. `room` says that somebody may move in, `choose(id)` lets them, `met` lists who lives here, `next` says how many levels the next one waits for. People who already played keep everybody. Without it all packs are there from the start.
+- **Characters**: a pack says what its mascot starts with the others (`pranks`: chase, wake, fish, lullaby, tower, campfire) and how it takes such things. `world.together.play('chase', null, true)` shows one now, `together.possible(id, ids)` says whether these mascots can.
 - **Playing together**: when several stand on the same ground they throw parties, race, have snowball fights in winter, dress up as heroes, run from what rolls, and use, kick or steal each other's things. `world.together.play('party', world.pets[0], true)` starts one by hand; `world.together.choices` lists what fits right now.
 - **Holding still**: pass `still: () => boolean` when your page has a switch of its own; it is asked every time.
 - **Progress**: `mascots.save`, `wear(id, outfit)`, `colour(id, colour)`, `pet(id)`, `subscribe(fn)`. For lists of secrets and achievements there are `secretsOf(pack, own)` and `achievementsOf(pack, own)`.
@@ -51,5 +52,6 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `animator.js`           | Plays the drawings and changes smoothly between them     |
 | `scene.js`              | The stage for secrets                                    |
 | `together.js`           | What they do with each other                             |
+| `pranks.js`             | What they do to each other because of what they are like |
 | `little.js` `things.js` | Helpers, things, food and the ball                       |
 | `rules.js` `book.js`    | Levels, saving, secrets and achievements, without a page |

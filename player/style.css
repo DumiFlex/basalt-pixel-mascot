@@ -180,3 +180,7 @@
     transition: none !important;
   }
 }
+/* what somebody leaves behind who slid over it */
+.pxm-layer .pxm-ice {
+  background: linear-gradient(#f4fbff 0 34%, #bfe4f8 34% 72%, #8fc3e6 72%);
+}

@@ -134,13 +134,21 @@ export class Scene {
     return l;
   }
   /* The other mascots who can join in. g.do(async pet => …) tells one what to do; they are let go when the scene ends. */
-  invite(asked) {
-    const l = this.world.together.guests(this.pet, asked);
+  invite(asked, only) {
+    const l = this.world.together.guests(this.pet, asked, only);
     this.guests.push(...l);
     return l;
   }
-  gather(guests) {
-    return this._(this.world.together.gather(this, guests));
+  gather(guests, free) {
+    return this._(this.world.together.gather(this, guests, free));
+  }
+  /* Something it does to somebody else, from pranks.js: chase, wake, fish, ice, lullaby, tower, campfire. False when nobody is there */
+  async prank(id) {
+    const w = this.world.together;
+    if (this.still || !w.ready(id, this.pet, true)) return false;
+    this.pet.cast = this.pet;
+    await this._(w.act(id, this, true));
+    return true;
   }
   /* A scene for everybody, in the middle of this one: party, heroes, race, snow */
   async everybody(id) {

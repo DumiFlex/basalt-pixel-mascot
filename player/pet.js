@@ -162,6 +162,8 @@ export class Pet {
     this.scene?.close();
     this.scene = null;
     this.busy = busy;
+    this.clumsy = undefined; // sure to slip, or sure not to
+    this.cast = null; // the scene for several it takes part in
     this.item = null;
     if (this.played) this.costume();
     this.asleep = false;
@@ -170,7 +172,7 @@ export class Pet {
     if (busy !== 'held') {
       await this.recover();
       if (r !== this.run) return;
-      if (dozing && busy !== 'tap' && busy !== 'sleep') await this.act('waking', { rate: 1.5 });
+      if (dozing && !['tap', 'sleep', 'thrown'].includes(busy)) await this.act('waking', { rate: 1.5 });
     }
     try {
       await fn();
@@ -298,13 +300,20 @@ export class Pet {
     if (Math.abs(x - this.x) < 1) return;
     this.dir = x > this.x ? 1 : -1;
     const way = (this.way = { key: this.on, x });
-    this.loop(m.id, { rate: m.rate, item: this.item });
-    await this.each(n => {
-      const left = way.x - this.x,
-        d = Math.min(Math.abs(left), m.speed * this.cell * Math.min(n, 4));
-      this.x += Math.sign(left) * d;
-      return Math.abs(way.x - this.x) < 1;
-    });
+    const ice = this.world.together.ice;
+    for (let slips = true; slips;) {
+      this.loop(m.id, { rate: m.rate, item: this.item });
+      slips = false;
+      await this.each(n => {
+        const left = way.x - this.x,
+          d = Math.min(Math.abs(left), m.speed * this.cell * Math.min(n, 4));
+        this.x += Math.sign(left) * d;
+        if (m.ice) ice.lay(this);
+        else slips = ice.under(this);
+        return slips || Math.abs(way.x - this.x) < 1;
+      });
+      if (slips) await ice.slip(this);
+    }
   }
   /* ---- out of sight and back: by the nearer end of what it stands on, and only straight down (or up, on the roof) when that
      doesn't work. sink 1 is out of sight either way; side says at which end it is half gone, 0 when it isn't ---- */
@@ -663,6 +672,7 @@ export class Pet {
     if (this.makeWay(t)) return;
     if (this.busy || this.status !== 'idle' || t < this.nextAt) return;
     if (s.sleep && t - w.touched > s.sleep * 60000) {
+      if (!w.calm() && !w.still && w.together.rouse(this)) return;
       this.sleep();
       return;
     }

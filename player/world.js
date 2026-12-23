@@ -470,20 +470,19 @@ export class World {
     }
     for (const l of this.littles) if (!l.lift && !l.leaving && near(l.surface)) l.hop(16 + 26 * force);
     if (this.toy && !this.toy.held && near(this.toy.surface)) this.toy.vy = -500 * force;
-    for (const p of this.pets)
-      if (
-        p !== from &&
-        near(p.key) &&
-        !p.held &&
-        !p.air &&
-        !p.silent &&
-        !p.roof &&
-        !['secret', 'moment', 'group'].includes(p.busy)
-      )
-        p.go(async () => {
-          await p.fall(Math.sign(p.x - from.x || 1) * (60 + 200 * force), -380 - 420 * force);
-          await p.back();
-        }, 'drop');
+    /* everybody else goes up, whatever they are doing: asleep, in a story, at work. Not somebody heavier than what
+       landed, and not the ones who are in the same scene with it */
+    const weight = p => p.pack.heavy || 0;
+    for (const p of this.pets) {
+      if (p === from || !near(p.key) || p.held || p.air || p.silent || p.roof || p.sink || p.side) continue;
+      if (weight(p) > weight(from) || (from.cast && p.cast === from.cast)) continue;
+      const slept = p.asleep;
+      p.go(async () => {
+        await p.fall(Math.sign(p.x - from.x || 1) * (60 + 200 * force), -380 - 420 * force);
+        if (slept) await p.act('waking', { rate: 1.3 });
+        await p.back();
+      }, 'thrown');
+    }
   }
   /* two of them walk up to each other and have a moment */
   meet() {

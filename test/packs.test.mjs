@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packs } from '../dist/pixel-mascots.mjs';
 import { reach } from '../player/book.js';
+import { PRANKS } from '../player/pranks.js';
 
 const STATES = [
   'party',
@@ -56,6 +57,16 @@ for (const p of packs)
         known(m.id);
         assert.ok(m.speed > 0);
       }
+    });
+    await t.test('what it starts with the others', () => {
+      for (const id in p.pranks || {}) assert.ok(PRANKS[id]?.lead({ pack: p }), `no scene called ${id}`);
+      if (p.fishes) {
+        p.fishes.first.forEach(known);
+        assert.ok(p.states.catch && p.states.robbed && p.fishes.item && p.fishes.at);
+      }
+      assert.ok((p.heavy || 0) >= 0 && (p.heavy || 0) <= 1);
+      assert.ok(p.states.slip, 'nothing for "slip"');
+      for (const x of p.acts || []) if (typeof x.play !== 'function') known(x.play);
     });
     await t.test('things, food, outfits and colours', () => {
       for (const l of ['things', 'foods', 'wear', 'colours', 'secrets', 'achievements']) unique(p[l].map(x => x.id));

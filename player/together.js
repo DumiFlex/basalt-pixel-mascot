@@ -4,6 +4,7 @@
 import { clamp, isWinter, one } from './rules.js';
 import { ease, hill, now } from './util.js';
 import { Scene } from './scene.js';
+import { PRANKS, Ice } from './pranks.js';
 
 const COLOURS = ['#ff5f6d', '#ffd45e', '#5fd0c0', '#c39bff', '#7fd46a', '#6cc4ec'];
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -19,15 +20,16 @@ const poof = (s, p) => {
     });
 };
 /* what one of them is doing that nobody pulls it out of */
-const BUSY = ['held', 'drop', 'secret', 'moment', 'group', 'danger', 'play'];
+const BUSY = ['held', 'drop', 'thrown', 'secret', 'moment', 'group', 'danger', 'play'];
 
 /* Somebody who takes part. It does what it is told, one thing after another, until it is let go. One you pick up or tap
    leaves, and nobody waits for it. */
 class Guest {
-  constructor(pet) {
+  constructor(pet, lead) {
     this.pet = pet;
     this.list = [];
     pet.go(async () => {
+      pet.cast = lead;
       this.run = pet.run;
       this.ready?.();
       while (!this.over) {
@@ -203,6 +205,7 @@ export class Together {
   constructor(world) {
     this.world = world;
     this.dangers = new Set();
+    this.ice = new Ice(world);
   }
   /* who could join in. asked: you want it now, so whatever they do can wait */
   others(lead, asked = false) {
@@ -215,7 +218,7 @@ export class Together {
         !p.silent &&
         p.status === 'idle' &&
         w.standing(p).some(s => s.key === lead.key) &&
-        (asked ? !['held', 'drop'].includes(p.busy) : !BUSY.includes(p.busy) && !p.asleep && p.key === lead.key),
+        (asked ? !['held', 'drop', 'thrown'].includes(p.busy) : !BUSY.includes(p.busy) && !p.asleep && p.key === lead.key),
     );
   }
   /* the scenes that make sense right now */
@@ -226,13 +229,48 @@ export class Together {
   /* by itself, now and then */
   any(lead) {
     if (!this.others(lead).length) return;
-    if (Math.random() < 0.5) this.world.meet();
+    /* what it is like: the one who has something in mind mostly does that */
+    const own = Object.entries(lead.pack.pranks || {}).filter(([id]) => id !== 'wake' && this.ready(id, lead));
+    if (own.length && Math.random() < 0.6) {
+      let n = Math.random() * own.reduce((sum, [, k]) => sum + k, 0);
+      this.play(own.find(([, k]) => (n -= k) < 0)?.[0] || own[0][0], lead);
+    } else if (Math.random() < 0.15 && this.ready('ice', lead)) this.play('ice', lead);
+    else if (Math.random() < 0.5) this.world.meet();
     else this.play(one(this.choices), lead);
   }
+  /* Somebody dozed off next to one who can't leave that alone. Not all the time: a nap has to be possible */
+  rouse(lead) {
+    if (!lead.pack.pranks?.wake || now() - (this.roused || -1e9) < 200000 || !this.ready('wake', lead)) return false;
+    this.roused = now();
+    if (Math.random() < 0.6) this.play('wake', lead);
+    return lead.busy === 'group';
+  }
+  /* can this one happen now? With no lead: is there anybody who could start it? */
+  ready(id, lead, asked = false) {
+    const make = PRANKS[id];
+    if (!make) return !!GROUP[id] && !!lead && this.others(lead, asked).length > 0;
+    const l = lead ? [lead] : this.world.pets;
+    return l.some(p => !p.held && make.lead(p) && this.partners(id, p, asked).length > 0);
+  }
+  /* do these mascots have what it takes for it? For a button, whatever they are doing now */
+  possible(id, ids) {
+    const make = PRANKS[id],
+      l = this.world.packs.filter(p => ids.includes(p.id)).map(pack => ({ pack }));
+    return l.some(p => make.lead(p) && l.some(q => q !== p && (!make.with || make.with(q))));
+  }
+  partners(id, lead, asked) {
+    const make = PRANKS[id];
+    return (make.sleepers && !asked ? this.asleep(lead) : this.others(lead, asked)).filter(p => !make.with || make.with(p));
+  }
+  asleep(lead) {
+    return this.world.pets.filter(p => p !== lead && p.asleep && !p.roof && !p.held && p.key === lead.key);
+  }
   play(id, lead, asked = false) {
+    if (PRANKS[id]) return this.prank(id, lead, asked);
     if (!GROUP[id] || this.world.still || !lead) return;
     lead.go(async () => {
       await lead.down();
+      lead.cast = lead;
       const s = (lead.scene = new Scene(lead)),
         l = s.invite(asked);
       if (!l.length) return;
@@ -240,21 +278,39 @@ export class Together {
       await s._(GROUP[id](s, l));
     }, 'group');
   }
-  guests(lead, asked) {
-    return this.others(lead, asked).map(p => new Guest(p));
+  /* one of the scenes in pranks.js: somebody has something in mind with somebody else */
+  prank(id, lead, asked = false) {
+    lead ||= one(this.world.pets.filter(p => this.ready(id, p, asked)));
+    if (!lead || this.world.still || !this.ready(id, lead, asked)) return;
+    lead.go(async () => {
+      await lead.down();
+      lead.cast = lead;
+      await this.act(id, (lead.scene = new Scene(lead)), asked);
+    }, 'group');
   }
-  /* side by side around the middle of where they are, in the order they stand in */
-  async gather(stage, guests) {
+  async act(id, s, asked) {
+    const make = PRANKS[id],
+      l = this.partners(id, s.pet, asked);
+    if (!l.length) return;
+    await s._(make.play(s, make.several ? s.invite(asked) : one(l)));
+  }
+  guests(lead, asked, only) {
+    return this.others(lead, asked)
+      .filter(p => !only || p === only)
+      .map(p => new Guest(p, lead));
+  }
+  /* side by side around the middle of where they are, in the order they stand in. free: room to keep at the lead's right */
+  async gather(stage, guests, free = 0) {
     const lead = stage.pet,
       s = lead.ground,
       all = [lead, ...guests.map(g => g.pet)].sort((a, b) => a.x - b.x),
-      wide = all.reduce((n, p) => n + p.half * 2.7, 0),
+      wide = all.reduce((n, p) => n + p.half * 2.7, free),
       k = Math.min(1, (s.x1 - s.x0) / wide);
     let x = clamp(lead.x - (wide * k) / 2, s.x0, Math.max(s.x0, s.x1 - wide * k));
     const spots = new Map();
     for (const p of all) {
       spots.set(p, x + p.half * 1.35 * k);
-      x += p.half * 2.7 * k;
+      x += (p.half * 2.7 + (p === lead ? free : 0)) * k;
     }
     const mid = (s.x0 + s.x1) / 2,
       go = async p => {
@@ -280,6 +336,7 @@ export class Together {
   }
   step(t) {
     const w = this.world;
+    this.ice.step(t);
     for (const h of this.dangers) {
       const x = h.at(),
         dt = (t - h.t) / 1000;
@@ -302,7 +359,7 @@ export class Together {
       for (const p of w.pets) {
         const far = (p.x - x) * h.dir - h.half - p.half;
         if (p === h.from || h.seen.has(p) || p.key !== h.surface || p.roof || p.held || p.air || p.silent) continue;
-        if (far < -h.half || ['held', 'drop', 'secret', 'group'].includes(p.busy)) continue;
+        if (far < -h.half || ['held', 'drop', 'thrown', 'secret', 'group'].includes(p.busy)) continue;
         h.seen.add(p);
         p.go(async () => {
           await this.dodge(p, h);

@@ -7,5 +7,5 @@ PIXEL_MASCOTS.moby.acts = [
     s.land(on, x); s.quake(.8); s.burst(x, y - 3 * s.u, ['#c9ecff', '#8fd0f5', '#ffffff'], 26, 90, s.u * 2); await s.play('land');
   } },
   { id: 'dance', name: 'Dance', play: 'dance' },
-  { id: 'song', name: 'Sing something', play: 'song' },
+  { id: 'song', name: 'Sing something', play: async s => { await s.prank('lullaby') || await s.play('song'); } },
 ];

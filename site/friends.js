@@ -205,7 +205,7 @@ export const FRIENDS = {
     scene: rollo,
     branch: true,
     /* pieces of something you can ask him for */
-    part: { 'fish-catch': 'fish', 'fish-boot': 'fish', 'fish-huff': 'fish' },
+    part: { 'fish-catch': 'fish', 'fish-boot': 'fish', 'fish-huff': 'fish', 'fish-show': 'fish', 'fish-robbed': 'fish' },
     hello: 'Hello! What are we rolling today?',
     helpers: 'Asking the little ones',
     answers: [

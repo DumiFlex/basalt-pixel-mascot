@@ -12,7 +12,7 @@ A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95
 
 <p><img src="mascots/cobble/gifs/hello.gif" width="280" alt="Waving hello"> <img src="mascots/cobble/gifs/crew.gif" width="280" alt="Running the pebble crew"> <img src="mascots/cobble/gifs/slam.gif" width="280" alt="Shaking the ground"></p>
 
-There are 109 animations: waiting, getting peckish, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, ten easter eggs and more. Each one is also a GIF in [`mascots/cobble/gifs/`](mascots/cobble/gifs).
+There are 113 animations: waiting, getting peckish, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, ten easter eggs and more. Each one is also a GIF in [`mascots/cobble/gifs/`](mascots/cobble/gifs).
 
 ## Rollo
 
@@ -20,7 +20,7 @@ A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. He walks on whatev
 
 <p><img src="mascots/rollo/gifs/hello.gif" width="250" alt="Saying hello"> <img src="mascots/rollo/gifs/work-laptop.gif" width="250" alt="At a laptop"> <img src="mascots/rollo/gifs/hang-gum.gif" width="250" alt="Bubble gum, upside down"></p>
 
-There are 137 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
+There are 142 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
 
 ## Bruno
 
@@ -28,7 +28,7 @@ A capybara, and the bird that lives on him. He does the lying down, the bird doe
 
 <p><img src="mascots/bruno/gifs/work.gif" width="250" alt="The bird types"> <img src="mascots/bruno/gifs/bath.gif" width="250" alt="A hot bath"> <img src="mascots/bruno/gifs/crew.gif" width="250" alt="Giving the little ones a lift"></p>
 
-There are 99 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bruno/gifs).
+There are 100 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bruno/gifs).
 
 ## Gus
 
@@ -36,7 +36,7 @@ A goose. He knows what he did.
 
 <p><img src="mascots/gus/gifs/honk.gif" width="250" alt="Honking"> <img src="mascots/gus/gifs/window.gif" width="250" alt="Dragging in a window"> <img src="mascots/gus/gifs/crew.gif" width="250" alt="Marching with the goslings"></p>
 
-There are 96 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
+There are 101 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
 
 ## Moby
 
@@ -44,7 +44,7 @@ A small whale. Everything you lose is probably in him.
 
 <p><img src="mascots/moby/gifs/spout.gif" width="250" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="250" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="250" alt="With his pod"></p>
 
-There are 106 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
+There are 107 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
 
 ## In DeepSeek Harness
 

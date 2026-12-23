@@ -8,4 +8,8 @@ PIXEL_MASCOTS.gus.acts = [
   { id: 'honk', name: 'HONK', play: async s => { const h = s.play('honk'); await s.wait(520); s.quake(.4); await h; } },
   { id: 'dance', name: 'Dance', play: 'dance' },
   { id: 'puddle', name: 'Jump in a puddle', play: 'puddle' },
+  /* with one of the others; on its own it does something else */
+  { id: 'chase', name: 'Chase somebody', play: async s => { await s.prank('chase') || await s.play('tantrum'); } },
+  { id: 'wake', name: 'Honk somebody awake', play: async s => { await s.prank('wake') || await s.play('honk'); } },
+  { id: 'fish', name: 'Steal a fish', play: async s => { await s.prank('fish') || await s.play('eat-fish'); } },
 ];

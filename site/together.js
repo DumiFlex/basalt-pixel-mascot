@@ -1,6 +1,6 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint } from '../dist/pixel-mascots.mjs';
-import { TOGETHER } from './friends.js?v=21';
+import { TOGETHER } from './friends.js?v=22';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -69,6 +69,16 @@ const here = () => world.pets.filter(p => !p.gone),
     ['Race', 'race'],
     ['Snowball fight', 'snow'],
   ],
+  /* what one of them does to the others because that is what it is like; whoever can starts it */
+  pranks = [
+    ['Chase somebody', 'chase'],
+    ['Wake a sleeper', 'wake'],
+    ['Steal a fish', 'fish'],
+    ['Slide on the ice', 'ice'],
+    ['Sing a lullaby', 'lullaby'],
+    ['Build a tower', 'tower'],
+    ['Light a campfire', 'campfire'],
+  ],
   runs = [
     ['Roll the boulder', 'cobble', 'boulder'],
     ['Let the yarn loose', 'rollo', 'yarn'],
@@ -83,6 +93,11 @@ const button = (text, onclick) => {
 };
 $('do').append(
   ...scenes.map(([name, id]) => button(name, () => world.together.play(id, one(here().filter(p => !p.held)), true))),
+  ...pranks.map(([name, id]) => {
+    const b = button(name, () => world.together.play(id, null, true));
+    b.prank = id;
+    return b;
+  }),
   ...runs.map(([name, id, secret]) => {
     const b = button(name, () => mascots.pet(id)?.secret(secret));
     b.needs = id;
@@ -118,7 +133,8 @@ $('who').append(...faces);
 const refresh = () => {
   const l = mascots.settings.pets;
   for (const b of faces) b.ariaPressed = String(l.includes(b.pet));
-  for (const b of $('do').children) b.disabled = b.needs ? !l.includes(b.needs) : false;
+  for (const b of $('do').children)
+    b.disabled = b.needs ? !l.includes(b.needs) : b.prank ? !world.together.possible(b.prank, l) : false;
 };
 mascots.subscribe(refresh);
 refresh();
