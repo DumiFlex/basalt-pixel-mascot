@@ -54,6 +54,7 @@ Lists of animation ids. One is picked at random; repeat one to see it more often
 | Alone | `idle` `quiet` `moment` `hungry` `full` `asleep` `waking` `hello` `meet` |
 | Chat status | `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` |
 | Your hand | `tap` `tickle` `drag` `air` `land` `kick` |
+| With the others | `party` `scared` `faint` `revive` `leap` `hero`, and `flat` (optional): run over by something that rolls |
 | Things and levels | `give` `take` (optional) `growing` |
 
 `quiet` is what plays while you type or in quiet mode, so keep it calm. `hungry` moments are jokes: a mascot never suffers or begs.
@@ -62,15 +63,19 @@ Lists of animation ids. One is picked at random; repeat one to see it more often
 
 `{ walk: { id, speed, rate } }`. `speed` is how many drawn pixels it moves per frame, so make it match the feet. `walk` and `carry` are needed. `run` is used for longer ways. Any other one turns up now and then on a stroll, and may have a `level`, a list of outfits in `wear`, or `hidden: true` for secrets only.
 
+`flee` is how it runs from something that rolls behind it; without one it uses `run`.
+
 A mascot that can hang from the top has `hang: { feet, up, walk, states }` as well.
 
 ### Things, food and looks
 
 - `things`: `{ id, name, use }`. `use` is an animation id or a scene (see below). `gives: 'snack'` or `'friend'` and `says: true` add something to it. Every thing must do something.
+- `steals` (optional): how often it walks off with somebody else's thing instead of playing with it, 0 to 1
 - `foods`: `{ id, name, eat, level }`
 - `thing(id)`: the picture of either one, as `{ w, h, px }`
 - `wear` and `colours`: `{ id, name, level, season }`, where `season` is `'christmas'` or `'winter'` (December to February) for something it puts on by itself then, colours also with a `swatch`. The first outfit is the one it starts with
 - `dress(wear, colour)`: the options `draw` gets for that look
+- `costume` (optional): the outfit it puts on when everybody plays heroes. Without it, `hero` brings its own
 - `sayings`: lines for things with `says`
 
 ### `secrets`
@@ -94,6 +99,8 @@ play: async s => {
 ```
 
 Mascots leave by the nearer side: `s.duck()` walks out at that end and `s.rise()` walks back in. They only go straight down when there is no side, such as on the roof. Little ones do the same; `s.little({ below: true })` makes one come up where it is, out of an egg or a basket.
+
+The others can take part. `s.danger(() => x, half)` tells them that something big rolls along the ground: they see it coming, run, jump over it, and now and then one is too slow. `s.everybody('heroes')` (or `party` `race` `snow`) turns the end of a scene into one for all. `s.invite()` gives those who are free, and `guest.do(async pet => …)` tells one what to do.
 
 All it can do is in [`player/scene.js`](../player/scene.js). Whatever a scene puts on the stage goes away by itself when it ends or is interrupted.
 

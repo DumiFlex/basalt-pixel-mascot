@@ -6,6 +6,7 @@ import { collect, watched } from './book.js';
 import { Pet } from './pet.js';
 import { Crew } from './little.js';
 import { Ball, Things } from './things.js';
+import { Together } from './together.js';
 
 /* what a mascot must never stand in front of for long */
 const CONTROLS =
@@ -24,6 +25,7 @@ export class World {
     save,
     t,
     onSave = () => {},
+    onLevel = () => {},
     onPanel = () => {},
     onOpen = () => {},
     homeSide = () => 'right',
@@ -38,6 +40,7 @@ export class World {
       save,
       t,
       onSave,
+      onLevel,
       onPanel,
       onOpen,
       homeSide,
@@ -62,6 +65,7 @@ export class World {
     this.watched = Object.fromEntries(packs.map(p => [p.id, watched(p)]));
     this.things = new Things(this);
     this.crew = new Crew(this);
+    this.together = new Together(this);
     this.offs = [];
     const on = (name, fn, o) => {
         addEventListener(name, fn, o);
@@ -149,6 +153,7 @@ export class World {
     this.measured = 0;
     for (const p of [...this.pets])
       if (!s.pets.includes(p.id)) {
+        this.things.set.forEach(t => t.by === p && this.together.put(t));
         p.remove();
         this.pets.splice(this.pets.indexOf(p), 1);
         this.things.set.forEach(t => {
@@ -378,8 +383,8 @@ export class World {
     this.store();
   }
   /* news waits for its turn, so nothing talks over anything */
-  news(p, text) {
-    (p.queue ??= []).push(text);
+  news(p, text, tab = 'finds') {
+    (p.queue ??= []).push([text, tab]);
     if (p.telling) return;
     p.telling = true;
     const next = () => {
@@ -393,7 +398,7 @@ export class World {
         setTimeout(next, 400);
         return;
       }
-      if (!p.asking) p.say(s, () => this.onPanel(p.id, 'finds'), 5000);
+      if (!p.asking) p.say(s[0], () => this.onPanel(p.id, s[1]), 5000);
       setTimeout(next, 5300);
     };
     setTimeout(next, 700);
@@ -405,6 +410,7 @@ export class World {
     const b = levelOf(own.xp);
     this.store();
     if (b === a) return;
+    this.onLevel(p);
     const list = this.settings.unlocked ? [] : unlocks(p.pack, a, b),
       up = (tries = 0) => {
         if (this.gone || p.dead || tries > 40) return;
@@ -475,6 +481,7 @@ export class World {
     const look = this.settings.eyes && t - this.touched < 4000 ? this.look : null;
     for (const p of [...this.pets]) p.step(t, dt, look);
     this.crew.step(t);
+    this.together.step(t);
     for (const l of [...this.littles]) l.step(t);
     this.toy?.step(dt, t);
     this.things.step(dt);

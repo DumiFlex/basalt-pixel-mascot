@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { packs, cleanSave, cleanSettings, mergeSaves, levelOf, achievementsOf } from '../dist/pixel-mascots.mjs';
-import { HUNGRY, coloured, greet, hungry, inQuietHours, levelXp, putOn, wearing } from '../player/rules.js';
+import { packs, cleanSave, cleanSettings, mergeSaves, levelOf, achievementsOf, createMascots } from '../dist/pixel-mascots.mjs';
+import { HUNGRY, coloured, greet, hungry, inQuietHours, levelXp, putOn, roomAt, roomFor, wearing } from '../player/rules.js';
 import { collect } from '../player/book.js';
 import { unitOf } from '../player/util.js';
 
@@ -149,4 +149,58 @@ test('a hat and a scarf go together, a costume goes alone', () => {
   assert.equal(keep('bow+tophat'), 'bow+tophat');
   assert.equal(keep('tophat+bow'), '');
   assert.equal(keep('bow+nonsense'), '');
+});
+
+/* a browser's storage, enough for a store that is not on a page */
+const store = (o = {}) => {
+  const kept = {};
+  globalThis.localStorage = { getItem: k => kept[k] ?? null, setItem: (k, v) => (kept[k] = v) };
+  for (const k in o.kept) kept['t.' + k] = JSON.stringify(o.kept[k]);
+  return createMascots({ packs, key: 't', places: [{ id: 'floor' }], t: k => k, starter: true, ...o });
+};
+test('you start with the one you choose, and the others wait for levels', () => {
+  const s = store();
+  assert.deepEqual([s.met, s.settings.pets, s.room], [[], [], true]);
+  s.choose('gus');
+  assert.deepEqual([s.met, s.settings.pets, s.room], [['gus'], ['gus'], false]);
+  s.choose('rollo');
+  assert.deepEqual(s.met, ['gus']);
+  s.set({ pets: ['gus', 'rollo'] });
+  assert.deepEqual(s.settings.pets, ['gus']);
+  s.save.pets.gus.xp = levelXp(3);
+  assert.equal(s.room, true);
+  s.choose('rollo');
+  assert.deepEqual(
+    [s.settings.pets, s.room, s.next],
+    [['rollo', 'gus'].sort((a, b) => ids.indexOf(a) - ids.indexOf(b)), false, { n: 4, of: 7 }],
+  );
+});
+const ids = packs.map(p => p.id);
+test('people from before the choice keep everybody', () => {
+  const old = fresh();
+  old.pets.cobble.xp = 40;
+  delete old.met;
+  const s = store({ kept: { save: old, settings: { pets: ids } } });
+  assert.deepEqual([s.met, s.settings.pets], [ids, ids]);
+});
+test('everything open means every mascot, and starting over lets you choose again', () => {
+  const s = store({ kept: { settings: { pets: ids } } });
+  s.choose('cobble');
+  s.set({ unlocked: true, pets: ids });
+  assert.deepEqual(s.settings.pets, ids);
+  s.set({ unlocked: false });
+  assert.deepEqual(s.settings.pets, ['cobble']);
+  const before = structuredClone(s.save);
+  s.restart();
+  assert.deepEqual([s.met, s.settings.pets], [[], []]);
+  s.receive('save', before); // an old copy from another window
+  assert.deepEqual(s.met, []);
+});
+test('without a starter everybody is there', () => {
+  assert.deepEqual(store({ starter: false, defaults: { pets: ids } }).settings.pets, ids);
+});
+test('there is a next room for any number of mascots', () => {
+  for (let n = 1; n < 12; n++) assert.ok(roomAt(n + 1) > roomAt(n));
+  const v = fresh();
+  assert.equal(roomFor(v), 1);
 });

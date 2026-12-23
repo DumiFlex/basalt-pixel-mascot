@@ -5,6 +5,7 @@ import { NEVER, crisp, ease, el, lerp, now, cellOf } from './util.js';
 import { one, clamp } from './rules.js';
 import { paint } from './animator.js';
 import { Little } from './little.js';
+import { GROUP } from './together.js';
 
 export class Scene {
   constructor(pet) {
@@ -14,6 +15,8 @@ export class Scene {
     this.open = true;
     this.parts = new Set();
     this.extras = new Set();
+    this.guests = [];
+    this.risks = [];
     this.steps = new Set();
     this.timers = new Set();
   }
@@ -125,6 +128,30 @@ export class Scene {
     this.extras.add(l);
     l.onclick = () => l.set('happy', {}, 1);
     return l;
+  }
+  /* The other mascots who can join in. g.do(async pet => …) tells one what to do; they are let go when the scene ends. */
+  invite(asked) {
+    const l = this.world.together.guests(this.pet, asked);
+    this.guests.push(...l);
+    return l;
+  }
+  gather(guests) {
+    return this._(this.world.together.gather(this, guests));
+  }
+  /* A scene for everybody, in the middle of this one: party, heroes, race, snow */
+  async everybody(id) {
+    const l = this.still ? [] : this.invite();
+    if (!l.length) return;
+    await this.gather(l);
+    await this._(GROUP[id](this, l));
+  }
+  /* Something big rolls along this ground, with its middle at x(): the others run from it. Over when the scene is, or call
+     what it returns. */
+  danger(x, half) {
+    if (this.still) return () => {};
+    const off = this.world.together.danger({ from: this.pet, surface: this.pet.key, x, half });
+    this.risks.push(off);
+    return off;
   }
   /* A drawing of the pack's own that follows a path: path(t) gives { x, y, turn, flip, size, fade, o, cut: [left, right] }, x and y its middle. */
   actor(id, ms, path, { onclick, ...o } = {}, scale = 1) {
@@ -295,6 +322,8 @@ export class Scene {
     for (const t of this.timers) clearInterval(t);
     this.steps.clear();
     for (const e of [...this.parts]) this.drop(e, e === this.dark ? 600 : 180);
+    for (const g of this.guests) g.free();
+    for (const off of this.risks) off();
     for (const l of this.extras) if (l.alive) l.leave();
   }
 }

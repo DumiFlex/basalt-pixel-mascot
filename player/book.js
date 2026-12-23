@@ -27,6 +27,8 @@ export const common = pack => [
   { id: 'wake-10', name: 'Rude awakening', how: 'Wake it up 10 times', when: { count: 'wake', of: 10 } },
   { id: 'crew-5', name: 'Full house', how: 'See five little helpers at once', when: { count: 'crew', of: 5 } },
   { id: 'answers-100', name: 'A hundred answers', how: 'Finish 100 answers together', when: { count: 'done', of: 100 } },
+  { id: 'party-5', name: 'Party animal', how: 'Be at 5 parties with the others', when: { count: 'party', of: 5 } },
+  { id: 'bowled', name: 'Did not see it coming', how: 'Get bowled over by something big', when: { count: 'bowled', of: 1 } },
   { id: 'days-7', name: 'Good company', how: 'Meet on 7 days in a row', when: { days: 7 } },
   {
     id: 'wardrobe',

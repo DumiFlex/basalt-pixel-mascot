@@ -11,7 +11,7 @@ const ends = s => { const { x0, x1 } = s.ground; return s.pet.x - x0 > x1 - s.pe
 
 const SCENES = {
   /* he runs for it, all the way along */
-  boulder: async s => { const [far, near] = ends(s); await s.walk(near, 'run'); await s.wait(300); await s.walk(far, 'boulder'); await s.play('giggle'); },
+  boulder: async s => { const [far, near] = ends(s); await s.walk(near, 'run'); await s.wait(300); const off = s.danger(() => s.pet.x, 14 * s.u); await s.walk(far, 'boulder'); off(); await s.play('giggle'); },
   /* a big moon comes up, and he goes past it with somebody on the front */
   moon: async s => {
     const p = s.pet, u = s.u, half = 60 * u, dir = p.x < s.w / 2 ? 1 : -1, y = Math.max(60 * u, s.h * .4), home = p.x, on = s.ground, moon = s.prop(MOON, s.w / 2, y + 45 * u, 'pxm-back');

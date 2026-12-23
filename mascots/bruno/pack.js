@@ -32,6 +32,7 @@ Object.assign(own, {
     { id: 'book', name: 'Book', use: 'read', quick: true }, { id: 'lily', name: 'Water lily', use: 'ride' }, { id: 'basket', name: 'Basket', gives: 'friend' },
   ],
   thing: id => kit.crop(l => kit.ITEMS[id](l, 30, 50)),
+  costume: 'iron', // what it wears among the heroes
   wear: [{ id: 'plain', name: 'Just the bird' }, { id: 'yuzu', name: 'Yuzu on top', level: 2 }, { id: 'bow', name: 'Bow tie', level: 2 }, { id: 'winter', name: 'Woolly hats', level: 3 }, { id: 'scarf', name: 'Scarf', level: 3 }, { id: 'santa', name: 'Santa hats', level: 4, season: 'christmas' }, { id: 'straw', name: 'Straw hats', level: 4 }, { id: 'towel', name: 'Bath towels', level: 5 }, { id: 'lei', name: 'Garland of flowers', level: 5 }, { id: 'flowers', name: 'Flower crowns', level: 6 }, { id: 'party', name: 'Party hats', level: 6 }, { id: 'iron', name: 'Iron suits', level: 9 }],
   colours: [{ id: 'brown', name: 'Brown' }, { id: 'sand', name: 'Sand', level: 2 }, { id: 'cocoa', name: 'Cocoa', level: 3 }, { id: 'slate', name: 'Slate', level: 5 }, { id: 'mint', name: 'Mint', level: 6 }, { id: 'rose', name: 'Rose', level: 7 }, { id: 'snow', name: 'Snow', level: 10 }].map(c => ({ swatch: FURS[c.id][0][1], ...c })),
   slots: LOOKS,

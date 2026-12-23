@@ -11,13 +11,15 @@ Little pixel mascots that live in your window. They stand on the message box, sh
 - **Bruno**, a capybara with a bird on his head that does all the work
 - **Gus**, a goose who takes things that are not his
 
-Show one, or all of them at once.
+Start with one, end up with all of them at once.
 
 ## What they do
 
 - **Status.** They think, write and use tools along with the answer. Subagents show up as little helpers. When a chat needs you, a mascot says so, and clicking it opens that chat.
 - **Care.** Finished answers earn snacks. Feeding and playing gives experience, and new levels bring outfits, colours and food. Nobody starves and nothing is ever lost.
 - **Play.** Throw them, tickle them, pass the ball. What they bring you does something when you click it.
+- **Together.** They throw parties, race, have snowball fights, dress up as heroes, run from Cobble's boulder and Rollo's yarn, and use, kick or steal each other's things.
+- **Moving in.** You choose your first mascot. The others follow as those you have gain levels, or right away with the setting that opens everything.
 - **Finds.** Every mascot has its own secrets and achievements.
 - **Quiet.** Let them sit still, only peek over the edge, or hide, always or between two hours. By default they hold still while you type.
 

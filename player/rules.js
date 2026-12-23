@@ -84,6 +84,19 @@ export const progress = xp => {
   const l = levelOf(xp);
   return l >= MAX_LEVEL ? 1 : (xp - levelXp(l)) / (levelXp(l + 1) - levelXp(l));
 };
+/* ---- moving in ----
+   With a starter you begin with one mascot of your choice. The others follow when the levels of those you have add up to
+   this much; past the end of the list it is STEP more each time. */
+export const ROOMS = [3, 7, 12, 18],
+  STEP = 7;
+export const roomAt = n => ROOMS[n - 1] ?? ROOMS[ROOMS.length - 1] + STEP * (n - ROOMS.length);
+export const levelsOf = save => save.met.reduce((n, id) => n + levelOf(save.pets[id].xp), 0);
+export function roomFor(save) {
+  const sum = levelsOf(save);
+  let n = 1;
+  while (sum >= roomAt(n)) n++;
+  return n;
+}
 export const allowed = (thing, level) => (thing.level || 1) <= level;
 /* the same for food and looks, which can also be opened all at once */
 export const reached = (thing, own, settings) => settings.unlocked || allowed(thing, levelOf(own.xp));
@@ -153,7 +166,8 @@ export const HUNGRY = 90;
 export const hungry = (own, settings) => settings.hunger && own.empty >= HUNGRY;
 
 /* ---- what is saved ----
-   { v, pets: { <id>: { name, xp, wear, colour, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], n: { <counter>: n }, day, days } } } */
+   { v, met: [ids of those who moved in], anew: how often everything was started over,
+     pets: { <id>: { name, xp, wear, colour, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], n: { <counter>: n }, day, days } } } */
 const counters = raw =>
   Object.fromEntries(
     Object.entries(raw && typeof raw === 'object' ? raw : {})
@@ -163,7 +177,7 @@ const counters = raw =>
   );
 export function cleanSave(raw, packs) {
   const s = raw && typeof raw === 'object' ? raw : {},
-    out = { v: 1, pets: {} };
+    out = { v: 1, met: [], anew: count(s.anew), pets: {} };
   for (const p of packs) {
     const q = s.pets?.[p.id] || {};
     out.pets[p.id] = {
@@ -192,12 +206,21 @@ export function cleanSave(raw, packs) {
       days: count(q.days),
     };
   }
+  /* from before you had to choose: whoever used them keeps them all */
+  const ids = packs.map(p => p.id);
+  out.met = Array.isArray(s.met)
+    ? [...new Set(s.met)].filter(x => ids.includes(x))
+    : ids.some(id => out.pets[id].xp > 0)
+      ? ids
+      : [];
   return out;
 }
 /* Two windows, or this browser and a saved copy: the one further along wins, and nothing found is lost. */
 export function mergeSaves(a, b, packs) {
   const out = cleanSave(a, packs),
     other = cleanSave(b, packs);
+  out.met = out.anew === other.anew ? [...new Set([...out.met, ...other.met])] : out.anew > other.anew ? out.met : other.met;
+  out.anew = Math.max(out.anew, other.anew);
   for (const p of packs) {
     const x = out.pets[p.id],
       y = other.pets[p.id],

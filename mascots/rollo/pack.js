@@ -27,6 +27,7 @@ Object.assign(R, {
     { id: 'balloon', name: 'Balloon', use: SCENES.balloon }, { id: 'shroom', name: 'Mushroom', use: SCENES.shroom }, { id: 'leaf', name: 'Leaf', use: SCENES.leaf },
   ],
   thing: id => R.item(id, 0),
+  costume: 'plain', // what it wears among the heroes
   wear: [{ id: 'plain', name: 'No hat' }, { id: 'beanie', name: 'Woolly hat', level: 2 }, { id: 'party', name: 'Party hat', level: 3 }, { id: 'santa', name: 'Santa hat', level: 4, season: 'christmas' }, { id: 'straw', name: 'Straw hat', level: 5 }, { id: 'prop', name: 'Propeller cap', level: 6 }, { id: 'top', name: 'Top hat', level: 7 }, { id: 'crown', name: 'Crown', level: 9 }],
   colours: [{ id: 'green', name: 'Green', swatch: GREEN_ONE }, { id: 'teal', name: 'Teal', level: 2 }, { id: 'amber', name: 'Amber', level: 3 }, { id: 'pink', name: 'Pink', level: 4 }, { id: 'violet', name: 'Violet', level: 5 }, { id: 'coral', name: 'Coral', level: 6 }, { id: 'blue', name: 'Blue', level: 7 }].map(c => ({ swatch: COLOURS[c.id], ...c })),
   dress: (wear, colour) => ({ hat: wear === 'plain' ? '' : wear, colour }),

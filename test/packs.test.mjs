@@ -5,6 +5,12 @@ import { packs } from '../dist/pixel-mascots.mjs';
 import { reach } from '../player/book.js';
 
 const STATES = [
+  'party',
+  'scared',
+  'faint',
+  'revive',
+  'leap',
+  'hero',
   'idle',
   'quiet',
   'moment',

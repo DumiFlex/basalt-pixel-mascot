@@ -13,7 +13,7 @@ const SCENES = {
     s.line('#f3f6ff', u, () => (tip ? [ax, ay, ...tip] : null));
     await s.actor('egg-spider', 1900, t => { const a = -1.5 + 2.45 * (.5 - .5 * Math.cos(Math.PI * Math.min(1, t * 1.02))), x = ax + dir * L * 1.2 * Math.sin(a), y = ay + L * Math.cos(a), q = Math.atan2(x - ax, y - ay); tip = [x, y]; end = [x + 26 * u * Math.sin(q), y + 26 * u * Math.cos(q)]; return { x: end[0], y: end[1], turn: -q, flip: dir < 0 }; }); tip = null;
     await s.actor('egg-spin', 560, t => ({ x: lerp(end[0], lx, t), y: lerp(end[1], on.y - DOWN * u, t) - 45 * arch(t), flip: dir > 0 })); s.show(); s.land(on, lx); p.dir = dir; await s.play('egg-land');
-  }),
+  }).then(() => s.everybody('heroes')),
   /* off by rocket, back by parachute */
   rocket: s => away(s, async on => {
     const p = s.pet, u = s.u; let n = 0;
@@ -66,9 +66,9 @@ const SCENES = {
   },
   /* a ball of yarn gets loose; one of the little ones is on top of it */
   yarn: async s => {
-    const p = s.pet, u = s.u, z = u / 2, on = s.ground, y = on.y - DOWN * u; await s.walk(s.inside(on.x1 - 230, 60)); p.dir = 1; s.set('look'); await s.wait(600); const a = on.x1 + 24 * u, b = on.x0 - 36 * u, T = (a - b) / (1.75 * u * 12 * 2.3) * 1000, cut = [on.x0, on.x1], at = t => ({ x: lerp(a, b, t), y: y - (t < .16 ? 40 * arch(t / .16) : 0), cut });
+    const p = s.pet, u = s.u, z = u / 2, on = s.ground, y = on.y - DOWN * u; await s.walk(s.inside(on.x1 - 230, 60)); p.dir = 1; s.set('look'); await s.wait(600); const a = on.x1 + 24 * u, b = on.x0 - 36 * u, T = (a - b) / (1.75 * u * 12 * 2.3) * 1000, cut = [on.x0, on.x1]; let mid = a; const at = t => ({ x: mid = lerp(a, b, t), y: y - (t < .16 ? 40 * arch(t / .16) : 0), cut });
     const ball = s.actor('egg-yarn', T, t => ({ ...at(t), turn: (b - a) * t / (23 * u), cut: undefined, fade: Math.min(1, t * 14, (1 - t) * 14) })), kid = s.actor('walk', T, t => { const q = at(t); return { x: q.x, y: q.y - 23 * u - DOWN * z - 3 * Math.abs(Math.sin(t * 40)), fade: Math.min(1, t * 14, (1 - t) * 14) }; }, { tint: TINTS[rnd(5) | 0] }, .5);
-    await s.wait(300); s.play('wake-jump', { rate: 2 }); await s.wait(400); await s.walk(on.x0, 'flee'); await s.duck(); await s.all([ball, kid]); await s.wait(500); s.set('peek'); await s.rise(); await s.play('stuck-shrug');
+    s.danger(() => mid, 20 * u); await s.wait(300); s.play('wake-jump', { rate: 2 }); await s.wait(400); await s.walk(on.x0, 'flee'); await s.duck(); await s.all([ball, kid]); await s.wait(500); s.set('peek'); await s.rise(); await s.play('stuck-shrug');
   },
   /* the little ones throw snowballs */
   snowballs: async s => {

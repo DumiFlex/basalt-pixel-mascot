@@ -1,5 +1,5 @@
 /* What lies around: the things a mascot brings, its meal, and the ball. */
-import { clamp } from './rules.js';
+import { clamp, one } from './rules.js';
 import { el, now, crisp } from './util.js';
 import { paint } from './animator.js';
 
@@ -47,7 +47,7 @@ export class Things {
       b.title = b.ariaLabel = thing.name;
       b.onclick = () => {
         w.touched = now();
-        pet.use(t);
+        this.press(t);
       };
       b.oncontextmenu = e => {
         e.preventDefault();
@@ -57,6 +57,23 @@ export class Things {
     }
     this.place(t);
     return t;
+  }
+  /* Whoever brought it does something with it, or somebody else who stands nearer to it */
+  press(t) {
+    const w = this.world,
+      near = w.pets.filter(p => p !== t.pet && p.key === t.surface && !p.held && !p.air && !p.silent && p.busy !== 'secret'),
+      busy = t.pet.silent || t.pet.held || t.pet.key !== t.surface;
+    if (t.by) {
+      const thief = t.by;
+      w.together.put(t); // caught in the act
+      thief.go(() => thief.act('scared'));
+    } else (near.length && Math.random() < (busy ? 0.85 : 0.35) ? one(near) : t.pet).use(t);
+  }
+  /* sends it flying */
+  kick(t, vx, up) {
+    t.alt = Math.max(1, t.alt);
+    t.v = -up;
+    t.vx = vx;
   }
   lift(t, fade) {
     if (!t?.live) return;
@@ -76,7 +93,15 @@ export class Things {
   }
   place(t) {
     const w = this.world,
-      s = w.surface(t.surface);
+      s = w.surface(t.surface),
+      k = w.unit;
+    if (t.by) {
+      const p = t.by;
+      t.el.style.visibility = p.silent ? 'hidden' : '';
+      t.c.style.width = t.w * k + 'px';
+      t.el.style.transform = `translate(${crisp(p.x + p.dir * p.reach * 0.75 - (t.w * k) / 2)}px,${crisp(p.y - p.pack.body.h * p.cell * 0.38 - (t.h * k) / 2)}px)`;
+      return;
+    }
     if (s && w.settings.places.includes(s.place)) t.lost = 0;
     else {
       /* what it lay on is gone, or nobody goes there any more: after a moment it drops down where they are */
@@ -93,13 +118,23 @@ export class Things {
     }
     t.el.style.visibility = s ? '' : 'hidden';
     if (!s) return;
-    const k = w.unit;
     t.x = this.room(t.x, s);
     t.c.style.width = t.w * k + 'px';
     t.el.style.transform = `translate(${crisp(t.x - (t.w * k) / 2)}px,${crisp(s.y - (t.h - 1) * k - t.alt)}px)`;
   }
   step(dt) {
     for (const t of this.meal ? [...this.set, this.meal] : this.set) {
+      if (t.by && (t.by.dead || t.by.run !== t.held)) {
+        if (t.held === undefined && !t.by.dead) t.held = t.by.run;
+        else this.world.together.put(t); // it was interrupted, and lets go
+      }
+      if (!t.by) t.held = undefined;
+      if (t.vx) {
+        const s = this.world.surface(t.surface);
+        t.x += t.vx * dt;
+        if (s && this.room(t.x, s) !== t.x) t.vx *= -0.5;
+        if (!t.alt) t.vx = 0;
+      }
       if (t.alt > 0) {
         t.v += GRAVITY * dt;
         t.alt -= t.v * dt;

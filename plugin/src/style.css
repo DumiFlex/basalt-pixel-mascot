@@ -192,6 +192,21 @@
   color: var(--dsw-alias-label-tertiary, #888);
   font-size: 11px;
 }
+.pxm-choose .pxm-grid {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.pxm-ui .pxm-choose .pxm-card {
+  justify-content: flex-end;
+  padding: 12px 8px 10px;
+}
+.pxm-first {
+  width: 420px;
+}
+.pxm-ui.pxm-first h3 {
+  font-size: 15px;
+  margin-bottom: 4px;
+  color: inherit;
+}
 .pxm-shut .pxm-pic {
   filter: brightness(0);
   opacity: 0.28;

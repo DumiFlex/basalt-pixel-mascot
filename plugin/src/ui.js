@@ -58,6 +58,68 @@ export function createUi(React, store, marks, start) {
     return h(Pic, { data, max: 40 });
   }
 
+  /* moving, so you see who they are before you choose */
+  function Alive({ pack, anim, size }) {
+    const [f, set] = React.useState(0),
+      id = pack.states[anim]?.[0] || pack.states.idle[0],
+      still = React.useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+    React.useEffect(() => {
+      if (still) return undefined;
+      const go = setInterval(() => set(n => n + 1), 1000 / pack.fps(id));
+      return () => clearInterval(go);
+    }, [pack, id]);
+    const data = React.useMemo(() => {
+      const w = Math.min(pack.W, pack.body.w + 34),
+        tall = Math.min(pack.feet.y + 3, pack.body.h + 26),
+        x0 = Math.max(0, Math.min(pack.W - w, Math.round(pack.feet.x - w / 2))),
+        y0 = pack.feet.y + 3 - tall,
+        full = pack.draw(id, f % pack.total(id), { ...pack.dress(pack.wear[0].id, pack.colours[0]?.id), cycles: 1e6 }),
+        px = [];
+      for (let y = 0; y < tall; y++) for (let x = 0; x < w; x++) px.push(full[(y + y0) * pack.W + x + x0]);
+      return { w, h: tall, px };
+    }, [pack, id, f]);
+    return h(Pic, { data, max: size });
+  }
+  /* who moves in: the first one, or one more */
+  function Choose({ size = 84 }) {
+    const s = useStore(),
+      [on, setOn] = React.useState(null);
+    if (!s.room) return null;
+    const first = !s.met.length;
+    return h(
+      'section',
+      { className: 'pxm-choose' },
+      h('h3', null, t(first ? 'first' : 'more')),
+      h('p', { style: { marginBottom: 10 } }, t(first ? 'firstHelp' : 'moreHelp')),
+      h(
+        'div',
+        { className: 'pxm-grid' },
+        s.packs
+          .filter(p => !s.met.includes(p.id))
+          .map(p =>
+            h(
+              'button',
+              {
+                key: p.id,
+                type: 'button',
+                className: 'pxm-card',
+                disabled: !s.writable,
+                'aria-label': t('take', { name: p.name }),
+                onClick: () => s.choose(p.id),
+                onMouseEnter: () => setOn(p.id),
+                onMouseLeave: () => setOn(null),
+                onFocus: () => setOn(p.id),
+                onBlur: () => setOn(null),
+              },
+              h(Alive, { pack: p, anim: on === p.id ? 'party' : 'idle', size }),
+              h('b', null, p.name),
+              h('small', null, p.about),
+            ),
+          ),
+      ),
+    );
+  }
+
   function Care({ pack }) {
     const s = useStore(),
       own = s.save.pets[pack.id],
@@ -69,6 +131,7 @@ export function createUi(React, store, marks, start) {
     return h(
       React.Fragment,
       null,
+      h(Choose),
       h(
         'div',
         { className: 'pxm-who' },
@@ -160,6 +223,24 @@ export function createUi(React, store, marks, start) {
           ),
         ),
       ),
+      s.settings.pets.length > 1 &&
+        s.world &&
+        h(
+          'section',
+          null,
+          h('h3', null, t('everybody')),
+          h(
+            'div',
+            { className: 'pxm-row' },
+            s.world.together.choices.map(k =>
+              h(
+                'button',
+                { key: k, type: 'button', disabled: !free, onClick: () => s.world.together.play(k, pet, true) },
+                t(`all_${k}`),
+              ),
+            ),
+          ),
+        ),
       pack.acts?.length > 0 &&
         h(
           'section',
@@ -448,13 +529,17 @@ export function createUi(React, store, marks, start) {
     return h(
       React.Fragment,
       null,
+      h(Choose),
       group(
         t('sWho'),
         h(
           'div',
           { className: 'pxm-field', style: { justifyContent: 'flex-start', flexWrap: 'wrap' } },
-          s.packs.map(p => several('pets', p.id, v.pets.includes(p.id), s.save.pets[p.id].name || p.name)),
+          s.packs
+            .filter(p => s.met.includes(p.id))
+            .map(p => several('pets', p.id, v.pets.includes(p.id), s.save.pets[p.id].name || p.name)),
         ),
+        !s.room && s.next && h('p', null, t('nextIn', s.next)),
         pick('size', t('size')),
       ),
       group(
@@ -589,6 +674,35 @@ export function createUi(React, store, marks, start) {
       return () => back?.isConnected && back.focus?.();
     }, [id !== null]);
     const pack = s.packs.find(p => p.id === id);
+    /* nobody lives here yet */
+    const later = () => {
+      s.later = true;
+      s.tell();
+    };
+    if (s.known && !s.docks && !s.met.length && !s.later && s.room)
+      return h(
+        'div',
+        {
+          className: 'pxm-panel pxm-ui pxm-first',
+          role: 'dialog',
+          'aria-label': t('first'),
+          onKeyDown: e => {
+            if (e.key !== 'Escape') return;
+            e.stopPropagation();
+            later();
+          },
+        },
+        h(
+          'div',
+          { className: 'pxm-body' },
+          h(Choose, { size: 110 }),
+          h(
+            'div',
+            { className: 'pxm-row', style: { justifyContent: 'flex-end' } },
+            h('button', { type: 'button', onClick: later }, t('later')),
+          ),
+        ),
+      );
     if (!pack) return null;
     const keys = e => {
       if (e.key !== 'Escape') return;
@@ -610,6 +724,15 @@ export function createUi(React, store, marks, start) {
         s.docked = x;
         s.tell();
       };
+    /* while this page is open it asks who moves in, and the window doesn't */
+    React.useEffect(() => {
+      s.docks = (s.docks || 0) + 1;
+      s.tell();
+      return () => {
+        s.docks--;
+        s.tell();
+      };
+    }, []);
     return h('div', { className: 'pxm-dock pxm-ui' }, h(Inside, { id: list.includes(s.docked) ? s.docked : list[0], choose }));
   }
 

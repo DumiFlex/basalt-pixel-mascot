@@ -32,6 +32,8 @@ mascots.world.onMoment('done');
 - **Moments**: `done` `failed` `tool`
 - **Settings**: `mascots.settings`, `set({ size: 'large' })`, `reset()`. All of them are in [`rules.js`](rules.js).
 - **Everything open**: with the setting `unlocked`, all outfits, colours and food are there from the start. Levels go on as before.
+- **Choosing one first**: with `starter: true` people begin with one mascot. `room` says that somebody may move in, `choose(id)` lets them, `met` lists who lives here, `next` says how many levels the next one waits for. People who already played keep everybody. Without it all packs are there from the start.
+- **Playing together**: when several stand on the same ground they throw parties, race, have snowball fights in winter, dress up as heroes, run from what rolls, and use, kick or steal each other's things. `world.together.play('party', world.pets[0], true)` starts one by hand; `world.together.choices` lists what fits right now.
 - **Holding still**: pass `still: () => boolean` when your page has a switch of its own; it is asked every time.
 - **Progress**: `mascots.save`, `wear(id, outfit)`, `colour(id, colour)`, `pet(id)`, `subscribe(fn)`. For lists of secrets and achievements there are `secretsOf(pack, own)` and `achievementsOf(pack, own)`.
 - **Words**: pass `t: (key, values) => string` for `found` `badge` `snack` `level` `levelWith` `needsYou` `ball` and `open` (the name of the button on each mascot).
@@ -48,5 +50,6 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `pet.js`                | One mascot: moving, reacting, your hand                  |
 | `animator.js`           | Plays the drawings and changes smoothly between them     |
 | `scene.js`              | The stage for secrets                                    |
+| `together.js`           | What they do with each other                             |
 | `little.js` `things.js` | Helpers, things, food and the ball                       |
 | `rules.js` `book.js`    | Levels, saving, secrets and achievements, without a page |

@@ -158,6 +158,7 @@ export class Pet {
     this.scene = null;
     this.busy = busy;
     this.item = null;
+    if (this.played) this.costume();
     this.asleep = false;
     this.leaving = false;
     this.root.classList.remove('pxm-asleep');
@@ -645,7 +646,7 @@ export class Pet {
     this.nextAt = t + 2000;
     if (w.calm() || w.still) return;
     const roam = ROAM[s.wander],
-      old = [...w.things.set].find(q => q.pet === this && q.surface === this.key && q.thing.use && t - q.born > 15000);
+      old = one([...w.things.set].filter(q => !q.by && q.surface === this.key && t - q.born > 15000)); // whoever brought it
     let p = Math.random();
     const may = (chance, ok = true) => {
       if (!ok) return false;
@@ -655,8 +656,8 @@ export class Pet {
     if (may(0.2, this.peckish && this.has('hungry'))) this.go(() => this.act('hungry'));
     else if (may(OFTEN[s.surprises])) this.secret();
     else if (may(0.2, w.things.size < s.things)) this.fetch();
-    else if (may(0.12, w.pets.length > 1 && roam > 0)) w.meet();
-    else if (may(0.1, !!old)) this.use(old);
+    else if (may(0.12, w.pets.length > 1 && roam > 0)) w.together.any(this);
+    else if (may(0.14, !!old)) this.use(old);
     else if (may(0.3, roam > 0)) this.stroll(roam);
     else this.idly();
   }
@@ -824,9 +825,14 @@ export class Pet {
   }
   use(t) {
     if (!t.live) return;
+    const own = this.pack.things.find(x => x.id === t.thing.id);
+    if (!own) {
+      this.world.together.fiddle(this, t); // it doesn't know what this is
+      return;
+    }
     this.go(async () => {
       const w = this.world,
-        k = t.thing,
+        k = own,
         s = w.surface(t.surface);
       await this.down();
       if (s && this.key !== s.key) await this.jump(s);
@@ -837,7 +843,7 @@ export class Pet {
       let back = this.pack.turn === 'dir' || this.x < t.x ? -1 : 1;
       if (!fits(back) && fits(-back)) back = -back;
       await this.walk(t.x + back * far);
-      if (!t.live) return;
+      if (!t.live || t.by) return;
       this.dir = t.x > this.x ? 1 : -1;
       w.count(this, 'item:' + k.id);
       w.earn(this, 'thing');
@@ -912,6 +918,12 @@ export class Pet {
     this.colour = colour;
     this.player.dress = this.pack.dress(wear, colour);
     this.measure();
+    this.player.redraw = true;
+  }
+  /* dressed up for one scene; without a name it gets its own clothes back */
+  costume(wear) {
+    this.played = !!wear;
+    this.player.dress = this.pack.dress(wear || this.wears, this.colour);
     this.player.redraw = true;
   }
   /* how tall it is in this outfit, from a still of it standing around */

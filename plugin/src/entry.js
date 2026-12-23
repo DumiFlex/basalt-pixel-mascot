@@ -25,10 +25,14 @@ function profile(ctx, store) {
   } catch {
     /* an older DSH: this browser keeps them */
   }
-  if (!form) return () => {};
+  if (!form) {
+    store.known = true;
+    return () => {};
+  }
   const read = () => {
     const f = form.getSnapshot();
     if (f?.status !== 'ready') return;
+    store.known = true;
     store.writable = f.writable !== false;
     store.link(
       store.writable
@@ -83,6 +87,7 @@ window.__ModuleLoader__.load({
           packs,
           key: NAME,
           t: say,
+          starter: true,
           homeSide,
           onOpen: id => signals?.open(id),
           /* the sidebar of the open chat, DSH's own or the one from dsh-better-sidebar; without a chat it is the window */
@@ -129,6 +134,14 @@ window.__ModuleLoader__.load({
           document.head.append(s);
           return () => s.remove();
         }, `${NAME}: style`);
+        /* nobody is asked who moves in before the profile had its say; an older DSH has none */
+        ctx.effect(() => {
+          const wait = setTimeout(() => {
+            store.known = true;
+            store.tell();
+          }, 4000);
+          return () => clearTimeout(wait);
+        }, `${NAME}: first mascot`);
         ctx.inject(['configForms'], scope => {
           scope.effect(() => profile(scope, store), `${NAME}: profile`);
         }); // whenever it turns up

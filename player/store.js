@@ -5,9 +5,10 @@
      link(remote)  a second place to keep things: { write(kind, value) }; then call receive(kind, value) with what it sends
      still()       says whether to hold still; without it the browser's own setting counts
      onPanel(id, tab)  shows a mascot's panel your own way; return true when you did, otherwise show() runs
+     starter   you begin with one mascot of your choice, and the others move in later: met, choose(id), room, next
      quakes()  the element that shakes when something heavy lands (the setting "shake")
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
-import { cleanSave, cleanSettings, greet, mergeSaves, pieces, putOn, wearing } from './rules.js';
+import { cleanSave, cleanSettings, greet, levelsOf, mergeSaves, pieces, putOn, roomAt, roomFor, wearing } from './rules.js';
 import { World } from './world.js';
 
 const SLOW = 45000,
@@ -23,6 +24,7 @@ export function createMascots({
   onPanel,
   still,
   quakes,
+  starter = false,
 }) {
   const ears = new Set(),
     rules = {
@@ -56,7 +58,7 @@ export function createMascots({
     tab: 'care',
     world: null,
     writable: true,
-    settings: cleanSettings(read('settings'), rules),
+    settings: null,
     save: cleanSave(read('save'), packs),
     subscribe: fn => {
       ears.add(fn);
@@ -65,11 +67,28 @@ export function createMascots({
     tell: () => {
       for (const fn of [...ears]) fn();
     },
+    /* who has moved in, and whether somebody else may */
+    get met() {
+      return starter && !s.settings.unlocked ? s.save.met : rules.ids;
+    },
+    get room() {
+      return s.met.length < Math.min(packs.length, roomFor(s.save));
+    },
+    /* the levels there are, and how many the next one waits for; null when everybody is here */
+    get next() {
+      return s.met.length < packs.length ? { n: levelsOf(s.save), of: roomAt(Math.max(1, s.met.length)) } : null;
+    },
+    choose(id) {
+      if (!s.room || s.met.includes(id) || !s.pack(id)) return;
+      s.edit(v => v.met.push(id));
+      s.set({ pets: [...s.settings.pets, id] });
+      s.push();
+    },
     set(change) {
-      s.settings = cleanSettings({ ...s.settings, ...change }, rules);
-      write('settings', s.settings);
-      remote?.write('settings', s.settings);
-      s.world?.apply(s.settings);
+      wish = cleanSettings({ ...wish, pets: s.settings.pets, ...change }, rules);
+      write('settings', wish);
+      remote?.write('settings', wish);
+      fit();
       if (s.open && !s.settings.pets.includes(s.open)) s.open = s.settings.pets[0] || null;
       s.tell();
     },
@@ -81,6 +100,13 @@ export function createMascots({
           if (!id || p.id === id) v.pets[p.id] = { ...blank.pets[p.id], name: v.pets[p.id].name, again: v.pets[p.id].again + 1 };
       });
       for (const p of s.world?.pets || []) if (!id || p.id === id) p.renew();
+      if (starter && !id) {
+        s.save.met = [];
+        s.save.anew++;
+        dirty = true;
+        fit();
+        s.tell();
+      }
       s.push();
     },
     reset() {
@@ -166,6 +192,9 @@ export function createMascots({
         still,
         onOpen,
         onSave: s.keep,
+        onLevel: p => {
+          if (starter && s.room) w.news(p, t('room'), 'care');
+        },
         onPanel: (id, tab) => {
           if (!onPanel?.(id, tab)) s.show(id, tab);
         },
@@ -201,19 +230,29 @@ export function createMascots({
     receive(kind, value) {
       if (kind === 'settings') {
         const next = cleanSettings(value, rules);
-        if (same(next, s.settings)) return;
-        s.settings = next;
+        if (same(next, wish)) return;
+        wish = next;
         write('settings', next);
-        s.world?.apply(next);
+        fit();
       } else {
         const next = mergeSaves(s.save, value, packs);
         if (same(next, s.save)) return;
         for (const p of packs) s.save.pets[p.id] = next.pets[p.id];
-        for (const p of s.world?.pets || []) p.dressUp();
+        s.save.met = next.met;
+        s.save.anew = next.anew;
+        fit();
       }
       s.tell();
     },
   };
+  /* your settings as they can be right now: only those who live here can be out */
+  let wish = cleanSettings(read('settings'), rules);
+  const fit = () => {
+    s.settings = wish;
+    s.settings = { ...wish, pets: wish.pets.filter(id => s.met.includes(id)) };
+    s.world?.apply(s.settings);
+  };
+  fit();
   const other = e => {
     for (const k of ['save', 'settings']) if (e.key === `${key}.${k}` && e.newValue) s.receive(k, read(k));
   };
