@@ -44,7 +44,7 @@ A small whale. Everything you lose is probably in him.
 
 <p><img src="mascots/moby/gifs/spout.gif" width="250" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="250" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="250" alt="With his pod"></p>
 
-There are 107 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
+There are 120 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
 
 ## In DeepSeek Harness
 

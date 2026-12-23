@@ -19,6 +19,22 @@ const SCENES = {
     s.set('stare'); await s.wait(900); s.say('Somebody ate my last shrimp.', 2600); await s.wait(1800); await s.play('tantrum'); cloud(); p.costume('giant'); s.set('stare'); await s.wait(500);
     s.say('MOBY SMASH.', 2200); await smash(); await smash(); s.set('stare'); await s.wait(700); cloud(); p.costume(); await s.wait(900); s.say('It was me. I ate it.', 4000); await s.play('sink');
   },
+  /* something is parked up there, and it does not leave before it has heard a song */
+  probe: async s => {
+    const p = s.pet, u = s.u, on = s.ground, back = p.x; await s.walk(s.inside(p.x, 110)); s.shade(.45); s.set('stare'); await s.wait(500); const k = 1.7, x = p.x, y = Math.max(34 * u, on.y - 92 * u), T = 18500;
+    const ship = s.actor('probe', T, t => ({ x, y: lerp(-60 * u, y, smooth(Math.min(1, t * 5))) - (y + 80 * u) * smooth(Math.max(0, (t - .85) / .15)) + 2 * u * Math.sin(t * 40) }), {}, k);
+    const beam = (c, up) => { for (let i = 0; i < 5; i++) s.bit(x + (i % 2 ? 3 : -3) * u, up ? on.y - 30 * u : y + 16 * u, { color: c, size: 2.4 * u, to: [[0, (up ? -1 : 1) * (on.y - y - 46 * u), .2]], ms: 700, delay: i * 90 }); };
+    await s.wait(2900); beam('#6cc4ec'); await s.wait(900); beam('#6cc4ec'); await s.wait(1000); s.set('ponder'); beam('#ff9d4d'); await s.wait(1300);
+    const mine = s.play('song'); for (let i = 0; i < 6; i++) { s.bit(x + (i % 2 ? 9 : -9) * u, on.y - 32 * u, { text: '♪', color: ['#ffd166', '#a9e0ff', '#ff9db0'][i % 3], size: 18, to: [[(i % 2 ? 6 : -6) * u, -34 * u, .2]], ms: 1200 }); await s.wait(420); }
+    await mine; beam('#8fdc95'); await ship; s.shade(0); s.say('It only wanted to hear the song.', 4000); await s.play('proud'); await s.walk(back);
+  },
+  /* once a year they do it when nobody looks */
+  sky: async s => {
+    const p = s.pet, u = s.u, on = s.ground, back = p.x, y = Math.max(46 * u, on.y * .42); p.dir = -1; s.shade(.55); s.set('stare'); for (let i = 0; i < 26; i++) s.bit(rnd(s.w), rnd(on.y * .8), { color: ['#ffffff', '#ffe9a0', '#a9e0ff'][i % 3], size: 2 + rnd(3), to: [[0, 0, .2], [0, 0, 1], [0, 0, 0]], ms: 9000 + rnd(4000), delay: rnd(1500) });
+    [['abyss', 1.5, .1, 0], ['beluga', .8, .3, 700], ['orca', 1, -.08, 1500], ['coral', .55, .42, 2100], ['mint', .7, .16, 2900], ['narwhal', .9, .34, 3600]].forEach(([colour, z, h, late], i) => { const w = 60 * z * u, T = 8500 + late; s.actor('fly', T, t => { const q = Math.max(0, (t * T - late) / (T - late)); return { x: lerp(s.w + w, -w, q), y: y + (h - .1) * on.y * .8 + 6 * u * Math.sin(q * 9 + i), fade: .95 }; }, { colour, outfit: 'plain' }, z); });
+    await s.wait(2300); await s.play('takeoff'); const x0 = p.x, y0 = p.y; s.show(x0, y0); s.set('fly'); await s.carry(Math.max(2600, x0 * 5), t => { p.x = lerp(x0, -60 * u, t); p.y = lerp(y0, y, smooth(Math.min(1, t * 1.6))); }); s.hide(); await s.wait(1900); s.shade(.25);
+    s.show(s.w + 60 * u, y); p.dir = -1; s.set('fly'); await s.carry(Math.max(2600, (s.w - back) * 5), t => { p.x = lerp(s.w + 60 * u, back, t); p.y = lerp(y, on.y, smooth(Math.max(0, t * 1.5 - .5))); }); s.land(on, back); await s.play('touchdown'); s.shade(0); s.say('Do not tell the goose.', 4000); await s.play('proud');
+  },
   /* pop every bubble before they get away */
   pop: async s => {
     const p = s.pet, u = s.u, on = s.ground, n = 6; let hits = 0; await s.walk(s.inside(p.x, 110)); const x0 = p.x + p.dir * 24 * u, all = [], air = s.play('bubbles');
