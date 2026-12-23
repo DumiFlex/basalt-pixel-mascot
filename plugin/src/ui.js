@@ -120,6 +120,28 @@ export function createUi(React, store, marks, start) {
     );
   }
 
+  /* who it gets along with, and who not */
+  function Ties({ pack }) {
+    const s = useStore(),
+      l = s.settings.pets.filter(id => id !== pack.id).map(id => [id, s.world.together.tie(pack.id, id)]),
+      names = kind =>
+        l
+          .filter(x => x[1] === kind)
+          .map(([id]) => s.save.pets[id].name || s.packs.find(p => p.id === id).name)
+          .join(', ');
+    return h(
+      'p',
+      { style: { marginTop: 8 } },
+      [
+        names('friends') && t('friendsWith', { names: names('friends') }),
+        names('rivals') && t('rivalsWith', { names: names('rivals') }),
+        !l.some(x => x[1]) && t('noTies'),
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
+  }
+
   function Care({ pack }) {
     const s = useStore(),
       own = s.save.pets[pack.id],
@@ -232,14 +254,17 @@ export function createUi(React, store, marks, start) {
           h(
             'div',
             { className: 'pxm-row' },
-            s.world.together.choices.map(k =>
-              h(
-                'button',
-                { key: k, type: 'button', disabled: !free, onClick: () => s.world.together.play(k, pet, true) },
-                t(`all_${k}`),
+            s.world.together
+              .scenes(s.settings.pets)
+              .map(k =>
+                h(
+                  'button',
+                  { key: k, type: 'button', disabled: !free, onClick: () => s.world.together.start(k, pet) },
+                  t(`all_${k}`),
+                ),
               ),
-            ),
           ),
+          h(Ties, { pack }),
         ),
       pack.acts?.length > 0 &&
         h(
@@ -292,27 +317,43 @@ export function createUi(React, store, marks, start) {
             h(
               'div',
               { className: 'pxm-grid' },
-              secrets.map(x =>
-                h(
-                  'button',
-                  {
-                    key: x.id,
-                    type: 'button',
-                    className: `pxm-card${x.found ? '' : ' pxm-shut'}`,
-                    disabled: !x.found || !free || !!x.on,
-                    'aria-label': x.found ? t('replay', { name: x.name }) : `${t('unknown')} ${hint(x)}`,
-                    onClick: () => pet.secret(x.id),
-                  },
-                  h(Portrait, {
-                    pack,
-                    anim: x.found && pack.anims[x.id] ? x.id : undefined,
-                    wear: x.wear?.[0] || 'plain',
-                    size: 60,
-                  }),
-                  x.found ? x.name : t('unknown'),
-                  h('small', null, hint(x)),
-                ),
-              ),
+              secrets.map(x => {
+                const off = x.found && s.settings.muted.includes(`${pack.id}:${x.id}`);
+                return h(
+                  'div',
+                  { key: x.id, className: `pxm-secret${off ? ' pxm-off' : ''}` },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: `pxm-card${x.found ? '' : ' pxm-shut'}`,
+                      disabled: !x.found || !free || !!x.on,
+                      'aria-label': x.found ? t('replay', { name: x.name }) : `${t('unknown')} ${hint(x)}`,
+                      onClick: () => pet.secret(x.id),
+                    },
+                    h(Portrait, {
+                      pack,
+                      anim: x.found && pack.anims[x.id] ? x.id : undefined,
+                      wear: x.wear?.[0] || 'plain',
+                      size: 60,
+                    }),
+                    x.found ? x.name : t('unknown'),
+                    h('small', null, hint(x)),
+                  ),
+                  x.found &&
+                    h(
+                      'label',
+                      null,
+                      h('input', {
+                        type: 'checkbox',
+                        checked: !off,
+                        'aria-label': t('byItselfOf', { name: x.name }),
+                        onChange: e => s.mute(pack.id, x.id, !e.target.checked),
+                      }),
+                      t('byItself'),
+                    ),
+                );
+              }),
             ),
           )
         : h(

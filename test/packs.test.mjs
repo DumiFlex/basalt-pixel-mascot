@@ -124,3 +124,25 @@ for (const p of packs)
       });
     });
   });
+
+test('endings for somebody else: every one belongs to a secret that exists', () => {
+  const eggs = packs.flatMap(p => p.secrets.map(x => `${p.id}:${x.id}`));
+  for (const [id, x] of Object.entries(TWISTS)) {
+    assert.equal(typeof x.play, 'function', id);
+    for (const k of x.for || []) assert.ok(eggs.includes(k), `${id}: ${k}`);
+  }
+  for (const p of packs) {
+    for (const [k, id] of Object.entries(p.copies || {})) {
+      assert.ok(eggs.includes(k), `${p.id} copies ${k}`);
+      assert.ok(p.anims[id], `${p.id} has no ${id}`);
+    }
+    for (const k of Object.keys(p.crowd || {})) assert.ok(eggs.includes(`${p.id}:${k}`), `${p.id}: a crowd for ${k}`);
+  }
+});
+test('in the water: everybody has a drawing to swim in, or stays at the bottom', () => {
+  for (const p of packs) {
+    const s = p.swim || {};
+    if (s.id) assert.ok(p.anims[s.id], `${p.id}: ${s.id}`);
+    if (s.after) assert.ok(p.anims[s.after] || p.states[s.after], `${p.id}: ${s.after}`);
+  }
+});

@@ -34,6 +34,9 @@ mascots.world.onMoment('done');
 - **Everything open**: with the setting `unlocked`, all outfits, colours and food are there from the start. Levels go on as before.
 - **Choosing one first**: with `starter: true` people begin with one mascot. `room` says that somebody may move in, `choose(id)` lets them, `met` lists who lives here, `next` says how many levels the next one waits for. People who already played keep everybody. Without it all packs are there from the start.
 - **Characters**: a pack says what its mascot starts with the others (`pranks`: chase, wake, fish, lullaby, tower, campfire) and how it takes such things. `world.together.play('chase', null, true)` shows one now, `together.possible(id, ids)` says whether these mascots can.
+- **Friends and rivals**: what they do to each other is remembered (`save.bonds`), and friends share while rivals get even. `world.together.tie(a, b)` gives `'friends'`, `'rivals'` or `''`. `world.together.scenes()` lists every scene those on the page can play, for buttons, and `world.together.start(id, pet)` plays one.
+- **Secrets**: whoever is near watches, and somebody may walk in and take the bow (`twists.js`). `mascots.mute('bruno', 'flood')` stops one that was found from playing by itself, `mascots.mute('bruno', 'flood', false)` lets it again; the list is `settings.muted`. It still counts as found and plays when you ask for it.
+- **Water**: a secret can flood the page (`s.water()`, `water.js`). Everybody lower than the surface swims, or sinks.
 - **Playing together**: when several stand on the same ground they throw parties, race, have snowball fights in winter, dress up as heroes, run from what rolls, and use, kick or steal each other's things. `world.together.play('party', world.pets[0], true)` starts one by hand; `world.together.choices` lists what fits right now.
 - **Holding still**: pass `still: () => boolean` when your page has a switch of its own; it is asked every time.
 - **Progress**: `mascots.save`, `wear(id, outfit)`, `colour(id, colour)`, `pet(id)`, `subscribe(fn)`. For lists of secrets and achievements there are `secretsOf(pack, own)` and `achievementsOf(pack, own)`.
@@ -51,6 +54,8 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `pet.js`                | One mascot: moving, reacting, your hand                  |
 | `animator.js`           | Plays the drawings and changes smoothly between them     |
 | `scene.js`              | The stage for secrets                                    |
+| `plays.js`, `twists.js` | More scenes for several, and other endings for secrets   |
+| `water.js`              | Water over the page                                      |
 | `together.js`           | What they do with each other                             |
 | `pranks.js`             | What they do to each other because of what they are like |
 | `little.js` `things.js` | Helpers, things, food and the ball                       |

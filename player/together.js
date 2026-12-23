@@ -251,6 +251,17 @@ export class Together {
     const s = this.world.settings;
     return Object.keys(GROUP).filter(k => k !== 'snow' || (s.season && isWinter(new Date())));
   }
+  /* every scene these mascots can play with each other, for buttons */
+  scenes(ids = this.world.pets.map(p => p.id)) {
+    return ids.length < 2
+      ? []
+      : [...this.choices, ...Object.keys(SCENES), 'steal'].filter(id => GROUP[id] || this.possible(id, ids));
+  }
+  /* what they are to each other: friends, rivals, or nothing yet */
+  tie(a, b) {
+    const n = this.world.save.bonds[pair(a, b)] || 0;
+    return n >= FRIENDS ? 'friends' : n <= RIVALS ? 'rivals' : '';
+  }
   /* ---- friends and rivals ---- */
   /* -12 to 12: 5 is a friend, -5 a rival */
   mood(p, q) {
@@ -349,6 +360,10 @@ export class Together {
         l.map(g => g.pet),
       );
     }, 'group');
+  }
+  /* for a button beside this one: it starts what it can, and somebody else what it can't */
+  start(id, lead) {
+    this.play(id, GROUP[id] || (SCENES[id] && this.ready(id, lead, true)) ? lead : null, true);
   }
   /* one of the scenes in pranks.js: somebody has something in mind with somebody else */
   prank(id, lead, asked = false) {
@@ -476,7 +491,9 @@ export class Together {
   steal(star, asked = true) {
     const l = this.world.pets
       .filter(p => (!star || p === star) && !p.held)
-      .flatMap(p => p.pack.secrets.flatMap(egg => this.turns(p, egg, asked).map(x => ({ ...x, star: p }))));
+      .flatMap(p =>
+        p.pack.secrets.filter(egg => !p.muted(egg.id)).flatMap(egg => this.turns(p, egg, asked).map(x => ({ ...x, star: p }))),
+      );
     if (!l.length) return;
     const kinds = [...new Set(l.map(x => x.id))],
       kind = one(kinds.filter(k => k !== this.stole)) || kinds[0],

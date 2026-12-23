@@ -345,7 +345,7 @@ export const TWISTS = {
   },
   /* so calm, until somebody can't stand it */
   zen: {
-    for: ['bruno:zen', 'cobble:quantize'],
+    for: ['bruno:zen'],
     by: q => has(q, 'shout'),
     play: async (s, g, id) => {
       const p = s.pet,

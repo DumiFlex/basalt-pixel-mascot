@@ -12,8 +12,8 @@ const SCENES = {
   /* the water rises. He does not mind */
   flood: async s => {
     const p = s.pet, u = s.u; if (s.still) { await s.play('giggle'); return; } const sea = s.water(), top = sea.top; if (p.y < top + 9 * u) await s.jump(s.world.surface('floor'), p.x);
-    s.set('stare'); await s.all([sea.rise()]); await s.wait(500); s.set('float'); const crew = [0, 1, 2].map(i => s.actor('swim', 7000, t => ({ x: lerp(-60, s.w + 60 + 52 * u, t) - i * 26 * u, y: top - 5 * u + 1.5 * Math.sin(t * 50 + i), flip: true }), { look: i })), a = p.x, side = a > s.w / 2 ? -1 : 1; await s.wait(600);
-    await s.swim(a + side * 70 * u); await s.swim(a - side * 40 * u); await s.all(crew); await s.swim(a); s.set('stare'); await s.all([sea.drain()]); await s.play('giggle');
+    s.set('stare'); await s.all([sea.rise(1500)]); s.set('float'); const T = 3800, crew = [0, 1, 2].map(i => s.actor('swim', T, t => ({ x: lerp(-60, s.w + 60 + 52 * u, t) - i * 26 * u, y: top - 5 * u + 1.5 * Math.sin(t * 28 + i), flip: true }), { look: i }));
+    await s.swim(p.x + (p.x > s.w / 2 ? -1 : 1) * 80 * u); await s.all(crew); s.set('stare'); await s.all([sea.drain(1300)]);
   },
   /* it rains yuzus, and one of them is made of gold */
   rain: async s => {

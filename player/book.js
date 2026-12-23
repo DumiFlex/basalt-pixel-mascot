@@ -28,6 +28,11 @@ export const common = pack => [
   { id: 'crew-5', name: 'Full house', how: 'See five little helpers at once', when: { count: 'crew', of: 5 } },
   { id: 'answers-100', name: 'A hundred answers', how: 'Finish 100 answers together', when: { count: 'done', of: 100 } },
   { id: 'party-5', name: 'Party animal', how: 'Be at 5 parties with the others', when: { count: 'party', of: 5 } },
+  { id: 'friend', name: 'Best friends', how: 'Become friends with one of the others', when: { count: 'friend', of: 1 } },
+  { id: 'stage', name: 'Thank you, thank you', how: "Steal the show in somebody else's secret", when: { count: 'stage', of: 1 } },
+  { id: 'photo', name: 'Everybody say cheese', how: 'Be in 3 group photos', when: { count: 'photo', of: 3 } },
+  { id: 'hidden', name: 'Ready or not', how: 'Be the last one found at hide and seek', when: { count: 'hidden', of: 1 } },
+  { id: 'goals', name: 'Top scorer', how: 'Score 5 goals', when: { count: 'goals', of: 5 } },
   { id: 'bowled', name: 'Did not see it coming', how: 'Get bowled over by something big', when: { count: 'bowled', of: 1 } },
   { id: 'days-7', name: 'Good company', how: 'Meet on 7 days in a row', when: { days: 7 } },
   {

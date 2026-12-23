@@ -6,6 +6,7 @@ export const MAX_THINGS = 8,
 
 export const DEFAULTS = {
   pets: [],
+  muted: [],
   places: [],
   size: 'medium',
   wander: 'some',
@@ -66,6 +67,9 @@ export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
   if (Number.isFinite(s.helpers)) out.helpers = clamp(Math.round(s.helpers), 0, MAX_HELPERS);
   for (const k of ['quietFrom', 'quietTo']) if (isTime(s[k])) out[k] = s[k];
   if (Array.isArray(s.pets)) out.pets = only(s.pets, ids);
+  /* secrets that don't play by themselves any more, 'mascot:secret' */
+  if (Array.isArray(s.muted))
+    out.muted = [...new Set(s.muted)].filter(k => typeof k === 'string' && /^[\w-]{1,40}:[\w-]{1,40}$/.test(k)).slice(0, 2000);
   /* a place that is new since these were saved starts as this host has it */
   const saved = only(s.places, places),
     later = places.filter(

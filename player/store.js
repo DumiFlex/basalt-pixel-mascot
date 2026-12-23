@@ -92,6 +92,12 @@ export function createMascots({
       if (s.open && !s.settings.pets.includes(s.open)) s.open = s.settings.pets[0] || null;
       s.tell();
     },
+    /* one secret, by itself or only when asked for */
+    mute(pet, secret, off = true) {
+      const k = `${pet}:${secret}`,
+        l = s.settings.muted.filter(x => x !== k);
+      s.set({ muted: off ? [...l, k] : l });
+    },
     /* progress starts over, for one mascot or for all of them; your settings stay */
     restart(id) {
       const blank = cleanSave(null, packs);

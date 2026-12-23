@@ -238,3 +238,21 @@ test('what stands on something that moves goes along', () => {
   const there = { x0: 30, x1: 390 };
   for (const x of [150, 333, 640]) assert.ok(Math.abs(along(along(x, was, there, 40), there, was, 40) - x) < 1e-9);
 });
+
+test('friends and rivals are kept, held in bounds, and survive two windows', () => {
+  const a = cleanSave(
+    { bonds: { 'cobble|rollo': 40, 'rollo|cobble': 3, 'gus|nobody': 4, 'gus|moby': 'x', 'bruno|gus': -5 } },
+    packs,
+  );
+  assert.deepEqual(a.bonds, { 'cobble|rollo': 12, 'bruno|gus': -5 });
+  const b = cleanSave({}, packs);
+  b.pets.gus.xp = 50;
+  b.bonds = { 'bruno|gus': 2 };
+  assert.equal(mergeSaves(a, b, packs).bonds['cobble|rollo'], 12);
+});
+
+test('switched off secrets: kept in the settings, nonsense is not', () => {
+  const rules = { ids: packs.map(p => p.id), places: ['floor'] };
+  assert.deepEqual(cleanSettings({}, rules).muted, []);
+  assert.deepEqual(cleanSettings({ muted: ['bruno:flood', 'bruno:flood', 3, 'x y', null] }, rules).muted, ['bruno:flood']);
+});

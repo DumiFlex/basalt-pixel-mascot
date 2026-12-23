@@ -2,12 +2,12 @@
 
 A mascot is a folder here with up to four plain scripts. `npm run build` finds every folder that has a `pack.js`, and nothing outside the folder has to change.
 
-| File | What is in it |
-| --- | --- |
-| `art.js` | The drawings and animations. It can also work alone on a page with a script tag |
-| `secrets.js` | Optional: secrets that need more than one animation |
-| `acts.js` | Optional: special moves people can ask for, `{ id, name, play }`; `play` is an animation or a scene like the ones in `secrets.js` |
-| `pack.js` | What the player needs to know, left in `PIXEL_MASCOTS.<id>` |
+| File         | What is in it                                                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `art.js`     | The drawings and animations. It can also work alone on a page with a script tag                                                   |
+| `secrets.js` | Optional: secrets that need more than one animation                                                                               |
+| `acts.js`    | Optional: special moves people can ask for, `{ id, name, play }`; `play` is an animation or a scene like the ones in `secrets.js` |
+| `pack.js`    | What the player needs to know, left in `PIXEL_MASCOTS.<id>`                                                                       |
 
 The three share one scope, in that order, so `pack.js` can use whatever `art.js` declares. Nothing leaks to other mascots.
 
@@ -26,21 +26,38 @@ To see it move, serve the repository (`python -m http.server`) and open `tools/p
 
 ```js
 PIXEL_MASCOTS.pip = {
-  id: 'pip', name: 'Pip', about: 'A small bird',
-  W: 100, H: 80,                       // size of a drawing
-  feet: { x: 50, y: 70 },              // where it touches the ground
-  body: { w: 30, h: 40, over: 8 },     // what you can press; over: how far a hat sticks out above it
-                                       // lays (optional): how far from it a thing it brings ends up, when that isn't reach
-                                       // reach (optional): how far in front of it things lie when it puts down, picks up or eats
-  turn: 'dir',                         // 'dir': draw() gets dir and turns by itself. 'flip': the player mirrors it
-  faces: 1,                            // with 'flip': the way the drawings look, 1 is right
+  id: 'pip',
+  name: 'Pip',
+  about: 'A small bird',
+  W: 100,
+  H: 80, // size of a drawing
+  feet: { x: 50, y: 70 }, // where it touches the ground
+  body: { w: 30, h: 40, over: 8 }, // what you can press; over: how far a hat sticks out above it
+  // lays (optional): how far from it a thing it brings ends up, when that isn't reach
+  // reach (optional): how far in front of it things lie when it puts down, picks up or eats
+  turn: 'dir', // 'dir': draw() gets dir and turns by itself. 'flip': the player mirrors it
+  faces: 1, // with 'flip': the way the drawings look, 1 is right
 
   anims: { hop: { name: 'Hopping', group: 'Moving', once: false } },
-  draw: (id, frame, options) => pixels,   // W * H colours, null where nothing is
-  total: (id, cycles) => frames, intro: id => frames, outro: id => frames, fps: id => number,
+  draw: (id, frame, options) => pixels, // W * H colours, null where nothing is
+  total: (id, cycles) => frames,
+  intro: id => frames,
+  outro: id => frames,
+  fps: id => number,
   // intro and outro: getting a prop out and putting it away again
 
-  states, moves, foods, things, thing, wear, colours, dress, secrets, achievements, sayings, little,
+  states,
+  moves,
+  foods,
+  things,
+  thing,
+  wear,
+  colours,
+  dress,
+  secrets,
+  achievements,
+  sayings,
+  little,
 };
 ```
 
@@ -50,14 +67,14 @@ PIXEL_MASCOTS.pip = {
 
 Lists of animation ids. One is picked at random; repeat one to see it more often.
 
-| When | States |
-| --- | --- |
-| Alone | `idle` `quiet` `moment` `hungry` `full` `asleep` `waking` `hello` `meet` |
-| Chat status | `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` |
-| Your hand | `tap` `tickle` `drag` `air` `land` `kick` |
-| With the others | `party` `scared` `faint` `revive` `leap` `hero`, and `flat` (optional): run over by something that rolls |
+| When                         | States                                                                                                                                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Alone                        | `idle` `quiet` `moment` `hungry` `full` `asleep` `waking` `hello` `meet`                                                                                                                        |
+| Chat status                  | `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed`                                                                                               |
+| Your hand                    | `tap` `tickle` `drag` `air` `land` `kick`                                                                                                                                                       |
+| With the others              | `party` `scared` `faint` `revive` `leap` `hero`, and `flat` (optional): run over by something that rolls                                                                                        |
 | Its character (all optional) | `slip` on somebody's ice, `shout`, `snubbed`; being chased or woken: `unmoved` doesn't care, `hide` can't be seen, `stomp` hits back; a stolen fish: `catch` `robbed`, `snatch` `gobble` `burn` |
-| Things and levels | `give` `take` (optional) `growing` |
+| Things and levels            | `give` `take` (optional) `growing`                                                                                                                                                              |
 
 `quiet` is what plays while you type or in quiet mode, so keep it calm. `hungry` moments are jokes: a mascot never suffers or begs.
 
@@ -74,9 +91,14 @@ A mascot that can hang from the top has `hang: { feet, up, walk, states }` as we
 ### Things, food and looks
 
 - `things`: `{ id, name, use }`. `use` is an animation id or a scene (see below). `gives: 'snack'` or `'friend'` and `says: true` add something to it. Every thing must do something.
-- `pranks` (optional): what it starts with the others by itself and how much it likes to, such as `{ chase: 4, wake: 3 }`. The scenes are in `player/pranks.js`: `chase`, `wake` (somebody who sleeps), `fish` (takes somebody's catch), `lullaby`, `tower`, `campfire`
+- `pranks` (optional): what it starts with the others by itself and how much it likes to, such as `{ chase: 4, wake: 3 }`. The scenes are in `player/pranks.js`: `chase`, `wake` (somebody who sleeps), `fish` (takes somebody's catch), `lullaby`, `tower`, `campfire`, and in `player/plays.js`: `fountain`, `bath`, `ride`, `hat`, `tongue`, `story`. Hide and seek, football, the photo and other scenes in there need nothing: everybody can start them
 - `fishes` (optional): `{ first: [animations], item, at }` for one that goes fishing and can lose its catch: what plays until it has it, what it is, and how far in front of it that hangs. Needs the states `catch` and `robbed`
 - `heavy` (optional): 0 to 1. What it lands on shakes and everybody there goes up in the air, except whoever is heavier
+- `swim` (optional): for when the page is under water. `{ id, deep }` is the animation it swims in and how many drawn pixels of it stay under the surface; `{ sinks: true, after }` stays at the bottom and does `after` when it is dry. `say` is what it says. Without it, it swims in its walk
+- `crowd` (optional): how the others take its secrets when they stand near, `{ flood: 'scared', cub: 'laugh' }`, or `'dance'`. Without it they just watch
+- `copies` (optional): `{ 'rollo:magic': 'steal-magic' }`, its own version of somebody else's secret, which it may play after watching
+- `lifts` (optional): for a take-off that starts with a run, `{ run, at }`: the frames where it starts to run and where its feet leave the ground
+- `mouth`, `bald`, `hot`, `tongue` (optional), for the scenes in `player/plays.js` and `twists.js`: where its mouth is in the drawing, the outfit it wears when somebody takes its hat, whether bath water boils around it, and the colour of a tongue long enough to snatch things
 - `steals` (optional): how often it walks off with somebody else's thing instead of playing with it, 0 to 1
 - `foods`: `{ id, name, eat, level }`
 - `thing(id)`: the picture of either one, as `{ w, h, px }`
@@ -103,7 +125,7 @@ play: async s => {
   await friend.rise();
   await s.play('wave');
   s.burst(s.pet.x, s.ground.y - 60, ['#fff', '#ffd45e']);
-}
+};
 ```
 
 Mascots leave by the nearer side: `s.duck()` walks out at that end and `s.rise()` walks back in. They only go straight down when there is no side, such as on the roof. Little ones do the same; `s.little({ below: true })` makes one come up where it is, out of an egg or a basket.
@@ -116,12 +138,12 @@ All it can do is in [`player/scene.js`](../player/scene.js). Whatever a scene pu
 
 Every mascot gets the common ones from [`player/book.js`](../player/book.js). Add your own as `{ id, name, how, when }`, where `when` is one of:
 
-| `when` | Reached |
-| --- | --- |
-| `{ count: 'tap', of: 100 }` | a counter gets there |
-| `{ each: ['item:mug', 'item:star'] }` | all of these happened |
-| `{ secretsOf: ['pass', 'moai'] }` | these secrets are found |
-| `{ secrets: 5 }` `{ level: 5 }` `{ days: 7 }` | as many as that |
+| `when`                                        | Reached                 |
+| --------------------------------------------- | ----------------------- |
+| `{ count: 'tap', of: 100 }`                   | a counter gets there    |
+| `{ each: ['item:mug', 'item:star'] }`         | all of these happened   |
+| `{ secretsOf: ['pass', 'moai'] }`             | these secrets are found |
+| `{ secrets: 5 }` `{ level: 5 }` `{ days: 7 }` | as many as that         |
 
 Counters: `tap` `wake` `play` `feed` `done` `crew`, and `feed:<food>`, `item:<thing>`, `wear:<outfit>`, `anim:<animation>`.
 

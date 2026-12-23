@@ -874,11 +874,16 @@ export class Pet {
     });
   }
   /* ---- secrets ---- */
+  /* switched off: found once, and from then on only when you ask for it */
+  muted(id) {
+    return this.own.secrets.includes(id) && this.world.settings.muted.includes(`${this.id}:${id}`);
+  }
   secrets() {
     const w = this.world;
     return this.pack.secrets.filter(
       s =>
         !s.on &&
+        !this.muted(s.id) &&
         allowed(s, this.level) &&
         (!s.wear || has(this.wears, s.wear)) &&
         (!s.needs || s.needs !== 'ceiling' || w.above(this.x)),
@@ -923,13 +928,13 @@ export class Pet {
   /* a secret that answers something you did */
   meet(what) {
     const s = this.pack.secrets.find(x => x.on === what);
-    if (s && allowed(s, this.level)) {
+    if (s && allowed(s, this.level) && !this.muted(s.id)) {
       this.met = s;
       this.world.found(this, s);
     }
   }
   trick() {
-    const l = this.own.secrets.filter(id => !this.pack.secrets.find(s => s.id === id).on);
+    const l = this.own.secrets.filter(id => !this.muted(id) && !this.pack.secrets.find(s => s.id === id).on);
     if (l.length && Math.random() < 0.5) this.secret(one(l));
     else this.idly();
   }

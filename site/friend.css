@@ -48,3 +48,7 @@
   .crew a { grid-template: auto 1fr / 110px 1fr; margin: 0; padding: 8px 0; gap: 0 14px; }
   .crew canvas { grid-row: 1 / 3; align-self: center; }
 }
+#do section { display: grid; gap: 10px; }
+#do section + section { margin-top: 22px; }
+#do h2 { font-size: 24px; margin: 0; }
+#do section > div { display: flex; flex-wrap: wrap; gap: 8px; }

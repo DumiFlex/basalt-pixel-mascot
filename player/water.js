@@ -115,7 +115,8 @@ export class Water {
       if (first && at.how.say) p.say(at.how.say, null, 3200);
       p.loop(at.how.sinks ? at.how.id || p.pick('quiet') : at.how.id, { shadow: !!at.how.sinks });
       await p.every(() => !this.swims.has(p));
-      await p.act(at.how.after || 'tickle');
+      const after = at.how.after || 'tickle';
+      await (p.pack.states[after] ? p.act(after) : p.play(after));
       await p.back();
     }, 'swim');
   }

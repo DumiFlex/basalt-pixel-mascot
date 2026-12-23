@@ -1,7 +1,7 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=29';
-import { TOGETHER } from './friends.js?v=29';
+import { portrait } from './wardrobe.js?v=30';
+import { TOGETHER } from './friends.js?v=30';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -65,24 +65,50 @@ const world = mascots.world;
 /* what is on the buttons: a scene from the player, or a secret of one of them that gets everybody running */
 const here = () => world.pets.filter(p => !p.gone),
   scenes = [
-    ['Party', 'party'],
-    ['Assemble', 'heroes'],
-    ['Race', 'race'],
-    ['Snowball fight', 'snow'],
-  ],
-  /* what one of them does to the others because that is what it is like; whoever can starts it */
-  pranks = [
-    ['Chase somebody', 'chase'],
-    ['Wake a sleeper', 'wake'],
-    ['Steal a fish', 'fish'],
-    ['Slide on the ice', 'ice'],
-    ['Sing a lullaby', 'lullaby'],
-    ['Build a tower', 'tower'],
-    ['Light a campfire', 'campfire'],
-  ],
-  runs = [
-    ['Roll the boulder', 'boulder'],
-    ['Let the yarn loose', 'yarn'],
+    [
+      'Something nice',
+      [
+        ['Party', 'party'],
+        ['Group photo', 'photo'],
+        ['Start a band', 'band'],
+        ['Light a campfire', 'campfire'],
+        ['Tell a scary story', 'story'],
+        ['Share a hot bath', 'bath'],
+        ['Ride the fountain', 'fountain'],
+        ['Build a tower', 'tower'],
+        ['Give a ride', 'ride'],
+        ['Share something', 'share'],
+        ['Sing a lullaby', 'lullaby'],
+        ['Pass on a yawn', 'yawn'],
+      ],
+    ],
+    [
+      'A game',
+      [
+        ['Assemble', 'heroes'],
+        ['Race', 'race'],
+        ['Snowball fight', 'snow'],
+        ['Hide and seek', 'hide'],
+        ['Football', 'goal'],
+        ['Copycat', 'copy'],
+        ['Slide on the ice', 'ice'],
+      ],
+    ],
+    [
+      'Trouble',
+      [
+        ['Steal the show', 'steal'],
+        ['Chase somebody', 'chase'],
+        ['Wake a sleeper', 'wake'],
+        ['Steal a fish', 'fish'],
+        ['Swap a hat', 'hat'],
+        ['Snatch a snack', 'tongue'],
+        ['Get even with Gus', 'revenge'],
+        ['Roll the boulder', 'boulder', true],
+        ['Let the yarn loose', 'yarn', true],
+        ['Flood the place', 'flood', true],
+      ],
+    ],
   ];
 /* whoever the scene cannot do without comes along first */
 const LEADS = {
@@ -94,6 +120,14 @@ const LEADS = {
   campfire: 'cobble',
   boulder: 'cobble',
   yarn: 'rollo',
+  flood: 'bruno',
+  hat: 'gus',
+  revenge: 'gus',
+  fountain: 'moby',
+  bath: 'bruno',
+  ride: 'bruno',
+  story: 'cobble',
+  tongue: 'rollo',
 };
 async function start(id, secret) {
   const lead = LEADS[id],
@@ -102,7 +136,7 @@ async function start(id, secret) {
   for (let i = 0; lead && i < 20 && !(mascots.pet(lead) && !mascots.pet(lead).gone && !mascots.pet(lead).busy); i++)
     await new Promise(ok => setTimeout(ok, 250));
   if (secret) mascots.pet(lead)?.secret(id);
-  else world.together.play(id, null, true);
+  else world.together.play(id, ['party', 'heroes', 'race', 'snow'].includes(id) ? one(here().filter(p => !p.held)) : null, true);
 }
 const button = (text, onclick) => {
   const b = make('button', { type: 'button', textContent: text });
@@ -113,11 +147,25 @@ const button = (text, onclick) => {
   return b;
 };
 $('do').append(
-  ...scenes.map(([name, id]) => button(name, () => world.together.play(id, one(here().filter(p => !p.held)), true))),
-  ...pranks.map(([name, id]) => button(name, () => start(id))),
-  ...runs.map(([name, id]) => button(name, () => start(id, true))),
-  button('Throw them a ball', () => world.ball(one(here()))),
-  button('Everybody bring something', () => here().forEach((p, i) => setTimeout(() => p.fetch(), i * 400))),
+  ...scenes.map(([title, l]) =>
+    make(
+      'section',
+      {},
+      make('h2', { textContent: title }),
+      make('div', {}, ...l.map(([name, id, secret]) => button(name, () => start(id, secret)))),
+    ),
+  ),
+  make(
+    'section',
+    {},
+    make('h2', { textContent: 'Or just' }),
+    make(
+      'div',
+      {},
+      button('Throw them a ball', () => world.ball(one(here()))),
+      button('Everybody bring something', () => here().forEach((p, i) => setTimeout(() => p.fetch(), i * 400))),
+    ),
+  ),
 );
 
 /* who is on the stage */
@@ -149,6 +197,12 @@ const WHO = {
     ['Moby sings', 'The others lie down one by one.', 'lullaby'],
     ['Bruno is a good place to sit', 'They climb up on him until it is a tower.', 'tower'],
     ['Cobble makes a fire', 'Everybody comes to sit around it.', 'campfire'],
+    ['Nobody has a secret to themselves', 'Halfway through one, somebody else walks in and takes the bow.', 'steal'],
+    ['They remember', 'Who shares becomes a friend. Who steals hats gets a bucket of water, sooner or later.', 'revenge'],
+    ['Moby gives lifts', 'Up on his fountain, all but the one made of rock.', 'fountain'],
+    ['Bruno runs the bath', 'Room for everybody, and it gets warmer when Cobble sits in it.', 'bath'],
+    ['Gus likes your hat', 'It is his hat now.', 'hat'],
+    ['Cobble tells stories', 'He falls asleep before the scary part. His shadow does not.', 'story'],
     ['The boulder is loose', 'They run, jump over it, or get knocked flat.', 'boulder', true],
   ];
 const movers = [];
