@@ -131,10 +131,18 @@ Object.assign(STAFF, {
       const c = v < -10 ? ['#c98a1c', '#ffc23d', '#ffe08a'] : v < -5 ? [g[0], g[1], g[2]] : ['#2f8fa8', '#4fc3d9', '#a3e8f2']; pl(u, v, u < -2 ? c[2] : u > 2 ? c[0] : u === 0 && v > -12 && v < -2 ? c[0] : c[1]); }
     pl(-2, -12, '#fff6dc'); pl(-2, -9, g[3]); pl(-2, -8, g[3]); } },
 });
+/* these three belong to a costume */
+Object.assign(STAFF, {
+  lamp: { wood: ['#23262e', '#4a505e', '#8b93a5'], gem: ['#c98a1c', '#ffc23d', '#ffe08a', '#fffbe6'], tip: [0, -6], whole: (pl, g) => {      // a street lamp. Somebody will miss it
+    ['....0....', '...010...', '..01110..', '.0111110.', '.0gGGGg0.', '.0gGWGg0.', '..0gGg0..', '..0ggg0..', '..00000..', '...010...'].forEach((row, j) => [...row].forEach((k, i) => { const c = { 0: '#23262e', 1: '#8b93a5', g: g[1], G: g[2], W: g[3] }[k]; if (c) pl(i - 4, j - 10, c); })); } },
+  blade: { wood: ['#1f5fd0', '#8fc8ff', '#ffffff'], gem: ['#2f8fff', '#7db8ff', '#c4e2ff', '#ffffff'], tip: [0, -3], hilt: .58, whole: (pl, g) => { for (const [u, v, k] of [[0, -4, 2], [-1, -3, 2], [0, -3, 3], [1, -3, 1], [-1, -2, 2], [0, -2, 3], [1, -2, 1], [-1, -1, 2], [0, -1, 3], [1, -1, 1]]) pl(u, v, g[k]); } },
+});
+/* a whole costume: what is on his head and in his hand with it */
+const FULL = { moss: { head: 'moss', hand: 'sprout' }, hood: { head: 'hood', hand: 'blade' }, clay: { head: 'none', hand: 'lamp' } };
 /* what goes where. The hat he came with is 'plain'; one of each kind can be on, as 'scarf+tophat+moon' */
-const SLOTS = { neck: ['scarf', 'bow', 'amulet', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'] };
+const SLOTS = { neck: ['scarf', 'bow', 'amulet', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'], full: ['moss', 'hood', 'clay'] };
 const OPEN_TOP = ['none', 'party', 'flowers', 'crown'];   // the stone shows round it
-const clothes = o => { const l = String(o.outfit || 'plain').split('+'), of = k => l.find(x => SLOTS[k].includes(x)); return { head: of('head') || 'plain', neck: of('neck'), hand: of('hand') }; };
+const clothes = o => { const l = String(o.outfit || 'plain').split('+'), of = k => l.find(x => SLOTS[k].includes(x)); const full = of('full'); return full ? { full, ...FULL[full] } : { head: of('head') || 'plain', neck: of('neck'), hand: of('hand') }; };
 const OUTFITS = ['plain', 'santa', 'frost', 'woolly'];
 
 /* costumes for the easter eggs */
@@ -236,6 +244,42 @@ const NECK = {
   },
 };
 
+/* ---- costumes: what covers his stone ---- */
+const ROBE = ['#3b281e', '#5c4030', '#7a5842'], LINEN = ['#a8977a', '#d8c9a8', '#efe4c8'], MOSS = ['#2f5a2a', '#4c8a3a', '#6fb04e', '#a4da78'];
+/* what is stone in these rows of his body gets another colour */
+const dyed = (d, y0, y1, of) => { for (let y = y0; y <= y1; y++) for (let x = 10; x < 43; x++) { const i = (y + oy) * W + x + ox, c = d[i]; if (c && c !== INK && c.length < 8) { const n = of(x, y, c); if (n) d[i] = n; } } };
+const cap = (d, x, y, s = 1) => part(d, t => { rect(t, x, y - 2, s, 3, '#f3e3cf'); rect(t, x - 2, y - 3, 4 + s, 1, '#b3262f'); rect(t, x - 1, y - 4, 2 + s, 1, '#e23b32'); put(t, x - 1, y - 3, '#ffffff'); put(t, x + s, y - 4, '#ffffff'); });
+/* it hangs round his face. When something is under it, it goes up like a hat, and when he melts it sinks into what is left */
+function hood(d, P, T, by, melt) {
+  const up = Math.abs(P.hy) > 2 || melt ? P.hy : 0, at = (x, y) => [x, Math.min(47, y + up)], low = 41 + by - (melt ? 12 * melt : 0), edge = Math.min(29 + T, low - 1);
+  part(d, t => {
+    poly(t, [at(9, low), at(9, 27 + T), at(14, 18 + T), at(22, 12 + T), at(27, 10 + T), at(34, 14 + T), at(40, 20 + T), at(43, 28 + T), at(43, low), at(39, low), at(38, edge), at(34, 25 + T), at(18, 25 + T), at(14, edge), at(13, low)], ROBE[1]);
+    poly(t, [at(34, 14 + T), at(40, 20 + T), at(43, 28 + T), at(43, low), at(40, low), at(40, 28 + T), at(35, 21 + T)], ROBE[0]);
+    line(t, [at(10, 30 + T), at(15, 19 + T), at(23, 13 + T)], ROBE[2]); line(t, [at(14, edge), at(18, 25 + T), at(34, 25 + T), at(38, edge)], ROBE[0]);
+  });
+}
+function mossTop(d, T) {
+  const top = [[12, 28 + T], [13, 23 + T], [17, 19 + T], [22, 18 + T], [30, 17 + T], [35, 19 + T], [39, 23 + T], [40, 28 + T]];
+  part(d, t => { poly(t, top, MOSS[1]); poly(t, [[13, 25 + T], [14, 22 + T], [18, 19 + T], [30, 17 + T], [34, 19 + T], [24, 21 + T], [17, 24 + T]], MOSS[2]); for (const [x, y] of [[17, 21], [22, 19], [27, 18], [20, 23]]) put(t, x, y + T, MOSS[3]); for (const [x, y] of [[30, 22], [35, 23], [25, 23], [37, 26]]) put(t, x, y + T, MOSS[0]); });
+  cap(d, 19, 20 + T); cap(d, 33, 19 + T, 2);
+  part(d, t => { const x = 27, y = 14 + T; rect(t, x, y, 1, 4, MOSS[1]); rect(t, x - 1, y - 3, 3, 3, '#ffffff'); rect(t, x - 2, y - 2, 5, 1, '#ffffff'); put(t, x, y - 2, '#ffd45e'); });
+}
+const SUITS = {
+  /* nobody has moved him in a very long time */
+  moss: (d, P, T, g) => {
+    dyed(d, 24 + T, 29 + T, (x, y) => { const low = 26 + T + [0, 1, 2, 1, 0, 0, 1, 3, 2, 0, 0, 1][x % 12]; return x > 16 && x < 37 && y > 26 + T || y > low ? null : x < 24 ? MOSS[2] : MOSS[1]; });
+    dyed(d, 37 + g, 45, (x, y) => (x < 17 && y > 38 + g || x > 34 && y > 37 + g || (x * 7 + y * 3) % 23 < 2) && y < 45 ? (x < 17 ? MOSS[2] : MOSS[(x + y) % 5 ? 1 : 0]) : null);
+    part(d, t => { put(t, 37, 40 + g, '#ffd45e'); rect(t, 36, 39 + g, 3, 1, '#ffb0c8'); rect(t, 36, 41 + g, 3, 1, '#ffb0c8'); put(t, 36, 40 + g, '#ffb0c8'); put(t, 38, 40 + g, '#ffb0c8'); });
+  },
+  /* a robe, crossed over his chest, and a belt */
+  hood: (d, P, T, g) => {
+    const c = Math.round(P.tx / 3);
+    dyed(d, 38 + g, 45, (x, y) => { const v = y - 38 - g, z = Math.abs(x - 26 - c); return y > 45 - 1 ? null : v === 4 ? '#8a5a2c' : v === 5 ? (x === 26 + c ? GOLD[2] : '#5f3b1a') : v < 4 && z < 5 - v ? LINEN[z === 4 - v ? 0 : x < 26 + c ? 2 : 1] : x < 18 ? ROBE[2] : x > 35 ? ROBE[0] : ROBE[1]; });
+  },
+  /* orange stone in plates, and trunks */
+  clay: (d, P) => { const Q = { ...P, dx: 0, dy: 0 }; trunks(d, Q); plates(d, Q); },
+};
+
 /* ---- the whole figure ---- */
 /* A sleeve or the staff in front of the hat can leave a sliver of brim showing on its far side, cut off from
    the rest. That reads as a mistake, so what is left of a cut piece goes when it is that small. */
@@ -280,6 +324,7 @@ function figure(d, P, o) {
     const stick = t => {
       const [[a, b], [c, e]] = S.map(p => p.map(r)); poly(t, flat ? [[a, b - 1], [a, b + 1], [c, e + 1], [c, e - 1]] : [[a - 1, b], [a + 1, b], [c + 1, e], [c - 1, e]], look.wood[1]);
       line(t, flat ? [[a, b - 1], [c, e - 1]] : [[a - 1, b], [c - 1, e]], look.wood[2]);
+      if (look.hilt) for (let i = 0, n = Math.max(Math.abs(c - a), Math.abs(e - b)); i <= n; i++) if (i > n * look.hilt) for (const w of [-1, 0, 1]) pl2(t, lerp(a, c, i / n) + (flat ? 0 : w), lerp(b, e, i / n) + (flat ? w : 0), i < n * look.hilt + 1 || i > n - 2 ? '#e0a52a' : i % 3 ? (w < 0 ? '#aab2c2' : '#6b7484') : '#23262e');
       if (look.stripe) { const n = Math.max(Math.abs(c - a), Math.abs(e - b)); for (let i = 0; i <= n; i++) for (const w of [-1, 0, 1]) pl2(t, lerp(a, c, i / n) + (flat ? 0 : w), lerp(b, e, i / n) + (flat ? w : 0), (((i + w + 60) / 2.6) | 0) % 2 ? look.stripe : w < 0 ? '#d9cdd4' : '#fff8f4'); }
     }, pl2 = put;
     const head = t => { const pal = { 0: g[0], 1: g[1], 2: g[2], 3: g[3], w: look.wood[1] }, up = look.top, h = up.length, w = up[0].length >> 1, q = pl(t); up.forEach((row, j) => [...row].forEach((k, i) => { if (pal[k]) q(i - w, j - h - 1 + (look.join || 0), pal[k]); })); };
@@ -297,7 +342,7 @@ function figure(d, P, o) {
   if (o.melt && o.melt < .7) { const g = sag(P, o.f || 0), z = ease(ramp(o.melt, 0, .6)), [a, b] = g.at(40, 34), [u, v] = g.at(33, 41); part(d, t => { const x = lerp(P.ax, u, z), y = lerp(P.ay, v, z); for (const i of [-1, 0, 1]) line(t, [[a + i, b], [x + i, y]], R[2]); rect(t, x - 2, y - 1, 5, 3, R[2]); rect(t, x - 1, y - 2, 3, 5, R[2]); }); }
 
   // body
-  if (P.moai) moai(d, P.look, o); else if (o.melt) { molten(d, P, R, lava, core, o.f || 0); const g = sag(P, o.f || 0), low = P.melt, n = low > .66 || o.eye === 'shut'; for (const [x, s] of [[21, 0], [32, 1]]) { const [u, v] = g.at(x, 31), y = lerp(v, 43, low); if (n) { rect(d, u - 1, y, 3, 1, INK); put(d, u - 2, y + 1, INK); put(d, u + 2, y + 1, INK); } else eye(d, r(u) - 3, r(y) - 3, low > .36 ? 'half' : o.eye, P.lx, P.ly, !!s, R[2]); } const [u, v] = g.at(27, 36); if (n) rect(d, u - 1, lerp(v + 1, 45, low), 3, 1, INK); else { const [mx, my, m] = MOUTH[o.mouth]; art(d, r(u) - 2 + mx, r(v) - 1 + my, m, { k: INK, w: WHITE, r: L0 }); } } else if (o.ball) boulder(d, o.ball[0], R, lava, core); else {
+  if (P.moai) moai(d, P.look, o); else if (o.melt) { molten(d, P, R, lava, core, o.f || 0); const g = sag(P, o.f || 0), low = P.melt, n = low > .66 || o.eye === 'shut'; for (const [x, s] of [[21, 0], [32, 1]]) { const [u, v] = g.at(x, 31), y = lerp(v, 43, low); if (n) { rect(d, u - 1, y, 3, 1, INK); put(d, u - 2, y + 1, INK); put(d, u + 2, y + 1, INK); } else eye(d, r(u) - 3, r(y) - 3, low > .36 ? 'half' : o.eye, P.lx, P.ly, !!s, R[2]); } const [u, v] = g.at(27, 36); if (n) rect(d, u - 1, lerp(v + 1, 45, low), 3, 1, INK); else { const [mx, my, m] = MOUTH[o.mouth]; art(d, r(u) - 2 + mx, r(v) - 1 + my, m, { k: INK, w: WHITE, r: L0 }); } } else if (o.ball) boulder(d, o.ball[0], R, lava, core, o.full); else {
   const g = by, body = [[15, 24 + T], [37, 24 + T], [41, 30 + T], [41, 36 + g], [36, 42 + g], [28, 44 + g], [19, 43 + g], [12, 38 + g], [11, 30 + T]];
   part(d, t => {
     poly(t, body, R[2]); poly(t, [[12, 28 + T], [16, 27 + T], [15, 36 + g], [18, 43 + g], [12, 38 + g], [11, 31 + T]], R[3]);
@@ -316,18 +361,21 @@ function figure(d, P, o) {
 
   }
 
+  if (o.full && !o.ball && !(o.melt > .3)) SUITS[o.full](d, P, T, by);
   if (NECK[o.neck] && !o.ball && !o.melt) NECK[o.neck](d, by, r(P.tx / 2), P, o.f || 0);
 
   // arms: shoulder, then a fist
   const arm = (x, y, u, v, light) => part(d, t => {
     u = r(u); v = r(v); for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]]) line(t, [[x + i - (x < 26), y + j - 1], [u + i - 1, v + j - 1]], R[2]);
     rect(t, u - 2, v - 1, 5, 3, R[2]); rect(t, u - 1, v - 2, 3, 5, R[2]); line(t, [[u - 1, v - 2], [u + 1, v - 2]], light); put(t, r((x * 2 + u) / 3), r((y * 2 + v) / 3), lava);
+    if (o.full === 'clay') { rect(t, u - 3, v - 2, 7, 5, R[2]); rect(t, u - 2, v - 3, 5, 7, R[2]); line(t, [[u - 2, v - 3], [u + 2, v - 3]], light); for (const i of [-1, 1]) rect(t, u + i, v - 1, 1, 3, R[0]); }
+    if (o.full === 'hood') for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (t[j * W + i] && Math.hypot(i - ox - u, j - oy - v) > 3.6) t[j * W + i] = j - oy < y ? ROBE[2] : ROBE[1];          // a sleeve
   });
   if (o.front === 1) pole();
   if (o.ball || o.melt > .5) o.hold = 2;
   const holding = () => { if (o.hold === 2) return; if (o.hold) { const slip = o.melt ? ease(ramp(o.melt, 0, .5)) : 0, u = lerp(P.s0x, P.s1x, P.grip + (.93 - P.grip) * slip) + 1, v = lerp(P.s0y, P.s1y, P.grip + (.93 - P.grip) * slip); arm(...(o.melt ? sag(P, o.f || 0).at(13, 34) : [13, 34 + by]), u, v, R[4]); line(d, [[r(u) - 1, r(v)], [r(u) + 1, r(v)]], R[0]); } else arm(13, 33 + by, P.bx, P.bz, R[4]); if (P.gloves) glove(d, r(P.bx), r(P.bz)); };
   if (flat && o.front !== 2) holding();
-  const raised = P.ay < 30 && !o.behindHat, free = () => { if (!o.ball && !o.melt && !P.moai) arm(40, 34 + by, P.ax, P.ay, R[3]); if (P.gloves) glove(d, r(P.ax), r(P.ay)); };
+  const raised = (P.ay < 30 || o.full === 'hood') && !o.behindHat, free = () => { if (!o.ball && !o.melt && !P.moai) arm(40, 34 + by, P.ax, P.ay, R[3]); if (P.gloves) glove(d, r(P.ax), r(P.ay)); };
   if (!raised) free(); o.under?.(d);
   if (P.crown > .05) hollow(d, t => { for (const [x, h, w, c] of [[18, 6, 1, 0], [34, 7, 1, 1], [22, 11, 1, 1], [30, 10, 1, 0], [26, 15, 2, 2]]) { const z = h * P.crown, y = 27; if (z > 2) part(t, l => { poly(l, [[x - w, y], [x - w, y - z + w], [x, y - z], [x + w, y - z + w], [x + w, y]], ['#7a4fc0', '#9a6be0', '#c39bff'][c]); line(l, [[x - w, y], [x - w, y - z + w]], '#ead9ff'); }); } });
   o.behindHat?.(d);
@@ -339,7 +387,7 @@ function figure(d, P, o) {
   const under = d; d = layer();
   const hatY = T + P.hy, q = ([x, y], tip = 0) => [x + P.hx + P.tilt * (22 - y) / 9 + P.tipx * tip, y + hatY + P.tilt * (x - 26) / 14 + P.tipy * tip], Q = (pts, w = []) => pts.map((p, i) => q(p, w[i]));
   const hat_ = P.hat || o.outfit;
-  if (hat_ === 'none') { /* bare rock */ } else if (NEW_HATS[hat_]) NEW_HATS[hat_](d, q, Q, P); else if (P.hat === 'hood') part(d, t => { const C = ['#3b281e', '#5c4030', '#7a5842']; poly(t, [[9, 41 + by], [9, 27 + T], [14, 18 + T], [22, 12 + T], [27, 10 + T], [34, 14 + T], [40, 20 + T], [43, 28 + T], [43, 41 + by], [39, 41 + by], [38, 29 + T], [34, 25 + T], [18, 25 + T], [14, 29 + T], [13, 41 + by]], C[1]); poly(t, [[34, 14 + T], [40, 20 + T], [43, 28 + T], [43, 41 + by], [40, 41 + by], [40, 28 + T], [35, 21 + T]], C[0]); line(t, [[10, 30 + T], [15, 19 + T], [23, 13 + T]], C[2]); line(t, [[14, 29 + T], [18, 25 + T], [34, 25 + T], [38, 29 + T]], C[0]); });
+  if (hat_ === 'none') { /* bare rock */ } else if (NEW_HATS[hat_]) NEW_HATS[hat_](d, q, Q, P); else if (hat_ === 'moss') { if (!o.ball) mossTop(d, T + Math.round(P.hy) - (o.melt ? 1 : 0)); } else if (hat_ === 'hood') { if (!o.ball) hood(d, P, T, by, o.melt); }
   else if (hat_ === 'santa') {
     const cone = Q([[11, 22], [14, 14], [19, 7], [26, 3], [33, 3], [40, 7], [44, 13], [45, 18], [41, 19], [39, 14], [36, 12], [38, 17], [41, 22]], [0, 0, .1, .2, .4, .8, 1, 1, 1, .9, .5, .1, 0]);
     part(d, t => { poly(t, cone, RED[2]); poly(t, Q([[31, 3], [40, 7], [44, 13], [45, 18], [41, 19], [39, 14], [35, 11], [38, 17], [41, 22], [33, 22], [34, 14], [31, 9]], [.4, .8, 1, 1, 1, .9, .5, .1, 0, 0, .1, .2]), RED[1]); line(t, Q([[14, 18], [17, 11], [21, 7], [26, 5]], [0, 0, .1, .2]), RED[3]); line(t, Q([[36, 12], [33, 10]], [.5, .3]), RED[0]); }, cone);
@@ -378,9 +426,10 @@ function figure(d, P, o) {
 }
 
 /* rolled up: the cracks and the closed eyes go round, the light stays where it is */
-function boulder(d, a, R, lava, core) {
+function boulder(d, a, R, lava, core, full) {
   const X = 26, Y = 34.5, at = (z, b) => [X + Math.cos(a + b) * z, Y + Math.sin(a + b) * z];
   part(d, t => { ell(t, X, Y, 13, 12.5, R[1]); ell(t, X - 1, Y - 1, 11.5, 11, R[2]); for (const b of [0, 1.7, 3.3, 4.9]) { const [x, y] = at(11, b); rect(t, x - 1, y - 1, 3, 3, R[1]); } line(t, [[X - 9, Y + 1], [X - 8, Y - 5], [X - 5, Y - 8]], R[4]); });
+  if (full === 'moss') for (const [b, z] of [[-1.57, 7.5], [-.7, 4], [-2.5, 4.5], [1.2, 3.5]]) { const [x, y] = at(12 - z / 2, b); ell(d, x, y, z, z * .62, MOSS[1]); ell(d, x - 1, y - 1, z * .6, z * .35, MOSS[2]); }
   for (const b of [.5, 2.4, 4.1]) { line(d, [at(12, b), at(9, b + .15), at(8, b - .2), at(5, b)], lava); put(d, ...at(8, b - .2), core); }
   for (const s of [-.42, .42]) { const [x, y] = at(6.5, -1.57 + s); rect(d, x - 1, y, 4, 1, INK); put(d, x - 1, y - 1, INK); put(d, x + 2, y - 1, INK); }
 }
@@ -772,7 +821,7 @@ const twinkle = (d, f, spots, c = '#ffe08a') => { for (const [x, y, t] of spots)
 add('hero', CREWED, 'Stands with the heroes', { len: 84, once: 1, pose: f => {
   const k = ease(ramp(f, 8, 16)) * (1 - ease(ramp(f, 68, 76))), hit = [26, 34].some(a => f >= a && f < a + 3), near = bump(f, 21, 26, 36, 42), big = f >= 9 && f < 72;
   return { ...worn(f, 9, 72, { hat: 'none', rod: 'none', bare: 1 }), clay: k, hold: big ? 0 : 1, big, bx: lerp(8, 19, near) - (near > .5 && !hit ? 4 : 0), bz: lerp(38, 38, near) + (f > 44 && f < 68 ? 1 : 0), ax: lerp(43, 33, near) + (near > .5 && !hit ? 4 : 0), ay: 38 + (f > 44 && f < 68 ? 1 : 0), l1x: -2 * k, l2x: 2 * k, br: f < 9 ? 2 * ramp(f, 2, 7) : hit ? 1 : f > 8 && f < 14 ? -2 : 0, glow: lerp(1, 1.3, k), eye: big ? 'cross' : 'open', mouth: hit ? 'open' : f > 44 && f < 68 ? 'grin' : 'flat', dx: hit ? (f % 2 ? 1 : 0) : 0 };
-}, bg: (d, f) => rays(d, bump(f, 14, 20, 60, 68), 26, 30), fx: (d, f, P) => { if (f > 12 && f < 70) twinkle(d, f, [[-3, 10, 0], [52, 2, 16]]); if (P.big) { trunks(d, P); plates(d, P); fist(d, Math.round(P.bx + P.dx), Math.round(P.bz + P.dy), P); fist(d, Math.round(P.ax + P.dx), Math.round(P.ay + P.dy), P); } puff(d, f, 9); puff(d, f, 72); for (const a of [26, 34]) if (f >= a && f < a + 4) star(d, 26, 36, 6 - (f - a)); } });
+}, bg: (d, f) => rays(d, bump(f, 14, 20, 60, 68), 26, 30), fx: (d, f, P, o) => { if (f > 12 && f < 70) twinkle(d, f, [[-3, 10, 0], [52, 2, 16]]); if (P.big) { if (o.full !== 'clay') { trunks(d, P); plates(d, P); } fist(d, Math.round(P.bx + P.dx), Math.round(P.bz + P.dy), P); fist(d, Math.round(P.ax + P.dx), Math.round(P.ay + P.dy), P); } if (o.full !== 'clay') { puff(d, f, 9); puff(d, f, 72); } for (const a of [26, 34]) if (f >= a && f < a + 4) star(d, 26, 36, 6 - (f - a)); } });
 
 // in winter
 const flake = (d, x, y, n) => { const c = '#dff5ff'; if (n > 0) art(d, x - 3, y - 3, n > 1 ? ['...#...', '.#.#.#.', '..###..', '###.###', '..###..', '.#.#.#.', '...#...'] : ['.......', '...#...', '..#.#..', '.#.#.#.', '..#.#..', '...#...', '.......'], { '#': c }); };
@@ -930,13 +979,14 @@ const fire = (id, f, o) => ramp(f, 8, 20) * (1 - ramp(f, total(id, o.cycles) - 1
 function render(P, o = {}) {
   if (!o.outfit && o.santa) o = { ...o, outfit: 'santa' };
   const d = layer(), { id, g, f, phase, it, k } = P._, a = A[id]; ox = OX; oy = OY; const on = clothes(o), egg = P.hat || P.rod || P.moai; o = { ...o, outfit: on.head, neck: egg ? '' : on.neck }; P.staff = egg ? 'plain' : on.hand || on.head;
+  const hero = id === 'hero' && on.full === 'clay'; o.full = hero || !egg ? on.full : null; if (hero) { P.hat = P.bare = undefined; P.rod = 'none'; P.hold = 0; P.big = true; } if (o.full === 'clay') P.clay = 1; else if (egg && on.full) o.outfit = 'plain';
   if (!P.air && o.shadow !== false) { const w = 15 + P.dy * .5; for (let x = Math.round(26 - w); x <= 26 + w; x++) { put(d, x + P.dx, 48, '#0000004d'); if (Math.abs(x - 26) < w - 2) put(d, x + P.dx, 49, '#0000004d'); } }
   const size = a.item || o.steady || a.keep && !o.alone ? 1 : Math.min(1, (P._.left + 1) / 6, o.joined || a.held && !o.alone ? 1 : (P._.age + 1) / 6), props = fn => { if (size >= 1) return fn(d); const t = layer(); fn(t); pieces(d, t, size); };
   if (phase === 'loop' && a.bg) props(l => a.bg(l, g, P, o)); a.always?.(d, f, P, a.item ? k : fire(id, f, o));
   const thing = () => { ITEMS[phase === 'out' && a.back || a.item](d, it.x, it.y, f); };
   figure(d, P, { ...o, sit: P.sit, hold: P.hold, eye: P.eye, mouth: P.mouth, blush: P.blush, ball: P.ball, melt: P.melt, under: phase === 'loop' && a.under ? l => { const x = ox, y = oy; a.under(l, g, P); ox = x; oy = y; } : null, front: P.front, f, behindHat: it?.under && it.k > .28 ? () => { const x = ox, y = oy; ox = OX; oy = OY; thing(); ox = x; oy = y; } : null });
   if (it && !it.under) thing(); if (phase === 'loop' && a.fx) props(l => a.fx(l, g, P, o, f));
-  if (a.fist && !it?.under) knuckles(d, P.ax, P.ay, ROCK.map((c, i) => mix(c, HOT[i], P.heat)), ROCK[0]);
+  if (a.fist && !it?.under) { const c = ROCK.map((c, i) => mix(mix(c, HOT[i], P.heat), CLAY[i], P.clay)); knuckles(d, P.ax, P.ay, c, c[0]); }
   const e = phase === 'loop' && a.post ? a.post(d, g, P) : d; return o.dark ? e.map(c => c && (c.length > 7 ? null : '#1b1420')) : e;
 }
 /* only what is around him, in two layers: behind and in front */

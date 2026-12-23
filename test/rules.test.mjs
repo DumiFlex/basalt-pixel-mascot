@@ -17,6 +17,7 @@ import {
   levelCoins,
   levelXp,
   priceOf,
+  RARITY,
   putOn,
   roomAt,
   roomFor,
@@ -203,11 +204,29 @@ test('each season has its days, and Easter is on the right Sunday', () => {
 });
 test('every mascot has something for every season, at a fair price', () => {
   for (const p of packs) {
-    for (const k in SEASONS)
-      assert.ok(k === 'winter' || p.wear.some(w => w.season === k) || (p.id === 'rollo' && !p.states.coin), `${p.id} ${k}`);
-    for (const x of KINDS.flatMap(k => p[k])) assert.ok(Number.isInteger(priceOf(x)) && priceOf(x) >= 0 && priceOf(x) <= 5, x.id);
+    for (const k in SEASONS) assert.ok(k === 'winter' || p.wear.some(w => w.season === k), `${p.id} ${k}`);
     assert.equal(priceOf(p.wear[0]), 0);
     assert.ok(!p.achievements.some(a => a.when.each?.some(k => p.wear.some(w => w.season && k === 'wear:' + w.id))));
+  }
+});
+test('everything is as rare as what it is allows, and costs what that costs', () => {
+  const tiers = Object.keys(RARITY);
+  assert.deepEqual(
+    tiers.map(k => priceOf({ rarity: k })),
+    [1, 2, 3, 5, 8],
+  );
+  for (const p of packs) {
+    const whole = p.slots?.full || [];
+    assert.ok(whole.length > 1, `${p.id} has no costumes`);
+    assert.ok(whole.includes(p.costume) && whole.every(id => p.wear.some(w => w.id === id)), p.id);
+    for (const k of KINDS)
+      for (const x of p[k]) {
+        if (!x.rarity) continue;
+        const n = tiers.indexOf(x.rarity),
+          [low, high] = k !== 'wear' ? [0, 3] : whole.includes(x.id) ? [3, 4] : [0, 2];
+        assert.ok(n >= low && n <= high, `${p.id} ${k} ${x.id} ${x.rarity}`);
+        assert.ok(!('price' in x), x.id);
+      }
   }
 });
 test('a season gives its clothes once, for good, and festivals are worn by themselves', () => {
@@ -228,7 +247,7 @@ test('what a level had opened before there were coins stays open', () => {
   const s = cleanSave({ pets: { cobble: { xp: levelXp(6), wear: 'tophat' } } }, packs);
   assert.equal(s.pets.cobble.bought['wear:tophat'], 0);
   assert.equal(s.pets.cobble.wear, 'tophat');
-  assert.ok(!('wear:crown' in s.pets.cobble.bought));
+  assert.ok(!('wear:clay' in s.pets.cobble.bought));
   assert.equal(coinsOf(s), levelCoins(6));
   assert.deepEqual(cleanSave(s, packs), s);
 });
@@ -340,20 +359,20 @@ test('switched off secrets: kept in the settings, nonsense is not', () => {
 test('buying: once, only with enough coins, and starting over never leaves a debt', () => {
   const s = store();
   s.choose('cobble');
-  assert.equal(s.buy('cobble', 'wear', 'crown'), false);
+  assert.equal(s.buy('cobble', 'wear', 'moss'), false);
   s.save.pets.cobble.xp = levelXp(5);
   assert.equal(s.coins, 6);
-  assert.equal(s.owns('cobble', 'wear', 'crown'), false);
-  assert.equal(s.buy('cobble', 'wear', 'crown'), true);
-  assert.equal(s.buy('cobble', 'wear', 'crown'), false);
+  assert.equal(s.owns('cobble', 'wear', 'moss'), false);
+  assert.equal(s.buy('cobble', 'wear', 'moss'), true);
+  assert.equal(s.buy('cobble', 'wear', 'moss'), false);
   assert.equal(s.buy('cobble', 'wear', 'nonsense'), false);
-  assert.deepEqual([s.coins, s.owns('cobble', 'wear', 'crown')], [1, true]);
+  assert.deepEqual([s.coins, s.owns('cobble', 'wear', 'moss')], [1, true]);
   s.choose('gus');
   s.save.pets.gus.xp = levelXp(5);
   assert.equal(s.coins, 7);
-  assert.equal(s.buy('gus', 'wear', 'bat'), true);
+  assert.equal(s.buy('gus', 'wear', 'bee'), true);
   s.restart('cobble');
-  assert.deepEqual([s.coins, s.owns('cobble', 'wear', 'crown'), s.owns('gus', 'wear', 'bat')], [1, false, true]);
+  assert.deepEqual([s.coins, s.owns('cobble', 'wear', 'moss'), s.owns('gus', 'wear', 'bee')], [1, false, true]);
   s.restart('gus');
   assert.ok(s.coins >= 0);
   s.restart();

@@ -15,6 +15,9 @@ import {
   progress,
   bought,
   priceOf,
+  rarityOf,
+  RARITY,
+  byRarity,
 } from '../../player/rules.js';
 import { say } from './words.js';
 
@@ -60,6 +63,12 @@ export function createUi(React, store, marks, start) {
     return h(Pic, { data, max: 40 });
   }
 
+  /* how rare it is, in the colour of that */
+  const Tier = ({ thing }) => {
+    const r = rarityOf(thing),
+      { colour, ink } = RARITY[r];
+    return h('span', { className: 'pxm-tier', style: { background: colour, color: ink } }, t(`rarity_${r}`));
+  };
   const Coins = ({ n }) => h('span', { className: 'pxm-price' }, h('img', { src: coinIcon, alt: '', width: 16, height: 16 }), n);
   /* What is under something you don't have yet: the price, or what is still missing, and when it comes for free */
   const Price = ({ thing, sure }) => {
@@ -239,7 +248,7 @@ export function createUi(React, store, marks, start) {
         h(
           'div',
           { className: 'pxm-grid' },
-          pack.foods.map(f => {
+          byRarity(pack.foods).map(f => {
             const { open, price, props } = shop(f),
               n = own.snacks[f.id];
             return h(
@@ -257,6 +266,7 @@ export function createUi(React, store, marks, start) {
               },
               h(Thing, { pack, id: f.id }),
               f.name,
+              h(Tier, { thing: f }),
               open ? h('small', null, t('left', { n })) : price,
             );
           }),
@@ -462,7 +472,7 @@ export function createUi(React, store, marks, start) {
           h(
             'div',
             { className: 'pxm-grid' },
-            list.map(w => {
+            byRarity(list).map(w => {
               const { open, price, props } = clothes(w);
               return h(
                 'button',
@@ -476,6 +486,7 @@ export function createUi(React, store, marks, start) {
                 },
                 h(Portrait, { pack, wear: w.id, colour, size: 60 }),
                 w.name,
+                h(Tier, { thing: w }),
                 price,
               );
             }),
@@ -490,7 +501,7 @@ export function createUi(React, store, marks, start) {
           h(
             'div',
             { className: 'pxm-row' },
-            pack.colours.map(c => {
+            byRarity(pack.colours).map(c => {
               const { open, price, props } = paints(c);
               return h(
                 'button',
@@ -504,6 +515,7 @@ export function createUi(React, store, marks, start) {
                 },
                 h('i', { style: { background: c.swatch } }),
                 c.name,
+                h(Tier, { thing: c }),
                 price,
               );
             }),

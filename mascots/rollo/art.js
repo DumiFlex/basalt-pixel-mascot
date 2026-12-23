@@ -91,7 +91,10 @@ const ramp = (f, a, b) => Math.max(0, Math.min(1, (f - a) / (b - a)));      // 0
 const hash = (x, y) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };
 const bands = f => (x, y) => kind((x * .8 + y * .5 - f * 50 / 48 + 500) / 10);
 /* what he is covered in: his own colour, or the costume he wears */
-const SKIN = (x, y) => SUIT ? SUIT.fill(x, y) : GREEN;
+const SKIN = (x, y) => SUIT ? SUIT.fill(x, y, AT) : GREEN;
+let AT = { k: 'body', x: 0, y: 0 }; // the part that is being painted and where it is, for costumes that are not the same all over. tail: the pixels of the tail in it
+const part = (k, x = 0, y = 0, tail) => { AT = { k, x: Math.round(x), y: Math.round(y), tail }; };
+const bare = () => !SUIT || SUIT.bare; // his own belly shows
 const tinge = (c, k) => k >= 1 ? c : (x, y) => mix(SKIN(x, y), c(x, y), Math.max(0, k));
 const block = (d, x, y, w, h, c) => { const l = layer(); rect(l, Math.round(x), Math.round(y), w, h, c); stamp(d, l); };
 const flat = (d, x, y, w, h, c) => { const l = layer(); rect(l, Math.round(x), Math.round(y), w, h, c); stamp(d, l, { shade: false }); };
@@ -151,30 +154,31 @@ function side(a, P, f, o) {
   const fill = P.fill || SKIN, paint = (l, m = 0) => { l.forEach((v, i) => { if (v === 1) { const c = fill(i % W, Math.floor(i / W)); l[i] = m ? mix(c, '#2a1f66', m) : c; } }); return l; };
   const br = P.br || 0, hx = 26 + (P.hx || 0), low = P.low || 0, sh = Math.max(0, SHORT - low * .6), hy = 28 + sh + (P.hy || 0) + br, bob = P.bob || 0, fat = P.fat || 0, dn = low + bob + sh;
   const leg = (x, i, far) => {
-    const l = layer(); let up = 0, dx = 0;
+    part('leg', x, sh); const l = layer(); let up = 0, dx = 0;
     if (P.walk !== undefined) { const p = (P.walk / 8 + i * .5) % 1; dx = Math.round(p < .5 ? -3.5 + 14 * p : 3.5 - 14 * (p - .5)); up = p < .5 ? 0 : p < .62 || p > .9 ? 1 : 2; }
     if (P.paddle) { dx = Math.round(2 * wave(f, 4, i * .27)); up = i ? 1 : 0; }
     if (!i && !far && P.tap) up += P.tap;
     if (low > 2.4) rect(l, x - 2, 45, 7, 3, 1); else { line(l, x, 38 + sh + Math.min(bob, 1), x + dx * .6, Math.max(38 + sh, 42 - up), 1, 4); rect(l, x - 2 + dx, 45 - up, 7, 3, 1); }
-    stamp(a, paint(l, far ? .3 : 0)); if (low <= 2.4) put(a, x + 1 + dx, 47 - up, EDGE);
+    stamp(a, paint(l, far ? .3 : 0)); if (low <= 2.4) { put(a, x + 1 + dx, 47 - up, EDGE); if (SUIT?.leg) SUIT.leg(a, x, x + dx, 38 + sh, 45 - up); }
   };
   leg(45, 0, true); if (!P.paw) leg(34, 1, true); else stamp(a, paintArm(armS(P, sh), fill));
   if (SUIT?.back && !P.onBack) SUIT.back(a, 40, 28 + dn, f, false);
   const pre = a.slice();
   const b = layer(); ell(b, 38, 35 + dn, 10.4 + fat * .7, 6.8 + fat - low * .2, 1); poly(b, [[hx + 2, hy], [35, 27.5 + dn], [41, 30 + dn], [39, 40 + dn], [29, 39 + dn]], 1);
   for (const [x, y] of [[39, 27], [43, 28], [46, 31]]) rect(b, x, y + dn - Math.round(fat), 2, 3, 1);
-  const tl = layer(), pts = tail(tl, P, 44, 35 + dn, 56, 30 + dn + (P.ty || 0)); tl.forEach((v, i) => { if (v) b[i] = 1; }); stamp(a, paint(b), { thin: tl }); if (o.lights) lights(a, pts, f);
-  for (const [x, y] of [[38, 31], [42, 31], [45, 35], [39, 35]]) rect(a, x, y + dn, 2, 2, mix(fill(x, y), '#2a1f66', .26));
-  if (!SUIT) for (let x = 32; x < 44; x++) { put(a, x, 39 + dn, mix(fill(x, 39), '#fff3c4', .85)); if (x > 32 && x < 43) put(a, x, 40 + dn, mix(fill(x, 40), '#fff3c4', .85)); }
+  const tl = layer(), pts = tail(tl, P, 44, 35 + dn, 56, 30 + dn + (P.ty || 0)); tl.forEach((v, i) => { if (v) b[i] = 1; }); part('body', 0, dn, tl); stamp(a, paint(b), { thin: tl }); SUIT?.over?.(a, 0, dn, pts, false); if (o.lights) lights(a, pts, f);
+  for (const [x, y] of [[38, 31], [42, 31], [45, 35], [39, 35]]) if (!SUIT?.smooth) rect(a, x, y + dn, 2, 2, mix(fill(x, y), '#2a1f66', .26));
+  if (bare()) for (let x = 32; x < 44; x++) { put(a, x, 39 + dn, mix(fill(x, 39), '#fff3c4', .85)); if (x > 32 && x < 43) put(a, x, 40 + dn, mix(fill(x, 40), '#fff3c4', .85)); }
   leg(30, 0, false); leg(41, 1, false); const over = () => { P.over = a.map((c, i) => c !== pre[i]); }, neck = NECKS[o.neck];
   if (neck) neckOn(a, neck[P.turn ? 'f' : 's'], hx + (P.turn ? 1 + 4 * P.turn : 0), hy + (P.turn ? 1 : 0), P, f);
   if (P.turn) { frontHead(a, P, f, o, Math.round(hx + 1 + 4 * P.turn), Math.round(hy + 1), fill, paint, 6 + 2 * P.turn); over(); return; }
-  const flatTop = ((P.helmet || P.cap || P.phones) && P.worn) || (o.hat && !P.xmas && !P.antlers && !P.onBack) || (P.xmas && P.worn), h = layer();
+  part('head', hx, hy); const flatTop = ((P.helmet || P.cap || P.phones) && P.worn) || (o.hat && !P.xmas && !P.antlers && !P.onBack) || (P.xmas && P.worn), h = layer();
   poly(h, (flatTop ? [[-4, -4], [4, -7], [9, -5], [11, -1], [9.5, 3], [6, 5.6], [0, 5]] : [[-4, -3], [1, -7], [7, -12], [9, -11], [10, -6], [11, -1], [9.5, 3], [6, 5.6], [0, 5]]).map(([x, y]) => [hx + x, hy + y]), 1);
   ell(h, hx, hy, 8.6, 6.4, 1); stamp(a, paint(h)); SUIT?.face?.(a, h, hx, hy, 7.6);
   eye(a, hx, hy - 1, look(P.eye), P.lx, P.ly, fill(hx, hy - 1));
   if (hushed(P.mouth)); else if (P.mouth === 'smile') rect(a, Math.round(hx - 7), Math.round(hy + 4), 9, 1, INK); else { if (P.mouth === 'yawn') { const j = layer(); ell(j, hx - 3, hy + 6.5, 5.6, 3.2, 1); stamp(a, paint(j)); rect(a, Math.round(hx - 7), Math.round(hy + 3), 8, 4, INK); rect(a, Math.round(hx - 5), Math.round(hy + 5), 5, 2, '#e8507a'); } else mouth(a, hx - 4, hy + 4, P.mouth); }
   if (P.blush !== false && !SUIT?.mask) { rect(a, Math.round(hx + 4), Math.round(hy + 3), 3, 1, PINK); if (P.blush === 2) rect(a, Math.round(hx + 5), Math.round(hy + 2), 2, 1, PINK); }
+  specs(a, o, [[hx, hy - 1]], hx + 10);
   over();
   P.head = [hx, hy];
 }
@@ -195,30 +199,32 @@ function front(a, P, f, o) { // facing you: both turret eyes, each going its own
   const fill = P.fill || SKIN, paint = l => { l.forEach((v, i) => { if (v === 1) l[i] = fill(i % W, Math.floor(i / W)); }); return l; };
   const br = P.br || 0, hy = 31 + (P.hy || 0) + br, hx = 32 + (P.hx || 0);
   if (!P.headOnly) {
-    if (!P.notail) { const t = layer(), pts = tail(t, P, 36, 42, 46.5, 37, 6, 4.4, 2.4); stamp(a, paint(t), { thin: t }); if (o.lights) lights(a, pts, f); }
+    if (!P.notail) { const t = layer(), pts = tail(t, P, 36, 42, 46.5, 37, 6, 4.4, 2.4); part('body', 0, 0, t); stamp(a, paint(t), { thin: t }); SUIT?.over?.(a, 0, 0, pts, 'tail'); if (o.lights) lights(a, pts, f); }
     if (SUIT?.back) SUIT.back(a, 32, 38, f, true);
     P.pre = a.slice(); if (P.pawR && P.back) armF(a, 1, P.pawR, paint);
-    const b = layer(); ell(b, 32, 41, 8, 6, 1); stamp(a, paint(b)); const y = layer(); if (!SUIT) { ell(y, 32, 42.5, 4.4, 4.2, mix(fill(32, 43), '#fff3c4', .75)); stamp(a, y, { ink: false, shade: false }); }
-    const l = layer(); rect(l, 24, 46, 6, 2, 1); rect(l, 35, 46, 6, 2, 1); stamp(a, paint(l)); if (NECKS[o.neck]) neckOn(a, NECKS[o.neck].f, hx, hy, P, f);
+    const b = layer(); part('belly'); ell(b, 32, 41, 8, 6, 1); stamp(a, paint(b)); SUIT?.over?.(a, 0, 0, null, 'belly'); const y = layer(); if (bare()) { ell(y, 32, 42.5, 4.4, 4.2, mix(fill(32, 43), '#fff3c4', .75)); stamp(a, y, { ink: false, shade: false }); }
+    part('leg'); const l = layer(); rect(l, 24, 46, 6, 2, 1); rect(l, 35, 46, 6, 2, 1); stamp(a, paint(l)); if (NECKS[o.neck]) neckOn(a, NECKS[o.neck].f, hx, hy, P, f);
   }
   frontHead(a, P, f, o, hx, hy, fill, paint); if (P.pre) P.over = a.map((c, i) => c !== P.pre[i] && !(P.armPix?.[i])); P.pre = undefined;
 }
 const armF = (a, s, [x, y], paint) => { const l = layer(); line(l, 32 + s * 6 - 1, 40, x + 1, y + 1, 1, 3); rect(l, Math.round(x), Math.round(y), 4, 4, 1); stamp(a, paint(l)); return l; };
 const restF = s => [32 + s * 9 - 2, 44], raised = (s, r) => lerp(restF(s), [32 + s * (13 + 2 * r) - 2, 37 - r * 3], Math.min(1, Math.max(0, r) / .6));
 function frontHead(a, P, f, o, hx, hy, fill, paint, gap = 9) {
+  part('head', hx, hy);
   const h = layer(); if (!o.hat) poly(h, [[hx - 7, hy - 4], [hx - 4, hy - 10], [hx - 1, hy - 14], [hx + 2, hy - 14], [hx + 5, hy - 10], [hx + 8, hy - 4]], 1); ell(h, hx, hy, gap + 2, 7.4, 1); stamp(a, paint(h)); SUIT?.face?.(a, h, hx, hy - 2, gap + 6);
   if (!o.hat) line(a, hx, hy - 11, hx, hy - 7, mix(fill(hx, hy - 9), '#ffffff', .4));
   for (const s of [-1, 1]) { const e = look(P.eyes ? P.eyes[(s + 1) / 2] : P.eye); eye(a, hx + s * gap, hy - 3, e === 'mask' && s > 0 ? 'maskR' : e, P.l2 && s > 0 ? P.l2[0] : P.lx, P.l2 && s > 0 ? P.l2[1] : P.ly, fill(hx + s * 9, hy - 3), 4.4); }
   if (!SUIT?.mask) { put(a, hx - 2, hy, mix(fill(hx, hy), INK, .5)); put(a, hx + 2, hy, mix(fill(hx, hy), INK, .5)); }
   if (hushed(P.mouth)); else if (P.mouth === 'smile' || P.mouth === 'grin') rect(a, hx - 2, hy + 4, 5, 1, INK); else mouth(a, hx, hy + 4, P.mouth);
   if (!SUIT?.mask) for (const s of [-1, 1]) rect(a, hx + s * 6 - (s < 0 ? 1 : 0), Math.round(hy + 3), 2, 1, PINK);
+  specs(a, o, [[hx - gap, hy - 3], [hx + gap, hy - 3]]); part('arm');
   for (const s of [-1, 1]) {
     const r = s < 0 ? P.armL : P.armR, own = s < 0 ? P.pawL : P.pawR;
     if (P.paws) { const l = layer(); rect(l, hx + (s < 0 ? -9 : 6), P.paws, 4, 4, 1); stamp(a, paint(l)); continue; }
     if (own) { if (!P.late && !(s > 0 && P.back)) armF(a, s, own, paint); continue; }
     if (r !== undefined && r > .04) { armF(a, s, raised(s, r), paint); continue; }
     if (P.headOnly) continue;
-    const l = layer(), x = 32 + s * 9; line(l, 32 + s * 6, 39, x, 43, 1, 3); rect(l, x - 2, 44, 5, 4, 1); stamp(a, paint(l)); put(a, x, 47, EDGE);
+    part('sleeve'); const l = layer(), x = 32 + s * 9; line(l, 32 + s * 6, 39, x, 43, 1, 3); rect(l, x - 2, 44, 5, 4, 1); stamp(a, paint(l)); put(a, x, 47, EDGE);
   }
   P.head = [hx, hy];
 }
@@ -233,6 +239,8 @@ const mark = (d, x, y, ch, c = GOLD) => art(d, x, y, ch === '!' ? ['##', '##', '
 const wildcard = (d, x, y, c) => { x = Math.round(x); y = Math.round(y); flat(d, x, y, 7, 9, PAPER); star(d, x + 3, y + 4, 2, c); };
 /* a coffee cup standing on (x, y), tipped by a: worked out per pixel, so it turns without stretching */
 const cup = (d, x, y, a) => { const l = layer(), t = layer(), c = Math.cos(a), s = Math.sin(a), hole = []; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const p = i + .5 - x, q = j + .5 - y, u = p * c + q * s, v = p * s - q * c, h = Math.hypot(u + 4.3, v - 5); if (v > 0 && v < 10 && Math.abs(u) < (v < 1 ? 2.6 : 3.6)) put(l, i, j, v > 9 ? (Math.abs(u) < 2.6 ? '#6b3f26' : '#ffe9dc') : v > 8 ? '#ffe9dc' : '#ff8a5c'); else if (u <= -3.6 && h < 3.5) { if (h > 2.1) put(l, i, j, '#ff8a5c'); else hole.push([i, j]); } } stamp(t, l); for (const [i, j] of hole) t[j * W + i] = null; t.forEach((v, i) => { if (v) d[i] = v; }); };
+/* the coin is the same with every mascot */
+const COIN = ['..kkkkk..', '.khhhyyk.', 'khyyyyydk', 'khydydydk', 'khyyyyydk', 'kyydddydk', 'kyyyyyydk', '.kyyyddk.', '..kkkkk..'], COINS = { k: '#6d3f17', h: '#fff1a8', y: '#ffd34d', d: '#d99526' };
 const ITEMS = {
   fish: (d, x, y, f) => { const w = f % 6 < 3 ? 0 : 1, l = layer(); ell(l, x - 2, y - 4, 4.6, 3, '#22d3ee'); poly(l, [[x + 6, y - 7 + w], [x + 1, y - 4], [x + 6, y + w]], '#22d3ee'); stamp(d, l); put(d, x - 5, y - 5, INK); },
   chilli: (d, x, y) => { const l = layer(); poly(l, [[x - 5, y], [x - 1, y - 5], [x + 3, y - 6], [x + 5, y - 3], [x, y]], '#f0503c'); stamp(d, l); rect(d, x + 3, y - 8, 2, 3, '#3f9a3a'); },
@@ -248,6 +256,7 @@ const ITEMS = {
   mug: (d, x, y, f) => { cup(d, x, y + 1, 0); const s = Math.floor(f / 6) % 2; for (const [i, k] of [[-1, 0], [2, 1]]) { put(d, x + i + (s ^ k), y - 11, '#e6e2ff'); put(d, x + i + (s ^ k ? 0 : 1), y - 12, '#b9b2e6'); } },
   gift: (d, x, y) => { block(d, x - 4, y - 7, 8, 8, '#e8374a'); rect(d, x - 1, y - 7, 2, 8, GOLD); rect(d, x - 4, y - 5, 8, 1, GOLD); put(d, x - 2, y - 9, GOLD); put(d, x + 1, y - 9, GOLD); put(d, x - 1, y - 8, GOLD); put(d, x, y - 8, GOLD); },
   star: (d, x, y) => { const l = layer(); star(l, x, y - 4, 4, GOLD); stamp(d, l, { shade: false }); }, shroom: (d, x, y) => { flat(d, x - 1, y - 3, 3, 4, PAPER); const l = layer(); ell(l, x, y - 5, 5, 3.4, '#f05a6e'); stamp(d, l); put(d, x - 2, y - 6, '#fff'); rect(d, x + 1, y - 7, 2, 1, '#fff'); put(d, x, y - 4, '#fff'); },
+  coin: (d, x, y) => { const l = layer(); art(l, Math.round(x) - 4, Math.round(y) - 8, COIN, COINS); l.forEach((c, i) => { if (c) d[i] = c; }); },
 };
 const lips = {}; // how far each thing sticks out to the right of where it stands, and how high its middle is
 /* a thing between his lips: its near edge is in his mouth. A balloon hangs on its string */
@@ -392,6 +401,14 @@ const A = {
   'hat-on': { group: 'part', name: 'Puts the Santa hat on', stash: 1, pose: () => ({ xmas: true }) },
   'cap-off': { group: 'part', name: 'Takes the nightcap off', stash: 1, pose: () => ({ cap: true, eye: 'half', mouth: 'flat' }) },
   carry: { group: 'extra', name: 'Brings you something', about: 'After a walk off the screen', pose: f => ({ walk: f, bob: f % 4 < 2 ? 0 : 1, lx: -1, hy: -1 }), prop: (d, f, P, o) => { inMouth(d, o.item || Object.keys(ITEMS)[Math.floor(f / 8) % 6], P, f); } },
+  coin: { group: 'extra', name: 'Finds a coin', about: 'Stuck in the ground, but not for long', once: 1, keep: 1, len: 44, pose: f => { const see = ease(ramp(f, 2, 6)), pull = ease(ramp(f, 11, 19)) * (1 - ramp(f, 20, 23)), down = ease(ramp(f, 32, 36)) * (1 - ease(ramp(f, 38, 42)));
+    return { lx: -1.4, ly: f < 24 || f > 36 ? 1.2 : .6, hy: Math.round(2 * see * (1 - ramp(f, 11, 14)) - 2 * pull + 8 * down - (f > 21 && f < 25 ? 2 : 0)), hx: Math.round(2 * pull - 3 * down), low: 3 * down + 1.5 * pull, dx: f > 11 && f < 20 ? (f % 4 < 2 ? 1 : 0) + Math.round(pull) : 0, uncurl: .6 * pull, eye: f > 3 && f < 9 ? 'wide' : f > 11 && f < 20 ? 'angry' : f > 25 && f < 28 || f > 29 && f < 32 || f > 40 ? 'shut' : f > 38 ? 'happy' : 'open', mouth: f > 6 && f < 24 ? 'open' : f > 23 && f < 37 ? 'none' : 'smile', blush: f > 38 ? 2 : 1 }; },
+    prop: (d, f, P) => { const m = [P.head[0] - 7, P.head[1] + 4], rest = [4, 46], tug = ramp(f, 11, 19), out = [4 + (f > 11 && f < 20 && f % 4 < 2 ? 1 : 0), f < 11 ? 57 - 3 * ease(ramp(f, 0, 4)) : 54 - Math.round(5 * tug * tug)], lips = [m[0] - 3, m[1] + 4];
+      let c = out; if (f > 19) { const k = ease(ramp(f, 19, 24)); c = [out[0] + (lips[0] - out[0]) * k, 49 + (lips[1] - 49) * k - 9 * arc(k)]; } if (f > 24) c = lips; if (f > 32) c = f > 36 ? rest : lerp(lips, rest, ease(ramp(f, 32, 36)));
+      const l = layer(); ITEMS.coin(l, c[0], c[1]); l.forEach((v, i) => { if (v && i < FLOOR * W) d[i] = v; });
+      if (f > 6 && f < 24) { const n = ease(ramp(f, 6, 9)), to = [c[0] + 1, Math.min(45, c[1] - 7)], x = m[0] + (to[0] - m[0]) * n, y = m[1] + (to[1] - m[1]) * n; line(d, m[0], m[1], x, y, '#ff6b8f'); rect(d, Math.round(x) - 1, Math.round(y) - 1, 3, 3, '#ff6b8f'); put(d, x - 1, y - 1, '#ffc2d2'); }
+      if (f > 2 && f < 8) star(d, 7, 43, f < 4 || f > 6 ? 0 : 1, '#fff8d8'); if (f > 12 && f < 21 && f % 3) for (const i of [-1, 1]) put(d, 4 + i * (6 + f % 3), 46 - f % 3, '#9a94c4'); if (f > 18 && f < 24) for (const i of [-1, 0, 1]) put(d, 4 + i * (f - 17) * 1.6, 46 - (f - 18) * (i ? 1.4 : 2.4), '#cfc8ff');
+      if (f === 27 || f === 28 || f === 31) star(d, c[0] - 5, c[1] - 7, f === 28 ? 2 : 1, '#ffffff'); if (f > 37 && f < 43) star(d, 8, 38, f < 39 || f > 41 ? 0 : 1, '#fff1a8'); } },
   give: { group: 'extra', name: 'Puts it down for you', about: 'You can tap it to take it', once: 1, pose: f => ({ hy: Math.round(-1 + 9 * ease(ramp(f, 1, 8)) * (1 - ease(ramp(f, 10, 15)))), hx: -Math.round(3 * ease(ramp(f, 1, 8)) * (1 - ease(ramp(f, 10, 15)))), low: 3 * ease(ramp(f, 1, 8)) * (1 - ease(ramp(f, 10, 15))), eye: f > 12 && f < 40 ? 'happy' : 'open', dy: f > 14 && f < 26 ? -3 * arc((f - 14) / 12) : 0 }), prop: (d, f, P, o) => { { const id = o.item || 'gift', k = ease(ramp(f, 6, 10)); if (k < 1) { const l = layer(), [x, y] = inMouth(l, id, P, f); if (k > 0) ITEMS[id](d, Math.round(x + (11 - x) * k), Math.round(Math.min(47, y + (47 - y) * k)), f); else l.forEach((c, i) => { if (c) d[i] = c; }); } else ITEMS[id](d, 11, 47, f); } if (f > 14 && f < 34) for (const [i, j] of [[-7, -8], [0, -14], [7, -9]]) star(d, 11 + i, 47 + j - 2, f < 17 || f > 31 ? 0 : 1, '#fff'); } },
   art: { group: 'extra', name: 'Paints', stash: 1, about: 'A picture is attached to your message', pose: f => ({ paw: BRUSH(f), hx: 3, lx: -1, ly: 0, mouth: 'blep', fill: x => x < 24 ? kind(f / 9.6) : GREEN }), parts: [(d, f) => { const l = layer(); line(l, 4, 47, 9, 20, '#c98a3a', 1); line(l, 17, 47, 12, 20, '#c98a3a', 1); stamp(d, l); flat(d, 2, 22, 16, 15, PAPER); const k = f / 48; if (k > .1) rect(d, 3, 32, Math.round(14 * Math.min(1, k * 4)), 4, '#34d399'); if (k > .35) ell(d, 13, 26, 2, 2, GOLD); if (k > .55) poly(d, [[4, 33], [8, 25], [12, 33]], '#a78bfa'); if (k > .8) star(d, 6, 25, 1, '#f472b6'); }, (d, f) => { const [x, y] = BRUSH(f), l = layer(); line(l, x + 2, y + 1, x - 6, y - 2, '#c98a3a', 1); stamp(d, l, { shade: false }); rect(d, x - 8, y - 4, 3, 3, kind(f / 9.6)); }] },
 };
@@ -433,6 +450,10 @@ const HATS = {
   crown: { s: (a, x, y) => crown(a, [[-4, -6], [-5, -13], [-1, -10], [2, -15], [5, -10], [9, -13], [9, -5]], [[-5, -14], [2, -16], [9, -14]], [2, -8], x, y), f: (a, x, y) => crown(a, [[-6, -7], [-7, -14], [-3, -11], [0, -16], [3, -11], [7, -14], [6, -7]], [[-7, -15], [0, -17], [7, -15]], [0, -9], x, y) },
   band: { s: (a, x, y, w, f) => headband(a, x, y, [-5, -8, 8, -6], [9, -5], f), f: (a, x, y, w, f) => headband(a, x, y, [-7, -7, 7, -7], [8, -6], f), sink: 4 }, // these two belong to costumes
   feelers: { s: (a, x, y, w, f) => feelers(a, [[x + 1, y - 7, x - 3, y - 14], [x + 5, y - 7, x + 5, y - 15]], f), f: (a, x, y, w, f) => feelers(a, [[x - 3, y - 7, x - 6, y - 14], [x + 3, y - 7, x + 6, y - 14]], f) },
+  bugs: { s: (a, x, y, w, f) => feelers(a, [[x + 1, y - 7, x - 3, y - 14], [x + 5, y - 7, x + 5, y - 15]], f, '#e8374a'), f: (a, x, y, w, f) => feelers(a, [[x - 3, y - 7, x - 6, y - 14], [x + 3, y - 7, x + 6, y - 14]], f, '#e8374a') },
+  hearts: { s: (a, x, y, w, f) => bopper(a, [[x + 1, y - 7, x - 3, y - 15], [x + 5, y - 7, x + 7, y - 15]], [x - 4, y - 7, x + 9, y - 5], f), f: (a, x, y, w, f) => bopper(a, [[x - 4, y - 7, x - 7, y - 15], [x + 4, y - 7, x + 7, y - 15]], [x - 7, y - 7, x + 7, y - 7], f) },
+  bunny: { s: (a, x, y, w, f) => bunny(a, x + 1, x + 6, y, [x - 4, y - 7, x + 9, y - 5], w), f: (a, x, y, w, f) => bunny(a, x - 4, x + 4, y, [x - 7, y - 7, x + 7, y - 7], w) },
+  toadstool: { s: (a, x, y) => toadstool(a, x + 3, y - 5, -.12), f: (a, x, y) => toadstool(a, x, y - 5, 0) },
   prop: { s: (a, x, y, w, f) => propeller(a, x + 3, y, 7, -4, 3, f), f: (a, x, y, w, f) => propeller(a, x, y, 6.5, 0, 0, f) },
 };
 /* round his neck, under his head: s from the side, f from the front. x, y is the middle of his head; loose ends don't hang up on the roof */
@@ -456,13 +477,67 @@ function headband(a, x, y, b, knot, f) {
   const t = layer(), w = Math.round(1.4 * wave(f, 2)); line(t, x + knot[0], y + knot[1], x + knot[0] + 6, y + knot[1] - 2 + w, '#c22a40', 2); line(t, x + knot[0], y + knot[1], x + knot[0] + 6, y + knot[1] + 3 + w, '#c22a40', 2); stamp(a, t, { thin: t });
   const l = layer(); line(l, x + b[0], y + b[1], x + b[2], y + b[3], '#e8374a', 3); stamp(a, l, { thin: l });
 }
-function feelers(a, two, f) { const w = Math.round(wave(f, 2)); for (const [x0, y0, x1, y1] of two) { const l = layer(); line(l, x0, y0, x1 + w, y1, '#4a4266', 1); stamp(a, l, { shade: false }); const b = layer(); circ(b, x1 + w, y1, 2, '#ffd166'); stamp(a, b); } }
+function feelers(a, two, f, c = '#ffd166') { const w = Math.round(wave(f, 2)); for (const [x0, y0, x1, y1] of two) { const l = layer(); line(l, x0, y0, x1 + w, y1, '#4a4266', 1); stamp(a, l, { shade: false }); const b = layer(); circ(b, x1 + w, y1, 2, c); stamp(a, b); } }
+const band = (a, b, c, t = 2) => { const l = layer(); line(l, b[0], b[1], b[2], b[3], c, t); stamp(a, l, { thin: l }); };
+/* two hearts on springs */
+function bopper(a, two, b, f) {
+  two.forEach(([x0, y0, x1, y1], n) => { const w = Math.round(1.3 * wave(f, 2, n * .2)); for (let i = 0; i <= 6; i++) put(a, x0 + (x1 + w - x0) * i / 6 + (i % 2 ? 1 : 0), y0 + (y1 + 3 - y0) * i / 6, '#ffd0e0');
+    const l = layer(); art(l, x1 + w - 3, y1 - 3, ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'], { '#': '#ff4f86' }); stamp(a, l); rect(a, x1 + w - 2, y1 - 2, 2, 1, '#ffd0e0'); });
+  band(a, b, '#ff8fb1');
+}
+/* the far ear stands, the near one has a fold in it */
+function bunny(a, x1, x2, y, b, w) {
+  const c = '#fbf5ea', ear = (x, lean) => { const l = layer(); for (let j = 0; j < 14; j++) { const r = j < 2 ? 1.6 : j > 11 ? 1.2 : 2.6, m = x + lean * j / 13; for (let i = -3; i <= 3; i++) if (Math.abs(i) <= r) put(l, m + i, y - 7 - j, c); } stamp(a, l); for (let j = 2; j < 10; j++) rect(a, Math.round(x + lean * j / 13) - (j > 7 ? 0 : 1), Math.round(y - 7 - j), j > 7 ? 1 : 2, 1, '#ff9fbd'); };
+  ear(x1, -2);
+  const l = layer(); for (let j = 0; j < 8; j++) for (let i = -2; i <= 2; i++) put(l, x2 + i + j * .2, y - 7 - j, c); ell(l, x2 + 5, y - 12.5 + w * .6, 4.6, 2.6, c); stamp(a, l); for (let j = 1; j < 6; j++) rect(a, Math.round(x2 + j * .2) - 1, Math.round(y - 7 - j), 2, 1, '#ff9fbd'); rect(a, Math.round(x2 + 5), Math.round(y - 12 + w * .6), 3, 1, '#ff9fbd');
+  band(a, b, '#a78bfa');
+}
+function toadstool(a, cx, y, tilt) {
+  const l = layer(), g = layer(), low = x => y + (x - cx) * -tilt; cx = Math.round(cx);
+  for (let x = cx - 13; x <= cx + 13; x++) { const u = (x - cx) / 13.4, h = 11.5 * Math.sqrt(1 - u * u); for (let j = 0; j < h; j++) put(l, x, low(x) - 2 - j, '#f04a55'); if (Math.abs(x - cx) < 11) rect(g, x, Math.round(low(x)) - 1, 1, 2, (x - cx) % 3 ? '#fbf5ea' : '#d9cdb8'); }
+  stamp(a, g, { shade: false }); stamp(a, l);
+  for (const [i, j, r] of [[-7, -5, 1.6], [-1, -9, 2], [6, -6, 2], [0, -3, 1], [11, -3, .8], [-11, -3, .8]]) { const q = layer(); circ(q, cx + i, low(cx + i) + j - 1, r, '#fffaf0'); q.forEach((c, i) => { if (c && l[i]) a[i] = c; }); }
+}
+/* what he looks through: at = the middle of each eye. ear: where the arm of the frame ends when you see him from the side */
+function specs(a, o, eyes, ear) {
+  const kind = SUIT?.specs || o.face; if (!kind) return;
+  if (ear !== undefined) { const [x, y] = eyes[0], l = layer(); line(l, x + 5, y - 1, ear, y - 2, kind === 'shades' ? '#ff7a59' : '#ffc94d', 1); stamp(a, l, { shade: false }); } else { const [p, q] = eyes, l = layer(); line(l, p[0] + 5, p[1] - 1, q[0] - 5, q[1] - 1, kind === 'shades' ? '#ff7a59' : '#ffc94d', 1); stamp(a, l, { shade: false }); }
+  for (const [ex, ey] of eyes) {
+    const x = Math.round(ex), y = Math.round(ey);
+    if (kind === 'shades') { // you still see where he looks
+      const l = layer(); for (let j = -5; j <= 5; j++) for (let i = -6; i <= 6; i++) if (Math.abs(i) + Math.max(0, j) <= 7 && j < 5 && j > -5) { if (j === -4 || Math.abs(i) === 6 || Math.abs(i) + Math.max(0, j) === 7 || j === 4) put(l, x + i, y + j, '#ff7a59'); else put(a, x + i, y + j, mix(get(a, x + i, y + j) || INK, '#2b1f5c', .68)); }
+      stamp(a, l, { shade: false, ink: false }); line(a, x - 3, y, x - 1, y - 2, '#b9b2e6'); put(a, x + 1, y - 2, '#b9b2e6');
+    } else { // a star round each eye
+      const l = layer(); for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) { const d = Math.hypot(i, j), g = Math.atan2(i, -j) / TAU * 5, v = Math.abs(g - Math.round(g)) * 2, r = 9.4 - 4 * v ** .8; if (d <= r && d > 4.4) put(l, x + i, y + j, '#ffc94d'); }
+      stamp(a, l, { thin: l }); put(a, x - 1, y - 7, '#ffffff'); put(a, x + 6, y - 2, '#fff3cf');
+    }
+  }
+}
+const flower = (x, y, dots, c, m) => { for (const [i, j] of dots) { const u = x - i, v = y - j; if (!u && !v) return m; if (Math.abs(u) + Math.abs(v) === 1) return c; } };
+const near = (x, y, dots, r = 1.6) => dots.some(([i, j]) => Math.hypot(x - i, y - j) <= r);
 /* costumes: what covers him (fill), what is behind his back, what shows of his face. mask: only an open mouth is seen */
 const SUITS = {
   spider: { fill: (x, y) => WEB(x, y), mask: true, eye: 'mask' },
   ninja: { fill: (x, y) => y > 44 ? '#453f72' : '#625b98', mask: true, hat: 'band', face: (a, h, x, y, w) => { for (let j = -4; j <= 3; j++) for (let i = -Math.ceil(w); i <= w; i++) if ((i / w) ** 2 + (j / 4.6) ** 2 <= 1 && get(h, Math.round(x + i), Math.round(y + j)) && get(h, Math.round(x + i) + Math.sign(i), Math.round(y + j))) put(a, x + i, y + j, GREEN); } },
   bee: { fill: (x, y) => y > 44 || x > 35 && Math.floor((x - 36) / 4) % 2 === 0 ? '#4a4266' : '#ffc94d', hat: 'feelers', back: (a, x, y, f, front) => { const u = f % 4 < 2 ? 1 : 0; for (const [i, j] of front ? [[-13, -1], [13, -1]] : [[6, -7], [1, -8]]) { const l = layer(); ell(l, x + i, y + j - u, front ? 6 : 3.6, front ? 4 : 6.4, '#d8efff'); stamp(a, l); } } },
+  // wings, and the hearts on his head
+  cupid: { fill: () => GREEN, bare: true, hat: 'hearts', back: (a, x, y, f, front) => { const u = wave(f, 2) > .2 ? 1 : 0; for (const s of front ? [-1, 1] : [1]) { const l = layer(), m = front ? s * 7 : 1, p = pts => pts.map(([i, j]) => [x + m + s * i, y + j - (i > 4 ? u : 0)]);
+    poly(l, p([[0, 1], [0, -5], [4, -11], [11, -14], [14, -13], [13, -10], [14, -8], [11, -6], [12, -4], [8, -2], [8, 0], [4, 2]]), '#ffffff'); stamp(a, l); for (const [i, j] of [[4, -6], [5, -6], [7, -7], [8, -8], [4, -2], [5, -3], [7, -4]]) put(a, x + m + s * i, y + j - (i > 4 ? u : 0), '#c9d4f5'); } } },
+  ladybird: { smooth: true, hat: 'bugs', fill: (x, y, q = {}) => q.k === 'head' || q.k === 'leg' || q.k === 'arm' || q.k === 'sleeve' || q.k === 'belly' ? '#4a4266' : q.k === 'ball' ? near(x, y, [[31, 32], [40, 31], [36, 38], [29, 40], [43, 39]], 1.9) ? '#4a4266' : '#f04a4a' : near(x, y - q.y, [[36, 31], [40.5, 33.5], [45, 32], [37, 37]], 1.7) || q.tail && near(x, y - q.y, [[51, 38], [58, 37], [63, 31], [58, 24.5], [51.5, 27]], 1.2) ? '#4a4266' : '#f04a4a',
+    face: (a, h, x, y, w) => { for (let j = -4; j <= 4; j++) for (let i = -Math.ceil(w); i <= w; i++) if ((i / w) ** 2 + (j / 5) ** 2 <= 1 && get(h, Math.round(x + i), Math.round(y + j)) && get(h, Math.round(x + i) + Math.sign(i), Math.round(y + j))) put(a, x + i, y + j, GREEN); },
+    back: (a, x, y, f, front) => { if (!front) return; const l = layer(); ell(l, x, y, 16, 10, '#f04a4a'); stamp(a, l); for (const s of [-1, 1]) for (const [i, j] of [[12, -3], [13, 3]]) { const q = layer(); circ(q, x + s * i, y + j, 1.4, '#4a4266'); q.forEach((c, i) => { if (c && l[i]) a[i] = c; }); } } },
+  summer: { smooth: true, specs: 'shades', bare: false, fill: (x, y, q = {}) => { if (q.k === 'sleeve' ? y > 43 : q.k === 'leg' ? q.x > 36 || y > 40 + q.y : q.k !== 'sleeve' && q.k !== 'body' && q.k !== 'belly' && q.k !== 'ball' || q.tail?.[Math.floor(y) * W + Math.floor(x)] && (q.k !== 'body' || x > 47)) return GREEN; return flower(Math.floor(x), Math.floor(y) - (q.y || 0), [[32, 34], [38, 31], [36, 38], [43, 34], [41, 40], [46, 30], [27, 39], [38, 44], [47, 39]], '#ffffff', '#ffc94d') || '#1fb6d6'; },
+    over: (a, x, y, pts, front) => { if (front === 'belly') { const l = layer(); for (let j = 36; j < 48; j++) for (let i = 30 - (j > 42 ? 1 : 0); i <= 34 + (j > 42 ? 1 : 0); i++) if (get(a, i, j)) put(a, i, j, i === 30 - (j > 42 ? 1 : 0) || i === 34 + (j > 42 ? 1 : 0) ? '#148aa6' : mix(GREEN, '#fff3c4', .75)); } } },
+  // bones on a dark suit, and a skull with his own eyes in it
+  bones: { smooth: true, mask: true, fill: (x, y, q = {}) => q.k === 'head' || q.k === 'ball' && Math.abs(Math.hypot(x - 36, y - 37) - 6.4) < 1.6 && Math.floor((Math.atan2(y - 37, x - 36) / TAU + 1) * 14) % 2 ? BONE : '#56509a',
+    leg: (a, x, x1, y0, y1) => { for (let j = 0; j < 3; j++) put(a, x1 + 1, y1 - 2 + j, BONE); put(a, x1 - 1, y1 + 1, BONE); put(a, x1 + 1, y1 + 1, BONE); put(a, x1 + 3, y1 + 1, BONE); },
+    over: (a, x, y, pts, front) => { if (front !== 'belly') for (let n = 0, i = front ? 34 : 60; i < pts.length - 4; i += front ? 13 : 12, n++) { const [u, v] = pts[i]; rect(a, Math.round(u - 1), Math.round(v - 1), n > 7 ? 1 : 2, n > 7 ? 1 : 2, BONE); }
+      if (front === 'belly') { line(a, 32, 37, 32, 45, BONE); for (const [j, w] of [[39, 4], [41, 5], [43, 4]]) rect(a, 32 - w, j, 2 * w + 1, 1, BONE); }
+      if (!front) { line(a, 34, 31 + y, 47, 33 + y, BONE); for (const [i, h] of [[36, 5], [39, 5], [42, 4]]) { line(a, i, 32 + y, i + 1, 31 + y + h, BONE); put(a, i, 32 + y + h, BONE); } } },
+    face: (a, h, x, y, w) => { const e = w > 10 ? [[x - w + 6, y - 1], [x + w - 6, y - 1]] : [[x, y - 1]]; for (const [i, j] of e) { const l = layer(); circ(l, i, j, 5.6, '#3a3354'); l.forEach((c, n) => { if (c && h[n]) a[n] = c; }); }
+      const m = w > 10 ? [x - 4, x + 4, y + 6] : [x - 7, x + 3, y + 4]; if (w > 10) { put(a, x - 1, y + 2, '#3a3354'); put(a, x + 1, y + 2, '#3a3354'); } for (let i = Math.round(m[0]); i <= m[1]; i++) { put(a, i, m[2], '#3a3354'); if ((i - Math.round(m[0])) % 2) put(a, i, m[2] + 1, '#3a3354'), put(a, i, m[2] - 1, '#3a3354'); } } },
 };
+const BONE = '#f4efe2';
 const SPIDER = new Set(['hero', 'egg-spider', 'egg-spin', 'egg-land']), OWN_SUIT = new Set([...SPIDER, 'egg-wire']); // here he plays somebody else
 const look = e => SUIT?.eye && ['open', 'half', 'wide', 'angry'].includes(e) ? SUIT.eye : e, hushed = m => !!SUIT?.mask && !['open', 'yawn', 'blep', 'grit'].includes(m);
 /* a hat that would go through the floor, or out of the picture, is squashed until it fits; `top` is the last row that is free */
@@ -582,12 +657,12 @@ function paintRollo(id, frame, o) {
   if (P.turn > .7) { P.front = true; P.turn = undefined; }
   if (o.turn && !P.front && P.ball === undefined) P = o.turn > .7 ? { ...P, front: true, hy: 0, hx: 0, low: 0, arm: undefined } : { ...P, turn: o.turn };
   if (t < 1 && inOf(a) + outOf(a) && P.fill && rest >= 1) P.fill = tinge(P.fill, ease(t));
-  const kept = P.fill || SUIT?.fill || (c => () => c)(GREEN);
+  const kept = P.fill || (SUIT && (s => (x, y) => s.fill(x, y, AT))(SUIT)) || (c => () => c)(GREEN);
   let grip, shift; const G = P.phones ? [2, -10] : P.glasses ? [8, -3] : P.helmet ? [3, -12] : [8, -13];
   if (wt < 1 && P.ball === undefined && !P.front) { // behind his back, straight up, then over to his head
     const hx = 26 + (P.hx || 0), hy = 31 + (P.hy || 0) + (P.br || 0) - (P.low ? P.low * .6 : 0), g = [hx + G[0], hy + G[1]], q = [[40, 40], [42, 12], g], u = ease(ramp(wt, .22, .8)), v = 1 - u; grip = [0, 1].map(j => v * v * q[0][j] + 2 * v * u * q[1][j] + u * u * q[2][j]); shift = [grip[0] - g[0], grip[1] - g[1]]; P.tailTo = [grip[0], grip[1], ease(wt < .5 ? ramp(wt, 0, .2) : 1 - ramp(wt, .82, 1))];
   }
-  P.hang = P.hang2; if (P.ball !== undefined) { ballOf(body, P.ball, P.fill || SKIN); P.head = [36, 30]; } else { (P.front ? front : side)(body, P, f, o); if (P.roll) curlUp(body, P.roll, P.rollTo || 0, P.fill || SKIN, P.onBack ? -1 : 1); } if (a.raw) body.fill(null);
+  P.hang = P.hang2; if (P.ball !== undefined) { part('ball'); ballOf(body, P.ball, P.fill || SKIN); P.head = [36, 30]; } else { (P.front ? front : side)(body, P, f, o); if (P.roll) curlUp(body, P.roll, P.rollTo || 0, P.fill || SKIN, P.onBack ? -1 : 1); } if (a.raw) body.fill(null);
   const [hx, hy] = P.head, wear = layer();
   if (P.helmet) { const g = layer(); ell(g, hx + 3, hy - 5, 8.4, 7, GOLD); g.forEach((v, i) => { if (Math.floor(i / W) > hy - 5) g[i] = null; }); stamp(wear, g); const r = layer(); rect(r, Math.round(hx - 7), Math.round(hy - 6), 20, 2, '#ffe39a'); stamp(wear, r, { shade: false }); rect(wear, Math.round(hx + 2), Math.round(hy - 12), 2, 6, '#fff3cf'); }
   if (P.phones) { // held by the band you see both cups; on his head only the near one, the band goes over and away
@@ -627,6 +702,7 @@ function paintRollo(id, frame, o) {
     else if (a.pop === 1 && t < 1) { let sx = 0, sy = 0, n = 0; l.forEach((c, i) => { if (c) { sx += i % W; sy += Math.floor(i / W); n++; } }); sx /= n; sy = sy / n + 5; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (Math.hypot(x - sx, y - sy) < t * 13) { const c = get(l, x, y); if (c) d[y * W + x] = c; } }
     else l.forEach((c, i) => { if (c && (rest >= 1 || a.stash || a.keep || (o.src?.item && o.src.item === o.item) || speck(i, rest))) d[i] = c; });
   });
+  part('arm');
   if (P.paw && !P.front && !P.turn && !P.hang && P.ball === undefined && !P.fade && (parts.length || a.stash)) { const l = armS(P, Math.max(0, SHORT - (P.low || 0) * .6), Math.round(P.dx || 0), Math.round(P.dy || 0)), q = layer(); paintArm(l, hue); stamp(q, l); q.forEach((c, i) => { if (c && !over(i)) d[i] = c; }); } // the whole arm lies over what he holds, his body over the arm
   if (P.tailTo?.[3] === 'case' && P.tailTo[2] >= 1) { const l = layer(); rect(l, Math.round(P.tailTo[0]) - 1, Math.round(P.tailTo[1]), 4, 3, 1); const q = layer(); stamp(q, paintH(l)); q.forEach((c, i) => { if (c && i % W > 48) d[i] = c; }); }
   if (P.front && P.late) for (const [s, p] of [[-1, P.pawL], [1, P.pawR]]) if (p) armF(d, s, p, paintH);

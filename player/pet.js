@@ -986,7 +986,7 @@ export class Pet {
     this.go(async () => {
       await this.down();
       const w = this.world,
-        far = COIN_AT * this.cell,
+        far = (this.pack.coinAt ?? COIN_AT) * this.cell,
         [a, b] = this.range();
       /* never over the edge: it turns round, or looks for a spot with room on the side it puts things down */
       if (this.pack.turn !== 'dir') await this.walk(clamp(this.x, a, Math.max(a, b - far)));

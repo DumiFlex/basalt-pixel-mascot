@@ -108,6 +108,15 @@
   background: none;
   color: var(--dsw-alias-label-secondary, #666);
 }
+@media (max-width: 440px) {
+  .pxm-head .pxm-row {
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+  .pxm-ui .pxm-tab {
+    padding-inline: 8px;
+  }
+}
 .pxm-ui .pxm-tab[aria-selected='true'],
 .pxm-ui button[aria-pressed='true'] {
   background: var(--dsw-alias-interactive-bg-hover, rgb(0 0 0 / 0.07));
@@ -206,6 +215,13 @@
   font-size: 15px;
   margin-bottom: 4px;
   color: inherit;
+}
+.pxm-tier {
+  padding: 1px 7px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
 }
 .pxm-price {
   display: inline-flex;

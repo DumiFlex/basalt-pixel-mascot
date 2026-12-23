@@ -118,20 +118,29 @@ export function roomFor(save) {
 export const allowed = (thing, level) => (thing.level || 1) <= level;
 
 /* ---- coins ----
-   Outfits, colours and snacks cost 1 to 5 coins, once, for the mascot they are for. One purse for everybody. Coins come
+   Outfits, colours and snacks cost coins, once, for the mascot they are for. How many follows from how rare they are. One purse for everybody. Coins come
    from every new level of any mascot, from the first time you see each other on a day, and now and then one is found.
    What is in the purse is worked out from what was earned and what was paid, so two windows can't make it more or less. */
-export const PRICES = [1, 2, 3, 4, 5],
-  MASCOT_PRICE = 5,
+export const RARITY = {
+  common: { price: 1, colour: '#667085', ink: '#ffffff', from: 2 },
+  uncommon: { price: 2, colour: '#2e7d4f', ink: '#ffffff', from: 4 },
+  rare: { price: 3, colour: '#2b6cb0', ink: '#ffffff', from: 6 },
+  epic: { price: 5, colour: '#7c3fc4', ink: '#ffffff', from: 8 },
+  legendary: { price: 8, colour: '#f2b632', ink: '#2a1c04', from: 9 },
+};
+const TIERS = Object.keys(RARITY);
+export const MASCOT_PRICE = 5,
   /* one more than this a day, at most, on top of the one that is there every day */
   LUCKY = 1;
 export const KINDS = ['wear', 'colours', 'foods'];
 /* a level brings one coin, every fifth one three */
 export const levelCoins = level => level - 1 + 2 * Math.floor(level / 5);
-/* packs from before the coins say from which level on */
-export const priceOf = thing => Math.min(5, thing.price ?? (thing.level > 1 ? [1, 1, 2, 2, 3, 3, 4][thing.level - 2] || 5 : 0));
-/* from which level on something of that price was open before there were coins */
-const ONCE = [1, 2, 4, 6, 8, 9];
+/* what comes with the mascot has no rarity of its own: it is common, and costs nothing */
+export const rarityOf = thing => (Object.hasOwn(RARITY, thing.rarity || '') ? thing.rarity : 'common');
+export const priceOf = thing => (thing.rarity ? RARITY[rarityOf(thing)].price : 0);
+/* the way they hang in a shop: what is there from the start, then from common to legendary */
+export const byRarity = list =>
+  [...list].sort((a, b) => !!priceOf(a) - !!priceOf(b) || TIERS.indexOf(rarityOf(a)) - TIERS.indexOf(rarityOf(b)));
 export const keyOf = (kind, id) => `${kind}:${id}`;
 export const bought = (kind, thing, own, settings) => settings.unlocked || !priceOf(thing) || keyOf(kind, thing.id) in own.bought;
 export const purse = save =>
@@ -345,7 +354,7 @@ export function cleanSave(raw, packs) {
       ? paid(q.bought, k => k in all)
       : Object.fromEntries(
           Object.entries(all)
-            .filter(([, x]) => priceOf(x) && levelOf(own.xp) >= (x.level || ONCE[priceOf(x)]))
+            .filter(([, x]) => priceOf(x) && levelOf(own.xp) >= (x.level || RARITY[rarityOf(x)].from))
             .map(([k]) => [k, 0]),
         );
   }

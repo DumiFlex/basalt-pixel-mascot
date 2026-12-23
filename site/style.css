@@ -50,6 +50,9 @@ footer{border-top:1px solid var(--line);padding-block:26px 40px}footer p{font-si
 #wear .slot > span { padding-top: 11px; }
 #wear .slot > div { display: flex; flex-wrap: wrap; gap: 8px; color: var(--ink); }
 #wear button { display: flex; align-items: center; gap: 10px; padding: 5px 14px 5px 9px; }
+.tier { padding: 2px 8px; border-radius: 10px; font-size: 12px; font-style: normal; font-weight: 600; line-height: 1.4; }
+#wear .tiers { margin: 4px 0 0; max-width: none; color: var(--mut); font-size: 15px; line-height: 2; }
+#wear .tiers .tier { margin-left: 8px; white-space: nowrap; }
 #wear canvas { height: 38px; width: auto; }
 #wear .mix { min-height: 44px; margin-bottom: 12px; padding-inline: 16px; background: none; box-shadow: inset 0 0 0 2px var(--line); }
 .tools { display: grid; gap: 14px; margin: 20px 0 16px; }

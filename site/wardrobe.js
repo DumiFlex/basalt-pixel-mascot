@@ -1,5 +1,5 @@
 /* Outfits as buttons with a picture, in the groups that go together: one of each group can be on at a time. */
-import { paint } from '../dist/pixel-mascots.mjs';
+import { RARITY, byRarity, paint, rarityOf } from '../dist/pixel-mascots.mjs';
 
 const NAMES = { head: 'Head', neck: 'Neck', hand: 'Hand', full: 'Costumes' },
   one = l => l[Math.floor(Math.random() * l.length)];
@@ -24,6 +24,14 @@ export function portrait(pack, wear, colour = pack.colours?.[0]?.id) {
   c.ariaHidden = 'true';
   return c;
 }
+/* how rare it is, in the colour of that */
+export function tier(thing, name = rarityOf(thing)) {
+  const e = document.createElement('i');
+  e.className = 'tier';
+  e.textContent = name[0].toUpperCase() + name.slice(1);
+  Object.assign(e.style, { background: RARITY[name].colour, color: RARITY[name].ink });
+  return e;
+}
 export function wardrobe(box, pack, { button, isOn, putOn, legend = 'Outfit' }) {
   const slotted = Object.values(pack.slots || {}).flat(),
     groups = pack.slots
@@ -45,12 +53,13 @@ export function wardrobe(box, pack, { button, isOn, putOn, legend = 'Outfit' }) 
     f.role = 'group';
     f.ariaLabel = l.textContent = name;
     row.append(
-      ...list.map(w => {
+      ...byRarity(list).map(w => {
         const b = button(w.name, () => {
           putOn(w.id);
           mark();
         });
         b.prepend(portrait(pack, w.id));
+        b.append(tier(w));
         all.push([b, w.id]);
         return b;
       }),
@@ -67,6 +76,13 @@ export function wardrobe(box, pack, { button, isOn, putOn, legend = 'Outfit' }) 
     mark();
   });
   mix.className = 'mix';
+  const legendOf = document.createElement('p');
+  legendOf.className = 'tiers';
+  legendOf.append(
+    'In the plugin you buy these with coins: ',
+    ...Object.entries(RARITY).flatMap(([k, r]) => [tier(null, k), ` ${r.price} `]),
+  );
+  box.append(legendOf);
   box.prepend(mix);
   mark();
   return mark;
