@@ -1,46 +1,60 @@
-# Basalt's mascot in pixels
+# Pixel mascots
 
-A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95/basalt), a local inference engine.
+Small living mascots, drawn in code. No images, no libraries.
 
-<p><img src="gifs/hello.gif" width="280" alt="Waving hello"> <img src="gifs/crew.gif" width="280" alt="Running the pebble crew"> <img src="gifs/slam.gif" width="280" alt="Shaking the ground"></p>
+**[See them live](https://dumiflex.github.io/pixel-mascots/)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
 
-**[See it live](https://dumiflex.github.io/pixel-mascots/)**: click it, throw it, send it a message, click what it brings you, or leave it alone and watch.
+## Cobble
 
-There are 93 animations: waiting, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, ten easter eggs and more. Each one is also a GIF in [`gifs/`](gifs).
+A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95/basalt), a local inference engine. "Cobble" is a nickname for this version only.
+
+<p><img src="mascots/cobble/gifs/hello.gif" width="280" alt="Waving hello"> <img src="mascots/cobble/gifs/crew.gif" width="280" alt="Running the pebble crew"> <img src="mascots/cobble/gifs/slam.gif" width="280" alt="Shaking the ground"></p>
+
+There are 93 animations: waiting, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, ten easter eggs and more. Each one is also a GIF in [`mascots/cobble/gifs/`](mascots/cobble/gifs).
 
 ## Use it
 
-`mascot.js` is one file with no images and no libraries.
+[`mascots/cobble/art.js`](mascots/cobble/art.js) is all you need.
 
 ```html
-<canvas id="wizard" style="width:300px; image-rendering:pixelated"></canvas>
-<script src="mascot.js"></script>
+<canvas id="cobble" style="width:300px; image-rendering:pixelated"></canvas>
+<script src="art.js"></script>
 <script>
-  const wizard = new Mascot(document.getElementById('wizard'));
+  const cobble = new Mascot(document.getElementById('cobble'));
 
-  wizard.play('think', { cycles: 0 });   // loops until you play something else
-  wizard.play('fireworks').then(() => wizard.play('idle', { cycles: 0 }));
+  cobble.play('think', { cycles: 0 });   // loops until you play something else
+  cobble.play('fireworks').then(() => cobble.play('idle', { cycles: 0 }));
 </script>
 ```
 
 - `play(name, options)` glides into an animation and returns a promise that resolves when it ends. `cycles` is how many times a looping one runs, and `0` means until the next `play`.
 - `look(x, y)` turns the eyes while waiting. Both go from -1 to 1.
-- `new Mascot(canvas, { outfit: 'santa' })` dresses it for winter. The outfits are `plain`, `santa`, `frost` and `woolly`, each with its own staff. Set `wizard.opts.outfit` to change it later.
-- `wizard.opts.speed = 1.5` plays everything faster.
+- `new Mascot(canvas, { outfit: 'santa' })` dresses it for winter. The outfits are `plain`, `santa`, `frost` and `woolly`, each with its own staff. Set `cobble.opts.outfit` to change it later.
+- `cobble.opts.speed = 1.5` plays everything faster.
 - `ANIMS` lists every name.
 - The canvas is 100 x 80 pixels. Scale it by whole numbers to keep the pixels even.
 - People who ask their system for less motion get still poses.
 
-## Files
+## Folders
 
-| File | What it is |
+| Folder | What is in it |
 | --- | --- |
-| `mascot.js` | The drawing, the animations and the player |
-| `stage.js`, `index.html` | The live page |
-| `gifs/` | Every animation, with a transparent background |
+| [`mascots/`](mascots) | One folder per mascot: `art.js` (drawing, animations, player) and `gifs/` with a transparent background |
+| [`site/`](site) | The live page's script, styles and pictures; `index.html` stays in the root for GitHub Pages |
+| [`tools/`](tools) | Checks an animation for jumps and clipping, draws contact sheets, makes the GIFs |
 
 To run the page on your computer, open `index.html` in a browser.
 
+## Tools
+
+They need Node, and Python with Pillow and NumPy for the pictures.
+
+```bash
+node tools/check.js cobble                      # jumps, pop-ins, clipping, stray holes, per animation
+python tools/sheet.py cobble hello:0:20 wave    # frames side by side in sheet.png
+python tools/gifs.py cobble                     # every GIF again
+```
+
 ## Credits
 
-This is fan art. The character belongs to the Basalt project, and this repository is not an official part of it. The code is under the [MIT license](LICENSE).
+Cobble is fan art. The character belongs to the Basalt project, and this repository is not an official part of it. The code is under the [MIT license](LICENSE).
