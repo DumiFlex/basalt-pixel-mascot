@@ -8,10 +8,11 @@ Object.assign(kit.ITEMS, {
   lily: (d, x, y) => { kit.part(d, l => kit.ell(l, x, y - 1, 7, 2.2), ['#2c7a4b', '#46b06a', '#8fdc95'], { tidy: false }); kit.part(d, l => kit.ell(l, x + 2, y - 4, 2.4, 2), ['#e77fa4', '#ffb9d1', '#fff2f7'], { tidy: false }); },
   basket: (d, x, y) => { kit.pup(d, x, y - 3, 0, { kind: 1, lie: 1 }); kit.part(d, l => kit.poly(l, [[x - 9, y - 5], [x + 10, y - 5], [x + 8, y + .9], [x - 7, y + .9]]), ['#a8742f', '#d8a868', '#f2d29a'], { tidy: false }); },
 });
-/* pictures of their own, for the secrets: another bird, a little one, a yuzu */
+/* pictures of their own, for the secrets: another bird, a little one, a yuzu, a little one that swims */
 const middle = fn => { const l = kit.layer(); fn(l); return l; };
 const SOLO = {
   bird: (f, o = {}) => middle(l => kit.birdie(l, 36, 25, FURS[o.colour || 'sand'][3], { flap: o.fly ? .55 + .5 * Math.sin(f * 1.7) : 0, air: !!o.fly, eye: o.fly || f % 60 > 3 ? 'open' : 'shut' })), pup: (f, o = {}) => middle(l => kit.pup(l, 36, 27, f, { kind: o.look || 0, walk: true })),
+  swim: (f, o = {}) => middle(l => { kit.pup(l, 36, 27, f, { kind: o.look || 0, lie: true }); for (let i = (26 + own.OY) * own.W; i < l.length; i++) l[i] = null; }),
   yuzu: (f, o = {}) => middle(l => (o.gold ? kit.part(l, q => kit.ell(q, 36, 20, 4.4, 4.2), ['#c98a1b', '#ffe066', '#ffffff']) : kit.ITEMS.yuzu(l, 36, 23))),
 };
 Object.assign(own, {
