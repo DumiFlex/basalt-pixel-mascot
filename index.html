@@ -18,8 +18,9 @@ header .in{padding-block:26px 20px;display:flex;justify-content:space-between;al
 #scene{position:absolute;inset:0;width:100%;height:100%}
 #msgs{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(760px,100%);padding:18px 16px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 #msgs div{background:#38303af2;border-radius:4px;padding:8px 13px;width:fit-content;max-width:min(78%,520px);overflow-wrap:anywhere}#msgs .me{align-self:end;background:#8a3214}#msgs .st{background:none;color:var(--gold);padding-block:2px}
-#me{position:absolute;left:0;top:0;z-index:2;cursor:grab;touch-action:none;will-change:transform}#me.behind{z-index:1}#me.held{cursor:grabbing;z-index:5}
-.thing{position:absolute;z-index:2;background:none;padding:0}.thing:hover{filter:brightness(1.15)}.pet{position:absolute;left:0;top:0;z-index:2;pointer-events:none}
+#snow{position:absolute;left:0;top:0;width:100%;pointer-events:none}#me,#hit{position:absolute;left:0;top:0;z-index:2;will-change:transform}#me{pointer-events:none}#hit{z-index:4;cursor:grab;touch-action:none;clip-path:polygon(34% 0,68% 0,86% 20%,94% 52%,88% 82%,76% 100%,24% 100%,12% 82%,4% 52%,16% 26%)}#me.behind,#me.behind+#hit{z-index:1}#me.held{z-index:5}#me.held+#hit{cursor:grabbing}
+.brick,.puff{position:absolute;z-index:1;pointer-events:none}.puff{z-index:6;animation:up .9s ease-out forwards}@keyframes up{to{transform:translateY(-40px);opacity:0}}.pin{position:absolute;z-index:1;width:44px;height:44px;margin:-22px 0 0 -22px;background:none;border-radius:50%}
+.thing{position:absolute;z-index:2;background:none;padding:0}.thing:hover{filter:brightness(1.15)}.pet{position:absolute;left:0;top:0;z-index:3;cursor:pointer}fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:12px}legend{float:left;padding:0 6px 0 0;color:var(--mut)}#wear label{min-height:44px;background:var(--s2);border-radius:4px;padding:8px 15px;display:flex;align-items:center;gap:9px;cursor:pointer}#wear label:hover{background:var(--line)}#wear input{accent-color:var(--lava);width:18px;height:18px;margin:0}#wear label:has(:checked){background:#8a3214}
 .box{position:absolute;inset:auto 0 0;height:74px;z-index:3;background:#38303a;border-top:4px solid #5a5b67;display:flex;gap:10px;align-items:center;justify-content:center;padding:0 16px}
 .box input{flex:1;max-width:660px;height:46px;border:0;border-radius:4px;background:#211c22;padding:0 14px;font-size:16px}.box input::placeholder{color:#a3979e}.box button,.main{height:46px;background:var(--lava);color:#2a1006;font-weight:700;border-radius:4px;padding:0 20px}
 .do{display:flex;flex-wrap:wrap;gap:8px;padding-block:18px 10px}.do button,.do label{min-height:44px;background:var(--s2);border-radius:4px;padding:8px 15px;display:flex;align-items:center;gap:9px;cursor:pointer}.do button:hover,.do label:hover{background:var(--line)}.do input{accent-color:var(--lava);width:18px;height:18px;margin:0}
@@ -34,11 +35,11 @@ footer{border-top:1px solid var(--line);padding-block:26px 40px}footer p{font-si
 @media(max-width:760px){.row,.two{grid-template-columns:minmax(0,1fr)}.g{grid-template-columns:1fr 1fr}.stage{height:500px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<header><div class="in"><div><h1>Basalt's mascot in pixels</h1><p>Click for hearts, keep clicking for trouble, or pick the little wizard up and let go.</p></div><p><a href="#all">See every animation</a> &nbsp; <a href="#use">Use it</a></p></div></header>
+<header><div class="in"><div><h1>Basalt's mascot in pixels</h1><p>Click for hearts, keep clicking for trouble, or pick the little wizard up and throw it. Whatever it brings you can be clicked.</p></div><p><a href="#all">See every animation</a> &nbsp; <a href="#use">Use it</a></p></div></header>
 <main>
-<div class="stage" id="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="msgs" aria-live="polite"></div><canvas id="me" role="img" aria-label="A small rock wizard with a big orange hat and a crystal staff"></canvas>
+<div class="stage" id="stage"><canvas id="scene" aria-hidden="true"></canvas><canvas id="snow" aria-hidden="true"></canvas><div id="msgs" aria-live="polite"></div><canvas id="me" role="img" aria-label="A small rock wizard with a big orange hat and a crystal staff"></canvas><div id="hit" aria-hidden="true"></div>
 <form class="box" id="box"><input id="txt" aria-label="Message" placeholder="Send a message and watch" autocomplete="off" maxlength="200"><button>Send</button></form></div>
-<div class="in"><div class="do" id="do"></div><p class="note">The replies are pretend: no model is running here. Leave the wizard alone and it finds something to do.</p></div>
+<div class="in"><div class="do" id="do"></div><fieldset id="wear"><legend>Outfit</legend><label><input type="radio" name="wear" value="plain" checked>Wizard hat</label><label><input type="radio" name="wear" value="santa">Santa hat, candy cane</label><label><input type="radio" name="wear" value="frost">Snowed-in hat, ice staff</label><label><input type="radio" name="wear" value="woolly">Woolly hat, lantern</label></fieldset><p class="note">The replies are pretend: no model is running here. Leave the wizard alone and it finds something to do.</p></div>
 <section class="band alt" id="all"><div class="in"><h2>Every animation</h2><p>All <span id="count"></span> of them. Click one to play it on the stage, or take it as a GIF.</p><div id="rows" style="margin-top:22px"></div></div></section>
 <section class="band" id="use"><div class="in two"><div><h2>Use it</h2><p>One file, no images and no libraries. It draws on a canvas, glides from one animation to the next, and holds still for people who turn animations off.</p><div class="sizes" id="sizes"></div></div>
 <div><pre id="code">&lt;canvas id="wizard" style="width:252px; image-rendering:pixelated"&gt;&lt;/canvas&gt;
@@ -48,8 +49,9 @@ footer{border-top:1px solid var(--line);padding-block:26px 40px}footer p{font-si
 
   wizard.play('think', { cycles: 0 });   // until you say otherwise
   wizard.play('work',  { cycles: 0 });
+  wizard.opts.outfit = 'santa';          // or frost, woolly, plain
   wizard.play('fireworks').then(() =&gt; wizard.play('idle', { cycles: 0 }));
 &lt;/script&gt;</pre><button class="main" id="copy">Copy</button></div></div></section>
 </main>
 <footer><div class="in"><p>Fan art of the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>, a local inference engine. The character belongs to the Basalt project. This page is not an official part of it. Made by <a href="https://github.com/DumiFlex">DumiFlex</a>.</p></div></footer>
-<script src="mascot.js"></script><script src="stage.js"></script></body></html>
+<script src="mascot.js?v=2"></script><script src="stage.js?v=2"></script></body></html>

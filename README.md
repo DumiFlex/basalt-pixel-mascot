@@ -2,11 +2,11 @@
 
 A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95/basalt), a local inference engine.
 
-<p><img src="gifs/hello.gif" width="252" alt="Waving hello"> <img src="gifs/work.gif" width="252" alt="Sending out tokens"> <img src="gifs/pop.gif" width="252" alt="Erupting"></p>
+<p><img src="gifs/hello.gif" width="252" alt="Waving hello"> <img src="gifs/crew.gif" width="252" alt="Running the pebble crew"> <img src="gifs/slam.gif" width="252" alt="Shaking the ground"></p>
 
-**[See it live](https://dumiflex.github.io/basalt-pixel-mascot/)**: click it, pick it up, send it a message, or leave it alone and watch.
+**[See it live](https://dumiflex.github.io/basalt-pixel-mascot/)**: click it, throw it, send it a message, click what it brings you, or leave it alone and watch.
 
-There are 52 animations: waiting, loading a model, thinking, writing, using tools, done, failed, asleep and more. Each one is also a GIF in [`gifs/`](gifs).
+There are 71 animations: waiting, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep and more. Each one is also a GIF in [`gifs/`](gifs).
 
 ## Use it
 
@@ -25,7 +25,8 @@ There are 52 animations: waiting, loading a model, thinking, writing, using tool
 
 - `play(name, options)` glides into an animation and returns a promise that resolves when it ends. `cycles` is how many times a looping one runs, and `0` means until the next `play`.
 - `look(x, y)` turns the eyes while waiting. Both go from -1 to 1.
-- `new Mascot(canvas, { santa: true })` puts on the winter hat.
+- `new Mascot(canvas, { outfit: 'santa' })` dresses it for winter. The outfits are `plain`, `santa`, `frost` and `woolly`, each with its own staff. Set `wizard.opts.outfit` to change it later.
+- `wizard.opts.speed = 1.5` plays everything faster.
 - `ANIMS` lists every name.
 - The canvas is 84 x 70 pixels. Scale it by whole numbers to keep the pixels even.
 - People who ask their system for less motion get still poses.
