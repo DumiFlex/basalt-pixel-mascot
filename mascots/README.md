@@ -1,0 +1,111 @@
+# Adding a mascot
+
+A mascot is a folder here with up to three plain scripts. `npm run build` finds every folder that has a `pack.js`, and nothing outside the folder has to change.
+
+| File | What is in it |
+| --- | --- |
+| `art.js` | The drawings and animations. It can also work alone on a page with a script tag |
+| `secrets.js` | Optional: secrets that need more than one animation |
+| `pack.js` | What the player needs to know, left in `PIXEL_MASCOTS.<id>` |
+
+The three share one scope, in that order, so `pack.js` can use whatever `art.js` declares. Nothing leaks to other mascots.
+
+Then run:
+
+```bash
+npm install
+npm run build
+npm test                          # is everything there, can every picture be drawn
+node tools/check.js <id>          # jumps, pop-ins and clipping, per animation
+```
+
+To see it move, serve the repository (`python -m http.server`) and open `tools/play.html`.
+
+## The pack
+
+```js
+PIXEL_MASCOTS.pip = {
+  id: 'pip', name: 'Pip', about: 'A small bird',
+  W: 100, H: 80,                       // size of a drawing
+  feet: { x: 50, y: 70 },              // where it touches the ground
+  body: { w: 30, h: 40, over: 8 },     // what you can press; over: how far a hat sticks out above it
+  turn: 'dir',                         // 'dir': draw() gets dir and turns by itself. 'flip': the player mirrors it
+  faces: 1,                            // with 'flip': the way the drawings look, 1 is right
+
+  anims: { hop: { name: 'Hopping', group: 'Moving', once: false } },
+  draw: (id, frame, options) => pixels,   // W * H colours, null where nothing is
+  total: (id, cycles) => frames, intro: id => frames, outro: id => frames, fps: id => number,
+  // intro and outro: getting a prop out and putting it away again
+
+  states, moves, foods, things, thing, wear, colours, dress, secrets, achievements, sayings, little,
+};
+```
+
+`draw` gets `cycles`, `dir`, `lx` and `ly` (where to look, -1 to 1), `item` (what it holds), `from` and `mix` (the last drawing and how far to have moved on from it, for smooth changes), and whatever `dress` returned.
+
+### `states`
+
+Lists of animation ids. One is picked at random; repeat one to see it more often.
+
+| When | States |
+| --- | --- |
+| Alone | `idle` `quiet` `moment` `hungry` `full` `asleep` `waking` `hello` `meet` |
+| Chat status | `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` |
+| Your hand | `tap` `tickle` `drag` `air` `land` `kick` |
+| Things and levels | `give` `take` (optional) `growing` |
+
+`quiet` is what plays while you type or in quiet mode, so keep it calm. `hungry` moments are jokes: a mascot never suffers or begs.
+
+### `moves`
+
+`{ walk: { id, speed, rate } }`. `speed` is how many drawn pixels it moves per frame, so make it match the feet. `walk` and `carry` are needed. `run` is used for longer ways. Any other one turns up now and then on a stroll, and may have a `level`, a list of outfits in `wear`, or `hidden: true` for secrets only.
+
+A mascot that can hang from the top has `hang: { feet, up, walk, states }` as well.
+
+### Things, food and looks
+
+- `things`: `{ id, name, use }`. `use` is an animation id or a scene (see below). `gives: 'snack'` or `'friend'` and `says: true` add something to it. Every thing must do something.
+- `foods`: `{ id, name, eat, level }`
+- `thing(id)`: the picture of either one, as `{ w, h, px }`
+- `wear` and `colours`: `{ id, name, level, season: 'christmas' }`, colours also with a `swatch`. The first outfit is the one it starts with
+- `dress(wear, colour)`: the options `draw` gets for that look
+- `sayings`: lines for things with `says`
+
+### `secrets`
+
+`{ id, name, hint, play }`. Without `play` the animation with the same id runs. The name is shown once found, the hint before that.
+
+- `level`, `wear`, `needs: 'ceiling'`: only then
+- `on: 'wall'` or `'space'`: found by throwing it there
+- `byHand: true`: the scene calls `s.found()` itself, for a secret you have to do something for
+
+A `play` function gets a stage:
+
+```js
+play: async s => {
+  await s.walk(s.inside(s.pet.x + 80));
+  const friend = s.little();
+  await friend.rise();
+  await s.play('wave');
+  s.burst(s.pet.x, s.ground.y - 60, ['#fff', '#ffd45e']);
+}
+```
+
+All it can do is in [`player/scene.js`](../player/scene.js). Whatever a scene puts on the stage goes away by itself when it ends or is interrupted.
+
+### `achievements`
+
+Every mascot gets the common ones from [`player/book.js`](../player/book.js). Add your own as `{ id, name, how, when }`, where `when` is one of:
+
+| `when` | Reached |
+| --- | --- |
+| `{ count: 'tap', of: 100 }` | a counter gets there |
+| `{ each: ['item:mug', 'item:star'] }` | all of these happened |
+| `{ secretsOf: ['pass', 'moai'] }` | these secrets are found |
+| `{ secrets: 5 }` `{ level: 5 }` `{ days: 7 }` | as many as that |
+
+Counters: `tap` `wake` `play` `feed` `done` `crew`, and `feed:<food>`, `item:<thing>`, `wear:<outfit>`, `anim:<animation>`.
+
+### `little`
+
+The small ones that stand for subagents and help in secrets: `{ names, w, h, feet, gap, scale, speed, fps, total(i, state), draw(i, state, frame, options) }`. The states are `resting` `walking` `working` `done` `happy` `jumping`.

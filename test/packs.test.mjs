@@ -1,0 +1,107 @@
+/* Every mascot has all the player asks for, and every picture in it can be drawn. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { packs } from '../dist/pixel-mascots.mjs';
+import { reach } from '../player/book.js';
+
+const STATES = [
+  'idle',
+  'quiet',
+  'moment',
+  'thinking',
+  'writing',
+  'tool',
+  'subagents',
+  'calling',
+  'thanks',
+  'compacting',
+  'waiting',
+  'done',
+  'failed',
+  'asleep',
+  'waking',
+  'tap',
+  'tickle',
+  'hungry',
+  'full',
+  'kick',
+  'growing',
+  'hello',
+  'meet',
+  'give',
+  'drag',
+  'air',
+  'land',
+];
+const drawn = (px, w, h) => {
+  assert.equal(px.length, w * h);
+  assert.ok(px.some(Boolean), 'empty picture');
+};
+const unique = l => assert.equal(new Set(l).size, l.length, `twice in: ${l}`);
+
+for (const p of packs)
+  test(p.id, async t => {
+    const known = id => assert.ok(p.anims[id], `no animation called ${id}`);
+    await t.test('states and moves', () => {
+      for (const s of STATES) assert.ok(p.states[s]?.length, `nothing for "${s}"`);
+      for (const l of [p.states, p.hang?.states || {}]) Object.values(l).flat().forEach(known);
+      for (const m of ['walk', 'carry']) assert.ok(p.moves[m], m);
+      for (const m of Object.values(p.moves)) {
+        known(m.id);
+        assert.ok(m.speed > 0);
+      }
+    });
+    await t.test('things, food, outfits and colours', () => {
+      for (const l of ['things', 'foods', 'wear', 'colours', 'secrets', 'achievements']) unique(p[l].map(x => x.id));
+      for (const x of [...p.things, ...p.foods]) {
+        const pic = p.thing(x.id);
+        drawn(pic.px, pic.w, pic.h);
+        assert.ok(x.name);
+      }
+      for (const x of p.things)
+        assert.ok(typeof x.use === 'function' || x.gives === 'friend' || p.anims[x.use], `${x.id} does nothing`);
+      for (const x of p.foods) known(x.eat);
+      for (const w of p.wear) for (const c of p.colours) drawn(p.draw(p.states.idle[0], 0, p.dress(w.id, c.id)), p.W, p.H);
+      assert.equal(p.wear[0].level || 1, 1);
+    });
+    await t.test('secrets and achievements', () => {
+      const own = { n: {}, secrets: [], badges: [], xp: 0, days: 0 };
+      for (const s of p.secrets) {
+        assert.ok(s.name && s.hint, s.id);
+        if (typeof s.play !== 'function' && !s.on) known(s.play || s.id);
+      }
+      for (const a of p.achievements) {
+        assert.ok(a.name && a.how, a.id);
+        const [n, of] = reach(p, own, a.when);
+        assert.ok(of > 0 && n < of, `${a.id} can't be reached, or is free`);
+        for (const s of a.when.secretsOf || [])
+          assert.ok(
+            p.secrets.some(x => x.id === s),
+            `${a.id}: ${s}`,
+          );
+        for (const k of [a.when.count, ...(a.when.each || [])]) if (k?.startsWith('anim:')) known(k.slice(5));
+      }
+    });
+    await t.test('every animation draws from start to end', () => {
+      const o = p.dress(p.wear[0].id, p.colours[0].id);
+      for (const id in p.anims) {
+        const n = p.total(id);
+        assert.ok(n > 0 && p.fps(id) > 0, id);
+        const all = [0, n >> 2, n >> 1, n - 1].map(f => p.draw(id, f, o));
+        for (const px of all) assert.equal(px.length, p.W * p.H);
+        assert.ok(
+          all.some(px => px.some(Boolean)),
+          `${id} shows nothing`,
+        ); // one that hides may end empty
+      }
+    });
+    await t.test('the little ones', () => {
+      const l = p.little;
+      l.names.forEach((_, i) => {
+        for (const s of ['resting', 'walking', 'working', 'done', 'happy', 'jumping']) {
+          const pic = l.draw(i, s, 3, { dir: 1 });
+          drawn(pic.px || pic, pic.w || l.w, pic.h || l.h);
+        }
+      });
+    });
+  });

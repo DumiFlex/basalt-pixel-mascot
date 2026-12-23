@@ -1,0 +1,372 @@
+/* Everything on one transparent layer over a page: the mascots, their helpers, the things they bring and the ball.
+   It knows nothing about the page it is on, and nothing about any one mascot. */
+import { el, now, cellOf } from './util.js';
+import { MAX_SNACKS, XP, allowed, inQuietHours, levelOf, one, unlocks } from './rules.js';
+import { collect, watched } from './book.js';
+import { Pet } from './pet.js';
+import { Crew } from './little.js';
+import { Ball, Things } from './things.js';
+
+/* what a mascot must never stand in front of for long */
+const CONTROLS =
+  'button, input, select, textarea, [role=button], [role=radio], [role=checkbox], [role=option], [role=menuitem], [role=tab], [contenteditable=true]';
+const CELL = { small: 1, medium: 1.5, large: 2, huge: 3 };
+export class World {
+  /* places: [{ id, elements(), hang }] in the order they are preferred. 'floor' and 'ceiling' are the edges of the layer and are always there. */
+  constructor({
+    layer,
+    packs,
+    places,
+    settings,
+    save,
+    t,
+    onSave = () => {},
+    onPanel = () => {},
+    onOpen = () => {},
+    homeSide = () => 'right',
+  }) {
+    Object.assign(this, {
+      layer,
+      packs,
+      places,
+      settings,
+      save,
+      t,
+      onSave,
+      onPanel,
+      onOpen,
+      homeSide,
+      pets: [],
+      littles: new Set(),
+      toy: null,
+      gone: false,
+      touched: now(),
+      typed: -1e9,
+      last: now(),
+      thought: 0,
+      looks: Math.floor(Math.random() * 60),
+      state: { state: 'idle', helpers: [], waiting: null },
+      ids: new WeakMap(),
+      count_: 0,
+      tops: {},
+    });
+    this.still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.watched = Object.fromEntries(packs.map(p => [p.id, watched(p)]));
+    this.things = new Things(this);
+    this.crew = new Crew(this);
+    this.offs = [];
+    const on = (name, fn, o) => {
+        addEventListener(name, fn, o);
+        this.offs.push(() => removeEventListener(name, fn, o));
+      },
+      touch = () => {
+        this.touched = now();
+      };
+    layer.onmousedown = e => e.preventDefault(); // a click on a mascot never takes the cursor out of what you are typing
+    on(
+      'pointermove',
+      e => {
+        touch();
+        const b = layer.getBoundingClientRect();
+        this.look = { x: e.clientX - b.left, y: e.clientY - b.top };
+        this.yield(e);
+      },
+      { passive: true },
+    );
+    on('pointerdown', touch, { passive: true });
+    on('keydown', touch, true);
+    on(
+      'input',
+      () => {
+        touch();
+        this.typed = now();
+      },
+      true,
+    );
+    const tick = t2 => {
+      this.raf = requestAnimationFrame(tick);
+      this.step(t2);
+    };
+    this.apply(settings);
+    this.raf = requestAnimationFrame(tick);
+  }
+  /* ---- settings ---- */
+  apply(s) {
+    this.settings = s;
+    this.unit = cellOf(CELL[s.size]);
+    this.layer.classList.toggle('pxm-through', s.through);
+    this.layer.classList.toggle('pxm-hidden', this.mode() === 'hidden');
+    this.measured = 0;
+    for (const p of [...this.pets])
+      if (!s.pets.includes(p.id)) {
+        p.remove();
+        this.pets.splice(this.pets.indexOf(p), 1);
+        this.things.set.forEach(t => {
+          if (t.pet === p) this.things.lift(t, true);
+        });
+      }
+    for (const pack of this.packs)
+      if (s.pets.includes(pack.id) && !this.pets.some(p => p.id === pack.id)) {
+        const p = new Pet(this, pack);
+        this.pets.push(p);
+        p.x = p.homeX();
+        p.react(this.state.state);
+      }
+    for (const p of this.pets) p.dressUp();
+    this.things.trim(s.things);
+    this.sync();
+  }
+  mode() {
+    const s = this.settings;
+    return s.quiet !== 'off' ? s.quiet : inQuietHours(s, new Date()) ? 'peek' : 'off';
+  }
+  calm() {
+    return this.mode() !== 'off' || (this.settings.quietTyping && now() - this.typed < 2500);
+  }
+  /* ---- places, measured once per screen frame ---- */
+  surfaces() {
+    if (this.measured === this.last) return this.all;
+    this.measured = this.last;
+    const b = this.layer.getBoundingClientRect(),
+      out = [],
+      add = (place, key, x0, x1, y, hang) => out.push({ place, key, x0, x1, y, hang: !!hang });
+    for (const p of this.places)
+      for (const e of p.elements?.() || []) {
+        const r = e.isConnected ? e.getBoundingClientRect() : null;
+        if (!r || r.width < 60 || r.right < b.left + 60 || r.left > b.right - 60) continue;
+        const y = (p.hang ? r.bottom : r.top) - b.top;
+        if (y < 0 || y > b.height + 1 || (!p.hang && y < 40)) continue;
+        let n = this.ids.get(e);
+        if (!n) this.ids.set(e, (n = ++this.count_));
+        add(p.id, `${p.id}#${n}`, Math.max(0, r.left - b.left), Math.min(b.width, r.right - b.left), y, p.hang);
+      }
+    add('floor', 'floor', 0, b.width, b.height);
+    add('ceiling', 'ceiling', 0, b.width, 0, true);
+    return (this.all = out);
+  }
+  surface(key) {
+    return this.surfaces().find(s => s.key === key);
+  }
+  /* where this mascot may be right now, best first */
+  standing(pet) {
+    const l = this.surfaces().filter(s => this.settings.places.includes(s.place) && (!s.hang || pet.pack.hang));
+    return l.some(s => !s.hang) ? l : [...l, this.surface('floor')];
+  }
+  /* the control of the page at this point of the layer, whatever of ours is in front of it */
+  control(x, y) {
+    const b = this.layer.getBoundingClientRect(),
+      e = document.elementsFromPoint?.(x + b.left, y + b.top).find(q => !this.layer.contains(q));
+    return e?.closest(CONTROLS) || null;
+  }
+  /* a control right under the pointer goes first: the mascot in front of it turns see-through and lets the click pass */
+  yield(e) {
+    for (const p of this.pets) {
+      const l = this.look,
+        on =
+          !p.held &&
+          Math.abs(l.x - p.x) < p.half + 6 &&
+          Math.abs(l.y - p.y) < (p.pack.body.h + (p.pack.body.over ?? 8)) * p.cell + 6 &&
+          !e.buttons &&
+          !!this.control(l.x, l.y);
+      if (on !== p.yields) {
+        p.yields = on;
+        p.root.classList.toggle('pxm-yield', on);
+      }
+    }
+  }
+  /* would it hide a control there? */
+  covers(p, x, s, talk = true) {
+    const high = p.pack.body.h * p.cell,
+      wide = p.half * 0.85;
+    for (const up of [0.12, 0.5, 0.92, 1 + (p.pack.body.over ?? 8) / p.pack.body.h])
+      for (const side of [-1, 0, 1]) if (this.control(x + side * wide, s.hang ? s.y + high * up : s.y - high * up)) return true;
+    const b = p.asking && p.bubble;
+    if (!b || !talk) return false;
+    const at = p.bubbleAt(x, s);
+    return [0.1, 0.5, 0.9].some(k => [0.15, 0.85].some(m => this.control(at.x + k * b.offsetWidth, at.y + m * b.offsetHeight)));
+  }
+  /* the nearest spot on the same place where it hides nothing and nobody stands */
+  clear(p, s) {
+    const [a, b] = p.range(s),
+      l = [];
+    for (let x = a; x <= b; x += 24) l.push(x);
+    l.sort((m, n) => Math.abs(m - p.x) - Math.abs(n - p.x));
+    const free = talk => l.find(x => !this.covers(p, x, s, talk) && !this.crowded(p, x, s));
+    return free(true) ?? free(false);
+  }
+  crowded(p, x, s) {
+    return this.pets.some(q => q !== p && !q.air && q.key === s.key && Math.abs(q.x - x) < (q.half + p.half) * 0.8);
+  }
+  /* the lowest thing overhead, for secrets that need something to hang from */
+  above(x) {
+    return this.surfaces()
+      .filter(s => s.hang && x > s.x0 + 30 && x < s.x1 - 30)
+      .sort((a, b) => b.y - a.y)[0];
+  }
+  /* ---- what the host says ---- */
+  onState(s) {
+    this.state = s;
+    for (const p of this.pets) p.react(s.state);
+    this.sync();
+  }
+  onMoment(kind) {
+    const p = this.pets[0];
+    if (!p) return;
+    if (kind === 'tool') this.earn(p, 'tool');
+    if (kind === 'failed') for (const q of this.pets) q.moment('failed');
+    if (kind === 'done') {
+      const news = this.settings.snacks ? this.snack(p) : '';
+      for (const q of this.pets) {
+        q.moment('done', q === p ? news : '');
+        this.count(q, 'done');
+        this.earn(q, 'done');
+      }
+    }
+  }
+  sync() {
+    this.crew.sync(this.mode() === 'hidden' ? [] : this.state.helpers.slice(0, this.settings.helpers));
+    const p = this.pets[0],
+      w = this.state.waiting;
+    if (!p) return;
+    if (w && p.asking !== w) {
+      p.say(this.t('needsYou'), () => this.onOpen(w), 0);
+      p.asking = w;
+    } else if (!w && p.asking) p.hush();
+  }
+  nextLook() {
+    return this.looks++;
+  }
+  /* ---- progress ---- */
+  store() {
+    this.onSave(this.save);
+  }
+  snack(p) {
+    const f = one(p.pack.foods.filter(x => allowed(x, p.level)));
+    p.own.snacks[f.id] = Math.min(MAX_SNACKS, p.own.snacks[f.id] + 1);
+    this.store();
+    return this.t('snack', { name: f.name });
+  }
+  count(p, what) {
+    p.own.n[what] = (p.own.n[what] || 0) + 1;
+    this.check(p);
+  }
+  most(p, what, n) {
+    if (n > (p.own.n[what] || 0)) {
+      p.own.n[what] = n;
+      this.check(p);
+    }
+  }
+  found(p, s) {
+    if (p.own.secrets.includes(s.id)) return;
+    p.own.secrets.push(s.id);
+    this.earn(p, 'secret');
+    this.news(p, this.t('found', { name: s.name }));
+    this.check(p);
+  }
+  check(p) {
+    const l = collect(p.pack, p.own);
+    for (const a of l) {
+      this.earn(p, 'badge');
+      this.news(p, this.t('badge', { name: a.name }));
+    }
+    this.store();
+  }
+  /* news waits for its turn, so nothing talks over anything */
+  news(p, text) {
+    (p.queue ??= []).push(text);
+    if (p.telling) return;
+    p.telling = true;
+    const next = () => {
+      const s = p.queue.shift();
+      if (!s || this.gone) {
+        p.telling = false;
+        return;
+      }
+      if (p.scene || p.gone || p.air) {
+        p.queue.unshift(s);
+        setTimeout(next, 400);
+        return;
+      }
+      if (!p.asking) p.say(s, () => this.onPanel(p.id, 'finds'), 5000);
+      setTimeout(next, 5300);
+    };
+    setTimeout(next, 700);
+  }
+  earn(p, kind) {
+    const own = p.own,
+      a = levelOf(own.xp);
+    own.xp += XP[kind] || 0;
+    const b = levelOf(own.xp);
+    this.store();
+    if (b === a) return;
+    const list = unlocks(p.pack, a, b),
+      up = (tries = 0) => {
+        if (this.gone || tries > 40) return;
+        if (p.held || p.air || p.busy === 'secret' || p.busy === 'moment') setTimeout(() => up(tries + 1), 1500);
+        else p.growUp(b, list);
+      };
+    setTimeout(up, 1500);
+  }
+  /* ---- play ---- */
+  ball(pet = this.pets[0]) {
+    this.touched = now();
+    if (this.toy) {
+      this.toy.remove();
+      this.toy = null;
+    } else if (pet) {
+      if (pet.roof) pet.go(() => pet.down()); // nobody plays ball from up there
+      this.toy = new Ball(this, pet);
+    }
+  }
+  /* two of them walk up to each other and have a moment */
+  meet() {
+    const l = this.pets
+        .filter(p => !p.busy && !p.roof && p.status === 'idle')
+        .slice(0, 2)
+        .sort((a, b) => a.x - b.x),
+      [a, b] = l;
+    if (!b || a.key !== b.key) return;
+    const mid = (a.x + b.x) / 2,
+      gap = (a.half + b.half) * 0.6 + 8;
+    let there = 0;
+    l.forEach((p, i) =>
+      p.go(async () => {
+        await p.walk(mid + (i ? gap : -gap));
+        there++;
+        for (let n = 0; there < 2 && n < 80; n++) await p.wait(100);
+        p.dir = i ? -1 : 1;
+        for (let n = 0; n < 2; n++) await p.act('meet');
+        await p.walk(p.homeX());
+      }),
+    );
+  }
+  /* ---- the clock ---- */
+  step(t) {
+    const dt = Math.min(0.05, Math.max(0, (t - this.last) / 1000));
+    this.last = t;
+    if (document.hidden) return;
+    const look = this.settings.eyes && t - this.touched < 4000 ? this.look : null;
+    for (const p of [...this.pets]) p.step(t, dt, look);
+    this.crew.step(t);
+    for (const l of [...this.littles]) l.step(t);
+    this.toy?.step(dt, t);
+    this.things.step(dt);
+    if (t - this.thought < 300) return;
+    this.thought = t;
+    for (const p of this.pets) p.think(t);
+    if (this.settings.tidy) this.things.old(this.settings.tidy * 60000);
+    const hidden = this.mode() === 'hidden';
+    if (hidden !== this.layer.classList.contains('pxm-hidden')) {
+      this.layer.classList.toggle('pxm-hidden', hidden);
+      this.sync();
+    }
+  }
+  dispose() {
+    this.gone = true;
+    cancelAnimationFrame(this.raf);
+    for (const f of this.offs) f();
+    for (const p of this.pets) p.remove();
+    this.layer.replaceChildren();
+  }
+}
+export { el };

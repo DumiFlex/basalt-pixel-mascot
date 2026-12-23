@@ -1,0 +1,73 @@
+/* What the player needs to know about Cobble: which animation fits which moment, what he eats, what he brings, what he
+   can earn. The drawing is in art.js and the longer secrets are in secrets.js; the three run in one scope.
+   The format is described in ../README.md. */
+/* a small picture of its own */
+const picture = (w, h, fn) => { const l = layer(), a = ox, b = oy; ox = 0; oy = 0; fn(l); ox = a; oy = b; const px = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.push(l[y * W + x]); return { w, h, px }; };
+const gemstone = (d, x, y, [a, b, c]) => part(d, t => { poly(t, [[x, y - 10], [x + 4, y - 6], [x + 2, y], [x - 2, y], [x - 4, y - 6]], b); poly(t, [[x + 1, y - 8], [x + 4, y - 6], [x + 2, y], [x + 1, y]], a); line(t, [[x - 1, y - 8], [x - 2, y - 5]], c); });
+const SNACKS = { ember: [L0, L1, L2], frost: [ICE[0], ICE[1], ICE[3]], amethyst: ['#7a4fc0', '#a77ae6', '#e6d3ff'] };
+for (const k in SNACKS) ITEMS[k] ??= (l, x, y) => gemstone(l, x, y, SNACKS[k]);
+
+/* another colour of lava: everything that glows turns by so many degrees */
+const GLOW = [...new Set([...HOT, L0, L1, L2, ...GEM, '#ffe9b0'])], LAVA = { blue: 185, green: 95, violet: 245 };
+const turned = (hex, deg) => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), c = M - m, l = (M + m) / 2, s = c ? c / (1 - Math.abs(2 * l - 1)) : 0;
+  const h = (c ? (M === r ? ((g - b) / c + 6) % 6 : M === g ? (b - r) / c + 2 : (r - g) / c + 4) : 0) * 60 + deg, k = n => (n + h / 30) % 12, v = n => l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return '#' + [v(0), v(8), v(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+};
+const LAVAS = Object.fromEntries(Object.entries(LAVA).map(([k, deg]) => [k, new Map(GLOW.map(c => [c, turned(c, deg)]))]));
+
+/* One frame, easing out of the one before: the pose glides, what was around him shrinks away, a costume goes in a puff. */
+const worn_ = P => [P.hat, P.rod, P.moai, P.beard].join();
+const OWN_HATS = ['grey', 'blue', 'none'];
+const frame = (id, f, o = {}) => {
+  if (id === 'star-alone') { const d = layer(); ox = OX; oy = OY; ITEMS.star(d, 26, 14, f); return d; }
+  const was = o.from, k = was?.P ? o.mix : 1, last = was?.P?._, opts = { ...o, joined: JOIN[last?.id]?.includes(id) }, P = poseAt(id, f, opts);
+  if (k < 1) { for (const key in REST) P[key] = lerp(was.P[key], P[key], ease(k)); if (A[last.id].curl && !A[id].curl && k < .8) curl(P, .8 - k); }
+  if (OWN_HATS.includes(o.outfit) && !P.hat) { P.hat = o.outfit; opts.outfit = 'plain'; }
+  const d = render(P, opts);
+  if (k < 1) { if (last.left > 5 && last.id !== id && !opts.joined) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); } if (worn_(was.P) !== worn_(P)) puff(d, k * 5 - 1, 0, 18, 1.2); }
+  const c = LAVAS[o.lava]; if (c) for (let i = 0; i < d.length; i++) if (c.has(d[i])) d[i] = c.get(d[i]); d.P = P; d.o = opts; return d;
+};
+
+const THINGS = [
+  { id: 'mug', name: 'Mug of lava', use: 'drink' }, { id: 'scroll', name: 'Scroll', use: 'scribe', says: true }, { id: 'marsh', name: 'Marshmallow', use: 'marshmallow' }, { id: 'star', name: 'Star', use: 'toss' }, { id: 'gift', name: 'Present', use: SCENES.gift, gives: 'snack' }, { id: 'book', name: 'Book', use: 'read' },
+  { id: 'shroom', name: 'Strange mushroom', use: SCENES.shroom }, { id: 'pebble', name: 'Sleeping pebble', gives: 'friend' },
+];
+const JOBS = ['hammer', 'read', 'think'];
+PIXEL_MASCOTS.cobble = {
+  id: 'cobble', name: 'Cobble', about: 'A small boulder with a big hat', W, H, feet: { x: 26 + OX, y: FLOOR + 1 + OY }, body: { w: 34, h: 44, over: 10 }, turn: 'dir',
+  anims: { ...Object.fromEntries([...ANIMS, ...Object.keys(SOLO)].map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])) },
+  draw: frame, total: (id, cycles = 1) => (id === 'star-alone' ? 48 : total(id, cycles)), intro: id => (A[id]?.item ? PULL : 0), outro: id => (A[id]?.item ? PULL : 0), fps: id => (A[id] ? fpsOf(id) : FPS),
+  states: {
+    idle: ['idle', 'idle', 'sway', 'stars'], quiet: ['idle'], moment: ['hatslip', 'relight', 'chip', 'yawn', 'firefly', 'twirl', 'sneeze', 'glow', 'cairn', 'pushups', 'solo', 'slam', 'fishing', 'marshmallow', 'bubble'],
+    thinking: ['think', 'ponder', 'deep', 'guess'], writing: ['work', 'scribe', 'turbo', 'juggle', 'gauge'], tool: ['read', 'search', 'cast'], subagents: ['conduct'], calling: ['tapcall'], thanks: ['cheer'], compacting: ['quantize', 'charge', 'load'],
+    waiting: ['wave', 'ask', 'knock', 'tap-foot'], done: ['fireworks', 'hattoss', 'dance'], failed: ['cold', 'dizzy', 'grumpy', 'overload'], asleep: ['sleep', 'campfire'], waking: ['wake', 'stretch'], tap: ['hearts', 'bow'], tickle: ['giggle', 'pop'],
+    hungry: ['rumble', 'crave', 'lowfire', 'plate', 'tempted'], full: ['stuffed', 'hearts', 'crystals'], kick: ['giggle'], growing: ['charge', 'glow'], hello: ['hello'], meet: ['bow', 'hearts', 'wave', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], air: ['fall'], land: ['land'],
+  },
+  moves: { walk: { id: 'walk', speed: 1.5 }, run: { id: 'run', speed: 3 }, carry: { id: 'carry', speed: 3 }, roll: { id: 'roll', speed: A.roll.speed, level: 2 }, slide: { id: 'slide', speed: A.slide.speed || 3.5, wear: ['santa', 'frost', 'woolly'] }, boulder: { id: 'boulder', speed: 4.4, hidden: true } },
+  foods: [{ id: 'ember', name: 'Ember crystal', eat: 'eat' }, { id: 'frost', name: 'Frost crystal', eat: 'eat' }, { id: 'amethyst', name: 'Amethyst', eat: 'eat' }, { id: 'cake', name: 'Slice of cake', eat: 'cake', skip: true, level: 3 }],
+  things: THINGS, thing: id => picture(20, 18, l => ITEMS[id](l, 9, 16, 0)),
+  wear: [{ id: 'plain', name: 'Orange hat' }, { id: 'woolly', name: 'Woolly hat', level: 2 }, { id: 'frost', name: 'Frost hat', level: 3 }, { id: 'santa', name: 'Santa hat', level: 4, season: 'christmas' }, { id: 'blue', name: 'Apprentice hat', level: 6 }, { id: 'grey', name: 'Pilgrim hat', level: 8 }, { id: 'none', name: 'No hat', level: 10 }],
+  colours: [{ id: 'lava', name: 'Lava', swatch: L1 }, { id: 'blue', name: 'Blue flame', swatch: turned(L1, LAVA.blue), level: 3 }, { id: 'green', name: 'Green flame', swatch: turned(L1, LAVA.green), level: 5 }, { id: 'violet', name: 'Violet flame', swatch: turned(L1, LAVA.violet), level: 7 }],
+  dress: (outfit, lava) => ({ outfit, lava }),
+  secrets: [
+    { id: 'pass', name: 'You shall not pass', hint: 'On a bridge, long ago' }, { id: 'champ', name: 'Went the distance', hint: 'All those stairs' }, { id: 'moai', name: 'From an island', hint: 'It is, after all, an easter egg' }, { id: 'sword', name: 'The sword in the stone', hint: 'Only one can pull it out' },
+    { id: 'boulder', name: 'The temple of the boulder', hint: 'Run', play: SCENES.boulder }, { id: 'broom', name: 'The apprentice', hint: 'He asked for help with the cleaning' }, { id: 'saber', name: 'An elegant staff', hint: 'From a more civilized age' }, { id: 'snap', name: 'All six stones', hint: 'Perfectly balanced' },
+    { id: 'uphill', name: 'One must imagine him happy', hint: 'Almost at the top' }, { id: 'moon', name: 'Flew past the moon', hint: 'He phones home', play: SCENES.moon }, { id: 'wish', name: 'Made a wish', hint: 'Catch it before it is gone', play: SCENES.wish, byHand: true },
+    { id: 'wall', name: 'Rock meets wall', hint: 'Throw him at the side of the window, hard', on: 'wall', play: SCENES.wall }, { id: 'space', name: 'Went to space', hint: 'Throw him straight up, out of sight', on: 'space', play: SCENES.space }, { id: 'chase', name: 'Stop, thief', hint: 'Somebody wants his star', play: SCENES.chase },
+    { id: 'dragon', name: 'Met the lodger', hint: 'Something lives in the hat' }, { id: 'melt', name: 'Too hot', hint: 'It gets warm in there' }, { id: 'snowball', name: 'Hit by a snowball', hint: 'He needs a winter hat', wear: ['santa', 'frost', 'woolly'] }, { id: 'party', name: 'Threw a party', hint: 'Everybody is invited', play: SCENES.party },
+    { id: 'giant', name: 'Really big', hint: 'He heard you call him small', play: SCENES.giant }, { id: 'magic', name: 'The scarf trick', hint: 'There is always more', play: 'scarves' }, { id: 'joke', name: 'Heard a rock joke', hint: 'He has been practising', play: SCENES.joke }, { id: 'pebbles', name: 'Raining pebbles', hint: 'Look up', play: SCENES.pebbles },
+    { id: 'crystals', name: 'What is inside', hint: 'A crack in the rock' },
+  ],
+  achievements: [
+    { id: 'movies', name: 'Film night', how: 'See all nine famous scenes', when: { secretsOf: ['pass', 'champ', 'moai', 'sword', 'boulder', 'broom', 'saber', 'snap', 'uphill'] } }, { id: 'lava-10', name: 'Served hot', how: 'Give him 10 mugs of lava', when: { count: 'item:mug', of: 10 } },
+    { id: 'marsh-5', name: 'Campfire stories', how: 'Toast 5 marshmallows', when: { count: 'item:marsh', of: 5 } }, { id: 'pebble-5', name: 'Pebble whisperer', how: 'Wake 5 sleeping pebbles', when: { count: 'item:pebble', of: 5 } }, { id: 'cairn-3', name: 'Patience of a stone', how: 'Watch him stack stones 3 times', when: { count: 'anim:cairn', of: 3 } },
+    { id: 'thrown', name: 'Rock and throw', how: 'Throw him into a wall and into space', when: { secretsOf: ['wall', 'space'] } },
+  ],
+  sayings: ['Whoever reads this is warm-hearted.', 'Water the moss one. It gets grumpy.', 'A smaller model that fits beats a bigger one that swaps.', 'Good answers cool slowly.', 'Commit before you experiment.', 'The bug is in the line you are sure about.', 'It is a shopping list. Hats, mostly.'],
+  /* the pebbles */
+  little: {
+    names: CREW, w: 26, h: 28, feet: { x: 13, y: 26 }, gap: 20, scale: 1, speed: 26, fps: FPS, total: (i, state) => (state === 'done' ? 24 : 32),
+    draw: (i, state, f, o) => picture(26, 28, l => kid(l, 13, 25, CREW[i % CREW.length], f, { job: { walking: 'walk', star: 'star', done: 'carry', working: JOBS[(i + (f >> 7)) % 3] }[state], hop: state === 'walking' || state === 'star' ? Math.round(2 * Math.abs(Math.sin(f / 2))) : 0, face: o.dir, mood: state === 'happy' || state === 'done' ? 'happy' : 0 })),
+  },
+};

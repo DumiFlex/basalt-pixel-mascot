@@ -1,0 +1,30 @@
+Little pixel mascots that live in your window. They stand on the message box, show what your chats are doing, bring you things, eat, grow and play.
+
+## Who is in it
+
+- **Cobble**, a small boulder with a big hat
+- **Rollo**, a chameleon who can also hang from the top of the window
+
+Show one, or all of them at once.
+
+## What they do
+
+- **Status.** They think, write and use tools along with the answer. Subagents show up as little helpers. When a chat needs you, a mascot says so, and clicking it opens that chat.
+- **Care.** Finished answers earn snacks. Feeding and playing gives experience, and new levels bring outfits, colours and food. Nobody starves and nothing is ever lost.
+- **Play.** Throw them, tickle them, pass the ball. What they bring you does something when you click it.
+- **Finds.** Every mascot has its own secrets and achievements.
+- **Quiet.** Let them sit still, only peek over the edge, or hide, always or between two hours. By default they hold still while you type.
+
+They walk away from buttons they are standing in front of, and turn see-through when your pointer is on one.
+
+## Use it
+
+Right-click a mascot, or press the dots beside it, to open its panel. The settings are there and on this page: which mascots, their size, where they may go, how much they wander, how many things they leave around and more.
+
+It works on its own and next to the Claude Code Style plugin.
+
+## What it reads and keeps
+
+It reads the state of your chats in this window (running, waiting, done), not what is written in them. Settings and progress are kept in your DSH profile and in this browser. It sends nothing anywhere.
+
+Cobble is fan art: the character belongs to the [Basalt](https://github.com/jesdga95/basalt) project, which this plugin is not part of.

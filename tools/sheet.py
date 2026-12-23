@@ -22,7 +22,7 @@ pen = ImageDraw.Draw(sheet)
 for i, (label, frame) in enumerate(cells):
     row, col = divmod(i, a.columns)
     back = (84, 96, 120) if (row + col) % 2 else (100, 112, 136)
-    px = np.array([back if not c else (28, 24, 32) if len(c) == 9 else tuple(bytes.fromhex(c[1:])) for c in frame], np.uint8).reshape(h, w, 3)
+    px = np.array([back if not c else (28, 24, 32) if len(c) == 9 else tuple(bytes.fromhex(c[1:] if len(c) > 4 else ''.join(x * 2 for x in c[1:]))) for c in frame], np.uint8).reshape(h, w, 3)
     at = (col * w * a.scale, row * h * a.scale)
     sheet.paste(Image.fromarray(px).resize((w * a.scale, h * a.scale), 0), at)
     pen.text((at[0] + 3, at[1] + 2), label, fill='#fff')

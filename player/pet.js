@@ -1,0 +1,910 @@
+/* One mascot: where it is, what it is doing, and what it does when you touch it. */
+import { NEVER, crisp, ease, el, hill, lerp, now } from './util.js';
+import { HUNGRY, allowed, clamp, coloured, hungry, levelOf, one, wearing } from './rules.js';
+import { Animator } from './animator.js';
+import { Scene } from './scene.js';
+
+const GRAVITY = 2600,
+  THROW = 1500,
+  ROAM = { none: 0, little: 0.16, some: 0.45, lots: 1 },
+  OFTEN = { never: 0, rarely: 0.05, sometimes: 0.13, often: 0.3 },
+  PAUSE = { none: 11000, little: 11000, some: 7000, lots: 3500 };
+
+export class Pet {
+  constructor(world, pack) {
+    Object.assign(this, {
+      world,
+      pack,
+      id: pack.id,
+      x: 0,
+      y: 0,
+      dir: 1,
+      sink: 0,
+      size: 1,
+      on: '',
+      run: 0,
+      busy: '',
+      status: 'idle',
+      asleep: false,
+      air: false,
+      gone: false,
+      held: false,
+      fresh: true,
+      taps: 0,
+      meals: 0,
+      moves: [],
+      bubble: null,
+      scene: null,
+      asking: null,
+    });
+    this.root = el('div', 'pxm-pet', world.layer);
+    this.canvas = el('canvas', 'pxm-art', this.root);
+    this.canvas.ariaHidden = 'true';
+    this.hit = el('button', 'pxm-hit', this.root);
+    this.more = el('button', 'pxm-more', this.root);
+    this.more.textContent = '\u22ef';
+    this.player = new Animator(pack, this.canvas, world.still);
+    this.nextAt = now() + 4000;
+    this.dressUp();
+    this.pointer();
+    this.arrive();
+  }
+  get own() {
+    return this.world.save.pets[this.id];
+  }
+  get name() {
+    return this.own.name || this.pack.name;
+  }
+  get peckish() {
+    return hungry(this.own, this.world.settings);
+  }
+  get level() {
+    return levelOf(this.own.xp);
+  }
+  get cell() {
+    return this.world.unit * this.size;
+  }
+  get half() {
+    return (this.pack.body.w / 2) * this.cell;
+  }
+  /* ---- where it stands ---- */
+  get ground() {
+    return this.world.surface(this.on) || this.fallback();
+  }
+  get key() {
+    return this.ground.key;
+  }
+  get roof() {
+    return !this.air && !!this.ground.hang;
+  }
+  fallback() {
+    const l = this.world.standing(this);
+    return l.find(s => s.place === this.own.place && !s.hang) || l.find(s => !s.hang) || this.world.surface('floor');
+  }
+  range(s = this.ground) {
+    const a = s.x0 + this.half,
+      b = s.x1 - this.half;
+    return a < b ? [a, b] : [(s.x0 + s.x1) / 2, (s.x0 + s.x1) / 2];
+  }
+  homeX(s = this.ground) {
+    const [a, b] = this.range(s),
+      n = Math.max(0, this.world.pets.indexOf(this)),
+      gap = this.pack.body.w * this.world.unit * 1.7,
+      side = this.world.settings.side,
+      at = this.own.at;
+    if (at !== null && s.place === this.own.place) return a + (b - a) * at;
+    if (side === 'middle') return clamp((a + b) / 2 + n * gap, a, b);
+    return (side === 'auto' ? this.world.homeSide(s.place) : side) === 'left'
+      ? Math.min(b, a + 18 + n * gap)
+      : Math.max(a, b - 18 - n * gap);
+  }
+  arrive() {
+    const s = this.fallback();
+    this.on = s.key;
+    this.x = this.homeX(s);
+    this.y = s.y;
+    this.go(async () => {
+      if (!this.world.still) {
+        this.y = s.y - 120;
+        this.air = true;
+        await this.fall();
+      }
+      await this.act('hello');
+    }, 'hello');
+  }
+  stay() {
+    const s = this.ground,
+      [a, b] = this.range(s);
+    this.own.place = s.place;
+    this.own.at = b > a ? clamp((this.x - a) / (b - a), 0, 1) : 0;
+    this.world.store();
+  }
+  /* ---- one thing at a time: a new wish ends the old one ----
+     An interrupted story is never resumed; what it waits for simply never happens. */
+  async go(fn, busy = 'act') {
+    const r = ++this.run,
+      dozing = this.asleep;
+    this.moves = [];
+    this.scene?.close();
+    this.scene = null;
+    this.busy = busy;
+    this.item = null;
+    this.asleep = false;
+    this.root.classList.remove('pxm-asleep');
+    if (busy !== 'held') {
+      await this.recover();
+      if (r !== this.run) return;
+      if (dozing && busy !== 'tap' && busy !== 'sleep') await this.act('waking', { rate: 1.5 });
+    }
+    try {
+      await fn();
+    } catch (e) {
+      console.error('pixel mascots:', e);
+    }
+    if (r !== this.run || this.world.gone) return;
+    this.scene?.close();
+    this.scene = null;
+    await this.recover();
+    this.busy = '';
+    this.nextAt = now() + PAUSE[this.world.settings.wander] * (0.6 + Math.random() * 0.9);
+    if (this.status !== 'idle' && busy !== 'work') this.go(() => this.work(), 'work');
+    else this.rest();
+  }
+  /* back to normal after whatever was interrupted */
+  async recover() {
+    this.size = 1;
+    if (this.air) await this.fall();
+    if (this.gone) {
+      this.gone = false;
+      this.sink = 1;
+    }
+    if (this.sink) {
+      this.loop(this.idle());
+      await this.rise();
+    }
+  }
+  _(p) {
+    const r = this.run;
+    return Promise.resolve(p).then(v => (r === this.run && !this.world.gone ? v : NEVER));
+  }
+  wait(ms) {
+    return this._(new Promise(ok => setTimeout(ok, ms)));
+  }
+  over(ms, fn) {
+    return this._(
+      new Promise(ok => {
+        this.moves.push({ t0: now(), ms: this.world.still ? 1 : ms, fn, ok });
+      }),
+    );
+  }
+  /* tick(dt) runs on every screen frame, until it says true */
+  every(tick) {
+    return this._(
+      new Promise(ok => {
+        this.moves.push({ tick, ok });
+      }),
+    );
+  }
+  /* frames(n) runs whenever the drawing moves on, so the feet never slide. True ends it. */
+  each(frames) {
+    return this._(
+      new Promise(ok => {
+        this.moves.push({ frames, ok });
+      }),
+    );
+  }
+  /* ---- playing ---- */
+  has(state) {
+    return !!(this.roof ? this.pack.hang?.states[state] : this.pack.states[state]);
+  }
+  pick(state) {
+    return one((this.roof && this.pack.hang?.states[state]) || this.pack.states[state] || this.pack.states.idle);
+  }
+  idle() {
+    return this.pick(this.world.calm() ? 'quiet' : 'idle');
+  }
+  rest() {
+    if (!this.world.gone) this.loop(this.idle());
+  }
+  loop(id, o = {}) {
+    this.player.play(id, { dir: this.dir, ...o, cycles: 0 });
+  }
+  async play(id, o = {}) {
+    await this.away();
+    this.seen(id);
+    await this._(this.player.play(id, { dir: this.dir, ...o }));
+  }
+  /* what it holds goes back where it came from, before anything else */
+  away() {
+    if (!this.player.finish()) return this._();
+    return this._(
+      new Promise(ok => {
+        this.player.done = ok;
+      }),
+    );
+  }
+  act(state, o) {
+    return this.play(this.pick(state), o);
+  }
+  seen(id) {
+    if (this.world.watched[this.id].has(id)) this.world.count(this, 'anim:' + id);
+  }
+  /* ---- getting about ---- */
+  async walk(x, kind) {
+    const s = this.ground,
+      [a, b] = this.range(s);
+    x = clamp(x, a, b);
+    const far = Math.abs(x - this.x);
+    if (far < 5) return;
+    if (this.world.still) {
+      this.x = x;
+      return;
+    }
+    const P = this.pack,
+      m = this.roof ? P.hang.walk : P.moves[kind] || (far > 260 && !kind && P.moves.run) || P.moves.walk;
+    await this.away();
+    this.dir = x > this.x ? 1 : -1;
+    this.loop(m.id, { rate: m.rate, item: this.item });
+    await this.each(n => {
+      const left = x - this.x,
+        d = Math.min(Math.abs(left), m.speed * this.cell * Math.min(n, 4));
+      this.x += Math.sign(left) * d;
+      return Math.abs(x - this.x) < 1;
+    });
+  }
+  duck() {
+    const a = this.sink;
+    this.air = false;
+    return this.over(340 * (1 - a), t => {
+      this.sink = lerp(a, 1, t);
+    }).then(v => {
+      this.gone = true;
+      return v;
+    });
+  }
+  rise() {
+    const a = this.sink;
+    this.gone = false;
+    return this.over(340 * a, t => {
+      this.sink = lerp(a, 0, t);
+    });
+  }
+  /* falls like what it is, and lands on the first place below that it may stand on */
+  async fall(vx = 0, vy = 0) {
+    const w = this.world;
+    this.air = true;
+    this.on = '';
+    if (w.still) {
+      this.land(this.fallback(), this.x);
+      return;
+    }
+    this.loop(this.pick('air'));
+    let bounced = false,
+      s = null;
+    await this.every(dt => {
+      const before = this.y,
+        wide = w.layer.clientWidth,
+        low = w.layer.clientHeight;
+      vy += GRAVITY * dt;
+      this.y += vy * dt;
+      this.x += vx * dt;
+      if (this.x < this.half || this.x > wide - this.half) {
+        if (Math.abs(vx) > 900) this.meet('wall');
+        this.x = clamp(this.x, this.half, wide - this.half);
+        vx *= -0.45;
+      }
+      if (this.y < -this.pack.body.h * this.cell * 1.5 && vy < -200) this.meet('space');
+      s =
+        w
+          .standing(this)
+          .filter(q => !q.hang && this.x >= q.x0 - 4 && this.x <= q.x1 + 4 && before <= q.y + 3 && this.y >= q.y)
+          .sort((a, b) => a.y - b.y)[0] || null;
+      if (!s && this.y < low) return false;
+      this.y = s ? s.y : low;
+      if (vy < 900 || bounced) return true;
+      bounced = true;
+      vy *= -0.22;
+      vx *= 0.4;
+      return false;
+    });
+    if (s) this.land(s, this.x);
+    else this.land(w.surface('floor'), this.x);
+    await this.act('land', { rate: 1.4 });
+    if (!s && !w.standing(this).includes(this.ground)) await this.jump(this.fallback());
+  }
+  land(s, x = this.x) {
+    const [a, b] = this.range(s);
+    this.on = s.key;
+    this.air = false;
+    this.x = clamp(x, a, b);
+    this.y = s.y;
+  }
+  /* from one place to another in one jump; up to the ceiling it goes curled up */
+  async jump(s, x, { anim, high } = {}) {
+    if (!s) return;
+    const [a, b] = this.range(s),
+      x0 = this.x,
+      y0 = this.roof ? this.y + this.pack.body.h * this.cell : this.y,
+      hang = !!s.hang;
+    x = clamp(x ?? this.x, a, b);
+    if (this.world.still) {
+      this.land(s, x);
+      return;
+    }
+    await this.away();
+    if (Math.abs(x - x0) > 4) this.dir = x > x0 ? 1 : -1;
+    this.air = true;
+    this.on = '';
+    this.loop(anim || (hang ? this.pack.hang.up : this.pick('air')));
+    const y1 = hang ? s.y + this.pack.body.h * this.cell : s.y,
+      up = hang ? 10 : (high ?? Math.max(46, (y0 - y1) * 0.25 + 46));
+    await this.over(1000 * clamp(Math.hypot(x - x0, y1 - y0) / 700, 0.42, 1), t => {
+      this.x = lerp(x0, x, t);
+      this.y = lerp(y0, y1, t) - up * hill(t);
+    });
+    this.land(s, x);
+    if (hang) await this.act('tap');
+    else if (!anim) await this.act('land', { rate: 1.5 });
+  }
+  async down() {
+    if (this.roof) await this.fall();
+  }
+  /* ---- what the host is doing ---- */
+  react(status) {
+    const was = this.status;
+    if (status === was) return;
+    this.status = status;
+    if (this.held || ((this.busy === 'moment' || this.busy === 'secret') && status !== 'waiting')) return;
+    if (status === 'idle') {
+      if (this.busy === 'work')
+        this.go(async () => {
+          if (was === 'subagents') await this.act('thanks');
+        });
+      return;
+    }
+    if (this.busy !== 'work' || status === 'waiting' || was === 'waiting') this.go(() => this.work(), 'work'); // otherwise the loop below picks it up after this round
+  }
+  async work() {
+    for (let last = ''; this.status !== 'idle';) {
+      const now_ = this.status;
+      if (!this.has(now_)) await this.down();
+      if (now_ === 'subagents' && last !== now_) await this.act('calling');
+      last = now_;
+      const id = this.pick(now_),
+        P = this.pack,
+        once = P.total(id) / P.fps(id),
+        each = (P.total(id) - P.intro(id) - P.outro(id)) / P.fps(id);
+      await this.play(id, { cycles: P.anims[id].once ? 1 : Math.max(1, Math.round((5 - once) / each) + 1) });
+    }
+  }
+  async back() {
+    if (this.status !== 'idle') {
+      this.busy = 'work';
+      await this.work();
+    }
+  } // on with the work after a pause
+  moment(kind, news) {
+    if (this.held || this.air || !this.pack.states[kind]) return;
+    this.go(async () => {
+      if (!this.has(kind)) await this.down();
+      await this.act(kind);
+      if (news) {
+        this.say(news);
+        await this.wait(600);
+      }
+      await this.back();
+    }, 'moment');
+  }
+  /* ---- by itself ---- */
+  think(t) {
+    const w = this.world,
+      s = w.settings;
+    if (this.held || this.air) return;
+    if (this.on && !w.standing(this).some(q => q.key === this.on) && !['secret', 'moment'].includes(this.busy)) {
+      const to = this.fallback();
+      if (to.key !== this.on) {
+        this.go(async () => {
+          if (w.surface(this.on)) await this.jump(to);
+          else this.land(to, this.homeX(to));
+        });
+        return;
+      }
+    }
+    if (!this.asleep && t - (this.ate ??= t) >= 60000) {
+      this.ate = t;
+      if (this.own.empty < HUNGRY) {
+        this.own.empty++;
+        w.store();
+      }
+    }
+    if (this.makeWay(t)) return;
+    if (this.busy || this.status !== 'idle' || t < this.nextAt) return;
+    if (s.sleep && t - w.touched > s.sleep * 60000) {
+      this.sleep();
+      return;
+    }
+    this.nextAt = t + 2000;
+    if (w.calm() || w.still) return;
+    const roam = ROAM[s.wander],
+      old = [...w.things.set].find(q => q.pet === this && q.surface === this.key && q.thing.use && t - q.born > 15000);
+    let p = Math.random();
+    const may = (chance, ok = true) => {
+      if (!ok) return false;
+      p -= chance;
+      return p < 0;
+    };
+    if (may(0.2, this.peckish && this.has('hungry'))) this.go(() => this.act('hungry'));
+    else if (may(OFTEN[s.surprises])) this.secret();
+    else if (may(0.2, w.things.size < s.things)) this.fetch();
+    else if (may(0.12, w.pets.length > 1 && roam > 0)) w.meet();
+    else if (may(0.1, !!old)) this.use(old);
+    else if (may(0.3, roam > 0)) this.stroll(roam);
+    else this.idly();
+  }
+  /* standing in front of a button, or in somebody else, is fine for a moment, staying there is not */
+  makeWay(t) {
+    if ((this.busy && this.busy !== 'work' && this.busy !== 'sleep') || this.gone) {
+      this.inWay = 0;
+      return false;
+    }
+    if (t - (this.lookedAt || 0) < 600) return false;
+    this.lookedAt = t;
+    const w = this.world,
+      s = this.ground;
+    if (!w.covers(this, this.x, s) && !(this !== w.pets[0] && w.crowded(this, this.x, s))) {
+      this.inWay = 0;
+      return false;
+    }
+    this.inWay ||= t;
+    if (t - this.inWay < 900) return false;
+    const x = w.clear(this, s);
+    this.inWay = x === undefined ? t + 8000 : 0;
+    if (x === undefined || Math.abs(x - this.x) < 5) return false;
+    this.go(async () => {
+      await this.walk(x);
+      await this.back();
+    });
+    return true;
+  }
+  /* a small moment; now and then one of the longer ones the pack tells itself */
+  idly() {
+    const l = Object.values(this.pack.moments || {});
+    if (!l.length || this.roof || Math.random() < 0.85) this.go(() => this.act('moment'));
+    else
+      this.go(async () => {
+        const stage = (this.scene = new Scene(this));
+        await stage._(one(l)(stage));
+      });
+  }
+  sleep() {
+    this.go(async () => {
+      this.asleep = true;
+      this.root.classList.add('pxm-asleep');
+      this.loop(this.pick('asleep'));
+      await NEVER;
+    }, 'sleep');
+  }
+  stroll(k) {
+    this.go(async () => {
+      const w = this.world,
+        others = w.standing(this).filter(s => s.key !== this.on && (!s.hang || this.pack.hang));
+      if (others.length && Math.random() < (k === 1 ? 0.4 : k > 0.4 ? 0.15 : 0)) {
+        const s = one(others);
+        await this.jump(s, clamp(this.x, s.x0, s.x1));
+      }
+      const s = this.ground,
+        [a, b] = this.range(s),
+        home = this.homeX(s);
+      let x = home;
+      for (let i = 0; i < 8 && (Math.abs(x - this.x) < 60 || w.covers(this, x, s)); i++)
+        x = clamp(home + (Math.random() - 0.5) * 2 * (b - a) * k, a, b);
+      const odd = Object.keys(this.pack.moves).filter(m => {
+        const q = this.pack.moves[m];
+        return (
+          !['walk', 'run', 'carry'].includes(m) && !q.hidden && allowed(q, this.level) && (!q.wear || q.wear.includes(this.wears))
+        );
+      });
+      await this.walk(x, this.roof || !odd.length || Math.random() < 0.7 ? undefined : one(odd));
+    });
+  }
+  /* ---- secrets ---- */
+  secrets() {
+    const w = this.world;
+    return this.pack.secrets.filter(
+      s =>
+        !s.on &&
+        allowed(s, this.level) &&
+        (!s.wear || s.wear.includes(this.wears)) &&
+        (!s.needs || s.needs !== 'ceiling' || w.above(this.x)),
+    );
+  }
+  secret(id) {
+    const l = this.secrets(),
+      fresh = l.filter(s => !this.own.secrets.includes(s.id)),
+      s = id ? this.pack.secrets.find(x => x.id === id) : fresh.length && Math.random() < 0.7 ? one(fresh) : one(l);
+    if (!s) return;
+    this.go(async () => {
+      if (this.roof && !s.anywhere) await this.down();
+      const stage = (this.scene = new Scene(this)),
+        found = () => {
+          if (stage.open) this.world.found(this, s);
+        },
+        soon = s.byHand ? 0 : setTimeout(found, 5000);
+      stage.found = found;
+      if (typeof s.play === 'function') await stage._(s.play(stage));
+      else await this.play(s.play || s.id);
+      clearTimeout(soon);
+      if (!s.byHand) found();
+    }, 'secret');
+  }
+  /* a secret that answers something you did */
+  meet(what) {
+    const s = this.pack.secrets.find(x => x.on === what);
+    if (s && allowed(s, this.level)) {
+      this.met = s;
+      this.world.found(this, s);
+    }
+  }
+  trick() {
+    const l = this.own.secrets.filter(id => !this.pack.secrets.find(s => s.id === id).on);
+    if (l.length && Math.random() < 0.5) this.secret(one(l));
+    else this.idly();
+  }
+  /* ---- things and food ---- */
+  fetch(id) {
+    this.go(async () => {
+      await this.down();
+      const w = this.world,
+        t = this.pack.things.find(x => x.id === id) || one(this.pack.things),
+        [a, b] = this.range(),
+        from = this.x,
+        left = from - a < b - from,
+        room = (b - a) * Math.max(0.12, ROAM[w.settings.wander] * 0.5);
+      await this.walk(left ? a : b, 'run');
+      await this.duck();
+      await this.wait(700);
+      this.dir = left ? 1 : -1;
+      this.item = t.id;
+      this.loop(this.pack.moves.carry.id, { item: t.id });
+      await this.rise();
+      await this.walk(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20), 'carry');
+      const reach = this.half * 1.3;
+      if (this.x + this.dir * reach > b + this.half || this.x + this.dir * reach < a - this.half) this.dir *= -1;
+      this.item = null;
+      await this._(this.player.play(this.pick('give'), { item: t.id, dir: this.dir }));
+      w.things.drop(this, t);
+    });
+  }
+  use(t) {
+    if (!t.live) return;
+    this.go(async () => {
+      const w = this.world,
+        k = t.thing,
+        s = w.surface(t.surface);
+      await this.down();
+      if (s && this.key !== s.key) await this.jump(s);
+      const back = this.pack.turn === 'dir' || this.x < t.x ? -1 : 1;
+      await this.walk(t.x + back * (this.half + 6));
+      if (!t.live) return;
+      this.dir = t.x > this.x ? 1 : -1;
+      w.count(this, 'item:' + k.id);
+      w.earn(this, 'thing');
+      w.things.lift(t);
+      if (k.gives === 'friend') {
+        w.crew.friend(this, t.x);
+        await this.act('tap');
+        return;
+      }
+      const grab = this.pack.states.take;
+      if (grab && !k.quick) await this._(this.player.play(one(grab), { item: k.id, dir: this.dir }));
+      if (typeof k.use === 'function') {
+        const stage = (this.scene = new Scene(this));
+        await stage._(k.use(stage, t.x));
+      } else await this._(this.player.play(k.use, { skip: true, item: k.id, dir: this.dir }));
+      if (k.gives === 'snack') this.say(w.snack(this));
+      else if (k.says) this.say(one(this.pack.sayings), null, 6000);
+    });
+  }
+  feed(id) {
+    const f = this.pack.foods.find(x => x.id === id),
+      own = this.own;
+    if (!f || !own.snacks[id] || this.held) return false;
+    const wanted = this.peckish;
+    own.snacks[id]--;
+    own.empty = 0;
+    this.meals++;
+    this.world.store();
+    this.go(async () => {
+      await this.down();
+      const w = this.world,
+        [a, b] = this.range(),
+        side = this.pack.turn === 'dir' && this.x + this.half * 2.2 < b ? 1 : this.x + this.half * 2.2 > b ? -1 : 1,
+        t = w.things.drop(this, f, { x: clamp(this.x + side * this.half * 1.6, a, b), falls: true, meal: true });
+      await this.wait(w.still ? 0 : 650);
+      await this.walk(t.x - side * this.half * 0.9);
+      this.dir = side;
+      w.things.lift(t);
+      await this._(this.player.play(f.eat, { item: f.id, dir: side, skip: f.skip }));
+      w.count(this, 'feed');
+      w.count(this, 'feed:' + f.id);
+      w.earn(this, 'fed');
+      if (f.after) await this.play(f.after);
+      if (wanted || this.meals % 3 === 0) await this.act('full');
+    });
+    return true;
+  }
+  growUp(level, list) {
+    this.go(async () => {
+      if (!this.has('growing')) await this.down();
+      await this.act('growing');
+      for (const k of [1.12, 1, 1.18, 1]) {
+        this.size = this.world.still ? 1 : k;
+        await this.wait(90);
+      }
+      this.say(
+        this.world.t(list.length ? 'levelWith' : 'level', { n: level, what: list.map(x => x.name).join(', ') }),
+        () => this.world.onPanel(this.id),
+        9000,
+      );
+      await this.act('done');
+      await this.back();
+    }, 'moment');
+  }
+  dressUp() {
+    const s = this.world.settings,
+      wear = wearing(this.pack, this.own, s),
+      colour = coloured(this.pack, this.own);
+    if (wear === this.wears && colour === this.colour) return;
+    this.wears = wear;
+    this.colour = colour;
+    this.player.dress = this.pack.dress(wear, colour);
+    this.player.redraw = true;
+  }
+  /* ---- talking ---- */
+  say(text, act, ms = 4500) {
+    this.hush();
+    if (!this.world.settings.bubbles && !act) return;
+    const b = el(act ? 'button' : 'div', 'pxm-say', this.world.layer);
+    if (act)
+      b.onclick = () => {
+        act();
+        this.hush();
+      };
+    else b.setAttribute('role', 'status');
+    b.textContent = text;
+    this.bubble = b;
+    if (ms)
+      setTimeout(() => {
+        if (this.bubble === b) this.hush();
+      }, ms);
+    this.placeBubble();
+  }
+  hush() {
+    const b = this.bubble;
+    this.bubble = null;
+    this.asking = null;
+    if (!b) return;
+    b.classList.add('pxm-fade');
+    setTimeout(() => b.remove(), 200);
+  }
+  /* above the head; what stays until you answer goes beside it, so it never lies on the question itself */
+  bubbleAt(x, s) {
+    const b = this.bubble,
+      w = this.world.layer.clientWidth,
+      wide = b.offsetWidth,
+      high = b.offsetHeight,
+      body = this.pack.body.h * this.cell * (1 - this.sink),
+      hang = !!s?.hang,
+      top = s ? s.y : this.y,
+      fit = v => clamp(v, 6, Math.max(6, w - wide - 6)),
+      free = l =>
+        l >= 6 &&
+        l + wide <= w - 6 &&
+        !this.world.pets.some(p => p !== this && p.x + p.half > l && p.x - p.half < l + wide && Math.abs(p.y - this.y) < body);
+    if (this.asking) {
+      const gap = this.half + 10,
+        l = [x + gap, x - gap - wide].find(free);
+      if (l !== undefined) return { x: l, y: hang ? top + body * 0.3 : top - body * 0.5 - high / 2 };
+    }
+    return {
+      x: fit(x - wide / 2),
+      y: Math.max(6, hang ? top + body + 8 : top - body - (this.pack.body.over ?? 8) * this.world.unit - high),
+    };
+  }
+  placeBubble() {
+    const p = this.bubbleAt(this.x, this.roof ? this.ground : null);
+    this.bubble.style.transform = `translate(${Math.round(p.x)}px,${Math.round(p.y)}px)`;
+  }
+  /* ---- your hand ---- */
+  pointer() {
+    const h = this.hit,
+      w = this.world;
+    let d = null;
+    h.onpointerdown = e => {
+      if (e.button) return;
+      d = { x: e.clientX, y: e.clientY, ox: this.x, oy: this.roof ? this.y + this.pack.body.h * this.cell : this.y, path: [] };
+      h.setPointerCapture(e.pointerId);
+    };
+    h.onpointermove = e => {
+      if (!d) return;
+      const x = e.clientX - d.x,
+        y = e.clientY - d.y,
+        t = now();
+      if (!d.go && Math.hypot(x, y) > 6) {
+        d.go = this.held = true;
+        this.hush();
+        this.go(async () => {
+          this.air = true;
+          this.on = '';
+          this.gone = false;
+          this.sink = 0;
+          this.size = 1;
+          this.root.classList.add('pxm-held');
+          this.loop(this.pick('drag'));
+          await NEVER;
+        }, 'held');
+      }
+      if (d.go) {
+        this.x = d.ox + x;
+        this.y = d.oy + y;
+        d.path = [...d.path.filter(p => t - p[2] < 90), [e.clientX, e.clientY, t]];
+      }
+    };
+    const drop = () => {
+      const q = d;
+      d = null;
+      if (!q) return;
+      w.touched = now();
+      if (!q.go) {
+        this.tap();
+        return;
+      }
+      const a = q.path[0],
+        z = q.path[q.path.length - 1],
+        dt = a && z && now() - z[2] < 60 ? (z[2] - a[2]) / 1000 : 0,
+        v = i => (dt > 0.01 ? clamp((z[i] - a[i]) / dt, -THROW, THROW) : 0);
+      this.held = false;
+      this.root.classList.remove('pxm-held');
+      this.air = false;
+      const up =
+          this.pack.hang &&
+          w
+            .standing(this)
+            .find(s => s.hang && this.x >= s.x0 && this.x <= s.x1 && Math.abs(this.y - this.pack.body.h * this.cell - s.y) < 50),
+        y = this.y,
+        x = this.x;
+      this.go(async () => {
+        this.met = null;
+        if (up) await this.jump(up, x);
+        else {
+          this.y = y;
+          await this.fall(v(0), v(1));
+        }
+        this.stay();
+        const s = this.met;
+        if (s?.play) {
+          this.scene = new Scene(this);
+          await this.scene._(s.play(this.scene));
+        }
+        await this.back();
+      }, 'drop');
+    };
+    h.onpointerup = drop;
+    h.onpointercancel = drop;
+    h.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        w.onPanel(this.id);
+      }
+    };
+    h.oncontextmenu = e => {
+      e.preventDefault();
+      w.onPanel(this.id);
+    };
+    this.more.onclick = () => w.onPanel(this.id);
+  }
+  tap() {
+    const w = this.world;
+    if (this.asking) {
+      w.onOpen(this.asking);
+      return;
+    }
+    clearTimeout(this.tapT);
+    this.taps++;
+    this.tapT = setTimeout(() => {
+      this.taps = 0;
+    }, 900);
+    w.count(this, 'tap');
+    if (this.air || this.busy === 'secret' || this.busy === 'moment' || (this.busy === 'tap' && this.taps < 4)) return;
+    const woke = this.asleep;
+    if (woke) w.count(this, 'wake');
+    this.go(async () => {
+      await this.act(woke ? 'waking' : this.taps >= 4 ? 'tickle' : 'tap');
+      await this.back();
+    }, 'tap');
+  }
+  /* ---- every frame ---- */
+  step(t, dt, look) {
+    const gaze =
+        look && !this.asleep
+          ? {
+              lx: clamp((look.x - this.x) / 160, -1.4, 1.4) * (this.pack.turn === 'flip' && this.flip ? -1 : 1),
+              ly: clamp((look.y - this.y + this.pack.body.h * this.cell * 0.6) / 160, -1, 1),
+            }
+          : undefined,
+      n = this.player.step(t, gaze);
+    if (this.moves.length) {
+      const l = this.moves,
+        r = this.run;
+      this.moves = [];
+      const keep = [];
+      for (const m of l) {
+        let over;
+        if (m.fn) {
+          const k = Math.min(1, (t - m.t0) / Math.max(1, m.ms));
+          m.fn(k);
+          over = k >= 1;
+        } else over = m.tick ? m.tick(dt) : n > 0 && m.frames(n);
+        if (over) m.ok();
+        else keep.push(m);
+      }
+      if (r === this.run) this.moves = [...keep, ...this.moves];
+    }
+    if (!this.held && !this.air) {
+      const s = this.world.surface(this.on);
+      if (s) {
+        this.y = s.y;
+        const [a, b] = this.range(s);
+        if (this.x < a || this.x > b) this.x = clamp(this.x, a, b);
+      }
+    }
+    this.scene?.step(t);
+    this.put(dt);
+  }
+  put(dt) {
+    const p = this.pack,
+      w = this.world,
+      c = this.cell,
+      roof = this.roof,
+      feet = roof ? p.hang.feet : p.feet,
+      peek = w.mode() === 'peek' && this.status !== 'waiting' && !this.held && !this.air ? 0.55 : 0;
+    this.low = (this.low ?? peek) + (peek - (this.low ?? peek)) * Math.min(1, dt * 6);
+    if (Math.abs(peek - this.low) < 0.01) this.low = peek;
+    const sink = Math.max(ease(this.sink), this.low),
+      off = sink * (roof ? p.H - feet.y : feet.y) * c * (this.low === sink && sink ? p.body.h / feet.y : 1),
+      flip = p.turn === 'flip' && this.dir * p.faces < 0,
+      hide = this.gone || w.mode() === 'hidden';
+    this.flip = flip;
+    const key = [crisp(this.x), crisp(this.y), c, hide, flip, off, roof].join();
+    if (key !== this.drawn) {
+      this.drawn = key;
+      const s = this.canvas.style,
+        h = this.hit.style,
+        bw = p.body.w * c,
+        bh = Math.max(0, p.body.h * c - off),
+        top = roof ? this.y : this.y - bh;
+      this.root.style.visibility = hide ? 'hidden' : '';
+      s.width = p.W * c + 'px';
+      s.height = p.H * c + 'px';
+      s.transform = `translate(${crisp(this.x - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off))}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}`;
+      s.clipPath =
+        off < 1
+          ? ''
+          : roof
+            ? `inset(${feet.y * c + off}px -40px -40px)`
+            : `inset(-40px -40px ${Math.max(0, (p.H - feet.y) * c + off)}px)`;
+      h.width = bw + 'px';
+      h.height = Math.max(14, bh) + 'px';
+      h.transform = `translate(${crisp(this.x - bw / 2)}px,${crisp(top)}px)`;
+      this.more.style.transform = `translate(${crisp(this.x + bw / 2 - 6)}px,${crisp(roof ? top + bh - 10 : top - 10)}px)`;
+    }
+    if (this.bubble) this.placeBubble();
+  }
+  remove() {
+    this.run++;
+    this.moves = [];
+    this.scene?.close();
+    this.hush();
+    this.root.remove();
+  }
+}

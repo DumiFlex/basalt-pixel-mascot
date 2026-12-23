@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- A bare page to try the player on: node tools/build.mjs, then serve the repository and open /tools/play.html -->
+<meta charset="utf-8"><title>Pixel mascots, playground</title>
+<style>
+  body { margin: 0; height: 100vh; display: grid; grid-template-columns: 220px 1fr; font: 14px/1.5 system-ui; background: #f7f7f9; color: #222; }
+  aside { background: #ececf1; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+  main { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  #box { width: min(720px, 86%); height: 96px; margin-bottom: 48px; border-radius: 22px; background: #fff; border: 1px solid #ddd; padding: 14px; box-sizing: border-box; color: #999; }
+  #card { width: 300px; height: 70px; border-radius: 12px; background: #fff; border: 1px solid #ddd; margin: 0 auto auto 60px; margin-top: 300px; }
+  #layer { position: fixed; inset: 0; }
+  @media (prefers-color-scheme: dark) { body { background: #17171c; color: #eee; } aside { background: #1f1f26; } #box, #card { background: #26262e; border-color: #3a3a44; } #layer { --pxm-bg: #2b2b34; --pxm-text: #eee; --pxm-line: #444; --pxm-text-soft: #bbb; } }
+</style>
+<aside><b>Pixel mascots</b><select id="who"></select><select id="secret"></select><select id="state"></select><button id="fetch">Fetch</button><button id="ball">Ball</button></aside>
+<main><div id="card"></div><div id="box">Message</div></main>
+<div id="layer"></div>
+<script type="module">
+  import { createMascots, packs, css } from '../dist/pixel-mascots.mjs';
+  document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+  const $ = id => document.getElementById(id), words = { found: 'You found: {name}', badge: 'Achievement: {name}', snack: 'I got a snack: {name}', level: 'Level {n}!', levelWith: 'Level {n}! New: {what}', needsYou: 'A chat needs you', ball: 'Ball' };
+  const m = createMascots({ packs, key: 'pxm-play', places: [{ id: 'box', elements: () => [$('box')] }, { id: 'card', elements: () => [$('card')] }, { id: 'floor' }, { id: 'under', hang: true, elements: () => [$('card')] }, { id: 'ceiling', hang: true }], t: (k, v = {}) => words[k].replace(/\{(\w+)\}/g, (_, n) => v[n]), defaults: { places: ['box', 'floor', 'card', 'under', 'ceiling'] } });
+  m.mount($('layer')); window.m = m;
+  const fill = (e, l) => e.replaceChildren(...l.map(x => new Option(x)));
+  fill($('who'), packs.map(p => p.id)); const pick = () => { const p = m.pack($('who').value); fill($('secret'), ['secret', ...p.secrets.map(s => s.id)]); }; pick();
+  $('who').onchange = () => { m.set({ pets: [$('who').value] }); pick(); }; $('secret').onchange = e => m.pet($('who').value).secret(e.target.value);
+  fill($('state'), ['idle', 'thinking', 'writing', 'tool', 'subagents', 'waiting', 'compacting']); $('state').onchange = e => m.world.onState({ state: e.target.value, helpers: e.target.value === 'subagents' ? ['a', 'b', 'c'] : [], waiting: e.target.value === 'waiting' ? 'x' : null });
+  $('fetch').onclick = () => m.pet($('who').value).fetch(); $('ball').onclick = () => m.world.ball();
+</script>

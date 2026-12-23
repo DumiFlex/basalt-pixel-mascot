@@ -1,0 +1,175 @@
+/* The rules that need no page: settings, levels, and what is saved. */
+export const MAX_THINGS = 8,
+  MAX_HELPERS = 8,
+  MAX_LEVEL = 20,
+  MAX_SNACKS = 99;
+
+export const DEFAULTS = {
+  pets: [],
+  places: [],
+  size: 'medium',
+  wander: 'some',
+  side: 'auto',
+  things: 3,
+  tidy: 5,
+  helpers: 4,
+  surprises: 'sometimes',
+  sleep: 5,
+  quiet: 'off',
+  quietTyping: true,
+  quietFrom: '',
+  quietTo: '',
+  bubbles: true,
+  eyes: true,
+  through: false,
+  snacks: true,
+  hunger: true,
+  season: true,
+};
+export const CHOICES = {
+  size: ['small', 'medium', 'large', 'huge'],
+  wander: ['none', 'little', 'some', 'lots'],
+  side: ['auto', 'left', 'middle', 'right'],
+  tidy: [1, 5, 15, 0],
+  surprises: ['never', 'rarely', 'sometimes', 'often'],
+  sleep: [1, 5, 15, 0],
+  quiet: ['off', 'calm', 'peek', 'hidden'],
+};
+const SWITCHES = ['bubbles', 'quietTyping', 'eyes', 'through', 'snacks', 'hunger', 'season'];
+
+export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+export const one = list => list[Math.floor(Math.random() * list.length)];
+const isTime = t => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+const text = (v, n) =>
+  typeof v === 'string'
+    ? v
+        .replace(/[\u0000-\u001f\u007f]/g, '')
+        .trim()
+        .slice(0, n)
+    : '';
+const count = v => (Number.isFinite(v) ? clamp(Math.floor(v), 0, 1e7) : 0);
+const only = (list, known) => known.filter(x => Array.isArray(list) && list.includes(x));
+
+/* Whatever is stored, what comes out is usable: an odd value falls back to its default.
+   ids: the mascots there are. places: where they may stand here. defaults: what this host starts with. */
+export function cleanSettings(raw, { ids, places, defaults = {} }) {
+  const s = raw && typeof raw === 'object' ? raw : {},
+    out = { ...DEFAULTS, pets: ids.slice(0, 1), places: places.slice(0, 1), ...defaults };
+  for (const k in CHOICES) if (CHOICES[k].includes(s[k])) out[k] = s[k];
+  for (const k of SWITCHES) if (typeof s[k] === 'boolean') out[k] = s[k];
+  if (Number.isFinite(s.things)) out.things = clamp(Math.round(s.things), 0, MAX_THINGS);
+  if (Number.isFinite(s.helpers)) out.helpers = clamp(Math.round(s.helpers), 0, MAX_HELPERS);
+  for (const k of ['quietFrom', 'quietTo']) if (isTime(s[k])) out[k] = s[k];
+  if (Array.isArray(s.pets)) out.pets = only(s.pets, ids);
+  if (only(s.places, places).length) out.places = only(s.places, places);
+  return out;
+}
+
+/* ---- levels ---- */
+export const XP = { done: 6, tool: 1, helper: 2, fed: 3, play: 2, secret: 5, thing: 2, badge: 8 };
+export const levelXp = level => 15 * (level - 1) ** 2;
+export const levelOf = xp => Math.min(MAX_LEVEL, 1 + Math.floor(Math.sqrt(Math.max(0, xp) / 15)));
+export const progress = xp => {
+  const l = levelOf(xp);
+  return l >= MAX_LEVEL ? 1 : (xp - levelXp(l)) / (levelXp(l + 1) - levelXp(l));
+};
+export const allowed = (thing, level) => (thing.level || 1) <= level;
+/* what a mascot gets between two levels */
+export const unlocks = (pack, from, to) =>
+  ['wear', 'colours', 'foods'].flatMap(k => pack[k].filter(x => (x.level || 1) > from && (x.level || 1) <= to));
+
+/* ---- the calendar ---- */
+export const isChristmas = d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+const minutes = t => +t.slice(0, 2) * 60 + +t.slice(3);
+export function inQuietHours(s, d) {
+  if (!s.quietFrom || !s.quietTo || s.quietFrom === s.quietTo) return false;
+  const n = d.getHours() * 60 + d.getMinutes(),
+    a = minutes(s.quietFrom),
+    b = minutes(s.quietTo);
+  return a < b ? n >= a && n < b : n >= a || n < b;
+}
+export const inSeason = (x, settings, now) => settings.season && x.season === 'christmas' && isChristmas(now);
+/* what it wears: your pick, or something for the season while you have picked nothing */
+export function wearing(pack, own, settings, now = new Date()) {
+  const mine = pack.wear.find(x => x.id === own.wear && (allowed(x, levelOf(own.xp)) || inSeason(x, settings, now)));
+  return (mine || pack.wear.find(x => inSeason(x, settings, now)) || pack.wear[0]).id;
+}
+export const coloured = (pack, own) =>
+  pack.colours.find(x => x.id === own.colour && allowed(x, levelOf(own.xp)))?.id || pack.colours[0]?.id || '';
+export const dayOf = d =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/* days in a row: today counts once, a day missed starts over */
+export function greet(own, now = new Date()) {
+  const today = dayOf(now),
+    y = new Date(now);
+  y.setDate(y.getDate() - 1);
+  if (own.day === today) return false;
+  own.days = own.day === dayOf(y) ? own.days + 1 : 1;
+  own.day = today;
+  return true;
+}
+
+/* ---- peckish ----
+   Counts the minutes it was awake in an open window since its last meal, so nobody comes back from a weekend to a hungry
+   mascot. All it changes is which small moments it plays; nothing is ever lost. */
+export const HUNGRY = 90;
+export const hungry = (own, settings) => settings.hunger && own.empty >= HUNGRY;
+
+/* ---- what is saved ----
+   { v, pets: { <id>: { name, xp, wear, colour, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], n: { <counter>: n }, day, days } } } */
+const counters = raw =>
+  Object.fromEntries(
+    Object.entries(raw && typeof raw === 'object' ? raw : {})
+      .filter(([k, v]) => /^[a-z][\w:-]{0,40}$/.test(k) && count(v) > 0)
+      .slice(0, 200)
+      .map(([k, v]) => [k, count(v)]),
+  );
+export function cleanSave(raw, packs) {
+  const s = raw && typeof raw === 'object' ? raw : {},
+    out = { v: 1, pets: {} };
+  for (const p of packs) {
+    const q = s.pets?.[p.id] || {};
+    out.pets[p.id] = {
+      name: text(q.name, 24),
+      xp: count(q.xp),
+      wear: p.wear.some(w => w.id === q.wear) ? q.wear : '',
+      colour: p.colours.some(c => c.id === q.colour) ? q.colour : '',
+      snacks: Object.fromEntries(
+        p.foods.map((f, i) => [f.id, q.snacks ? Math.min(MAX_SNACKS, count(q.snacks[f.id])) : i === 0 ? 3 : 0]),
+      ),
+      empty: Math.min(HUNGRY, count(q.empty)),
+      place: text(q.place, 24),
+      at: Number.isFinite(q.at) ? clamp(q.at, 0, 1) : null,
+      secrets: only(
+        q.secrets,
+        p.secrets.map(x => x.id),
+      ),
+      badges: only(
+        q.badges,
+        p.achievements.map(x => x.id),
+      ),
+      n: counters(q.n),
+      day: /^\d{4}-\d\d-\d\d$/.test(q.day) ? q.day : '',
+      days: count(q.days),
+    };
+  }
+  return out;
+}
+/* Two windows, or this browser and a saved copy: the one further along wins, and nothing found is lost. */
+export function mergeSaves(a, b, packs) {
+  const out = cleanSave(a, packs),
+    other = cleanSave(b, packs);
+  for (const p of packs) {
+    const x = out.pets[p.id],
+      y = other.pets[p.id],
+      z = (out.pets[p.id] = y.xp > x.xp ? y : x);
+    z.n = Object.fromEntries(
+      [...new Set([...Object.keys(x.n), ...Object.keys(y.n)])].map(k => [k, Math.max(x.n[k] || 0, y.n[k] || 0)]),
+    );
+    for (const k of ['secrets', 'badges'])
+      z[k] = p[k === 'badges' ? 'achievements' : k].map(s => s.id).filter(s => x[k].includes(s) || y[k].includes(s));
+    const late = x.day > y.day ? x : x.day < y.day ? y : x.days > y.days ? x : y;
+    [z.day, z.days] = [late.day, late.days];
+  }
+  return out;
+}

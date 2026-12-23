@@ -1,0 +1,114 @@
+/* Puts the mascots into DSH: one layer over the window, a line above the message box and one in the sidebar for them to
+   stand on, the panel, and a settings card. The mascots themselves come from ../../player and ../../mascots. */
+import { createMascots, css, packs } from '../../player/all.js';
+import own from './style.css';
+import { createSignals } from './signals.js';
+import { createUi } from './ui.js';
+import { say } from './words.js';
+
+const NAME = 'dsh-pixel-mascots',
+  ROW = 'pixel-mascots';
+/* the Claude style plugin keeps a mascot of its own at the right of the message box */
+const homeSide = place => {
+  const b = document.body,
+    m = b.getAttribute('data-dsh-claude-mascot');
+  return b.hasAttribute('data-dsh-claude-style') && m !== null && m !== 'off' && place === 'box' ? 'left' : 'right';
+};
+
+/* settings and progress also go into the DSH profile, when it has room for them */
+function profile(ctx, store) {
+  let form = null,
+    off = null;
+  try {
+    form = ctx.get('configForms')?.get(ROW) || null;
+  } catch {
+    /* an older DSH: this browser keeps them */
+  }
+  if (!form) return () => {};
+  const read = () => {
+    const f = form.getSnapshot();
+    if (f?.status !== 'ready') return;
+    store.writable = f.writable !== false;
+    store.link(
+      store.writable
+        ? {
+            write: (k, v) => {
+              Promise.resolve(form.set(k, v)).catch(() => {});
+            },
+          }
+        : null,
+    );
+    for (const k of ['settings', 'save']) if (f.value?.[k]) store.receive(k, f.value[k]);
+    store.tell();
+  };
+  off = form.subscribe(read);
+  read();
+  return () => {
+    store.push();
+    store.link(null);
+    off?.();
+  };
+}
+
+window.__ModuleLoader__.load({
+  id: NAME,
+  factory(require) {
+    const React = require('react'),
+      h = React.createElement;
+    return {
+      inject: ['slots'],
+      apply(ctx) {
+        const marks = { box: new Set(), sidebar: new Set() },
+          on = k => ({ id: k, elements: () => [...marks[k]] });
+        let signals = null;
+        /* DSH marks the message box itself; the line above it is only the second best, because it can be wider or further up */
+        const box = {
+          id: 'box',
+          elements: () => {
+            const l = document.querySelectorAll('[data-composer-card]');
+            return l.length ? [...l] : [...marks.box];
+          },
+        };
+        const store = createMascots({
+          packs,
+          key: NAME,
+          t: say,
+          homeSide,
+          onOpen: id => signals?.open(id),
+          places: [box, { id: 'floor' }, on('sidebar'), { id: 'ceiling', hang: true }],
+        });
+        const start = layer => {
+          const stop = store.mount(layer),
+            w = store.world;
+          signals = createSignals(
+            ctx,
+            x => w.onState(x),
+            k => w.onMoment(k),
+          );
+          return () => {
+            signals.dispose();
+            signals = null;
+            stop();
+          };
+        };
+        const ui = createUi(React, store, marks, start),
+          put = (name, options, view) => ctx.slots.inject(name, () => ctx.slots.register({ name, ...options }, view));
+        ctx.effect(() => {
+          const s = document.createElement('style');
+          s.dataset.plugin = NAME;
+          s.textContent = css + own;
+          document.head.append(s);
+          return () => s.remove();
+        }, `${NAME}: style`);
+        ctx.inject(['configForms'], scope => {
+          scope.effect(() => profile(scope, store), `${NAME}: profile`);
+        }); // whenever it turns up
+        put('shell.overlay', { id: ROW, order: 5 }, ui.Layer);
+        put('shell.overlay', { id: `${ROW}-panel`, order: 60 }, ui.Panel);
+        put('conversation.input.dock', { id: ROW, order: 100 }, () => h(ui.Mark, { id: 'box' }));
+        put('sidebar.footer.action', { id: ROW, order: 100 }, () => h(ui.Mark, { id: 'sidebar' }));
+        put('plugins.bundle.config', { key: NAME }, ui.Card);
+      },
+    };
+  },
+});

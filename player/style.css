@@ -1,0 +1,166 @@
+/* The page sets the --pxm- colours; without them these stand. */
+.pxm-layer {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none !important;
+  font: 13px/1.45 var(--pxm-font, system-ui, sans-serif);
+}
+.pxm-layer > *,
+.pxm-pet > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.pxm-pet {
+  width: 0;
+  height: 0;
+  z-index: 1;
+  transition: opacity 0.12s;
+}
+.pxm-layer .pxm-yield {
+  opacity: 0.3;
+}
+.pxm-layer .pxm-yield .pxm-hit,
+.pxm-layer .pxm-yield .pxm-more {
+  pointer-events: none;
+}
+.pxm-layer canvas {
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.pxm-layer button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  min-height: 0;
+}
+.pxm-layer .pxm-hit {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 10px;
+}
+.pxm-layer .pxm-held .pxm-hit {
+  cursor: grabbing;
+}
+.pxm-layer button:focus-visible {
+  outline: 2px solid var(--pxm-accent, #4d6bfe);
+  outline-offset: 2px;
+}
+.pxm-layer .pxm-more {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  pointer-events: none;
+  cursor: pointer;
+  opacity: 0;
+  line-height: 16px;
+  background: var(--pxm-bg, #fff);
+  color: var(--pxm-text-soft, #555);
+  border: 1px solid var(--pxm-line, #ddd);
+  transition: opacity 0.12s;
+}
+.pxm-layer .pxm-pet:hover .pxm-more,
+.pxm-layer .pxm-more:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.pxm-layer .pxm-held .pxm-more {
+  opacity: 0 !important;
+}
+.pxm-layer .pxm-thing,
+.pxm-layer .pxm-ball {
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 2;
+}
+.pxm-layer div.pxm-thing {
+  pointer-events: none;
+}
+.pxm-layer .pxm-ball {
+  cursor: grab;
+  touch-action: none;
+}
+.pxm-layer .pxm-ball canvas {
+  transform-origin: 50% 50%;
+}
+.pxm-layer canvas.pxm-little,
+.pxm-layer canvas.pxm-press {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.pxm-layer .pxm-little {
+  z-index: 2;
+}
+.pxm-layer .pxm-extra {
+  z-index: 2;
+  pointer-events: none;
+}
+.pxm-layer .pxm-front {
+  z-index: 3;
+}
+.pxm-layer .pxm-back {
+  z-index: 0;
+}
+.pxm-layer .pxm-shade {
+  inset: 0;
+  z-index: 0;
+  background: #07060f;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.pxm-layer .pxm-shout {
+  font: 700 16px/1 var(--pxm-font, system-ui, sans-serif);
+  text-shadow: 2px 2px 0 #2a2145;
+  white-space: nowrap;
+}
+.pxm-layer .pxm-fade {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.pxm-layer .pxm-say {
+  z-index: 4;
+  max-width: 240px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  white-space: normal;
+  text-align: left;
+  background: var(--pxm-bg, #fff);
+  color: var(--pxm-text, #222);
+  border: 1px solid var(--pxm-line, #ddd);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.14);
+  animation: pxm-in 0.16s ease-out;
+}
+.pxm-layer button.pxm-say {
+  pointer-events: auto;
+  cursor: pointer;
+}
+@keyframes pxm-in {
+  from {
+    opacity: 0;
+  }
+}
+.pxm-layer.pxm-through .pxm-hit,
+.pxm-layer.pxm-through .pxm-thing,
+.pxm-layer.pxm-through canvas,
+.pxm-layer.pxm-through .pxm-ball {
+  pointer-events: none !important;
+}
+.pxm-layer.pxm-hidden > * {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pxm-layer * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

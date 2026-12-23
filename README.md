@@ -12,7 +12,15 @@ A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95
 
 There are 99 animations: waiting, getting peckish, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, ten easter eggs and more. Each one is also a GIF in [`mascots/cobble/gifs/`](mascots/cobble/gifs).
 
-## Use it
+## Rollo
+
+A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. So far he lives in the plugin.
+
+## In DeepSeek Harness
+
+[`plugin/`](plugin) puts them into DSH: they show what your chats are doing, bring you things, eat, grow, play and have secrets to find. It works next to the Claude Code Style plugin. How to install it is in [its README](plugin/README.md).
+
+## Use one on a page
 
 [`mascots/cobble/art.js`](mascots/cobble/art.js) is all you need.
 
@@ -39,9 +47,13 @@ There are 99 animations: waiting, getting peckish, loading a model, thinking, wr
 
 | Folder | What is in it |
 | --- | --- |
-| [`mascots/`](mascots) | One folder per mascot: `art.js` (drawing, animations, player) and `gifs/` with a transparent background |
+| [`mascots/`](mascots) | One folder per mascot: `art.js` (drawings), `pack.js` (what the player needs to know), `secrets.js`, `gifs/`. [How to add one](mascots/README.md) |
+| [`player/`](player) | What makes them live on a page: moving, reacting, levels, saving. No libraries |
+| [`plugin/`](plugin) | The DeepSeek Harness plugin |
+| [`dist/`](dist) | The player and all mascots in one file, made by `npm run build` |
+| [`test/`](test) | Tests, run with `npm test` |
 | [`site/`](site) | The live page's script, styles and pictures; `index.html` stays in the root for GitHub Pages |
-| [`tools/`](tools) | Checks an animation for jumps and clipping, draws contact sheets, makes the GIFs |
+| [`tools/`](tools) | Builds the files above, checks an animation for jumps and clipping, draws contact sheets, makes the GIFs |
 
 To run the page on your computer, open `index.html` in a browser.
 
@@ -57,4 +69,4 @@ python tools/gifs.py cobble                     # every GIF again
 
 ## Credits
 
-Cobble is fan art. The character belongs to the Basalt project, and this repository is not an official part of it. The code is under the [MIT license](LICENSE).
+Cobble is fan art. The Basalt character belongs to the Basalt project, and this repository is not an official part of it. The code is under the [MIT license](LICENSE).

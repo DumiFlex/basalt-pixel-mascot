@@ -1,0 +1,290 @@
+/* The stage for a secret. Everything a scene puts on it goes away by itself when the scene ends or is interrupted,
+   and an interrupted scene never goes on: whatever it waits for simply never happens.
+   Distances are in screen pixels; `u` is the size of one drawn pixel. */
+import { NEVER, crisp, ease, el, lerp, now, cellOf } from './util.js';
+import { one, clamp } from './rules.js';
+import { paint } from './animator.js';
+import { Little } from './little.js';
+
+export class Scene {
+  constructor(pet) {
+    this.pet = pet;
+    this.world = pet.world;
+    this.run = pet.run;
+    this.open = true;
+    this.parts = new Set();
+    this.extras = new Set();
+    this.steps = new Set();
+    this.timers = new Set();
+  }
+  get still() {
+    return this.world.still;
+  }
+  get u() {
+    return this.world.unit;
+  }
+  get w() {
+    return this.world.layer.clientWidth;
+  }
+  get h() {
+    return this.world.layer.clientHeight;
+  }
+  get ground() {
+    return this.pet.ground;
+  }
+  found() {} // for a secret you have to do something for
+  _(p) {
+    return Promise.resolve(p).then(v => (this.open ? v : NEVER));
+  }
+  all(list) {
+    return this._(Promise.all(list));
+  }
+  wait(ms) {
+    return this._(new Promise(ok => setTimeout(ok, this.still ? Math.min(ms, 300) : ms)));
+  }
+  every(ms, fn) {
+    if (!this.still) this.timers.add(setInterval(fn, ms));
+  }
+  /* ---- the mascot itself ---- */
+  play(id, o) {
+    return this._(this.pet.play(id, o));
+  }
+  set(id, o) {
+    this.pet.loop(id, o);
+  }
+  walk(x, move) {
+    return this._(this.pet.walk(x, move));
+  }
+  jump(surface, x, o) {
+    return this._(this.pet.jump(surface, x, o));
+  }
+  duck() {
+    return this._(this.pet.duck());
+  }
+  rise() {
+    return this._(this.pet.rise());
+  }
+  stand() {
+    return this._(this.pet.down());
+  } // off the ceiling first, if that is where it is
+  say(text, ms) {
+    this.pet.say(text, null, ms);
+  }
+  hide() {
+    this.pet.gone = true;
+  }
+  show(x, y) {
+    const p = this.pet;
+    p.gone = false;
+    p.sink = 0;
+    if (x !== undefined) p.x = x;
+    if (y !== undefined) {
+      p.y = y;
+      p.air = true;
+      p.on = '';
+    }
+  }
+  land(surface, x) {
+    this.pet.land(surface, x);
+  }
+  /* moves it by hand: fn gets 0 to 1 */
+  carry(ms, fn) {
+    return this._(this.pet.over(ms, fn));
+  }
+  async sizes(list, ms = 110) {
+    for (const k of list) {
+      this.pet.size = k;
+      await this.wait(this.still ? 0 : ms);
+    }
+  }
+  side(room = 90) {
+    const s = this.ground;
+    return this.pet.x + room > s.x1 ? -1 : this.pet.x - room < s.x0 ? 1 : this.pet.x > (s.x0 + s.x1) / 2 ? -1 : 1;
+  } // the side with more room
+  inside(x, room = 20) {
+    const s = this.ground;
+    return clamp(x, s.x0 + room, Math.max(s.x0 + room, s.x1 - room));
+  }
+  over() {
+    return this.world.above(this.pet.x);
+  } // something overhead to hang from
+  /* ---- others ---- */
+  little(o = {}) {
+    const l = new Little(this.world, this.pet, { surface: this.pet.key, look: this.world.nextLook(), ...o });
+    this.extras.add(l);
+    l.onclick = () => l.set('happy', {}, 1);
+    return l;
+  }
+  /* A drawing of the pack's own that follows a path: path(t) gives { x, y, turn, flip, size, fade, o, cut: [left, right] }, x and y its middle. */
+  actor(id, ms, path, { onclick, ...o } = {}, scale = 1) {
+    if (this.still) return this.wait(200);
+    const pack = this.pet.pack,
+      c = el('canvas', 'pxm-extra', this.world.layer),
+      k = cellOf(this.u * scale),
+      W = pack.W * k,
+      H = pack.H * k,
+      t0 = now();
+    let last = '';
+    c.style.width = W + 'px';
+    this.parts.add(c);
+    let hit = false,
+      at = null;
+    if (onclick) {
+      c.classList.add('pxm-press');
+      c.onclick = () => {
+        hit = onclick(at);
+      };
+    }
+    return this._(
+      new Promise(ok => {
+        this.steps.add(t => {
+          const q = Math.min(1, (t - t0) / ms),
+            p = (at = path(q)),
+            f = Math.floor(((t - t0) / 1000) * pack.fps(id)),
+            key = f + JSON.stringify(p.o || 0),
+            z = p.size || 1,
+            s = c.style;
+          if (key !== last) {
+            last = key;
+            paint(c, pack.W, pack.H, pack.draw(id, f, { shadow: false, cycles: 1e6, ...o, ...p.o }));
+          }
+          s.transformOrigin = '50% 50%';
+          s.transform = `translate(${crisp(p.x - W / 2)}px,${crisp(p.y - H / 2)}px) rotate(${p.turn || 0}rad) scale(${p.flip ? -z : z},${z})`;
+          s.opacity = p.fade ?? 1;
+          if (p.cut) {
+            let a = Math.max(0, p.cut[0] - p.x + W / 2),
+              b = Math.max(0, p.x + W / 2 - p.cut[1]);
+            if (p.flip) [a, b] = [b, a];
+            s.clipPath = `inset(0 ${b}px 0 ${a}px)`;
+          }
+          if (q < 1 && !hit) return true;
+          this.drop(c, 0);
+          ok();
+          return false;
+        });
+      }),
+    );
+  }
+  /* a still picture of the pack's: a pipe, a cookie on the ground. Returns { el, at(x, y), away() } with x, y its bottom middle */
+  prop(pic, x, y, cls = '') {
+    const c = el('canvas', 'pxm-extra ' + cls, this.world.layer),
+      k = this.u;
+    paint(c, pic.w, pic.h, pic.px);
+    c.style.width = pic.w * k + 'px';
+    this.parts.add(c);
+    const at = (a, b, low = 0) => {
+      c.style.transform = `translate(${crisp(a - (pic.w * k) / 2)}px,${crisp(b - pic.h * k + low)}px)`;
+      c.style.clipPath = low ? `inset(0 0 ${low}px)` : '';
+    };
+    at(x, y);
+    return { el: c, at, h: pic.h * k, away: (ms = 200) => this.drop(c, ms) };
+  }
+  /* a plain rectangle with a style of its own */
+  box(x, y, w, h, css) {
+    const e = el('div', 'pxm-extra', this.world.layer);
+    e.style.cssText = `width:${w}px;height:${h}px;${css}`;
+    this.parts.add(e);
+    const at = (a, b) => {
+      e.style.transform = `translate(${crisp(a)}px,${crisp(b)}px)`;
+    };
+    at(x, y);
+    return { el: e, at, away: (ms = 200) => this.drop(e, ms) };
+  }
+  /* a line between two points that move: a rope, a web, a tongue. ends() gives [x0, y0, x1, y1] */
+  line(color, thick, ends) {
+    const e = el('div', 'pxm-extra', this.world.layer);
+    e.style.cssText = `height:${thick}px;background:${color};transform-origin:0 50%`;
+    this.parts.add(e);
+    const step = () => {
+      const p = ends();
+      if (!p) {
+        this.drop(e, 0);
+        return false;
+      }
+      const [a, b, c, d] = p;
+      e.style.width = Math.hypot(c - a, d - b) + 'px';
+      e.style.transform = `translate(${a}px,${b - thick / 2}px) rotate(${Math.atan2(d - b, c - a)}rad)`;
+      return true;
+    };
+    if (step()) this.steps.add(step);
+  }
+  /* ---- effects ---- */
+  bit(x, y, { color = '#fff', size = 6, to = [[0, 40, 0]], ms = 700, delay = 0, text, easing = 'linear' } = {}) {
+    if (this.still) return;
+    const e = el('div', text ? 'pxm-extra pxm-shout' : 'pxm-extra', this.world.layer);
+    if (text) {
+      e.textContent = text;
+      e.style.color = color;
+      e.style.fontSize = size + 'px';
+    } else {
+      e.style.width = e.style.height = size + 'px';
+      e.style.background = color;
+    }
+    const at = (dx, dy) =>
+      `translate(${crisp(x + dx - (text ? 0 : size / 2))}px,${crisp(y + dy - (text ? 0 : size / 2))}px)${text ? ' translateX(-50%)' : ''}`;
+    this.parts.add(e);
+    if (delay) e.style.opacity = 0;
+    e.animate([{ transform: at(0, 0), opacity: 1 }, ...to.map(([dx, dy, o = 1]) => ({ transform: at(dx, dy), opacity: o }))], {
+      duration: ms,
+      delay,
+      easing,
+      fill: 'both',
+    }).onfinish = () => this.drop(e, 0);
+  }
+  burst(x, y, colors, n = 20, far = 90, size = 6) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 7,
+        v = far * (0.4 + Math.random() * 0.6);
+      this.bit(x, y, {
+        color: one(colors),
+        size,
+        to: [
+          [Math.cos(a) * v, Math.sin(a) * v - far * 0.4],
+          [Math.cos(a) * v * 1.2, Math.sin(a) * v + far * 0.7, 0],
+        ],
+        ms: 700 + Math.random() * 500,
+      });
+    }
+  }
+  shade(k = 0.4) {
+    if (!this.dark) {
+      this.dark = el('div', 'pxm-extra pxm-shade', this.world.layer);
+      this.parts.add(this.dark);
+      void this.dark.offsetWidth;
+    }
+    this.dark.style.opacity = k;
+  }
+  shake(px = 5) {
+    if (!this.still)
+      this.world.layer.animate(
+        [0, px, -px / 2, px / 3, 0].map(y => ({ transform: `translateY(${y}px)` })),
+        { duration: 240 },
+      );
+  }
+  tick(fn) {
+    this.steps.add(fn);
+  }
+  /* ---- the end ---- */
+  drop(e, ms = 200) {
+    this.parts.delete(e);
+    if (!ms || this.still) {
+      e.remove();
+      return;
+    }
+    e.style.transition = `opacity ${ms}ms`;
+    e.style.opacity = 0;
+    setTimeout(() => e.remove(), ms);
+  }
+  step(t) {
+    for (const f of [...this.steps]) if (!f(t)) this.steps.delete(f);
+  }
+  close() {
+    if (!this.open) return;
+    this.open = false;
+    for (const t of this.timers) clearInterval(t);
+    this.steps.clear();
+    for (const e of [...this.parts]) this.drop(e, e === this.dark ? 600 : 180);
+    for (const l of this.extras) if (l.alive) l.leave();
+  }
+}
+export { ease, lerp, one, clamp };

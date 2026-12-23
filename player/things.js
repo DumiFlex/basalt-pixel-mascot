@@ -1,0 +1,216 @@
+/* What lies around: the things a mascot brings, its meal, and the ball. */
+import { clamp } from './rules.js';
+import { el, now, crisp } from './util.js';
+import { paint } from './animator.js';
+
+const GRAVITY = 2600;
+export class Things {
+  constructor(world) {
+    this.world = world;
+    this.set = new Set();
+    this.meal = null;
+  }
+  get size() {
+    return this.set.size;
+  }
+  /* puts something down beside a mascot; a meal can't be clicked, and there is only one */
+  drop(pet, thing, { x = pet.x + pet.dir * pet.half * 1.25, falls = false, meal = false } = {}) {
+    const w = this.world,
+      pic = pet.pack.thing(thing.id);
+    if (!meal) this.trim(Math.max(1, w.settings.things) - 1);
+    const b = el(meal ? 'div' : 'button', 'pxm-thing', w.layer),
+      c = el('canvas', 'pxm-art', b),
+      t = {
+        el: b,
+        c,
+        pet,
+        thing,
+        x,
+        surface: pet.key,
+        live: true,
+        born: now(),
+        alt: falls && !w.still ? 130 : 0,
+        v: 0,
+        w: pic.w,
+        h: pic.h,
+      };
+    paint(c, pic.w, pic.h, pic.px);
+    if (meal) {
+      this.lift(this.meal);
+      this.meal = t;
+    } else {
+      b.title = b.ariaLabel = thing.name;
+      b.onclick = () => {
+        w.touched = now();
+        pet.use(t);
+      };
+      b.oncontextmenu = e => {
+        e.preventDefault();
+        this.lift(t, true);
+      };
+      this.set.add(t);
+    }
+    this.place(t);
+    return t;
+  }
+  lift(t, fade) {
+    if (!t?.live) return;
+    t.live = false;
+    this.set.delete(t);
+    if (this.meal === t) this.meal = null;
+    if (fade && !this.world.still) {
+      t.el.classList.add('pxm-fade');
+      setTimeout(() => t.el.remove(), 300);
+    } else t.el.remove();
+  }
+  trim(n) {
+    for (const t of [...this.set].slice(0, Math.max(0, this.set.size - n))) this.lift(t, true);
+  }
+  old(ms) {
+    for (const t of [...this.set]) if (now() - t.born > ms) this.lift(t, true);
+  }
+  place(t) {
+    const s = this.world.surface(t.surface);
+    t.el.style.visibility = s ? '' : 'hidden';
+    if (!s) return;
+    const k = this.world.unit;
+    t.x = clamp(t.x, s.x0 + 6, Math.max(s.x0 + 6, s.x1 - 6));
+    t.c.style.width = t.w * k + 'px';
+    t.el.style.transform = `translate(${crisp(t.x - (t.w * k) / 2)}px,${crisp(s.y - (t.h - 1) * k - t.alt)}px)`;
+  }
+  step(dt) {
+    for (const t of this.meal ? [...this.set, this.meal] : this.set) {
+      if (t.alt > 0) {
+        t.v += GRAVITY * dt;
+        t.alt -= t.v * dt;
+        if (t.alt <= 0) {
+          const hard = t.v > 300;
+          t.alt = hard ? 1 : 0;
+          t.v = hard ? -t.v * 0.3 : 0;
+        }
+      }
+      this.place(t);
+    }
+  }
+  clear() {
+    this.trim(0);
+    this.lift(this.meal);
+  }
+}
+
+const N = 9,
+  BALL = Array.from({ length: N * N }, (_, i) => {
+    const x = i % N,
+      y = Math.floor(i / N),
+      d = Math.hypot(x - 4, y - 4);
+    return d > 4.4 ? null : d > 3.5 ? '#1d1420' : x < 3 && y < 4 ? '#ffffff' : (x + y) % 6 < 3 ? '#ff5f6d' : '#ffe08a';
+  });
+export class Ball {
+  constructor(world, pet) {
+    const s = pet.roof ? pet.fallback() : pet.ground,
+      [a, b] = pet.range(s);
+    Object.assign(this, {
+      world,
+      x: clamp(pet.x + (pet.x > (a + b) / 2 ? -1 : 1) * 90, a, b),
+      y: s.y - 160,
+      vx: (Math.random() - 0.5) * 200,
+      vy: 0,
+      surface: s.key,
+      until: now() + 90000,
+      kicked: 0,
+      turn: 0,
+    });
+    this.el = el('button', 'pxm-ball', world.layer);
+    this.el.ariaLabel = world.t('ball');
+    this.c = el('canvas', 'pxm-art', this.el);
+    paint(this.c, N, N, BALL);
+    this.grab();
+  }
+  get r() {
+    return (N / 2) * this.world.unit;
+  }
+  grab() {
+    const b = this.el,
+      L = this.world.layer;
+    let path = null;
+    b.onpointerdown = e => {
+      b.setPointerCapture(e.pointerId);
+      path = [[e.clientX, e.clientY, now()]];
+      this.held = true;
+    };
+    b.onpointermove = e => {
+      if (!path) return;
+      const q = L.getBoundingClientRect(),
+        t = now();
+      this.x = e.clientX - q.left;
+      this.y = e.clientY - q.top + this.r;
+      path = [...path.filter(p => t - p[2] < 90), [e.clientX, e.clientY, t]];
+    };
+    b.onpointerup = b.onpointercancel = () => {
+      if (!path) return;
+      const [a, z] = [path[0], path[path.length - 1]],
+        k = Math.max(0.016, (z[2] - a[2]) / 1000);
+      this.held = false;
+      this.vx = clamp((z[0] - a[0]) / k, -1300, 1300) || (Math.random() - 0.5) * 500;
+      this.vy = clamp((z[1] - a[1]) / k, -1300, 900) || -420;
+      this.until = now() + 90000;
+      path = null;
+    };
+  }
+  step(dt, t) {
+    const w = this.world,
+      s = w.surface(this.surface) || w.surface('floor'),
+      r = this.r;
+    if (!this.held) {
+      this.vy += 1500 * dt;
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      this.turn += (this.vx * dt) / r;
+      if (this.y > s.y) {
+        this.y = s.y;
+        this.vy = Math.abs(this.vy) > 90 ? -this.vy * 0.62 : 0;
+        this.vx *= 0.86;
+      }
+      if (this.x < s.x0 + r || this.x > s.x1 - r) {
+        this.x = clamp(this.x, s.x0 + r, Math.max(s.x0 + r, s.x1 - r));
+        this.vx *= -0.7;
+      }
+      if (t > this.until) {
+        w.ball();
+        return;
+      }
+      this.chase(s, t);
+    }
+    this.c.style.width = N * w.unit + 'px';
+    this.el.style.transform = `translate(${crisp(this.x - r)}px,${crisp(this.y - r * 2)}px)`;
+    this.c.style.transform = `rotate(${Math.round(this.turn * 4) / 4}rad)`;
+  }
+  /* whoever is nearest runs after it and knocks it on, to the other one if there is one */
+  chase(s, t) {
+    const w = this.world,
+      free = w.pets.filter(
+        p => p.key === this.surface && !p.held && !p.air && (!p.busy || p.busy === 'play') && (!p.status || p.status === 'idle'),
+      ),
+      pet = free.sort((a, b) => Math.abs(a.x - this.x) - Math.abs(b.x - this.x))[0];
+    if (!pet) return;
+    const far = Math.abs(pet.x - this.x),
+      reach = pet.half + this.r;
+    if (far > reach) {
+      if (!pet.busy) pet.go(() => pet.walk(this.x, 'run'), 'play');
+      return;
+    }
+    if (this.y < s.y - 26 * w.unit || t - this.kicked < 700) return;
+    const other = free.find(p => p !== pet),
+      dir = other ? Math.sign(other.x - pet.x) || 1 : pet.x > (s.x0 + s.x1) / 2 ? -1 : 1;
+    this.kicked = t;
+    this.vx = dir * (180 + Math.random() * 260);
+    this.vy = -480 - Math.random() * 160;
+    pet.dir = dir;
+    w.count(pet, 'play');
+    w.earn(pet, 'play');
+    pet.go(() => pet.act('kick', { rate: 1.6 }), 'play');
+  }
+  remove() {
+    this.el.remove();
+  }
+}
