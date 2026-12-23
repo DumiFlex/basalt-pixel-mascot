@@ -48,6 +48,10 @@ export function createMascots({
   quakes,
   starter = false,
 }) {
+  packs = [...packs];
+  /* the ones people added themselves live here without waiting for room */
+  const home = () => packs.filter(p => !p.custom),
+    moved = () => home().filter(p => s.met.includes(p.id)).length;
   const ears = new Set(),
     rules = {
       ids: packs.map(p => p.id),
@@ -91,14 +95,16 @@ export function createMascots({
     },
     /* who has moved in, and whether somebody else may */
     get met() {
-      return starter && !s.settings.unlocked ? s.save.met : rules.ids;
+      return starter && !s.settings.unlocked
+        ? packs.filter(p => p.custom || s.save.met.includes(p.id)).map(p => p.id)
+        : rules.ids;
     },
     get room() {
-      return s.met.length < Math.min(packs.length, roomFor(s.save));
+      return moved() < Math.min(home().length, roomFor(s.save));
     },
     /* what somebody new costs right now: nothing when there is room, null when everybody is here */
     get roomPrice() {
-      return s.met.length >= packs.length ? null : s.room ? 0 : MASCOT_PRICE;
+      return moved() >= home().length ? null : s.room ? 0 : MASCOT_PRICE;
     },
     get coins() {
       return coinsOf(s.save);
@@ -120,7 +126,7 @@ export function createMascots({
     },
     /* the levels there are, and how many the next one waits for; null when everybody is here */
     get next() {
-      return s.met.length < packs.length ? { n: levelsOf(s.save), of: roomAt(Math.max(1, s.met.length)) } : null;
+      return moved() < home().length ? { n: levelsOf(s.save), of: roomAt(Math.max(1, moved())) } : null;
     },
     choose(id) {
       const price = s.roomPrice;
@@ -134,11 +140,47 @@ export function createMascots({
       s.push();
     },
     set(change) {
-      wish = cleanSettings({ ...wish, pets: s.settings.pets, ...change }, rules);
+      /* one that isn't there yet keeps its place */
+      const later = wish.pets.filter(id => !rules.ids.includes(id));
+      wish = cleanSettings({ ...wish, ...change, pets: [...(change.pets || s.settings.pets), ...later] }, rules);
       write('settings', wish);
       remote?.write('settings', wish);
       fit();
       if (s.open && !s.settings.pets.includes(s.open)) s.open = s.settings.pets[0] || null;
+      s.tell();
+    },
+    /* A mascot from a file, made by custom(). One with the same id takes the place of the old one, and keeps its level.
+       out: puts it on the page, otherwise it is where it was */
+    add(pack, out = false) {
+      const old = s.pack(pack.id);
+      if (old && !old.custom) return false;
+      if (old) lift(pack.id);
+      packs.push(pack);
+      rules.ids.push(pack.id);
+      const known = cleanSave(s.save, packs);
+      s.save.pets[pack.id] = known.pets[pack.id];
+      delete s.save.away[pack.id];
+      s.world?.know();
+      if (out && !wish.pets.includes(pack.id)) s.set({ pets: [...s.settings.pets, pack.id] });
+      else {
+        fit();
+        s.tell();
+      }
+      today();
+      return true;
+    },
+    /* it goes, and what it learned waits in case it comes back. gone: it is taken out for good, not only to be replaced */
+    remove(id, gone = true) {
+      if (!s.pack(id)?.custom) return;
+      lift(id);
+      if (gone) {
+        wish = { ...wish, pets: wish.pets.filter(x => x !== id) };
+        write('settings', wish);
+        remote?.write('settings', wish);
+        s.keep();
+      }
+      fit();
+      if (s.open === id) s.open = s.settings.pets[0] || null;
       s.tell();
     },
     /* one secret, by itself or only when asked for */
@@ -306,6 +348,14 @@ export function createMascots({
       }
       s.tell();
     },
+  };
+  const lift = id => {
+    s.save.away[id] = { ...s.save.pets[id], here: false };
+    s.world?.apply({ ...s.settings, pets: s.settings.pets.filter(x => x !== id) });
+    packs.splice(packs.indexOf(s.pack(id)), 1);
+    rules.ids.splice(rules.ids.indexOf(id), 1);
+    delete s.save.pets[id];
+    s.world?.know();
   };
   /* the first time they see you on a day: that is worth a coin, and a season that has begun brings its clothes */
   const today = () => {

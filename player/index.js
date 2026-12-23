@@ -28,3 +28,7 @@ export {
   progress,
   putOn,
 } from './rules.js';
+/* mascots people make themselves */
+export { LIMITS, FORMAT, check, schema } from './format.js';
+export { custom } from './custom.js';
+export { open } from './open.js';

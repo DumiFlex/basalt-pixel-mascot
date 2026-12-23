@@ -294,7 +294,27 @@ export class Pet {
       }),
     );
   }
+  /* a custom mascot can say in its file what it does about something: one of its `reacts` that fits now */
+  reaction(on, q, what) {
+    const l = this.pack.reacts?.filter(
+      x =>
+        x.on === on &&
+        (!x.of || x.of === q?.id || x.of === `${q?.id}:${what}`) &&
+        Math.random() < x.often &&
+        (!x.if || this.pack.ok(x.if, this, q)),
+    );
+    return l?.length ? one(l) : null;
+  }
+  async respond(x, q) {
+    const stage = (this.scene = new Scene(this));
+    await stage._(x.play(stage, q));
+    stage.close();
+    if (this.scene === stage) this.scene = null;
+    await this.recover();
+  }
   act(state, o) {
+    const mine = this.pack.reacts && !this.scene && !this.cast && !this.roof && this.reaction(state);
+    if (mine) return this._(this.respond(mine));
     const id = this.pick(state);
     /* with others waiting for it nobody takes a bow for seven seconds */
     if (this.cast && BRIEF.includes(state)) o = { rate: clamp(this.pack.total(id) / this.pack.fps(id) / 3.2, 1, 1.8), ...o };
@@ -868,6 +888,8 @@ export class Pet {
   }
   /* a small moment; now and then one of the longer ones the pack tells itself */
   idly() {
+    const mine = !this.roof && this.reaction('idle');
+    if (mine) return void this.go(() => this.respond(mine));
     const l = Object.values(this.pack.moments || {});
     if (!l.length || this.roof || Math.random() < 0.85) this.go(() => this.act('moment'));
     else

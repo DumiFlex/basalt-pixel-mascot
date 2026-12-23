@@ -57,6 +57,7 @@ export class World {
       touched: now(),
       typed: -1e9,
       last: now(),
+      born: now(),
       thought: 0,
       looks: Math.floor(Math.random() * 60),
       state: { state: 'idle', helpers: [], waiting: null },
@@ -173,6 +174,7 @@ export class World {
         this.pets.push(p);
         p.x = p.free(p.homeX());
         p.react(this.state.state);
+        if (this.last - this.born > 5000) setTimeout(() => this.greet(p), 2600);
       }
     for (const p of this.pets) {
       p.dressUp();
@@ -180,6 +182,20 @@ export class World {
     }
     this.things.trim(s.things);
     this.sync();
+  }
+  /* a mascot was added or taken out while the page is open */
+  know() {
+    this.watched = Object.fromEntries(this.packs.map(p => [p.id, watched(p)]));
+    this.together.know();
+  }
+  /* somebody has arrived, and those who have something to say about that say it */
+  greet(p) {
+    if (this.gone || p.dead) return;
+    for (const q of this.pets) {
+      if (q === p || q.busy || q.status !== 'idle' || q.roof || q.key !== p.key) continue;
+      const x = q.reaction('arrives', p);
+      if (x) q.go(() => q.respond(x, p));
+    }
   }
   mode() {
     const s = this.settings;

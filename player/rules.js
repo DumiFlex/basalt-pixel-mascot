@@ -52,6 +52,7 @@ const text = (v, n) =>
         .trim()
         .slice(0, n)
     : '';
+const isId = x => /^[a-z][\w-]{0,40}$/i.test(x);
 const count = v => (Number.isFinite(v) ? clamp(Math.floor(v), 0, 1e7) : 0);
 const only = (list, known) => known.filter(x => Array.isArray(list) && list.includes(x));
 
@@ -66,7 +67,12 @@ export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
   if (Number.isFinite(s.things)) out.things = clamp(Math.round(s.things), 0, MAX_THINGS);
   if (Number.isFinite(s.helpers)) out.helpers = clamp(Math.round(s.helpers), 0, MAX_HELPERS);
   for (const k of ['quietFrom', 'quietTo']) if (isTime(s[k])) out[k] = s[k];
-  if (Array.isArray(s.pets)) out.pets = only(s.pets, ids);
+  /* those that are not known are kept, at the end: a custom mascot is still being read when the page opens */
+  if (Array.isArray(s.pets))
+    out.pets = [
+      ...only(s.pets, ids),
+      ...[...new Set(s.pets)].filter(x => typeof x === 'string' && isId(x) && !ids.includes(x)).slice(0, 40),
+    ];
   /* secrets that don't play by themselves any more, 'mascot:secret' */
   if (Array.isArray(s.muted))
     out.muted = [...new Set(s.muted)].filter(k => typeof k === 'string' && /^[\w-]{1,40}:[\w-]{1,40}$/.test(k)).slice(0, 2000);
@@ -288,14 +294,13 @@ export const BOND = 12,
   FRIENDS = 5,
   RIVALS = -5;
 export const pair = (a, b) => [a, b].sort().join('|');
-const bonds = (raw, packs) => {
-  const ids = packs.map(p => p.id),
-    out = {};
-  for (const a of ids)
-    for (const b of ids) {
-      const n = raw?.[pair(a, b)];
-      if (a < b && Number.isFinite(n) && n) out[pair(a, b)] = clamp(Math.round(n), -BOND, BOND);
-    }
+const bonds = raw => {
+  const out = {};
+  for (const [k, n] of Object.entries(raw && typeof raw === 'object' ? raw : {}).slice(0, 1000)) {
+    const [a, b] = k.split('|');
+    if (b && isId(a) && isId(b) && a !== b && pair(a, b) === k && Number.isFinite(n) && n)
+      out[k] = clamp(Math.round(n), -BOND, BOND);
+  }
   return out;
 };
 /* a price for each of these; free ones count as 0 */
@@ -311,14 +316,14 @@ const cleanPurse = raw => {
   return {
     found: count(p.found),
     made: count(p.made),
-    rooms: paid(p.rooms, k => /^[a-z][\w-]{0,40}$/i.test(k)),
+    rooms: paid(p.rooms, isId),
     day: isDay(p.day) ? p.day : '',
     lucky: count(p.lucky),
   };
 };
 export function cleanSave(raw, packs) {
   const s = raw && typeof raw === 'object' ? raw : {},
-    out = { v: 1, met: [], anew: count(s.anew), pets: {}, away: {}, purse: cleanPurse(s.purse), bonds: bonds(s.bonds, packs) };
+    out = { v: 1, met: [], anew: count(s.anew), pets: {}, away: {}, purse: cleanPurse(s.purse), bonds: bonds(s.bonds) };
 
   for (const p of packs) {
     const q = s.pets?.[p.id] || s.away?.[p.id] || {};
@@ -361,7 +366,7 @@ export function cleanSave(raw, packs) {
   /* Mascots that are not here right now, such as one somebody added and took out again: kept as they are for when they
      come back */
   for (const [id, q] of Object.entries({ ...s.away, ...s.pets }).slice(0, 60))
-    if (!out.pets[id] && /^[a-z][\w-]{0,40}$/i.test(id) && q && typeof q === 'object')
+    if (!out.pets[id] && isId(id) && q && typeof q === 'object')
       out.away[id] = {
         ...q,
         xp: count(q.xp),
@@ -369,7 +374,7 @@ export function cleanSave(raw, packs) {
         here: q.here ?? !!s.met?.includes?.(id),
       };
   /* from before you had to choose: whoever used them keeps them all */
-  const ids = packs.map(p => p.id);
+  const ids = packs.filter(p => !p.custom).map(p => p.id);
   out.met = Array.isArray(s.met)
     ? [...new Set([...s.met, ...ids.filter(id => s.away?.[id]?.here)])].filter(x => ids.includes(x))
     : ids.some(id => out.pets[id].xp > 0)
@@ -384,7 +389,7 @@ export function mergeSaves(a, b, packs) {
   out.met = out.anew === other.anew ? [...new Set([...out.met, ...other.met])] : out.anew > other.anew ? out.met : other.met;
   /* friends and rivals come from the one that knows more, what the other one has besides is kept */
   const known = s => Object.values(s.pets).reduce((n, p) => n + p.xp, 0),
-    again = (s, k) => k.split('|').reduce((n, id) => n + s.pets[id].again, s.anew * 1e6),
+    again = (s, k) => k.split('|').reduce((n, id) => n + (s.pets[id]?.again || s.away[id]?.again || 0), s.anew * 1e6),
     ahead = known(other) > known(out),
     [mine, theirs] = [out.bonds, other.bonds];
   out.bonds = {};
