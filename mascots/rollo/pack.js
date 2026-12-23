@@ -23,6 +23,7 @@ Object.assign(R, {
   /* upside down under things */
   hang: { feet: { x: 34, y: 6 }, up: 'ball', walk: { id: 'hang-walk', speed: 1.75, rate: 2 }, states: { idle: ['hang', 'hang-front', 'hang-dangle'], quiet: ['hang'], moment: ['hang-read', 'hang-music', 'hang-gum', 'hang-snack', 'hang-yawn', 'hang-sneeze', 'hang-wave'], tap: ['hang-tap'], tickle: ['hang-tap'], waking: ['hang-tap'], asleep: ['hang-sleep'], thinking: ['hang-dangle'], tool: ['hang-read'], waiting: ['hang-wave'] } },
   fishes: { first: ['fishing', 'fish-catch'], item: 'fish', at: 28 },
+  chains: { fishing: ['fish-catch', 'fish-boot', 'fish-huff'], 'fish-catch': ['fish-show'], 'fish-show': ['fish-robbed'] }, // the rod stays in his hand from one to the next
   moves: { walk: { id: 'walk', speed: 1.75, rate: 2 }, carry: { id: 'carry', speed: 1.75, rate: 2 }, sneak: { id: 'sneak', speed: .875 }, flee: { id: 'egg-run', speed: 1.75, rate: 2.7, hidden: true }, slide: { id: 'slide', speed: 3, wear: ['beanie', 'santa', 'scarf'], ice: true } },
   foods: [{ id: 'apple', name: 'Apple', eat: 'eat' }, { id: 'cookie', name: 'Cookie', eat: 'eat-cookie' }, { id: 'berry', name: 'Strawberry', eat: 'eat-berry' }, { id: 'chilli', name: 'Chilli', eat: 'eat', after: 'chilli', level: 2 }],
   things: [

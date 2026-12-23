@@ -20,8 +20,10 @@ const layer = () => new Array(W * H).fill(null);
 const get = (l, x, y) => x < 0 || y < 0 || x >= W || y >= H ? null : l[y * W + x];
 const put = (l, x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) l[y * W + x] = c; };
 const rect = (l, x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(l, x + i, y + j, c); };
-const ell = (l, cx, cy, rx, ry, c) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) put(l, x, y, c); };
-const poly = (l, pts, c) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let on = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) on = !on; } if (on) put(l, x, y, c); } };
+/* the pixels from a to b that are on the grid: a shape only looks at its own box */
+const from = v => Math.max(0, Math.floor(v)), till = (v, max) => Math.min(max - 1, Math.ceil(v));
+const ell = (l, cx, cy, rx, ry, c) => { const p = Math.abs(rx), q = Math.abs(ry), x1 = till(cx + p, W), y1 = till(cy + q, H); for (let y = from(cy - q); y <= y1; y++) for (let x = from(cx - p); x <= x1; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) put(l, x, y, c); };
+const poly = (l, pts, c) => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = from(Math.min(...xs)), x1 = till(Math.max(...xs), W), y1 = till(Math.max(...ys), H); for (let y = from(Math.min(...ys)); y <= y1; y++) for (let x = x0; x <= x1; x++) { let on = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) on = !on; } if (on) put(l, x, y, c); } };
 const line = (l, x0, y0, x1, y1, c, t = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) rect(l, Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), t, t, c); };
 const art = (l, x, y, rows, pal) => rows.forEach((r, j) => [...r].forEach((k, i) => { if (pal[k]) put(l, x + i, y + j, pal[k]); }));
 const hex = h => { const c = h.length === 4 ? '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3] : h; return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); };

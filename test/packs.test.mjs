@@ -1,7 +1,7 @@
 /* Every mascot has all the player asks for, and every picture in it can be drawn. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { packs } from '../dist/pixel-mascots.mjs';
+import { hasIcon, icon, packs } from '../dist/pixel-mascots.mjs';
 import { reach } from '../player/book.js';
 import { PRANKS } from '../player/pranks.js';
 import { PLAYS } from '../player/plays.js';
@@ -144,5 +144,16 @@ test('in the water: everybody has a drawing to swim in, or stays at the bottom',
     const s = p.swim || {};
     if (s.id) assert.ok(p.anims[s.id], `${p.id}: ${s.id}`);
     if (s.after) assert.ok(p.anims[s.after] || p.states[s.after], `${p.id}: ${s.after}`);
+  }
+});
+test('every achievement has a picture of its own, in colour and in grey', () => {
+  for (const p of packs) {
+    const all = p.achievements.map(a => icon(p.id, a.id));
+    assert.equal(new Set(all).size, all.length, `${p.id}: two achievements look the same`);
+    for (const a of p.achievements) {
+      assert.ok(hasIcon(p.id, a.id), `${p.id}: ${a.id} (draw it in tools/badges.mjs)`);
+      assert.notEqual(icon(p.id, a.id, false), icon(p.id, a.id));
+      assert.equal(p.badge(a.id, true).px.length, 24 * 24);
+    }
   }
 });

@@ -12,6 +12,7 @@ const GRAVITY = 2600,
   OFTEN = { never: 0, rarely: 0.05, sometimes: 0.13, often: 0.3 },
   PAUSE = { none: 11000, little: 11000, some: 7000, lots: 3500 };
 
+const BRIEF = ['done', 'tap', 'tickle', 'failed', 'thanks', 'thinking', 'full', 'meet'];
 export class Pet {
   constructor(world, pack) {
     Object.assign(this, {
@@ -128,7 +129,32 @@ export class Pet {
   /* x, or the nearest spot where it stands in front of nothing and nobody */
   free(x, s = this.ground) {
     const w = this.world;
-    return w.covers(this, x, s) || w.crowded(this, x, s) ? (w.clear(this, s, x) ?? x) : x;
+    return w.covers(this, x, s) || w.crowded(this, x, s) ? (w.clear(this, s, x) ?? (s.key === this.key ? this.room(x) : x)) : x;
+  }
+  /* where it is on its way to, or where it is */
+  get bound() {
+    return this.way?.key === (this.heading || this.on) ? this.way.x : this.x;
+  }
+  /* the spot nearest to x where it stands beside the others and not in them. On a crowded edge: where there is most room */
+  room(x = this.x) {
+    const [a, b] = this.range(),
+      l = this.world.pets.filter(q => q !== this && !q.gone && (q.heading || q.on) === this.key),
+      gap = at => l.reduce((n, q) => Math.min(n, Math.abs(q.bound - at) / (q.half + this.half)), 0.95);
+    let best = clamp(x, a, b),
+      most = gap(best);
+    for (let d = 8; most < 0.95 && d < b - a; d += 8)
+      for (const at of [x - d, x + d])
+        if (at >= a && at <= b && gap(at) > most + 0.02) {
+          best = at;
+          most = gap(at);
+        }
+    return best;
+  }
+  /* after something with the others: it stays around, or goes home when it isn't one to wander */
+  async settle() {
+    if (this.status !== 'idle' || this.roof || this.air) return;
+    const x = this.room(ROAM[this.world.settings.wander] > 0.2 ? this.x : this.homeX());
+    if (Math.abs(x - this.x) > 8) await this.walk(x);
   }
   arrive() {
     const s = this.fallback();
@@ -252,7 +278,7 @@ export class Pet {
     this.player.play(id, { dir: this.dir, ...o, cycles: 0 });
   }
   async play(id, o = {}) {
-    await this.away();
+    if (!this.pack.chains?.[this.player.id]?.includes(id)) await this.away(); // it needs the same thing in its hand
     this.seen(id);
     await this._(this.player.play(id, { dir: this.dir, ...o }));
   }
@@ -266,7 +292,10 @@ export class Pet {
     );
   }
   act(state, o) {
-    return this.play(this.pick(state), o);
+    const id = this.pick(state);
+    /* with others waiting for it nobody takes a bow for seven seconds */
+    if (this.cast && BRIEF.includes(state)) o = { rate: clamp(this.pack.total(id) / this.pack.fps(id) / 3.2, 1, 1.8), ...o };
+    return this.play(id, o);
   }
   seen(id) {
     if (this.world.watched[this.id].has(id)) this.world.count(this, 'anim:' + id);
@@ -282,6 +311,7 @@ export class Pet {
       this.x = x;
       return;
     }
+    this.way = { key: s.key, x };
     const P = this.pack,
       m = this.roof ? P.hang.walk : P.moves[kind] || (far > 260 && !kind && P.moves.run) || P.moves.walk;
     await this.away();
@@ -319,6 +349,7 @@ export class Pet {
       });
       if (slips) await ice.slip(this);
     }
+    if (this.way === way) this.way = null;
     /* there, and nothing else comes right after it: nobody goes on walking on the spot */
     const r = this.run,
       at = this.x;
@@ -431,7 +462,7 @@ export class Pet {
       });
     }
     this.land(s, x1);
-    if (!item) await this.act('land', { rate: 1.5 });
+    if (!item) await this.touch();
   }
   /* wings: only what the pack can really do */
   get flies() {
@@ -588,7 +619,7 @@ export class Pet {
     if (s) this.land(s, this.x);
     else this.land(w.surface('floor'), this.x);
     if (was && was !== this.on) this.stray = now() + 5000 + Math.random() * 9000;
-    await this.act('land', { rate: 1.4 });
+    await this.touch();
     if (!s && !w.standing(this).includes(this.ground)) await this.jump(this.fallback());
   }
   /* nothing under its feet any more: it falls, and climbs back to where it may be */
@@ -600,6 +631,10 @@ export class Pet {
     }
     await this.fall();
     if (!this.world.standing(this).some(q => q.key === this.key)) await this.jump(this.fallback());
+  }
+  /* the knees give way and that was it: no standing about afterwards */
+  touch(state = 'land') {
+    return this._(Promise.race([this.act(state, { rate: 1.5 }), this.wait(1200)]));
   }
   land(s, x = this.x) {
     const [a, b] = this.range(s);
@@ -632,7 +667,8 @@ export class Pet {
     if (this.flies && !anim && !hang && (Math.abs(x - x0) > 220 || y0 - s.y > 90)) {
       await this.flap(way, s.y);
       this.land(this.world.surface(s.key) || s, way.x);
-      await this.act(this.pack.states.touchdown ? 'touchdown' : 'land', { rate: 1.5 });
+      this.way = null;
+      await this.touch(this.pack.states.touchdown ? 'touchdown' : 'land');
       return;
     }
     this.air = true;
@@ -645,10 +681,11 @@ export class Pet {
       this.y = lerp(y0, y1, t) - up * hill(t);
     });
     this.land(this.world.surface(s.key) || s, way.x);
+    this.way = null;
     if (hang) await this.act('tap');
     else if (!anim) {
       if (this.pack.heavy) this.world.quake(this, this.pack.heavy * 0.5);
-      await this.act('land', { rate: 1.5 });
+      await this.touch();
     }
   }
   async down() {
@@ -768,7 +805,7 @@ export class Pet {
       return p < 0;
     };
     if (may(0.2, this.peckish && this.has('hungry'))) this.go(() => this.act('hungry'));
-    else if (may(OFTEN[s.surprises])) this.secret();
+    else if (may(OFTEN[s.surprises], !w.together.showing(this))) this.secret();
     else if (may(0.2, w.things.size < s.things)) this.fetch();
     else if (may(0.12, w.pets.length > 1 && roam > 0)) w.together.any(this);
     else if (may(0.14, !!old)) this.use(old);
@@ -898,6 +935,8 @@ export class Pet {
     if (!s) return;
     this.go(async () => {
       if (this.roof && !s.anywhere) await this.down();
+      /* not right in front of somebody: it needs the room */
+      if (!s.byHand && !this.roof && w.crowded(this, this.x, this.ground)) await this.walk(this.free(this.x));
       const stage = (this.scene = new Scene(this)),
         found = () => {
           if (stage.open) this.world.found(this, s);
@@ -1089,7 +1128,7 @@ export class Pet {
     this.go(() => this.act('hello'), 'hello');
   }
   /* ---- talking ---- */
-  say(text, act, ms = 4500, about = null) {
+  say(text, act, ms = 4500, about = null, pic = '') {
     if (this.dead || (this.asking && !about)) return; // small talk never covers a question
     this.hush();
     if (!this.world.settings.bubbles && !act) return;
@@ -1102,6 +1141,7 @@ export class Pet {
       };
     else b.setAttribute('role', 'status');
     b.textContent = text;
+    if (pic) b.prepend(Object.assign(el('img', 'pxm-pic'), { src: pic, alt: '' }));
     this.bubble = b;
     if (ms)
       setTimeout(() => {

@@ -196,7 +196,7 @@ export const TWISTS = {
         p.dir = -e;
         await s.wait(300);
         s.burst(light.x, y - H * 0.6, ['#ffd45e', '#ffffff', '#ff9ec4'], 24, 100, 2 * u);
-        await s.all([s.play(p.pick('done')), g.do(x => x.act('done'))]);
+        await s.all([s._(p.act('done')), g.do(x => x.act('done'))]);
         s.world.together.bond(p, q, 2);
         return;
       }
@@ -209,7 +209,7 @@ export const TWISTS = {
       });
       await s.walk(q.x - e * near(p, q, 0.7), 'run');
       on = () => p.x;
-      await s.all([s.play(p.pick('done')), off]);
+      await s.all([s._(p.act('done')), off]);
     },
   },
   /* somebody else pulls it out, at the first try */
@@ -282,7 +282,7 @@ export const TWISTS = {
       if (Math.abs(end - q.x) > 60 * u) await s.walk(clamp(end - d * near(p, q, 1.3), ...p.range()), 'run');
       await s._(gone);
       mine.away(500);
-      await s.play(p.pick('failed'));
+      await s._(p.act('failed'));
     },
   },
   /* what he pulls out of the hat is no rabbit */
@@ -506,7 +506,7 @@ export const TWISTS = {
         await s.wait(700);
         await s._(g.do(x => x.act('done')));
         p.dir = d;
-        await s.play(p.pick('thanks'));
+        await s._(p.act('thanks'));
         s.world.together.bond(p, q, 2);
         return;
       }
@@ -519,7 +519,7 @@ export const TWISTS = {
       await s.wait(6000);
       s.set(id);
       await s._(sits);
-      await s.all([s.play(p.pick('tickle')), g.do(x => x.act('tickle'))]);
+      await s.all([s._(p.act('tickle')), g.do(x => x.act('tickle'))]);
       s.world.together.bond(p, q, 2);
     },
   },
@@ -558,7 +558,7 @@ export const TWISTS = {
         await s.wait(170);
       }
       await s._(Promise.all([mine, his]));
-      await s.all([s.play(p.pick('thanks')), g.do(x => x.act('done'))]);
+      await s.all([s._(p.act('thanks')), g.do(x => x.act('done'))]);
     },
   },
   /* one noodle, two ends, and somebody at the other one */
@@ -631,7 +631,7 @@ export const TWISTS = {
             to: [[rnd(-12, 12) * u, -rnd(22, 46) * u, 0]],
           });
         await s.wait(700);
-        await s.all([s.play(p.pick('tickle')), g.do(x => x.act('tickle'))]);
+        await s.all([s._(p.act('tickle')), g.do(x => x.act('tickle'))]);
         s.world.together.bond(p, q, 3);
         return;
       }
@@ -649,7 +649,7 @@ export const TWISTS = {
       s.burst((p.x + q.x) / 2, s.ground.y - p.high * 0.5, ['#ffffff', '#ffe08a'], 12, 60, 2 * u);
       const full = g.do(x => x.act(has(x, 'full') ? 'full' : 'done'));
       await s._(p.fall(-d * 160, -240));
-      await s.play(p.pick('failed'));
+      await s._(p.act('failed'));
       await s._(full);
     },
   },
@@ -706,7 +706,7 @@ export const TWISTS = {
       await s._(hop(p, clamp(q.x + side * near(p, q, 1.1), ...p.range()), s.ground.y, 16 * u, 460));
       p.land(s.ground, p.x);
       face(p, q);
-      await s.all([s.play(p.pick('thanks')), g.do(x => x.act('done'))]);
+      await s.all([s._(p.act('thanks')), g.do(x => x.act('done'))]);
       s.world.together.bond(p, q, 3);
     },
   },
@@ -790,9 +790,8 @@ export const TWISTS = {
       await s.wait(1000);
       p.dir = 1;
       s.set(p.pick('thinking'));
-      await s._(until(p, () => q.player.id !== 'steal-snap', 16000));
       await s._(his);
-      await s.play(p.pick('tickle'));
+      await s._(p.act('tickle'));
     },
   },
 };

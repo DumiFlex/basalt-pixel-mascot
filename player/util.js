@@ -4,6 +4,17 @@ export const now = () => performance.now();
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const ease = t => t * t * (3 - 2 * t);
 export const hill = t => 4 * t * (1 - t);
+/* Side by side from x on towards d, closer together when there is only so much space. Gives where each of them stands. */
+export const row = (pets, x, d, space = Infinity, k = 0.92) => {
+  const need = pets.reduce((n, p, i) => n + (i ? p.half + pets[i - 1].half : 0), 0) * k,
+    tight = need > space ? Math.max(0, space / need) : 1,
+    places = new Map();
+  pets.forEach((p, i) => {
+    if (i) x += d * (p.half + pets[i - 1].half) * k * tight;
+    places.set(p, x);
+  });
+  return places;
+};
 export const el = (tag, cls, parent) => {
   const e = document.createElement(tag);
   e.className = cls;

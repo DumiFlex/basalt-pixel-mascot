@@ -147,6 +147,8 @@ Every mascot gets the common ones from [`player/book.js`](../player/book.js). Ad
 
 Counters: `tap` `wake` `play` `feed` `done` `crew`, and `feed:<food>`, `item:<thing>`, `wear:<outfit>`, `anim:<animation>`.
 
+Draw its picture in [`tools/badges.mjs`](../tools/badges.mjs), 24 by 24 pixels, and run `node tools/badges.mjs player/icon-data.js`. Without one it shows a question mark.
+
 ### `little`
 
 The small ones that stand for subagents and help in secrets: `{ names, w, h, feet, gap, scale, speed, fps, total(i, state), draw(i, state, frame, options) }`. The states are `resting` `walking` `working` `done` `happy` `jumping`.

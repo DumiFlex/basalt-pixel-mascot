@@ -3,10 +3,14 @@
 import { el, now, unitOf } from './util.js';
 import { along, MAX_SNACKS, XP, inQuietHours, levelOf, one, reached, unlocks } from './rules.js';
 import { collect, watched } from './book.js';
+import { icon } from './icons.js';
 import { Pet } from './pet.js';
+import { Scene } from './scene.js';
 import { Crew } from './little.js';
 import { Ball, Things } from './things.js';
 import { Together } from './together.js';
+
+const STEP = 28; // px between two cards they just step over
 
 /* what a mascot must never stand in front of for long */
 const CONTROLS =
@@ -200,9 +204,30 @@ export class World {
         if (!n) this.ids.set(e, (n = ++this.count_));
         add(p.id, `${p.id}#${n}`, Math.max(0, r.left - b.left), Math.min(b.width, r.right - b.left), y, p, e);
       }
+    this.join(out);
     add('floor', 'floor', 0, b.width, b.height);
     if (!out.some(s => s.place === 'ceiling')) add('ceiling', 'ceiling', 0, b.width, 0, { hang: true });
     return (this.all = out);
+  }
+  /* A row of cards is one ledge, not four with a gap to jump: the leftmost keeps its name for all of them */
+  join(l) {
+    const row = [...l].filter(s => !s.hang && !s.high).sort((p, q) => p.x0 - q.x0);
+    for (const s of row) {
+      const to = row.find(
+        q =>
+          q !== s &&
+          !q.gone &&
+          q.place === s.place &&
+          Math.abs(q.y - s.y) < 2 &&
+          q.x0 <= s.x0 &&
+          s.x0 - q.x1 <= STEP &&
+          s.x0 - q.x1 > -2,
+      );
+      if (!to) continue;
+      to.x1 = Math.max(to.x1, s.x1);
+      s.gone = true;
+      l.splice(l.indexOf(s), 1);
+    }
   }
   /* The page moved or resized what they stand on, a sidebar opened for example: everybody and everything on it goes along,
      and whoever is on the way to a spot gets to the same spot */
@@ -316,7 +341,12 @@ export class World {
   }
   crowded(p, x, s) {
     return this.pets.some(
-      q => q !== p && !q.gone && (!q.air || q.busy === 'hello') && q.key === s.key && Math.abs(q.x - x) < (q.half + p.half) * 0.8,
+      q =>
+        q !== p &&
+        !q.gone &&
+        (!q.air || q.busy === 'hello') &&
+        q.key === s.key &&
+        Math.abs(q.bound - x) < (q.half + p.half) * 0.8,
     );
   }
   /* the lowest thing overhead, for secrets that need something to hang from */
@@ -395,17 +425,33 @@ export class World {
     this.news(p, this.t('found', { name: s.name }));
     this.check(p);
   }
+  /* A scene of the page's own, played by whoever is free, or by `lead`. play gets the stage, like a secret's does. With a
+     `name` it counts as something found: they say so, and it earns what a secret earns. False when nobody can. */
+  scene(play, { lead, name } = {}) {
+    const can = p => p && p.status === 'idle' && !p.held && !p.air && !p.silent && !['secret', 'group'].includes(p.busy),
+      p = lead ? can(lead) && lead : one(this.pets.filter(can));
+    if (!p || this.mode() !== 'off') return false;
+    p.go(async () => {
+      await p.down();
+      const stage = (p.scene = new Scene(p));
+      await stage._(play(stage));
+      if (!name) return;
+      this.earn(p, 'secret');
+      this.news(p, this.t('found', { name }));
+    }, 'secret');
+    return true;
+  }
   check(p) {
     const l = collect(p.pack, p.own);
     for (const a of l) {
       this.earn(p, 'badge');
-      this.news(p, this.t('badge', { name: a.name }));
+      this.news(p, this.t('badge', { name: a.name }), 'finds', icon(p.id, a.id));
     }
     this.store();
   }
   /* news waits for its turn, so nothing talks over anything */
-  news(p, text, tab = 'finds') {
-    (p.queue ??= []).push([text, tab]);
+  news(p, text, tab = 'finds', pic = '') {
+    (p.queue ??= []).push([text, tab, pic]);
     if (p.telling) return;
     p.telling = true;
     const next = () => {
@@ -419,7 +465,7 @@ export class World {
         setTimeout(next, 400);
         return;
       }
-      if (!p.asking) p.say(s[0], () => this.onPanel(p.id, s[1]), 5000);
+      if (!p.asking) p.say(s[0], () => this.onPanel(p.id, s[1]), 5000, null, s[2]);
       setTimeout(next, 5300);
     };
     setTimeout(next, 700);

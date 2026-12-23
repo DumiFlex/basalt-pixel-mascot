@@ -39,7 +39,7 @@ mascots.world.onMoment('done');
 - **Water**: a secret can flood the page (`s.water()`, `water.js`). Everybody lower than the surface swims, or sinks.
 - **Playing together**: when several stand on the same ground they throw parties, race, have snowball fights in winter, dress up as heroes, run from what rolls, and use, kick or steal each other's things. `world.together.play('party', world.pets[0], true)` starts one by hand; `world.together.choices` lists what fits right now.
 - **Holding still**: pass `still: () => boolean` when your page has a switch of its own; it is asked every time.
-- **Progress**: `mascots.save`, `wear(id, outfit)`, `colour(id, colour)`, `pet(id)`, `subscribe(fn)`. For lists of secrets and achievements there are `secretsOf(pack, own)` and `achievementsOf(pack, own)`.
+- **Progress**: `mascots.save`, `wear(id, outfit)`, `colour(id, colour)`, `pet(id)`, `subscribe(fn)`. For lists of secrets and achievements there are `secretsOf(pack, own)` and `achievementsOf(pack, own)`; `icon(pack.id, id, got)` is the picture of an achievement as an image address, `pack.badge(id, got)` the same for `paint()`.
 - **Words**: pass `t: (key, values) => string` for `found` `badge` `snack` `level` `levelWith` `needsYou` `ball` and `open` (the name of the button on each mascot).
 - **A panel** is up to the page. `open` and `show(id, tab)` say which one was asked for; the one for DSH is in [`plugin/src/ui.js`](../plugin/src/ui.js).
 - **Somewhere else to save**: `link({ write(kind, value) })`, and `receive(kind, value)` for what comes back. Two windows are merged, and nothing found is lost.
@@ -60,3 +60,4 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `pranks.js`             | What they do to each other because of what they are like |
 | `little.js` `things.js` | Helpers, things, food and the ball                       |
 | `rules.js` `book.js`    | Levels, saving, secrets and achievements, without a page |
+| `icons.js`              | The pictures of the achievements                         |

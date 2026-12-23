@@ -46,8 +46,9 @@ export class Animator {
   get still() {
     return this.holds();
   }
-  /* cycles 0 goes on and on. skip: starts with the prop already in hand. The promise says whether it got to the end. */
-  play(id, { cycles = 1, rate = 1, skip = false, ...opts } = {}, now = performance.now()) {
+  /* cycles 0 goes on and on. skip: starts with the prop already in hand. on: ends with it still in hand, for what comes next.
+     The promise says whether it got to the end. */
+  play(id, { cycles = 1, rate = 1, skip = false, on = false, ...opts } = {}, now = performance.now()) {
     this.settle(false);
     if (!this.pack.anims[id]) id = this.pack.states.idle[0];
     this.from = this.pic;
@@ -55,6 +56,7 @@ export class Animator {
     Object.assign(this, {
       id,
       opts,
+      on,
       rate,
       cycles: cycles || ON_AND_ON,
       f: -1,
@@ -75,13 +77,13 @@ export class Animator {
     d?.(ok);
   }
   get length() {
-    return this.pack.total(this.id, this.cycles);
+    return this.pack.total(this.id, this.cycles) - (this.on ? this.pack.outro(this.id) : 0);
   }
   /* Puts the prop away from wherever it is now, so nothing vanishes. False when there is nothing to put away. */
   finish(rate = 2, now = performance.now()) {
     if (!this.id) return false; // nothing has been drawn yet, so there is nothing to put away
     const p = this.pack,
-      out = p.outro(this.id),
+      out = this.on ? 0 : p.outro(this.id),
       f = Math.max(0, this.f),
       end = this.length - out;
     if (!out || this.still || f >= end) return false;

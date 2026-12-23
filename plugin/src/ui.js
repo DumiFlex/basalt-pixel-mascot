@@ -1,6 +1,7 @@
 /* The panel and the settings card. Both read the same store, so they always agree. */
 import { paint } from '../../player/animator.js';
 import { achievementsOf, secretsOf } from '../../player/book.js';
+import { icon } from '../../player/icons.js';
 import {
   CHOICES,
   MAX_HELPERS,
@@ -369,7 +370,7 @@ export function createUi(React, store, marks, start) {
                   h(
                     'div',
                     { key: a.id, role: 'listitem', className: `pxm-badge${a.got ? ' pxm-got' : ''}` },
-                    h('i', { 'aria-hidden': true }, '\u2713'),
+                    h('img', { src: icon(pack.id, a.id, a.got), alt: '', width: 48, height: 48 }),
                     h('b', null, a.name),
                     h('span', null, a.got ? t('reached') : t('progressOf', { n: a.n, all: a.of })),
                     h('small', null, a.how),

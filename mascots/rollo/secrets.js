@@ -19,7 +19,7 @@ const SCENES = {
     const p = s.pet, u = s.u; let n = 0;
     await s.actor('egg-rocket', 1700, t => { const x = s.w + 90 - (s.w + 220) * t, y = s.h * .6 - s.h * .38 * t * t + 8 * Math.sin(t * 18); if (t * 34 > n) { n++; s.bit(x + 26 * u, y + 17 * u, { color: n % 3 ? '#6d679c' : '#ffb14a', size: n % 2 ? 8 : 6, to: [[0, -14, 0]], ms: 900 }); } return { x, y }; }); await s.wait(600);
     const x = s.inside(on.x0 + rnd(on.x1 - on.x0), 60), fall = Math.max(300, on.y + 20); s.show(x, -10); p.dir = -1; s.set('egg-chute'); await s.carry(fall / (2.6 * u * 12) * 1000, t => { p.y = -10 + (on.y + 10) * t; p.x = x + 16 * Math.sin(t * fall / 60) * Math.min(1, (1 - t) * 6); });
-    const cx = p.x, cy = p.y - DOWN * u; s.land(on, cx); s.actor('egg-canopy', 2600, t => ({ x: cx + 90 * t * t + 10 * Math.sin(t * 12), y: cy - (cy + 90) * t * t })); await s.play('stuck-dizzy');
+    const cx = p.x, cy = p.y - DOWN * u; s.land(on, cx); s.actor('egg-canopy', 2600, t => ({ x: cx + 90 * t * t + 10 * Math.sin(t * 12), y: cy - (cy + 90) * t * t })); await s.play('stuck-dizzy', { rate: 1.4 });
   }),
   /* two visitors borrow him for a moment */
   ufo: async s => {
@@ -33,7 +33,7 @@ const SCENES = {
   /* five little ones on an outing; the last one is always late */
   little: async s => {
     const { x0, x1 } = s.ground, a = x0 + 30, b = x1 - 30; s.set('idle-calm');
-    await s.all(TINTS.map(async (c, i) => { await s.wait(i * 900 + (i === 4 ? 1300 : 0)); const l = s.little({ look: i, x: a }); await l.rise(); if (i === 4) await l.play('wake-jump'); await l.walk(lerp(a, b, .62 - i * .09)); if (i === 1) await l.play('look'); if (i === 2) await l.jump(l.x + 30, 0, 34); if (i === 3) { await l.hop(20); await l.hop(20); } await l.walk(b); await l.leave(); }));
+    await s.all(TINTS.map(async (c, i) => { await s.wait(i * 700 + (i === 4 ? 800 : 0)); const l = s.little({ look: i, x: a }); await l.rise(); if (i === 4) await l.play('wake-jump'); await l.walk(lerp(a, b, .62 - i * .09)); if (i === 1) await l.play('look'); if (i === 2) await l.jump(l.x + 30, 0, 34); if (i === 3) { await l.hop(20); await l.hop(20); } await l.walk(b); await l.leave(); }));
   },
   /* the little ones build a tower on his back, until it falls over */
   tower: async s => {
@@ -47,8 +47,8 @@ const SCENES = {
     const p = s.pet, z = s.u / 2, on = s.ground, k = s.side(130), x = s.inside(p.x + k * 92), y = on.y - DOWN * z, from = x + k * 170; p.dir = -k; s.set('idle-calm', { lx: -1, ly: 0 });
     const creep = t => { const q = t * 3, i = Math.min(2, Math.floor(q)); return (i + smooth(Math.min(1, (q - i) * 1.6))) / 3; }; await s.actor('egg-ghost', 3000, t => ({ x: lerp(from, x, creep(t)), y: y - 3 * Math.abs(Math.sin(t * 14)), fade: Math.min(.9, t * 4), flip: k < 0 }), {}, .5);
     s.bit(x + k * 10, y - 96, { text: 'BOO!', color: '#fff', size: 34, to: [[0, -4, 1], [0, -6, 1], [0, -22, 0]], ms: 1500 }); s.actor('egg-ghost', 1250, t => { const g = t < .12 ? t / .12 : t < .75 ? 1 : 1 - (t - .75) / .25; return { x, y: y - DOWN * z * g, size: 1 + g, flip: k < 0 }; }, {}, .5);
-    const roof = p.pack.hang && s.over(); if (roof && roof.y < on.y - 60 * s.u) { await s.jump(roof, p.x, { anim: 'fright' }); s.set('hang-shiver'); await s.wait(1600); } else await s.play('fright');
-    const l = s.little({ look: rnd(5) | 0, x, sink: 0, surface: on.key }); l.dir = -k; s.actor('egg-ghost', 900, t => ({ x: x + 40 * k * t, y: y - 70 * t, turn: t * .6, fade: 1 - t }), {}, .5); l.play('tickle-giggle', 2); await s.wait(1500); if (p.roof) await s.jump(on, x - k * 70); p.dir = k; await s.play('tap-nuzzle');
+    const roof = p.pack.hang && s.over(); if (roof && roof.y < on.y - 60 * s.u) { await s.jump(roof, p.x, { anim: 'fright' }); s.set('hang-shiver'); await s.wait(900); } else await s.play('fright');
+    const l = s.little({ look: rnd(5) | 0, x, sink: 0, surface: on.key }); l.dir = -k; s.actor('egg-ghost', 900, t => ({ x: x + 40 * k * t, y: y - 70 * t, turn: t * .6, fade: 1 - t }), {}, .5); l.play('tickle-giggle', 2); await s.wait(900); if (p.roof) await s.jump(on, x - k * 70); p.dir = k; await s.play('tap-nuzzle');
   },
   /* his tongue goes for the pointer. It was not a fly */
   lick: async s => {
@@ -68,7 +68,7 @@ const SCENES = {
   yarn: async s => {
     const p = s.pet, u = s.u, z = u / 2, on = s.ground, y = on.y - DOWN * u; await s.walk(s.inside(on.x1 - 230, 60)); p.dir = 1; s.set('look'); await s.wait(600); const a = on.x1 + 24 * u, b = on.x0 - 36 * u, T = (a - b) / (1.75 * u * 12 * 2.3) * 1000, cut = [on.x0, on.x1]; let mid = a; const at = t => ({ x: mid = lerp(a, b, t), y: y - (t < .16 ? 40 * arch(t / .16) : 0), cut });
     const ball = s.actor('egg-yarn', T, t => ({ ...at(t), turn: (b - a) * t / (23 * u), cut: undefined, fade: Math.min(1, t * 14, (1 - t) * 14) })), kid = s.actor('walk', T, t => { const q = at(t); return { x: q.x, y: q.y - 23 * u - DOWN * z - 3 * Math.abs(Math.sin(t * 40)), fade: Math.min(1, t * 14, (1 - t) * 14) }; }, { tint: TINTS[rnd(5) | 0] }, .5);
-    s.danger(() => mid, 20 * u); await s.wait(300); s.play('wake-jump', { rate: 2 }); await s.wait(400); await s.walk(on.x0, 'flee'); await s.duck(); await s.all([ball, kid]); await s.wait(500); s.set('peek'); await s.rise(); await s.play('stuck-shrug');
+    s.danger(() => mid, 20 * u); await s.wait(300); s.play('wake-jump', { rate: 2 }); await s.wait(400); await s.walk(on.x0, 'flee'); await s.duck(); await s.all([ball, kid]); await s.wait(500); s.set('peek'); await s.rise(); await s.play('look');
   },
   /* the little ones throw snowballs */
   snowballs: async s => {
@@ -83,8 +83,8 @@ const SCENES = {
   },
   /* he pulls more and more of them out of a hat */
   magic: async s => {
-    const p = s.pet, u = s.u; await s.walk(s.inside(p.x, 150)); p.dir = -1; const act = s.play('egg-magic', { cycles: 3 }); await s.wait(2400 + 1600); const x = p.x - 24.5 * u, room = x - s.ground.x0;
-    for (let i = 0; i < 4; i++) { const l = s.little({ look: i, x }); l.lift = 9 * u; await s._(l.rise()); await s._(l.jump(s.inside(x - 34 - i * Math.min(40, room / 5)), 0, 26)); l.dir = 1; l.play('done-cheer', 2); await s.wait(500); } await act; await s.play('stuck-shrug');
+    const p = s.pet, u = s.u; await s.walk(s.inside(p.x, 150)); p.dir = -1; const act = s.play('egg-magic', { cycles: 2 }); await s.wait(2400); const x = p.x - 24.5 * u, room = x - s.ground.x0;
+    for (let i = 0; i < 4; i++) { const l = s.little({ look: i, x }); l.lift = 9 * u; await s._(l.rise()); await s._(l.jump(s.inside(x - 34 - i * Math.min(40, room / 5)), 0, 26)); l.dir = 1; l.play('done-cheer', 2); await s.wait(250); } await act; await s.play('stuck-shrug');
   },
   /* lights out, mirror ball down */
   disco: async s => {
@@ -99,7 +99,7 @@ const SCENES = {
   /* a soap bubble carries him up, and pops */
   bubble: async s => {
     const p = s.pet, u = s.u, roof = s.over(), x = p.x, y0 = p.y, top = roof.y + 50 * u; await s.play('gum'); s.show(x, y0); s.set('egg-bubble'); await s.carry(Math.max(900, (y0 - top) / (2 * u * 12) * 1000), t => { p.y = lerp(y0, top, t); p.x = x + 18 * Math.sin(t * 9) * Math.min(1, t * 4); });
-    const cx = p.x, cy = p.y - 24 * u; for (let i = 0; i < 22; i++) { const a = FROM * i / 22; s.bit(cx + Math.cos(a) * 25 * u, cy + Math.sin(a) * 23 * u, { color: ['#8fe3ff', '#f7a8d8', '#fff'][i % 3], size: 5, to: [[Math.cos(a) * 46, Math.sin(a) * 46 + 30, 0]], ms: 520 }); } s.land(roof, cx); await s.play('hang-front'); await s.wait(900);
+    const cx = p.x, cy = p.y - 24 * u; for (let i = 0; i < 22; i++) { const a = FROM * i / 22; s.bit(cx + Math.cos(a) * 25 * u, cy + Math.sin(a) * 23 * u, { color: ['#8fe3ff', '#f7a8d8', '#fff'][i % 3], size: 5, to: [[Math.cos(a) * 46, Math.sin(a) * 46 + 30, 0]], ms: 520 }); } s.land(roof, cx); await s.play('hang-front');
   },
   /* the little ones pull the sleigh */
   sleigh: s => away(s, async on => {
@@ -112,22 +112,22 @@ const SCENES = {
     s.shade(.3); for (let i = 0; i < 3; i++) { const x = s.inside(on.x0 + rnd(on.x1 - on.x0), 50), y = i < 2 ? Math.max(60, on.y - 60 - rnd(Math.min(260, on.y * .5))) : on.y - DOWN * s.u; await s.actor('egg-eyes', 2400, () => { const q = s.world.look; return { x, y, o: q ? { lx: clamp((q.x - x) / 120, -1.4, 1.4), ly: clamp((q.y - y) / 120, -1, 1) } : {} }; }); await s.wait(500); } s.shade(0);
   }),
   /* for a while he is worth more */
-  gold: async s => { const p = s.pet, u = s.u; s.play('done-cheer'); await s.wait(500); s.burst(p.x, p.y - 20 * u, ['#ffc94d', '#fff3c4'], 24, 90); p.player.dress = { ...p.player.dress, suit: '', colour: 'gold' }; s.every(260, () => s.bit(p.x + (rnd(36) - 18) * u, p.y - rnd(30) * u, { color: '#fff3c4', size: 5, to: [[0, -16, 0]], ms: 600 })); await s.play('idle-front', { cycles: 2 }); await s.play('look'); p.colour = null; p.dressUp(); await s.play('stuck-shrug'); },
+  gold: async s => { const p = s.pet, u = s.u; s.play('done-cheer'); await s.wait(500); s.burst(p.x, p.y - 20 * u, ['#ffc94d', '#fff3c4'], 24, 90); p.player.dress = { ...p.player.dress, suit: '', colour: 'gold' }; s.every(260, () => s.bit(p.x + (rnd(36) - 18) * u, p.y - rnd(30) * u, { color: '#fff3c4', size: 5, to: [[0, -16, 0]], ms: 600 })); await s.play('idle-front', { cycles: 2 }); p.colour = null; p.dressUp(); await s.play('look'); },
   dodge: async s => {
     const p = s.pet, u = s.u, on = s.ground; await s.walk(lerp(on.x0, on.x1, .6)); p.dir = -1; const n = p.pack.intro('egg-dodge'), t0 = performance.now(), frame = () => (performance.now() - t0) / 1000 * 12 - n;
     [[19, 4, 4.9], [44, 18, 4.9], [35.5, 30, 2.4, 34.5]].forEach(async ([row, at, v, end = 1e9]) => { await s.wait(Math.max(0, (n + at - 60 / v) / 12 * 1000)); s.actor('egg-bullet', (s.w / u / v + 60) / 12 * 1000, () => { const f = frame(); return { x: p.x + ((f - at) * v - 36) * u, y: on.y + (row - 49) * u, cut: [on.x0, on.x1], fade: f > end ? 0 : 1 }; }); }); await s.play('egg-dodge', { solo: 1 });
   },
   /* something enormous walks past. It is only a shadow, and you will not believe whose */
   giant: async s => {
-    const p = s.pet, u = s.u, on = s.ground, k = 6, half = 34 * u * k; await s.walk((on.x0 + on.x1) / 2); p.dir = 1; s.every(1000, () => s.shake(5)); s.set('look'); await s.wait(1000); s.shade(.4); s.set('egg-freeze'); const T = 6500, g = s.actor('walk', T, t => ({ x: s.w + half - (s.w + half * 2) * t, y: on.y - DOWN * u * k, fade: Math.min(.8, t * 6, (1 - t) * 6) }), { tint: '#0d0a1c' }, k);
-    await s.wait(T / 2); p.dir = -1; await g; s.shade(0); await s.wait(500); p.dir = 1; const l = s.little({ x: on.x1 - 40 }); await s._(l.rise()); await s._(l.walk(p.x + 66)); await s.play('stuck-shrug'); await s._(l.play('tap-hearts')); await s.play('tap-nuzzle');
+    const p = s.pet, u = s.u, on = s.ground, k = 6, half = 34 * u * k; await s.walk((on.x0 + on.x1) / 2); p.dir = 1; s.every(1000, () => s.shake(5)); s.set('look'); await s.wait(1000); s.shade(.4); s.set('egg-freeze'); const T = 5000, g = s.actor('walk', T, t => ({ x: s.w + half - (s.w + half * 2) * t, y: on.y - DOWN * u * k, fade: Math.min(.8, t * 6, (1 - t) * 6) }), { tint: '#0d0a1c' }, k);
+    await s.wait(T / 2); p.dir = -1; await g; s.shade(0); await s.wait(500); p.dir = 1; const l = s.little({ x: on.x1 - 40 }); await s._(l.rise()); await s._(l.walk(p.x + 66)); await s._(l.play('tap-hearts')); await s.play('tap-nuzzle');
   },
   /* down one pipe, up another, and not quite the same size */
   pipe: async s => {
     const p = s.pet, u = s.u, on = s.ground, full = R.draw('egg-pipe', 0, { shadow: false }), pic = crop(full), H_ = pic.h * u, up = async (q, x, from, to) => { await s.carry(420, t => q.at(x, on.y, H_ * (1 - lerp(from, to, t)))); }, k = s.side(130), x = s.inside(p.x + k * 96), a = s.prop(pic, x, on.y, 'pxm-front'); a.at(x, on.y, H_); p.dir = k; s.set('look'); await up(a, x, 0, 1); await s.wait(400);
     const top = on.y - H_, hop = async (x1, y0, y1) => { const x0 = p.x; s.show(x0, y0); s.set('jump'); await s.carry(480, t => { p.x = lerp(x0, x1, t); p.y = lerp(y0, y1, t) - 50 * arch(t); }); }; await hop(x, on.y, top); s.set('idle-front'); await s.wait(900); await s.carry(500, t => { p.sink = t; }); s.hide(); await up(a, x, 1, 0); a.away(0);
     let x2 = x; for (let i = 0; i < 9 && Math.abs(x2 - x) < 130; i++) x2 = s.inside(on.x0 + rnd(on.x1 - on.x0), 70); const b = s.prop(pic, x2, on.y, 'pxm-front'); await up(b, x2, 0, 1); s.show(x2, top); p.sink = 1; s.set('idle-front'); [0, 1, 2].forEach(i => setTimeout(() => s.open && s.actor('egg-coin', 620, t => ({ x: x2 + (i - 1) * 26 * t, y: top - 20 * u - 60 * arch(t), fade: t > .85 ? 0 : 1 })), i * 170)); await s.carry(500, t => { p.sink = 1 - t; }); await s.wait(400);
-    await hop(s.inside(x2 + s.side(90) * 90), top, on.y); s.land(on, p.x); up(b, x2, 1, 0).then(() => b.away(0)); s.set('idle-front'); await s.sizes([.75, 1, .6, .8, .5], 130); await s.play('fright'); await s.play('look'); s.set('grow'); await s.sizes([.7, .5, .8, .6, 1], 400);
+    await hop(s.inside(x2 + s.side(90) * 90), top, on.y); s.land(on, p.x); up(b, x2, 1, 0).then(() => b.away(0)); s.set('idle-front'); await s.sizes([.75, 1, .6, .8, .5], 130); await s.play('fright'); s.set('grow'); await s.sizes([.7, .5, .8, .6, 1], 300);
   },
   /* round, hungry and chased; until he finds the big dot */
   chomp: async s => {
@@ -141,7 +141,7 @@ const SCENES = {
   /* down on a wire, the cookie, up again. Never touch the floor */
   wire: s => { const u = s.u, on = s.ground, roof = s.over(), cookie = R.item('cookie'), x = s.inside(s.pet.x, 40 * u); const c = s.prop(cookie, x - 13 * u, on.y); return away(s, async () => {
     const low = on.y - 34 * u, top = roof.y - 26 * u; let y = top, go = true; s.line('#f3f6ff', u, () => (go ? [x + 5.5 * u, roof.y, x + 5.5 * u, y + 5 * u] : null));
-    await s.actor('egg-wire', 7200, t => { y = t < .2 ? lerp(top, low, .55 * smooth(t / .2)) : t < .32 ? lerp(top, low, .55) : t < .45 ? lerp(top, low, .55 + .45 * smooth((t - .32) / .13)) : t < .8 ? low : lerp(low, top, smooth((t - .8) / .2)); if (t > .68) c.away(0); return { x, y, o: { lick: t < .62 ? 0 : t < .68 ? 18 * (t - .62) / .06 : t < .76 ? 18 * (1 - (t - .68) / .08) : 0, got: t > .68 } }; }); go = false;
+    await s.actor('egg-wire', 5600, t => { y = t < .2 ? lerp(top, low, .55 * smooth(t / .2)) : t < .32 ? lerp(top, low, .55) : t < .45 ? lerp(top, low, .55 + .45 * smooth((t - .32) / .13)) : t < .8 ? low : lerp(low, top, smooth((t - .8) / .2)); if (t > .68) c.away(0); return { x, y, o: { lick: t < .62 ? 0 : t < .68 ? 18 * (t - .62) / .06 : t < .76 ? 18 * (1 - (t - .68) / .08) : 0, got: t > .68 } }; }); go = false;
   }).then(() => s.play('eat', { item: 'cookie' })); },
   /* ---- what the things do ---- */
   radio: async s => { await s.play('long-music', { cycles: 3 }); },
@@ -152,5 +152,5 @@ const SCENES = {
   globe: async s => { for (let i = 0; i < 60; i++) s.bit(rnd(s.w), -10, { color: '#f3f6ff', size: i % 3 ? 4 : 6, to: [[rnd(80) - 40, s.h + 20]], ms: 5000 + rnd(3500), delay: rnd(5000) }); await s.play('hold', { item: 'globe', skip: true, cycles: 1 }); await s.play('snowman'); },
   star: async s => { for (let i = 0; i < 30; i++) s.bit(rnd(s.w), -10, { color: i % 2 ? '#ffc94d' : '#fff', size: 5, to: [[-60, 200 + rnd(400), 0]], ms: 1200 + rnd(1200), delay: rnd(1400) }); await s.play('done-party'); },
   card: async s => { const l = ['a fox in a red raincoat, foggy harbour at dawn', 'a librarian robot, warm lamp light, snow outside', 'a tiny dragon asleep in a teacup']; s.set('hold', { item: 'card', skip: true }); for (let i = 0; i < 3; i++) { s.say(l[i], i < 2 ? 900 : 3600); await s.wait(i < 2 ? 900 : 2600); } await s.play('done-cheer'); },
-  fishing: async s => { await s.play('fishing', { cycles: 2 }); const k = rnd(1); await s.play(k < .4 ? 'fish-catch' : k < .68 ? 'fish-boot' : 'fish-huff'); if (k < .4) await s.play('done-cheer'); },
+  fishing: async s => { await s.play('fishing', { cycles: 2, on: true }); const k = rnd(1); await s.play(k < .4 ? 'fish-catch' : k < .68 ? 'fish-boot' : 'fish-huff'); if (k < .4) await s.play('done-cheer'); },
 };

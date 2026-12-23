@@ -1,9 +1,9 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
-import { achievementsOf, createMascots, css, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { FRIENDS } from './friends.js?v=31';
-import { gallery } from './gallery.js?v=31';
-import { wardrobe } from './wardrobe.js?v=31';
+import { achievementsOf, createMascots, css, icon as badge, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
+import { FRIENDS } from './friends.js?v=32';
+import { gallery } from './gallery.js?v=32';
+import { wardrobe } from './wardrobe.js?v=32';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;
@@ -68,7 +68,7 @@ function finds() {
   $('found').textContent = `Secrets: ${s.filter(x => x.found).length} of ${s.length} found`;
   $('hints').replaceChildren(...s.map(x => row(x.found, x.found ? x.name : '', x.hint)));
   $('earned').textContent = `Achievements: ${a.filter(x => x.got).length} of ${a.length}`;
-  $('badges').replaceChildren(...a.map(x => row(x.got, x.name, x.how + (x.got || x.of === 1 ? '' : ` (${x.n} of ${x.of})`))));
+  $('badges').replaceChildren(...a.map(x => { const li = row(x.got, x.name, x.how + (x.got || x.of === 1 ? '' : ` (${x.n} of ${x.of})`)); li.prepend(Object.assign(make('img'), { src: badge(id, x.id, x.got), alt: '', width: 48, height: 48 })); return li; }));
 }
 let drawn = '';
 const refresh = () => { marks.forEach(f => f()); const key = JSON.stringify([own().secrets, own().badges, own().n]); if (key !== drawn) { drawn = key; finds(); } };

@@ -2,9 +2,9 @@
    Any number of mascots can take part; a pack only has states for it (scared, faint, revive, party, hero), nothing here
    knows who is who. */
 import { BOND, FRIENDS, RIVALS, clamp, isWinter, one, pair } from './rules.js';
-import { ease, hill, now } from './util.js';
+import { ease, hill, now, row } from './util.js';
 import { Scene } from './scene.js';
-import { PRANKS, Ice } from './pranks.js';
+import { PRANKS, Ice, aside } from './pranks.js';
 import { PLAYS } from './plays.js';
 import { TWISTS } from './twists.js';
 
@@ -40,7 +40,7 @@ class Guest {
         else await pet.wait(60);
       }
       await pet.back();
-      if (pet.status === 'idle') await pet.walk(pet.free(pet.homeX()));
+      await pet.settle();
     }, 'group');
   }
   get here() {
@@ -112,16 +112,17 @@ export const GROUP = {
       { x0, x1 } = s.ground,
       left = p0.x - x0 > x1 - p0.x,
       all = [p0, ...l.map(g => g.pet)],
-      start = (p, i) => (left ? p.range()[1] - i * p.half * 1.2 : p.range()[0] + i * p.half * 1.2);
+      d = left ? -1 : 1,
+      start = row(all, p0.range()[left ? 1 : 0], d, (x1 - x0) * 0.42, 0.8);
     const tell = (p, fn) => {
       const g = l.find(q => q.pet === p);
       return g ? g.do(fn, 15000) : s._(fn(p));
     };
     await s.all(
-      all.map((p, i) =>
+      all.map(p =>
         tell(p, async q => {
-          await q.walk(start(q, i), 'run');
-          q.dir = left ? -1 : 1;
+          await q.walk(start.get(q), 'run');
+          q.dir = d;
           q.loop(q.idle());
         }),
       ),
@@ -139,7 +140,9 @@ export const GROUP = {
       });
       await s.wait(600);
     }
-    let first = null;
+    let first = null,
+      last = null,
+      behind = 0;
     await s.all(
       all.map(p =>
         tell(p, async q => {
@@ -147,7 +150,12 @@ export const GROUP = {
             speed = m.speed * q.pack.fps(m.id) * (m.rate || 1);
           /* everybody has a chance, however short the legs */
           await q.stride(q.range()[left ? 0 : 1], { ...m, rate: ((m.rate || 1) * rnd(62, 82)) / speed });
-          q.dir = left ? 1 : -1;
+          /* who comes in later stops behind the others, not in them */
+          if (last) behind += (last.half + q.half) * 0.85;
+          last = q;
+          const mine = clamp((left ? x0 : x1) - d * (first ? first.half + behind : q.half), ...q.range());
+          if (first) await q.stride(mine, q.pack.moves.run || q.pack.moves.walk);
+          q.dir = -d;
           if (!first) {
             first = q;
             s.burst(q.x, q.y - q.high, COLOURS, 22, 80, s.u * 2);
@@ -156,7 +164,7 @@ export const GROUP = {
         }),
       ),
     );
-    await s.wait(2200);
+    await s.wait(1300);
     if (first) s.world.count(first, 'won');
   },
   snow: async (s, l) => {
@@ -217,7 +225,8 @@ const MOODS = {
   wake: -2,
   fish: -2,
 };
-const NEAR = 380, // how far away somebody still notices, at normal size
+const LONGEST = 75000, // no scene goes on for longer, whatever happens in it
+  NEAR = 380, // how far away somebody still notices, at normal size
   TRY = 0.4; // how often an easter egg takes another turn, where there is one for it
 /* one of a list, the ones with more weight more often */
 const pickBy = (l, weight) => {
@@ -353,12 +362,14 @@ export class Together {
         l = s.invite(asked);
       if (!l.length) return;
       await s.gather(l);
-      await s._(GROUP[id](s, l));
+      await s._(Promise.race([GROUP[id](s, l), s.wait(LONGEST)]));
       this.after(
         id,
         lead,
         l.map(g => g.pet),
       );
+      lead.scene.close();
+      await lead.settle();
     }, 'group');
   }
   /* for a button beside this one: it starts what it can, and somebody else what it can't */
@@ -373,6 +384,8 @@ export class Together {
       await lead.down();
       lead.cast = lead;
       await this.act(id, (lead.scene = new Scene(lead)), asked);
+      lead.scene?.close();
+      await lead.settle();
     }, 'group');
   }
   async act(id, s, asked) {
@@ -382,7 +395,7 @@ export class Together {
     /* friends for the nice ones, rivals for the others */
     const n = make.mood ?? MOODS[id] ?? 0,
       who = make.several ? s.invite(asked) : pickBy(l, q => Math.max(1, 6 + Math.sign(n) * this.mood(s.pet, q)));
-    await s._(make.play(s, who));
+    await s._(Promise.race([make.play(s, who), s.wait(LONGEST)]));
     this.after(id, s.pet, make.several ? who.map(g => g.pet).filter(q => !make.with || make.with(q)) : [who]);
   }
   guests(lead, asked, only) {
@@ -390,12 +403,21 @@ export class Together {
       .filter(p => !only || p === only)
       .map(p => new Guest(p, lead));
   }
+  /* where they are, or the nearest edge with room for everybody when that is too short */
+  stage(lead, wide) {
+    const here = lead.ground,
+      size = s => s.x1 - s.x0;
+    if (size(here) >= wide * 0.9) return here;
+    const l = this.world.reach(lead).filter(s => !s.hang && !s.high && size(s) > size(here));
+    const near = l.filter(s => size(s) >= wide * 0.9).sort((a, b) => Math.abs(a.y - here.y) - Math.abs(b.y - here.y));
+    return near[0] || l.sort((a, b) => size(b) - size(a))[0] || here;
+  }
   /* side by side around the middle of where they are, in the order they stand in. free: room to keep at the lead's right */
   async gather(stage, guests, free = 0) {
     const lead = stage.pet,
-      s = lead.ground,
       all = [lead, ...guests.map(g => g.pet)].sort((a, b) => a.x - b.x),
       wide = all.reduce((n, p) => n + p.half * 2.7, free),
+      s = this.stage(lead, wide),
       k = Math.min(1, (s.x1 - s.x0) / wide);
     let x = clamp(lead.x - (wide * k) / 2, s.x0, Math.max(s.x0, s.x1 - wide * k));
     const spots = new Map();
@@ -426,20 +448,29 @@ export class Together {
         if (Math.random() < 0.85) setTimeout(() => this.watch(q, p, stage), 700 + i * 350 + Math.random() * 400);
       });
   }
+  /* where q watches p from: next to the drawing and not in front of it, and not where somebody else watches already */
+  seat(q, p) {
+    const room = (p.pack.W / 2) * p.cell * 0.9 + q.half,
+      [a, b] = q.range(),
+      side = q.x < p.x ? -1 : 1,
+      free = x =>
+        this.world.pets.every(
+          o => o === q || o === p || o.gone || o.key !== q.key || Math.abs(o.bound - x) > (o.half + q.half) * 0.85,
+        );
+    if (Math.abs(q.x - p.x) >= room - 4 && free(q.x)) return q.x;
+    const l = [side, -side].flatMap(k => Array.from({ length: 12 }, (_, i) => p.x + k * (room + i * 24 * this.world.unit)));
+    return l.filter(x => x >= a && x <= b).find(free) ?? q.x;
+  }
   watch(q, p, stage) {
     if (!stage.open || !this.others(p).includes(q)) return;
-    const like = p.pack.crowd?.[stage.secret.id],
+    const like = p.pack.crowd?.[stage.secret?.id],
       mood = this.mood(q, p),
       look = () => {
         if (!p.gone && Math.abs(p.x - q.x) > 8) q.dir = p.x < q.x ? -1 : 1;
       };
     q.go(async () => {
-      /* not in front of the show: a step back to the edge of the drawing, on whichever side there is room */
-      const room = (p.pack.W / 2) * p.cell * 0.9 + q.half,
-        [a, b] = q.range(),
-        side = q.x < p.x ? -1 : 1,
-        to = [side, -side].map(k => p.x + k * room).find(x => x >= a && x <= b);
-      if (Math.abs(q.x - p.x) < room - 4 && to !== undefined && (to - p.x) * side > 0) await q.walk(to);
+      const to = this.seat(q, p);
+      if (Math.abs(to - q.x) > 4) await q.walk(to);
       look();
       q.loop(q.pick(like === 'dance' ? 'party' : 'quiet'));
       const t0 = now(),
@@ -461,7 +492,7 @@ export class Together {
         );
       if (mood > RIVALS && Math.random() < 0.3) this.bond(q, p, 1);
       /* and then it shows how it would have done it */
-      const own = q.pack.copies?.[`${p.id}:${stage.secret.id}`];
+      const own = q.pack.copies?.[`${p.id}:${stage.secret?.id}`];
       if (own && Math.random() < TRY) await q.play(own);
       await q.back();
     }, 'watch');
@@ -478,6 +509,13 @@ export class Together {
         : [],
     );
   }
+  /* is somebody's easter egg on right now, close by? One show at a time, unless you ask for more */
+  showing(p) {
+    return this.world.pets.some(
+      q =>
+        q !== p && q.busy === 'secret' && q.key === p.key && Math.abs(q.x - p.x) < NEAR * 1.5 * this.world.unit + p.half + q.half,
+    );
+  }
   /* does it take another turn this time? */
   turn(p, egg) {
     const l = this.turns(p, egg);
@@ -489,7 +527,12 @@ export class Together {
       [g] = stage.invite(true, by);
     if (!g) return;
     p.cast = p;
-    await stage._(TWISTS[id].play(stage, g, egg.play || egg.id));
+    /* the others make room for the two of them, as far as there is any */
+    const [a, b] = p.range(),
+      others = this.world.pets.filter(q => q !== p && q !== by && !q.gone && q.on === p.key),
+      wide = Math.min(p.half + by.half * 2 + 34 * this.world.unit, (b - a - others.reduce((n, q) => n + q.half * 2, 0)) / 2);
+    if (wide > p.half) aside(stage, p.x - wide, p.x + wide);
+    await stage._(Promise.race([TWISTS[id].play(stage, g, egg.play || egg.id), stage.wait(LONGEST)]));
     this.world.count(by, 'stage');
     if (!TWISTS[id].nice) this.bond(p, by, -1);
   }
@@ -604,7 +647,7 @@ export class Together {
       p.y = y - high * Math.min(1, hill(t) * 1.25);
     });
     p.land(this.world.surface(key) || p.fallback(), p.x);
-    await p.act('land', { rate: 1.5 });
+    await p.touch();
   }
   /* knocked out for a moment. Nobody gets hurt */
   async bowl(p, dir) {
@@ -685,7 +728,7 @@ export class Together {
           const d = p.x - owner.x,
             gap = (owner.half + p.half) * 0.9;
           owner.dir = Math.sign(d) || 1;
-          if (Math.abs(d) <= gap || t.by !== p) return true;
+          if (Math.abs(d) <= gap + 1 || t.by !== p) return true;
           owner.x = clamp(
             owner.x + owner.dir * Math.min(Math.abs(d) - gap, m.speed * owner.cell * 1.25 * Math.min(n, 4)),
             ...owner.range(),

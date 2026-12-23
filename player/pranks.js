@@ -3,7 +3,7 @@
    Nothing here knows who is who. `play` gets the stage of the one who starts it and the other one, or with `several` all
    the others, as guests. */
 import { clamp, one } from './rules.js';
-import { ease, el, hill, lerp, now } from './util.js';
+import { ease, el, hill, lerp, now, row } from './util.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -26,7 +26,7 @@ const after = (p, q, m, stop = () => false, k = 0.95) => {
   return p.each(n => {
     const d = q.x - p.x,
       gap = beside(p, q, k);
-    if (stop() || Math.abs(d) <= gap) return true;
+    if (stop() || Math.abs(d) <= gap + 1) return true;
     p.dir = Math.sign(d);
     p.x = clamp(p.x + p.dir * Math.min(Math.abs(d) - gap, m.speed * p.cell * Math.min(n, 4)), ...p.range());
     return p.x === p.range()[p.dir > 0 ? 1 : 0];
@@ -38,7 +38,7 @@ const flung = async (p, dir, force = 1) => {
 };
 
 /* whoever else is there makes room between a and b, and watches */
-const aside = (s, a, b) => {
+export const aside = (s, a, b) => {
   const [x0, x1] = [s.ground.x0, s.ground.x1],
     ends = { '-1': a, 1: b },
     left = a - x0 > 60 * s.u,
@@ -200,7 +200,17 @@ export const PRANKS = {
     play: async (s, q) => {
       const p = s.pet;
       if (!q.asleep) {
-        if (q.key !== p.key) await s._(q.jump(p.ground, q.x));
+        /* it finishes its jump first, and comes over */
+        await s._(until(p, () => !q.air, 3000));
+        if (q.key !== p.key) {
+          let here = false;
+          q.go(async () => {
+            await q.jump(p.ground, q.x);
+            here = true;
+          }, 'group');
+          await s._(until(p, () => here, 4000));
+          if (!here) return;
+        }
         q.sleep(); // you want to see it now
         await s.wait(2200);
       }
@@ -266,7 +276,7 @@ export const PRANKS = {
         if (x.key !== p.key) await x.jump(p.ground, x0);
         await x.walk(x0);
         x.dir = dir;
-        for (const id of F.first) await x.play(id);
+        for (const id of F.first) await x.play(id, { on: !!x.pack.chains?.[id] });
         caught = true;
         x.loop(x.pick('catch'));
         await until(x, () => gone, 9000);
@@ -301,7 +311,7 @@ export const PRANKS = {
       gone = true;
       await s._(got);
       p.item = item;
-      await s._(p.stride(clamp(p.x + side * 80 * u, ...p.range()), { ...p.pack.moves.carry, rate: 2 }));
+      await s._(p.stride(p.room(clamp(p.x + side * 80 * u, ...p.range())), { ...p.pack.moves.carry, rate: 2 }));
       p.item = null;
       p.dir = -side;
       await s._(own ? p.act('gobble', { item }) : p.act('full'));
@@ -324,13 +334,17 @@ export const PRANKS = {
         left = p.x - a < b - p.x,
         from = left ? a : b,
         wide = Math.min(b - a, 320 * s.u),
-        to = from + (left ? 1 : -1) * wide;
+        d = left ? 1 : -1,
+        to = from + d * wide,
+        all = l.map(g => g.pet),
+        waits = row(all, from, d, wide * 0.6),
+        ends = row([p, ...all], to, -d, wide * 0.85);
       for (const g of l) g.pet.clumsy = false; // not before it is their turn
-      l.forEach((g, i) =>
+      l.forEach(g =>
         g.do(async x => {
           if (x.key !== p.key) await x.jump(p.ground, from);
-          await x.walk(clamp(from + (left ? 1 : -1) * i * x.half * 0.9, ...x.range()), 'run');
-          x.dir = left ? 1 : -1;
+          await x.walk(clamp(waits.get(x), ...x.range()), 'run');
+          x.dir = d;
           x.loop(x.idle());
         }),
       );
@@ -345,8 +359,7 @@ export const PRANKS = {
           await s.wait(300 + i * 900);
           g.pet.clumsy = i === falls || Math.random() < 0.5; // somebody always does
           await g.do(async x => {
-            const end = clamp(to - (left ? 1 : -1) * (i + 1) * x.half * 1.7, ...x.range());
-            await x.stride(end, x.pack.moves.run || x.pack.moves.walk);
+            await x.stride(clamp(ends.get(x), ...x.range()), x.pack.moves.run || x.pack.moves.walk);
             x.clumsy = false;
             face(x, p);
             x.loop(x.idle());
@@ -462,7 +475,18 @@ export const PRANKS = {
       await s.all(holding);
       for (const p of all) s.world.count(p, 'tower');
       await s.wait(400);
-      await s.all(all.map(p => tell(p, x => x.act('tickle'), 6000)));
+      await s.all(
+        all.map(p =>
+          tell(
+            p,
+            async x => {
+              if (x !== base) await x.walk(x.room());
+              await x.act('tickle', { rate: 1.2 });
+            },
+            9000,
+          ),
+        ),
+      );
     },
   },
   /* somebody has a fire, and everybody sits down with him */
@@ -476,6 +500,7 @@ export const PRANKS = {
       await s.gather(l, 52 * s.u);
       p.dir = 1;
       s.shade(0.4);
+      const dim = s.glow(p.x + 13 * s.u, s.ground.y, 0.8);
       l.forEach((g, i) =>
         g.do(async x => {
           face(x, p);
@@ -490,6 +515,7 @@ export const PRANKS = {
       p.loop('campfire');
       await s.wait(6500);
       s.shade(0);
+      dim();
       await s.wait(900);
       await s.all(l.map(g => g.do(x => x.act('waking', { rate: 1.2 }))));
       for (const x of [p, ...l.map(g => g.pet)]) s.world.count(x, 'campfire');

@@ -258,6 +258,20 @@ export class Scene {
     at(x, y);
     return { el: e, at, away: (ms = 200) => this.drop(e, ms) };
   }
+  /* the light of a fire on the wall behind it. The answer puts it out */
+  glow(x, y, k = 1) {
+    const u = this.u * k,
+      e = this.box(x - 210 * u, y - 190 * u, 420 * u, 200 * u, '').el;
+    e.classList.add('pxm-back');
+    e.style.background = 'radial-gradient(ellipse 50% 95% at 50% 96%, #ffb05c70, #ff8a3d38 45%, #ff7a3000 72%)';
+    e.style.opacity = 0;
+    e.style.transition = 'opacity .9s';
+    void e.offsetWidth;
+    e.style.opacity = 1;
+    return () => {
+      e.style.opacity = 0;
+    };
+  }
   /* a line between two points that move: a rope, a web, a tongue. ends() gives [x0, y0, x1, y1] */
   line(color, thick, ends) {
     const e = el('div', 'pxm-extra', this.world.layer);

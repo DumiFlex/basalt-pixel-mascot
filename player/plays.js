@@ -5,7 +5,7 @@
      mood         what it does to how they get along: more than 0 brings them together
    Nothing here knows who is who. What a scene needs from a mascot is in its pack, and props are drawn here. */
 import { clamp, one, pieces, putOn, isOn } from './rules.js';
-import { crisp, ease, hill, lerp, now } from './util.js';
+import { crisp, ease, hill, lerp, now, row } from './util.js';
 import { paint } from './animator.js';
 import { BALL, BALL_SIZE } from './things.js';
 
@@ -30,8 +30,12 @@ export const until = (p, ok, most = 8000) => {
   return p.every(() => ok() || now() - t0 > most);
 };
 /* tells any of them what to do, whether it started the scene or came along */
-const teller = (s, l) => (p, fn, most) =>
-  p === s.pet ? s._(fn(p)) : (l.find(g => g.pet === p)?.do(fn, most) ?? Promise.resolve());
+/* The one who leads does one thing after the other as well: two at once would leave it walking on the spot */
+const teller = (s, l) => {
+  let line = Promise.resolve();
+  return (p, fn, most) =>
+    p === s.pet ? (line = line.then(() => s._(fn(p)))) : (l.find(g => g.pet === p)?.do(fn, most) ?? Promise.resolve());
+};
 const everyone = (s, l) => [s.pet, ...l.map(g => g.pet)];
 export const come = async (x, s, to, kind = 'run') => {
   if (x.key !== s.pet.key) await x.jump(s.ground, to);
@@ -209,21 +213,43 @@ const headOf = p => pieces(p.wears).find(x => p.pack.slots?.head?.includes(x)) |
 const single = p => !p.pack.slots?.full?.includes(p.wears) || p.wears === p.pack.wear[0].id;
 const without = (p, wears) =>
   p.pack.bald ? putOn(p.pack, wears, p.pack.bald) : putOn(p.pack, wears, headOf({ pack: p.pack, wears }));
+/* the largest piece of what is marked. Whoever makes room for a hat, a bird for example, is not part of the hat */
+const biggest = (W, on) => {
+  let best = [];
+  const seen = new Set();
+  on.forEach((x, i) => {
+    if (!x || seen.has(i)) return;
+    const l = [i];
+    seen.add(i);
+    for (const k of l)
+      for (const d of [-W - 1, -W, 1 - W, -1, 1, W - 1, W, W + 1])
+        if (on[k + d] && !seen.has(k + d)) {
+          seen.add(k + d);
+          l.push(k + d);
+        }
+    if (l.length > best.length) best = l;
+  });
+  return best;
+};
 const hatPic = (p, on, off) => {
   const P = p.pack,
     id = P.states.idle[0],
     a = P.draw(id, 0, { ...P.dress(on, p.colour), shadow: false }),
     b = P.draw(id, 0, { ...P.dress(off, p.colour), shadow: false }),
-    hits = a.flatMap((c, i) => (c && c !== b[i] ? [[i % P.W, Math.floor(i / P.W)]] : []));
+    hits = biggest(
+      P.W,
+      a.map((c, i) => !!c && c !== b[i]),
+    ).map(i => [i % P.W, Math.floor(i / P.W)]);
   if (!hits.length) return null;
-  const xs = hits.map(q => q[0]),
+  const all = new Set(hits.map(([x, y]) => y * P.W + x)),
+    xs = hits.map(q => q[0]),
     ys = hits.map(q => q[1]),
     [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)],
     w = x1 - x0 + 1;
   return {
     ...pic(w, y1 - y0 + 1, (x, y) => {
       const i = (y0 + y) * P.W + x0 + x;
-      return a[i] !== b[i] ? a[i] : null;
+      return all.has(i) ? a[i] : null;
     }),
     /* its bottom middle, seen from the feet of somebody who looks the way he is drawn */
     dx: x0 + w / 2 - P.feet.x,
@@ -294,7 +320,10 @@ export const PLAYS = {
       for (const g of riders) {
         if (!g.here) continue;
         const q = g.pet;
-        for (const o of l) if (o !== g) o.do(x => (face(x, p.x), x.loop(x.pick('party'))));
+        const cheer = state => {
+          for (const o of l) if (o !== g) o.do(x => (face(x, p.x), x.loop(x.pick(state))));
+        };
+        cheer('quiet');
         p.loop(p.pack.anims.shower ? 'shower' : p.pick('party'));
         let up = false,
           off = false;
@@ -309,7 +338,11 @@ export const PLAYS = {
             return off;
           });
           await x.fall(one([-1, 1]) * rnd(170, 260), -240);
-          await x.act(tough(x) ? 'failed' : 'done', { rate: 1.3 });
+          if (!tough(x)) await x.walk(x.room());
+          face(x, p.x);
+          await x.act(tough(x) ? 'failed' : 'tap', { rate: 1.3 });
+          if (tough(x)) await x.walk(x.room());
+          x.loop(x.pick('quiet'));
         }, 20000);
         await until(p, () => up || !g.here, 2500);
         if (!g.here) continue;
@@ -326,7 +359,8 @@ export const PLAYS = {
         } else {
           await s.carry(900, t => (level = ease(t)));
           q.loop(q.pick('party'));
-          await s.wait(2300);
+          cheer('party');
+          await s.wait(1900);
           off = true;
           await s.carry(420, t => (level = 1 - ease(t)));
         }
@@ -334,6 +368,7 @@ export const PLAYS = {
       }
       level = 0;
       col.away(0);
+      for (const g of l) g.do(x => x.act('tickle', { rate: 1.2 }));
       await s._(p.act('done'));
       for (const x of everyone(s, l)) s.world.count(x, 'fountain');
     },
@@ -396,7 +431,7 @@ export const PLAYS = {
         await tell(q, enter);
         await s.wait(350);
       }
-      await s.wait(2600);
+      await s.wait(warm.length ? 1200 : 3000);
       for (const q of warm) {
         await tell(q, enter);
         await s.wait(900);
@@ -412,7 +447,7 @@ export const PLAYS = {
         const jump = x => async z => {
           splash(s, z.x, brim, 10, 34);
           const d = z.x < mid ? -1 : 1,
-            to = clamp(mid + d * (wide / 2 + rnd(0.9, 1.6) * z.half), ...z.range());
+            to = z.room(clamp(mid + d * (wide / 2 + rnd(0.9, 1.6) * z.half), ...z.range()));
           await z.jump(s.ground, to, { high: 90 * u });
           await z.act('scared', { rate: 1.3 });
           face(z, mid);
@@ -422,7 +457,7 @@ export const PLAYS = {
         await tell(q, x => x.act('done'));
         hot = 0;
       }
-      await s.wait(1800);
+      await s.wait(warm.length ? 700 : 1500);
       await put(s, [box], false);
       for (const x of in_) s.world.count(x, 'bath');
       await s.all(in_.map(x => tell(x, z => z.act('tap'), 6000)));
@@ -457,9 +492,10 @@ export const PLAYS = {
           x.y = p.y - back(p) + Math.abs(Math.sin(now() / 150)) * 1.5 * s.u;
           return off;
         });
-        await x.fall(p.dir * (sudden ? -420 : 160), sudden ? -420 : -200);
+        await x.fall(p.dir * (sudden ? -420 : -190), sudden ? -420 : -200);
         face(x, p.x);
         await x.act(sudden ? 'failed' : 'meet', { rate: 1.2 });
+        await x.walk(x.room());
       }, 30000);
       await until(p, () => up || !g.here, 2500);
       if (!g.here) return;
@@ -500,6 +536,8 @@ export const PLAYS = {
       const [a, b] = p.range(),
         side = q.x - a > b - q.x ? 1 : -1; // he comes from where there is less room, and has the rest to run
       let gone = false,
+        fled = false,
+        there = false,
         again = false;
       const owner = g.do(async x => {
         if (x.key !== p.key) await x.jump(p.ground, x.x);
@@ -511,7 +549,7 @@ export const PLAYS = {
         x.costume(bare);
         await x.act('scared', { rate: 1.4 });
         x.loop(x.pick('thinking'));
-        await x.wait(900);
+        await until(x, () => fled, 5000);
         face(x, p.x);
         const m = { ...runs(x), rate: (runs(x).rate || 1) * 1.1 };
         x.loop(m.id, { rate: m.rate });
@@ -519,7 +557,7 @@ export const PLAYS = {
           const d = p.x - x.x,
             gap = (x.half + p.half) * 0.95;
           x.dir = Math.sign(d) || 1;
-          if (Math.abs(d) <= gap) return true;
+          if (Math.abs(d) <= gap + 1) return there;
           x.x = clamp(x.x + x.dir * Math.min(Math.abs(d) - gap, m.speed * x.cell * Math.min(n, 4)), ...x.range());
         });
         x.loop(x.pick('waiting'));
@@ -544,7 +582,9 @@ export const PLAYS = {
       const end = side > 0 ? a : b;
       /* past him and away */
       await s.jump(s.ground, clamp(q.x - side * (q.half + p.half) * 1.3, a, b), { high: q.high + 12 * u });
+      fled = true;
       await s._(p.stride(end, p.pack.moves.run || p.pack.moves.walk));
+      there = true;
       p.dir = side;
       const seat = crown(p);
       it.dx = z => facing(z) * seat.x * z.cell;
@@ -583,7 +623,8 @@ export const PLAYS = {
       if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
       const x0 = clamp(q.x + side * (q.half + (picture.w / 2 + 4) * u), a, b),
         y0 = s.ground.y;
-      const from = clamp(x0 + side * rnd(120, 190) * u, a, b);
+      const free = p.room(clamp(x0 + side * rnd(120, 190) * u, a, b)),
+        from = (free - x0) * side > 80 * u ? free : clamp(x0 + side * 150 * u, a, b);
       g.do(x => {
         x.dir = side;
         x.loop(x.idle());
@@ -655,6 +696,8 @@ export const PLAYS = {
         side = p.x < q.x ? -1 : 1,
         /* room on both sides of him */
         x0 = clamp(q.x, a + 70 * u, Math.max(a + 70 * u, b - 70 * u));
+      const near = p.nearer < 0 ? -1 : 1, // where he will come from
+        sits = row([q, ...rest.map(g => g.pet)], x0, -near, near < 0 ? b - x0 : x0 - a);
       let wet = false,
         done = false;
       const victim = bad.do(async x => {
@@ -667,20 +710,20 @@ export const PLAYS = {
           const [c, e] = x.range();
           await x.stride(d > 0 ? Math.min(e, x.x + 190 * u) : Math.max(c, x.x - 190 * u), runs(x));
         }
+        await x.walk(x.room());
         face(x, p.x);
         await x.act('snubbed' in x.pack.states ? 'snubbed' : 'failed');
         done = true;
       }, 60000);
-      /* he goes to get it, the others wait beside the bed */
-      rest.forEach((g, i) =>
+      /* he goes to get it, the others wait on the other side of the bed */
+      rest.forEach(g =>
         g.do(async x => {
-          const d = i % 2 ? side : -side;
-          await come(x, s, clamp(x0 + d * (q.half + x.half * (1.3 + Math.floor(i / 2) * 1.6) + 26 * u), ...x.range()), 'run');
+          await come(x, s, clamp(sits.get(x), ...x.range()), 'run');
           face(x, x0);
           x.loop(x.idle());
         }),
       );
-      await s.walk(p.nearer < 0 ? a : b, 'run');
+      await s.walk(near < 0 ? a : b, 'run');
       await s.duck();
       await s.wait(600);
       const it = held(s, BUCKET, p, 0.5);
@@ -779,7 +822,7 @@ export const PLAYS = {
         }, 70000),
       );
       for (const g of l) if (!hiders.includes(g)) g.do(x => (face(x, p.x), x.loop(x.pick('quiet'))));
-      for (const text of ['1', '2', '3', '4', '5']) {
+      for (const text of l.length > 2 ? ['1', '2', '3'] : ['1', '2', '3', '4', '5']) {
         s.bit(p.x, p.y - p.high - 6 * u, {
           text,
           color: '#ffd45e',
@@ -793,15 +836,15 @@ export const PLAYS = {
         await s.wait(700);
       }
       p.dir = d;
-      await s._(p.act('meet', { rate: 1.3 }));
+      if (l.length < 3) await s._(p.act('meet', { rate: 1.3 }));
       let best = null;
       for (const [i, g] of hiders.entries()) {
         if (!g.here) continue;
         const beside = clamp(spots[i] - d * (g.pet.half + p.half * 0.7), a, b);
-        await s.walk(beside, 'walk');
+        await s.walk(beside, n > 2 && !i ? 'run' : 'walk');
         p.dir = d;
         p.loop(p.pick('thinking'));
-        await s.wait(1100);
+        await s.wait(n > 2 ? 700 : 1100);
         if (bare(g)) {
           best = g; // looks right through him
           await s.jump(s.ground, clamp(spots[i] + d * (g.pet.half + p.half), a, b), { high: g.pet.high + 14 * u });
@@ -848,15 +891,25 @@ export const PLAYS = {
         mid = (x0 + x1) / 2,
         right = p.x < mid,
         d = right ? 1 : -1,
-        long = Math.min(x1 - x0, 360 * u),
         keeper = one(l).pet,
         line = (right ? x1 : x0) - d * (30 * u + keeper.half),
-        spot = line - d * (long - 30 * u - keeper.half - all.reduce((m, q) => Math.max(m, q.half), 0) * 2.4);
+        team = all.filter(q => q !== keeper),
+        most = Math.max(...team.map(q => q.half)),
+        /* the ball lies as far away as it can with everybody behind it who waits for a turn */
+        queue = team.reduce((n, q) => n + q.half * 1.8, 0),
+        free = x1 - x0 - 60 * u - keeper.half * 2 - most * 2.2 - 26 * u,
+        spot = line - d * clamp(free - queue, 90 * u, 240 * u),
+        k = Math.min(1, Math.max(0.4, (free - Math.abs(line - spot)) / queue)),
+        places = new Map();
+      let at = spot - d * (most * 2.2 + 26 * u);
+      for (const q of team) {
+        places.set(q, at - d * q.half * 0.9 * k);
+        at -= d * q.half * 1.8 * k;
+      }
       const net = { ...GOAL };
       if (right) net.px = GOAL.px.map((_, i) => GOAL.px[i]);
       else net.px = GOAL.px.map((_, i) => GOAL.px[Math.floor(i / 26) * 26 + 25 - (i % 26)]);
       const goal = stand(s, net, (right ? x1 : x0) - d * 15 * u, 'pxm-back');
-      const team = all.filter(q => q !== keeper);
       tell(keeper, async x => {
         await come(x, s, line);
         x.dir = -d;
@@ -864,20 +917,20 @@ export const PLAYS = {
       });
       await put(s, [goal]);
       await s.all(
-        team.map((q, i) =>
+        team.map(q =>
           tell(q, async x => {
-            await come(x, s, clamp(spot - d * (x.half * 1.4 + 6 * u + i * x.half * 0.9), ...x.range()));
+            await come(x, s, clamp(places.get(x), ...x.range()));
             x.dir = d;
             x.loop(x.idle());
           }),
         ),
       );
-      const kid = s.little({ x: s.inside(mid) });
+      const kid = s.little({ x: s.inside((line + spot) / 2) });
       kid.rise();
       const ball = s.prop({ w: BALL_SIZE, h: BALL_SIZE, px: BALL }, spot, y, 'pxm-front');
       ball.el.style.transformOrigin = '50% 50%';
       let goals = 0;
-      for (const q of team) {
+      for (const q of team.slice(0, 3)) {
         if (q !== p && !l.find(g => g.pet === q)?.here) continue;
         ball.at(spot, y);
         const save = Math.random() < 0.42,
@@ -927,16 +980,15 @@ export const PLAYS = {
         }
         await s.wait(900);
         tell(q, async x => {
-          await x.walk(clamp(spot - d * (x.half * 2.2 + 30 * u), ...x.range()));
+          await x.walk(clamp(places.get(x), ...x.range()));
           x.dir = d;
           x.loop(x.idle());
         });
       }
       ball.away();
-      const won = goals * 2 >= team.length;
+      const won = goals * 2 >= Math.min(3, team.length);
       if (kid.alive) kid.hop();
-      for (const q of all) if (q !== p) tell(q, x => x.act((q === keeper) !== won ? 'party' : 'failed'));
-      await s._(p.act((p === keeper) !== won ? 'party' : 'failed'));
+      await s.all(all.map(q => tell(q, x => x.act((q === keeper) !== won ? 'party' : 'failed'))));
       await put(s, [goal], false);
     },
   },
@@ -949,18 +1001,19 @@ export const PLAYS = {
       const p = s.pet;
       await s.gather(l);
       const mid = (s.ground.x0 + s.ground.x1) / 2,
-        same = async (state, o) => {
+        same = async (state, o, stay) => {
           const rest = l.map((g, i) =>
             g.do(async x => {
               await x.wait(260 + i * 170);
               x.dir = p.dir;
-              await x.act(state, o);
+              await x.act(has(x, state) ? state : 'failed', o);
+              if (stay) return;
               x.dir = p.dir;
               x.loop(x.idle());
             }),
           );
           await s._(p.act(state, o));
-          p.loop(p.idle());
+          if (!stay) p.loop(p.idle());
           await s.all(rest);
         };
       p.dir = p.x < mid ? 1 : -1;
@@ -975,9 +1028,8 @@ export const PLAYS = {
       p.loop(p.pick('thinking'));
       await s.wait(1700);
       await same('tickle', { rate: 1.2 });
-      await same(has(p, 'faint') ? 'faint' : 'failed', { rate: 1.1 });
-      /* now they are all lying there, and he gets up again and walks off */
-      for (const g of l) if (has(g.pet, 'faint')) g.do(x => x.loop(x.pick('faint'), { cut: 0 }));
+      await same(has(p, 'faint') ? 'faint' : 'failed', { rate: 1.1 }, true);
+      /* now they are all lying there, and he gets up again */
       if (has(p, 'revive')) await s._(p.act('revive', { rate: 1.4 }));
       await s._(p.act('done'));
       await s.all(l.map(g => g.do(x => x.act(has(x, 'revive') ? 'revive' : 'tap'))));
@@ -1055,8 +1107,9 @@ export const PLAYS = {
       const watch = g => g.do(x => (face(x, p.x), x.loop(x.pick('quiet'))));
       l.forEach(watch);
       s.shade(0.62);
-      await s.play('marshmallow', { rate: 1.6 });
-      p.loop('campfire');
+      const dim = s.glow(p.x + 8 * u, y); // for a shadow to be seen in
+      await s.play('marshmallow', { rate: 1.8 });
+      p.loop(p.pick(has(p, 'tale') ? 'tale' : 'asleep'));
       /* its own shadow, and it grows */
       const P = p.pack,
         shape = {
@@ -1122,11 +1175,13 @@ export const PLAYS = {
             x.loop(x.pick('scared'));
             await x.wait(2600);
             await x.fall(-(q.dir || 1) * 130, -220);
+            await x.walk(x.room());
           } else {
             await x.jump(s.ground, clamp(q.x + (i % 2 ? 1 : -1) * (q.half + x.half) * 0.62, ...x.range()), { high: 50 * u });
             face(x, p.x);
             x.loop(x.pick('scared'));
-            await x.wait(2400);
+            await x.wait(2000);
+            await x.walk(x.room());
           }
         }, 14000),
       );
@@ -1135,6 +1190,7 @@ export const PLAYS = {
       const from = big;
       s.shade(0.25);
       for (const e of eyes) e.el.style.opacity = 0;
+      dim();
       await s.carry(700, t => (big = lerp(from, 0.3, ease(t))));
       st.opacity = 0;
       const kid = s.little({ x: s.inside(p.x - (p.half + 14 * u)) });
@@ -1143,7 +1199,7 @@ export const PLAYS = {
       s.shade(0);
       await s.all(pile);
       for (const x of everyone(s, l)) s.world.count(x, 'story');
-      await s.all(l.map(g => g.do(x => x.act('tickle'))));
+      await s.all(l.map(g => g.do(x => x.act('tickle', { rate: 1.3 }))));
     },
   },
   /* everybody in the picture? */
@@ -1219,13 +1275,16 @@ export const PLAYS = {
       const p = s.pet,
         line = [...l].sort((a, b) => Math.abs(a.pet.x - p.x) - Math.abs(b.pet.x - p.x)),
         yawn = x => x.play(x.pack.anims.yawn ? 'yawn' : x.pick('moment'), { rate: 1.1 });
+      let dawn = false;
       line.forEach((g, i) =>
         g.do(async x => {
           x.loop(x.idle());
           await x.wait(1500 + i * 1300);
           await yawn(x);
           x.loop(x.pick('asleep'));
-          await x.wait(60000);
+          await until(x, () => dawn, 40000);
+          await x.wait(i * 250);
+          await x.act('waking', { rate: 1.2 });
         }, 1),
       );
       await s._(yawn(p));
@@ -1239,7 +1298,10 @@ export const PLAYS = {
       }
       await s._(yawn(p));
       p.loop(p.pick('asleep'));
-      await s.wait(5000);
+      await s.wait(6000);
+      dawn = true;
+      await s._(p.act('waking', { rate: 1.2 }));
+      await s.wait(line.length * 250 + 600);
     },
   },
   /* half for you, half for me. Also the way to say sorry */

@@ -16,7 +16,7 @@ const SCENES = {
   moon: async s => {
     const p = s.pet, u = s.u, half = 60 * u, dir = p.x < s.w / 2 ? 1 : -1, y = Math.max(60 * u, s.h * .4), home = p.x, on = s.ground, moon = s.prop(MOON, s.w / 2, y + 45 * u, 'pxm-back');
     moon.el.animate([{ opacity: 0 }, { opacity: 1 }], 900); await s.duck(); await s.wait(500); const a = dir > 0 ? -half : s.w + half, b = dir > 0 ? s.w + half : -half; s.show(a, y); p.dir = dir; s.set('moonride');
-    await s.carry(Math.abs(b - a) / (3 * u * 16) * 1000, t => { p.x = lerp(a, b, t); p.y = y + 27 * u - Math.sin(t * 14) * 4 * u; p.player.opts.dark = Math.abs(p.x - s.w / 2) < 34 * u; });
+    await s.carry(Math.abs(b - a) / (4 * u * 16) * 1000, t => { p.x = lerp(a, b, t); p.y = y + 27 * u - Math.sin(t * 14) * 4 * u; p.player.opts.dark = Math.abs(p.x - s.w / 2) < 34 * u; });
     moon.away(700); s.hide(); s.land(on, home); p.sink = 1; await s.rise();
   },
   /* one of the pebbles takes his star, and he wants it back */
