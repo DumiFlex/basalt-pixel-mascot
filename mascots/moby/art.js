@@ -139,7 +139,7 @@ const bitten = (d, item, x, y, left) => {
 };
 const ID = 'moby', NAME = 'Moby', SHADE = 38, WIDE = 20, PULL = 24;
 /* something for his head and something for his face or tail go together ("scarf+sailor"); a costume goes with nothing */
-const SLOTS = { head: ['sailor', 'winter', 'santa', 'party', 'pirate', 'crown', 'tophat', 'octopus', 'viking', 'rocket', 'tulip', 'bunny', 'sunhat', 'umbrella', 'witch'], neck: ['snorkel', 'scarf', 'bow', 'monocle', 'ring', 'flowers', 'balloons'], full: ['giant', 'sub', 'firework', 'cupid', 'meadow', 'egg', 'island', 'toadstool', 'bones'] };
+const SLOTS = { head: ['sailor', 'winter', 'santa', 'party', 'pirate', 'crown', 'tophat', 'octopus', 'viking', 'rocket', 'tulip', 'bunny', 'sunhat', 'umbrella', 'witch'], neck: ['snorkel', 'scarf', 'bow', 'monocle', 'ring', 'flowers', 'balloons'], full: ['giant', 'sub', 'firework', 'cupid', 'meadow', 'egg', 'island', 'toadstool', 'bones', 'ginger'] };
 const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = o => (o?.outfit || 'plain').split('+'), ON_TOP = { firework: 'rocket', egg: 'chick', island: 'island', toadstool: 'toadstool' }, hatOf = o => wears(o).find(k => SLOTS.head.includes(k)) || ON_TOP[wears(o)[0]];
 /* skin, belly (shade, base), far fin, freckles, and the eye when ink would not show */
 const COLOURS = {
@@ -234,7 +234,7 @@ const tusk = (d, P) => {
 };
 /* how high his back really is under the middle of a hat, however flat he lies */
 const seat = (s, x, y) => { const [u, v] = at(x, y).map(Math.round); let top = 0, n = 0; for (let i = -3; i <= 3; i++) for (let j = -9; j < 9; j++) if (s[(v + j + OY) * W + u + i + OX]) { top += j; n++; break; } return n ? y + top / n + 1.4 : y; };
-const SUITS = { firework: [['#141843', '#262c6e', '#4a55b4'], ['#39439a', '#5460c0'], ['#10143a', '#1e2459'], '#4a55b4', '#ffffff'], egg: [['#d9829f', '#ffb8d0', '#ffe0ea'], ['#f3dcc8', '#fffaf0'], ['#b9688a', '#e798b6'], '#ffe0ea'], bones: [['#14151f', '#2a2c3f', '#4b4e6a'], ['#1c1d2b', '#232536'], ['#10111a', '#1e2030'], '#2a2c3f'], giant: [['#2f7a35', '#58b947', '#a5e07a'], ['#6cc255', '#8fd873'], ['#28682e', '#469c3b'], '#7fd05f'], get sub() { return SUB; } };
+const SUITS = { ginger: [['#8f5226', '#c67f42', '#e8b078'], ['#a9652f', '#d99a5c'], ['#7d4620', '#a96a34'], '#c67f42'], firework: [['#141843', '#262c6e', '#4a55b4'], ['#39439a', '#5460c0'], ['#10143a', '#1e2459'], '#4a55b4', '#ffffff'], egg: [['#d9829f', '#ffb8d0', '#ffe0ea'], ['#f3dcc8', '#fffaf0'], ['#b9688a', '#e798b6'], '#ffe0ea'], bones: [['#14151f', '#2a2c3f', '#4b4e6a'], ['#1c1d2b', '#232536'], ['#10111a', '#1e2030'], '#2a2c3f'], giant: [['#2f7a35', '#58b947', '#a5e07a'], ['#6cc255', '#8fd873'], ['#28682e', '#469c3b'], '#7fd05f'], get sub() { return SUB; } };
 const BONE = '#f4f3e2', BONE2 = '#b9bca6';
 /* a bone painted on him: a pale line with a darker one under it */
 const bone = (d, s, pts, w = 2) => { for (const [c, k] of [[BONE2, 1], [BONE, 0]]) only(d, s, l => { for (let i = 1; i < pts.length; i++) line(l, pts[i - 1][0], pts[i - 1][1] + k, pts[i][0], pts[i][1] + k, c, w); }); };
@@ -332,6 +332,15 @@ function figure(d, P, o = {}) {
       for (const x of [26, 32, 38, 44, 50]) { const [u, v] = B(P, x, 29.4); only(d, s, l => rect(l, u, v, 2, 2, '#ffe0ea')); }
     }
     if (on.includes('firework')) for (const [x, y, c, n, t] of [[49, 38, '#ff6b8a', 5, 0], [27, 31.4, '#ffd34d', 3.6, 3], [40.6, 33.6, '#6ff0d8', 4, 6], [61, 48, '#ffd34d', 3.6, 5], [53, 48, '#c79bff', 3.4, 9]]) burst(d, s, ...(x > 57 ? swing(P, x, y) : B(P, x, y)), c, n, f + t);
+    if (on.includes('ginger')) {                        // icing, thick as snow on his back
+      const off = l => poly(l, [[57.4, -30], [95, -30], [95, 70], [57.4, 70]].map(([x, y]) => B(P, x, y))), ice = ['#cfd6ea', WHITE, WHITE];
+      recolour(top(x => 32.6 + (x > 44 ? (x - 44) * .8 : 0), 3, 8), ice, l => { off(l); fl(l); });
+      const icing = (n, fn) => only(d, s, l => { for (let i = 0; i < n; i++) line(l, ...fn(i), ...fn(i + 1), WHITE, 1); });
+      icing(12, i => swing(P, 60.6 + i * .95, 45 + (i % 2 ? 2.4 : 0))); icing(12, i => swing(P, 60.6 + i * .95, 40.4 + (i % 2 ? 2.4 : 0)));
+      icing(6, i => fq(-1.6 - i * 1.1, -1 - i * 1.5)); icing(6, i => fq(1.4 + i * 1.6, -.6 - i * .8));
+      for (let a = 66; a <= 102; a += 12) { const [x, y, z] = turned(P, a, 44.4 - 1.4 * Math.cos(a * DEG), 19); if (z > .1 && P.mouth < .5) only(d, s, l => rect(l, x, y, 2, 1, WHITE)); }
+      for (const [x, y, c] of [[50, 43, '#e8465a'], [54.4, 47.4, '#46b06a']]) { const [u, v] = B(P, x, y); only(d, s, l => { ell(l, u, v, 1.7, 1.7, c); rect(l, u - 1, v - 1, 1, 1, WHITE); }); }
+    }
     if (on.includes('bones')) skeleton(d, P, s, fq);
     if (on.includes('meadow')) recolour(l => { top(x => 32 + (x > 44 ? (x - 44) * .75 : 0), 2.6, 4)(l); }, ['#23804a', '#4cc46b', '#a5ee9a'], l => poly(l, [[57.4, -30], [95, -30], [95, 70], [57.4, 70]].map(([x, y]) => B(P, x, y))));
     if (hat === 'island') for (const [k, c] of [[33.4, ['#c99a4a', '#f6d88c', '#fff0bd']], [34.8, ['#7fd0f0', '#d4f6ff', WHITE]]]) recolour(top(x => k + (x > 42 ? (x - 42) * .4 : 0), 1.5, 9), c, l => poly(l, [[50, -30], [90, -30], [90, 60], [50, 60]].map(([x, y]) => B(P, x, y))));
@@ -362,6 +371,7 @@ function figure(d, P, o = {}) {
       const x0 = 2 - 3 * P.face; part(d, l => poly(l, [[20, 33.4], [20, 29], [24, 25], [27, 26], [30, 21.6], [34, 24.6], [38, 21], [41, 25], [46, 24], [45, 29], [49, 30.4], [43, 30.4], [40, 33], [36, 30], [32, 33.4], [28, 30.4], [24, 34]].map(([x, y]) => B(P, x + x0, y))), ['#141a26', '#26304a', '#4b587a'], { tidy: false });
     }
     if (on.includes('cupid')) { wing(d, P, f, 0); arrow(d, P, f); }
+    if (on.includes('ginger')) for (const [x, y, c] of [[25.6, 30, ['#a82a3c', '#e8465a', '#ff9aa6']], [33, 27.6, ['#2c7a4b', '#46b06a', '#a8e8b0']], [40.6, 28.2, ['#c98a1b', '#ffc94d', '#fff0b0']], [47.6, 31.6, ['#7a49c4', '#a57be6', '#dcc6ff']]]) { const [u, v] = B(P, x, y + 1.4), a = P.lean * DEG, n = Math.sin(a), k = Math.cos(a); part(d, l => blob(l, [[-3.4, 0], [-3, -3.4], [-1.2, -5.8], [1.2, -5.8], [3, -3.4], [3.4, 0], [0, .8]].map(([p, q]) => [u + p * k - q * n, v + p * n + q * k])), c, { tidy: false }); }
     if (on.includes('meadow')) meadow(d, P, f, hat || o.colour === 'narwhal');
     if (on.includes('firework')) sparkler(d, fq, f);
     const horn = o.colour === 'narwhal' && !on.some(k => SUITS[k]);                   // a hat makes room for the horn
@@ -385,7 +395,7 @@ function figure(d, P, o = {}) {
     if (on.includes('bow')) { const a = swing(P, 63.4, 43); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { part(d, l => { poly(l, [[0, 0], [-7, -4.4], [-7, 3.6]]); poly(l, [[0, 0], [7, -4.4], [7, 3.6]]); }, REDS, { tidy: false }); part(d, l => ell(l, 0, -.2, 1.8, 1.8), REDS, { tidy: false }); }); }
     if (onFloor(P)) under.forEach((c, i) => { d[(FLOOR + OY + 1) * W + i] = c; });   // nothing on his tail goes through the floor
     o.onHim?.(d, P);
-    { const q = 9 * (1 - clamp(P.face)); fin(d, P, 43 + 4 * (1 - clamp(P.face / .42)), 48.6, 52.4 + 3 * (1 - clamp(P.face / .42)) + P.n1x, 54.4 + P.n1y, SKIN, 7); if (on.includes('bones')) paw(d, P); };
+    { const q = 9 * (1 - clamp(P.face)); fin(d, P, 43 + 4 * (1 - clamp(P.face / .42)), 48.6, 52.4 + 3 * (1 - clamp(P.face / .42)) + P.n1x, 54.4 + P.n1y, SKIN, 7); if (on.includes('bones')) paw(d, P); if (on.includes('ginger')) { const k = 1 - clamp(P.face / .42), [a, b] = B(P, 43 + 4 * k, 48.6), x = 52.4 - 43 + 3 * k - 4 * k + P.n1x, y = 5.8 + P.n1y, e = onFloor(P) ? Math.min(b + y, 54) : b + y; for (const q of [.5, .72]) { const u = lerp(a, a + x, q), v = lerp(b, e, q), n = Math.hypot(x, e - b) || 1, p = -(e - b) / n * 2, w = x / n * 2; line(d, u - p, v - w, u + p, v + w, WHITE, 1); } } };
     o.over?.(d, P);
   });
   for (let i = 0; i < d.length; i++) if (d[i] === INK) d[i] = NAVY;     // softer lines than plain ink
@@ -465,7 +475,7 @@ const baby = (d, x, y, f = 0, o = {}) => {
 const A = {}, add = (id, group, name, def) => { A[id] = { group, name, len: LOOP, ...def }; }, EGG = 'Easter eggs';
 const pose = (a, k) => Object.fromEntries(Object.entries(a).map(([n, v]) => [n, (REST[n] || 0) + (v - (REST[n] || 0)) * k]));
 const breathe = f => ({ sq: wave(f, 1) > .3 ? .036 : 0, tail: 5 * wave(f, 1, .1) });
-const onHat = o => (hatOf(o) ? { party: 9, crown: 5, octopus: 8, tophat: 7, rocket: 21, tulip: 22, bunny: 21, sunhat: 17, umbrella: 20, witch: 23, chick: 13, island: 24, toadstool: 19 }[hatOf(o)] ?? 6 : 0);   // what he balances sits on top of a hat
+const onHat = o => (hatOf(o) ? { party: 9, crown: 5, octopus: 8, tophat: 7, rocket: 21, tulip: 22, bunny: 21, sunhat: 17, umbrella: 20, witch: 23, chick: 13, island: 24, toadstool: 19 }[hatOf(o)] ?? 6 : wears(o).includes('ginger') ? 5 : 0);   // what he balances sits on top of a hat
 const NEAR = { n1x: 2, n1y: -15 }, WIDEUP = { n1x: 2, n1y: -15, n2x: -7, n2y: -13 };
 /* on his fins: v is how far he gets per frame, n how long one stroke takes */
 const crawl = (f, v, n, lift) => { const fn = k => { k = ((k % n) + n) % n; const h = n / 2; return k < h ? [v * (k - h / 2), 0] : [v * (h / 2 - (k - h)), -lift * arc((k - h) / h)]; }, [a, b] = fn(f), [c, e] = fn(f + n / 2); return { n1x: a - 3, n1y: b, n2x: c - 1, n2y: e }; };

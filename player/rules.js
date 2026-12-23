@@ -206,15 +206,16 @@ export function gifts(pack, own, now = new Date()) {
 }
 /* what it puts on by itself today */
 export function festive(pack, settings, now = new Date()) {
-  if (!settings.season) return undefined;
-  for (const [k, s] of Object.entries(SEASONS)) {
-    if (!s.on || !s.is(now)) continue;
-    const all = pack.wear.filter(x => x.season === k && x.auto !== false),
-      whole = x => !!pack.slots?.full?.includes(x.id) === !!s.big?.(now),
-      l = all.some(whole) ? all.filter(whole) : all;
+  let other;
+  for (const s of settings.season ? Object.keys(SEASONS) : []) {
+    const { on, is, big } = SEASONS[s];
+    if (!on || !is(now)) continue;
+    const all = pack.wear.filter(x => x.season === s && x.auto !== false),
+      l = all.filter(x => !!pack.slots?.full?.includes(x.id) === !!big?.(now));
     if (l.length) return l[now.getDate() % l.length];
+    other ||= all[now.getDate() % all.length]; // only when nothing else that is on fits better
   }
-  return undefined;
+  return other;
 }
 /* A hat, something round the neck and something to hold go together, as "bow+tophat", when the pack says what goes where:
    slots: { neck: [ids], head: [ids], hand: [ids], full: [ids] }. Of each kind it wears one; a full costume goes with

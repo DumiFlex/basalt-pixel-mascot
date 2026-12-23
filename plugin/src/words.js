@@ -193,6 +193,7 @@ export const WORDS = {
   againSureAll: 'Start over with every mascot? This cannot be undone.',
   againYes: 'Yes, start over',
   againNo: 'Keep everything',
+  basedOn: '{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.',
   forget: 'Send them back to their home spot',
 };
 export const say = (k, v = {}) => (WORDS[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');

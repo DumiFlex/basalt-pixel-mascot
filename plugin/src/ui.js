@@ -701,6 +701,7 @@ export function createUi(React, store, marks, start) {
       ),
       h(Again, { off }),
       h('div', null, h('button', { type: 'button', disabled: off, onClick: () => s.reset() }, t('reset'))),
+      ...s.packs.filter(p => p.basedOn).map(p => h('p', { key: p.id }, t('basedOn', { name: p.name, ...p.basedOn }))),
     );
   }
 

@@ -260,6 +260,9 @@ test('small things through the season, the whole costume on the day itself', () 
   assert.equal(on(10, 31), 'ghost');
   assert.equal(on(2, 8), 'hearts');
   assert.equal(on(11, 5), undefined);
+  const moby = packs.find(p => p.id === 'moby'),
+    his = d => festive(moby, { season: true }, new Date(2027, 11, d))?.id;
+  assert.deepEqual([his(12), his(24)], ['winter', 'ginger']);
   assert.equal(festive(pack, {}, new Date(2027, 9, 31)), undefined);
 });
 test('what a level had opened before there were coins stays open', () => {

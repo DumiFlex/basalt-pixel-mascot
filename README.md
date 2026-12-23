@@ -40,7 +40,7 @@ There are 119 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/g
 
 ## Moby
 
-A small whale, and a fan-made take on the DeepSeek whale. Everything you lose is probably in him.
+A small whale, based on the DeepSeek whale. Everything you lose is probably in him.
 
 <p><img src="mascots/moby/gifs/spout.gif" width="200" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="200" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="200" alt="With his pod"></p>
 
@@ -108,6 +108,6 @@ python tools/emojis.py gus                      # his emojis again
 
 ## Credits
 
-Cobble is fan art. The character belongs to the [Basalt](https://github.com/jesdga95/basalt) project. Moby is a fan-made take on the DeepSeek whale, in a drawing of our own. This repository is not connected to Basalt or DeepSeek.
+Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek.
 
 The code and the drawings are under the [MIT license](LICENSE), except Cobble's drawings, which it does not cover. [NOTICE.md](NOTICE.md) has the details.
