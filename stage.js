@@ -6,6 +6,7 @@ const wide = () => stage.clientWidth, floor = () => stage.clientHeight - 74, BAS
 
 /* ---- the scene: sky, stars and basalt columns, drawn small and scaled up ---- */
 const winter = () => M.opts.outfit && M.opts.outfit !== 'plain';
+const HAT = [[.5, .06], [.44, .15], [.39, .27], [.3, .33], [.44, .36], [.58, .36], [.7, .32], [.6, .26], [.56, .13], [.62, .12]];
 const sky = [];                                            // stars it has put up there
 function scene() {
   const c = $('scene'), k = 3, w = c.width = Math.ceil(wide() / k), h = c.height = Math.ceil(stage.clientHeight / k), x = c.getContext('2d'), base = Math.floor(floor() / k);
@@ -15,6 +16,7 @@ function scene() {
     const y = Math.round(base * (top + (hash(i + seed) - .5) * amp + .09 * Math.sin(i / 3 + seed))), u = i * cw; x.fillStyle = a; x.fillRect(u, y, cw, h); x.fillStyle = b; x.fillRect(u + Math.round(cw * .62), y + 1, cw - Math.round(cw * .62), h); x.fillStyle = d; x.fillRect(u + 1, y - 1, cw - 2, 2); if (winter()) { x.fillStyle = cw > 10 ? '#dfe9f5' : '#a9b6cc'; x.fillRect(u, y - 2, cw, 2); x.fillRect(u + 1 + hash(i) * 4 | 0, y, cw / 2 | 0, 1); }
     if (hash(i + seed * 7) > .72) { x.fillStyle = '#c23a10'; for (let j = 0; j < 9; j++) x.fillRect(u + 3 + (j >> 1) % 2, y + 5 + j, 1, 1); }
   }
+  const hats = sky.filter(s => s.hat); if (hats.length > 1) hats.forEach((s, i) => { const q = hats[i + 1] || (hats.length === HAT.length ? hats[0] : null); if (!q) return; const a = [s.x * w, s.y * base], b = [q.x * w, q.y * base], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2); x.fillStyle = '#9a7a5a'; for (let j = 1; j < n; j++) x.fillRect(Math.round(lerp(a[0], b[0], j / n)), Math.round(lerp(a[1], b[1], j / n)), 1, 1); });
   for (const s of sky) { const u = Math.round(s.x * w), v = Math.round(s.y * base); x.fillStyle = '#ffc04d'; x.fillRect(u - 2, v, 5, 1); x.fillRect(u, v - 2, 1, 5); x.fillStyle = '#fff'; x.fillRect(u, v, 1, 1); }
 }
 /* a star he threw up there can be clicked: it comes down again */
@@ -37,12 +39,12 @@ const walk = async (x, r, id) => { const far = Math.abs(x - R.x); if (far < 4) r
 /* he is a rock: he drops, he hits things, and he only bounces once */
 const down = async r => {
   if (floor() - R.y > 24 && !still) {
-    M.play('fall', { cycles: 0 }); let vx = R.vx || 0, vy = R.vy || 0, last = 0, bounced = false; R.vx = R.vy = 0;
+    M.play('fall', { cycles: 0 }); let vx = R.vx || 0, vy = R.vy || 0, last = 0, bounced = false, wall = false, space = false; R.vx = R.vy = 0;
     await new Promise((ok, no) => { const tick = t => {
       if (r !== R.run) return no(new Stop()); const dt = last ? Math.min(.04, (t - last) / 1000) : .016; last = t; vy += 3000 * dt; R.y += vy * dt; R.x += vx * dt;
-      const l = 20 * R.S, w = wide() - l; if (R.x < l || R.x > w) { R.x = Math.max(l, Math.min(w, R.x)); if (Math.abs(vx) > 300) shake(4); vx *= -.45; }
+      const l = 20 * R.S, w = wide() - l; if (R.x < l || R.x > w) { R.x = Math.max(l, Math.min(w, R.x)); if (Math.abs(vx) > 300) shake(4); if (Math.abs(vx) > 600) { wall = true; burst(R.x < wide() / 2 ? 4 : wide() - 4, R.y - 20 * R.S, 18, ['#8b8c99', '#6f707c', L1], 70); } vx *= -.45; } if (R.y < -4 * R.S) space = true;
       if (R.y >= floor()) { R.y = floor(); if (vy > 900 && !bounced) { shake(Math.min(12, vy / 160)); bounced = true; vy *= -.2; vx *= .5; } else { if (!bounced) shake(3); place(); return ok(); } } place(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
-    R.up = false; await play('land', r);
+    R.up = false; await play('land', r); if (space) { found('space'); drop('star', inside(R.x + 26 * R.S), true); await play('stars', r); } else if (wall) { found('wall'); await play('dizzy', r); }
   } else { R.y = floor(); R.vx = R.vy = 0; place(); R.up = false; }
 };
 const inside = x => Math.max(60, Math.min(wide() - 90, x)), spot = () => inside(60 + Math.random() * (wide() - 150));
@@ -65,6 +67,7 @@ const DO = {                                              // [what a click does,
   gift: ['Open the present', async r => { M.play('unwrap', {}); await wait(1500, r); const l = OUTFITS.filter(o => o !== M.opts.outfit && o !== 'plain'); dress(pick(l)); await wait(1900, r); await play('hattoss', r); }],
   shroom: ['Eat the mushroom', async r => { const s = BASE(), size = async k => { for (const v of [s + k, R.S, s + k, R.S, s + k]) { R.S = v; place(); await wait(still ? 1 : 90, r); } }; await play('eat', r); M.play('idle', { cycles: 0 }); await size(1); await size(2); shake(6); await play('slam', r); await play('dance', r); M.play('idle', { cycles: 0 }); await size(1); await size(0); await play('land', r); }],
   scroll: ['Read the scroll', async r => { await play('scribe', r, { inHand: true }); say('it', pick(FORTUNES)); await play('giggle', r); }],
+  cake: ['Have some cake', r => play('cake', r, { inHand: true })],
   marsh: ['Toast the marshmallow', r => play('marshmallow', r, { inHand: true })],
   pebble: ['Wake the pebble', async () => {}],
 };
@@ -83,21 +86,22 @@ const addKid = (kind, x, role, o = {}) => {
   let k = null;
   const c = small(26, 26, (l, f) => { ground(l, m => kid(m, 13, 24 + (k ? k.deep : 0), kind, f, k ? { job: k.job, hop: k.up, face: k.face, mood: k.mood } : {}), 24); });
   k = { c, kind, x, role, deep: 14, up: 0, hop: 0, job: 0, face: 0, mood: 0, f: hash(x) * 40 | 0, until: now() + 70000, home: x, ...o }; c.className = 'pet'; c.ariaHidden = 'true'; c.title = 'Say hi'; c.style.width = 26 * R.S + 'px';
-  c.onclick = () => { touch = now(); k.hop = 1; k.mood = 'happy'; k.moodUntil = now() + 1200; const h = small(9, 8, l => bigHeart(l, 4, 4, pick([L1, L2, '#ff8f5a']))); h.className = 'puff'; h.style.width = 9 * R.S + 'px'; h.style.left = k.x - 4 * R.S + 'px'; h.style.top = floor() - 30 * R.S + 'px'; stage.append(h); setTimeout(() => h.remove(), 900); };
-  stage.append(c); kids.add(k); return k;
+  c.onclick = () => { touch = now(); k.hop = 1; k.mood = 'happy'; k.moodUntil = now() + 1200; const h = small(9, 8, l => bigHeart(l, 4, 4, pick([L1, L2, '#ff8f5a']))); h.className = 'puff'; h.style.width = 9 * R.S + 'px'; h.style.left = k.x - 4 * R.S + 'px'; h.style.top = floor() - (k.base || 0) - 30 * R.S + 'px'; stage.append(h); setTimeout(() => h.remove(), 900); };
+  if (role === 'perch') c.style.zIndex = 0; stage.append(c); kids.add(k); return k;
 };
 const leave = k => { k.role = 'leave'; k.job = 0; k.mood = 'happy'; k.hop = 1; k.wait = 10; };
 setInterval(() => {
   if (document.hidden) return; let i = 0;
   for (const k of kids) {
     k.f++; const n = k.role === 'friend' ? i++ : 0;
+    if (k.alt > 0) { k.v = (k.v || 0) + 3.2; k.alt -= k.v * R.S; if (k.alt <= 0) { k.alt = 0; if (k.v > 9) { k.v *= -.35; k.alt = 1; } else k.v = 0; } } if (k.dance !== undefined && !k.hop && (k.f + k.dance * 3) % 12 === 0) k.hop = 1; if ((k.role === 'free' || k.role === 'perch') && now() > k.until) leave(k);
     if (k.role === 'leave') { if (!k.hop && --k.wait < 0) { k.deep += 2; if (k.deep > 16) { k.c.remove(); kids.delete(k); continue; } } } else if (k.deep > 0) k.deep = Math.max(0, k.deep - 3);
-    let to = k.x; if (k.role === 'friend') { to = inside(R.x + (n % 2 ? -1 : 1) * (32 + (n >> 1) * 15) * R.S); if (now() > k.until) leave(k); } else if (k.role === 'crew' && k.to !== undefined) to = k.to;
-    const far = to - k.x, going = k.role !== 'leave' && Math.abs(far) > (k.role === 'friend' ? 10 * R.S : 3); if (going) { k.x += Math.sign(far) * Math.min((k.role === 'friend' ? 1.6 : 2) * R.S, Math.abs(far)); k.face = Math.sign(far); } else if (k.role === 'friend') k.face = Math.abs(R.x - k.x) > 20 ? Math.sign(R.x - k.x) : 0;
+    let to = k.x; if (k.role === 'friend') { to = inside(R.x + (n % 2 ? -1 : 1) * (32 + (n >> 1) * 15) * R.S); if (now() > k.until) leave(k); } else if (k.to !== undefined) to = k.to;
+    const far = to - k.x, going = k.role !== 'leave' && Math.abs(far) > (k.role === 'friend' ? 10 * R.S : 3); if (going) { k.x += Math.sign(far) * Math.min((k.pace || (k.role === 'friend' ? 1.6 : 2)) * R.S, Math.abs(far)); k.face = Math.sign(far); } else if (k.role === 'friend') k.face = Math.abs(R.x - k.x) > 20 ? Math.sign(R.x - k.x) : 0;
     if (k.hop) { k.up = still ? 0 : Math.round(9 * arc(k.hop / 9)); if (++k.hop > 9) k.hop = k.up = 0; } else k.up = going && !still ? Math.round(4 * arc((k.f % 8) / 8)) : 0;
     if (k.role === 'friend' && !going && !k.hop && Math.random() < .012) k.hop = 1; if (k.moodUntil && now() > k.moodUntil) { k.mood = 0; k.moodUntil = 0; }
     if (!going && k.arrive) { const a = k.arrive; k.arrive = null; a(); }
-    k.c.redraw(k.f); k.c.style.width = 26 * R.S + 'px'; k.c.style.transform = `translate(${Math.round(k.x - 13 * R.S)}px,${Math.round(floor() - 25 * R.S)}px)`;
+    k.c.redraw(k.f); k.c.style.width = 26 * R.S + 'px'; k.c.style.transform = `translate(${Math.round(k.x - 13 * R.S)}px,${Math.round(floor() - (k.base || 0) - (k.alt || 0) - 25 * R.S)}px)`;
   }
 }, 1000 / 16);
 const trip = (k, x, r) => new Promise(ok => { k.to = x; k.arrive = ok; });
@@ -125,7 +129,8 @@ const acts = {
     for (let i = 0; i < 2; i++) { R.x = spot(); R.y = low; place(); await during('peek', {}, n => { R.y = still ? top : Math.max(top, R.y - n * 3 * R.S); return R.y <= top; }, r); M.play('peek', { cycles: 0 }); await wait(2600, r); await during('peek', {}, n => { R.y += n * 5 * R.S; return R.y >= low; }, r); await wait(500, r); }
     R.x = Math.random() < .5 ? -50 * R.S : wide() + 50 * R.S; R.y = floor(); el.classList.remove('behind'); place(); await walk(spot(), r); },
   fly: async r => { R.up = true; let dir = R.x < wide() / 2 ? 1 : -1; const high = Math.max(floor() * .62, 60 * R.S); for (let i = 0; i < 2; i++) { const to = dir > 0 ? wide() - 120 : 120; let k = 0; await during('fly', { dir }, n => { k += n; R.x += dir * 3 * R.S * n; const aim = high - Math.sin(k / 9) * 14; R.y += Math.max(-4 * n, Math.min(4 * n, aim - R.y)); if (still) R.x = to; return (to - R.x) * dir <= 0; }, r); dir = -dir; } await down(r); },
-  stroll: r => walk(spot(), r, Math.random() < .35 ? 'roll' : undefined), moment: r => play(pick(['hatslip', 'relight', 'chip', 'yawn', 'firefly', 'stars', 'glow', 'sneeze', 'twirl', 'crystals', 'slam', 'knock', ...(winter() ? ['flake', 'flake', 'snowman'] : [])]), r), story: r => play(pick(['fishing', 'marshmallow', 'drink', 'cairn', 'solo', ...(winter() ? ['snowman'] : [])]), r),
+  stroll: r => walk(spot(), r, Math.random() < .35 ? 'roll' : winter() && Math.random() < .5 ? 'slide' : undefined), moment: r => play(pick(['hatslip', 'relight', 'chip', 'yawn', 'firefly', 'stars', 'glow', 'sneeze', 'twirl', 'crystals', 'slam', 'knock', 'bubble', 'melt', 'dragon', 'scarves', 'pushups', ...(winter() ? ['flake', 'snowball', 'lights', 'snowman'] : [])]), r), story: r => play(pick(['fishing', 'marshmallow', 'drink', 'cairn', 'solo', ...(winter() ? ['snowman', 'lights', 'carols'] : [])]), r, { cycles: 1 }),
+  chase: r => chase(r),
   sleep: async r => { R.asleep = true; M.play(pick(['sleep', 'campfire']), { cycles: 0 }); await wait(9e6, r); },
   stone: async r => { R.stone = true; $('off').textContent = 'Wake the stone'; await play('stone', r); await wait(9e6, r); },
 };
@@ -135,13 +140,13 @@ const wakeUp = () => { const s = R.stone; R.stone = false; $('off').textContent 
 const say = (cls, t) => { const m = document.createElement('div'); m.className = cls; m.textContent = t; $('msgs').append(m); while ($('msgs').children.length > 4) $('msgs').firstChild.remove(); return m; };
 const LINES = ['Basalt is what lava becomes when it cools down quickly. I am still working on the cooling part.', 'I looked it up, thought about it twice, and set fire to only one scroll.', 'Here is your answer. The hat helped.', 'Done! I kept all four sparks in the air this time.'];
 let status = null, asked = 0; const ask = (t, bad) => { status?.remove(); say('me', t); const s = status = say('st', 'Thinking'); return go(async r => { try {
-  await play(pick(['think', 'ponder', 'deep']), r); if (!bad && ++asked % 2) { s.textContent = 'The pebble crew is on it'; await crew(r, 6000); } else { s.textContent = 'Using a tool'; await play(pick(['read', 'search', 'cast']), r); } s.textContent = 'Writing';
+  await play(pick(['think', 'ponder', 'deep', 'guess']), r); if (!bad && ++asked % 2) { s.textContent = 'The pebble crew is on it'; await crew(r, 6000); } else { s.textContent = 'Using a tool'; await play(pick(['read', 'search', 'cast']), r); } s.textContent = 'Writing';
   if (bad) { M.play('work', { cycles: 0 }); await wait(1500, r); s.remove(); say('it', 'Something went wrong. My fire went out.'); await play(pick(['cold', 'dizzy', 'grumpy', 'overload']), r); await play('relight', r); return; }
-  M.play(pick(['work', 'turbo', 'juggle']), { cycles: 0 }); const m = say('it', ''), line = pick(LINES).split(' '); s.remove(); for (const w of line) { m.textContent += (m.textContent ? ' ' : '') + w; await wait(170, r); } await play(pick(['fireworks', 'hattoss', 'dance']), r);
+  M.play(pick(['work', 'turbo', 'juggle', 'gauge']), { cycles: 0 }); const m = say('it', ''), line = pick(LINES).split(' '); s.remove(); for (const w of line) { m.textContent += (m.textContent ? ' ' : '') + w; await wait(170, r); } await play(pick(['fireworks', 'hattoss', 'dance']), r);
 } finally { s.remove(); } }); };
-$('box').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); if (!t) return; $('txt').value = ''; touch = now(); clearStone(); ask(t); };
+$('box').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); if (!t) return; $('txt').value = ''; touch = now(); clearStone(); const w = WORDS.find(([re]) => re.test(t)); if (w) { status?.remove(); say('me', t); go(w[1]); } else ask(t); };
 const clearStone = () => { if (R.stone) { R.stone = false; $('off').textContent = 'Turn to stone'; } };
-[['Fetch something', () => go(acts.fetch)], ['Call the pebble crew', () => go(acts.crew)], ['Roll along', () => go(async r => { await walk(R.x < wide() / 2 ? wide() - 160 : 120, r, 'roll'); })], ['Shake the ground', () => go(r => play('slam', r))], ['Ride the staff', () => go(acts.fly)], ['Peek over the edge', () => go(acts.peek)], ['Load a model', () => go(async r => { await play('charge', r); await play('load', r); await play('quantize', r); })], ['Ask something', () => ask('What is basalt?')], ['Make it fail', () => ask('Fit a huge model in very little memory', true)], ['Go fishing', () => go(r => play('fishing', r))], ['Toast a marshmallow', () => go(r => play('marshmallow', r))], ['Go to sleep', () => go(acts.sleep)], ['Turn to stone', () => R.stone ? wakeUp() : go(acts.stone), 'off']]
+[['Fetch something', () => go(acts.fetch)], ['Call the pebble crew', () => go(acts.crew)], ['Roll along', () => go(async r => { await walk(R.x < wide() / 2 ? wide() - 160 : 120, r, 'roll'); })], ['Shake the ground', () => go(r => play('slam', r))], ['Ride the staff', () => go(acts.fly)], ['Peek over the edge', () => go(acts.peek)], ['Load a model', () => go(async r => { await play('charge', r); await play('load', r); await play('quantize', r); })], ['Ask something', () => ask('What is basalt?')], ['Make it fail', () => ask('Fit a huge model in very little memory', true)], ['Surprise me', () => go(r => pick([rain, party, chase, giant, x => play('dragon', x), x => play('melt', x), x => play('scarves', x), x => play('snowball', x), x => play('bubble', x)])(r))], ['Go fishing', () => go(r => play('fishing', r))], ['Toast a marshmallow', () => go(r => play('marshmallow', r))], ['Go to sleep', () => go(acts.sleep)], ['Turn to stone', () => R.stone ? wakeUp() : go(acts.stone), 'off']]
   .forEach(([n, f, id]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; if (id) b.id = id; b.onclick = () => { touch = now(); if (id !== 'off') clearStone(); f(); }; $('do').append(b); });
 const dress = o => { M.opts.outfit = o; document.querySelector(`#wear [value=${o}]`).checked = true; scene(); for (const m of extras) m.opts.outfit = o; if (typeof regrid === 'function') regrid(); }, extras = [];
 $('wear').onchange = e => { touch = now(); dress(e.target.value); if (!R.busy || R.asleep) go(r => play('bow', r)); };
@@ -154,13 +159,65 @@ hit.onpointermove = e => { if (!hold) return; const x = e.clientX - hold.x, y = 
 hit.onpointerup = () => { const h = hold; hold = null; if (!h) return; touch = now(); if (h.go) { const old = performance.now() - h.t > 90, cap = v => old ? 0 : Math.max(-1700, Math.min(1700, v)); R.vx = cap(R.vx); R.vy = cap(R.vy); return go(async () => {}); } if (R.asleep || R.stone) return wakeUp(); if (el.classList.contains('behind')) return go(r => play('hello', r)); taps++; clearTimeout(tm.tap); tm.tap = setTimeout(() => { taps = 0; }, 900); go(r => play(taps > 5 ? (taps = 0, 'pop') : taps > 2 ? 'giggle' : pick(['hearts', 'hearts', 'bow']), r)); };
 hit.onpointercancel = () => { if (hold?.go) go(async () => {}); hold = null; };
 
+/* ---- secrets: things nobody tells you about ---- */
+const SECRETS = { wish: ['Made a wish', 'Watch the sky for a minute'], hat: ['Found the Great Hat', 'Click the dark sky until something shows'], tenant: ['Met the tenant', 'Knock on the basalt columns'], erupt: ['Woke the volcano', 'Keep knocking on the columns'], wall: ['Rock meets wall', 'Throw the wizard at a wall, hard'], space: ['Went to space', 'Throw the wizard straight up, out of sight'], chase: ['Saw the chase', 'Leave the wizard alone for a while'], dragon: ['Met the lodger', 'Ask about dragons'], melt: ['Too hot', 'Tell it how hot it is'], snowball: ['Hit by a snowball', 'Start a snowball fight'], cake: ['Birthday', 'Say it is your birthday'], party: ['Threw a party', 'Tell it to party'], giant: ['Really big', 'Call it small'], magic: ['The scarf trick', 'Say the magic word'], joke: ['Heard a rock joke', 'Ask for a joke'], pebbles: ['Raining pebbles', 'Ask for pebbles, or try an old cheat code'] };
+let known = []; try { known = JSON.parse(localStorage.getItem('basalt-secrets')) || []; } catch { known = []; }
+const list = () => { $('found').textContent = `Secrets found: ${known.length} of ${Object.keys(SECRETS).length}`; $('hints').replaceChildren(...Object.entries(SECRETS).map(([k, [name, hint]]) => { const li = document.createElement('li'); li.textContent = known.includes(k) ? name : hint; li.className = known.includes(k) ? 'got' : ''; return li; })); };
+const found = k => { if (known.includes(k)) return; known.push(k); try { localStorage.setItem('basalt-secrets', JSON.stringify(known)); } catch { /* private window: it just forgets */ } list(); const n = say('st', `New secret: ${SECRETS[k][0]} (${known.length} of ${Object.keys(SECRETS).length})`); setTimeout(() => n.remove(), 6000); };
+
+/* sparks over the scenery, in the same big pixels */
+let sparks = [], sparking = false;
+const spark = l => { if (still) return; sparks.push(...l); if (sparking) return; sparking = true; let last = 0; const tick = t => {
+  const c = $('fx'), w = Math.ceil(wide() / 3), h = Math.ceil(floor() / 3), x = c.getContext('2d'), dt = last ? Math.min(.05, (t - last) / 1000) : .016; last = t; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; c.style.height = h * 3 + 'px'; } x.clearRect(0, 0, w, h);
+  sparks = sparks.filter(s => { s.life -= dt; s.vy += (s.g ?? 220) * dt; s.x += s.vx * dt; s.y += s.vy * dt; if (s.y > h - 1 && s.vy > 0) { s.y = h - 1; s.vy *= -.35; s.vx *= .6; } if (s.life > .25 || Math.floor(s.life * 24) % 2) { x.fillStyle = s.c; x.fillRect(s.x | 0, s.y | 0, s.z || 1, s.z || 1); } return s.life > 0; });
+  if (sparks.length) requestAnimationFrame(tick); else { sparking = false; x.clearRect(0, 0, w, h); } }; requestAnimationFrame(tick); };
+const burst = (x, y, n, col, v = 60, up = 0, g) => spark(Array.from({ length: n }, () => { const a = Math.random() * TAU, s = v * (.3 + Math.random() * .7); return { x: x / 3, y: y / 3, vx: Math.cos(a) * s, vy: Math.sin(a) * s - up, g, c: pick(col), z: Math.random() < .3 ? 2 : 1, life: .5 + Math.random() * .8 }; }));
+const FIRE = [L0, L1, L2, '#ffe9b0'], PARTY = [L1, L2, '#5fd0c0', '#c39bff', '#ff8fa3'];
+
+/* knock on a column: somebody is home. Three knocks: so is the lava */
+const colTop = x => { const i = Math.floor(x / 39), base = Math.floor(floor() / 3); return Math.round(base * (.8 + (hash(i + 40) - .5) * .15 + .09 * Math.sin(i / 3 + 40))) * 3; };
+let knocks = 0, dots = 0, quiet = 0;
+const erupt = mid => { found('erupt'); let n = 0; const t = setInterval(() => { burst(mid, colTop(mid), 16, FIRE, 34, 105 + Math.random() * 40); if (n % 4 === 0) shake(5); if (++n > 16 || still) clearInterval(t); }, 90); kids.forEach(k => { if (k.role === 'perch') k.until = 0; }); if (!R.stone) go(async r => { await play('stretch', r); }); };
+$('scene').onclick = e => {
+  touch = now(); const b = stage.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (y > floor()) return; if (now() - quiet > 6000) knocks = dots = 0; quiet = now();
+  if (y > colTop(x)) { const mid = (Math.floor(x / 39) + .5) * 39; burst(x, y, 8, ['#8b8c99', '#6f707c', L1], 40, 20); if (++knocks > 2) { knocks = 0; erupt(mid); return; } if (![...kids].some(k => k.role === 'perch')) { addKid(pick(CREW), mid, 'perch', { base: floor() - colTop(mid) + 2, until: now() + 3600, mood: 'happy' }); found('tenant'); } return; }
+  burst(x, y, 10, ['#fff', L2, '#e9d3b0'], 26, 0, 0); if (++dots > 5) { dots = 0; found('hat'); for (const s of sky.filter(s => s.hat)) sky.splice(sky.indexOf(s), 1); const at = Math.max(.25, Math.min(.75, x / wide())), k = Math.min(1, 520 / wide()); HAT.forEach(([u, v], i) => setTimeout(() => { sky.push({ x: at + (u - .5) * k * 1.4, y: v + .14, hat: 1 }); scene(); }, still ? 0 : i * 110)); setTimeout(() => { for (const s of sky.filter(s => s.hat)) sky.splice(sky.indexOf(s), 1); scene(); }, 14000); if (!R.stone) go(r => play('stars', r)); }
+};
+
+/* a falling star now and then: catch it and it is yours */
+const wish = () => {
+  if (document.hidden || document.querySelector('.wish')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'wish'; b.ariaLabel = b.title = 'Make a wish'; const c = small(11, 11, l => ITEMS.star(l, 5, 9, 0)); c.style.width = '33px'; b.append(c); const dir = Math.random() < .5 ? 1 : -1, x0 = dir > 0 ? wide() * .08 : wide() * .92, len = Math.min(wide() * .75, 800); b.style.left = x0 + 'px'; b.style.top = '30px'; stage.append(b);
+  const an = still ? null : b.animate([{ transform: 'none' }, { transform: `translate(${dir * len}px,${floor() * .5}px)` }], { duration: 5200, fill: 'forwards' }), tail = still ? 0 : setInterval(() => { const q = b.getBoundingClientRect(), s = stage.getBoundingClientRect(); spark([0, 1, 2].map(() => ({ x: (q.left - s.left + q.width / 2) / 3, y: (q.top - s.top + q.height / 2) / 3, vx: -dir * (6 + Math.random() * 14), vy: -4 - Math.random() * 6, g: 0, c: pick(['#fff', L2, L1]), life: .4 + Math.random() * .6 }))); }, 50);
+  const end = () => { clearInterval(tail); b.remove(); }; if (an) an.onfinish = end; else setTimeout(end, 7000);
+  b.onclick = () => { touch = now(); const q = b.getBoundingClientRect(), s = stage.getBoundingClientRect(), x = q.left - s.left + 28, y = q.top - s.top + 28; burst(x, y, 40, ['#fff', L2, L1], 80); end(); found('wish'); clearStone(); drop('star', inside(x), true); go(async r => { await play('stars', r); say('it', pick(['Wish received. I put it at the top of the queue.', 'Granted. Allow three to five eruptions for delivery.', 'You wished for more memory, right? Everyone does.'])); }); };
+};
+if (!still) setInterval(() => { if (Math.random() < .4) wish(); }, 20000);
+
+const rain = async r => { found('pebbles'); M.play('call', { cycles: 1 }); const n = wide() < 600 ? 8 : 18; for (let i = 0; i < n; i++) { addKid(CREW[i % CREW.length], inside(30 + Math.random() * (wide() - 60)), 'free', { deep: 0, alt: still ? 0 : floor() * .95, until: now() + 6500 + i * 60 }); await wait(still ? 0 : 110, r); } await wait(600, r); await play('giggle', r); };
+const party = async r => { found('party'); const n = wide() < 600 ? 4 : 8, mine = []; for (let i = 0; i < n; i++) mine.push(addKid(CREW[i % CREW.length], R.x + (i % 2 ? -1 : 1) * (40 + (i >> 1) * 22) * R.S, 'free', { until: now() + 9000, dance: i, mood: 'happy' })); const t = setInterval(() => burst(wide() * Math.random(), floor() * (.1 + Math.random() * .4), 26, PARTY, 60), 420); try { await play('dance', r, { cycles: 2 }); await play('fireworks', r); } finally { clearInterval(t); } };
+const giant = async r => { found('giant'); const s = BASE(), top = Math.min(s * 2.4, (floor() - 20) / 62); await play('grumpy', r); M.play('charge', { cycles: 0 }); for (let i = 1; i <= 8; i++) { R.S = lerp(s, top, i / 8) - (i % 2 ? 0 : .25); place(); await wait(still ? 0 : 110, r); } R.S = top; place(); shake(12); say('it', 'WHO is small?'); await play('slam', r); await play('giggle', r); for (let i = 1; i <= 6; i++) { R.S = lerp(top, s, i / 6); place(); await wait(still ? 0 : 60, r); } R.S = s; place(); await play('land', r); };
+/* one of the crew takes his star and he wants it back */
+const chase = async r => { const dir = R.x < wide() / 2 ? 1 : -1, a = dir > 0 ? -30 : wide() + 30, k = addKid(pick(CREW), a, 'free', { deep: 0, job: 'star', pace: 4.6, until: now() + 14000, mood: 'happy' }); try { k.to = R.x + dir * 40 * R.S; M.play('idle', { cycles: 0 }); await wait(1100, r); await play('grumpy', r); k.to = dir > 0 ? wide() - 50 : 50; await wait(250, r); await walk(k.to - dir * 34 * R.S, r, 'run'); k.to = dir > 0 ? 50 : wide() - 50; await wait(450, r); await walk(k.to + dir * 34 * R.S, r, 'run'); k.job = 0; k.hop = 1; drop('star', inside(k.x + dir * 16 * R.S)); found('chase'); await play('giggle', r); } finally { leave(k); } };
+const JOKES = ['Why did the magma leave the volcano? It needed to vent.', 'I would tell you a joke about sediment, but it takes ages to settle.', 'What does a rock call its best friend? A boulder brother.', 'My favourite music? Rock. My second favourite? Slower rock.', 'I am not lazy. I am igneously resting.'];
+const once = (id, k, line) => async r => { found(k); await play(id, r); if (line) say('it', pick(line)); };
+const WORDS = [
+  [/\bdragons?\b/i, once('dragon', 'dragon', ['He pays rent in sparks.', 'Please do not feed him after midnight.'])], [/\b(hot|heat|melt\w*|warm|summer)\b/i, once('melt', 'melt', ['I am fine. I was lava before it was cool.'])],
+  [/\bsnow\w*|\bwinter\b/i, async r => { if (!winter()) dress('frost'); await once('snowball', 'snowball', ['Your turn.', 'You had it coming.'])(r); }], [/\bbirthday\b|\bcake\b/i, once('cake', 'cake', ['Happy birthday! I left you the plate.'])],
+  [/\b(christmas|xmas|santa|carols?|holidays?)\b/i, async r => { dress('santa'); await play('lights', r); await play('carols', r, { cycles: 3 }); say('it', 'Happy holidays from all the pebbles.'); }], [/\b(party|dance|disco)\b/i, party], [/\b(small|tiny|little|short|cute)\b/i, giant],
+  [/\b(please|abracadabra|magic|hocus)\b/i, once('scarves', 'magic', ['They are all one scarf. Do not ask how long it is.'])], [/\bjokes?\b|\bfunny\b/i, async r => { found('joke'); await play('think', r); say('it', pick(JOKES)); await play('giggle', r); }], [/\bpebbles?\b|\bstones?\b/i, rain],
+  [/\b(good ?night|sleep|tired)\b/i, r => acts.sleep(r)], [/\b(thanks?|thank you|love|good (boy|rock|wizard))\b/i, async r => { await play('hearts', r); say('it', 'Now I am warm all the way through.'); }], [/\b(hi|hello|hey|hallo|hola)\b/i, async r => { await play('hello', r); say('it', 'Hello! Pull up a rock.'); }],
+];
+let keys = []; const CODE = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a'; addEventListener('keydown', e => { keys = [...keys, e.key].slice(-10); if (keys.join(' ').toLowerCase() === CODE.toLowerCase()) { touch = now(); clearStone(); go(rain); } });
+$('txt').oninput = () => { touch = now(); M.look(0, 1.4); clearTimeout(tm.look); tm.look = setTimeout(() => M.look(undefined, undefined), 1200); };
+list();
+
 /* ---- left alone, it finds something to do ---- */
-if (!still) setInterval(() => { if (R.busy || hold || document.hidden || now() - nap < 3500) return; if (now() - touch > 90000) return go(acts.sleep); const p = Math.random(); const old = [...things].find(b => now() - b.born > 25000); if (old && p < .5) { const t = touch; use(old); touch = t; return; } go(p < .36 ? acts.moment : p < .5 ? acts.stroll : p < .68 && things.size < 3 ? acts.fetch : p < .77 ? acts.peek : p < .85 ? acts.fly : p < .91 ? acts.crew : acts.story); }, 1000);
+if (!still) setInterval(() => { if (R.busy || hold || document.hidden || now() - nap < 3500) return; if (now() - touch > 90000) return go(acts.sleep); const p = Math.random(); const old = [...things].find(b => now() - b.born > 25000); if (old && p < .5) { const t = touch; use(old); touch = t; return; } go(p < .36 ? acts.moment : p < .5 ? acts.stroll : p < .68 && things.size < 3 ? acts.fetch : p < .77 ? acts.peek : p < .85 ? acts.fly : p < .89 ? acts.crew : p < .94 ? acts.chase : acts.story); }, 1000);
 new ResizeObserver(() => { scene(); R.S = BASE(); R.x = Math.min(R.x, wide() - 60); if (!R.up && !hold && !el.classList.contains('behind')) R.y = floor(); for (const b of things) { b.mid = Math.min(b.mid, wide() - 40); b.style.left = b.mid - b.firstChild.width / 2 * R.S + 'px'; b.style.top = floor() - 16 * R.S + 'px'; b.firstChild.style.width = b.firstChild.width * R.S + 'px'; } place(); }).observe(stage);
 place(); say('it', 'Hello! What are we running today?'); go(r => play('hello', r));
 
 /* ---- every animation, in a grid ---- */
-const ABOUT = { Waiting: 'Nothing is running', 'Small moments': 'Now and then, while waiting', 'Loading a model': 'Before the first answer', Thinking: 'Reading and reasoning', 'Writing the answer': 'Tokens are coming out', 'Using tools': 'Looking something up', 'Using subagents': 'Several helpers at once', 'Bringing you things': 'Fetched, and used when you click', 'Being a rock': 'What boulders do best', 'In winter': 'When there is snow about', 'Needs you': 'Waiting for your reply', Done: 'The answer is ready', 'Something failed': 'An error, or no memory left', Asleep: 'Quiet for a while', 'Waking up': 'You are back', 'You click': 'One click', 'You keep clicking': 'Three clicks, then six', 'You pick it up': 'Drag and let go', 'Getting around': 'Moving about the page', 'Little stories': 'Longer ones, for slow moments', 'Switched off': 'When it is turned off' };
+const ABOUT = { Waiting: 'Nothing is running', 'Small moments': 'Now and then, while waiting', 'Loading a model': 'Before the first answer', Thinking: 'Reading and reasoning', 'Writing the answer': 'Tokens are coming out', 'Using tools': 'Looking something up', 'Using subagents': 'Several helpers at once', 'Bringing you things': 'Fetched, and used when you click', 'Being a rock': 'What boulders do best', Surprises: 'Rare ones, and answers to certain words', 'In winter': 'When there is snow about', 'Needs you': 'Waiting for your reply', Done: 'The answer is ready', 'Something failed': 'An error, or no memory left', Asleep: 'Quiet for a while', 'Waking up': 'You are back', 'You click': 'One click', 'You keep clicking': 'Three clicks, then six', 'You pick it up': 'Drag and let go', 'Getting around': 'Moving about the page', 'Little stories': 'Longer ones, for slow moments', 'Switched off': 'When it is turned off' };
 const groups = [...new Set(ANIMS.map(k => A[k].group))], cache = new Map(), seen = new Set(), io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)), { rootMargin: '80px' });
 $('count').textContent = ANIMS.length;
 $('rows').innerHTML = groups.map(g => `<div class="row"><div><h3>${g}</h3><p>${ABOUT[g] || ''}</p></div><div class="g">${ANIMS.filter(k => A[k].group === g).map(k => `<div><button type="button" data-k="${k}"><canvas width="${W}" height="${H}"></canvas>${A[k].name}</button><a href="gifs/${k}.gif">GIF</a></div>`).join('')}</div></div>`).join('');
@@ -170,5 +227,5 @@ $('rows').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (
 const grid = t => { requestAnimationFrame(grid); if (still) return; for (const c of seen) { const f = Math.floor(t / 1000 * fpsOf(c.k)); if (f === c.f) continue; c.f = f; const g = f % total(c.k), key = c.k + g; let im = cache.get(key); if (!im) { im = document.createElement('canvas'); im.width = W; im.height = H; paint(im, draw(c.k, g, look())); cache.set(key, im); } const x = c.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(im, 0, 0); } }; requestAnimationFrame(grid);
 for (const s of [1, 2, 3]) { const c = document.createElement('canvas'); c.style.width = W * s + 'px'; c.ariaHidden = 'true'; $('sizes').append(c); const m = new Mascot(c); extras.push(m); m.play(['idle', 'think', 'work'][s - 1], { cycles: 0 }); }
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('code')); $('copy').textContent = 'Press Ctrl+C'; } setTimeout(() => { $('copy').textContent = 'Copy'; }, 1800); };
-window.wizard = { M, R, acts, go, drop, things, kids, sky, use, down };
+window.wizard = { M, R, acts, go, drop, things, kids, sky, use, down, wish, found, chase };
 }
