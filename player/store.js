@@ -8,7 +8,7 @@
      starter   you begin with one mascot of your choice, and the others move in later: met, choose(id), room, next
      quakes()  the element that shakes when something heavy lands (the setting "shake")
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
-import { cleanSave, cleanSettings, greet, levelsOf, mergeSaves, pieces, putOn, roomAt, roomFor, wearing } from './rules.js';
+import { cleanSave, cleanSettings, greet, isOn, levelsOf, mergeSaves, pieces, putOn, roomAt, roomFor, wearing } from './rules.js';
 import { World } from './world.js';
 
 const SLOW = 45000,
@@ -152,6 +152,7 @@ export function createMascots({
       const p = s.pack(id);
       s.wear(id, putOn(p, s.wears(p), piece));
     },
+    isOn: (id, piece) => isOn(s.pack(id), s.wears(s.pack(id)), piece),
     wear(id, wear) {
       s.edit(v => {
         v.pets[id].wear = wear;

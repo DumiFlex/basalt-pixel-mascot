@@ -75,6 +75,7 @@ A mascot that can hang from the top has `hang: { feet, up, walk, states }` as we
 - `foods`: `{ id, name, eat, level }`
 - `thing(id)`: the picture of either one, as `{ w, h, px }`
 - `wear` and `colours`: `{ id, name, level, season }`, where `season` is `'christmas'` or `'winter'` (December to February) for something it puts on by itself then, colours also with a `swatch`. The first outfit is the one it starts with
+- `slots` (optional): `{ head: [ids], neck: [ids], hand: [ids], full: [ids] }`, which outfits go together. One of `head`, `neck` and `hand` each can be on at once, and `draw` then gets them joined, as in `scarf+tophat+cane` (always neck, head, hand); a costume in `full` goes alone. The first outfit can be in a slot: then it is what is there when nothing else of that slot is. `slotNames` gives a group another title, such as `{ neck: 'Face and tail' }`
 - `dress(wear, colour)`: the options `draw` gets for that look
 - `costume` (optional): the outfit it puts on when everybody plays heroes. Without it, `hero` brings its own
 - `sayings`: lines for things with `says`

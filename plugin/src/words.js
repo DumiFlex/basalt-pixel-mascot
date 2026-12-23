@@ -58,6 +58,7 @@ export const WORDS = {
   wardrobe: 'Outfits',
   wear_head: 'On the head',
   wear_neck: 'Round the neck',
+  wear_hand: 'In the hand',
   wear_full: 'Costumes',
   colours: 'Colours',
   hiddenNow: 'Quiet mode is hiding them right now.',

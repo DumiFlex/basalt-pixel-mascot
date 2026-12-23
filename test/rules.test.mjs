@@ -8,6 +8,7 @@ import {
   greet,
   hungry,
   inQuietHours,
+  isOn,
   levelXp,
   putOn,
   roomAt,
@@ -161,6 +162,18 @@ test('a hat and a scarf go together, a costume goes alone', () => {
   assert.equal(keep('bow+tophat'), 'bow+tophat');
   assert.equal(keep('tophat+bow'), '');
   assert.equal(keep('bow+nonsense'), '');
+});
+
+test('Cobble wears one of each: a hat, something round the neck and a staff', () => {
+  const cobble = packs.find(p => p.id === 'cobble'),
+    all = ['tophat', 'scarf', 'moon'].reduce((now, id) => putOn(cobble, now, id), 'plain');
+  assert.equal(all, 'scarf+tophat+moon');
+  assert.equal(putOn(cobble, all, 'cane'), 'scarf+tophat+cane');
+  assert.equal(putOn(cobble, all, 'plain'), 'scarf+moon', 'his own hat again, the rest stays');
+  assert.ok(isOn(cobble, 'scarf+moon', 'plain'));
+  assert.ok(!isOn(cobble, all, 'plain'));
+  assert.equal(putOn(cobble, putOn(cobble, 'scarf+moon', 'scarf'), 'moon'), 'plain');
+  assert.equal(cleanSave({ pets: { cobble: { wear: all } } }, packs).pets.cobble.wear, all);
 });
 
 /* a browser's storage, enough for a store that is not on a page */

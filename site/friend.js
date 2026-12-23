@@ -1,7 +1,8 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { FRIENDS } from './friends.js?v=20';
+import { FRIENDS } from './friends.js?v=21';
+import { wardrobe } from './wardrobe.js?v=21';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;
@@ -58,7 +59,7 @@ $('do').append(
 const icon = pic => { const c = make('canvas'); paint(c, pic.w, pic.h, pic.px); return c; };
 $('food').append(...pack.foods.map(f => button(f.name, () => { own().snacks[f.id] = 99; me().feed(f.id); }, icon(pack.thing(f.id)))));
 const choice = (box, list, now, set) => { for (const x of list) { const b = button(x.name, () => { set(x.id); mark(); }, ...(x.swatch ? [make('span', { className: 'dot', style: `background:${x.swatch}` })] : [])); b.dataset.id = x.id; box.append(b); } const mark = () => box.querySelectorAll('button').forEach(b => { b.ariaPressed = String(now().split('+').includes(b.dataset.id)); }); mark(); return mark; };
-const marks = [choice($('wear'), pack.wear, () => me().wears, x => mascots.putOn(id, x)), choice($('colour'), pack.colours, () => me().colour, x => mascots.colour(id, x))];
+const marks = [wardrobe($('wear'), pack, { button, isOn: x => mascots.isOn(id, x), putOn: x => mascots.putOn(id, x) }), choice($('colour'), pack.colours, () => me().colour, x => mascots.colour(id, x))];
 
 /* ---- what has been found ---- */
 function finds() {

@@ -18,12 +18,10 @@ const LAVAS = Object.fromEntries(Object.entries(LAVA).map(([k, deg]) => [k, new 
 
 /* One frame, easing out of the one before: the pose glides, what was around him shrinks away, a costume goes in a puff. */
 const worn_ = P => [P.hat, P.rod, P.moai, P.beard].join();
-const OWN_HATS = ['grey', 'blue', 'none'];
 const frame = (id, f, o = {}) => {
   if (id === 'star-alone') { const d = layer(); ox = OX; oy = OY; ITEMS.star(d, 26, 14, f); return d; }
   const was = o.from, k = was?.P ? o.mix : 1, last = was?.P?._, opts = { ...o, joined: JOIN[last?.id]?.includes(id) }, P = poseAt(id, f, opts);
   if (k < 1) { for (const key in REST) P[key] = lerp(was.P[key], P[key], ease(k)); if (A[last.id].curl && !A[id].curl && k < .8) curl(P, .8 - k); }
-  if (OWN_HATS.includes(o.outfit) && !P.hat) { P.hat = o.outfit; P.bare = o.outfit === 'none'; opts.outfit = 'plain'; }
   const d = render(P, opts);
   if (k < 1) { if (last.left > 5 && last.id !== id && !opts.joined) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); } if (worn_(was.P) !== worn_(P)) puff(d, k * 5 - 1, 0, 18, 1.2); }
   const c = LAVAS[o.lava]; if (c) for (let i = 0; i < d.length; i++) if (c.has(d[i])) d[i] = c.get(d[i]); d.P = P; d.o = opts; return d;
@@ -48,7 +46,10 @@ PIXEL_MASCOTS.cobble = {
   moves: { walk: { id: 'walk', speed: 1.5 }, run: { id: 'run', speed: 3 }, carry: { id: 'carry', speed: 3 }, roll: { id: 'roll', speed: A.roll.speed, level: 2 }, slide: { id: 'slide', speed: A.slide.speed || 3.5, wear: ['santa', 'frost', 'woolly'] }, boulder: { id: 'boulder', speed: 4.4, hidden: true }, flee: { id: 'flee', speed: 3, hidden: true } },
   foods: [{ id: 'ember', name: 'Ember crystal', eat: 'eat' }, { id: 'frost', name: 'Frost crystal', eat: 'eat' }, { id: 'amethyst', name: 'Amethyst', eat: 'eat' }, { id: 'cake', name: 'Slice of cake', eat: 'cake', skip: true, level: 3 }],
   things: THINGS, thing: id => picture(20, 18, l => ITEMS[id](l, 9, 16, 0)),
-  wear: [{ id: 'plain', name: 'Orange hat' }, { id: 'woolly', name: 'Woolly hat', level: 2 }, { id: 'frost', name: 'Frost hat', level: 3 }, { id: 'santa', name: 'Santa hat', level: 4, season: 'christmas' }, { id: 'blue', name: 'Apprentice hat', level: 6 }, { id: 'grey', name: 'Pilgrim hat', level: 8 }, { id: 'none', name: 'No hat', level: 10 }],
+  wear: [{ id: 'plain', name: 'Orange hat' }, { id: 'woolly', name: 'Woolly hat', level: 2 }, { id: 'frost', name: 'Frost hat', level: 3 }, { id: 'santa', name: 'Santa hat', level: 4, season: 'christmas' }, { id: 'straw', name: 'Straw hat', level: 4 }, { id: 'party', name: 'Party hat', level: 5 }, { id: 'blue', name: 'Apprentice hat', level: 6 }, { id: 'tophat', name: 'Top hat', level: 6 }, { id: 'miner', name: 'Miner helmet', level: 7 }, { id: 'grey', name: 'Pilgrim hat', level: 8 }, { id: 'flowers', name: 'Flowers', level: 8 }, { id: 'crown', name: 'Crown', level: 9 }, { id: 'none', name: 'No hat', level: 10 },
+    { id: 'scarf', name: 'Blue scarf', level: 2 }, { id: 'bow', name: 'Bow tie', level: 3 }, { id: 'amulet', name: 'Amulet', level: 5 }, { id: 'beard', name: 'Long beard', level: 7 },
+    { id: 'oak', name: 'Ember staff' }, { id: 'crook', name: 'Lantern staff', level: 2 }, { id: 'flake', name: 'Ice staff', level: 3 }, { id: 'cane', name: 'Candy cane', level: 4 }, { id: 'sprout', name: 'Living staff', level: 5 }, { id: 'amethyst', name: 'Amethyst staff', level: 6 }, { id: 'moon', name: 'Moon staff', level: 8 }],
+  slots: SLOTS,
   colours: [{ id: 'lava', name: 'Lava', swatch: L1 }, { id: 'blue', name: 'Blue flame', swatch: turned(L1, LAVA.blue), level: 3 }, { id: 'green', name: 'Green flame', swatch: turned(L1, LAVA.green), level: 5 }, { id: 'violet', name: 'Violet flame', swatch: turned(L1, LAVA.violet), level: 7 }],
   dress: (outfit, lava) => ({ outfit, lava }),
   secrets: [

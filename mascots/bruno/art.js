@@ -138,7 +138,7 @@ const bitten = (d, item, x, y, left) => {
   const lim = v => Math.round(lerp(a, b + 1, left)) - [0, 1, 2, 1, 0][(v % 5)]; for (let i = 0; i < t.length; i++) { const u = i % W, v = i / W | 0, l = lim(v); if (t[i] && u <= l) d[i] = u === l ? INK : t[i]; }
 };
 const ID = 'bruno', NAME = 'Bruno', SHADE = 38, WIDE = 22, PULL = 36;
-const SLOTS = { head: ['yuzu', 'winter', 'santa', 'straw', 'towel', 'flowers', 'party'], neck: ['bow', 'scarf', 'lei'], full: ['iron'] };
+const SLOTS = { head: ['yuzu', 'winter', 'santa', 'straw', 'towel', 'flowers', 'party', 'tophat', 'cowboy', 'crown'], neck: ['bow', 'scarf', 'lei', 'bandana', 'bell'], full: ['iron', 'frog'] };
 const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = o => (o?.outfit || 'plain').split('+'), hatOf = o => wears(o).find(k => SLOTS.head.includes(k));
 /* fur, far legs and far ear, muzzle, the bird */
 const COLOURS = {
@@ -152,6 +152,8 @@ const COLOURS = {
 };
 /* the iron suit: red plates, a gold face, and a small one for the bird */
 const SUIT = [[['#8e1f2d', '#cf3344', '#f07a78'], ['#6e1a2a', '#8e1f2d'], ['#b57614', '#f2b436', '#ffe08a'], ['#a81b2c', '#e04a50', '#ff9a8c']]][0];
+/* the frog suit: green all over, his own face looks out of the hood */
+const FROG = [['#3f8a4c', '#66bd62', '#b0e694'], ['#2f6a3d', '#3f8a4c']], HATTER = ['#211f33', '#3a3856', '#66638c'];
 const REST = {
   dx: 0, dy: 0, rot: 0, zoom: 1,
   by: 0, lean: 0, sq: 0,                       // body lower, turned round the hips (up is the front lifted), squashed
@@ -167,11 +169,12 @@ const inHead = (P, fn) => { const [x, y] = hips(P, 32, 32); inFrame(P.hx + x - 3
 const spot = (P, x, y) => { let r; still(() => inAll(P, () => inHead(P, () => { r = at(x, y); }))); return r; };
 /* just in front of his mouth, for what he holds there */
 const tip = P => spot(P, Math.abs(P.face) < .45 ? 26 : 28 - 18 * Math.sign(P.face), 38);
-const hatted = o => !!hatOf(o);
+const hatted = o => !!hatOf(o) || wears(o).includes('frog');
 const perch = (P, o) => { const h = spot(P, 27, 20), k = hatted(o) ? 1 : P.back; let b; still(() => inAll(P, () => inBody(P, () => { b = at(50, 27 + P.sq); }))); return [lerp(h[0], b[0], k), lerp(h[1], b[1], k)]; };
 const birdAt = (P, o) => { const [x, y] = perch(P, o); return [lerp(x, P.bx, P.free), lerp(y, P.by2, P.free) - P.up - (hatted(o) && P.free > 0 && P.free < 1 && P.bx < 34 ? 24 * Math.sin(Math.PI * P.free) : 0)]; };
 const MINI = { santa: [['..hrr.', '.hrrrw', 'wwwww.'], { h: REDS[2], r: REDS[1], w: WHITE }], winter: [['..ww..', '.pppp.', 'vvvvvv'], { w: WHITE, p: '#8b62e0', v: '#b496f5' }], yuzu: [['..g..', '.ooo.', 'ooooo', '.ooo.'], { g: '#46b06a', o: '#ffb02e' }],
-  straw: [['..sss..', '..rrr..', 'lssssss'], { l: '#ffe9a8', s: '#f0c869', r: '#e8505b' }], towel: [['.wwww.', 'wbwwww'], { w: WHITE, b: '#6fa0ea' }], flowers: [['.p..y.', 'pwpyoy', '.pggy.'], { p: '#ff9db0', w: WHITE, y: '#ffe08a', o: '#f78f35', g: '#46b06a' }], party: [['..w..', '..p..', '.yyy.', 'ppppp'], { w: WHITE, p: '#5fb8e8', y: GOLD[1] }] };
+  straw: [['..sss..', '..rrr..', 'lssssss'], { l: '#ffe9a8', s: '#f0c869', r: '#e8505b' }], towel: [['.wwww.', 'wbwwww'], { w: WHITE, b: '#6fa0ea' }], flowers: [['.p..y.', 'pwpyoy', '.pggy.'], { p: '#ff9db0', w: WHITE, y: '#ffe08a', o: '#f78f35', g: '#46b06a' }], tophat: [['.kkkk.', '.kkkk.', '.rrrr.', 'kkkkkk'], { k: HATTER[1], r: REDS[1] }], cowboy: [['..bb.b..', '..bbbb..', 'b.rrrr.b', '.bbbbbb.'], { b: '#a8693e', r: REDS[1] }], crown: [['y.y.y', 'yyyyy', 'yryby'], { y: GOLD[1], r: '#e8505b', b: '#4aa3e8' }], frog: [['ww..ww', 'wk..wk', 'gggggg', 'gggggg'], { w: WHITE, k: INK, g: FROG[0][1] }],
+  party: [['..w..', '..p..', '.yyy.', 'ppppp'], { w: WHITE, p: '#5fb8e8', y: GOLD[1] }] };
 const birdie = (to, x, y, ramp, o = {}) => still(() => inFrame(x, y, o.a || 0, 0, -4, () => {
   const d = layer(), rim = mix(ramp[0], INK, .4);
   const s = (o.f ?? 1) < 0 ? -1 : 1, X = i => (s > 0 ? i : 2 - i), p = l => l.map(([i, j]) => [X(i), j]), w = clamp(o.flap || 0, 0, 1.2), e = o.eye || 'open', ex = s > 0 ? -3 : 3, b = clamp(o.open || 0);
@@ -185,7 +188,7 @@ const birdie = (to, x, y, ramp, o = {}) => still(() => inFrame(x, y, o.a || 0, 0
   else if (e === 'x') { for (const [i, j] of [[-1, -8], [1, -8], [0, -7], [-1, -6], [1, -6]]) put(d, ex + i, j, INK); } else { if (e === 'wide') part(d, l => ell(l, ex + .5, -6.5, 2.2, 2.2), [WHITE], { tidy: false }); rect(d, ex, -7, 2, 2, INK); if (e !== 'wide') put(d, ex, -7, WHITE); }
   if (o.shades) { line(d, X(-6), -8, X(4), -8, INK); rect(d, Math.min(X(-5), X(-1)), -8, 5, 3, INK); }
   part(d, l => (open ? wing(l, 3.6, -4.8, 6.6, 3.6) : blob(l, p([[1, -6], [6, -5.6], [5, -2.4], [1, -2.6]]))), [ramp[0], mix(ramp[0], ramp[1], .6)], { n: 1, ink: rim });
-  const m = MINI[hatOf(o)]; if (m) inked(d, X(-4) - (s < 0 ? m[0][0].length - 1 : 0), -9 - m[0].length + 1, m[0], m[1], s < 0);
+  const m = MINI[wears(o).includes('frog') ? 'frog' : hatOf(o)]; if (m) inked(d, X(-4) - (s < 0 ? m[0][0].length - 1 : 0), -9 - m[0].length + 1, m[0], m[1], s < 0);
   d.forEach((c, i) => { if (c) to[i] = c === rim && [1, -1, W, -W].some(k => !d[i + k]) ? INK : c; });
 }));
 const foot = (d, P, x, w, u, v, ramp, dk, iron) => {
@@ -196,7 +199,7 @@ const foot = (d, P, x, w, u, v, ramp, dk, iron) => {
 function figure(d, P, o = {}) {
   for (const k of ['dx', 'dy', 'hx', 'hy', 'by', 'sq']) P[k] = Math.round(P[k]);
   if (P.rot === 0 && P.dy === 0) P.hy = Math.min(P.hy, 12 - Math.max(0, P.by));    // his chin rests on the floor, never in it
-  const on = wears(o), iron = on.includes('iron'), C = iron ? SUIT : COLOURS[o.colour] || COLOURS.brown, [B, N, MZ, BIRD] = C, DK = MZ[0], flying = P.free > .1 || P.up > 1, bird = () => {
+  const on = wears(o), iron = on.includes('iron'), own = COLOURS[o.colour] || COLOURS.brown, frog = on.includes('frog'), C = iron ? SUIT : frog ? [...FROG, own[2], own[3]] : own, [B, N, MZ, BIRD] = C, DK = frog ? FROG[1][0] : MZ[0], flying = P.free > .1 || P.up > 1, bird = () => {
     if (P.nobird) return; const [x, y] = birdAt(P, o); birdie(d, x, y, BIRD, { a: P.ba * DEG + (P.free > .5 ? 0 : P.rot), f: P.bf, flap: P.flap, open: P.bo, eye: P.beye || (P.eye === 'shut' && !flying ? 'shut' : 'open'), outfit: o.outfit, air: flying, shades: P.birdshades }); };
   if (P.bz === 'under') bird();
   inAll(P, () => {
@@ -205,8 +208,10 @@ function figure(d, P, o = {}) {
     inBody(P, () => part(d, l => blob(l, [[26, 31 + q], [37, 26 + q], [50, 26 + q], [59, 33 + q], [60 + q * .5, 43], [56, 50], [44, 52], [31, 51], [27, 44]]), B, { n: 3 }));
     foot(d, P, 27, 6, P.f1x, P.f1y, B, DK, iron); foot(d, P, 46, 6, P.f2x, P.f2y, B, DK, iron);
     if (iron) inBody(P, () => { line(d, 47, 27 + q, 45, 33 + q, B[0]); line(d, 45, 33 + q, 45, 41, B[0]); line(d, 45, 41, 41, 45, B[0]); for (const [x, y, n] of [[50, 33, 5], [51, 36, 4], [52, 39, 3]]) rect(d, x, y + q, n, 1, GOLD[1]); }); else inBody(P, () => { for (const [x, y] of [[49, 36 + q], [53, 42], [45, 43]]) { const [u, v] = [x, y]; rect(d, u, v, 2, 1, B[0]); rect(d, u + 1, v + 1, 2, 1, B[0]); } });
-    inBody(P, () => { if (on.includes('scarf')) scarf(d, P, q); if (on.includes('lei')) for (const [i, [x, y]] of [[39, 25], [41.4, 29.4], [42, 34.4], [41, 39.4], [38, 43.6], [33.6, 46.4], [29, 47.4]].entries()) { part(d, l => ell(l, x, y + q * (i < 3), 2.6, 2.6), [['#d9557c', '#ff8fab', '#ffd0dc'], ['#c98a1b', '#ffd95e', '#fff2ad'], ['#b9c0d6', '#ffffff', '#ffffff']][i % 3], { tidy: false }); put(d, x, y + q * (i < 3), i % 3 === 1 ? '#d2601f' : GOLD[1]); } if (iron) { part(d, l => ell(l, 31.4, 46.4, 3.6, 3.4), GOLD, { tidy: false }); part(d, l => ell(l, 31.4, 46.4, 2, 2), ['#6fd3f2', '#dffaff', '#ffffff'], { ink: null, tidy: false }); } });
-    P.over?.(d); inHead(P, () => head(d, P, o, C));
+    inBody(P, () => { if (on.includes('scarf')) scarf(d, P, q); if (on.includes('bell') || on.includes('bandana')) part(d, l => blob(l, [[37, 24 + q], [41, 26 + q], [43, 33], [41, 41], [36, 46], [30, 48.6], [29, 46], [36, 42]]), REDS, { n: 1 }); if (frog) for (const [x, y, n] of [[49, 32 + q, 3], [54, 38, 2], [47, 41, 2]]) ell(d, x, y, n * .8, n * .6, FROG[0][0]); if (on.includes('lei')) for (const [i, [x, y]] of [[39, 25], [41.4, 29.4], [42, 34.4], [41, 39.4], [38, 43.6], [33.6, 46.4], [29, 47.4]].entries()) { part(d, l => ell(l, x, y + q * (i < 3), 2.6, 2.6), [['#d9557c', '#ff8fab', '#ffd0dc'], ['#c98a1b', '#ffd95e', '#fff2ad'], ['#b9c0d6', '#ffffff', '#ffffff']][i % 3], { tidy: false }); put(d, x, y + q * (i < 3), i % 3 === 1 ? '#d2601f' : GOLD[1]); } if (iron) { part(d, l => ell(l, 31.4, 46.4, 3.6, 3.4), GOLD, { tidy: false }); part(d, l => ell(l, 31.4, 46.4, 2, 2), ['#6fd3f2', '#dffaff', '#ffffff'], { ink: null, tidy: false }); } });
+    P.over?.(d); inHead(P, () => head(d, P, o, frog ? own : C));
+    if (on.includes('bandana')) inBody(P, () => { const x = 31 + P.hx * .3, y = Math.min(47, 43.6 + Math.max(0, P.hy) * .4), v = -P.vx, low = z => (P.rot || P.dy ? z : Math.min(z, 54.8 - P.by)); part(d, l => poly(l, [[x - 6, y + 1], [x, y], [x + 8, y - 2], [x + 5, y + 4], [x + v, low(y + 9)], [x - 3 + v * .5, low(y + 5.6)]]), REDS, { n: 2 }); for (const [a, b] of [[-2, 3], [2, 2], [0, 6], [5, 0]]) if (low(y + b + 1) === y + b + 1) put(d, x + a + v * b / 9, y + b, WHITE); });
+    if (on.includes('bell')) inBody(P, () => { const x = 30 + P.hx * .3, y = Math.min(50, 47.4 + Math.max(0, P.hy) * .5); part(d, l => ell(l, x - P.vx * .4, y, 3.4, 3.4), GOLD, { n: 2 }); line(d, x - 2 - P.vx * .4, y, x + 2 - P.vx * .4, y, GOLD[0]); rect(d, x - P.vx * .4, y + 1, 1, 2, INK); });
     if (on.includes('bow')) inBody(P, () => { const x = 29 + P.hx * .3, y = Math.min(49, 46.6 + Math.max(0, P.hy) * .5); for (const k of [-1, 1]) part(d, l => blob(l, [[x, y], [x + k * 6, y - 3.8], [x + k * 7, y], [x + k * 6, y + 3.8]]), GREEN); part(d, l => ell(l, x, y, 2, 2.2), GREEN, { tidy: false }); });
   });
   if (P.bz !== 'under') bird();
@@ -226,6 +231,9 @@ const HAT = {
   towel: (d, X) => { part(d, l => poly(l, [[17.6, 17], [34, 14.6], [35, 20.6], [18.6, 23]].map(([x, y]) => [X(x), y])), ['#b9c0d6', '#f4f6fc', '#ffffff']); line(d, X(18.6), 19.6, X(33.6), 17.4, '#b9c0d6'); for (const x of [21, 23]) line(d, X(x), 17.4 - (x - 21) * .1, X(x + .8), 21.4, '#6fa0ea'); },
   flowers: (d, X) => { line(d, X(17), 23, X(35), 19.6, GREEN[1], 2); for (const [i, [x, y]] of [[17.6, 22.4], [22.4, 20.2], [27.4, 18.8], [32.6, 19]].entries()) { part(d, l => ell(l, X(x), y, 2.7, 2.6), [['#d9557c', '#ff8fab', '#ffd0dc'], ['#b9c0d6', '#ffffff', '#ffffff'], ['#c98a1b', '#ffd95e', '#fff2ad'], ['#7a55c8', '#b496f5', '#dccbff']][i], { tidy: false }); rect(d, X(x), y, 1, 1, i === 2 ? '#d2601f' : GOLD[1]); } },
   party: (d, X) => { const t = 20 - 15 * FLAT; part(d, l => poly(l, [[20, 21.6], [33, 19.6], [26.6, t]].map(([x, y]) => [X(x), y])), ['#c23f80', '#e85fa0', '#ff9cc8'], { n: 2 }); line(d, X(22), 17.4, X(31), 16, GOLD[1]); line(d, X(24), 13, X(29), 12.4, '#5fb8e8'); part(d, l => ell(l, X(26.6), t, 2.4, 2.4), [GOLD[0], GOLD[1], GOLD[2]], { tidy: false }); },
+  tophat: (d, X) => { const t = y => 17 - (17 - y) * FLAT, p = l => l.map(([x, y]) => [X(x), y]); part(d, l => poly(l, p([[19.6, 18.6], [18.4, t(6)], [32.4, t(4.4)], [32.6, 17.2]])), HATTER, { n: 2 }); part(d, l => poly(l, p([[19.4, 18.6], [19, t(14.4)], [32.6, t(13)], [32.6, 17.2]])), REDS, { ink: null, tidy: false }); part(d, l => blob(l, p([[12.6, 19], [19, 18.4], [27, 17.4], [34, 16.4], [40, 16.4], [38, 19.6], [27, 21], [15, 22]])), HATTER); },
+  cowboy: (d, X) => { const t = y => 18 - (18 - y) * FLAT, c = ['#7a4a2e', '#a8693e', '#d79a62'], p = l => l.map(([x, y]) => [X(x), y]); part(d, l => blob(l, p([[19, 20], [19.4, t(12)], [22.4, t(8.4)], [26, t(10.4)], [29.6, t(7.4)], [33, t(10.4)], [33.6, 18.6]])), c, { n: 2 }); part(d, l => poly(l, p([[19, 19.6], [19, 16.4], [33.4, 14.8], [33.6, 18]])), REDS, { ink: null, tidy: false }); part(d, l => blob(l, p([[9.6, 16], [14, 19], [20, 19.6], [27, 19], [34, 18], [39, 16.4], [42.6, 12.6], [41, 18], [35, 21.4], [27, 22.6], [16, 23], [11, 20.4]])), c); },
+  crown: (d, X) => { const t = y => 20 - (20 - y) * FLAT, p = l => l.map(([x, y]) => [X(x), y]); part(d, l => poly(l, p([[18.4, 22.6], [17, t(12.6)], [21.6, t(16.4)], [25.4, t(9.6)], [29.4, t(15.4)], [35, t(10.4)], [34.6, 20.4]])), GOLD, { n: 2 }); for (const [x, y, c] of [[21, 19.6, '#e8505b'], [26, 19, '#4aa3e8'], [31, 18.4, '#e8505b']]) rect(d, X(x), y, 2, 2, c); },
   yuzu: (d, X) => { part(d, l => ell(l, X(25), 15.6, 5.2, 4.8), ['#d9821e', '#ffb02e', '#ffd98a'], { n: 2 }); part(d, l => blob(l, [[X(25), 11], [X(29), 7.6], [X(31), 10], [X(27), 11.6]]), GREEN, { tidy: false }); },
 };
 function head(d, P, o, [B, N, MZ]) {
@@ -240,7 +248,7 @@ function head(d, P, o, [B, N, MZ]) {
     for (const [x, k] of [[17, 1], [31, -1]]) eye(d, x, 28, e, lx * s, ly, 1, skin, 4);
     if (iron) visor(d, e, b, P); if (P.shades) shades(d, P.shades, 15, 38, 27);
   } else {
-    part(d, l => ell(l, X(25.5), 20.5 + (ear < 0 ? 1 : 0), 2.6, 3), [N[0], N[1]]);
+    if (!wears(o).includes('frog')) part(d, l => ell(l, X(25.5), 20.5 + (ear < 0 ? 1 : 0), 2.6, 3), [N[0], N[1]]);
     if (b > .1) part(d, l => blob(l, T([[26, 38], [28, 42], [23, 44 + b * 2.4], [16, 43.6 + b * 4], [12.6, 42.6 + b * 4], [12, 40.4 + b * 4], [18, 39 + b * 2]])), B, { n: 2 });
     part(d, l => blob(l, T([[13, 26], [20, 22], [29, 20], [37, 23], [39.6, 31], [37.6, 40], [30, 44], [b > .1 ? 22 : 19, 44 - (b > .1 ? 3 : 0)], [11, 42 - (b > .1 ? 3 : 0)], [9, 34]])), B, { n: 3 });
     part(d, l => ell(l, X(34.5), 21.5 + ear, 3, 3.3), B); R(34, 21 + ear, 1, 2, DK);
@@ -249,9 +257,14 @@ function head(d, P, o, [B, N, MZ]) {
     else { o.held?.(d); const c = Math.round(P.chew); R(10 + c, 38 + (c > 0 ? 1 : 0), 12, 1, INK); if (P.cheek) { ell(d, X(24.5), 40, 2.8, 2.2, B[0]); ell(d, X(24), 39.4, 2.6, 2, B[1]); } }
     if (iron) mask(d, T, R, e, b, P); else { eye(d, 24, 30, e, lx, ly, s, skin, 6, X); R(25, 36, 4, 1, '#e8907a'); } if (P.shades) shades(d, P.shades, X(s > 0 ? 18 : 36), X(s > 0 ? 36 : 18), 29);
   }
+  if (wears(o).includes('frog')) hood(d, X, front, e, ear);
   FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); hat?.(d, front ? x => x + 1.5 : X, front); P.wig?.(d, X, front); o.onHead?.(d, X);
 }
 /* the helmet from the side: one gold plate from the brow to the chin, a slit of light for an eye, a bolt where it hinges */
+/* a hood round his face, with the frog's own eyes on top */
+const hood = (d, X, front, e, ear) => { const p = l => l.map(([x, y]) => [X(x), y]), eyes = front ? [[18.6, 19.4], [34.6, 19.4]] : [[21, 19.6], [33.4, 18.6]];
+  part(d, l => { if (front) blob(l, [[12.6, 36], [12.4, 27], [18, 20], [26.5, 18.4], [35, 20], [40.6, 27], [40.4, 36], [35, 43.6], [37, 38], [37.4, 32], [36.4, 26.6], [31, 24.6], [26.5, 24.2], [22, 24.6], [16.6, 26.6], [15.6, 32], [16, 38], [18, 43.6]]); else blob(l, p([[14.4, 26.4], [20, 20.4], [29, 18.4], [37.6, 21.6], [40.8, 31], [38.6, 40.6], [31, 45], [24, 45.2], [28.6, 42], [32.4, 37], [33, 31], [30, 27], [24, 25.6]])); }, FROG[0], { n: 2 });
+  for (const [x, y] of eyes) { part(d, l => ell(l, X(x), y + ear * .5, 3.6, 3.6), FROG[0], { tidy: false }); const u = X(x), n = e === 'shut' || e === 'happy'; if (n) rect(d, u - 1, y, 4, 1, INK); else { ell(d, u, y, 2.2, 2.2, WHITE); rect(d, u - (front ? 0 : X(0) ? 0 : 1), y, 2, 2, INK); } } };
 const visor = (d, e, b, P) => { const G = ['#b57614', '#f2b436', '#ffe08a'], u = b > .1, shut = e === 'shut' || e === 'happy', h = shut ? 1 : e === 'wide' || e === 'open' ? 3 : 2;
   part(d, l => blob(l, [[18, 27], [21, 24], [26.5, 25.4], [32, 24], [35, 27], [35.4, 35], [32, u ? 38 : 41.4], [26.5, u ? 38.6 : 42.4], [21, u ? 38 : 41.4], [17.6, 35]]), G, { ink: '#6e1a2a', n: 2 });
   for (const x of [19, 29]) { rect(d, x, 28, 6, 1, '#7a4a10'); rect(d, x, 29, 6, h, e === 'x' ? '#7a4a10' : '#dffaff'); } rect(d, 24, 34, 1, 1, '#7a4a10'); rect(d, 29, 34, 1, 1, '#7a4a10'); if (!u) rect(d, 22 + Math.round(P.chew), 38, 10, 1, '#7a4a10'); };

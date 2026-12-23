@@ -131,6 +131,75 @@ const gus = p => {
   }
 };
 
+/* the harbour at low tide, when everything he once swallowed comes to light */
+const moby = p => {
+  sky(p, ['#12203f', '#1c3560', '#315a86', '#5b8fae', '#a5c4c4']);
+  stars(p, '#5d7fae', '#e8f3ff');
+  disc(p, '#fdf3cf', p.w * 0.72, p.base * 0.2, 10);
+  tops(p, '#2a4a6b', 0.58, 15, 52, 9);
+  /* a lighthouse on the far shore */
+  const lx = Math.round(p.w * 0.17),
+    ly = Math.round(p.base * 0.56);
+  for (let j = 0; j < 34; j++) {
+    const half = 3 + Math.round(j / 14);
+    p.box(j % 12 < 6 ? '#e9e4e0' : '#c74b50', lx - half, ly - 34 + j, half * 2 + 1, 1);
+  }
+  p.box('#20304a', lx - 4, ly - 36, 9, 2);
+  p.box('#ffe08a', lx - 2, ly - 41, 5, 5);
+  p.box('#c74b50', lx - 3, ly - 43, 7, 2);
+  for (let i = 0; i < 26; i++)
+    p.box(i % 2 ? '#d9d2a055' : '#fff3c055', lx + 4 + i * 2, ly - 40 - Math.round(i / 5), 2, 3 + Math.round(i / 3));
+  water(p, 0.6, ['#24557c', '#2f6b94', '#8cc7dd']);
+  /* wet sand, and what the sea gave back */
+  p.box('#8d7a6b', 0, p.base * 0.86, p.w, p.h);
+  p.box('#cfe6ea', 0, p.base * 0.86, p.w, 1);
+  p.box('#a18d7a', 0, p.base * 0.86 + 3, p.w, 1);
+  /* a jetty */
+  const jx = Math.round(p.w * 0.84);
+  p.box('#5b4334', jx, p.base * 0.68, p.w, 3);
+  p.box('#7d5f49', jx, p.base * 0.68, p.w, 1);
+  for (let x = jx + 3; x < p.w; x += 13) p.box('#48352a', x, p.base * 0.68 + 3, 3, p.base * 0.22);
+  /* a mast that sticks out of the water */
+  const mx = Math.round(p.w * 0.45);
+  p.box('#5b4334', mx, p.base * 0.44, 2, p.base * 0.2);
+  p.box('#5b4334', mx - 7, p.base * 0.5, 16, 1);
+  p.box('#d8d2c4', mx - 6, p.base * 0.5 + 1, 5, 6);
+  for (let i = 0; i < p.w / 22; i++) {
+    const x = hash(i + 33) * p.w,
+      y = p.base * (0.9 + hash(i + 34) * 0.07);
+    p.box(i % 3 ? '#e8d9c0' : '#e8848c', x, y, 2, 1);
+    p.box('#6c5b4f', x, y + 1, 3, 1);
+  }
+};
+/* a hill above the town, on an evening in winter: room for everybody */
+const everybody = p => {
+  sky(p, ['#141430', '#20204a', '#35305f', '#584374', '#8a5f7f']);
+  stars(p, '#7470a6', '#fff2cf');
+  disc(p, '#fff0cc', p.w * 0.86, p.base * 0.2, 12);
+  peaks(p, '#2c2b52', '#dfe4f7', 0.34, 82, 5);
+  tops(p, '#26264a', 0.62, 16, 14, 14);
+  tops(p, '#1f2140', 0.76, 12, 61, 10);
+  /* lights in the valley */
+  for (let i = 0; i < p.w / 7; i++) {
+    const x = hash(i + 15) * p.w,
+      y = p.base * (0.74 + hash(i + 16) * 0.13);
+    p.box(i % 4 ? '#ffc56b' : '#ff9a5c', x, y, 1, 1);
+  }
+  /* bunting between two poles */
+  const colours = ['#ff5f6d', '#ffd45e', '#5fd0c0', '#c39bff', '#7fd46a', '#6cc4ec'],
+    [a, b] = [Math.round(p.w * 0.06), Math.round(p.w * 0.94)],
+    top = p.base * 0.42;
+  for (const x of [a, b]) p.box('#6d5140', x, top - 3, 2, p.base);
+  for (let x = a; x < b; x++) {
+    const t = (((x - a) / (b - a)) * 3) % 1,
+      y = top + 26 * t * (1 - t) * 2;
+    p.box('#a58a7a', x, y, 1, 1);
+    if ((x - a) % 9 === 4)
+      for (let j = 0; j < 3; j++) p.box(colours[Math.round((x - a) / 9) % 6], x - 2 + j, Math.round(y) + 1 + j, 5 - j * 2, 1);
+  }
+};
+export const TOGETHER = everybody;
+
 export const FRIENDS = {
   rollo: {
     scene: rollo,
@@ -197,6 +266,18 @@ export const FRIENDS = {
       'Found it at the bottom of the pond, where I put it.',
       'Finished. You owe me bread.',
       'It was broken when I got here. Now it is broken differently. Better, I mean.',
+    ],
+  },
+  moby: {
+    scene: moby,
+    hello: 'Hello. Have you lost something? I may have eaten it.',
+    helpers: 'Calling the pod',
+    answers: [
+      'I looked into it, deeply. It is deep.',
+      'Done. I found it next to a shoe and a small boat.',
+      'Finished. I held my breath the whole time.',
+      'It works. I would celebrate, but the ceiling gets wet.',
+      'Solved. If anything is missing, ask me again tomorrow.',
     ],
   },
 };

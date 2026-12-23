@@ -4,7 +4,7 @@
 
 Small living mascots, drawn in code. No images, no libraries.
 
-See **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)** and **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)** live: click, throw, send a message, click what you are brought, or leave them alone and watch.
+See **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)** and **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)** live, or **[everybody at once](https://dumiflex.github.io/pixel-mascots/together.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
 
 ## Cobble
 
@@ -38,9 +38,17 @@ A goose. He knows what he did.
 
 There are 96 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
 
+## Moby
+
+A small whale. Everything you lose is probably in him.
+
+<p><img src="mascots/moby/gifs/spout.gif" width="250" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="250" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="250" alt="With his pod"></p>
+
+There are 106 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
+
 ## In DeepSeek Harness
 
-[`plugin/`](plugin) puts them into DSH: they show what your chats are doing, bring you things, eat, grow, play and have secrets to find. It works next to the Claude Code Style plugin. How to install it is in [its README](plugin/README.md).
+[`plugin/`](plugin) puts them into DSH: they show what your chats are doing, bring you things, eat, grow, play and have secrets to find. It works next to the Claude Code Style plugin. Add `dsh-pixel-mascots` on DSH's Plugins page, or run `dsh plugin add dsh-pixel-mascots`. More about it is in [its README](plugin/README.md).
 
 ## Use one on a page
 
@@ -59,7 +67,7 @@ There are 96 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gi
 
 - `play(name, options)` glides into an animation and returns a promise that resolves when it ends. `cycles` is how many times a looping one runs, and `0` means until the next `play`.
 - `look(x, y)` turns the eyes while waiting. Both go from -1 to 1.
-- `new Mascot(canvas, { outfit: 'santa' })` dresses it for winter. The outfits are `plain`, `santa`, `frost` and `woolly`, each with its own staff. Set `cobble.opts.outfit` to change it later.
+- `new Mascot(canvas, { outfit: 'santa' })` dresses it for winter. Join a neck piece, a hat and a staff with a plus to mix them, as in `scarf+tophat+moon`; all of them are in `wear` in [`pack.js`](mascots/cobble/pack.js). Set `cobble.opts.outfit` to change it later.
 - `cobble.opts.speed = 1.5` plays everything faster.
 - `ANIMS` lists every name.
 - The canvas is 100 x 80 pixels. Scale it by whole numbers to keep the pixels even.
@@ -77,7 +85,7 @@ There are 96 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gi
 | [`site/`](site) | The live pages' script, styles and pictures; the `.html` pages stay in the root for GitHub Pages |
 | [`tools/`](tools) | Builds the files above, checks an animation for jumps and clipping, draws contact sheets, makes the GIFs |
 
-To run the pages on your computer, serve the folder (`python -m http.server`) and open `index.html`, or `rollo.html`, `bruno.html` or `gus.html`.
+To run the pages on your computer, serve the folder (`python -m http.server`) and open `index.html`, or `rollo.html`, `bruno.html`, `gus.html`, `moby.html` or `together.html`.
 
 ## Tools
 

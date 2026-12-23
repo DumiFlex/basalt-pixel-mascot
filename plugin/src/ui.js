@@ -346,18 +346,19 @@ export function createUi(React, store, marks, start) {
     const s = useStore(),
       own = s.save.pets[pack.id],
       worn = s.wears(pack),
-      /* a hat and something round the neck go together, so they get a row each */
+      /* a hat, something round the neck and a staff go together, so they get a row each */
       racks = pack.slots
-        ? ['head', 'neck', 'full']
+        ? ['head', 'neck', 'hand', 'full']
+            .filter(k => pack.slots[k])
             .map(k => [
-              `wear_${k}`,
+              pack.slotNames?.[k] || t(`wear_${k}`),
               pack.wear.filter(
                 (w, i) =>
                   pack.slots[k].includes(w.id) || (k === 'full' && !i && !Object.values(pack.slots).flat().includes(w.id)),
               ),
             ])
             .filter(([, l]) => l.length)
-        : [['wardrobe', pack.wear]],
+        : [[t('wardrobe'), pack.wear]],
       colour = coloured(pack, own, s.settings);
     return h(
       React.Fragment,
@@ -366,7 +367,7 @@ export function createUi(React, store, marks, start) {
         h(
           'section',
           { key: title },
-          h('h3', null, t(title)),
+          h('h3', null, title),
           h(
             'div',
             { className: 'pxm-grid' },
@@ -379,7 +380,7 @@ export function createUi(React, store, marks, start) {
                   type: 'button',
                   className: `pxm-card${open ? '' : ' pxm-shut'}`,
                   disabled: !open,
-                  'aria-pressed': has(worn, [w.id]),
+                  'aria-pressed': s.isOn(pack.id, w.id),
                   onClick: () => s.putOn(pack.id, w.id),
                 },
                 h(Portrait, { pack, wear: w.id, colour, size: 60 }),

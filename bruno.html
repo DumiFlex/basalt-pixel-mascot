@@ -4,22 +4,22 @@
 <meta name="description" content="Bruno is a small pixel capybara with a bird on his head. Feed him, run him a bath, find his secrets, or browse every animation.">
 <link rel="icon" href="site/bruno.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site/style.css?v=20"><link rel="stylesheet" href="site/friend.css?v=20"></head>
+<link rel="stylesheet" href="site/style.css?v=21"><link rel="stylesheet" href="site/friend.css?v=21"></head>
 <body class="friend" data-mascot="bruno">
-<header><div class="in"><div><nav class="who" aria-label="Mascots"><a href="./">Cobble</a><a href="rollo.html">Rollo</a><a href="bruno.html" aria-current="page">Bruno</a><a href="gus.html">Gus</a></nav><h1>Bruno</h1><p>A capybara, and the bird that lives on him. He does not hurry and he does not mind. Click him, throw him, run him a bath: the bird does the worrying.</p></div><p><a href="#all">See every animation</a> &nbsp; <a href="#use">Use it</a></p></div></header>
+<header><div class="in"><div><nav class="who" aria-label="Mascots"><a href="./">Cobble</a><a href="rollo.html">Rollo</a><a href="bruno.html" aria-current="page">Bruno</a><a href="gus.html">Gus</a><a href="moby.html">Moby</a><a href="together.html">Everybody</a></nav><h1>Bruno</h1><p>A capybara, and the bird that lives on him. He does not hurry and he does not mind. Click him, throw him, run him a bath: the bird does the worrying.</p></div><p><a href="#all">See every animation</a> &nbsp; <a href="#use">Use it</a></p></div></header>
 <main>
 <div class="stage" id="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="msgs" aria-live="polite"></div>
 <form class="box" id="box"><input id="txt" aria-label="Message" placeholder="Send a message and watch" autocomplete="off" maxlength="200"><button>Send</button></form><div id="layer"></div></div>
 <div class="in">
 <div class="play" id="play"><div class="do" id="do"></div></div>
 <fieldset id="food"><legend>Feed him</legend></fieldset>
-<fieldset id="wear"><legend>Outfit</legend></fieldset>
+<div id="wear"></div>
 <fieldset id="colour"><legend>Colour</legend></fieldset>
 <p class="note">The replies are pretend: no model is running here. Leave him alone and he finds something to do.</p>
 <details class="sec"><summary id="found">Secrets</summary><ul id="hints"></ul></details>
 <details class="sec"><summary id="earned">Achievements</summary><ul id="badges"></ul></details></div>
 <section class="band alt" id="all"><div class="in"><h2>Every animation</h2><p>All <span id="count"></span> of them. Click one to play it on the stage, or take it as a GIF.</p><div id="rows" style="margin-top:22px"></div></div></section>
-<section class="band" id="use"><div class="in two"><div><h2>Use it</h2><p>One file with the player and every mascot, <a href="dist/pixel-mascots.mjs" download>pixel-mascots.mjs</a>, no images and no libraries. They stand on whatever you give them, react to what your page is doing, and hold still for people who turn animations off. There is <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/player/README.md">a guide</a>, and a <a href="https://github.com/DumiFlex/pixel-mascots/tree/main/plugin">plugin for DeepSeek Harness</a>.</p></div>
+<section class="band" id="use"><div class="in two"><div><h2>Use it</h2><p>One file with the player and every mascot, <a href="dist/pixel-mascots.mjs" download>pixel-mascots.mjs</a>, no images and no libraries. They stand on whatever you give them, react to what your page is doing, and hold still for people who turn animations off. There is <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/player/README.md">a guide</a>.</p><p class="get">In DeepSeek Harness they live in your window and follow your chats. Open <b>Plugins &gt; Add plugin</b>, enter <code>dsh-pixel-mascots</code> and reload, or run:</p><pre class="cmd">dsh plugin add dsh-pixel-mascots</pre><p class="get">New versions show up on the same page. <a href="https://www.npmjs.com/package/dsh-pixel-mascots">See it on npm</a>.</p></div>
 <div><pre id="code">import { createMascots, packs, css } from './pixel-mascots.mjs';
 
 document.head.append(Object.assign(
@@ -36,4 +36,4 @@ mascots.mount(document.getElementById('layer'));
 mascots.world.onState({ state: 'thinking', helpers: [], waiting: null });</pre><button class="main" id="copy">Copy</button></div></div></section>
 </main>
 <footer><div class="in"><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>, as company for <a href="rollo.html">Rollo</a> and <a href="./">Cobble</a>.</p></div></footer>
-<script src="site/surprise.js?v=20"></script><script type="module" src="site/friend.js?v=20"></script></body></html>
+<script src="site/surprise.js?v=21"></script><script type="module" src="site/friend.js?v=21"></script></body></html>

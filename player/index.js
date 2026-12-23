@@ -12,8 +12,10 @@ export {
   cleanSave,
   cleanSettings,
   inSeason,
+  isOn,
   levelOf,
   mergeSaves,
   progress,
+  putOn,
   reached,
 } from './rules.js';

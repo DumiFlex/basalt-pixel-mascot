@@ -26,3 +26,9 @@
 .friend pre { background: #0f1716; color: #dcead8; }
 .sec b { font-weight: 700; }
 @media (max-width: 760px) { .friend #msgs { padding-inline: 12px; } }
+.friend[data-mascot='moby'] { --bg: #131d30; --s1: #1a273f; --s2: #253653; --line: #3a5075; --ink: #edf4fd; --mut: #aebfd6; --lava: #7cc4ff; --gold: #ffe08a; --on: #22579c; }
+.friend[data-mascot='together'] { --bg: #1a1a30; --s1: #22223e; --s2: #30305a; --line: #48487a; --ink: #f4f2fc; --mut: #bcb9d6; --lava: #ffc56b; --on: #6a4a9c; }
+.friend[data-mascot='together'] .stage { height: min(620px, 78vh); }
+.surprise.moby span { top: 90px; text-shadow: 3px 0 #17305c, 0 3px #17305c; }
+.do button:disabled { opacity: .45; cursor: default; }
+#who canvas { height: 32px; }

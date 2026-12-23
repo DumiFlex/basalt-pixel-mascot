@@ -5,7 +5,7 @@ const pick = l => l[Math.random() * l.length | 0], now = () => performance.now()
 const wide = () => stage.clientWidth, floor = () => stage.clientHeight - 74, BASE = () => wide() < 600 ? 2 : 3;
 
 /* ---- the scene: sky, stars and basalt columns, drawn small and scaled up ---- */
-const winter = () => M.opts.outfit && M.opts.outfit !== 'plain';
+const worn = () => (M.opts.outfit || 'plain').split('+'), winter = () => worn().some(x => ['santa', 'frost', 'woolly', 'scarf'].includes(x));
 const HAT = [[.5, .06], [.44, .15], [.39, .27], [.3, .33], [.44, .36], [.58, .36], [.7, .32], [.6, .26], [.56, .13], [.62, .12]];
 const sky = [];                                            // stars it has put up there
 function scene() {
@@ -64,7 +64,7 @@ const FORTUNES = ['The scroll says: whoever reads this is warm-hearted.', 'The s
 const DO = {                                              // [what a click does, what he then does with it]
   star: ['Throw the star into the sky', async r => { const s = { x: Math.max(.05, Math.min(.95, R.x / wide() + (Math.random() - .5) * .4)), y: .08 + Math.random() * .4 }; await play('toss', r); sky.push(s); scene(); pin(s); await play('stars', r); }],
   mug: ['Drink the lava', r => play('drink', r, { inHand: true })],
-  gift: ['Open the present', async r => { M.play('unwrap', {}); await wait(1500, r); const l = OUTFITS.filter(o => o !== M.opts.outfit && o !== 'plain'); dress(pick(l)); await wait(1900, r); await play('hattoss', r); }],
+  gift: ['Open the present', async r => { M.play('unwrap', {}); await wait(1500, r); const l = OUTFITS.filter(o => !worn().includes(o) && o !== 'plain'); dress(pick(l)); await wait(1900, r); await play('hattoss', r); }],
   shroom: ['Eat the mushroom', async r => { const s = BASE(), size = async k => { for (const v of [s + k, R.S, s + k, R.S, s + k]) { R.S = v; place(); await wait(still ? 1 : 90, r); } }; await play('eat', r); M.play('idle', { cycles: 0 }); await size(1); await size(2); shake(6); await play('slam', r); await play('dance', r); M.play('idle', { cycles: 0 }); await size(1); await size(0); await play('land', r); }],
   scroll: ['Read the scroll', async r => { await play('scribe', r, { inHand: true }); say('it', pick(FORTUNES)); await play('giggle', r); }],
   cake: ['Have some cake', r => play('cake', r, { inHand: true })],
@@ -149,8 +149,13 @@ const clearStone = () => { if (R.stone) { R.stone = false; $('off').textContent 
 [['Fetch something', () => go(acts.fetch)], ['Call the pebble crew', () => go(acts.crew)], ['Roll along', () => go(async r => { await walk(R.x < wide() / 2 ? wide() - 160 : 120, r, 'roll'); })], ['Shake the ground', () => go(r => play('slam', r))], ['Ride the staff', () => go(acts.fly)], ['Peek over the edge', () => go(acts.peek)], ['Load a model', () => go(async r => { await play('charge', r); await play('load', r); await play('quantize', r); })], ['Ask something', () => ask('What is basalt?')], ['Make it fail', () => ask('Fit a huge model in very little memory', true)], ['Go fishing', () => go(r => play('fishing', r))], ['Toast a marshmallow', () => go(r => play('marshmallow', r))], ['Go to sleep', () => go(acts.sleep)], ['Turn to stone', () => R.stone ? wakeUp() : go(acts.stone), 'off']]
   .forEach(([n, f, id]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; if (id) b.id = id; b.onclick = () => { touch = now(); if (id !== 'off') clearStone(); f(); }; $('do').append(b); });
 $('do').before(surprise(() => { touch = now(); clearStone(); go(egg); }, still));
-const dress = o => { M.opts.outfit = o; document.querySelector(`#wear [value=${o}]`).checked = true; scene(); for (const m of extras) m.opts.outfit = o; if (typeof regrid === 'function') regrid(); }, extras = [];
-$('wear').onchange = e => { touch = now(); dress(e.target.value); if (!R.busy || R.asleep) go(r => play('bow', r)); };
+const dress = o => { M.opts.outfit = o; marked?.(); scene(); for (const m of extras) m.opts.outfit = o; if (typeof regrid === 'function') regrid(); }, extras = [];
+/* what he can put on comes with the player: a hat, something round the neck and something to hold go together */
+let marked = null;
+Promise.all([import('../dist/pixel-mascots.mjs'), import('./wardrobe.js?v=21')]).then(([{ packs, isOn, putOn }, { wardrobe }]) => {
+  const pack = packs.find(p => p.id === 'cobble'), button = (text, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = onclick; return b; };
+  marked = wardrobe($('wear'), pack, { button, isOn: x => isOn(pack, M.opts.outfit || 'plain', x), putOn: x => { touch = now(); dress(putOn(pack, M.opts.outfit || 'plain', x)); if (!R.busy || R.asleep) go(r => play('bow', r)); } });
+});
 
 /* ---- mouse and touch ---- */
 let hold = null, taps = 0, tm;

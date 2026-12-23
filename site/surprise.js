@@ -76,7 +76,16 @@ const SURPRISES = (() => {
     box(9, by, w - 18, h - 8 - by, INK); box(8, by + 1, w - 16, h - 9 - by, INK); box(9, by + 1, w - 18, h - 10 - by, '#d5343f'); box(10, by + 1, w - 20, 1, '#ff7a78'); box(9, by + 2, 1, 4, '#ff7a78'); box(9, h - 12 + 0, w - 18, 2, '#9c1f33');
     if (p.pop >= 1 && p.pop < 9) for (const [a, b, c, d] of [[-14, 1, 3, 1], [-15, 7, 4, 1], [-14, 13, 3, 1]]) box(x + a - p.pop / 2, 20 - 24 + b + peck, c, d, '#fff');
   };
-  const draw = { cobble, rollo, bruno, gus };
+  /* Moby: a patch of sea with his back in it. He comes up, looks around, and blows the lid off */
+  const moby = p => {
+    const { w, h, box } = p, up = Math.round(13 * p.up), bob = p.wig > 0 ? Math.round(Math.sin(p.wig * 1.2) * 2) : 0, line = 25, y0 = line - 5 - up + bob, cx = 31, half = j => Math.round(19 * Math.sqrt(Math.max(0, 1 - ((j - 17) / 17.5) ** 2)));
+    for (let j = 0; j < line - y0 + 3; j++) { const a = half(j); box(cx - a - 1, y0 + j, a * 2 + 3, 1, INK); if (j) box(cx - a, y0 + j, a * 2 + 1, 1, j < 3 ? '#8fc4ff' : j > 12 ? '#dcefff' : '#4f8fe8'); }
+    if (up > 6) { box(cx - 12, y0 + 9, 3, 3, INK); box(cx - 12 + (p.look > 0 ? 2 : 0), y0 + 9, 1, 1, '#fff'); box(cx - 15, y0 + 13, 3, 1, '#f39ab0'); }
+    const tail = 53 + (p.wig > 0 ? p.wig % 2 : 0); for (const [i, [a, b]] of [[-5, 0], [-4, 1], [-3, 2], [-1, 3], [-1, 4], [-1, 5]].entries()) { const y = line - 6 - Math.round(up / 3) + i; box(tail + a - 1, y, 3 - 2 * a > 9 ? 4 : 2 - a * 2, 1, INK); if (i < 3) { box(tail - a - 2, y, 4, 1, INK); box(tail + a, y, 2, 1, '#4f8fe8'); box(tail - a - 1, y, 2, 1, '#4f8fe8'); } else box(tail - 1, y, 3, 1, '#4f8fe8'); }
+    if (p.pop >= 0) { const q = p.pop, high = Math.min(16, q * 4); for (let j = 0; j < high && y0 - j > 0; j++) box(cx - 1, y0 - j, 2, 1, j % 3 ? '#8cd0f5' : '#e6f7ff'); for (const k of [-1, 1]) for (let i = 1; i < 9; i++) box(cx + k * i * 1.6, y0 - high + i * i * .22 * (q / 6), 2, 2, i % 2 ? '#e6f7ff' : '#8cd0f5'); }
+    box(1, line, w - 2, h - line - 1, INK); box(2, line, w - 4, h - line - 2, '#2f6b94'); for (let x = 2; x < w - 2; x++) { const v = Math.round(Math.sin((x + p.f) / 4)); box(x, line - 1 + v, 1, 2 - v, '#8cc7dd'); } box(2, h - 5, w - 4, 3, '#24557c'); for (const [x, y] of [[9, 31], [24, 36], [43, 32], [55, 35]]) box(x, y, 5, 1, '#5fa5c6');
+  };
+  const draw = { cobble, rollo, bruno, gus, moby };
   return { draw };
 })();
 /* press: what a click does. still: no movement for people who asked for none. who: whose page this is */

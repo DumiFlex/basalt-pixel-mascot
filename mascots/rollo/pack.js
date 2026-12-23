@@ -8,10 +8,12 @@ const crop = px => { let x0 = R.W, y0 = R.H, x1 = 0, y1 = 0; px.forEach((c, i) =
 const once = (id, f, n = 1) => { const a = OWN.intro(id), b = OWN.outro(id), end = a + LOOP_ * n; return f < a ? f : f < end ? a + (f - a) % LOOP_ : a + LOOP_ + Math.min(b - 1, f - end); };
 const frame = (id, f, o = {}) => { const from = o.from; return tinted(COLOURS[o.colour], () => OWN.draw(id, once(id, f, o.cycles), { ...o, from: from?.P, src: from?.src })); };
 
+/* what goes together: something on his head and something round his neck, or a costume alone */
+const SLOTS = { head: ['beanie', 'party', 'santa', 'straw', 'prop', 'top', 'crown'], neck: ['bow', 'scarf', 'bandana', 'medal'], full: ['bee', 'ninja', 'spider'] };
 const TINT_OF = R.little.tints, STATES = { resting: 'idle-calm', walking: 'walk', jumping: 'jump', done: 'hold', happy: 'done-cheer', working: ['work-laptop', 'search-glass', 'work-pencil', 'think-slots', 'search-book'] };
 const stateOf = (i, state) => { const s = STATES[state] || state; return Array.isArray(s) ? s[i % s.length] : s; };
 Object.assign(R, {
-  about: 'The Wildcard Pipeline chameleon', body: { w: 40, h: 32, over: 6 }, turn: 'flip', faces: -1, draw: frame, total: (id, n = 1) => OWN.intro(id) + OWN.outro(id) + LOOP_ * n,
+  about: 'The Wildcard Pipeline chameleon', body: { w: 40, h: 32, over: 6, lays: 23 }, turn: 'flip', faces: -1, draw: frame, total: (id, n = 1) => OWN.intro(id) + OWN.outro(id) + LOOP_ * n,
   states: {
     idle: ['idle-calm', 'idle-sway', 'idle-front'], quiet: ['quiet'], moment: ['look', 'snack', 'yawn', 'sneeze', 'tailchase', 'gum', 'dice', 'art', 'long-music'], thinking: ['think-slots', 'think-colours', 'think-eyes'], writing: ['work-pencil', 'work-laptop', 'work-catch'], tool: ['build-hammer', 'build-blocks', 'search-glass', 'search-book'],
     subagents: ['long-music', 'search-book'], calling: ['wait-wave'], thanks: ['done-cheer'], compacting: ['tidy-sweep', 'tidy-eat'], waiting: ['wait-sign', 'wait-hop', 'wait-wave'], done: ['done-party', 'done-flip', 'done-cheer', 'done-card'], failed: ['stuck-dizzy', 'stuck-dizzy', 'stuck-faint', 'stuck-faint', 'egg-worry', 'egg-worry', 'stuck-shrug'], asleep: ['sleep-cap', 'sleep-flat'], waking: ['wake-stretch', 'wake-jump'],
@@ -27,10 +29,11 @@ Object.assign(R, {
     { id: 'balloon', name: 'Balloon', use: SCENES.balloon }, { id: 'shroom', name: 'Mushroom', use: SCENES.shroom }, { id: 'leaf', name: 'Leaf', use: SCENES.leaf },
   ],
   thing: id => R.item(id, 0),
-  costume: 'plain', // what it wears among the heroes
-  wear: [{ id: 'plain', name: 'No hat' }, { id: 'beanie', name: 'Woolly hat', level: 2 }, { id: 'party', name: 'Party hat', level: 3 }, { id: 'santa', name: 'Santa hat', level: 4, season: 'christmas' }, { id: 'straw', name: 'Straw hat', level: 5 }, { id: 'prop', name: 'Propeller cap', level: 6 }, { id: 'top', name: 'Top hat', level: 7 }, { id: 'crown', name: 'Crown', level: 9 }],
+  costume: 'spider', // what it wears among the heroes
+  wear: [{ id: 'plain', name: 'Just scales' }, { id: 'beanie', name: 'Woolly hat', level: 2 }, { id: 'bow', name: 'Bow tie', level: 2 }, { id: 'party', name: 'Party hat', level: 3 }, { id: 'santa', name: 'Santa hat', level: 4, season: 'christmas' }, { id: 'scarf', name: 'Striped scarf', level: 3, season: 'winter' }, { id: 'bandana', name: 'Bandana', level: 4 }, { id: 'straw', name: 'Straw hat', level: 5 }, { id: 'bee', name: 'Bumblebee', level: 5 }, { id: 'prop', name: 'Propeller cap', level: 6 }, { id: 'medal', name: 'Gold medal', level: 6 }, { id: 'top', name: 'Top hat', level: 7 }, { id: 'ninja', name: 'Ninja', level: 7 }, { id: 'crown', name: 'Crown', level: 9 }, { id: 'spider', name: 'Spider suit', level: 9 }],
+  slots: SLOTS,
   colours: [{ id: 'green', name: 'Green', swatch: GREEN_ONE }, { id: 'teal', name: 'Teal', level: 2 }, { id: 'amber', name: 'Amber', level: 3 }, { id: 'pink', name: 'Pink', level: 4 }, { id: 'violet', name: 'Violet', level: 5 }, { id: 'coral', name: 'Coral', level: 6 }, { id: 'blue', name: 'Blue', level: 7 }].map(c => ({ swatch: COLOURS[c.id], ...c })),
-  dress: (wear, colour) => ({ hat: wear === 'plain' ? '' : wear, colour }),
+  dress: (wear, colour) => { const on = l => String(wear).split('+').find(x => l.includes(x)) || ''; return { hat: on(SLOTS.head), neck: on(SLOTS.neck), suit: on(SLOTS.full), colour }; },
   secrets: [
     { id: 'spider', name: 'Swings by', hint: 'Someone has been practising on his tail' }, { id: 'rocket', name: 'Late for something', hint: 'He was in a hurry' }, { id: 'ufo', name: 'Taken for a ride', hint: 'They only wanted to say hello' }, { id: 'little', name: 'A family outing', hint: 'The last one is always late' }, { id: 'tower', name: 'Built on his back', hint: 'It was never going to hold' },
     { id: 'ghost', name: 'Boo', hint: 'Something creeps up behind him' }, { id: 'lick', name: 'Not a fly', hint: 'Keep your pointer close to him' }, { id: 'egg', name: 'A strange egg', hint: 'Who is in there?' }, { id: 'yarn', name: 'Runaway yarn', hint: 'It is much bigger than he is' }, { id: 'snowballs', name: 'Snowed under', hint: 'Give him the Santa hat first', wear: ['santa'] },
@@ -40,6 +43,7 @@ Object.assign(R, {
     { id: 'dodge', name: 'Takes his time', hint: 'Everything gets very slow' }, { id: 'giant', name: 'Something enormous', hint: 'The ground shakes' }, { id: 'pipe', name: 'Through the pipe', hint: 'It comes out somewhere else' }, { id: 'chomp', name: 'Eats all the dots', hint: 'Round and hungry' }, { id: 'runner', name: 'No internet', hint: 'What he does when the connection is gone' }, { id: 'wire', name: 'Secret agent', hint: 'Nobody touches the floor', needs: 'ceiling' },
   ].map(s => ({ play: SCENES[s.id], ...s })),
   achievements: [
+    { id: 'hats', name: 'Well dressed', how: 'Try on every hat', when: { each: SLOTS.head.map(x => 'wear:' + x) } },
     { id: 'hat', name: 'Never trust the hat', how: 'See all three things that live in it', when: { secretsOf: ['hat-rabbit', 'hat-tentacle', 'hat-snake'] } }, { id: 'coffee-10', name: 'Coffee break', how: 'Give him 10 coffees', when: { count: 'item:mug', of: 10 } }, { id: 'fish-1', name: 'Something bit', how: 'See him catch a fish', when: { count: 'anim:fish-catch', of: 1 } },
     { id: 'fish-huff-5', name: 'Not his day', how: 'See him catch nothing 5 times', when: { count: 'anim:fish-huff', of: 5 } }, { id: 'colours', name: 'Every colour', how: 'Try on all of his colours', when: { each: ['green', 'teal', 'amber', 'pink', 'violet', 'coral', 'blue'].map(c => 'colour:' + c) } },
   ],
