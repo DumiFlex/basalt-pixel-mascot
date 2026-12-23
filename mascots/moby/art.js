@@ -203,11 +203,11 @@ function water(d, f, x, y, k, o = {}) {                   // a fountain from (x,
 }
 /* one fin, from his side to its tip */
 const fin = (d, P, sx, sy, tx, ty, ramp, w = 6.4) => { const [a, b] = B(P, sx, sy), c = a + tx - sx, e = b + ty - sy, r = Math.hypot(c - a, e - b) || 1, k = Math.max(1, r / 13), X = a + (c - a) / k, Y = onFloor(P) ? Math.min(54.6, b + (e - b) / k) : b + (e - b) / k, nx = -(Y - b) / r, ny = (X - a) / r; return part(d, l => curve(l, [[a, b], [a + (X - a) * .4 + nx * -1.6, b + (Y - b) * .4 + ny * -1.6], [a + (X - a) * .75 + nx * -1, b + (Y - b) * .75 + ny * -1], [X, Y]], w, 2.6), ramp); };
-/* the narwhal's tusk: it grows out of his upper lip and points where he looks */
+/* the narwhal's horn: it grows out of the middle of his forehead, above both eyes; straight up from the front, forward when he looks to the side */
 const tusk = (d, P) => {
-  const t = clamp((P.face + .5) / .75, -1, 1), a = clamp(-32 * t, P.face * 62 - 84, P.face * 62 + 84), [x, y] = turned(P, a, 45.6 - P.mouth * 3.4, 18.4), k = (13 + 7 * clamp(P.face / .42)) * t, L = P.lean * DEG, X = x - k * Math.cos(L) + 9 * Math.sin(L), Y = y - k * Math.sin(L) - 9 * Math.cos(L);
-  part(d, l => { const r = Math.hypot(X - x, Y - y) || 1, u = -(Y - y) / r, v = (X - x) / r; poly(l, [[x + u * 1.8, y + v * 1.8], [X, Y], [X + .8, Y + .8], [x - u * 1.8, y - v * 1.8]]); line(l, x, y, X, Y, 1, 1); }, ['#cdb276', '#f4e6bd', '#fffaf0'], { tidy: false });
-  for (const q of [.12, .3, .48, .66]) rect(d, lerp(x, X, q), lerp(y, Y, q), 1, 2, '#b8995a');
+  const side = clamp(P.face / .42, -1, 1), E = (90 - 38 * side - 12 * clamp((P.face - .42) / .58)) * DEG + P.lean * DEG, [x, y] = turned(P, 0, 35.4 - P.mouth * 1.2, 17), n = 15 + 2 * Math.abs(side), u = -Math.cos(E), v = -Math.sin(E), X = x + u * n, Y = y + v * n;
+  part(d, l => poly(l, [[x - v * 2.5 - u, y + u * 2.5 - v], [X - v * .5, Y + u * .5], [X + v * .5, Y - u * .5], [x + v * 2.5 - u, y - u * 2.5 - v]]), ['#d9bd80', '#f8ecc8', '#fffaf0'], { tidy: false });
+  for (const q of [.12, .36, .6]) { const r = 1.9 * (1 - q), a = x + u * n * q, b = y + v * n * q; line(d, a - v * r - u * .8, b + u * r - v * .8, a + v * r + u * .8, b - u * r + v * .8, '#c09a52', 1); }
 };
 /* how high his back really is under the middle of a hat, however flat he lies */
 const seat = (s, x, y) => { const [u, v] = at(x, y).map(Math.round); let top = 0, n = 0; for (let i = -3; i <= 3; i++) for (let j = -9; j < 9; j++) if (s[(v + j + OY) * W + u + i + OX]) { top += j; n++; break; } return n ? y + top / n + 1.4 : y; };
@@ -266,7 +266,6 @@ function figure(d, P, o = {}) {
         if (b > .45) { const [x, y] = lip(4, Math.min(55, 46.6 + deep)); only(d, mouth, l => ell(l, x, y, wide * .13, 1 + b * 1.3, '#ff8fa3')); }
       } else if (P.smile || b > .02) only(d, s, l => { for (let a = -wide; a <= wide; a += 2) { const [x, y] = lip(a, P.smile && Math.abs(a) > wide - 5 ? 46.2 : 47.2); rect(l, x, y, 1, 1, INK); } });
     }
-    if (o.colour === 'narwhal') tusk(d, P);
     /* what he holds in it, or what comes out: seen outside him and between his lips */
     if (o.held) { const t = layer(); o.held(t); for (let i = 0; i < t.length; i++) if (t[i] && (!s[i] || mouth[i] || o.lip)) d[i] = t[i]; }
     if (sub) {                                         // rivets, a hatch line and a porthole round each eye
@@ -289,7 +288,9 @@ function figure(d, P, o = {}) {
       part(d, l => poly(l, [B(P, 32, 30), B(P, 37, 21), B(P, 45, 13), B(P, 45, 21), B(P, 49, 32), B(P, 40, 30)]), g, { tidy: false }); rect(d, x + 1, y - 3, 4, 2, '#e6d3a8');
       for (let a = -40; a <= 40; a += 14) { const [u, v, z] = turned(P, a, 46 - P.mouth * 3, 18.4); if (z > .05) only(d, s, l => poly(l, [[u - 2.4, v - 1], [u + 2.4, v - 1], [u, v + 3.4]], INK)); if (z > .05) only(d, s, l => poly(l, [[u - 1.4, v - 1], [u + 1.4, v - 1], [u, v + 2]], WHITE)); }
     }
-    if (hat) { const [x, y0] = B(P, 33 - 1.5 * P.face, 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : y0, h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], put2 = () => inked(d, u - 6, v - g[0].length + 2, g[0], g[1]); if (M[0] < .85) inked(d, x - 6, y - h - g[0].length + 2, g[0], g[1]); else still(put2); }
+    const horn = o.colour === 'narwhal';                   // a hat makes room for the horn
+    if (hat) { const [x, y0] = B(P, 33 - 1.5 * P.face + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : y0, h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], put2 = () => inked(d, u - 6, v - g[0].length + 2, g[0], g[1]); if (M[0] < .85) inked(d, x - 6, y - h - g[0].length + 2, g[0], g[1]); else still(put2); }
+    if (horn) tusk(d, P);
     const under = d.slice((FLOOR + OY + 1) * W);
     if (on.includes('scarf')) { const a = swing(P, 63.4, 43), t = P.tail * DEG; inFrame(a[0], a[1], t, 0, 0, () => { part(d, l => poly(l, [[1, 2], [5, 1], [8 - P.vx, 8 - P.vy], [4 - P.vx, 9 - P.vy]]), SCARF, { tidy: false }); part(d, l => poly(l, [[-5, -2.4], [6, -1], [6, 3], [-5, 1.6]]), SCARF, { tidy: false }); for (const i of [-3, 0, 3]) rect(d, i, -1 + (i > 0 ? 1 : 0), 1, 2, GOLD[1]); }); }
     if (on.includes('monocle') && !P.tide) {
