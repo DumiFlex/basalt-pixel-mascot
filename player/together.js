@@ -434,6 +434,12 @@ export class Together {
         if (!p.gone && Math.abs(p.x - q.x) > 8) q.dir = p.x < q.x ? -1 : 1;
       };
     q.go(async () => {
+      /* not in front of the show: a step back to the edge of the drawing, on whichever side there is room */
+      const room = (p.pack.W / 2) * p.cell * 0.9 + q.half,
+        [a, b] = q.range(),
+        side = q.x < p.x ? -1 : 1,
+        to = [side, -side].map(k => p.x + k * room).find(x => x >= a && x <= b);
+      if (Math.abs(q.x - p.x) < room - 4 && to !== undefined && (to - p.x) * side > 0) await q.walk(to);
       look();
       q.loop(q.pick(like === 'dance' ? 'party' : 'quiet'));
       const t0 = now(),

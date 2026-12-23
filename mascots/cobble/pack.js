@@ -52,7 +52,7 @@ PIXEL_MASCOTS.cobble = {
     { id: 'oak', name: 'Ember staff' }, { id: 'crook', name: 'Lantern staff', level: 2 }, { id: 'flake', name: 'Ice staff', level: 3 }, { id: 'cane', name: 'Candy cane', level: 4 }, { id: 'sprout', name: 'Living staff', level: 5 }, { id: 'amethyst', name: 'Amethyst staff', level: 6 }, { id: 'moon', name: 'Moon staff', level: 8 }],
   mouth: [5, 15], bald: 'none', hot: true,                                                   // for the scenes with the others: where his mouth is, what he wears without a hat, and that water boils around him
   swim: { sinks: true, after: 'sneeze', say: 'Rocks do not float.' },                                // when the page is under water (player/water.js)
-  crowd: { moai: 'laugh', space: 'scared', dragon: 'scared', giant: 'scared', melt: 'scared', chase: 'laugh', party: 'dance', joke: 'laugh', broom: 'laugh', snowball: 'laugh' }, // how the others take his easter eggs
+  crowd: { lava: 'scared', green: 'scared', rps: 'laugh', press: 'scared', moai: 'laugh', space: 'scared', dragon: 'scared', giant: 'scared', melt: 'scared', chase: 'laugh', party: 'dance', joke: 'laugh', broom: 'laugh', snowball: 'laugh' }, // how the others take his easter eggs
   slots: SLOTS,
   colours: [{ id: 'lava', name: 'Lava', swatch: L1 }, { id: 'blue', name: 'Blue flame', swatch: turned(L1, LAVA.blue), level: 3 }, { id: 'green', name: 'Green flame', swatch: turned(L1, LAVA.green), level: 5 }, { id: 'violet', name: 'Violet flame', swatch: turned(L1, LAVA.violet), level: 7 }],
   dress: (outfit, lava) => ({ outfit, lava }),
@@ -64,6 +64,8 @@ PIXEL_MASCOTS.cobble = {
     { id: 'dragon', name: 'Met the lodger', hint: 'Something lives in the hat' }, { id: 'melt', name: 'Too hot', hint: 'It gets warm in there' }, { id: 'snowball', name: 'Hit by a snowball', hint: 'He needs a winter hat', wear: ['santa', 'frost', 'woolly'] }, { id: 'party', name: 'Threw a party', hint: 'Everybody is invited', play: SCENES.party },
     { id: 'giant', name: 'Really big', hint: 'He heard you call him small', play: SCENES.giant }, { id: 'magic', name: 'The scarf trick', hint: 'There is always more', play: 'scarves' }, { id: 'joke', name: 'Heard a rock joke', hint: 'He has been practising', play: SCENES.joke }, { id: 'pebbles', name: 'Raining pebbles', hint: 'Look up', play: SCENES.pebbles },
     { id: 'crystals', name: 'What is inside', hint: 'A crack in the rock' },
+    { id: 'lava', name: 'The floor is lava', hint: 'Everybody else would mind' }, { id: 'green', name: 'Behind you', hint: 'Do you hear a fuse?' }, { id: 'rps', name: 'Always the same', hint: 'Rock, paper, scissors' },
+    { id: 'mount', name: 'The fifth one', hint: 'There is still room in the mountain' }, { id: 'press', name: 'Under pressure', hint: 'What coal turns into' },
   ],
   achievements: [
     { id: 'movies', name: 'Film night', how: 'See all nine famous scenes', when: { secretsOf: ['pass', 'champ', 'moai', 'sword', 'boulder', 'broom', 'saber', 'snap', 'uphill'] } }, { id: 'lava-10', name: 'Served hot', how: 'Give him 10 mugs of lava', when: { count: 'item:mug', of: 10 } },

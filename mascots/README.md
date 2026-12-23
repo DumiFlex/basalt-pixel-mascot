@@ -98,7 +98,7 @@ A mascot that can hang from the top has `hang: { feet, up, walk, states }` as we
 - `crowd` (optional): how the others take its secrets when they stand near, `{ flood: 'scared', cub: 'laugh' }`, or `'dance'`. Without it they just watch
 - `copies` (optional): `{ 'rollo:magic': 'steal-magic' }`, its own version of somebody else's secret, which it may play after watching
 - `lifts` (optional): for a take-off that starts with a run, `{ run, at }`: the frames where it starts to run and where its feet leave the ground
-- `mouth`, `bald`, `hot`, `tongue` (optional), for the scenes in `player/plays.js` and `twists.js`: where its mouth is in the drawing, the outfit it wears when somebody takes its hat, whether bath water boils around it, and the colour of a tongue long enough to snatch things
+- `mouth`, `bald`, `hot`, `tongue` (optional), for the scenes in `player/plays.js` and `twists.js`: where its mouth is in the drawing, the outfit it wears when somebody takes its hat, whether bath water boils around it, and `tongue: { open, at, colour }`, the animation with its mouth open, where the tongue starts, and its colour, for one long enough to snatch things
 - `steals` (optional): how often it walks off with somebody else's thing instead of playing with it, 0 to 1
 - `foods`: `{ id, name, eat, level }`
 - `thing(id)`: the picture of either one, as `{ w, h, px }`
