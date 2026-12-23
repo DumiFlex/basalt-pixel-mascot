@@ -532,16 +532,16 @@ function draw(id, frame, o = {}) { const own = GREEN, was = UP, back = BACK, sui
 const poseOf = (a, f) => { const p = a.pose(f); if (p.arm !== undefined && !p.front) p.paw = [22 - 3 * p.arm, Math.min(43, 42 - 5 * p.arm)]; return p; };
 function paintRollo(id, frame, o) {
   if (A[id].flip) { const u = draw(A[id].flip, frame, { ...o, shadow: false, up: true }), z = layer(); z.P = u.P; z.src = { ...u.src, id }; for (let y = 3; y < H; y++) for (let x = 0; x < W; x++) z[y * W + x] = u[(54 - y) * W + x]; return z; }
-  const f = ((Math.floor(frame) % LOOP) + LOOP) % LOOP, a = A[id], d = layer(), rest = o.from && o.mix < 1 ? o.mix : 1, body = layer(), t = o.t ?? 1, blinking = f === 30 || f === 31 || f === 36;
+  const a = A[id], N = a.len || LOOP, f = ((Math.floor(frame) % N) + N) % N, d = layer(), rest = o.from && o.mix < 1 ? o.mix : 1, body = layer(), t = o.t ?? 1, blinking = f === 30 || f === 31 || f === 36;
   let P = { lx: 0, ly: 0, mouth: 'smile' }; for (const [k, v] of Object.entries(poseOf(a, f))) if (v !== undefined) P[k] = v;
   if (P.ball === undefined && !P.fade) { // no hard cuts inside an animation either: he eases into the next pose over four frames
-    const near = [-2, -1, 1].map(i => a.once || f + i >= 0 && f + i < LOOP ? poseOf(a, Math.max(0, Math.min(LOOP - 1, f + i))) : poseOf(a, (f + i + LOOP) % LOOP)).filter(q => q.ball === undefined && !q.front === !P.front);
+    const near = [-2, -1, 1].map(i => a.once || f + i >= 0 && f + i < N ? poseOf(a, Math.max(0, Math.min(N - 1, f + i))) : poseOf(a, (f + i + N) % N)).filter(q => q.ball === undefined && !q.front === !P.front);
     for (const k of ['hx', 'hy', 'low', 'ty', 'fat', 'curl', 'uncurl']) if (P[k] || near.some(q => q[k])) { const v = near.reduce((n, q) => n + (q[k] || 0), P[k] || 0) / (near.length + 1); P[k] = /^(low|curl|uncurl)$/.test(k) ? v : Math.round(v); }
     if (!a.stash && [P, ...near].some(q => q.paw) && [P, ...near].some(q => !q.paw)) { const all = [P, ...near].map(q => q.paw || REST); P.paw = [0, 1].map(j => all.reduce((n, q) => n + q[j], 0) / all.length); }
     const m = near.filter(q => q.fill).length + (P.fill ? 1 : 0), one = P.fill || near.find(q => q.fill)?.fill; if (m && m <= near.length) P.fill = (x, y) => mix(SKIN(x, y), one(x, y), m / (near.length + 1));
   }
   if (P.ball === undefined && !a.stash) for (const s of [1, -1]) for (let n = 1; n < 4 && !P.roll; n++) { // the ball is near: he is already curling up, or still unrolling
-    const g = a.once ? f + s * n : (f + s * n + LOOP) % LOOP, q = g >= 0 && g < LOOP && a.pose(g); if (q && q.ball !== undefined) { P.roll = 1 - n / 4; P.rollTo = q.ball; }
+    const g = a.once ? f + s * n : (f + s * n + N) % N, q = g >= 0 && g < N && a.pose(g); if (q && q.ball !== undefined) { P.roll = 1 - n / 4; P.rollTo = q.ball; }
   }
   if (o.cap && P.ball === undefined) P.cap = true;
   if (SUIT && !OWN_SUIT.has(id)) P.fill = undefined; // his skin changes colour, his costume doesn't
@@ -625,7 +625,7 @@ function paintRollo(id, frame, o) {
     else if (a.pop === 1 && t < 1) { let sx = 0, sy = 0, n = 0; l.forEach((c, i) => { if (c) { sx += i % W; sy += Math.floor(i / W); n++; } }); sx /= n; sy = sy / n + 5; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (Math.hypot(x - sx, y - sy) < t * 13) { const c = get(l, x, y); if (c) d[y * W + x] = c; } }
     else l.forEach((c, i) => { if (c && (rest >= 1 || a.stash || a.keep || (o.src?.item && o.src.item === o.item) || speck(i, rest))) d[i] = c; });
   });
-  if (P.paw && !P.front && !P.turn && !P.hang && P.ball === undefined && (parts.length || a.stash)) { const l = armS(P, Math.max(0, SHORT - (P.low || 0) * .6), Math.round(P.dx || 0), Math.round(P.dy || 0)), q = layer(); paintArm(l, hue); stamp(q, l); q.forEach((c, i) => { if (c && !over(i)) d[i] = c; }); } // the whole arm lies over what he holds, his body over the arm
+  if (P.paw && !P.front && !P.turn && !P.hang && P.ball === undefined && !P.fade && (parts.length || a.stash)) { const l = armS(P, Math.max(0, SHORT - (P.low || 0) * .6), Math.round(P.dx || 0), Math.round(P.dy || 0)), q = layer(); paintArm(l, hue); stamp(q, l); q.forEach((c, i) => { if (c && !over(i)) d[i] = c; }); } // the whole arm lies over what he holds, his body over the arm
   if (P.tailTo?.[3] === 'case' && P.tailTo[2] >= 1) { const l = layer(); rect(l, Math.round(P.tailTo[0]) - 1, Math.round(P.tailTo[1]), 4, 3, 1); const q = layer(); stamp(q, paintH(l)); q.forEach((c, i) => { if (c && i % W > 48) d[i] = c; }); }
   if (P.front && P.late) for (const [s, p] of [[-1, P.pawL], [1, P.pawR]]) if (p) armF(d, s, p, paintH);
   if (P.front && !P.late && !P.under && P.pawR && parts.length) { const l = layer(); rect(l, Math.round(P.pawR[0]), Math.round(P.pawR[1]), 4, 4, 1); const q = layer(); stamp(q, paintH(l)); q.forEach((c, i) => { if (c && !(P.back && over(i))) d[i] = c; }); }
@@ -659,6 +659,47 @@ Object.assign(A, {
   edge: { group: 'part', name: 'Looks over the edge', once: 1, pose: f => { const k = ease(ramp(f, 3, 10)) * (1 - ease(ramp(f, 28, 34))), c = ease(ramp(f, 36, 42)); return { hx: -Math.round(3 * k), hy: Math.round(6 * k + 3 * c), low: 1.5 * k + 3.5 * c, lx: -1, ly: k > .5 ? 2 : 0, eye: f > 16 && f < 26 ? 'wide' : 'open', mouth: 'flat', uncurl: .5 * k + .5 * c, dx: Math.round(c * 2) }; } },
   landing: { group: 'part', name: 'Lands', once: 1, pose: f => { const c = f < 2 ? 1 : 1 - ease(ramp(f, 2, 9)); return { low: 5 * c, hy: Math.round(5 * c), uncurl: .5 * c, eye: f < 4 ? 'shut' : 'open', lx: -1 * ramp(f, 8, 14) }; }, after: (d, f) => { if (f < 8) for (const s of [-1, 1]) for (let i = 0; i < 2; i++) rect(d, 34 + s * (15 + f * 1.3 + i * 3), 46 - i * (f / 4), 2, 2, '#8f8bb8'); } },
   hero: { group: 'part', name: 'Spider Rollo, ready', pose: f => ({ low: 4, hy: f % 24 < 12 ? 4 : 5, uncurl: .7, curl: .15 * wave(f), eye: 'mask', mouth: 'none', blush: false, paw: [15, 43], lx: -1, fill: WEB }), under: (d, f) => rays(d, ease(ramp(f, 5, 11)) * (1 - ease(ramp(f, 37, 45))), 35, 33), after: (d, f) => twinkle(d, f, [[7, 14, 6], [61, 9, 14], [6, 30, 24]]) },
+});
+/* easter eggs of the others with him in the main part */
+const FIRE = ['#e8374a', '#ff8a3c', '#ffd166'];
+const flames = (d, f, k, top, x0, x1, n = 0) => { for (let x = x0; x <= x1; x++) { const h = k * top * Math.min(1, (x - 1) / 9, (67 - x) / 9) * (.62 + .38 * Math.sin(x * .8 + f * .55 + n) * Math.sin(x * .31 - f * .4 + n)) * (.8 + .2 * Math.sin(f * .9 + x)); for (let y = 0; y < h; y++) { const q = h - y; put(d, x, FLOOR - 1 - y, FIRE[q < top * .22 ? 0 : q < top * .55 ? 1 : 2]); } } };
+const burning = f => (x, y) => { const v = Math.sin(x * .7 + Math.sin(y * .5 + f * .4)) + (y - 34) / 9 + .5 * Math.sin(y * .6 + f * .6); return FIRE[v < -.7 ? 0 : v < .6 ? 1 : 2]; };
+const fadeTo = (a, b, k) => k <= 0 ? a : k >= 1 ? b : (x, y) => mix(a(x, y), b(x, y), k);
+const solid = c => () => c, DOTS = (x, y) => (x + 2 * (Math.floor(y / 4) % 2)) % 4 < 2 && y % 4 < 2 ? '#ffffff' : '#f472b6';
+const PLAID = (x, y) => x % 6 < 2 && y % 6 < 2 ? '#ffd166' : x % 6 < 2 || y % 6 < 2 ? '#22d3ee' : '#8b5cf6';
+/* the looking glass shows a head like his, looking back at him */
+const GLASS = (d, k, f, skin, cool) => {
+  if (k <= 0) return; const l = layer(), y0 = Math.round((1 - k) * 38), cy = 29;
+  const r = layer(); ell(r, 8, cy, 8, 16, GOLD); rect(r, 4, cy + 14, 9, 5, GOLD); stamp(l, r);
+  const inside = (x, y) => ((x - 8) / 6) ** 2 + ((y - cy) / 13.4) ** 2 <= 1; for (let y = 0; y < H; y++) for (let x = 0; x < 18; x++) if (inside(x, y)) put(l, x, y, y - x < 14 ? '#4a6fb0' : '#3a5c96');
+  const q = layer(), h = layer(); poly(h, [[-1, 24], [2, 18], [5, 17], [8, 23], [14, 30], [11, 35], [6, 37], [6, 46], [-2, 46]], 1); ell(h, 6, 30, 7.4, 6, 1); h.forEach((v, i) => { if (v) h[i] = skin(i % W, Math.floor(i / W)); }); stamp(q, h);
+  if (cool) { rect(q, 1, 26, 11, 1, INK); ell(q, 7, 28.5, 4.2, 3, INK); rect(q, 5, 27, 2, 1, '#7d74c9'); rect(q, 9, 34, 4, 1, INK); } else { eye(q, 7, 28, f % 48 === 30 ? 'shut' : 'open', 1, 0, skin(7, 29), 3.6); rect(q, 9, 34, 5, 1, INK); }
+  q.forEach((c, i) => { if (c && inside(i % W, Math.floor(i / W))) l[i] = c; });
+  l.forEach((c, i) => { const y = Math.floor(i / W) + y0; if (c && y < FLOOR) d[y * W + i % W] = c; });
+};
+/* a tongue like that is an elegant weapon */
+const BLADE = f => { const on = ease(ramp(f, 14, 20)) * (1 - ease(ramp(f, 58, 62))), keys = [[0, 2.1], [22, 2.1], [27, 3.5], [32, 3.5], [36, 2.3], [42, 2.3], [46, 3.3], [51, 2.0], [58, 2.6], [90, 2.6]]; let a = 2.1; for (let i = 1; i < keys.length; i++) if (f >= keys[i - 1][0]) a = keys[i - 1][1] + (keys[i][1] - keys[i - 1][1]) * ease(ramp(f, keys[i - 1][0], keys[i][0])); return [on, a]; };
+const SHOTS = [[24, 3.0], [34, 2.5], [44, 2.9]];
+const GEMS = ['#a78bfa', '#5b9dff', '#e8374a', '#fb7a5b', '#34d399', '#fde047'];
+const GAUNTLET = (d, x, y, f, glow) => { x = Math.round(x); y = Math.round(y); const l = layer(); rect(l, x - 4, y + 2, 8, 5, GOLD); rect(l, x - 5, y - 4, 10, 6, GOLD); rect(l, x - 5, y - 7, 2, 4, GOLD); rect(l, x - 2, y - 8, 2, 4, GOLD); rect(l, x + 1, y - 7, 2, 4, GOLD); stamp(d, l); GEMS.forEach((c, i) => rect(d, x - 4 + (i % 3) * 3, y - 3 + Math.floor(i / 3) * 3, 2, 2, glow && (f + i * 2) % 12 < 6 ? mix(c, '#ffffff', .6) : c)); };
+const SNAP = { hand: f => { const up = ease(ramp(f, 2, 12)), back = ease(ramp(f, 80, 90)), pick = ease(ramp(f, 72, 78)); return f < 60 ? [lerp([17], [12], up)[0], lerp([39], [22], up)[0] - (f > 21 && f < 24 ? 2 : 0)] : lerp(lerp([17, 39], [13, 41], pick), [17, 39], back); },
+  glove: f => { if (f < 40) { const [x, y] = SNAP.hand(f); return [x, y - 5]; } if (f < 78) { const t = f - 40, y = t < 7 ? 17 + 24 * (t / 7) ** 2 : 41 - Math.round(4 * arc(ramp(t, 7, 13))); return [12, Math.min(41, y)]; } const [x, y] = SNAP.hand(f), k = ease(ramp(f, 78, 84)); return [12 + (x - 12) * k, 41 + (y - 5 - 41) * k]; } };
+Object.assign(A, {
+  'steal-mirror': { group: 'egg', once: 1, len: 96, name: 'The mirror is better at it', about: 'Takes over the mirror of Gus', pose: f => {
+    const mine = f < 40 ? fadeTo(SKIN, solid('#fbbf24'), ramp(f, 22, 28)) : f < 60 ? fadeTo(solid('#fbbf24'), solid('#a78bfa'), ramp(f, 40, 46)) : f < 74 ? fadeTo(solid('#a78bfa'), bands(f * 2), ramp(f, 58, 63)) : f < 84 ? fadeTo(bands(f * 2), solid('#d9d6ea'), ramp(f, 74, 78)) : fadeTo(solid('#d9d6ea'), SKIN, ramp(f, 84, 94));
+    const near = ease(ramp(f, 8, 14)) * (1 - ease(ramp(f, 50, 54))); return { fill: mine, hx: Math.round(-1 * near + 2 * ease(ramp(f, 70, 74)) * (1 - ease(ramp(f, 86, 94)))), lx: -1.2, ly: 0, eye: f > 50 && f < 58 || f > 69 && f < 84 ? 'wide' : f > 59 && f < 68 ? 'angry' : f > 28 && f < 38 ? 'half' : 'open', mouth: f > 71 && f < 84 ? 'open' : f > 58 && f < 70 ? 'grit' : f > 28 && f < 40 ? 'smile' : 'flat', blush: false, dx: f > 60 && f < 69 && f % 4 < 2 ? 1 : 0, curl: f < 60 ? .3 * wave(f) : 0, uncurl: .7 * ease(ramp(f, 70, 74)) * (1 - ease(ramp(f, 86, 94))) }; },
+    under: (d, f) => { const g = f < 50 ? fadeTo(SKIN, solid('#fbbf24'), ramp(f, 29, 33)) : f < 66 ? fadeTo(solid('#fbbf24'), DOTS, ramp(f, 49, 52)) : fadeTo(DOTS, PLAID, ramp(f, 66, 69)); GLASS(d, ease(ramp(f, 0, 8)) * (1 - ease(ramp(f, 88, 95))), f, g, f > 68); },
+    after: (d, f, P) => { if (f > 68 && f < 80) for (const [x, y, t] of [[3, 12, 68], [15, 17, 71]]) { const k = f - t; if (k >= 0 && k < 8) star(d, x, y, k > 1 && k < 6 ? 2 : 1, '#ffffff'); } if (f > 50 && f < 58) mark(d, P.head[0] + 16, P.head[1] - 13, '?', '#ffffff'); } },
+  'steal-fine': { group: 'egg', once: 1, stash: 1, len: 72, name: 'It is a bit warm', about: 'Takes over the burning room of Bruno', pose: f => { const sip = f > 46 && f < 60, k = ramp(f, 20, 40) * (1 - ramp(f, 62, 71)); return { front: true, eye: sip ? 'shut' : f > 28 && f < 36 ? 'open' : 'half', lx: f > 28 && f < 36 ? (f < 32 ? -1 : 1) : 0, ly: f > 28 && f < 36 ? 0 : 1, mouth: 'flat', hold: 38 - Math.round(5 * ease(ramp(f, 43, 47)) * (1 - ease(ramp(f, 58, 62)))), br: 0, fill: fadeTo(SKIN, burning(f), k) }; }, prop: (d, f, P, o) => A['long-coffee'].prop(d, f, P, o),
+    under: (d, f, P, o) => { if ((o.t ?? 1) < 1) return; flames(d, f, ease(ramp(f, 0, 14)) * (1 - ease(ramp(f, 60, 71))), 34, 3, 64); },
+    after: (d, f, P, o) => { if ((o.t ?? 1) < 1) return; const k = ease(ramp(f, 4, 18)) * (1 - ease(ramp(f, 58, 69))); flames(d, f, k, 15, 3, 19, 2); flames(d, f, k, 15, 47, 64, 5); for (let i = 0; i < 4; i++) { const q = (f + i * 9) % 36; if (k > .5 && q < 24) put(d, 8 + i * 17 + Math.round(2 * Math.sin(q / 3)), 30 - q, i % 2 ? '#ffd166' : '#ff8a3c'); } } },
+  'steal-saber': { group: 'egg', once: 1, len: 84, name: 'A more civilized tongue', about: 'Takes over the elegant staff of Cobble', pose: f => { const [on, a] = BLADE(f), back = ease(ramp(f, 2, 10)) * (1 - ease(ramp(f, 74, 83))), hit = SHOTS.some(([t]) => f >= t + 3 && f < t + 5), hot = f > 62 && f < 76; return { dx: Math.round(3 * back) + (hit ? 1 : 0) + (hot && f < 70 && f % 4 < 2 ? 1 : 0), hy: Math.round(on * 1.6 * Math.sin((a - 2.6) * 2)), low: 2.2 * back, lx: -1.2, ly: on > .5 ? (a - 2.7) * 1.2 : 0, eye: hot ? (f < 70 ? 'wide' : 'half') : f > 10 && f < 60 ? 'angry' : 'open', mouth: f > 11 && f < 63 ? 'open' : hot ? 'blep' : 'flat', blush: false, uncurl: .5 * back, curl: .3 * wave(f, 2) }; },
+    after: (d, f, P) => { const [on, a] = BLADE(f), m = [P.head[0] - 5, P.head[1] + 4], tip = n => [m[0] + Math.cos(a) * n, m[1] - Math.sin(a) * n];
+      SHOTS.forEach(([t, dir]) => { const k = f - t; if (k < 0 || k > 12) return; const g = BLADE(t + 3)[1], [x1, y1] = [18 + Math.cos(g) * 14, 35 - Math.sin(g) * 14], y = y1; if (k < 3) { const x = -4 + k * 4; line(d, x, y, x + 5, y, '#ff5a5a'); } else { if (k < 5) star(d, x1, y1, k < 4 ? 3 : 2, '#ffffff'); const q = k - 3, x = x1 + q * 6, v = y1 - q * (4 + dir); line(d, x, v, x + 4, v - 4 - dir, '#ff5a5a'); } });
+      if (on > .05) { const [x, y] = tip(19 * on), l = layer(); line(l, m[0], m[1], x, y, '#ff6b9d', 3); l.forEach((c, i) => { if (c) d[i] = f % 4 < 2 ? c : mix(c, '#ffffff', .15); }); line(d, m[0], m[1], x, y, '#fff0f6'); }
+      if (f > 63 && f < 80) for (let i = 0; i < 3; i++) { const q = (f + i * 5) % 15; if (f - q > 60) rect(d, m[0] - 2 + Math.round(1.5 * Math.sin(q / 2 + i)) - i, m[1] - 3 - q, q < 10 ? 3 : 2, q < 10 ? 3 : 2, q < 7 ? '#c9c6de' : '#8f8bb8'); } } },
+  'steal-snap': { group: 'egg', once: 1, stash: 1, len: 96, name: 'Half of everything', about: 'Takes over the six stones of Cobble', pose: f => { const gone = ramp(f, 28, 42) * (1 - ramp(f, 60, 74)); return { paw: SNAP.hand(f), lx: f > 44 && f < 50 ? -1 : f > 50 && f < 56 ? 1 : -1, ly: f < 20 ? -.6 : f > 44 ? 1.2 : 0, eye: f > 24 && f < 34 ? 'wide' : f > 48 && f < 50 ? 'shut' : f > 6 && f < 22 ? 'half' : 'open', mouth: f > 24 && f < 60 ? 'dot' : f < 20 ? 'smile' : 'flat', blush: false, fade: gone || undefined }; }, grip: [f => SNAP.hand(f)], prop: (d, f) => { const [x, y] = SNAP.glove(f); GAUNTLET(d, x, y, f, f > 8 && f < 24); },
+    after: (d, f, P, o) => { if ((o.t ?? 1) < 1) return; if (f > 22 && f < 28) { const [x, y] = SNAP.glove(22), r = (f - 22) * 4; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; line(d, x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(a) * (r + 3), y + Math.sin(a) * (r + 3), '#ffffff'); } } if (f > 30 && f < 50) for (let i = 0; i < 12; i++) { const q = f - 30 - i; if (q > 0 && q < 12) put(d, 26 + i * 3 + q * 1.4, 40 - (i * 7) % 16 - q * .8, i % 2 ? mix(GREEN, '#8f8bb8', .5) : '#8f8bb8'); } } },
 });
 A['hang-dangle'] = { group: 'roof', name: 'Dangles by his tail', pose: f => ({ front: true, hang: true, air: true, notail: true, armL: 1 + .3 * wave(f, 2), armR: 1 - .3 * wave(f, 2), dx: Math.round(2.4 * wave(f)), dy: 9, eye: f % 48 > 40 && f % 48 < 44 ? 'shut' : 'open' }), under: (d, f) => { const l = layer(), x = 34 + Math.round(2.4 * wave(f)); for (let i = 0; i <= 30; i++) { const t = i / 30; ell(l, 34 + (x - 34) * t * t + Math.sin(t * 6.2) * 1.6, 7 + 16 * t, 1.5, 1.5, GREEN); } ell(l, 31, 8, 3.6, 1.6, GREEN); stamp(d, l); } };
 /* rare surprises */
@@ -726,10 +767,11 @@ Object.assign(A, {
 const INTRO = 14;
 function planOf(a) { a = a.flip ? A[a.flip] : a; if (a.plan) return a.plan; const p = a.pose(20), n = a.live ? 0 : a.parts ? a.parts.length : a.prop ? 1 : 0, out = []; if (a.stash !== 'held' && (p.cap || p.helmet || p.phones || p.glasses || p.xmas)) out.push(['wear', 0, INTRO]); for (let i = 0; i < n; i++) out.push(['part', i, INTRO]); if (a.setup) out.push(['setup', 0, a.setup]); if (n && (a.loose || p.hold || (!p.paw && !p.pawR && p.arm === undefined && a.stash !== 'back'))) out.push(['settle', 0, 5]); out.total = out.reduce((n, q) => n + q[2], 0) || 1; return a.plan = out; }
 const inOf = a => (a.stash === 'held' || a.stash === 'melt' ? 0 : a.stash ? planOf(a).total : a.pop ? (a.pop > 1 ? a.pop : 5) : 0), outOf = a => (a.stash === 'in' ? 0 : a.stash === 'melt' ? INTRO : a.stash ? planOf(a).total : a.pop ? (a.pop > 1 ? a.pop : 5) : 0);
-const lengthOf = (id, loops = 1) => inOf(A[id]) + outOf(A[id]) + LOOP * loops;
+const loopOf = id => A[id].len || LOOP; // most are one round of 48 frames, a longer joke says so with `len`
+const lengthOf = (id, loops = 1) => inOf(A[id]) + outOf(A[id]) + loopOf(id) * loops;
 /* cut: the frame he was interrupted at. He puts the thing away the way it is right then, instead of jumping to the last frame first */
 const FREEZE = /^(work-|search-|build-|long-|wait-sign|done-card|play-ball|hold$|art$|fishing|sleep-cap|hang-read|hang-music)/;
-function at(id, n, loops = 1, cut) { const s = inOf(A[id]), e = outOf(A[id]), end = s + LOOP * loops; return n < s ? { f: 0, t: n / s } : n < end ? { f: (n - s) % LOOP, t: 1 } : { f: cut !== undefined && FREEZE.test(id) ? cut : LOOP - 1, t: e ? Math.max(0, 1 - (n - end + 1) / e) : 1 }; }
+function at(id, n, loops = 1, cut) { const s = inOf(A[id]), e = outOf(A[id]), N = loopOf(id), end = s + N * loops; return n < s ? { f: 0, t: n / s } : n < end ? { f: (n - s) % N, t: 1 } : { f: cut !== undefined && FREEZE.test(id) ? cut : N - 1, t: e ? Math.max(0, 1 - (n - end + 1) / e) : 1 }; }
 const setColour = c => { GREEN = c; };
 
 const itemBox = {};
@@ -747,7 +789,7 @@ const rollo = {
   id: 'rollo', name: 'Rollo', W, H, feet: { x: 34, y: 48 }, facing: 'left',
   anims: Object.fromEntries(Object.entries(A).map(([k, a]) => [k, { name: a.name, group: a.group, once: !!a.once, about: a.about }])),
   draw: (id, frame, opts = {}) => { const n = lengthOf(id), q = at(id, ((Math.floor(frame) % n) + n) % n, 1, opts.cut); return draw(id, q.f, { ...opts, t: q.t }); },
-  total: id => lengthOf(id), intro: id => inOf(A[id]), outro: id => outOf(A[id]), fps: () => FPS,
+  total: id => lengthOf(id), loop: loopOf, intro: id => inOf(A[id]), outro: id => outOf(A[id]), fps: () => FPS,
   states: { idle: 'idle-calm', thinking: 'think-slots', writing: 'work-pencil', tool: 'build-hammer', search: 'search-glass', subagents: 'wait-wave', waiting: 'wait-sign', done: 'done-cheer', failed: 'stuck-dizzy', asleep: 'sleep-cap', hungry: 'hungry', eating: 'eat', full: 'full', playing: 'play-ball', growing: 'grow', quiet: 'quiet' },
   items: Object.keys(ITEMS), item, setColour,
   little: { scale: .5, tints: ['#22d3ee', '#fbbf24', '#f472b6', '#a78bfa', '#fb7a5b'], states: { arriving: 'walk', searching: 'search-glass', reading: 'search-book', writing: 'work-pencil', coding: 'work-laptop', thinking: 'think-slots', result: 'hold', done: 'done-cheer', waiting: 'wait-hop', failed: 'stuck-dizzy', asleep: 'sleep-flat' } },

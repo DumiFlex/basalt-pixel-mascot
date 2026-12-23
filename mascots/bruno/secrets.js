@@ -20,6 +20,13 @@ const SCENES = {
     for (let i = 0; i < n && !got; i++) { const x = 40 + rnd(s.w - 80), spin = rnd(6) - 3; s.actor('yuzu', i === gold ? 3800 : 2600, t => ({ x, y: lerp(-20, on.y - 6, t), turn: Math.round(spin * t / (Math.PI / 2)) * Math.PI / 2, fade: Math.min(1, (1 - t) * 12) }), { gold: i === gold, onclick: at => { if (i === gold) got = at; return true; } }); await s.wait(330); } for (let i = 0; i < 24 && !got; i++) await s.wait(150);
     if (!got) { await s.play('chew'); return; } s.found(); s.burst(got.x, got.y, ['#ffc94d', '#fff3c4', '#ffb02e'], 22, 90); await s.play('party');
   },
+  /* he drives up, and the bird dances until he drives home */
+  cruise: async s => {
+    const p = s.pet, u = s.u, on = s.ground, x = p.x; if (s.still || on.x0 > 30 || on.x1 < s.w - 30) { await s.play('pullup'); return; }
+    await s.duck(); s.show(s.w + 90 * u, on.y); p.dir = -1; s.set('cruise'); await s.carry(Math.max(1600, (s.w - x) * 4), t => { p.x = lerp(s.w + 90 * u, x, 1 - (1 - t) ** 2); }); s.land(on, x); await s.play('pullup', { item: 'here' });
+  },
+  /* every step shakes the window, and then it is only a little one */
+  ripple: async s => { const r = s.play('ripple'); for (const [i, n] of [14, 20, 20, 18, 16, 16, 16].entries()) { await s.wait(n / 16 * 1000); s.shake(i < 5 ? 3 + i : 2); } await r; s.say('He is teething.', 3000); },
   wall: async s => { s.say('Good wall.', 3000); await s.play('idle', { cycles: 2 }); await s.play('hearts'); },
   space: async s => { s.say('He was up there too.', 4000); await s.play('ride'); },
 };

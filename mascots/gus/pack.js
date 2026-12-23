@@ -29,6 +29,7 @@ Object.assign(own, {
   thing: id => kit.crop(l => kit.ITEMS[id](l, 30, 50)),
   lifts: { run: 3, at: 18 },                                                       // his take-off: runs from frame 3, in the air from 18
   pranks: { chase: 4, wake: 3, fish: 3 }, grabs: .34,                               // what he starts with the others, and how far into `snatch` he has it
+  takesOver: { 'cobble:sword': 'steal-sword', 'rollo:magic': 'steal-magic', 'moby:orchestra': 'steal-opera', 'bruno:zen': 'steal-zen' },   // whose easter egg he barges into, and what he does there
   steals: .75,                                                                       // other people's things: he rather takes them than kicks them
   costume: 'bat', // what it wears among the heroes
   wear: [{ id: 'plain', name: 'Just feathers' }, { id: 'bow', name: 'Bow tie', level: 2 }, { id: 'tophat', name: 'Top hat', level: 2 }, { id: 'tie', name: 'Office tie', level: 3 }, { id: 'winter', name: 'Winter scarf', level: 3, season: 'winter' }, { id: 'santa', name: 'Santa hat', level: 4 }, { id: 'straw', name: 'Straw hat', level: 4 }, { id: 'bell', name: 'Little bell', level: 5 }, { id: 'sailor', name: 'Sailor hat', level: 5 }, { id: 'party', name: 'Party hat', level: 6 }, { id: 'crown', name: 'Crown', level: 8 }, { id: 'bee', name: 'Bee suit', level: 8 }, { id: 'bat', name: 'Hero of the night', level: 9 }],
@@ -36,6 +37,9 @@ Object.assign(own, {
   slots: LOOKS,
   dress: (outfit, colour) => ({ outfit, colour }),
   secrets: [
+    { id: 'father', name: 'Somebody\'s father', hint: 'He breathes a bit heavily today' }, { id: 'nils', name: 'All the way to the north', hint: 'A very small boy wants to see the country' }, { id: 'roll', name: 'Never going to give you up', hint: 'You know the rules, and so does he' }, { id: 'door', name: 'Here is Gus', hint: 'The door is locked. That will not stop him' },
+    { id: 'crane', name: 'The crane kick', hint: 'If he does it right, nobody can defend' }, { id: 'ring', name: 'His precious', hint: 'One ring to honk them all' }, { id: 'flappy', name: 'One more try', hint: 'Mind the gap' }, { id: 'singin', name: 'Singing in the puddles', hint: 'What a glorious feeling' },
+    { id: 'road', name: 'Make way', hint: 'Somebody small has to cross the road' }, { id: 'kong', name: 'King of the skyline', hint: 'He climbed the tallest building he could find' }, { id: 'scream', name: 'A very famous painting', hint: 'It hangs in Oslo, usually without a goose' },
     { id: 'thief', name: 'He has your pointer', hint: 'Do not leave things lying around', play: SCENES.thief }, { id: 'window', name: 'Home delivery', hint: 'He found it on the internet' }, { id: 'knife', name: 'Nobody knows where he got it', hint: 'Everybody stay calm' }, { id: 'crate', name: 'Just a box', hint: 'Nothing to see here' },
     { id: 'mirror', name: 'What he sees in the mirror', hint: 'He is very sure of himself' }, { id: 'ballet', name: 'Swan for a day', hint: 'He has always wanted to dance' }, { id: 'wingman', name: 'Talk to me, goose', hint: 'He has a need for speed' }, { id: 'sling', name: 'Launched at the pigs', hint: 'They took the eggs' },
     { id: 'reeds', name: 'It is laughing at you', hint: 'Something hides in the reeds' }, { id: 'golden', name: 'The golden egg', hint: 'An old story, and he is in it', play: SCENES.clutch }, { id: 'migrate', name: 'Wrong flock', hint: 'Every autumn they fly past', play: SCENES.migrate }, { id: 'choir', name: 'The choir', hint: 'They have been practising', play: SCENES.choir },

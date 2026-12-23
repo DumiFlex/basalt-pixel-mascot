@@ -20,7 +20,7 @@ A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. He walks on whatev
 
 <p><img src="mascots/rollo/gifs/hello.gif" width="250" alt="Saying hello"> <img src="mascots/rollo/gifs/work-laptop.gif" width="250" alt="At a laptop"> <img src="mascots/rollo/gifs/hang-gum.gif" width="250" alt="Bubble gum, upside down"></p>
 
-There are 142 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
+There are 146 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
 
 ## Bruno
 
@@ -28,7 +28,7 @@ A capybara, and the bird that lives on him. He does the lying down, the bird doe
 
 <p><img src="mascots/bruno/gifs/work.gif" width="250" alt="The bird types"> <img src="mascots/bruno/gifs/bath.gif" width="250" alt="A hot bath"> <img src="mascots/bruno/gifs/crew.gif" width="250" alt="Giving the little ones a lift"></p>
 
-There are 100 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bruno/gifs).
+There are 117 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bruno/gifs).
 
 ## Gus
 
@@ -36,7 +36,7 @@ A goose. He knows what he did.
 
 <p><img src="mascots/gus/gifs/honk.gif" width="250" alt="Honking"> <img src="mascots/gus/gifs/window.gif" width="250" alt="Dragging in a window"> <img src="mascots/gus/gifs/crew.gif" width="250" alt="Marching with the goslings"></p>
 
-There are 101 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
+There are 116 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
 
 ## Moby
 
@@ -44,7 +44,7 @@ A small whale. Everything you lose is probably in him.
 
 <p><img src="mascots/moby/gifs/spout.gif" width="250" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="250" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="250" alt="With his pod"></p>
 
-There are 107 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
+There are 120 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
 
 ## In DeepSeek Harness
 
