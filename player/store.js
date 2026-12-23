@@ -8,6 +8,7 @@
      coins, owns(pet, kind, id), priceOf(thing), buy(pet, kind, id)   the purse; kind is 'wear', 'colours' or 'foods'
      award(id)  gives every mascot what its pack has with `reward: id`, for good; true when that was new
      starter   you begin with one mascot of your choice, and the others move in later: met, choose(id), room, next
+     cast      more mascots who can't be had here, but may drop by in a scene of somebody else
      quakes()  the element that shakes when something heavy lands (the setting "shake")
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
 import {
@@ -50,6 +51,7 @@ export function createMascots({
   still,
   quakes,
   starter = false,
+  cast = [],
 }) {
   packs = [...packs];
   /* the ones people added themselves live here without waiting for room */
@@ -316,6 +318,7 @@ export function createMascots({
       const w = (s.world = new World({
         layer,
         packs,
+        cast,
         places,
         settings: s.settings,
         save: s.save,

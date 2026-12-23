@@ -25,6 +25,7 @@ const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - 
    wet, happy, closed, squeeze, heart ---- */
 const HEART = 'M0 17 C-26 0 -20 -18 -8 -17 C-3 -17 0 -13 0 -9 C0 -13 3 -17 8 -17 C20 -18 26 0 0 17Z';
 function eye(m, st, x, y, r, side, k) {
+  if (m.eye) return m.eye(st, x, y, r, side, k);          // square ones, or lights on a screen
   const ink = m.ink, skin = m.skins(st)[1], ball = `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
   const shut = ['happy', 'closed', 'squeeze'].includes(k.kind), a = r * .95;
   let s = m.turrets ? oval(x, y, r + 4, r + 4, m.skins(st)[1], { s: ink }) : '';

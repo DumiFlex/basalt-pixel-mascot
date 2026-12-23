@@ -23,6 +23,8 @@ import {
   roomAt,
   roomFor,
   wearing,
+  RIVALS,
+  bondOf,
 } from '../player/rules.js';
 import { achievementsFor, collect } from '../player/book.js';
 import { unitOf } from '../player/util.js';
@@ -471,4 +473,10 @@ test('a reward comes only with its award, and stays', () => {
   const early = make(packs.map(p => ({ ...p, wear: p.wear.filter(w => !w.reward) })));
   assert.equal(early.award('shared'), false);
   assert.ok(has(cleanSave(early.save, list)));
+});
+
+test('two of them start as rivals, and can still make up', () => {
+  assert.ok(bondOf({ bonds: {} }, 'brick|nimbo') <= RIVALS);
+  assert.equal(bondOf({ bonds: { 'brick|nimbo': 6 } }, 'brick|nimbo'), 6);
+  assert.equal(bondOf({ bonds: {} }, 'bruno|gus'), 0);
 });

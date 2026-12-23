@@ -7,6 +7,7 @@ import { starter } from '../tools/starter.mjs';
 import { reach } from '../player/book.js';
 import { PRANKS } from '../player/pranks.js';
 import { PLAYS } from '../player/plays.js';
+import { PESKY } from '../player/pesky.js';
 import { TWISTS } from '../player/twists.js';
 
 const STATES = [
@@ -64,10 +65,16 @@ for (const p of [...packs, (await starter()).pack])
       }
     });
     await t.test('what it starts with the others', () => {
-      for (const id in p.pranks || {}) assert.ok((PRANKS[id] || PLAYS[id])?.lead({ pack: p }), `no scene called ${id}`);
+      for (const id in p.pranks || {})
+        assert.ok((PRANKS[id] || PLAYS[id] || PESKY[id])?.lead({ pack: p }), `no scene called ${id}`);
       if (p.fishes) {
         p.fishes.first.forEach(known);
         assert.ok(p.states.catch && p.states.robbed && p.fishes.item && p.fishes.at);
+      }
+      if (p.charges) {
+        known(p.charges.play);
+        known(p.charges.cut);
+        drawn(p.thing(p.charges.item).px, p.thing(p.charges.item).w, p.thing(p.charges.item).h);
       }
       assert.ok((p.heavy || 0) >= 0 && (p.heavy || 0) <= 1);
       assert.ok(p.states.slip, 'nothing for "slip"');

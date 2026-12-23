@@ -27,6 +27,8 @@ const OWN = {
   bruno: { yuzu: 'Unbothered', spa: 'Hot spring' },
   gus: { honk: 'Honk', knife: 'Knife' },
   moby: { spout: 'Fountain', gulp: 'Gulp' },
+  brick: { snap: 'Snap', wall: 'Talking to a wall' },
+  nimbo: { rain: 'Raining', crash: 'Crashed' },
 };
 export const MASCOTS = Object.keys(OWN);
 export const emojisOf = id => ({ ...MOODS, ...OWN[id] });

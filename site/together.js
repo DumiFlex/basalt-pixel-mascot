@@ -1,8 +1,8 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=51';
-import { sounds } from './sounds.js?v=51';
-import { TOGETHER } from './friends.js?v=51';
+import { portrait } from './wardrobe.js?v=52';
+import { sounds } from './sounds.js?v=52';
+import { TOGETHER } from './friends.js?v=52';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -105,9 +105,16 @@ const here = () => world.pets.filter(p => !p.gone),
         ['Swap a hat', 'hat'],
         ['Snatch a snack', 'tongue'],
         ['Get even with Gus', 'revenge'],
+        ['Stand in the way', 'block'],
+        ['Pull the plug', 'unplug'],
+        ['Rain on somebody', 'soak'],
+        ['Give a small shock', 'shock'],
+        ['Tap and hide', 'behind'],
+        ['Shove somebody along', 'shove'],
         ['Roll the boulder', 'boulder', true],
         ['Let the yarn loose', 'yarn', true],
         ['Flood the place', 'flood', true],
+        ['Settle who was first', 'rival', true],
       ],
     ],
   ];
@@ -122,6 +129,7 @@ const LEADS = {
   boulder: 'cobble',
   yarn: 'rollo',
   flood: 'bruno',
+  rival: 'brick',
   hat: 'gus',
   revenge: 'gus',
   fountain: 'moby',
@@ -129,6 +137,10 @@ const LEADS = {
   ride: 'bruno',
   story: 'cobble',
   tongue: 'rollo',
+  block: 'brick',
+  unplug: 'brick',
+  soak: 'nimbo',
+  shock: 'nimbo',
 };
 async function start(id, secret) {
   const lead = LEADS[id],
@@ -136,6 +148,7 @@ async function start(id, secret) {
   if (lead && !l.includes(lead)) mascots.set({ pets: ids.filter(x => l.includes(x) || x === lead) });
   for (let i = 0; lead && i < 20 && !(mascots.pet(lead) && !mascots.pet(lead).gone && !mascots.pet(lead).busy); i++)
     await new Promise(ok => setTimeout(ok, 250));
+  if (['rival', 'unplug'].includes(id) && !mascots.settings.pets.includes('nimbo')) mascots.set({ pets: ids.filter(x => mascots.settings.pets.includes(x) || x === 'nimbo') });
   if (secret) mascots.pet(lead)?.secret(id);
   else world.together.play(id, ['party', 'heroes', 'race', 'snow'].includes(id) ? one(here().filter(p => !p.held)) : null, true);
 }
@@ -191,6 +204,8 @@ const WHO = {
     bruno: ['bruno.html', 'A capybara, and the bird that lives on him. Nothing upsets either of them.'],
     gus: ['gus.html', 'A goose. Most of the trouble below is his.'],
     moby: ['moby.html', 'A small whale who has swallowed most of what you lost. He sings.'],
+    brick: ['brick.html', 'Our take on Claude: a block of clay. He was here first.'],
+    nimbo: ['nimbo.html', 'Our take on ChatGPT: a cloud with a face on a screen. He was here first, too.'],
   },
   TIES = [
     ['Gus chases people', 'Rollo turns invisible, Cobble stomps, and Bruno does not move at all.', 'chase'],
@@ -206,6 +221,11 @@ const WHO = {
     ['Bruno runs the bath', 'Room for everybody, and it gets warmer when Cobble sits in it.', 'bath'],
     ['Gus likes your hat', 'It is his hat now.', 'hat'],
     ['Cobble tells stories', 'He falls asleep before the scary part. His shadow does not.', 'story'],
+    ['Brick and Nimbo were both here first', 'They argue, they sulk, and then they dance. It changes nothing.', 'rival', true],
+    ['Brick pulls the plug', 'Nimbo is charging. Then he is not.', 'unplug'],
+    ['Brick stands in the way', 'There is no way round him, and no way over him either. Cobble does not ask.', 'block'],
+    ['Nimbo rains on people', 'Most of them run. Brick goes soft, and the ones who love water spoil it.', 'soak'],
+    ['Nimbo shakes hands', 'It is a shock, unless you are made of stone or clay.', 'shock'],
     ['The boulder is loose', 'They run, jump over it, or get knocked flat.', 'boulder', true],
   ];
 const movers = [];

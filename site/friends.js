@@ -1,5 +1,5 @@
 /* What each mascot's page says and shows behind him. The page itself is friend.js and works the same for all of them. */
-import { scene as columns, setup as knock } from './columns.js?v=51';
+import { scene as columns, setup as knock } from './columns.js?v=52';
 const hash = n => {
   const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
   return v - Math.floor(v);
@@ -172,6 +172,79 @@ const moby = p => {
     p.box('#6c5b4f', x, y + 1, 3, 1);
   }
 };
+/* the yard of a brickworks at dusk: a kiln, a chimney, and a wall that nobody has finished */
+const brick = p => {
+  sky(p, ['#1b2038', '#263257', '#34507a', '#4a7391', '#7ba0a0']);
+  stars(p, '#6b83ad', '#f4ecd8');
+  disc(p, '#fdf3cf', p.w * 0.3, p.base * 0.2, 9);
+  tops(p, '#2f4a63', 0.6, 17, 8, 12);
+  const rows = (x, y, w, h, c, dark) => {
+    p.box(c, x, y, w, h);
+    for (let j = 0; j < h; j += 4) {
+      p.box(dark, x, y + j + 3, w, 1);
+      for (let i = (j / 4) % 2 ? 3 : 7; i < w; i += 8) p.box(dark, x + i, y + j, 1, 3);
+    }
+  };
+  /* the chimney, with what is left of today's smoke */
+  const cx = Math.round(p.w * 0.79),
+    top = Math.round(p.base * 0.26);
+  for (let i = 0; i < 9; i++) p.box(i % 2 ? '#5d7f98' : '#6c8ea4', cx + 2 + i * 4 + hash(i) * 3, top - 5 - i * 2.4, 6 + i, 3);
+  rows(cx, top, 10, Math.round(p.base * 0.57), '#5a4a5c', '#473a4c');
+  p.box('#746076', cx - 1, top, 12, 2);
+  /* the kiln */
+  const kx = Math.round(p.w * 0.7),
+    ky = Math.round(p.base * 0.82);
+  for (let j = 0; j < 24; j++) {
+    const half = Math.round(20 * Math.sqrt(1 - ((24 - j) / 25) ** 2));
+    p.box(j % 4 === 3 ? '#4f3c4a' : '#66505c', kx - half, ky - 24 + j, half * 2, 1);
+  }
+  for (let j = 0; j < 11; j++) {
+    const half = Math.round(6 * Math.sqrt(1 - ((11 - j) / 12) ** 2));
+    p.box(j < 5 ? '#ffb347' : '#ffe08a', kx - half, ky - 11 + j, half * 2, 1);
+  }
+  /* sand, and light from the oven on it */
+  p.box('#8f7a68', 0, p.base * 0.82, p.w, p.h);
+  p.box('#b39c84', 0, p.base * 0.82, p.w, 1);
+  p.box('#c79a63', kx - 11, p.base * 0.82 + 1, 22, 1);
+  p.box('#a98a66', kx - 15, p.base * 0.82 + 3, 30, 1);
+  /* the wall goes up in steps, and stops */
+  for (let i = 0; i < 6; i++) rows(0, Math.round(p.base * 0.9) - 4 - i * 4, Math.round(p.w * 0.2) - i * 9 + (i % 2) * 4, 4, '#4d6076', '#3b4b60');
+  p.box('#d9d2c4', Math.round(p.w * 0.2) + 6, p.base * 0.9 - 2, 9, 2);
+  for (let i = 0; i < p.w / 16; i++) p.box(i % 3 ? '#7a6656' : '#c0aa90', hash(i + 61) * p.w, p.base * (0.86 + hash(i + 62) * 0.12), 2, 1);
+};
+/* over the roofs, when the lights go on */
+const nimbo = p => {
+  sky(p, ['#3a2850', '#6b3a62', '#a85068', '#dd7d68', '#f3b27c']);
+  stars(p, '#8a6590', '#ffe9c9');
+  disc(p, '#ffe3a6', p.w * 0.26, p.base * 0.56, 13);
+  const houses = (c, lit, top, wide, seed, some) => {
+    for (let x = -4, i = 0; x < p.w; i++) {
+      const w = wide + Math.round(hash(i + seed) * wide),
+        y = Math.round(p.base * (top + hash(i + seed + 50) * 0.16));
+      p.box(c, x, y, w, p.h);
+      if (hash(i + seed + 9) > 0.6) p.box(c, x + Math.round(w / 2), y - 9, 1, 9);
+      for (let a = 3; a < w - 3; a += 4) for (let b = 4; y + b < p.base; b += 6) if (hash(i * 31 + a * 7 + b + seed) < some) p.box(lit, x + a, y + b, 2, 3);
+      x += w + (hash(i + seed + 3) > 0.7 ? 3 : 0);
+    }
+  };
+  houses('#8d4a66', '#f0a070', 0.5, 13, 3, 0.18);
+  houses('#54345a', '#ffc978', 0.62, 17, 40, 0.3);
+  /* the roof he stands on: gravel, a mast full of dishes, and somebody's washing */
+  p.box('#33294a', 0, p.base * 0.88, p.w, p.h);
+  p.box('#5a4770', 0, p.base * 0.88, p.w, 2);
+  const mx = Math.round(p.w * 0.8),
+    my = Math.round(p.base * 0.88);
+  p.box('#241c38', mx, my - 42, 2, 42);
+  for (const [y, w] of [[40, 15], [35, 11], [30, 7]]) p.box('#241c38', mx + 1 - Math.floor(w / 2), my - y, w, 1);
+  disc(p, '#241c38', mx - 5, my - 20, 4);
+  disc(p, '#cdbfd8', mx - 6, my - 20, 3);
+  p.box('#ff5d73', mx, my - 44, 2, 2);
+  const lx = Math.round(p.w * 0.06);
+  p.box('#241c38', lx, my - 20, 1, 20);
+  p.box('#241c38', lx + 42, my - 20, 1, 20);
+  p.box('#cdbfd8', lx, my - 19, 43, 1);
+  for (const [i, c] of ['#f4efe6', '#e88a8a', '#8fd0c8', '#f4d58a'].entries()) p.box(c, lx + 4 + i * 10, my - 18, 6, 6 + (i % 2) * 3);
+};
 /* a hill above the town, on an evening in winter: room for everybody */
 const everybody = p => {
   sky(p, ['#141430', '#20204a', '#35305f', '#584374', '#8a5f7f']);
@@ -298,6 +371,30 @@ export const FRIENDS = {
       'Finished. I held my breath the whole time.',
       'It works. I would celebrate, but the ceiling gets wet.',
       'Solved. If anything is missing, ask me again tomorrow.',
+    ],
+  },
+  brick: {
+    scene: brick,
+    hello: 'Hello. I am a brick. That is most of it.',
+    helpers: 'Calling the small blocks',
+    answers: [
+      'Done. I put it down where it belongs, and it is straight.',
+      'I built it. Then I leaned on it. It holds.',
+      'One brick after another. That was the whole trick.',
+      'It was crooked. It is not crooked now.',
+      'Finished. If it falls over, it was not me. If it stands, it was.',
+    ],
+  },
+  nimbo: {
+    scene: nimbo,
+    hello: 'Hello. Everything you own is in me. No pressure.',
+    helpers: 'Splitting into smaller clouds',
+    answers: [
+      'Done, with a chance of light bugs towards the evening.',
+      'I ran it. On whose computer is a long story.',
+      'Uploaded. It is up here with me now.',
+      'It works. I turned it off and on again, and then it was scared of me.',
+      'All clear. Fifteen degrees, and no errors from the west.',
     ],
   },
 };

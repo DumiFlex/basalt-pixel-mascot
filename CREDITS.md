@@ -8,6 +8,8 @@ The mascots love films, games, old stories and memes, and it shows. Every drawin
 
 - Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project.
 - Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek.
+- Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic.
+- Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI.
 
 ## Tricks inspired by others
 
@@ -21,5 +23,7 @@ The mascots love films, games, old stories and memes, and it shows. Every drawin
 - **Bruno**: My Neighbour Totoro, Forrest Gump, the Great Wave off Kanagawa, the Mona Lisa, Up, Tetris, 2001: A Space Odyssey, Lady and the Tramp, Jurassic Park, the Trojan Horse, the "This is fine" comic by KC Green, Titanic, The Lion King, Baywatch, Westerns, the Great Sphinx of Giza, the "OK I pull up" capybara meme (after a song by Don Toliver). The iron suits are a nod to Iron Man, the frog suits to Super Mario Bros. 3.
 - **Gus**: The Godfather, The Wonderful Adventures of Nils, Rick Astley, The Shining, The Karate Kid, The Lord of the Rings, Flappy Bird, Singin' in the Rain, Make Way for Ducklings, King Kong, The Scream, Metal Gear Solid, Swan Lake, Top Gun, Angry Birds, Duck Hunt, The Ugly Duckling, Aesop's goose with the golden eggs. "Hero of the night" is a nod to Batman.
 - **Moby**: Moby-Dick, Jonah, The Hitchhiker's Guide to the Galaxy, Free Willy, the Fail Whale, Nyan Cat, the 52-hertz whale, Tetris, Godzilla, Finding Nemo, Pixar's lamp, The Karate Kid, My Neighbour Totoro, Lady and the Tramp, Dune, Star Trek IV. "Big green smasher" is a nod to the Hulk, "Yellow submarine" to the Beatles.
+- **Brick**: the pyramids, Jenga, Ghost, the clay tablet about the bad copper of Ea-nasir, the Terracotta Army, Morph, Toy Story, Dalí's melting clocks, "Crab Rave" by Noisestorm, Cast Away, The Wizard of Oz, Pink Floyd's The Wall, Super Mario Bros., the Golem of Prague, Rodin's The Thinker, MC Hammer, Rubik's Cube, Portal, the anvils of old cartoons.
+- **Nimbo**: Clippy, the blue screen, dial-up modems, CAPTCHAs, 2001: A Space Odyssey, Terminator 2, Laputa: Castle in the Sky, the flying cloud of Dragon Ball, Zeus, Benjamin Franklin's kite, Back to the Future, Twister, Mary Poppins, Wordsworth's "Daffodils", Snake, Van Gogh's The Starry Night.
 
 Something of yours is in here and you would like it credited differently, or gone? Open an issue.

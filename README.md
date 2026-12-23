@@ -4,7 +4,7 @@
 
 Small living mascots, drawn in code. No images, no libraries.
 
-See **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)** and **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)** live, or **[everybody at once](https://dumiflex.github.io/pixel-mascots/together.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
+See **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)** and **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** live, or **[everybody at once](https://dumiflex.github.io/pixel-mascots/together.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
 
 ## Cobble
 
@@ -45,6 +45,22 @@ A small whale, based on the DeepSeek whale. Everything you lose is probably in h
 <p><img src="mascots/moby/gifs/spout.gif" width="200" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="200" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="200" alt="With his pod"></p>
 
 There are 123 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
+
+## Brick
+
+Our take on Claude: a small block of clay. He was here first, says Brick.
+
+<p><img src="mascots/brick/gifs/click.gif" width="200" alt="Snapping his pincers"> <img src="mascots/brick/gifs/pottery.gif" width="200" alt="At the potter's wheel, with help"> <img src="mascots/brick/gifs/crew.gif" width="200" alt="With the small blocks"></p>
+
+There are 127 animations, each also a GIF in [`mascots/brick/gifs/`](mascots/brick/gifs).
+
+## Nimbo
+
+Our take on ChatGPT: a cloud with a face on a screen. He was here first, says Nimbo.
+
+<p><img src="mascots/nimbo/gifs/drizzle.gif" width="200" alt="A light drizzle"> <img src="mascots/nimbo/gifs/thunder.gif" width="200" alt="One thunderclap"> <img src="mascots/nimbo/gifs/crew.gif" width="200" alt="With the small clouds"></p>
+
+There are 131 animations, each also a GIF in [`mascots/nimbo/gifs/`](mascots/nimbo/gifs).
 
 ## Your own
 
@@ -115,7 +131,7 @@ node tools/emojis.js gus                        # his emojis again
 
 ## Credits
 
-Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek.
+Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI.
 
 Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. Many easter eggs and costumes are a nod to films, games and memes, all in our own drawings: see the [credits](CREDITS.md).
 

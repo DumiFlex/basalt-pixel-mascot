@@ -28,7 +28,7 @@ Object.assign(own, {
   ],
   thing: id => kit.crop(l => kit.ITEMS[id](l, 30, 50)),
   lifts: { run: 3, at: 18 },                                                       // his take-off: runs from frame 3, in the air from 18
-  pranks: { chase: 4, wake: 3, fish: 3, hat: 3 }, grabs: .34,                               // what he starts with the others, and how far into `snatch` he has it
+  pranks: { chase: 4, wake: 3, fish: 3, hat: 3 }, loves: ['rain'], grabs: .34,                               // what he starts with the others, and how far into `snatch` he has it
   copies:    { 'cobble:sword': 'steal-sword', 'rollo:magic': 'steal-magic', 'moby:orchestra': 'steal-opera', 'bruno:zen': 'steal-zen' },   // whose easter egg he has a version of his own of, after he has watched it
   steals: .75,                                                                       // other people's things: he rather takes them than kicks them
   costume: 'bat', // what it wears among the heroes

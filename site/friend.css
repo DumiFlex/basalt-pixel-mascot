@@ -32,6 +32,10 @@
 .friend[data-mascot='moby'] { --bg: #131d30; --s1: #1a273f; --s2: #253653; --line: #3a5075; --ink: #edf4fd; --mut: #aebfd6; --lava: #7cc4ff; --gold: #ffe08a; --on: #22579c; }
 .friend[data-mascot='together'] { --bg: #1a1a30; --s1: #22223e; --s2: #30305a; --line: #48487a; --ink: #f4f2fc; --mut: #bcb9d6; --lava: #ffc56b; --on: #6a4a9c; }
 .friend[data-mascot='together'] .stage { height: min(620px, 78vh); }
+.friend[data-mascot='brick'] { --bg: #241b20; --s1: #2e2329; --s2: #40313a; --line: #604a55; --ink: #fbf0ea; --mut: #cfb8b4; --lava: #f59a78; --on: #94432b; }
+.friend[data-mascot='nimbo'] { --bg: #1d1a33; --s1: #262244; --s2: #353060; --line: #504a88; --ink: #f1f1fd; --mut: #b9b7dc; --lava: #9db0ff; --on: #4353b8; }
+.surprise.brick span { top: 84px; text-shadow: 3px 0 #45202a, 0 3px #45202a; }
+.surprise.nimbo span { top: 80px; text-shadow: 3px 0 #2a2350, 0 3px #2a2350, -3px 0 #2a2350, 0 -3px #2a2350; }
 .surprise.moby span { top: 90px; text-shadow: 3px 0 #17305c, 0 3px #17305c; }
 #who canvas { height: 32px; }
 .crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 28px 24px; margin-top: 26px; }

@@ -59,11 +59,13 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `animator.js`           | Plays the drawings and changes smoothly between them     |
 | `scene.js`              | The stage for secrets                                    |
 | `sound.js`              | Makes the sounds and decides when one is heard           |
-| `speaker.js`            | The loudspeaker for a sound switch, as an svg path        |
+| `speaker.js`            | The loudspeaker for a sound switch, as an svg path       |
 | `plays.js`, `twists.js` | More scenes for several, and other endings for secrets   |
 | `water.js`              | Water over the page                                      |
 | `together.js`           | What they do with each other                             |
+| `pesky.js`              | What they do to annoy each other                         |
 | `pranks.js`             | What they do to each other because of what they are like |
+| `visitor.js`            | Another mascot who comes by for a scene                  |
 | `little.js` `things.js` | Helpers, things, food and the ball                       |
 | `rules.js` `book.js`    | Levels, saving, secrets and achievements, without a page |
 | `icons.js`              | The pictures of the achievements                         |

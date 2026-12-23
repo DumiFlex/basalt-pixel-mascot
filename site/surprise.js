@@ -85,7 +85,26 @@ const SURPRISES = (() => {
     if (p.pop >= 0) { const q = p.pop, high = Math.min(16, q * 4); for (let j = 0; j < high && y0 - j > 0; j++) box(cx - 1, y0 - j, 2, 1, j % 3 ? '#8cd0f5' : '#e6f7ff'); for (const k of [-1, 1]) for (let i = 1; i < 9; i++) box(cx + k * i * 1.6, y0 - high + i * i * .22 * (q / 6), 2, 2, i % 2 ? '#e6f7ff' : '#8cd0f5'); }
     box(1, line, w - 2, h - line - 1, INK); box(2, line, w - 4, h - line - 2, '#2f6b94'); for (let x = 2; x < w - 2; x++) { const v = Math.round(Math.sin((x + p.f) / 4)); box(x, line - 1 + v, 1, 2 - v, '#8cc7dd'); } box(2, h - 5, w - 4, 3, '#24557c'); for (const [x, y] of [[9, 31], [24, 36], [43, 32], [55, 35]]) box(x, y, 5, 1, '#5fa5c6');
   };
-  const draw = { cobble, rollo, bruno, gus, moby };
+  /* Brick: a low wall, and one of the bricks is him. He pushes up out of it, and a click knocks the dust off */
+  const brick = p => {
+    const { w, h, box } = p, up = Math.round(12 * p.up) + (p.wig > 0 ? p.wig % 3 : 0), one = (x, y, a, c, light, dark) => { box(x, y, a, 9, INK); box(x + 1, y + 1, a - 2, 7, c); box(x + 1, y + 1, a - 2, 1, light); box(x + 1, y + 7, a - 2, 1, dark); };
+    const y = 15 - up, x = 20; box(x + 1, y, 24, 20, INK); box(x, y + 1, 26, 18, INK); box(x + 1, y + 1, 24, 18, '#d97757'); box(x + 2, y + 1, 22, 1, '#f2a283'); box(x + 23, y + 3, 2, 16, '#b4553a');
+    for (const a of [x + 6, x + 16]) { if (p.wig > 6) box(a, y + 7, 4, 1, INK); else { box(a + p.look, y + 5, 3, 5, INK); box(a + p.look, y + 5, 1, 2, '#fff'); } }
+    if (up > 5) for (const [a, k] of [[x - 5, 1], [x + 26, -1]]) { const b = 17 - Math.round(up / 2); box(a, b, 5, 7, INK); box(a + 1, b + 1, 3, 5, '#d97757'); box(a + 2, b - 2 + (p.f % 8 < 4 ? 1 : 0), 1, 3, INK); box(a + 2 - 2 * k, b - 1, 1, 2, INK); }
+    for (const [a, b, d] of [[1, 24, 16], [16, 24, 17], [32, 24, 17], [48, 24, 17], [1, 32, 9], [9, 32, 17], [25, 32, 17], [41, 32, 17], [57, 32, 8]]) one(a, b, d, '#8b6f80', '#ad90a0', '#6a5263');
+    if (p.pop >= 0) for (let i = 0; i < 12; i++) box(33 + Math.cos(i * 2.4) * (4 + p.pop * 2.4), 22 - Math.abs(Math.sin(i * 1.7)) * p.pop * 2.2 + p.pop * p.pop * .12, 2, 2, ['#f2a283', '#d97757', '#fff6e6'][i % 3]);
+  };
+  /* Nimbo: an old computer that he lives in. He looks out of the top, and a click makes it rain */
+  const nimbo = p => {
+    const { w, h, box } = p, up = Math.round(13 * p.up) + (p.wig > 0 ? p.wig % 3 : 0), y = 14 - up, on = p.pop >= 0;
+    for (const [c, g] of [[INK, 1], ['#8196f3', 0]]) for (const [a, b, d, e] of [[20, 6, 27, 14], [23, 2, 12, 8], [32, 0, 12, 10], [17, 9, 33, 8]]) { box(a - g + 1, y + b - g, d + g * 2 - 2, e + g * 2, c); box(a - g, y + b - g + 1, d + g * 2, e + g * 2 - 2, c); }
+    box(25, y + 3, 6, 1, '#c3d0ff'); box(34, y + 1, 6, 1, '#c3d0ff'); box(24, y + 7, 19, 10, INK); box(25, y + 8, 17, 8, '#1b2150');
+    for (const a of [28, 36]) { if (p.wig > 6 || on) box(a, y + 11, 3, 1, '#8ff0ff'); else box(a + p.look, y + 10, 3, 4, '#8ff0ff'); }
+    if (on) for (let i = 0; i < 9; i++) box(5 + i * 7, (p.pop * 4 + i * 11) % 24, 1, 3, '#8fd6ff');
+    box(9, 22, 48, 16, INK); box(8, 23, 50, 14, INK); box(9, 23, 48, 14, '#cfc6b8'); box(9, 23, 48, 1, '#f0e8da'); box(9, 35, 48, 2, '#a1978a'); box(50, 26, 4, 2, '#8a8074'); box(50, 32, 2, 2, p.f % 10 < 5 || p.up ? '#5de08a' : '#3a8a5a'); box(12, 26, 1, 8, '#a1978a'); box(14, 26, 1, 8, '#a1978a');
+    box(6, 38, 54, 3, INK); box(7, 39, 52, 1, '#a1978a');
+  };
+  const draw = { cobble, rollo, bruno, gus, moby, brick, nimbo };
   return { draw };
 })();
 /* press: what a click does. still: no movement for people who asked for none. who: whose page this is */

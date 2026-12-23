@@ -18,7 +18,7 @@ Object.assign(own, {
   },
   moves: Object.fromEntries([['walk'], ['run'], ['carry'], ['sneak'], ['roll', { level: 2 }], ['fly', { level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   lifts: { at: 9 },                                                               // his take-off: in the air from frame 9
-  heavy: .5, pranks: { lullaby: 4, fountain: 3 },                                                // what he starts with the others
+  heavy: .5, pranks: { lullaby: 4, fountain: 3 }, loves: ['rain'],                                                // what he starts with the others
   foods: [{ id: 'shrimp', name: 'Shrimp', eat: 'eat' }, { id: 'krill', name: 'Bowl of krill', eat: 'eat-krill' }, { id: 'kelp', name: 'Kelp', eat: 'eat-kelp' }, { id: 'fish', name: 'Fish', eat: 'eat-fish' }, { id: 'sushi', name: 'Sushi', eat: 'eat-sushi', rarity: 'common' }, { id: 'cone', name: 'Ice cream', eat: 'eat-cone', rarity: 'uncommon' }].map(f => ({ ...f, skip: true })),
   things: [
     { id: 'shell', name: 'Seashell', use: 'listen', quick: true }, { id: 'bottle', name: 'Message in a bottle', use: 'stare', says: true }, { id: 'boat', name: 'Toy boat', use: 'boat', quick: true }, { id: 'duck', name: 'Rubber duck', use: 'duck', quick: true }, { id: 'ball', name: 'Beach ball', use: 'ball', quick: true },

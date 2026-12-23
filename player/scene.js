@@ -5,6 +5,7 @@ import { NEVER, crisp, ease, el, lerp, now, cellOf } from './util.js';
 import { one, clamp } from './rules.js';
 import { paint } from './animator.js';
 import { Little } from './little.js';
+import { Visitor } from './visitor.js';
 import { GROUP } from './together.js';
 import { Water } from './water.js';
 
@@ -142,6 +143,30 @@ export class Scene {
   }
   gather(guests, free) {
     return this._(this.world.together.gather(this, guests, free));
+  }
+  /* Another mascot who isn't here (one of `packs` or `cast`) comes by for this scene, see visitor.js. It stops beside this one, on the side
+     with more room, and leaves when the scene ends. free: room between them, in drawn pixels, less when there is little. Null when it can't come. */
+  async visit(id, free = 20) {
+    const w = this.world,
+      pack = [...w.packs, ...w.cast].find(p => p.id === id),
+      me = this.pet;
+    if (!pack || w.pets.some(p => p.id === id)) return null;
+    const bodies = 2 * me.half + pack.body.w * this.u,
+      s = w.together.stage(me, bodies + free * 3 * this.u);
+    free = clamp((s.x1 - s.x0 - bodies) / 3 / this.u, 4, free); // as much beside them as between them, for their arms
+    const room = free * this.u,
+      need = bodies + room * 3 - me.half,
+      apart = me.half + room + (pack.body.w / 2) * this.u,
+      side = me.x > (s.x0 + s.x1) / 2 ? -1 : 1,
+      spot = clamp(me.x, s.x0 + (side < 0 ? need - room : me.half + room), s.x1 - (side > 0 ? need - room : me.half + room));
+    if (me.key !== s.key) await this.jump(s, spot);
+    else await this.walk(spot);
+    me.dir = side;
+    me.loop(me.idle());
+    const v = new Visitor(w, pack, s.key);
+    this.extras.add(v);
+    await this._(v.arrive(me.x + side * apart, side));
+    return v;
   }
   /* Something it does to somebody else, from pranks.js: chase, wake, fish, ice, lullaby, tower, campfire. False when nobody is there */
   async prank(id) {

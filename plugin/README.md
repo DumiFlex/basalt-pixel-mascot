@@ -13,6 +13,8 @@ Little pixel mascots that live in your window. They stand on the message box, sh
 - **Bruno**, a capybara with a bird on his head that does all the work
 - **Gus**, a goose who takes things that are not his
 - **Moby**, a small whale who has swallowed most of what you lost
+- **Brick**, our take on Claude: a small block of clay, solid in every sense
+- **Nimbo**, our take on ChatGPT: a cloud with a face on a screen, and weather to match his mood
 
 Start with one, end up with all of them at once.
 
@@ -47,7 +49,7 @@ It reads the state of your chats in this window (running, waiting, done), not wh
 
 Mascots you add yourself are files in `pixel-mascots` in your DSH home (`~/.dsh`), so every browser has them. Only you can reach them while signed in. Where DSH has no web server, this browser keeps them. A mascot file holds pictures and a list of steps, and nothing in it is ever run as a program.
 
-Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek.
+Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI.
 
 Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. Many easter eggs and costumes are a nod to films, games and memes, all in our own drawings: see the [credits](https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md).
 

@@ -1,11 +1,12 @@
 /* What they do with each other: scenes for everybody, running from something that rolls, and other people's things.
    Any number of mascots can take part; a pack only has states for it (scared, faint, revive, party, hero), nothing here
    knows who is who. */
-import { BOND, FRIENDS, RIVALS, clamp, isWinter, one, pair } from './rules.js';
+import { BOND, BORN, FRIENDS, RIVALS, bondOf, clamp, isWinter, one, pair } from './rules.js';
 import { ease, hill, now, row } from './util.js';
 import { Scene } from './scene.js';
 import { PRANKS, Ice, aside } from './pranks.js';
 import { PLAYS } from './plays.js';
+import { PESKY } from './pesky.js';
 import { TWISTS } from './twists.js';
 
 const COLOURS = ['#ff5f6d', '#ffd45e', '#5fd0c0', '#c39bff', '#7fd46a', '#6cc4ec'];
@@ -212,7 +213,7 @@ export const GROUP = {
 };
 
 /* everything somebody has in mind with somebody else */
-const SCENES = { ...PRANKS, ...PLAYS };
+const SCENES = { ...PRANKS, ...PLAYS, ...PESKY };
 /* who a scene of a custom mascot can be with; anything else is the id of a mascot */
 const KIND = {
   anyone: () => true,
@@ -321,20 +322,21 @@ export class Together {
   }
   /* what they are to each other: friends, rivals, or nothing yet */
   tie(a, b) {
-    const n = this.world.save.bonds[pair(a, b)] || 0;
+    const n = bondOf(this.world.save, pair(a, b));
     return n >= FRIENDS ? 'friends' : n <= RIVALS ? 'rivals' : '';
   }
   /* ---- friends and rivals ---- */
   /* -12 to 12: 5 is a friend, -5 a rival */
   mood(p, q) {
-    return this.world.save.bonds[pair(p.id, q.id)] || 0;
+    return bondOf(this.world.save, pair(p.id, q.id));
   }
   bond(p, q, n) {
     if (!n || p === q) return;
     const w = this.world,
       k = pair(p.id, q.id),
-      was = w.save.bonds[k] || 0,
-      is = clamp(was + n, -BOND, BOND);
+      was = bondOf(w.save, k),
+      /* nothing saved means how they were born, so those two never stop at zero */
+      is = clamp(was + n, -BOND, BOND) || (k in BORN ? Math.sign(n) : 0);
     if (is) w.save.bonds[k] = is;
     else delete w.save.bonds[k];
     if (is >= FRIENDS && was < FRIENDS) for (const x of [p, q]) w.count(x, 'friend');
@@ -368,6 +370,7 @@ export class Together {
       ['sit', close ? 8 : 0],
       ['huff', sour ? 8 : 0],
       ...['hide', 'goal', 'copy', 'band', 'photo', 'yawn'].map(id => [id, 3]),
+      ...['behind', 'shove'].map(id => [id, sour ? 6 : 2]),
       ['ice', 3],
       ...[...this.brought].map(([id, x]) => [id, x.lead(lead) ? x.often * 2 : 0]),
     ].filter(([id, k]) => k > 0 && can(id));

@@ -319,6 +319,9 @@ export const BOND = 12,
   FRIENDS = 5,
   RIVALS = -5;
 export const pair = (a, b) => [a, b].sort().join('|');
+/* those who already had something to settle before they met you */
+export const BORN = { 'brick|nimbo': -6 };
+export const bondOf = (save, k) => save.bonds[k] ?? BORN[k] ?? 0;
 const bonds = raw => {
   const out = {};
   for (const [k, n] of Object.entries(raw && typeof raw === 'object' ? raw : {}).slice(0, 1000)) {

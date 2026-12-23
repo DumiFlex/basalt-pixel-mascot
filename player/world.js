@@ -26,6 +26,7 @@ export class World {
   constructor({
     layer,
     packs,
+    cast = [],
     places,
     settings,
     save,
@@ -41,6 +42,7 @@ export class World {
     Object.assign(this, {
       layer,
       packs,
+      cast,
       places,
       settings,
       save,
