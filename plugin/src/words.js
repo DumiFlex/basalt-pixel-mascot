@@ -168,6 +168,8 @@ export const WORDS = {
   sThings: 'Things and helpers',
   sQuiet: 'Quiet',
   sSound: 'Sound',
+  soundOn: 'Turn sound on',
+  soundOff: 'Turn sound off',
   sound: 'Sounds, like an old handheld',
   soundHelp: 'One at a time, and never while you type, in quiet mode or when you are in another window.',
   volume: 'Volume',

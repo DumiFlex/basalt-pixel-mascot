@@ -108,14 +108,12 @@
   background: none;
   color: var(--dsw-alias-label-secondary, #666);
 }
-@media (max-width: 440px) {
-  .pxm-head .pxm-row {
-    flex-wrap: nowrap;
-    gap: 2px;
-  }
-  .pxm-ui .pxm-tab {
-    padding-inline: 8px;
-  }
+.pxm-head .pxm-row {
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.pxm-ui .pxm-tab {
+  padding-inline: 8px;
 }
 .pxm-ui .pxm-tab[aria-selected='true'],
 .pxm-ui button[aria-pressed='true'] {
@@ -126,8 +124,21 @@
 .pxm-ui button[aria-pressed='true'] {
   border-color: var(--pxm-accent);
 }
-.pxm-ui .pxm-x {
+.pxm-ui .pxm-loud {
+  display: grid;
+  place-items: center;
+  flex: none;
   margin-left: auto;
+  width: 34px;
+  padding: 0;
+}
+.pxm-ui .pxm-loud[aria-pressed='true'] {
+  color: var(--pxm-accent);
+}
+.pxm-purse + .pxm-loud {
+  margin-left: 0;
+}
+.pxm-ui .pxm-x {
   border-color: transparent;
   background: none;
   width: 30px;
@@ -236,9 +247,6 @@
 .pxm-purse {
   margin-left: auto;
   padding: 0 6px;
-}
-.pxm-purse + .pxm-x {
-  margin-left: 0;
 }
 .pxm-ui .pxm-shop {
   border-style: dashed;

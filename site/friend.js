@@ -1,12 +1,12 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, icon as badge, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { FRIENDS } from './friends.js?v=44';
-import { emojis } from './emojis.js?v=44';
-import { gallery } from './gallery.js?v=44';
-import { sounds } from './sounds.js?v=44';
-import { SMALL } from './small.js?v=44';
-import { wardrobe } from './wardrobe.js?v=44';
+import { FRIENDS } from './friends.js?v=45';
+import { emojis } from './emojis.js?v=45';
+import { gallery } from './gallery.js?v=45';
+import { sounds } from './sounds.js?v=45';
+import { SMALL } from './small.js?v=45';
+import { wardrobe } from './wardrobe.js?v=45';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;
@@ -59,7 +59,8 @@ let deck = [];
 const reveal = () => { if (!deck.length) deck = pack.secrets.filter(s => !s.on && !s.byHand).sort(() => Math.random() - 0.5); const s = deck.pop(); if (s.wear && !s.wear.some(x => me().wears.split('+').includes(x))) mascots.wear(id, s.wear[0]); me().secret(s.id); };
 $('do').before(surprise(() => { world.touched = performance.now(); reveal(); }, still, id));
 $('do').append(
-  button('Bring me something', () => me().fetch()), button('Play ball', () => world.ball(me())), ...(pack.acts || []).map(a => button(a.name, () => me().special(a.id))), button('Little helpers', () => ask('Can you all help me with this?')), button('Sleep', () => me().sleep()), sounds(button, mascots));
+  button('Bring me something', () => me().fetch()), button('Play ball', () => world.ball(me())), ...(pack.acts || []).map(a => button(a.name, () => me().special(a.id))), button('Little helpers', () => ask('Can you all help me with this?')), button('Sleep', () => me().sleep()));
+sounds(stage, mascots);
 const icon = pic => { const c = make('canvas'); paint(c, pic.w, pic.h, pic.px); return c; };
 $('food').append(...pack.foods.map(f => button(f.name, () => { own().snacks[f.id] = 99; me().feed(f.id); }, icon(pack.thing(f.id)))));
 const choice = (box, list, now, set) => { for (const x of list) { const b = button(x.name, () => { set(x.id); mark(); }, ...(x.swatch ? [make('span', { className: 'dot', style: `background:${x.swatch}` })] : [])); b.dataset.id = x.id; box.append(b); } const mark = () => box.querySelectorAll('button').forEach(b => { b.ariaPressed = String(now().split('+').includes(b.dataset.id)); }); mark(); return mark; };

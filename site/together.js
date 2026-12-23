@@ -1,8 +1,8 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=44';
-import { sounds } from './sounds.js?v=44';
-import { TOGETHER } from './friends.js?v=44';
+import { portrait } from './wardrobe.js?v=45';
+import { sounds } from './sounds.js?v=45';
+import { TOGETHER } from './friends.js?v=45';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -165,10 +165,11 @@ $('do').append(
       {},
       button('Throw them a ball', () => world.ball(one(here()))),
       button('Everybody bring something', () => here().forEach((p, i) => setTimeout(() => p.fetch(), i * 400))),
-      sounds(button, mascots),
     ),
   ),
 );
+
+sounds(stage, mascots);
 
 /* who is on the stage */
 const faces = packs.map(p => {

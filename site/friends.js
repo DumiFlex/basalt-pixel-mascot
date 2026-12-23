@@ -78,8 +78,8 @@ const rollo = p => {
 const bruno = p => {
   sky(p, ['#1b1a35', '#2a2348', '#43305a', '#663f66', '#8f5568']);
   stars(p, '#7d6f9c', '#ffe9c9');
-  disc(p, '#ffe2b0', p.w * 0.8, p.base * 0.24, 11);
-  disc(p, '#fff3d6', p.w * 0.8 - 1, p.base * 0.24 - 1, 9);
+  disc(p, '#ffe2b0', p.w * 0.66, p.base * 0.24, 11);
+  disc(p, '#fff3d6', p.w * 0.66 - 1, p.base * 0.24 - 1, 9);
   peaks(p, '#352a50', '#cfc3dd', 0.36, 74, 3);
   tops(p, '#2b2440', 0.68, 12, 21, 12);
   water(p, 0.78, ['#2c5a6e', '#3b7486', '#7fb9bd']);
@@ -175,7 +175,7 @@ const moby = p => {
 const everybody = p => {
   sky(p, ['#141430', '#20204a', '#35305f', '#584374', '#8a5f7f']);
   stars(p, '#7470a6', '#fff2cf');
-  disc(p, '#fff0cc', p.w * 0.86, p.base * 0.2, 12);
+  disc(p, '#fff0cc', p.w * 0.64, p.base * 0.2, 12);
   peaks(p, '#2c2b52', '#dfe4f7', 0.34, 82, 5);
   tops(p, '#26264a', 0.62, 16, 14, 14);
   tops(p, '#1f2140', 0.76, 12, 61, 10);

@@ -1,5 +1,7 @@
 export { createMascots } from './store.js';
 export { World } from './world.js';
+export { Sounds } from './sound.js';
+export { speaker } from './speaker.js';
 export { paint } from './animator.js';
 export { achievementsFor, achievementsOf, secretsOf } from './book.js';
 export { COIN, coinIcon } from './coin.js';

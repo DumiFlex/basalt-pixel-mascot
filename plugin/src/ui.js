@@ -3,6 +3,7 @@ import { paint } from '../../player/animator.js';
 import { achievementsOf, secretsOf } from '../../player/book.js';
 import { coinIcon } from '../../player/coin.js';
 import { icon } from '../../player/icons.js';
+import { speaker } from '../../player/speaker.js';
 import {
   CHOICES,
   MAX_HELPERS,
@@ -1029,6 +1030,23 @@ export function createUi(React, store, marks, start) {
             { className: 'pxm-purse', title: t('coins', { n: s.coins }), role: 'img', 'aria-label': t('coins', { n: s.coins }) },
             h(Coins, { n: s.coins }),
           ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'pxm-loud',
+            disabled: !s.writable,
+            'aria-pressed': s.settings.sound,
+            'aria-label': t('sSound'),
+            title: t(s.settings.sound ? 'soundOff' : 'soundOn'),
+            onClick: () => s.set({ sound: !s.settings.sound }),
+          },
+          h(
+            'svg',
+            { viewBox: '0 0 14 11', width: 21, height: 16.5, shapeRendering: 'crispEdges', 'aria-hidden': true },
+            h('path', { fill: 'currentColor', d: speaker(s.settings.sound) }),
+          ),
+        ),
         close && h('button', { type: 'button', className: 'pxm-x', 'aria-label': t('close'), onClick: close }, '\u00d7'),
       ),
       h(
