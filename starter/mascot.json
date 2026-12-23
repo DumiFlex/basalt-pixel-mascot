@@ -1,0 +1,172 @@
+{
+  "$schema": "https://dumiflex.github.io/pixel-mascots/site/mascot.schema.json",
+  "format": 1,
+  "id": "morel",
+  "name": "Morel",
+  "about": "A mushroom. Good to bounce on",
+  "by": "DumiFlex",
+
+  "sheet": { "file": "morel.png", "cell": [48, 48] },
+  "feet": [24, 45],
+  "body": [36, 38],
+  "animations": {
+    "idle": { "row": 0, "frames": 6, "fps": 6 },
+    "walk": { "row": 1, "frames": 8, "fps": 14, "speed": 1.1 },
+    "sleep": { "row": 3, "frames": 6, "fps": 4 },
+    "puff": { "row": 2, "frames": 8, "fps": 10, "once": true, "name": "Puffing", "for": ["shout", "failed", "tap"] }
+  },
+  "pictures": {
+    "leaf": { "file": "bits.png", "at": [0, 0, 16, 8] },
+    "can": { "file": "bits.png", "at": [16, 0, 16, 10] },
+    "acorn": { "file": "bits.png", "at": [32, 0, 9, 10] }
+  },
+
+  "nature": { "weight": "light" },
+  "sayings": ["Mushrooms need no light. I like company, though.", "It smells of rain."],
+
+  "things": [
+    {
+      "id": "can",
+      "name": "Watering can",
+      "picture": "can",
+      "steps": [
+        { "do": "burst", "colours": ["#60b0e8", "#e6f4ff"], "from": "head", "count": 20 },
+        { "do": "grow", "size": 1.5, "ms": 600 },
+        { "do": "play", "what": "hero" },
+        { "do": "grow", "size": 1, "ms": 300 }
+      ]
+    },
+    { "id": "note", "name": "A thought", "picture": "note", "says": true },
+    { "id": "gift", "name": "Present", "picture": "gift", "use": "party", "gives": "snack" }
+  ],
+  "foods": [
+    { "id": "drop", "name": "Rain drop", "picture": "drop" },
+    { "id": "acorn", "name": "Acorn", "picture": "acorn", "rarity": "uncommon" }
+  ],
+  "outfits": [
+    { "id": "leaf", "name": "Leaf", "on": "head", "picture": "leaf" },
+    { "id": "flower", "name": "Flower", "on": "head", "picture": "flower", "rarity": "common", "season": "spring" }
+  ],
+  "colours": [
+    {
+      "id": "blue",
+      "name": "Blue",
+      "swatch": "#4a86e0",
+      "swap": { "#e24848": "#4a86e0", "#f77868": "#7db4f7", "#aa2c3e": "#2c55aa" }
+    }
+  ],
+
+  "tricks": [
+    {
+      "id": "bounce",
+      "name": "Somersault",
+      "steps": [
+        { "do": "play", "what": "puff", "rate": 1.6 },
+        { "do": "play", "what": "idle", "move": "spin", "times": 2 }
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "ring",
+      "name": "Fairy ring",
+      "hint": "It rained last night",
+      "steps": [
+        { "do": "play", "what": "puff" },
+        { "do": "burst", "colours": ["#9be28a", "#fff7e8"], "from": "feet", "count": 20 },
+        {
+          "do": "all",
+          "steps": [
+            { "do": "little", "count": 4, "act": "happy", "ms": 4000 },
+            { "do": "play", "what": "party", "times": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "giant",
+      "name": "The other side of the mushroom",
+      "hint": "One side makes you taller",
+      "steps": [
+        { "do": "play", "what": "puff" },
+        { "do": "grow", "size": 2.4, "ms": 900 },
+        { "do": "shake", "force": 6 },
+        { "do": "wait", "ms": 700 },
+        { "do": "grow", "size": 0.5, "ms": 500 },
+        { "do": "say", "text": "Wrong side." },
+        { "do": "wait", "ms": 1400 },
+        { "do": "grow", "size": 1, "ms": 400 }
+      ]
+    },
+    { "id": "bump", "name": "Soft landing", "hint": "The side of the window is not a tree", "on": "wall", "play": "puff" }
+  ],
+
+  "when": [
+    {
+      "on": "arrives",
+      "often": 0.7,
+      "steps": [
+        { "do": "turn", "to": "them" },
+        { "do": "say", "text": ["Hop on!", "Look who sprouted."] },
+        { "do": "play", "what": "hello" }
+      ]
+    }
+  ],
+  "together": [
+    {
+      "id": "trampoline",
+      "name": "Trampoline",
+      "with": "anyone",
+      "often": 3,
+      "mood": 2,
+      "steps": [
+        { "do": "say", "text": "Hop on!" },
+        { "do": "wait", "ms": 700 },
+        { "who": "them", "do": "jump", "to": "on-me" },
+        {
+          "do": "repeat",
+          "times": 3,
+          "steps": [
+            {
+              "do": "all",
+              "steps": [
+                { "do": "play", "what": "puff", "rate": 1.6 },
+                { "who": "them", "do": "jump", "to": "on-me", "high": 48 }
+              ]
+            },
+            { "do": "burst", "colours": ["#fff7e8", "#e24848", "#ffd45e"], "from": "head", "count": 14 }
+          ]
+        },
+        { "who": "them", "do": "jump", "to": "me" },
+        {
+          "do": "all",
+          "steps": [
+            { "do": "play", "what": "party" },
+            { "who": "them", "do": "play", "what": "thanks" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spores",
+      "name": "A cloud of spores",
+      "with": "anyone",
+      "mood": -1,
+      "steps": [
+        { "do": "walk", "to": "them" },
+        { "do": "play", "what": "puff" },
+        { "do": "burst", "colours": ["#d9c7ff", "#fff7e8"], "from": "head", "count": 24 },
+        { "who": "them", "do": "play", "what": "scared" },
+        { "do": "play", "what": "party" }
+      ]
+    }
+  ],
+  "achievements": [
+    {
+      "id": "gardener",
+      "name": "Green thumb",
+      "how": "Water it five times",
+      "when": { "count": "item:can", "of": 5 }
+    }
+  ]
+}

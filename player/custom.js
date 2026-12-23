@@ -223,14 +223,15 @@ export function custom(m, images, tags = null) {
   const A = Object.create(null),
     cells = new Map();
   /* one drawing of the sheet, by where it is. `file` is another sheet laid out the same, for costumes */
+  const [sw, sh] = [cw, ch];
   const cell = (r, file = m.sheet.file) => {
     const key = `${file}:${r.x},${r.y}`;
     if (!cells.has(key)) {
       const img = images[file],
-        p = cut(img, r.x, r.y, r.w ?? cw, r.h ?? ch, k, k > 1 || soft(img));
-      if (r.dx || r.dy || p.w !== Math.ceil(cw / k)) {
-        const W = Math.ceil(cw / k),
-          H = Math.ceil(ch / k),
+        p = cut(img, r.x, r.y, r.w ?? sw, r.h ?? sh, k, k > 1 || soft(img));
+      if (r.dx || r.dy || p.w !== Math.ceil(sw / k)) {
+        const W = Math.ceil(sw / k),
+          H = Math.ceil(sh / k),
           px = new Array(W * H).fill(null),
           dx = Math.round((r.dx || 0) / k),
           dy = Math.round((r.dy || 0) / k);
@@ -552,6 +553,8 @@ export function custom(m, images, tags = null) {
       i = a.seq[clamp(x, 0, a.seq.length - 1)];
     }
     let out = base(p.a, i, wear, colour);
+    /* from one drawing to the next it gives in a little, so it doesn't just jump */
+    if (o.mix < 1 && !p.move) out = moved(out, { sy: 1 - 0.09 * hill(o.mix), sx: 1 + 0.05 * hill(o.mix) });
     const own = out,
       write = () => (out === own ? (out = out.slice()) : out);
     if (p.move) out = moved(out, MOVES[p.move](t));

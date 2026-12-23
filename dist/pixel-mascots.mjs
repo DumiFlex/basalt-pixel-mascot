@@ -1506,10 +1506,10 @@ tags?.size||[0,0];if(!cw||!ch)return bad2("sheet.cell","is missing: how large is
 `is ${cw} by ${ch}, the largest is ${LIMITS.cell}. Add "shrink": ${Math.ceil(Math.max(cw,ch)/LIMITS.cell)}`),stop();let columns=Math.floor(sheet.width/cw),rows=Math.floor(sheet.height/
 ch);if(!tags&&(columns<1||rows<1))return bad2("sheet.cell",`is ${cw} by ${ch}, but the whole sheet is only ${sheet.width} by ${sheet.height}`),stop();!tags&&(sheet.width%cw||sheet.
 height%ch)&&tip2("sheet.cell",`is ${cw} by ${ch}, and the sheet is ${sheet.width} by ${sheet.height}: that leaves a strip over. Is the size right?`);let A=Object.create(null),cells=new Map,
-cell=(r2,file2=m.sheet.file)=>{let key=`${file2}:${r2.x},${r2.y}`;if(!cells.has(key)){let img=images[file2],p=cut(img,r2.x,r2.y,r2.w??cw,r2.h??ch,k,k>1||soft(img));if(r2.dx||r2.dy||
-p.w!==Math.ceil(cw/k)){let W2=Math.ceil(cw/k),H2=Math.ceil(ch/k),px=new Array(W2*H2).fill(null),dx=Math.round((r2.dx||0)/k),dy=Math.round((r2.dy||0)/k);p.px.forEach((c,i)=>{let x=i%
-p.w+dx,y=(i/p.w|0)+dy;c&&x>=0&&y>=0&&x<W2&&y<H2&&(px[y*W2+x]=c)}),cells.set(key,{w:W2,h:H2,px})}else cells.set(key,p)}return cells.get(key)},drawn=tags?{...Object.fromEntries(Object.
-keys(tags.anims).map(n=>[n,{}])),...m.animations}:m.animations,count2=0;for(let[n,a2]of Object.entries(drawn)){let p=`animations.${n}`,l,times;if(tags&&a2.row===void 0){let t=tags.
+[sw,sh]=[cw,ch],cell=(r2,file2=m.sheet.file)=>{let key=`${file2}:${r2.x},${r2.y}`;if(!cells.has(key)){let img=images[file2],p=cut(img,r2.x,r2.y,r2.w??sw,r2.h??sh,k,k>1||soft(img));
+if(r2.dx||r2.dy||p.w!==Math.ceil(sw/k)){let W2=Math.ceil(sw/k),H2=Math.ceil(sh/k),px=new Array(W2*H2).fill(null),dx=Math.round((r2.dx||0)/k),dy=Math.round((r2.dy||0)/k);p.px.forEach(
+(c,i)=>{let x=i%p.w+dx,y=(i/p.w|0)+dy;c&&x>=0&&y>=0&&x<W2&&y<H2&&(px[y*W2+x]=c)}),cells.set(key,{w:W2,h:H2,px})}else cells.set(key,p)}return cells.get(key)},drawn=tags?{...Object.fromEntries(
+Object.keys(tags.anims).map(n=>[n,{}])),...m.animations}:m.animations,count2=0;for(let[n,a2]of Object.entries(drawn)){let p=`animations.${n}`,l,times;if(tags&&a2.row===void 0){let t=tags.
 anims[n];if(!t){bad2(p,`there is no tag "${n}" in the Aseprite file. It has: ${Object.keys(tags.anims).join(", ")}`);continue}l=t.map(x=>x.at),times=a2.fps?null:a2.times||t.map(x=>x.
 ms)}else{if(a2.row>=rows){bad2(`${p}.row`,`is ${a2.row}, but the sheet only has the rows 0 to ${rows-1}`);continue}let from=a2.from||0,at=c=>({x:c*cw,y:a2.row*ch});if(Array.isArray(
 a2.frames))l=a2.frames;else{let last=columns;for(;last>from&&empty(cell(at(last-1)));)last--;let there=last-from;if(there<1){bad2(`${p}.row`,`is ${a2.row}, and that row is empty${from?
@@ -1556,42 +1556,42 @@ length=(n,cycles=1)=>{let p=plan[n],a2=A[p.a];return p.move?Math.round(MOVE_FRAM
 a2.outro},draw2=(id2,f,o={})=>{let roof=id2.startsWith("roof:"),n=roof?id2.slice(5):id2,p=plan[n]||plan.idle,a2=A[p.a],cycles=o.cycles||1,all=length(plan[n]?n:"idle",cycles),wear=o.
 outfit||"plain",colour2=o.colour||"own",t=0,i;if(p.move){let round_=Math.round(MOVE_FRAMES*(p.slow||1));t=p.once||anims[n]?.once?Math.min(1,f/(round_-1)):f%round_/round_,i=a2.seq[Math.
 floor(f*a2.fps/MOVE_FPS)%a2.seq.length]}else if(p.still)i=a2.seq[Math.min(a2.seq.length-1,Math.floor(a2.seq.length/2))];else{let loop=a2.seq.length-a2.intro-a2.outro,j=Math.min(f,all-
-1),x=j<a2.intro?j:j>=all-a2.outro?a2.seq.length-(all-j):a2.intro+(j-a2.intro)%loop;i=a2.seq[clamp(x,0,a2.seq.length-1)]}let out=base(p.a,i,wear,colour2),own2=out,write=()=>out===own2?
-out=out.slice():out;p.move&&(out=moved(out,MOVES[p.move](t)));let pic2=p.item==="coin"?COIN:o.item&&thing(o.item);if(pic2){let plain2=cell(a2.at[i]),at=spot(a2,i,p.item==="mouth"?"\
-mouth":"hand",plain2)||points.hand,[x,y]=[ox+at[0],oy+at[1]],e2=clamp((t||f/Math.max(1,all-1))*1.7,0,1),down=e2*e2*(3-2*e2);p.item==="down"&&(y+=(fy-pic2.h/2-y)*down),p.item==="coi\
-n"&&(x+=(fx+faces*34.5-x)*down,y+=(fy-pic2.h/2-y)*down);let q=p.item==="mouth"?clamp(Math.floor((f+1)/all*5)/4,0,1)*pic2.w:0,left=q&&{...pic2,px:pic2.px.map((c,j)=>(faces>0?j%pic2.
-w:pic2.w-1-j%pic2.w)<q?null:c)};put2(write(),left||pic2,Math.round(x-pic2.w/2),Math.round(y-pic2.h/2))}if(p.mark&&o.shadow!==!1){let l=MARKS[p.mark],mark=l[Math.floor(f/9)%l.length],
-at=[ox+points.head[0]+faces*9,oy+points.head[1]-3],pic3=o.flip?mirrored(mark):mark,rim={...pic3,px:pic3.px.map(c=>c&&"#2b2433")},x=Math.round(at[0]-pic3.w/2),y=Math.round(at[1]-pic3.
-h);write();for(let[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])put2(out,rim,x+dx,y+dy);put2(out,pic3,x,y)}if(!roof)return out;let over2=new Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)
-over2[(H-1-y)*W+x]=out[y*W+x];return over2},thing=n=>{let x=goods2.find(y=>y.id===n);return pics[x?.picture]||pics.gift},pace=n=>A[n]?.speed||clamp(bw*.7/(A[n]||A.walk).seq.length,
-.4,4),moves={walk:{id:"walk",speed:pace("walk")}};moves.run=A.run?{id:"run",speed:A.run.speed||pace("walk")*1.8}:{...moves.walk,rate:1.9},moves.carry=A.carry?{id:"carry",speed:pace(
-"carry")}:{...moves.walk};for(let n of["sneak","flee"])A[n]&&(moves[n]={id:n,speed:pace(n),hidden:!0});m.nature?.flies&&(moves.fly={id:"fly",speed:A.fly.speed||3,hidden:!0});let hang=m.
-nature?.hangs&&{feet:{x:fx,y:H-fy},up:states.air[0],walk:{id:"roof:walk",speed:pace("walk")},states:Object.fromEntries(["idle","quiet","moment","thinking","writing","tool","subagen\
-ts","waiting","asleep","waking","tap","tickle","done","failed","thanks"].map(s=>[s,states[s].map(n=>`roof:${n}`)]))};if(hang)for(let n of new Set(["walk",...Object.values(hang.states).
-flat().map(x=>x.slice(5))]))anims[`roof:${n}`]={...anims[n],name:`${anims[n].name}, upside down`};let run=runner({id:m.id,pics,mixed,has:n=>!!A[n]}),scene=l=>s=>run(s,l),what2=(x,more={})=>({
-...more,play:x.steps?scene(x.steps):A[x.play||x.id]?x.play||x.id:states[x.play||x.id]?.[0]}),foods=m.foods?.length?m.foods:[{id:"cookie",name:"Cookie",picture:"cookie"},{id:"apple",
-name:"Apple",picture:"apple"}],things=m.things?.length?m.things:[{id:"gift",name:"Present",picture:"gift",use:"party",gives:"snack"},{id:"flower",name:"Flower",picture:"flower",use:"\
-thanks"},{id:"egg",name:"Egg",picture:"egg",gives:"friend"}],goods2=[...things,...foods],eggs=m.secrets?.length?m.secrets:EGGS,named=(l,on)=>l.filter(x=>x.on===on).map(x=>x.id),keep=(x,...ks)=>Object.
-fromEntries(ks.filter(q=>x[q]!==void 0).map(q=>[q,x[q]])),half=Math.max(2,Math.round(bh/17)),small={w:Math.ceil(cw/half),h:Math.ceil(ch/half)},smallOf=r2=>{let key=`small:${r2.x},${r2.
-y}`;if(!cells.has(key)){let p=cell(r2);cells.set(key,{...small,px:Array.from({length:small.w*small.h},(_,i)=>p.px[Math.min(ch-1,(i/small.w|0)*half+(half>>1))*cw+Math.min(cw-1,i%small.
-w*half+(half>>1))]||null)})}return cells.get(key)},LITTLE={walking:"walk",working:"work",done:"happy",happy:"happy",jumping:"jump"},smallAnim=s=>A[LITTLE[s]]?LITTLE[s]:"idle",pack={
-custom:!0,id:m.id,name:m.name,about:m.about||"",by:m.by||"",W,H,feet:{x:fx,y:fy},body:{w:bw,h:bh,over:2,reach:Math.max(bw*.5+4,Math.abs(points.hand[0]-feet[0]))},turn:"flip",faces,
-anims,states,moves,draw:draw2,total:(n,cycles)=>length(n.startsWith("roof:")?n.slice(5):n,cycles),intro:n=>plan[n.replace("roof:","")]?.move||plan[n.replace("roof:","")]?.still?0:A[plan[n.
-replace("roof:","")].a].intro,outro:n=>plan[n.replace("roof:","")]?.move||plan[n.replace("roof:","")]?.still?0:A[plan[n.replace("roof:","")].a].outro,fps:n=>plan[n.replace("roof:",
-"")].fps,thing,things:things.map(x=>({...keep(x,"id","name","gives","says"),use:x.steps?scene(x.steps):A[x.use]?x.use:(states[x.use]||states.party)[0]})),foods:foods.map(x=>({...keep(
-x,"id","name","rarity","season"),eat:"auto-eat"})),wear:[{id:"plain",name:"As it is"},...(m.outfits||[]).map(x=>keep(x,"id","name","rarity","season","auto"))],colours:[{id:"own",name:"\
-Its own",swatch:main(still)},...(m.colours||[]).map(x=>keep(x,"id","name","swatch","rarity","season"))],dress:(outfit,colour2)=>({outfit,colour:colour2}),mouth:[Math.abs(points.mouth[0]-
-feet[0]),feet[1]-points.mouth[1]],heavy:{heavy:.5,"very-heavy":1}[m.nature?.weight]||0,steals:m.nature?.steals??.2,pranks:{...m.nature?.starts},sayings:m.sayings?.length?m.sayings:
-["…"],secrets:eggs.map(x=>({...what2(x),...keep(x,"id","name","hint","on","level"),...x.wear&&{wear:[x.wear]}})),crowd:Object.fromEntries(eggs.filter(x=>x.others).map(x=>[x.id,x.
-others])),acts:(m.tricks||[]).map(x=>({id:x.id,name:x.name,...what2(x)})),scenes:(m.together||[]).map(x=>({...keep(x,"id","name","only","starts","mood","if"),with:x.with||"anyone",
-often:x.often||2,play:(s,me,them)=>run(s,x.steps,me,them)})),reacts:(m.when||[]).map(x=>({...keep(x,"on","of","if"),often:x.often??1,play:(s,them)=>run(s,x.steps,void 0,them)})),achievements:m.
-achievements||[],...hang&&{hang},...m.outfits?.length&&{slots:Object.fromEntries(["head","neck","hand","full"].map(q=>[q,named(m.outfits,q)]).filter(q=>q[1].length))},...(A.swim||m.
-nature?.sinks)&&{swim:m.nature?.sinks?{sinks:!0}:{id:"swim",deep:Math.round(bh*.3)}},little:{names:["small"],...small,feet:{x:Math.round(feet[0]/half),y:Math.round(feet[1]/half)},gap:small.
-w+6,scale:1,speed:26,fps:8,total:(_,s)=>A[smallAnim(s)].seq.length,draw:(_,s,f,{dir}={})=>{let a2=A[smallAnim(s)];return{...smallOf(a2.at[a2.seq[f%a2.seq.length]]),flip:dir*faces<0}}},
-drawn:Object.keys(A),missing,ok:(is,pet,them)=>run.ok(is,pet,them)},blank={n:{},secrets:[],badges:[],xp:0,days:0};return pack.achievements=achievementsFor(pack).filter(a2=>{let[n,of]=reach(
-pack,blank,a2.when);return of>0&&n<of&&(a2.id!=="wardrobe"||pack.wear.length>1)}),pack.badge=(a2,got)=>badge(m.id,a2,got),{pack,problems}}var main=p=>{let n=new Map;for(let c of p.
-px)c&&n.set(c.slice(0,7),(n.get(c.slice(0,7))||0)+1);let l=[...n].sort((a2,b)=>b[1]-a2[1]),light=c=>[1,3,5].reduce((s,i)=>s+parseInt(c.slice(i,i+2),16),0);return(l.find(([c])=>light(
-c)>150&&light(c)<700)||l[0])[0]};var MB=n=>`${Math.round(n/1048576*10)/10} MB`,oops=(at,text3)=>({at,text:text3,level:"error"}),Unreadable=class extends Error{},no=text3=>{throw new Unreadable(text3)},u16=(b,i)=>b[i]|
+1),x=j<a2.intro?j:j>=all-a2.outro?a2.seq.length-(all-j):a2.intro+(j-a2.intro)%loop;i=a2.seq[clamp(x,0,a2.seq.length-1)]}let out=base(p.a,i,wear,colour2);o.mix<1&&!p.move&&(out=moved(
+out,{sy:1-.09*hill(o.mix),sx:1+.05*hill(o.mix)}));let own2=out,write=()=>out===own2?out=out.slice():out;p.move&&(out=moved(out,MOVES[p.move](t)));let pic2=p.item==="coin"?COIN:o.item&&
+thing(o.item);if(pic2){let plain2=cell(a2.at[i]),at=spot(a2,i,p.item==="mouth"?"mouth":"hand",plain2)||points.hand,[x,y]=[ox+at[0],oy+at[1]],e2=clamp((t||f/Math.max(1,all-1))*1.7,0,
+1),down=e2*e2*(3-2*e2);p.item==="down"&&(y+=(fy-pic2.h/2-y)*down),p.item==="coin"&&(x+=(fx+faces*34.5-x)*down,y+=(fy-pic2.h/2-y)*down);let q=p.item==="mouth"?clamp(Math.floor((f+1)/
+all*5)/4,0,1)*pic2.w:0,left=q&&{...pic2,px:pic2.px.map((c,j)=>(faces>0?j%pic2.w:pic2.w-1-j%pic2.w)<q?null:c)};put2(write(),left||pic2,Math.round(x-pic2.w/2),Math.round(y-pic2.h/2))}
+if(p.mark&&o.shadow!==!1){let l=MARKS[p.mark],mark=l[Math.floor(f/9)%l.length],at=[ox+points.head[0]+faces*9,oy+points.head[1]-3],pic3=o.flip?mirrored(mark):mark,rim={...pic3,px:pic3.
+px.map(c=>c&&"#2b2433")},x=Math.round(at[0]-pic3.w/2),y=Math.round(at[1]-pic3.h);write();for(let[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])put2(out,rim,x+dx,y+dy);put2(out,pic3,x,y)}if(!roof)
+return out;let over2=new Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)over2[(H-1-y)*W+x]=out[y*W+x];return over2},thing=n=>{let x=goods2.find(y=>y.id===n);return pics[x?.picture]||
+pics.gift},pace=n=>A[n]?.speed||clamp(bw*.7/(A[n]||A.walk).seq.length,.4,4),moves={walk:{id:"walk",speed:pace("walk")}};moves.run=A.run?{id:"run",speed:A.run.speed||pace("walk")*1.8}:
+{...moves.walk,rate:1.9},moves.carry=A.carry?{id:"carry",speed:pace("carry")}:{...moves.walk};for(let n of["sneak","flee"])A[n]&&(moves[n]={id:n,speed:pace(n),hidden:!0});m.nature?.
+flies&&(moves.fly={id:"fly",speed:A.fly.speed||3,hidden:!0});let hang=m.nature?.hangs&&{feet:{x:fx,y:H-fy},up:states.air[0],walk:{id:"roof:walk",speed:pace("walk")},states:Object.fromEntries(
+["idle","quiet","moment","thinking","writing","tool","subagents","waiting","asleep","waking","tap","tickle","done","failed","thanks"].map(s=>[s,states[s].map(n=>`roof:${n}`)]))};if(hang)
+for(let n of new Set(["walk",...Object.values(hang.states).flat().map(x=>x.slice(5))]))anims[`roof:${n}`]={...anims[n],name:`${anims[n].name}, upside down`};let run=runner({id:m.id,
+pics,mixed,has:n=>!!A[n]}),scene=l=>s=>run(s,l),what2=(x,more={})=>({...more,play:x.steps?scene(x.steps):A[x.play||x.id]?x.play||x.id:states[x.play||x.id]?.[0]}),foods=m.foods?.length?
+m.foods:[{id:"cookie",name:"Cookie",picture:"cookie"},{id:"apple",name:"Apple",picture:"apple"}],things=m.things?.length?m.things:[{id:"gift",name:"Present",picture:"gift",use:"par\
+ty",gives:"snack"},{id:"flower",name:"Flower",picture:"flower",use:"thanks"},{id:"egg",name:"Egg",picture:"egg",gives:"friend"}],goods2=[...things,...foods],eggs=m.secrets?.length?
+m.secrets:EGGS,named=(l,on)=>l.filter(x=>x.on===on).map(x=>x.id),keep=(x,...ks)=>Object.fromEntries(ks.filter(q=>x[q]!==void 0).map(q=>[q,x[q]])),half=Math.max(2,Math.round(bh/17)),
+small={w:Math.ceil(cw/half),h:Math.ceil(ch/half)},smallOf=r2=>{let key=`small:${r2.x},${r2.y}`;if(!cells.has(key)){let p=cell(r2);cells.set(key,{...small,px:Array.from({length:small.
+w*small.h},(_,i)=>p.px[Math.min(ch-1,(i/small.w|0)*half+(half>>1))*cw+Math.min(cw-1,i%small.w*half+(half>>1))]||null)})}return cells.get(key)},LITTLE={walking:"walk",working:"work",
+done:"happy",happy:"happy",jumping:"jump"},smallAnim=s=>A[LITTLE[s]]?LITTLE[s]:"idle",pack={custom:!0,id:m.id,name:m.name,about:m.about||"",by:m.by||"",W,H,feet:{x:fx,y:fy},body:{w:bw,
+h:bh,over:2,reach:Math.max(bw*.5+4,Math.abs(points.hand[0]-feet[0]))},turn:"flip",faces,anims,states,moves,draw:draw2,total:(n,cycles)=>length(n.startsWith("roof:")?n.slice(5):n,cycles),
+intro:n=>plan[n.replace("roof:","")]?.move||plan[n.replace("roof:","")]?.still?0:A[plan[n.replace("roof:","")].a].intro,outro:n=>plan[n.replace("roof:","")]?.move||plan[n.replace("\
+roof:","")]?.still?0:A[plan[n.replace("roof:","")].a].outro,fps:n=>plan[n.replace("roof:","")].fps,thing,things:things.map(x=>({...keep(x,"id","name","gives","says"),use:x.steps?scene(
+x.steps):A[x.use]?x.use:(states[x.use]||states.party)[0]})),foods:foods.map(x=>({...keep(x,"id","name","rarity","season"),eat:"auto-eat"})),wear:[{id:"plain",name:"As it is"},...(m.
+outfits||[]).map(x=>keep(x,"id","name","rarity","season","auto"))],colours:[{id:"own",name:"Its own",swatch:main(still)},...(m.colours||[]).map(x=>keep(x,"id","name","swatch","rari\
+ty","season"))],dress:(outfit,colour2)=>({outfit,colour:colour2}),mouth:[Math.abs(points.mouth[0]-feet[0]),feet[1]-points.mouth[1]],heavy:{heavy:.5,"very-heavy":1}[m.nature?.weight]||
+0,steals:m.nature?.steals??.2,pranks:{...m.nature?.starts},sayings:m.sayings?.length?m.sayings:["…"],secrets:eggs.map(x=>({...what2(x),...keep(x,"id","name","hint","on","level"),
+...x.wear&&{wear:[x.wear]}})),crowd:Object.fromEntries(eggs.filter(x=>x.others).map(x=>[x.id,x.others])),acts:(m.tricks||[]).map(x=>({id:x.id,name:x.name,...what2(x)})),scenes:(m.together||
+[]).map(x=>({...keep(x,"id","name","only","starts","mood","if"),with:x.with||"anyone",often:x.often||2,play:(s,me,them)=>run(s,x.steps,me,them)})),reacts:(m.when||[]).map(x=>({...keep(
+x,"on","of","if"),often:x.often??1,play:(s,them)=>run(s,x.steps,void 0,them)})),achievements:m.achievements||[],...hang&&{hang},...m.outfits?.length&&{slots:Object.fromEntries(["he\
+ad","neck","hand","full"].map(q=>[q,named(m.outfits,q)]).filter(q=>q[1].length))},...(A.swim||m.nature?.sinks)&&{swim:m.nature?.sinks?{sinks:!0}:{id:"swim",deep:Math.round(bh*.3)}},
+little:{names:["small"],...small,feet:{x:Math.round(feet[0]/half),y:Math.round(feet[1]/half)},gap:small.w+6,scale:1,speed:26,fps:8,total:(_,s)=>A[smallAnim(s)].seq.length,draw:(_,s,f,{
+dir}={})=>{let a2=A[smallAnim(s)];return{...smallOf(a2.at[a2.seq[f%a2.seq.length]]),flip:dir*faces<0}}},drawn:Object.keys(A),missing,ok:(is,pet,them)=>run.ok(is,pet,them)},blank={n:{},
+secrets:[],badges:[],xp:0,days:0};return pack.achievements=achievementsFor(pack).filter(a2=>{let[n,of]=reach(pack,blank,a2.when);return of>0&&n<of&&(a2.id!=="wardrobe"||pack.wear.length>
+1)}),pack.badge=(a2,got)=>badge(m.id,a2,got),{pack,problems}}var main=p=>{let n=new Map;for(let c of p.px)c&&n.set(c.slice(0,7),(n.get(c.slice(0,7))||0)+1);let l=[...n].sort((a2,b)=>b[1]-
+a2[1]),light=c=>[1,3,5].reduce((s,i)=>s+parseInt(c.slice(i,i+2),16),0);return(l.find(([c])=>light(c)>150&&light(c)<700)||l[0])[0]};var MB=n=>`${Math.round(n/1048576*10)/10} MB`,oops=(at,text3)=>({at,text:text3,level:"error"}),Unreadable=class extends Error{},no=text3=>{throw new Unreadable(text3)},u16=(b,i)=>b[i]|
 b[i+1]<<8,u32=(b,i)=>(u16(b,i)|u16(b,i+2)<<16)>>>0,isZip=b=>u32(b,0)===67324752;async function inflate(bytes,most){let reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream(
 "deflate-raw")).getReader(),parts=[],n=0;for(;;){let{done,value}=await reader.read();if(done)break;(n+=value.length)>most&&(reader.cancel().catch(()=>{}),no(`unpacks to more than ${MB(
 LIMITS.unpacked)}`)),parts.push(value)}let out=new Uint8Array(n),at=0;for(let p of parts)out.set(p,at),at+=p.length;return out}async function unzip(b){let end=b.length-22;for(;end>=
