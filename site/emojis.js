@@ -1,4 +1,4 @@
-/* The emojis of each mascot, drawn by tools/emojis.py: a picture to click for the file, and all of them in one zip. */
+/* The emojis of each mascot, drawn by tools/emojis.js: a picture to click for the file, and all of them in one zip. */
 const MOODS = {
   pog: 'Pog',
   lul: 'Laughing',

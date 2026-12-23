@@ -56,9 +56,9 @@ Draw at least two animations, write down what it can do, and it lives with the o
 
 The GIFs of Rollo, Bruno, Gus and Moby are cut close around what happens in them, so they work as emojis on Discord. One that is over Discord's 256 KB has a lighter copy in `gifs/small/`.
 
-There are also still ones, 128 x 128 pixels, 22 for each of Rollo, Bruno, Gus and Moby. The pages have them one by one or as a zip.
+There are also stickers, 128 x 128 pixels, 22 for each of Rollo, Bruno, Gus and Moby. The pages have them one by one or as a zip.
 
-<p><img src="mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in rainbow colours, laughing"> <img src="mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno with a yuzu on his head"> <img src="mascots/gus/emojis/gus_knife.png" width="64" alt="Gus with a knife"> <img src="mascots/moby/emojis/moby_popcorn.png" width="64" alt="Moby eating popcorn"></p>
+<p><img src="mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo amazed"> <img src="mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in rainbow colours, laughing"> <img src="mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno thinking"> <img src="mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno with a yuzu on his head"> <img src="mascots/gus/emojis/gus_knife.png" width="64" alt="Gus with a knife"> <img src="mascots/gus/emojis/gus_honk.png" width="64" alt="Gus honking"> <img src="mascots/moby/emojis/moby_cry.png" width="64" alt="Moby crying"> <img src="mascots/moby/emojis/moby_fine.png" width="64" alt="Moby with a mug, surrounded by fire"></p>
 
 ## In DeepSeek Harness
 
@@ -104,13 +104,13 @@ To run the pages on your computer, serve the folder (`python -m http.server`) an
 
 ## Tools
 
-They need Node, and Python with Pillow and NumPy for the pictures.
+They need Node (22 or newer for the emojis), and Python with Pillow and NumPy for the pictures.
 
 ```bash
 node tools/check.js cobble                      # jumps, pop-ins, clipping, stray holes, per animation
 python tools/sheet.py cobble hello:0:20 wave    # frames side by side in sheet.png
 python tools/gifs.py cobble                     # every GIF again
-python tools/emojis.py gus                      # his emojis again
+node tools/emojis.js gus                        # his emojis again
 ```
 
 ## Credits
