@@ -139,7 +139,7 @@ const bitten = (d, item, x, y, left) => {
 };
 const ID = 'moby', NAME = 'Moby', SHADE = 38, WIDE = 20, PULL = 24;
 /* something for his head and something for his face or tail go together ("scarf+sailor"); a costume goes with nothing */
-const SLOTS = { head: ['sailor', 'winter', 'santa', 'party', 'pirate', 'crown', 'tophat', 'octopus', 'viking'], neck: ['snorkel', 'scarf', 'bow', 'monocle', 'ring', 'flowers'], full: ['tide', 'sub'] };
+const SLOTS = { head: ['sailor', 'winter', 'santa', 'party', 'pirate', 'crown', 'tophat', 'octopus', 'viking'], neck: ['snorkel', 'scarf', 'bow', 'monocle', 'ring', 'flowers'], full: ['giant', 'sub'] };
 const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = o => (o?.outfit || 'plain').split('+'), hatOf = o => wears(o).find(k => SLOTS.head.includes(k));
 /* skin, belly (shade, base), far fin, freckles, and the eye when ink would not show */
 const COLOURS = {
@@ -211,11 +211,11 @@ const tusk = (d, P) => {
 };
 /* how high his back really is under the middle of a hat, however flat he lies */
 const seat = (s, x, y) => { const [u, v] = at(x, y).map(Math.round); let top = 0, n = 0; for (let i = -3; i <= 3; i++) for (let j = -9; j < 9; j++) if (s[(v + j + OY) * W + u + i + OX]) { top += j; n++; break; } return n ? y + top / n + 1.4 : y; };
-const SUITS = { astro: [['#b4bfd8', '#eef2fb', '#ffffff'], ['#c3cde2', '#dfe6f4'], ['#9aa6c2', '#cfd8ea'], '#c3cde2'], sushi: [['#d9603f', '#ff8f6b', '#ffc2a0'], ['#e4e6ee', '#ffffff'], ['#c24f31', '#f07a55'], '#ffc2a0'], get sub() { return SUB; } };
+const SUITS = { giant: [['#2f7a35', '#58b947', '#a5e07a'], ['#6cc255', '#8fd873'], ['#28682e', '#469c3b'], '#7fd05f'], get sub() { return SUB; } };
 const SUB = [['#d18f1c', '#ffc93c', '#ffe78f'], ['#a82a3c', '#e0465a'], ['#a86f14', '#dfa52a'], '#ffc93c'];
 function figure(d, P, o = {}) {
   P.dx = Math.round(P.dx); P.dy = Math.round(P.dy); const f = o.f || 0;
-  const own = COLOURS[o.colour] || COLOURS.blue, [SKIN, [BS, BB], FAR, SPOT, EYE = INK] = SUITS[P.tide ? '' : wears(o).find(k => SUITS[k])] || own, on = wears(o), sub = on.includes('sub') && !P.tide, hat = P.nohat ? null : hatOf(o), hero = on.includes('tide') && !P.tide; if (hero) { P.tide = 1; if (P.dy <= -4) cape(P, f)(d); }
+  const on = P.big ? ['giant'] : wears(o), own = COLOURS[o.colour] || COLOURS.blue, [SKIN, [BS, BB], FAR, SPOT, EYE = INK] = SUITS[on.find(k => SUITS[k])] || own, sub = on.includes('sub'), big = on.includes('giant'), hat = P.nohat || big ? null : hatOf(o);
   o.behind?.(d);
   if (sub) inAll(P, () => { const [x, y] = B(P, 31, 30); part(d, l => { poly(l, [[x - 1.5, y + 3], [x - 1.5, y - 9], [x + 1.5, y - 9], [x + 1.5, y + 3]]); poly(l, [[x - 5, y - 11], [x + 2, y - 11], [x + 2, y - 7.4], [x - 5, y - 7.4]]); }, GREY, { tidy: false }); part(d, l => poly(l, [[x - 6.4, y - 11], [x - 4.6, y - 11], [x - 4.6, y - 7.4], [x - 6.4, y - 7.4]]), ['#4aa8f0', '#a9dcf7', WHITE], { tidy: false }); });
   if (P.sp > .05) { const [x, y] = hole(P); water(d, f, x, y, P.sp, { w: P.jet || 1.5 }); }
@@ -236,23 +236,12 @@ function figure(d, P, o = {}) {
     if (o.colour === 'orca' && !sub) { for (const a of [66, -66]) { const [x, y, z] = turned(P, a, 34.4, 16.4); if (z > .15) only(d, s, l => ell(l, x, y, 3.8 * Math.max(.45, z), 1.9, WHITE)); } }
     for (const [x, y] of o.colour === 'orca' || sub ? [] : [[45, 33], [48, 35], [46, 37], [52, 41]]) { const [u, v] = B(P, x, y); rect(d, u, v, 1, 1, SPOT); if (o.colour === 'abyss') rect(d, u, v, 2, 1, SPOT); }
     { const [x, y] = B(P, 40, 28.2); if (!P.lean || Math.abs(P.lean) < 40) rect(d, x - 1.5, y + .4, 3, 1, SKIN[0]); }
-    const area = (pts, c) => only(d, s, l => poly(l, pts.map(([x, y]) => B(P, x, y)), c)), worn = k => on.includes(k) && !P.tide;
-    if (worn('sushi')) {
-      for (const x of [28, 35, 51, 56]) area([[x, 24], [x + 2.4, 24], [x + 6, 42], [x + 3.4, 42]], '#ffdccb');
-      for (const [x, y] of [[24, 50], [29, 52], [34, 49], [38, 53], [21, 47], [31, 47]]) { const [u, v] = B(P, x, y); only(d, s, l => rect(l, u, v, 2, 1, '#d9dcea')); }
-      area([[44, 24], [50, 24], [53, 40], [52, 60], [45, 60], [46, 40]], '#23352c'); area([[45, 24], [46.2, 24], [47.6, 40], [46.8, 60], [45.8, 60], [46.8, 40]], '#3c5a4a');
-    }
-    if (worn('astro')) {
-      const l = eyeAt(P).map(a => turned(P, a, eyeY(P))).filter(p => p[2] > .1), xs = l.map(p => p[0]), a = Math.min(...xs) - 6, b = Math.max(...xs) + 6, y = l[0][1], c = own[0], pill = (l, g, k) => blob(l, [[a - g, y], [a + 1 - g * .7, y - 5 - g], [(a + b) / 2, y - 6 - g], [b - 1 + g * .7, y - 5 - g], [b + g, y], [b - 1 + g * .7, y + 5 + g], [(a + b) / 2, y + 5.6 + g], [a + 1 - g * .7, y + 5 + g]], k);
-      only(d, s, l => pill(l, 2.4, NAVY)); only(d, s, l => pill(l, 1.6, '#ffc94d')); only(d, s, l => pill(l, 0, c[1])); only(d, s, l => { line(l, b - 6, y - 5, b - 2, y - 2, '#ffffff'); line(l, b - 4, y - 5, b - 2, y - 4, '#ffffff'); });
-      const [u, v] = B(P, 50, 42); only(d, s, l => { rect(l, u, v, 5, 4, '#e0465a'); rect(l, u, v + 1, 5, 1, WHITE); rect(l, u, v, 2, 2, '#3546c4'); }); area([[52, 24], [54, 24], [60, 60], [57, 60]], '#ff9d4d');
-    }
-    if (worn('knight')) {
-      const g = ['#c98a1e', '#ffc94d', '#ffe9a0'];
-      const before = d.slice();
-      for (let y = 45; y < 57; y += 3) for (let x = 16; x < 50; x += 4) { const [u, v] = B(P, x + (y % 2 ? 2 : 0), y); only(d, belly, l => { rect(l, u, v, 4, 3, g[1]); rect(l, u + 1, v + 2, 2, 1, g[0]); rect(l, u, v, 1, 2, g[0]); rect(l, u + 1, v, 1, 1, g[2]); }); }
-      for (let i = 0; i < d.length; i++) if (belly[i] && (s[i] === INK || !s[i])) d[i] = s[i] || before[i];
-      area([[10, 20], [47, 20], [47, 31], [41, 36.4], [10, 36.4]], g[1]); area([[10, 34.6], [42, 34.6], [41, 36.6], [10, 36.6]], g[0]); area([[45, 20], [47, 20], [47, 31], [41, 36.4], [40, 35], [45, 30]], g[0]); area([[24, 28], [40, 28], [40, 29], [24, 30]], g[2]);
+    const area = (pts, c) => only(d, s, l => poly(l, pts.map(([x, y]) => B(P, x, y)), c));
+    /* parts of him in other colours, shading and all */
+    const recolour = (draw, ramp, not) => { const a = layer(), b = layer(); draw(a); if (not) not(b); for (let i = 0; i < d.length; i++) if (a[i] && !b[i]) { const k = SKIN.indexOf(d[i]); if (k >= 0) d[i] = ramp[k]; } };
+    if (big) {
+      recolour(tail, ['#5d34a0', '#7a49c4', '#a57be6'], l => { fl(l); blob(l, [[18, 43], [20, 30], [34, 26], [46, 29], [51, 36], [50, 45], [54, 50], [49, 57], [20, 57]].map(([x, y]) => B(P, x, y))); });
+      for (const [x, y] of [[30, 52], [38, 53]]) { const [u, v] = B(P, x, y); only(d, s, l => rect(l, u, v, 4, 1, '#58b947')); }
     }
     /* the mouth */
     const mouth = layer();
@@ -274,33 +263,24 @@ function figure(d, P, o = {}) {
     }
     const bare = d.slice();                            // so a mask can tell his eyes from his outline
     for (const a of eyeAt(P)) { const [x, y, z] = turned(P, a, eyeY(P)); if (z > .12) only(d, s, l => eye(l, x, y, e, P, a > 0 ? 1 : -1, EYE, z, SKIN)); }
+    if (big && !['wide', 'happy', 'x', 'shut', 'love'].includes(e)) for (const a of eyeAt(P)) { const [x, y, z] = turned(P, a, eyeY(P)); if (z > .12) only(d, s, l => line(l, x - 3 * z, y - (a > 0 ? 3 : 4), x + 3 * z, y - (a > 0 ? 4 : 3), INK, 1)); }
     if (P.shades) { const n = P.shades, y = B(P, 30, 39)[1] - 9 * (1 - n), l = eyeAt(P).map(a => turned(P, a, 41)), [p, q] = [l[0][0], l[1][0]]; rect(d, Math.min(p, q) - 3, y, Math.abs(p - q) + 7, 1, INK); for (const [x, , z] of l) if (z > 0) part(d, m => poly(m, [[x - 3, y], [x + 4, y], [x + 3, y + 4.4], [x - 2, y + 4.4]]), ['#23253a', '#3a3e5c', '#9fd4ff'], { tidy: false }); }
-    if (P.tide) {                                       // his mask and the wave on his chest
-      const l = eyeAt(P).map(a => turned(P, a, eyeY(P))).filter(p => p[2] > .12).sort((p, q) => p[0] - q[0]), a = l[0][0] - 5, b = l[l.length - 1][0] + 5, y = l[0][1], v = l[l.length - 1][1], keep = d.slice();
-      only(d, s, m => blob(m, [[a, y - 3], [(a + b) / 2, (y + v) / 2 - 2.4], [b, v - 3], [b + 5, v - 5], [b, v + 3], [a, y + 3]], REDS[1])); for (const [x, y] of l) for (let v = -2; v < 4; v++) for (let u = -2; u < 4; u++) { const [p, q] = at(Math.round(x) - 1 + u, Math.round(y) + v).map(Math.round), i = (q + OY) * W + p + OX; if (keep[i] !== bare[i] && (keep[i] === INK || keep[i] === WHITE || keep[i] === EYEGLOW)) d[i] = keep[i] === WHITE && EYE === INK ? INK : WHITE; }
-    }
-    if (on.includes('snorkel') && !P.tide) mask(d, P, dir, EYE, bare);
-    if (worn('knight')) { const top = [[24, 29], [25, 23], [31, 19.6], [39, 19.4], [46, 22.4], [51, 29], [53, 36], [49.4, 36], [46.6, 31], [40, 27.6], [32, 27.4]]; part(d, l => blob(l, top.map(([x, y]) => B(P, x, y))), REDS); for (const [x, y, u, v] of [[29, 27, 28, 22], [33, 26.6, 33, 21], [37.6, 26.4, 39, 21], [42, 27.4, 44.4, 23], [46, 30, 49, 27]]) { const p = B(P, x, y), q = B(P, u, v); line(d, p[0], p[1], q[0], q[1], REDS[0]); } }
-    if (worn('astro')) { const [x, y] = B(P, 46, 30); line(d, x, y, x + 1, y - 9, '#9aa6c2', 1); part(d, l => ell(l, x + 1, y - 10, 1.8, 1.8), REDS, { tidy: false }); }
-    if (worn('shark')) {
-      const g = ['#6d7487', '#9aa3b8', '#c3cadb'], [x, y] = B(P, 38, 29);
-      line(d, ...B(P, 34, 28), ...B(P, 32, 55), WOOD[1], 1); line(d, ...B(P, 46, 30), ...B(P, 47, 55), WOOD[1], 1);
-      part(d, l => poly(l, [B(P, 32, 30), B(P, 37, 21), B(P, 45, 13), B(P, 45, 21), B(P, 49, 32), B(P, 40, 30)]), g, { tidy: false }); rect(d, x + 1, y - 3, 4, 2, '#e6d3a8');
-      for (let a = -40; a <= 40; a += 14) { const [u, v, z] = turned(P, a, 46 - P.mouth * 3, 18.4); if (z > .05) only(d, s, l => poly(l, [[u - 2.4, v - 1], [u + 2.4, v - 1], [u, v + 3.4]], INK)); if (z > .05) only(d, s, l => poly(l, [[u - 1.4, v - 1], [u + 1.4, v - 1], [u, v + 2]], WHITE)); }
+    if (on.includes('snorkel')) mask(d, P, dir, EYE, bare);
+    if (big) {                                         // a wild mop of hair
+      const x0 = 2 - 3 * P.face; part(d, l => poly(l, [[20, 33.4], [20, 29], [24, 25], [27, 26], [30, 21.6], [34, 24.6], [38, 21], [41, 25], [46, 24], [45, 29], [49, 30.4], [43, 30.4], [40, 33], [36, 30], [32, 33.4], [28, 30.4], [24, 34]].map(([x, y]) => B(P, x + x0, y))), ['#141a26', '#26304a', '#4b587a'], { tidy: false });
     }
     const horn = o.colour === 'narwhal';                   // a hat makes room for the horn
     if (hat) { const [x, y0] = B(P, 33 - 1.5 * P.face + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : y0, h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], put2 = () => inked(d, u - 6, v - g[0].length + 2, g[0], g[1]); if (M[0] < .85) inked(d, x - 6, y - h - g[0].length + 2, g[0], g[1]); else still(put2); }
     if (horn) tusk(d, P);
     const under = d.slice((FLOOR + OY + 1) * W);
     if (on.includes('scarf')) { const a = swing(P, 63.4, 43), t = P.tail * DEG; inFrame(a[0], a[1], t, 0, 0, () => { part(d, l => poly(l, [[1, 2], [5, 1], [8 - P.vx, 8 - P.vy], [4 - P.vx, 9 - P.vy]]), SCARF, { tidy: false }); part(d, l => poly(l, [[-5, -2.4], [6, -1], [6, 3], [-5, 1.6]]), SCARF, { tidy: false }); for (const i of [-3, 0, 3]) rect(d, i, -1 + (i > 0 ? 1 : 0), 1, 2, GOLD[1]); }); }
-    if (on.includes('monocle') && !P.tide) {
+    if (on.includes('monocle')) {
       const [x, y, z] = turned(P, eyeAt(P)[0], eyeY(P)); if (z > .12) { const [u, v] = B(P, 40, 53); line(d, x + 3, y + 3, lerp(x, u, .5) + 3, lerp(y, v, .5) + 2, GOLD[1], 1); line(d, lerp(x, u, .5) + 3, lerp(y, v, .5) + 2, u, v, GOLD[1], 1); for (let i = 0; i < 40; i++) { const a = i * TAU / 40; rect(d, x + .4 + Math.cos(a) * 4.4 * Math.max(.7, z), y + .4 + Math.sin(a) * 4.4, 1, 1, a > 3 && a < 5 ? GOLD[2] : GOLD[1]); } }
     }
     if (on.includes('ring')) { const a = swing(P, 62.4, 43.6); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { part(d, l => blob(l, [[-8.4, -2], [-7, -4.6], [0, -3], [7, -3.6], [8.6, -.6], [7, 2.4], [0, 3.4], [-7, 1.6]]), ['#c9cbe6', '#ffffff', '#ffffff'], { tidy: false }); for (const i of [-6, 0, 5.4]) poly(d, [[i - 1, -2.6], [i + 1.6, -2.4], [i + 1.6, 1.8], [i - 1, 1.8]], REDS[1]); }); }
     if (on.includes('flowers')) { const a = swing(P, 63, 43.4); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { part(d, l => poly(l, [[-6, -1.6], [6, -.6], [6, 1.6], [-6, .8]]), GREEN, { tidy: false }); [[-7.4, -.8, '#ff9db0'], [-2.6, .6, WHITE], [2.4, .8, '#ffd166'], [7, .2, '#c79bff']].forEach(([x, y, c]) => { part(d, l => ell(l, x, y, 2.6, 2.6), [c, c, c], { tidy: false }); rect(d, x, y, 1, 1, c === '#ffd166' ? '#f0703a' : '#ffc94d'); }); }); }
     if (on.includes('bow')) { const a = swing(P, 63.4, 43); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { part(d, l => { poly(l, [[0, 0], [-7, -4.4], [-7, 3.6]]); poly(l, [[0, 0], [7, -4.4], [7, 3.6]]); }, REDS, { tidy: false }); part(d, l => ell(l, 0, -.2, 1.8, 1.8), REDS, { tidy: false }); }); }
     if (onFloor(P)) under.forEach((c, i) => { d[(FLOOR + OY + 1) * W + i] = c; });   // nothing on his tail goes through the floor
-    if (hero && P.dy > -4) { const w = Math.sin(TAU * f / 48) * .8, q = 1 - clamp(P.face, 0, 1); part(d, l => blob(l, [[31.4 + 11 * q, 27.4 + q], [38 + 9 * q, 26.6 + 2 * q], [47 + 4 * q, 29 + 2 * q], [54 + q, 35], [59.4, 44], [60 + w, 52], [53 + w, 54.6], [48 + 6 * q, 48], [41 + 11 * q, 39], [34 + 13 * q, 32.6]].map(([x, y]) => B(P, x, y))), REDS, { n: 2 }); { const [x, y] = B(P, 32.6 + 12 * q, 30.4 + q); part(d, l => ell(l, x, y, 1.6, 1.6), GOLD, { tidy: false }); } }
     o.onHim?.(d, P);
     { const q = 9 * (1 - clamp(P.face)); fin(d, P, 43 + 4 * (1 - clamp(P.face / .42)), 48.6, 52.4 + 3 * (1 - clamp(P.face / .42)) + P.n1x, 54.4 + P.n1y, SKIN, 7); };
     o.over?.(d, P);
@@ -538,8 +518,13 @@ add('caught', EGG, 'It was this big', { len: 128, once: 1, keep: 1, pose: f => {
 add('orchestra', EGG, 'The deepest voice', { len: 128, once: 1, keep: 1, pose: f => { const b = bump(f, 0, 10, 116, 127), g = bump(f, 40, 48, 98, 108); return { ...breathe(f), lean: 9 * g + 2 * b, mouth: (.6 + .25 * wave(f, 5)) * g, n2x: -7 * g, n2y: (-10 - 3 * wave(f, 3)) * g, n1x: 4 * g, n1y: -12 * g, tail: -10 * g, eye: f > 20 && f < 106 ? 'shut' : 'calm' }; }, bg: (d, f) => { const k = bump(f, 4, 16, 108, 122); if (k > .05) for (let y = -19; y < 55; y++) { const w = 6 + (y + 19) * .34; for (let x = Math.round(38 - w * k); x <= 38 + w * k; x++) if ((x + y) % 2) raw(d, x, y, '#ffe9a088'); } }, fx: (d, f, P) => { const k = bump(f, 8, 16, 112, 122); if (k > .2) { const [x, y] = spot(P, () => { const p = turned(P, 42 * clamp((P.face - .5) * 2), 51 + 2 * clamp((P.face - .5) * 2), 19); return [p[0] + 5, p[1]]; }); grow(d, k, x, y, l => { part(l, m => { poly(m, [[x, y], [x - 5, y - 3], [x - 5, y + 3]]); poly(m, [[x, y], [x + 5, y - 3], [x + 5, y + 3]]); }, REDS, { tidy: false }); }); } if (f > 44 && f < 104) { lines(d, P, f); notes(d, f, 4, 26, 3); } if (f > 104) for (let i = 0; i < 5; i++) { const t = f - 104 - i * 2; if (t > 0 && t < 20) { const x = -8 + i * 8, y = Math.min(55, -10 + t * 5); rect(d, x, y - 2, 2, 2, '#ff4d6d'); put(d, x, y, '#46b06a'); } } } });
 
 // being somebody else
-const cape = (P, f, c = REDS) => d => { const a = spot(P, () => B(P, 31, 31)), b = spot(P, () => B(P, 47, 33)), s = Math.sin(TAU * f / 12) * 1.6; part(d, l => blob(l, [a, [a[0] + 6, a[1] - 3], b, [b[0] + 12, b[1] - 3 + s], [b[0] + 25, b[1] + 1 - s], [b[0] + 23, b[1] + 9 + s], [b[0] + 8, b[1] + 8]]), c, { n: 2 }); };
-add('hero', 'Playing', 'Captain Tide', { len: 48, speed: 3, pose: f => ({ ...SWIM(f), dy: -13 + Math.round(wave(f, 1)), rot: .04 * wave(f, 1), n2x: -12, n2y: -8, n1x: 4, n1y: -4, tail: 40 + 6 * wave(f, 2), nohat: 1, tide: 1, eye: 'mad', noshadow: 1 }), mid: (d, f, P) => cape(P, f)(d), fx: (d, f, P) => { for (let i = 0; i < 3; i++) { const x = ((f * 5 + i * 40) % 120) - 30, y = [-12, 8, 50][i]; if (x > -14 && x < 76) line(d, x, y, x + 8, y, '#dcd8f088'); } } });
+/* the big green one: cracks in the ground where he hits it, and bits of it in the air */
+const cracks = (d, k, x) => { if (k > .05) for (const [a, l] of [[-1, [[4, 1], [13, 2], [19, 1], [29, 3]]], [1, [[5, 1], [12, 2], [20, 1], [28, 3]]], [-1, [[2, 1], [7, 4]]], [1, [[8, 2], [14, 4]]]]) for (let i = 1; i < l.length && i <= k * 3.2; i++) line(d, x + a * l[i - 1][0], FLOOR + l[i - 1][1], x + a * l[i][0], FLOOR + l[i][1], INK, 1); };
+const rubble = (d, k, x) => { if (k > 0 && k < 14) for (let i = 0; i < 8; i++) { const a = (i < 4 ? -1 : 1) * (17 + (i % 4) * 4), t = k / 14, y = FLOOR - (13 + (i * 5) % 9) * arc(t); rect(d, x + a * (1 + t * .5), y - 2, i % 3 ? 2 : 3, 2, ['#8d88a3', '#6f6a86', '#b4afc8'][i % 3]); } };
+add('smash', 'Playing', 'Smashes the ground', { len: 72, once: 1, pose: f => {
+  const c = bump(f, 0, 6, 8, 12), u = f > 10 && f < 27, h = u ? arc(ramp(f, 10, 27)) : 0, hit = f >= 27 ? 1 - go(f, 30, 38) : 0, r = bump(f, 40, 44, 58, 66), w = f >= 27 && f < 36 ? .05 * Math.sin((f - 27) * 1.5) : 0;
+  return { big: 1, dy: -17 * h, sq: .16 * c + .26 * hit + w, lean: 10 * r, tail: 30 * h - 14 * c + 22 * hit, n1x: 2 * h + 4 * hit, n1y: -15 * h - 4 * r, n2x: -7 * h - 5 * hit - 3 * r, n2y: -13 * h - 8 * r, mouth: .85 * r, eye: 'mad', noshadow: h > .4 };
+}, bg: (d, f) => cracks(d, ramp(f, 27, 31) * (1 - ramp(f, 62, 70)), 36), fx: (d, f, P) => { dust(d, f - 27, 36, 22); dust(d, f - 29, 36, 26); rubble(d, f - 27, 36); if (f > 43 && f < 59) lines(d, P, f); } });
 
 // winter
 const flake = (d, x, y, n) => art(d, x - 2, y - 2, n ? ['#.#.#', '.###.', '#####', '.###.', '#.#.#'] : ['..#..', '.#.#.', '#.#.#', '.#.#.', '..#..'], { '#': '#dff5ff' });
@@ -561,7 +546,11 @@ add('slip', 'Together', 'Loses his footing', { len: 64, once: 1, pose: f => {
 add('diving', 'Together', 'Dives off', { len: 24, once: 1, hold: 1, pose: f => { const k = go(f, 6, 16), c = bump(f, 0, 4, 5, 8); return { sq: .16 * c, dy: -12 * k, rot: -.3 * k + .2 * bump(f, 6, 9, 10, 15), tail: -24 * k, ...pose(WIDEUP, k), mouth: .4 * k, eye: k > .3 ? 'happy' : 'open', noshadow: k > .3 }; } });
 add('takeoff', 'Together', 'Swims up into the air', { len: 28, once: 1, pose: f => { const k = go(f, 7, 27), c = bump(f, 0, 5, 7, 11), q = SWIM(f + 20); return { ...pose(q, k), noshadow: k > .4, rot: .25 * bump(f, 7, 13, 17, 25) + q.rot * k, sq: .18 * c, tail: 30 * bump(f, 4, 8, 9, 13) + q.tail * k, eye: 'calm' }; }, fx: (d, f) => splash(d, f - 8, 38, 18, 10) });
 add('touchdown', 'Together', 'Flops down again', { len: 32, once: 1, pose: f => { const k = 1 - go(f, 0, 11), q = SWIM(f); return { ...pose(q, k), noshadow: k > .4, sq: .22 * bump(f, 9, 12, 14, 26) - .04 * bump(f, 20, 24, 25, 30), tail: q.tail * k + 26 * bump(f, 9, 12, 14, 26), eye: f > 9 && f < 18 ? 'shut' : 'calm' }; }, fx: (d, f) => dust(d, f - 11, 38, 20) });
-add('heropose', 'Together', 'Captain Tide is here', { len: 48, pose: f => ({ lean: 16 + (wave(f, 1) > .3 ? 1 : 0), tail: 22, dx: -3, n1x: -3, n1y: -9, n2x: -8, n2y: -12, nohat: 1, eye: 'mad', smile: 1, tide: 1 }), mid: (d, f, P) => cape(P, f)(d) });
+const rays = (d, k, x, y, c = '#ffe08a') => { if (k > .05) for (let i = 0; i < 12; i++) { const a = i * TAU / 12, r = 33 + (i % 2 ? 4 : 0), u = [Math.cos(a), Math.sin(a) * .8]; if (u[1] < .6) line(d, x + u[0] * r, y + u[1] * r, x + u[0] * (r + 7 * k), y + u[1] * (r + 7 * k), c); } };
+add('heropose', 'Together', 'Stands with the heroes', { len: 80, once: 1, pose: f => {
+  const k = bump(f, 6, 16, 64, 76), c = bump(f, 0, 5, 6, 10), hit = bump(f, 26, 28, 29, 34) + bump(f, 38, 40, 41, 46), up = k * (1 - Math.min(1, hit * 1.4)), r = bump(f, 46, 50, 60, 66);
+  return { big: 1, sq: .1 * c + .12 * hit, lean: 13 * k * (1 - .7 * hit), tail: 20 * k + 8 * hit, dx: -2 * k, n1x: -2 * k + 3 * hit, n1y: -12 * up, n2x: -7 * k, n2y: -12 * up, mouth: .8 * r, eye: k > .3 ? 'mad' : 'calm' };
+}, bg: (d, f) => { rays(d, bump(f, 14, 20, 58, 66), 40, 33); cracks(d, ramp(f, 28, 31) * (1 - ramp(f, 62, 70)), 34); }, fx: (d, f, P) => { dust(d, f - 28, 34, 22); dust(d, f - 40, 34, 22); if (f > 49 && f < 60) lines(d, P, f); twinkle(d, f, [[2, 14, 0], [70, 12, 16], [62, 4, 34]]); } });
 /* nothing sinks into the floor when he turns over */
 for (const k of ['itch', 'faint', 'roll', 'party', 'jump', 'leap', 'balloon', 'flee', 'land', 'down', 'getup']) { const was = A[k].post; A[k].post = (d, f, P, o) => { for (let i = (FLOOR + OY + 1) * W; i < d.length; i++) if (d[i]?.length === 7 && d[i] !== DUSTY) d[i] = i < (FLOOR + OY + 2) * W ? INK : null; return was ? was(d, f, P, o) : d; }; }
 /* he shows you both eyes, but whatever goes through his mouth is drawn from the side: he turns for it, and back a little later */

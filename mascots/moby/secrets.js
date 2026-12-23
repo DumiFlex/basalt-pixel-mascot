@@ -2,6 +2,7 @@
 const rnd = n => Math.random() * n, smooth = t => t * t * (3 - 2 * t);
 const HIGH = 36;                                                                     // from the middle of a picture down to his belly
 const DROPS = ['#8fd6ff', '#5b9bec', '#fff'];
+const HIT = 27000 / 16;                                                               // when he comes down in 'smash'
 
 const SCENES = {
   /* he sings every night, and nobody ever answers. Tonight somebody does */
@@ -11,11 +12,12 @@ const SCENES = {
     const T = 9500, y = Math.max(30 * u, on.y - 158 * u), big = s.actor('song', T, t => ({ x: lerp(s.w + 210 * u, -210 * u, t), y: y + 8 * Math.sin(t * 9), fade: .5 * Math.min(1, t * 6, (1 - t) * 6) }), { colour: 'abyss', outfit: 'plain' }, 3.4);
     await s.wait(T * .34); s.shake(4); for (let i = 0; i < 4; i++) { note(s.w * (.62 - i * .1), y + 20 * u, true); await s.wait(260); } s.set('knock'); await s.wait(900); const mine = s.play('song'); for (let i = 0; i < 3; i++) { note(p.x + p.dir * 24 * u, on.y - 26 * u); await s.wait(420); } await mine; await big; s.shade(0); await s.play('hearts');
   },
-  /* he is never there when Captain Tide flies past */
-  tide: async s => {
-    const p = s.pet, u = s.u, on = s.ground, back = p.x, y = Math.max(70, on.y * .45); s.set('stare'); await s.wait(700); s.say('Excuse me. I have to do something.', 2500); await s.wait(1600); await s.duck(); await s.wait(900);
-    const T = 2600; let at = null; s.every(70, () => { if (at) s.bit(at.x + 30 * u, at.y + rnd(16 * u), { color: DROPS[rnd(3) | 0], size: 5, to: [[40, 70, 0]], ms: 700 }); }); await s.actor('hero', T, t => (at = { x: lerp(s.w + 80, -120, t), y: y - 60 * Math.sin(t * Math.PI), turn: .12 * Math.cos(t * Math.PI) }), { colour: p.colour, outfit: 'plain' }); at = null;
-    await s.wait(1000); await s.rise(); await s.walk(back); s.set('peek'); s.say('Did I miss anything?', 4000); await s.wait(2600);
+  /* he does not get angry often, and he is sorry afterwards */
+  angry: async s => {
+    const p = s.pet, u = s.u, cloud = () => { for (let i = 0; i < 12; i++) s.bit(p.x + (rnd(2) - 1) * 22 * u, p.y - rnd(30 * u), { color: ['#8fd873', '#58b947', '#ffffff'][i % 3], size: 4 + rnd(4) * u, to: [[(rnd(2) - 1) * 14 * u, -4 - rnd(12) * u, 0]], ms: 350 + rnd(300) }); };
+    const smash = async () => { const done = s.play('smash'); await s.wait(HIT); s.shake(9); await done; };
+    s.set('stare'); await s.wait(900); s.say('Somebody ate my last shrimp.', 2600); await s.wait(1800); await s.play('tantrum'); cloud(); p.costume('giant'); s.set('stare'); await s.wait(500);
+    s.say('MOBY SMASH.', 2200); await smash(); await smash(); s.set('stare'); await s.wait(700); cloud(); p.costume(); await s.wait(900); s.say('It was me. I ate it.', 4000); await s.play('sink');
   },
   /* pop every bubble before they get away */
   pop: async s => {
