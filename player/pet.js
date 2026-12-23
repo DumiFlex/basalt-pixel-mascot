@@ -4,6 +4,7 @@ import { coinIcon } from './coin.js';
 import { HUNGRY, allowed, clamp, coloured, has, hungry, levelOf, one, wearing } from './rules.js';
 import { Animator } from './animator.js';
 import { Scene } from './scene.js';
+import { Shake, hold } from './shake.js';
 
 /* how fast the take-off is played */
 const RUNUP = 1.4;
@@ -1253,12 +1254,15 @@ export class Pet {
           this.size = 1;
           this.root.classList.add('pxm-held');
           this.loop(this.pick('drag'));
-          await NEVER;
+          d.shake = new Shake(this);
+          this.shake = d.shake;
+          await hold(this);
         }, 'held');
       }
       if (d.go) {
         this.x = d.ox + x;
         this.y = d.oy + y;
+        d.shake?.move(e.clientX, e.clientY);
         d.path = [...d.path.filter(p => t - p[2] < 90), [e.clientX, e.clientY, t]];
       }
     };
@@ -1276,6 +1280,8 @@ export class Pet {
         dt = a && z && now() - z[2] < 60 ? (z[2] - a[2]) / 1000 : 0,
         v = i => (dt > 0.01 ? clamp((z[i] - a[i]) / dt, -THROW, THROW) : 0);
       this.held = false;
+      this.shake = null;
+      q.shake?.calm();
       this.root.classList.remove('pxm-held');
       this.air = false;
       const up =
@@ -1298,6 +1304,7 @@ export class Pet {
           this.scene = new Scene(this);
           await this.scene._(s.play(this.scene));
         }
+        if (q.shake?.dizzy && !up) await q.shake.after();
         await this.back();
       }, 'drop');
     };
@@ -1387,6 +1394,7 @@ export class Pet {
         if (!this.side && !this.leaving && (this.x < a || this.x > b)) this.x = clamp(this.x, a, b);
       }
     }
+    this.shake?.step();
     this.scene?.step(t);
     this.put(dt);
   }

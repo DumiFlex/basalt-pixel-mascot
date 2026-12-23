@@ -426,9 +426,9 @@ export class World {
     bring();
   }
   /* very rarely it is a coin that turns up, and never more than so many a day */
-  lucky() {
+  lucky(odds = 1 / 15) {
     const { purse } = this.save;
-    if (this.settings.unlocked || purse.lucky >= LUCKY || Math.random() > 1 / 15) return false;
+    if (this.settings.unlocked || purse.lucky >= LUCKY || Math.random() > odds) return false;
     purse.lucky++;
     return true;
   }

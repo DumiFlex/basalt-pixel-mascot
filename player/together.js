@@ -448,6 +448,21 @@ export class Together {
         if (Math.random() < 0.85) setTimeout(() => this.watch(q, p, stage), 700 + i * 350 + Math.random() * 400);
       });
   }
+  /* somebody is being shaken: whoever is near looks up, and is worried or finds it very funny */
+  gape(p) {
+    const w = this.world;
+    if (w.still) return;
+    for (const q of w.pets) {
+      if (q === p || q.busy || q.asleep || q.held || q.air || q.silent || q.roof || q.status !== 'idle') continue;
+      if (Math.abs(q.x - p.x) > NEAR * w.unit + p.half + q.half) continue;
+      q.go(async () => {
+        q.dir = p.x < q.x ? -1 : 1;
+        q.loop(q.pick('quiet'));
+        await q.wait(300 + Math.random() * 500);
+        await q.act(this.mood(q, p) <= RIVALS || Math.random() < 0.4 ? 'tickle' : 'scared');
+      }, 'watch');
+    }
+  }
   /* where q watches p from: next to the drawing and not in front of it, and not where somebody else watches already */
   seat(q, p) {
     const room = (p.pack.W / 2) * p.cell * 0.9 + q.half,

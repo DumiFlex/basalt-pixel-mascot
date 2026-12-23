@@ -12,7 +12,7 @@ A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95
 
 <p><img src="mascots/cobble/gifs/hello.gif" width="280" alt="Waving hello"> <img src="mascots/cobble/gifs/crew.gif" width="280" alt="Running the pebble crew"> <img src="mascots/cobble/gifs/slam.gif" width="280" alt="Shaking the ground"></p>
 
-There are 117 animations: waiting, getting peckish, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, 28 easter eggs and more. Each one is also a GIF in [`mascots/cobble/gifs/`](mascots/cobble/gifs).
+There are 118 animations: waiting, getting peckish, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, 28 easter eggs and more. Each one is also a GIF in [`mascots/cobble/gifs/`](mascots/cobble/gifs).
 
 ## Rollo
 
@@ -28,7 +28,7 @@ A capybara, and the bird that lives on him. He does the lying down, the bird doe
 
 <p><img src="mascots/bruno/gifs/work.gif" width="200" alt="The bird types"> <img src="mascots/bruno/gifs/bath.gif" width="200" alt="A hot bath"> <img src="mascots/bruno/gifs/crew.gif" width="200" alt="Giving the little ones a lift"></p>
 
-There are 118 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bruno/gifs).
+There are 120 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bruno/gifs).
 
 ## Gus
 
@@ -36,7 +36,7 @@ A goose. He knows what he did.
 
 <p><img src="mascots/gus/gifs/honk.gif" width="200" alt="Honking"> <img src="mascots/gus/gifs/window.gif" width="200" alt="Dragging in a window"> <img src="mascots/gus/gifs/crew.gif" width="200" alt="Marching with the goslings"></p>
 
-There are 117 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
+There are 119 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
 
 ## Moby
 
@@ -44,7 +44,7 @@ A small whale. Everything you lose is probably in him.
 
 <p><img src="mascots/moby/gifs/spout.gif" width="200" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="200" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="200" alt="With his pod"></p>
 
-There are 121 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
+There are 123 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
 
 ## Emojis
 

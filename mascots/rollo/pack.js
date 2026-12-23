@@ -17,7 +17,7 @@ Object.assign(R, {
   states: {
     idle: ['idle-calm', 'idle-sway', 'idle-front'], quiet: ['quiet'], moment: ['look', 'snack', 'yawn', 'sneeze', 'tailchase', 'gum', 'dice', 'art', 'long-music'], thinking: ['think-slots', 'think-colours', 'think-eyes'], writing: ['work-pencil', 'work-laptop', 'work-catch'], tool: ['build-hammer', 'build-blocks', 'search-glass', 'search-book'],
     subagents: ['long-music', 'search-book'], calling: ['wait-wave'], thanks: ['done-cheer'], compacting: ['tidy-sweep', 'tidy-eat'], waiting: ['wait-sign', 'wait-hop', 'wait-wave'], done: ['done-party', 'done-flip', 'done-cheer', 'done-card'], failed: ['stuck-dizzy', 'stuck-dizzy', 'stuck-faint', 'stuck-faint', 'egg-worry', 'egg-worry', 'stuck-shrug'], asleep: ['sleep-cap', 'sleep-flat'], waking: ['wake-stretch', 'wake-jump'],
-    tap: ['tap-hearts', 'tap-nuzzle', 'tap-blep'], tickle: ['tickle-giggle', 'tickle-roll'], hungry: ['hungry'], full: ['full'], kick: ['wake-jump'], growing: ['grow'], hello: ['hello'], meet: ['wait-wave', 'tap-hearts', 'done-cheer'], coin: ['coin'], give: ['give'], take: ['take'], drag: ['drag-paddle'], air: ['jump'], land: ['landing'],
+    tap: ['tap-hearts', 'tap-nuzzle', 'tap-blep'], tickle: ['tickle-giggle', 'tickle-roll'], hungry: ['hungry'], full: ['full'], kick: ['wake-jump'], growing: ['grow'], hello: ['hello'], meet: ['wait-wave', 'tap-hearts', 'done-cheer'], coin: ['coin'], give: ['give'], take: ['take'], woozy: ['stuck-dizzy'], drag: ['drag-paddle'], air: ['jump'], land: ['landing'],
     music: ['groove'], scared: ['egg-worry'], faint: ['faint'], revive: ['revive'], flat: ['flattened'], party: ['party'], edge: ['edge'], leap: ['leap'], hero: ['hero'], slip: ['slip'], hide: ['hide'], catch: ['fish-show'], robbed: ['fish-robbed'], // for scenes with the others
   },
   /* upside down under things */
@@ -38,6 +38,7 @@ Object.assign(R, {
   mouth: [15, 12], tongue: { open: 'egg-lick', at: [15, 12], colour: '#ff6f91' }, pranks: { tongue: 3 },
   swim: { id: 'drag-paddle', deep: 7 },                                                              // when the page is under water (player/water.js)
   crowd: { ghost: 'scared', shark: 'scared', giant: 'scared', 'hat-tentacle': 'scared', 'hat-snake': 'scared', disco: 'dance', yarn: 'laugh', snowballs: 'laugh', lick: 'laugh', pipe: 'laugh', eyes: 'scared' }, // how the others take his easter eggs
+  shake: { flicker: true, after: ['stuck-shrug'] }, // held and shaken: what flies off, and what he thinks of it afterwards
   slots: SLOTS, slotNames: { hand: 'Glasses' },
   colours: [{ id: 'green', name: 'Green', swatch: GREEN_ONE }, { id: 'teal', name: 'Teal', rarity: 'common' }, { id: 'amber', name: 'Amber', rarity: 'common' }, { id: 'pink', name: 'Pink', rarity: 'uncommon' }, { id: 'violet', name: 'Violet', rarity: 'uncommon' }, { id: 'coral', name: 'Coral', rarity: 'rare' }, { id: 'blue', name: 'Blue', rarity: 'rare' }].map(c => ({ swatch: COLOURS[c.id], ...c })),
   dress: (wear, colour) => { const on = l => String(wear).split('+').find(x => l.includes(x)) || ''; return { hat: on(SLOTS.head), neck: on(SLOTS.neck), suit: on(SLOTS.full), face: on(SLOTS.hand), colour }; },
