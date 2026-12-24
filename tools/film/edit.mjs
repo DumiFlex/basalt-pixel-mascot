@@ -11,11 +11,11 @@ const FPS = 30,
   H = 480; // the takes are twice as large, so a close-up of 2 still shows whole pixels
 
 /* from, to: seconds of the take, always at its real speed: to make it shorter, cut. zoom: 1 or 4/3, so that a drawn pixel
-   stays 3 or 4 pixels. x: where a close-up looks, 0 left to 1 right, always down to the ground.
+   stays 3 or 4 pixels. x: where a close-up looks, 0 left to 1 right, down to the ground, or `up` a little (a multiple of 6).
    title: seconds into this shot when the name leaves, or stay: true. */
 const FILM = [
   { take: 'wire', from: 1.2, to: 9.2, title: 1.8 },
-  { take: 'wire', from: 11, to: 15.1, zoom: 4 / 3, x: 0 },
+  { take: 'wire', from: 11, to: 15.1, zoom: 4 / 3, x: 0, up: 48 },
   { take: 'wire', from: 15.1, to: 22.2 },
   { take: 'wire', from: 23.2, to: 26.7, zoom: 4 / 3, x: 0 },
   { take: 'wire', from: 26.7, to: 29.5 },
@@ -41,12 +41,12 @@ for (const name of names.length ? names : Object.keys(CUTS)) {
     graph = [],
     input = (...a) => inputs.push(a) - 1;
   shots.forEach((s, i) => {
-    const { zoom = 1, x = 0.5 } = s,
+    const { zoom = 1, x = 0.5, up = 0 } = s,
       n = Math.round((s.to - s.from) * FPS),
       cut = [(W * 2) / zoom, (H * 2) / zoom].map(Math.round),
       v = input('-framerate', FPS, '-start_number', Math.round(s.from * FPS), '-i', join(takes, s.take, '%05d.png'));
     graph.push(
-      `[${v}:v]trim=end_frame=${n},crop=${cut[0]}:${cut[1]}:${Math.round((W * 2 - cut[0]) * x)}:${H * 2 - cut[1]},scale=${W}:${H}:flags=neighbor,setpts=PTS-STARTPTS[${s.title === undefined ? 'v' : 'w'}${i}]`,
+      `[${v}:v]trim=end_frame=${n},crop=${cut[0]}:${cut[1]}:${Math.round((W * 2 - cut[0]) * x)}:${H * 2 - cut[1] - up},scale=${W}:${H}:flags=neighbor,setpts=PTS-STARTPTS[${s.title === undefined ? 'v' : 'w'}${i}]`,
     );
     if (s.title !== undefined) {
       const t = input('-framerate', FPS, '-i', join(takes, 'title', '%05d.png')),

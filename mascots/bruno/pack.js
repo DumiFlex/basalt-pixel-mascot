@@ -36,7 +36,7 @@ Object.assign(own, {
   hands: { items: kit.ITEMS, rect: kit.rect, at: [1, -9] }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [22, 19],
   swim: { id: 'float', deep: 9 },                                                                    // when the page is under water (player/water.js)
-  watches: { notice: ['chirp'], warn: ['hey'], ouch: ['oops'], blame: ['stare', 'Hm.'], gotcha: ['butterfly', 'Oh.'], laugh: ['giggle'] }, // what it does while others are on stage
+  watches: { notice: ['chirp'], warn: ['chirp', 'Hey!'], ouch: ['oops'], blame: ['stare', 'Hm.'], gotcha: ['butterfly', 'Oh.'], laugh: ['giggle'] }, // what it does while others are on stage
   crowd: { ripple: 'scared', boom: 'scared', fine: 'scared', duel: 'scared', flood: 'scared', wig: 'laugh', cub: 'laugh', space: 'scared' }, // how the others take his easter eggs
   slots: LOOKS,
   dress: (outfit, colour) => ({ outfit, colour }),
