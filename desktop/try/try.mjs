@@ -42,7 +42,11 @@ const tell = async line => {
   return x;
 };
 const ask = async () => JSON.parse(await tell('ask'));
-const shot = n => tell(`shot ${path.join(out, `${n}.png`)}`);
+const shot = async n => {
+  await tell(`shot ${path.join(out, `${n}.png`)}`);
+  const b = fs.readFileSync(path.join(out, `${n}.png.jpg`)).toString('base64');
+  for (let i = 0; i < b.length; i += 8000) console.log(`PIC ${n} ${b.slice(i, i + 8000)}`);
+};
 /* the app */
 const launch = () =>
   spawn(exe, [`--remote-debugging-port=${PORT}`], {
@@ -205,8 +209,14 @@ try {
     );
   await shot('6-in-your-hand');
   await wait(300);
+  console.log(JSON.stringify(await page.run(() => [pixelMascots.desk.now, pixelMascots.store.pet('cobble').x])));
   await tell('up');
-  await wait(2200);
+  for (let i = 0; i < 12; i++) {
+    const c = (await where())[0];
+    console.log(JSON.stringify([c, (await page.run(() => pixelMascots.desk.now.edges)).map(e => [e.win, e.x0, e.x1, e.y])]));
+    await wait(120);
+  }
+  await wait(800);
   check('you can carry him to another window', (await where()).find(p => p.id === 'cobble').win === two.id, await where());
   await tell('mouse 5 5');
 

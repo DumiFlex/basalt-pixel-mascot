@@ -14,13 +14,16 @@ export function createDesk({ layer, marks }) {
     const t = performance.now(),
       dt = Math.max(8, t - l.at) / 1000;
     if (l.y !== undefined) {
-      /* how fast it goes, over the last few looks; a window that got another size doesn't move */
-      const fresh = t - l.at < 200,
-        vx = fresh && Math.abs(e.x1 - e.x0 - (l.x1 - l.x0)) < 2 ? (e.x0 - l.x0) / dt : 0,
+      /* How fast it goes, over the last few looks: all of the window, the part you see changes when it slides behind
+         another. One that got another size doesn't move */
+      const [a, b] = e.all || [e.x0, e.x1],
+        [c, d] = l.all || [l.x0, l.x1],
+        fresh = t - l.at < 200,
+        vx = fresh && Math.abs(b - a - (d - c)) < 2 ? (a - c) / dt : 0,
         vy = fresh ? (e.y - l.y) / dt : 0;
       l.vx += (vx - l.vx) * 0.5;
       l.vy += (vy - l.vy) * 0.5;
-      l.moved = e.x0 !== l.x0 || e.y !== l.y;
+      l.moved = a !== c || e.y !== l.y;
     }
     Object.assign(l, e, { at: t });
     Object.assign(l.el.style, { left: `${e.x0}px`, top: `${e.y}px`, width: `${e.x1 - e.x0}px` });
