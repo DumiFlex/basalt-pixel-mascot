@@ -241,7 +241,9 @@ const LATE = 1500, // a sound that couldn't start for this long is no longer abo
 export const gainOf = volume => FULL * (clamp(volume, 0, MAX_VOLUME) / MAX_VOLUME) ** 1.6;
 /* The sounds of the frames from..to of an animation that just went by */
 export function cuesIn(pack, id, from, to) {
-  const cues = pack.sounds?.cues[id] || pack.sounds?.soft?.[id];
+  const loud = pack.sounds?.cues[id],
+    cues = loud || pack.sounds?.soft?.[id],
+    skip = loud ? 2 : 4; // once you know it: somebody who screams is still heard more than somebody who types
   if (!cues) return [];
   const a = pack.intro(id),
     len = pack.total(id) - a - pack.outro(id),
@@ -249,7 +251,7 @@ export function cuesIn(pack, id, from, to) {
   for (let f = Math.max(a, from); f <= to; f++) {
     const round = Math.floor((f - a) / len),
       name = cues[(f - a) % len];
-    if (name && (pack.anims[id].once ? !round : round < ROUNDS || round % ROUNDS === 0)) out.push(name);
+    if (name && (pack.anims[id].once ? !round : round < ROUNDS || round % skip === 0)) out.push(name);
   }
   return out;
 }
@@ -300,7 +302,7 @@ export class Sounds {
   /* What you see is what you hear. Only standing about makes no noise, unless you asked to see it; the everyday things are
      softer when they do them by themselves; and when a lot is going on already, what you did yourself still comes through. */
   cue(pet, name) {
-    if (this.song || !this.may || this.quiet(pet)) return;
+    if (this.sings(pet) || !this.may || this.quiet(pet)) return;
     const { pack, player } = pet,
       { soft } = pack.sounds,
       asked = pet.answers,
@@ -311,7 +313,7 @@ export class Sounds {
   /* something that isn't a mascot makes a noise: a thing falls, the ground shakes. name: one of SHARED */
   effect(name, { x, loud = 0.7, pitch, asked } = {}) {
     const t = this.time();
-    if (this.song || !this.on || !this.may || this.quiet({ answers: asked }) || t - (this.last.get(name) ?? -1e9) < 90) return;
+    if (!this.on || !this.may || this.quiet({ answers: asked }) || t - (this.last.get(name) ?? -1e9) < 90) return;
     if (this.voices.length >= VOICES && !asked) return;
     this.last.set(name, t);
     this.play({ id: '' }, name, x === undefined ? 0 : this.side({ x }), { loud, pitch });
@@ -321,7 +323,7 @@ export class Sounds {
     const t = this.time(),
       { pack } = l.pet,
       name = pack.sounds?.little;
-    if (!name || this.song || !this.on || !this.may || this.quiet(l.pet)) return;
+    if (!name || this.sings(l.pet) || !this.on || !this.may || this.quiet(l.pet)) return;
     const at = Math.max(t, this.chatter || 0);
     if (at - t > 600) return; // that is a choir already
     this.chatter = at + 150;
@@ -337,7 +339,7 @@ export class Sounds {
     this.song?.stop();
     if (!this.on || !this.may || !pets.length) return none;
     const cast = castCarol(pets.map(p => p.pack.id)),
-      song = { stop() {} };
+      song = { pets: new Set(pets), stop() {} };
     this.song = song;
     this.hush();
     const c = this.wake(),
@@ -394,6 +396,10 @@ export class Sounds {
     };
     return song;
   }
+  /* whoever is in the choir only sings. What the others get up to meanwhile is still heard */
+  sings(pet) {
+    return !!this.song?.pets.has(pet);
+  }
   side(pet) {
     const w = this.world.layer?.clientWidth;
     return w ? clamp((pet.x / w) * 2 - 1, -1, 1) * 0.5 : 0;
@@ -405,6 +411,7 @@ export class Sounds {
     if (!c) return 0;
     const tune = x.duration > TUNE,
       now = this.tune;
+    if (tune && this.song) return 0; // not two songs at once
     if (tune && now && (now.pet === pet ? now.name === name : !pet?.answers)) return 0; // that one is still playing
     if (tune) this.end();
     else while (this.voices.length >= VOICES) this.fade(this.voices.shift());

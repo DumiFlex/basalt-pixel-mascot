@@ -304,6 +304,7 @@
         ),
     },
     cues: {
+      flee: { 4: 'yelp', 16: 'step', 28: 'yelp', 40: 'step' },
       honk: again([8, 26], 'honk'),
       party: { 6: 'glad', 24: 'honk', 40: 'honk' },
       tantrum: again([1, 17, 33], 'cross'),
@@ -429,7 +430,6 @@
     },
     /* what he does all day: softer, unless you asked to see it */
     soft: {
-      flee: { 4: 'step', 16: 'step', 28: 'step', 40: 'step' },
       idle: { 13: 'mutter' },
       sway: { 10: 'rustle', 34: 'rustle', 50: 'rustle', 62: 'rustle' },
       stare: { 26: 'mutter', 50: 'mutter', 72: 'mutter' },

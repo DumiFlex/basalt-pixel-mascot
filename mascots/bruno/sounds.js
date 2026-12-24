@@ -217,6 +217,7 @@
         ),
     },
     cues: {
+      flee: { 5: 'alarm', 17: 'step', 29: 'tweet', 41: 'step' },
       wave: { 2: 'tweet' },
       nuzzle: { 6: 'purr', 26: 'purr' },
       hearts: { 4: 'purr', 22: 'purr', 38: 'purr' },
@@ -318,7 +319,6 @@
     },
     /* what he does all day: softer, unless you asked to see it */
     soft: {
-      flee: { 5: 'step', 17: 'step', 29: 'step', 41: 'step' },
       idle: { 11: 'hm' },
       sway: { 11: 'tweet', 30: 'step', 45: 'step', 59: 'tweet', 80: 'tweet' },
       stare: { 26: 'hm', 50: 'tweet', 70: 'hm' },

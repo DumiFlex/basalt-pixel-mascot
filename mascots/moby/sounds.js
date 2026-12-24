@@ -361,6 +361,7 @@
         ),
     },
     cues: {
+      flee: { 2: 'yelp', 14: 'splash', 26: 'yelp', 38: 'splash' },
       song: { 6: 'song', 28: 'bubbles', 50: 'song' },
       spout: { 13: 'spout', 28: 'drip', 42: 'drip' },
       horn: { 9: 'horn' },
@@ -482,7 +483,6 @@
       sleep: { 27: 'snore', 50: 'bubbles', 75: 'snore' },
       walk: { 8: 'step', 24: 'step', 40: 'step' },
       run: { 2: 'waves', 31: 'waves' },
-      flee: { 2: 'splash', 26: 'splash' },
       sneak: { 13: 'slide' },
       fly: { 9: 'whoosh', 33: 'whoosh' },
       roll: { 7: 'thump', 24: 'thump', 40: 'thump' },

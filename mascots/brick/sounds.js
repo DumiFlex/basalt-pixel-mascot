@@ -146,6 +146,7 @@
         ),
     },
     cues: {
+      flee: { 2: 'yelp', 14: 'knock', 26: 'yelp', 38: 'knock' },
       right: { 10: 'pop', 54: 'happy', 92: 'pop', 124: 'happy' },
       tungsten: { 58: 'thump', 79: 'click', 100: 'click', 132: 'rubble', 153: 'sad' },
       bridge: { 30: 'squish', 105: 'happy' },
@@ -313,7 +314,6 @@
       read: { 5: 'page', 30: 'hm' },
       walk: again([1, 7, 13, 19, 25, 31, 37, 43], 'step'),
       run: { 12: 'knock', 28: 'knock', 44: 'knock' },
-      flee: { 2: 'knock', 14: 'knock', 26: 'knock', 38: 'knock' },
       sneak: { 9: 'step', 24: 'step', 40: 'step' },
       roof: { 22: 'hm', 50: 'knock' },
       peek: { 15: 'hm' },

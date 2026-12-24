@@ -159,6 +159,7 @@
         ),
     },
     cues: {
+      flee: { 2: 'yelp', 14: 'whoosh', 26: 'yelp', 38: 'whoosh' },
       strawberry: { 28: 'pop', 71: 'happy', 114: 'ping', 130: 'ping', 146: 'ping', 177: 'happy' },
       goblins: { 13: 'hm', 47: 'boing', 89: 'boing', 130: 'boing', 145: 'hm', 181: 'yelp' },
       chart: { 35: 'pop', 45: 'pop', 55: 'pop', 89: 'fanfare', 130: 'slide' },
@@ -297,7 +298,6 @@
       read: { 5: 'page', 33: 'hm' },
       walk: again([1, 7, 13, 19, 25, 31, 37, 43], 'step'),
       run: { 8: 'step', 24: 'step', 40: 'step' },
-      flee: { 2: 'whoosh', 26: 'whoosh' },
       sneak: { 12: 'step', 36: 'step' },
       roof: { 22: 'hm' },
       peek: { 15: 'hm' },

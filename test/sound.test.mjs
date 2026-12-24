@@ -176,7 +176,7 @@ test('the carol has a part for everybody, and somebody always has the tune', () 
       assert.ok(words.every(([at, text]) => at < long && text));
     }
 });
-test('they sing on one clock, nothing talks over it, and it can be stopped', async () => {
+test('they sing on one clock, only the others are heard beside it, and it can be stopped', async () => {
   const { s, world, heard, pet, end } = stage(),
     all = ['gus', 'moby'].map(id => pet(id));
   s.touch();
@@ -185,6 +185,8 @@ test('they sing on one clock, nothing talks over it, and it can be stopped', asy
   assert.equal(notes, 46 + 47);
   s.frames(all[0], 8, 8);
   assert.equal(heard.length, notes);
+  s.frames(pet('bruno', { player: { id: 'flee', t0: 0 } }), 5, 5);
+  assert.equal(heard.splice(notes).length, 1, 'somebody who runs around screaming is no part of the choir');
   song.stop();
   song.stop();
   s.frames(all[0], 8, 8);
