@@ -769,41 +769,54 @@ let{px}=badge(pack,id2,got),paths=new Map;for(let y=0;y<N2;y++)for(let x=0,w;x<N
  ${y}h${w}v1h-${w}z`)}let body=[...paths].map(([c,d])=>`<path fill="${c}" d="${d}"/>`).join("");return`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/s\
 vg" width="48" height="48" viewBox="0 0 ${N2} ${N2}" shape-rendering="crispEdges">${body}</svg>`)}`}var made=new Map;function icon(pack,id2,got=!0){let key=`${pack}:${id2}:${got?1:
 0}`;return made.has(key)||made.set(key,draw(pack,id2,!!got)),made.get(key)}var TALKS=/^(happy|done|tap-)/,TALK=24,Little=class{constructor(world,pet,{look=0,x=pet.x,surface=pet.key,sink=1,below=!1}={}){Object.assign(this,{world,pet,pack:pet.pack.little,look,
-x,surface,sink,below,side:0,pace:1,lift:0,size:1,dir:-1,state:"resting",opts:{},left:1/0,f:0,seen:-1,start:now(),moves:[],alive:!0,done:null}),this.canvas=el("canvas","pxm-little",
-world.layer),this.canvas.onclick=()=>{world.touched=now(),this.onclick?this.onclick():this.lift===0&&!this.leaving&&this.hop()},world.littles.add(this)}get cell(){return cellOf(this.
-world.unit,this.pack.scale)}get ground(){return this.world.surface(this.surface)}set(state,opts={},loops=1/0){return this.done?.(),this.done=null,Object.assign(this,{state,opts,start:now(),
-seen:-1,left:loops===1/0?1/0:loops*this.pack.total(this.look,state)}),this}play(state,loops=1,opts){return this.set(state,opts,loops),new Promise(ok=>{this.done=ok})}over(ms,fn){return new Promise(
-ok=>{this.moves.push({t0:now(),ms:this.world.still?1:ms,fn,ok})})}get aside(){return!this.below&&!this.lift&&!!this.ground&&!this.world.still}get nearer(){let s=this.ground;return this.
-x-s.x0<s.x1-this.x?-1:1}past(side){let s=this.ground,p=this.pack;return side>0?s.x1+p.w*this.cell:s.x0-p.w*this.cell}async scurry(x){let a2=this.x,ms=Math.abs(x-a2)/(this.pack.speed*
-this.cell)*1e3;this.dir=x>a2?1:-1,this.pace=clamp(ms/1500,1,4),this.set("walking"),this.canvas.classList.add("pxm-back"),this.way=[a2,x],await this.over(Math.min(1500,ms),t=>{this.
-x=lerp(...this.way,t)}),this.canvas.classList.remove("pxm-back"),this.pace=1}ledge(side){let s=this.ground;return s.key!=="floor"&&(side>0?s.x1<this.world.layer.clientWidth-12:s.x0>
-12)}async leap(side,out){let s=this.ground,p=this.pack,a2=side>0?s.x1-6:s.x0+6,b=a2+side*46*this.world.unit,deep=this.world.layer.clientHeight-s.y+p.h*this.cell,ms=clamp(260+Math.sqrt(
-deep)*26,420,1e3);this.dir=out?side:-side,this.set("jumping"),this.sink=0,await this.over(ms,k=>{let t=out?k:1-k;this.x=lerp(a2,b,t),this.lift=26*this.world.unit*hill(Math.min(1,t*
-1.6))-deep*Math.max(0,t*1.25-.25)**2}),out||(this.lift=0)}async rise(){if(!this.aside||this.sink!==1)return this.up();let x=this.x,side=this.nearer;if(this.ledge(side)){await this.
-leap(side,!1),await this.scurry(x),this.set("resting");return}this.x=this.past(side),this.side=side,this.sink=0,await this.scurry(x),this.side=0,this.set("resting")}async duck(){if(!this.
-aside||this.sink)return this.under();let side=this.side||this.nearer;if(!this.side&&this.ledge(side)){await this.scurry(side>0?this.ground.x1-6:this.ground.x0+6),this.ground&&await this.
-leap(side,!0),this.lift=0,this.sink=1;return}this.side=side,await this.scurry(this.past(side)),this.sink=1,this.side=0}up(){let a2=this.sink;return this.over(300,t=>{this.sink=lerp(
-a2,0,t)})}under(){let a2=this.sink;return this.over(300,t=>{this.sink=lerp(a2,1,t)})}async walk(x,state="walking",opts){let a2=this.x,far=Math.abs(x-a2);far<3||(this.dir=x>a2?1:-1,
-this.set(state,opts),this.way=[a2,x],await this.over(far/(this.pack.speed*this.cell)*1e3,t=>{this.x=lerp(...this.way,t)}),this.set("resting"))}async jump(x,lift=0,high=30){let a2=this.
-x,b=this.lift;Math.abs(x-a2)>4&&(this.dir=x>a2?1:-1),this.set("jumping"),this.world.sounds.effect("hop",{x:a2,loud:.35,pitch:1.5}),this.way=[a2,x],await this.over(420,t=>{this.x=lerp(
-...this.way,t),this.lift=lerp(b,lift,t)+high*hill(t)}),this.set("resting")}async hop(high=22){let was=this.state,o=this.opts,b=this.lift;this.set("happy"),await this.over(420,t=>{this.
-lift=b+high*hill(t)}),this.state==="happy"&&this.set(was,o)}async leave(){if(this.leaving)return;this.leaving=!0,this.moves=[];let b=this.lift;b&&await this.over(260,t=>{this.lift=
-b*(1-t*t)}),await this.duck(),this.remove()}remove(){this.alive=!1,this.world.littles.delete(this),this.canvas.remove()}step(t){if(this.moves.length){let l=this.moves;this.moves=[];
-for(let m of l){let k2=Math.min(1,(t-m.t0)/m.ms);m.fn(k2),k2<1?this.moves.push(m):m.ok()}}if(!this.alive)return;let p=this.pack,f=this.world.still?20:Math.floor((t-this.start)/1e3*
-p.fps*this.pace),k=this.cell*this.size,s=this.ground,c=this.canvas.style;if(f>=this.left){let d=this.done;this.done=null,this.left=1/0,this.set("resting"),d?.();return}if(f!==this.
-seen||k!==this.wide){let calls=Math.min(3,Math.floor(f/TALK)+1);TALKS.test(this.state)&&(this.seen<0||Math.floor(this.seen/TALK)+1<calls)&&this.world.sounds.small(this),this.seen=f,
-this.wide=k;let pic2=p.draw(this.look,this.state,f,{dir:this.dir,...this.opts});paint(this.canvas,pic2.w,pic2.h,pic2.px),c.width=pic2.w*k+"px",this.flip=pic2.flip}if(!s){c.visibility=
-"hidden";return}let low=ease(this.sink)*p.feet.y*k;c.visibility=this.sink>=1?"hidden":"",c.transform=`translate(${crisp(this.x-p.feet.x*k)}px,${crisp(s.y-p.feet.y*k-this.lift+low)}\
-px)${this.flip?` translateX(${2*p.feet.x*k}px) scaleX(-1)`:""}`,c.clipPath=cutAt({left:this.x-(this.flip?p.w-p.feet.x:p.feet.x)*k,wide:p.w*k,side:this.side,edge:this.side>0?s.x1:s.
-x0,flip:this.flip,low:low&&Math.max(0,(p.h-p.feet.y)*k+low)})}},Crew=class{constructor(world){this.world=world,this.jobs=new Map}sync(ids){let w=this.world,pet=w.pets[0];for(let[id2,
-l]of this.jobs)(!pet||!ids.includes(id2)||l.pet!==pet)&&(this.jobs.delete(id2),this.home(l));if(pet){for(let id2 of ids)if(!this.jobs.has(id2)){let slots=[...this.jobs.values()].map(
-l2=>l2.slot),slot=0;for(;slots.includes(slot);)slot++;let l=new Little(w,pet,{look:w.nextLook()});l.slot=slot,l.x=this.spot(l),this.jobs.set(id2,l),l.rise()}this.jobs.size&&w.most(
-pet,"crew",this.jobs.size)}}async home(l){l.busy=!0,await l.play("done"),await new Promise(ok=>setTimeout(ok,(l.slot||0)*160)),await l.leave()}friend(pet,x){let l=new Little(this.world,
-pet,{look:this.world.nextLook(),x,below:!0});return l.slot=this.jobs.size,l.friend=now()+6e4,this.jobs.set("friend"+l.friend,l),l}spot(l){let p=l.pet,s=p.ground,gap=l.pack.gap*l.cell,
-side=l.slot%2?-1:1,n=l.slot>>1,a2=s.x0+gap/2,b=s.x1-gap/2,x=p.x+side*(p.half+gap*(n+.7)),other=p.x-side*(p.half+gap*(n+1.2));return Math.max(a2,Math.min(b,x<a2||x>b?other:x))}step(t){
-for(let[id2,l]of this.jobs){if(l.friend&&t>l.friend){this.jobs.delete(id2),this.home(l);continue}if(l.busy||l.moves.length)continue;if(l.surface!==l.pet.key&&l.pet.on&&!l.pet.roof){
-l.busy=!0,l.duck().then(()=>(l.surface=l.pet.key,l.x=this.spot(l),l.rise())).then(()=>{l.busy=!1});continue}let x=this.spot(l);if(Math.abs(x-l.x)>(l.friend?24:10)){l.walk(x);continue}
-l.dir=l.pet.x>l.x?1:-1;let want=l.friend?"resting":"working";l.state!==want&&l.state!=="happy"&&l.set(want)}}};var Visitor=class{constructor(world,pack,surface){Object.assign(this,{world,pack,surface,x:0,dir:1,lift:0,side:0,alive:!0,moves:[],bubble:null,scene:!0}),this.canvas=el("canvas","p\
+x,surface,sink,below,side:0,pace:1,lift:0,back:0,size:1,dir:-1,state:"resting",opts:{},left:1/0,f:0,seen:-1,start:now(),moves:[],alive:!0,done:null}),this.canvas=el("canvas","pxm-l\
+ittle",world.layer),this.canvas.onclick=()=>{world.touched=now(),this.onclick?this.onclick():this.lift===0&&!this.leaving&&this.hop()},world.littles.add(this)}get cell(){return cellOf(
+this.world.unit,this.pack.scale)}get ground(){return this.world.surface(this.surface)}set(state,opts={},loops=1/0){return this.done?.(),this.done=null,Object.assign(this,{state,opts,
+start:now(),seen:-1,left:loops===1/0?1/0:loops*this.pack.total(this.look,state)}),this}play(state,loops=1,opts){return this.set(state,opts,loops),new Promise(ok=>{this.done=ok})}tempo(pace){
+let t=now();this.start=t-(t-this.start)*this.pace/pace,this.pace=pace}over(ms,fn){return new Promise(ok=>{this.moves.push({t0:now(),ms:this.world.still?1:ms,fn,ok})})}get aside(){return!this.
+below&&!this.lift&&!!this.ground&&!this.world.still}get nearer(){let s=this.ground;return this.x-s.x0<s.x1-this.x?-1:1}past(side){let s=this.ground,p=this.pack;return side>0?s.x1+p.
+w*this.cell:s.x0-p.w*this.cell}async scurry(x){let a2=this.x,ms=Math.abs(x-a2)/(this.pack.speed*this.cell)*1e3;this.dir=x>a2?1:-1,this.pace=clamp(ms/1500,1,4),this.set("walking"),this.
+canvas.classList.add("pxm-back"),this.way=[a2,x],await this.over(Math.min(1500,ms),t=>{this.x=lerp(...this.way,t)}),this.canvas.classList.remove("pxm-back"),this.pace=1}ledge(side){
+let s=this.ground;return s.key!=="floor"&&(side>0?s.x1<this.world.layer.clientWidth-12:s.x0>12)}async leap(side,out){let s=this.ground,p=this.pack,a2=side>0?s.x1-6:s.x0+6,b=a2+side*
+46*this.world.unit,deep=this.world.layer.clientHeight-s.y+p.h*this.cell,ms=clamp(260+Math.sqrt(deep)*26,420,1e3);this.dir=out?side:-side,this.set("jumping"),this.sink=0,await this.
+over(ms,k=>{let t=out?k:1-k;this.x=lerp(a2,b,t),this.lift=26*this.world.unit*hill(Math.min(1,t*1.6))-deep*Math.max(0,t*1.25-.25)**2}),out||(this.lift=0)}async rise(from=0){if(!this.
+aside||this.sink!==1)return this.up();let x=this.x,side=from||this.nearer;if(this.ledge(side)){await this.leap(side,!1),await this.scurry(x),this.set("resting");return}this.x=this.
+past(side),this.side=side,this.sink=0,await this.scurry(x),this.side=0,this.set("resting")}async duck(to=0){if(!this.aside||this.sink)return this.under();let side=this.side||to||this.
+nearer;if(!this.side&&this.ledge(side)){await this.scurry(side>0?this.ground.x1-6:this.ground.x0+6),this.ground&&await this.leap(side,!0),this.lift=0,this.sink=1;return}this.side=side,
+await this.scurry(this.past(side)),this.sink=1,this.side=0}up(){let a2=this.sink;return this.over(300,t=>{this.sink=lerp(a2,0,t)})}under(){let a2=this.sink;return this.over(300,t=>{
+this.sink=lerp(a2,1,t)})}async walk(x,state="walking",opts){let a2=this.x,far=Math.abs(x-a2);far<3||(this.dir=x>a2?1:-1,this.set(state,opts),this.way=[a2,x],await this.over(far/(this.
+pack.speed*this.cell)*1e3,t=>{this.x=lerp(...this.way,t)}),this.set("resting"))}async jump(x,lift=0,high=30){let a2=this.x,b=this.lift;Math.abs(x-a2)>4&&(this.dir=x>a2?1:-1),this.set(
+"jumping"),this.world.sounds.effect("hop",{x:a2,loud:.35,pitch:1.5}),this.way=[a2,x],await this.over(420,t=>{this.x=lerp(...this.way,t),this.lift=lerp(b,lift,t)+high*hill(t)}),this.
+set("resting")}async hop(high=22){let was=this.state,o=this.opts,b=this.lift;this.set("happy"),await this.over(420,t=>{this.lift=b+high*hill(t)}),this.state==="happy"&&this.set(was,
+o)}async leave(){if(this.leaving)return;this.leaving=!0,this.moves=[];let b=this.lift;b&&await this.over(260,t=>{this.lift=b*(1-t*t)}),await this.duck(this.on),this.remove()}remove(){
+this.alive=!1,this.world.littles.delete(this),this.canvas.remove()}step(t){if(this.moves.length){let l=this.moves;this.moves=[];for(let m of l){let k2=Math.min(1,(t-m.t0)/m.ms);m.fn(
+k2),k2<1?this.moves.push(m):m.ok()}}if(!this.alive)return;let p=this.pack,f=this.world.still?20:Math.floor((t-this.start)/1e3*p.fps*this.pace),k=this.cell*this.size,s=this.ground,c=this.
+canvas.style;if(f>=this.left){let d=this.done;this.done=null,this.left=1/0,this.set("resting"),d?.();return}if(f!==this.seen||k!==this.wide){let calls=Math.min(3,Math.floor(f/TALK)+
+1);TALKS.test(this.state)&&(this.seen<0||Math.floor(this.seen/TALK)+1<calls)&&this.world.sounds.small(this),this.seen=f,this.wide=k;let pic2=p.draw(this.look,this.state,f,{dir:this.
+dir,...this.opts});paint(this.canvas,pic2.w,pic2.h,pic2.px),c.width=pic2.w*k+"px",this.flip=pic2.flip}if(!s){c.visibility="hidden";return}let low=ease(this.sink)*p.feet.y*k;c.visibility=
+this.sink>=1?"hidden":"",c.transform=`translate(${crisp(this.x-p.feet.x*k)}px,${crisp(s.y-p.feet.y*k-this.lift-this.back+low)}px)${this.flip?` translateX(${2*p.feet.x*k}px) scaleX(\
+-1)`:""}`,c.clipPath=cutAt({left:this.x-(this.flip?p.w-p.feet.x:p.feet.x)*k,wide:p.w*k,side:this.side,edge:this.side>0?s.x1:s.x0,flip:this.flip,low:low&&Math.max(0,(p.h-p.feet.y)*k+
+low)})}},Crew=class{constructor(world){this.world=world,this.jobs=new Map,this.trail=new WeakMap}sync(ids){let w=this.world,pet=w.pets[0];for(let[id2,l]of this.jobs)(!pet||!ids.includes(
+id2)||l.pet!==pet)&&(this.jobs.delete(id2),this.home(l));if(pet){for(let id2 of ids)if(!this.jobs.has(id2)){let slots=[...this.jobs.values()].map(l2=>l2.slot),slot=0;for(;slots.includes(
+slot);)slot++;let l=new Little(w,pet,{look:w.nextLook()});l.slot=slot,l.on=this.trail.get(pet)?.dir?-this.trail.get(pet).dir:slot%2?-1:1,l.x=pet.x+l.on*1e4,this.jobs.set(id2,l),l.due=
+!0}this.jobs.size&&w.most(pet,"crew",this.jobs.size)}}async home(l){l.busy=!0,l.state==="walking"&&this.stop(l),await l.play("done"),await new Promise(ok=>setTimeout(ok,(l.slot||0)*
+160)),await l.leave()}friend(pet,x){let l=new Little(this.world,pet,{look:this.world.nextLook(),x,below:!0});return l.slot=this.jobs.size,l.on=x<pet.x?-1:1,l.friend=now()+6e4,this.
+jobs.set("friend"+l.friend,l),l}places(pet){let s=pet.ground,l=[...this.jobs.values()].filter(q=>q.pet===pet),at2=new Map;if(!s||!l.length)return at2;let gap=l[0].pack.gap*l[0].cell,
+a2=s.x0+gap/2,b=s.x1-gap/2,far=i=>pet.half+gap*(i+.7),rows=new Map([-1,1].map(d=>[d,l.filter(q=>q.on===d).sort((q,r2)=>(q.x-r2.x)*d)])),fits2=(d,i)=>d>0?pet.x+far(i)<=b:pet.x-far(i)>=
+a2;if(!this.trail.get(pet)?.dir)for(let d of[-1,1])for(let[mine,other]=[rows.get(d),rows.get(-d)];mine.length&&!fits2(d,mine.length-1)&&fits2(-d,other.length);){let q=mine.pop();q.
+on=-d,other.push(q)}for(let d of[-1,1])rows.get(d).forEach((q,i)=>at2.set(q,clamp(pet.x+d*far(i),a2,b)));return at2}going(pet,dt){let w=this.trail.get(pet),v=w&&w.key===pet.key?pet.
+x-w.x:0;return!w||w.key!==pet.key?(this.trail.set(pet,{key:pet.key,x:pet.x,way:0,dir:0,speed:0,rest:0}),0):(w.x=pet.x,Math.abs(v)<.05?(w.rest+=dt,w.rest>.25&&(w.dir=w.way=w.speed=0)):
+(w.rest=0,w.way=Math.sign(v)===Math.sign(w.way)?w.way+v:v,w.speed=Math.abs(v)/dt,Math.abs(w.way)>5*this.world.unit&&(w.dir=Math.sign(v))),w.dir)}step(t){let dt=clamp((t-(this.t??t))/
+1e3,.001,.1);this.t=t;for(let pet of new Set([...this.jobs.values()].map(l=>l.pet)))this.follow(pet,dt,t)}follow(pet,dt,t){let u=this.world.unit,out=!pet.on||pet.held||pet.air||pet.
+roof||pet.sink,dir=this.going(pet,dt),s=pet.ground;if(dir&&!out){for(let l of this.jobs.values())if(l.pet===pet&&l.on===dir){let back2=pet.x-dir*(pet.half+l.pack.gap*l.cell*.7);back2>=
+s.x0&&back2<=s.x1&&(l.on=-dir)}}let at2=this.places(pet);for(let[id2,l]of this.jobs){if(l.pet!==pet)continue;if(l.friend&&t>l.friend){this.jobs.delete(id2),this.home(l);continue}if(l.
+due){if(pet.side)continue;l.due=!1,l.surface=pet.key,l.x=at2.get(l)??pet.x,l.rise(l.on)}if(l.busy||l.moves.length)continue;if(l.surface!==pet.key&&pet.on&&!pet.roof){l.busy=!0,l.duck().
+then(()=>(l.surface=pet.key,l.x=this.places(pet).get(l)??l.x,l.rise(l.on))).then(()=>{l.busy=!1});continue}if(out||!at2.has(l)){l.state==="walking"&&this.stop(l);continue}let left=at2.
+get(l)-l.x,far=Math.abs(left),way=Math.sign(left);if(this.world.still)l.x=at2.get(l);else if(far>(l.state==="walking"?1:dir?4:l.friend?24:10)){let own2=l.pack.speed*l.cell,clear=pet.
+half+l.pack.gap*l.cell*.5,past=(l.x-pet.x)*l.on,round=past<clear,v=Math.max(own2,(this.trail.get(pet).speed||0)*1.15,round?own2*3.5:Math.min(far*3,own2*3));l.state!=="walking"&&l.set(
+"walking"),l.dir=way,l.tempo(clamp(v/own2,1,3)),l.x+=way*Math.min(far,v*dt),l.back=round?4*u*hill(clamp((past+clear)/(2*clear),0,1)):0,l.canvas.classList.toggle("pxm-back",round);continue}
+if(l.state==="walking"&&this.stop(l),dir)continue;l.dir=pet.x>l.x?1:-1;let want=l.friend?"resting":"working";l.state!==want&&l.state!=="happy"&&l.set(want)}}stop(l){l.tempo(1),l.back=
+0,l.canvas.classList.remove("pxm-back"),l.set("resting")}};var Visitor=class{constructor(world,pack,surface){Object.assign(this,{world,pack,surface,x:0,dir:1,lift:0,side:0,alive:!0,moves:[],bubble:null,scene:!0}),this.canvas=el("canvas","p\
 xm-extra",world.layer),this.canvas.ariaHidden="true",this.canvas.style.visibility="hidden",this.player=new Animator(pack,this.canvas,()=>world.still),this.pet=this,this.loop(pack.states.
 idle[0]),world.littles.add(this)}get name(){return this.world.save.pets[this.pack.id]?.name||this.pack.name}get high(){return this.pack.body.h*this.cell}get y(){return this.ground.
 y-this.lift}get cell(){return this.world.unit}get half(){return this.pack.body.w/2*this.cell}get ground(){return this.world.surface(this.surface)}hop(){}play(id2,o){return this.player.

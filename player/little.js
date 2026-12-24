@@ -23,6 +23,7 @@ export class Little {
       side: 0,
       pace: 1,
       lift: 0,
+      back: 0, // how far behind its mascot it walks, as a little higher up
       size: 1,
       dir: -1,
       state: 'resting',
@@ -67,6 +68,12 @@ export class Little {
     return new Promise(ok => {
       this.done = ok;
     });
+  }
+  /* faster or slower legs, without a jump in the step they are at */
+  tempo(pace) {
+    const t = now();
+    this.start = t - ((t - this.start) * this.pace) / pace;
+    this.pace = pace;
   }
   over(ms, fn) {
     return new Promise(ok => {
@@ -124,10 +131,11 @@ export class Little {
     });
     if (!out) this.lift = 0;
   }
-  async rise() {
+  /* from: by which end, the nearer one when nobody says */
+  async rise(from = 0) {
     if (!this.aside || this.sink !== 1) return this.up();
     const x = this.x,
-      side = this.nearer;
+      side = from || this.nearer;
     if (this.ledge(side)) {
       await this.leap(side, false);
       await this.scurry(x);
@@ -141,9 +149,9 @@ export class Little {
     this.side = 0;
     this.set('resting');
   }
-  async duck() {
+  async duck(to = 0) {
     if (!this.aside || this.sink) return this.under();
-    const side = this.side || this.nearer;
+    const side = this.side || to || this.nearer;
     if (!this.side && this.ledge(side)) {
       await this.scurry(side > 0 ? this.ground.x1 - 6 : this.ground.x0 + 6);
       if (this.ground) await this.leap(side, true);
@@ -212,7 +220,7 @@ export class Little {
       await this.over(260, t => {
         this.lift = b * (1 - t * t);
       });
-    await this.duck();
+    await this.duck(this.on); // on its own side, not through its mascot
     this.remove();
   }
   remove() {
@@ -262,7 +270,7 @@ export class Little {
     }
     const low = ease(this.sink) * p.feet.y * k;
     c.visibility = this.sink >= 1 ? 'hidden' : '';
-    c.transform = `translate(${crisp(this.x - p.feet.x * k)}px,${crisp(s.y - p.feet.y * k - this.lift + low)}px)${this.flip ? ` translateX(${2 * p.feet.x * k}px) scaleX(-1)` : ''}`;
+    c.transform = `translate(${crisp(this.x - p.feet.x * k)}px,${crisp(s.y - p.feet.y * k - this.lift - this.back + low)}px)${this.flip ? ` translateX(${2 * p.feet.x * k}px) scaleX(-1)` : ''}`;
     c.clipPath = cutAt({
       left: this.x - (this.flip ? p.w - p.feet.x : p.feet.x) * k,
       wide: p.w * k,
@@ -279,6 +287,7 @@ export class Crew {
   constructor(world) {
     this.world = world;
     this.jobs = new Map();
+    this.trail = new WeakMap(); // where each mascot was a moment ago
   }
   sync(ids) {
     const w = this.world,
@@ -296,14 +305,16 @@ export class Crew {
         while (slots.includes(slot)) slot++;
         const l = new Little(w, pet, { look: w.nextLook() });
         l.slot = slot;
-        l.x = this.spot(l);
+        l.on = this.trail.get(pet)?.dir ? -this.trail.get(pet).dir : slot % 2 ? -1 : 1;
+        l.x = pet.x + l.on * 1e4; // last in the row
         this.jobs.set(id, l);
-        l.rise();
+        l.due = true; // it comes with the next step
       }
     if (this.jobs.size) w.most(pet, 'crew', this.jobs.size);
   }
   async home(l) {
     l.busy = true;
+    if (l.state === 'walking') this.stop(l);
     await l.play('done');
     await new Promise(ok => setTimeout(ok, (l.slot || 0) * 160)); // one after the other
     await l.leave();
@@ -311,51 +322,137 @@ export class Crew {
   friend(pet, x) {
     const l = new Little(this.world, pet, { look: this.world.nextLook(), x, below: true });
     l.slot = this.jobs.size;
+    l.on = x < pet.x ? -1 : 1;
     l.friend = now() + 60000;
     this.jobs.set('friend' + l.friend, l);
     return l;
   }
-  spot(l) {
-    const p = l.pet,
-      s = p.ground,
-      gap = l.pack.gap * l.cell,
-      side = l.slot % 2 ? -1 : 1,
-      n = l.slot >> 1,
+  /* Who stands where: on either side of it in a row, the first one nearest. Where there is no room left on one side they
+     go to the other */
+  places(pet) {
+    const s = pet.ground,
+      l = [...this.jobs.values()].filter(q => q.pet === pet),
+      at = new Map();
+    if (!s || !l.length) return at;
+    const gap = l[0].pack.gap * l[0].cell,
       a = s.x0 + gap / 2,
-      b = s.x1 - gap / 2;
-    const x = p.x + side * (p.half + gap * (n + 0.7)),
-      other = p.x - side * (p.half + gap * (n + 1.2));
-    return Math.max(a, Math.min(b, x < a || x > b ? other : x));
+      b = s.x1 - gap / 2,
+      far = i => pet.half + gap * (i + 0.7),
+      rows = new Map([-1, 1].map(d => [d, l.filter(q => q.on === d).sort((q, r) => (q.x - r.x) * d)])),
+      fits = (d, i) => (d > 0 ? pet.x + far(i) <= b : pet.x - far(i) >= a);
+    if (!this.trail.get(pet)?.dir)
+      for (const d of [-1, 1])
+        for (
+          const [mine, other] = [rows.get(d), rows.get(-d)];
+          mine.length && !fits(d, mine.length - 1) && fits(-d, other.length);
+        ) {
+          const q = mine.pop();
+          q.on = -d;
+          other.push(q);
+        }
+    for (const d of [-1, 1]) rows.get(d).forEach((q, i) => at.set(q, clamp(pet.x + d * far(i), a, b)));
+    return at;
+  }
+  /* which way it is walking: 1, -1, or 0 for standing there. A shuffle on the spot is no walk */
+  going(pet, dt) {
+    const w = this.trail.get(pet),
+      v = w && w.key === pet.key ? pet.x - w.x : 0;
+    if (!w || w.key !== pet.key) {
+      this.trail.set(pet, { key: pet.key, x: pet.x, way: 0, dir: 0, speed: 0, rest: 0 });
+      return 0;
+    }
+    w.x = pet.x;
+    if (Math.abs(v) < 0.05) {
+      w.rest += dt;
+      if (w.rest > 0.25) w.dir = w.way = w.speed = 0;
+    } else {
+      w.rest = 0;
+      w.way = Math.sign(v) === Math.sign(w.way) ? w.way + v : v;
+      w.speed = Math.abs(v) / dt;
+      if (Math.abs(w.way) > 5 * this.world.unit) w.dir = Math.sign(v);
+    }
+    return w.dir;
   }
   step(t) {
+    const dt = clamp((t - (this.t ?? t)) / 1000, 0.001, 0.1);
+    this.t = t;
+    for (const pet of new Set([...this.jobs.values()].map(l => l.pet))) this.follow(pet, dt, t);
+  }
+  /* They walk behind it, stop when it stops, and never stand in its way: whoever is in front when it sets off or turns
+     round goes round the back of it, as soon as there is room behind */
+  follow(pet, dt, t) {
+    const u = this.world.unit,
+      out = !pet.on || pet.held || pet.air || pet.roof || pet.sink,
+      dir = this.going(pet, dt),
+      s = pet.ground;
+    if (dir && !out)
+      for (const l of this.jobs.values())
+        if (l.pet === pet && l.on === dir) {
+          const back = pet.x - dir * (pet.half + l.pack.gap * l.cell * 0.7);
+          if (back >= s.x0 && back <= s.x1) l.on = -dir;
+        }
+    const at = this.places(pet);
     for (const [id, l] of this.jobs) {
+      if (l.pet !== pet) continue;
       if (l.friend && t > l.friend) {
         this.jobs.delete(id);
         this.home(l);
         continue;
       }
+      if (l.due) {
+        if (pet.side) continue; // not through somebody who is only half in himself
+        l.due = false;
+        l.surface = pet.key;
+        l.x = at.get(l) ?? pet.x;
+        l.rise(l.on);
+      }
       if (l.busy || l.moves.length) continue;
-      if (l.surface !== l.pet.key && l.pet.on && !l.pet.roof) {
+      if (l.surface !== pet.key && pet.on && !pet.roof) {
         l.busy = true;
         l.duck()
           .then(() => {
-            l.surface = l.pet.key;
-            l.x = this.spot(l);
-            return l.rise();
+            l.surface = pet.key;
+            l.x = this.places(pet).get(l) ?? l.x;
+            return l.rise(l.on);
           })
           .then(() => {
             l.busy = false;
           });
         continue;
       }
-      const x = this.spot(l);
-      if (Math.abs(x - l.x) > (l.friend ? 24 : 10)) {
-        l.walk(x);
+      if (out || !at.has(l)) {
+        if (l.state === 'walking') this.stop(l);
         continue;
       }
-      l.dir = l.pet.x > l.x ? 1 : -1;
+      const left = at.get(l) - l.x,
+        far = Math.abs(left),
+        way = Math.sign(left);
+      if (this.world.still) l.x = at.get(l);
+      else if (far > (l.state === 'walking' ? 1 : dir ? 4 : l.friend ? 24 : 10)) {
+        const own = l.pack.speed * l.cell,
+          clear = pet.half + l.pack.gap * l.cell * 0.5,
+          past = (l.x - pet.x) * l.on, // how far it is on its own side of the mascot
+          round = past < clear,
+          v = Math.max(own, (this.trail.get(pet).speed || 0) * 1.15, round ? own * 3.5 : Math.min(far * 3, own * 3));
+        if (l.state !== 'walking') l.set('walking');
+        l.dir = way;
+        l.tempo(clamp(v / own, 1, 3));
+        l.x += way * Math.min(far, v * dt);
+        l.back = round ? 4 * u * hill(clamp((past + clear) / (2 * clear), 0, 1)) : 0;
+        l.canvas.classList.toggle('pxm-back', round);
+        continue;
+      }
+      if (l.state === 'walking') this.stop(l);
+      if (dir) continue;
+      l.dir = pet.x > l.x ? 1 : -1;
       const want = l.friend ? 'resting' : 'working';
       if (l.state !== want && l.state !== 'happy') l.set(want);
     }
+  }
+  stop(l) {
+    l.tempo(1);
+    l.back = 0;
+    l.canvas.classList.remove('pxm-back');
+    l.set('resting');
   }
 }
