@@ -21,6 +21,7 @@ EMOJI = [(3, 1), (2, 1), (3, 2), (2, 2), (1, 1), (1, 2)]   # scale, and every ho
 CLOSE, MOST = 1.04, 1.12                          # how much room an emoji leaves around the mascot, and how much more when there is something to see
 SPECK, KEEP = 5, .9                               # a loose bit up to this many pixels is a spark; how many of those must be in the picture
 REST = ['idle', 'idle-calm']                       # the animation in which he just stands there
+WHOLE = {'gus': ['mirror']}                       # means nothing without the thing next to him: the emoji has everything in it
 INKS = {9: (28, 24, 32)}                          # the shadow, see-through elsewhere
 
 
@@ -158,13 +159,17 @@ def follow(low, high, wish):
     return np.round(np.convolve(pad, np.ones(9) / 9, 'valid')).astype(int)
 
 
-def close_up(d, pics, body):
+def close_up(d, pics, body, whole):
     """The pictures cut to a square that follows the mascot."""
     w, n = d['W'], len(pics)
     boxes = [body.box(f, w) for f in d['frames']]
     found = [i for i, b in enumerate(boxes) if b]
     x0, y0, x1, y1 = around([p != CLEAR for p in pics])
-    side = min(max(x1 - x0, y1 - y0), round(body.side * MOST))
+    side = max(x1 - x0, y1 - y0)
+    if whole:
+        x, y = (x0 + x1 - side) // 2, (y0 + y1 - side) // 2
+        return [np.pad(p, side, constant_values=CLEAR)[y + side:y + 2 * side, x + side:x + 2 * side] for p in pics]
+    side = min(side, round(body.side * MOST))
     if not found:                                                # not to be seen at all: the middle of what there is
         boxes, found = [(x0, y0, x1, y1)] * n, range(n)
     a = np.array([boxes[min(found, key=lambda j: abs(j - i))] for i in range(n)], float)
@@ -237,7 +242,7 @@ def make(name, anim, out, body):
     x0, y0, x1, y1 = around([p != CLEAR for p in pics])
     data = encode(*merged([p[y0:y1, x0:x1] for p in pics], fps, 1), palette, SCALE)
     (out / f'{anim}.gif').write_bytes(data)
-    near = close_up(d, pics, body)
+    near = close_up(d, pics, body, anim in WHOLE.get(name, []))
     for scale, step in EMOJI:
         light = encode(*merged(near, fps, step), palette, scale)
         if len(light) <= LIMIT:
