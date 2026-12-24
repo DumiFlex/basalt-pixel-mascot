@@ -46,7 +46,17 @@ test('the starter has nothing to complain about', async () => {
   const r = await starter();
   assert.deepEqual(r.problems, []);
   assert.equal(r.pack.id, 'morel');
-  assert.equal(r.pack.scenes.length, 2);
+  assert.equal(r.pack.scenes.length, 4);
+  /* it is there to show what the format can do, so nothing people can write may be missing from it */
+  const text = readFileSync(new URL('../starter/mascot.json', import.meta.url), 'utf8');
+  for (const t of tables()) {
+    const step = /^Step `(.+)`$/.exec(t.title)?.[1];
+    if (step && step !== 'fly') assert.ok(text.includes(`"do": "${step}"`), `no step "${step}" in the starter`);
+  }
+  for (const f of tables()[0]
+    .rows.map(x => x.name)
+    .filter(x => x !== 'faces'))
+    assert.ok(f in JSON.parse(text), f);
 });
 test('two animations are enough', () => {
   const { mascot, problems } = check(least());

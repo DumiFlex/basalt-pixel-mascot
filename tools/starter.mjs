@@ -51,9 +51,11 @@ export function png(bytes) {
   return { width: w, height: h, data };
 }
 export const decode = async bytes => png(bytes);
+/* what is in the starter, and in site/morel.mascot */
+export const STARTER = ['mascot.json', 'morel.png', 'bee.png', 'bits.png'];
 export const starter = () =>
   open(
-    ['mascot.json', 'morel.png', 'bits.png'].map(name => ({
+    STARTER.map(name => ({
       name,
       bytes: new Uint8Array(readFileSync(new URL(`../starter/${name}`, import.meta.url))),
     })),

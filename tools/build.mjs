@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { build } from 'esbuild';
 import { schema, tables } from '../player/format.js';
 import { zip } from '../player/open.js';
+import { STARTER } from './starter.mjs';
 
 const root = new URL('..', import.meta.url),
   at = p => new URL(p, root),
@@ -93,7 +94,7 @@ ${t.rows
   .join('')}`;
 out['site/morel.mascot'] = Buffer.from(
   zip(
-    ['mascot.json', 'morel.png', 'bits.png'].map(name => ({
+    STARTER.map(name => ({
       name,
       bytes: name.endsWith('.json') ? new TextEncoder().encode(read(`starter/${name}`)) : readFileSync(at(`starter/${name}`)),
     })),

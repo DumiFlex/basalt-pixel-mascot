@@ -5,25 +5,62 @@
   "name": "Morel",
   "about": "A mushroom. Good to bounce on",
   "by": "DumiFlex",
-
-  "sheet": { "file": "morel.png", "cell": [48, 48] },
-  "feet": [24, 45],
-  "body": [36, 38],
+  "sheet": { "file": "morel.png", "cell": [40, 40] },
+  "feet": [20, 37],
+  "body": [30, 30],
+  "points": { "head": [20, 8], "neck": [20, 31], "hand": [31, 31], "mouth": [29, 30] },
   "animations": {
-    "idle": { "row": 0, "frames": 6, "fps": 6 },
-    "walk": { "row": 1, "frames": 8, "fps": 14, "speed": 1.1 },
-    "sleep": { "row": 3, "frames": 6, "fps": 4 },
-    "puff": { "row": 2, "frames": 8, "fps": 10, "once": true, "name": "Puffing", "for": ["shout", "failed", "tap"] }
+    "idle": { "row": 0, "times": [700, 500, 700, 130], "name": "Standing" },
+    "walk": { "row": 1, "fps": 12, "speed": 1.2, "name": "Walking" },
+    "run": {
+      "row": 2,
+      "fps": 14,
+      "speed": 2.4,
+      "hand": [[31, 31], [31, 31], [31, 30], [31, 31], [31, 31], [31, 30]],
+      "name": "Running"
+    },
+    "carry": { "row": 9, "from": 2, "fps": 12, "speed": 1.2, "hand": [[36, 28]], "name": "Carrying something" },
+    "work": { "row": 3, "fps": 6, "intro": 2, "outro": 2, "hand": false, "name": "Writing it down" },
+    "happy": {
+      "row": 4,
+      "fps": 10,
+      "neck": [[20, 31], [20, 29], [20, 26], [20, 26], [20, 29], [20, 31]],
+      "hand": [[33, 31], [32, 22], [32, 19], [32, 19], [32, 22], [33, 31]],
+      "name": "Hopping for joy"
+    },
+    "sad": { "row": 5, "fps": 3, "neck": [[20, 31], [20, 31], [20, 31], [20, 31]], "name": "Sad" },
+    "sleep": { "row": 6, "fps": 3, "hand": false, "neck": [[20, 31], [20, 31], [20, 31], [20, 31]], "name": "Sleeping" },
+    "wave": { "row": 7, "fps": 7, "hand": [[33, 27], [33, 24], [35, 25], [33, 24]], "name": "Waving" },
+    "eat": { "row": 8, "fps": 6, "name": "Eating" },
+    "fall": {
+      "row": 9,
+      "frames": 2,
+      "fps": 8,
+      "for": ["scared", "shaken"],
+      "neck": [[20, 29], [20, 29]],
+      "hand": [[32, 22], [34, 24]],
+      "name": "In the air"
+    },
+    "puff": {
+      "row": 10,
+      "fps": 10,
+      "once": true,
+      "for": ["shout", "tap"],
+      "neck": [[20, 31], [20, 31], [20, 31], [20, 28], [20, 27], [20, 30], [20, 31], [20, 31]],
+      "hand": [[30, 31], [32, 31], [30, 31], [33, 26], [32, 20], [30, 31], [30, 31], [30, 31]],
+      "name": "Puffing"
+    }
   },
   "pictures": {
     "leaf": { "file": "bits.png", "at": [0, 0, 16, 8] },
-    "can": { "file": "bits.png", "at": [16, 0, 16, 10] },
-    "acorn": { "file": "bits.png", "at": [32, 0, 9, 10] }
+    "can": { "file": "bits.png", "at": [16, 0, 16, 9] },
+    "acorn": { "file": "bits.png", "at": [32, 0, 9, 10] },
+    "scarf": { "file": "bits.png", "at": [41, 0, 16, 5] },
+    "lantern": { "file": "bits.png", "at": [57, 0, 8, 8] },
+    "cape": { "file": "bits.png", "at": [65, 0, 30, 13] }
   },
-
-  "nature": { "weight": "light" },
+  "nature": { "weight": "light", "chased": "hide", "steals": 0.1, "starts": { "campfire": 3, "lullaby": 2 } },
   "sayings": ["Mushrooms need no light. I like company, though.", "It smells of rain."],
-
   "things": [
     {
       "id": "can",
@@ -32,12 +69,13 @@
       "steps": [
         { "do": "burst", "colours": ["#60b0e8", "#e6f4ff"], "from": "head", "count": 20 },
         { "do": "grow", "size": 1.5, "ms": 600 },
-        { "do": "play", "what": "hero" },
+        { "do": "play", "what": "happy", "times": 2 },
         { "do": "grow", "size": 1, "ms": 300 }
       ]
     },
     { "id": "note", "name": "A thought", "picture": "note", "says": true },
-    { "id": "gift", "name": "Present", "picture": "gift", "use": "party", "gives": "snack" }
+    { "id": "gift", "name": "Present", "picture": "gift", "use": "happy", "gives": "snack" },
+    { "id": "spore", "name": "Spore", "picture": "egg", "gives": "friend" }
   ],
   "foods": [
     { "id": "drop", "name": "Rain drop", "picture": "drop" },
@@ -45,24 +83,57 @@
   ],
   "outfits": [
     { "id": "leaf", "name": "Leaf", "on": "head", "picture": "leaf" },
-    { "id": "flower", "name": "Flower", "on": "head", "picture": "flower", "rarity": "common", "season": "spring" }
+    { "id": "flower", "name": "Flower", "on": "head", "picture": "flower", "rarity": "common", "season": "spring" },
+    { "id": "scarf", "name": "Scarf", "on": "neck", "picture": "scarf", "pin": [8, 1] },
+    { "id": "cape", "name": "Cape", "on": "neck", "picture": "cape", "behind": true, "pin": [15, 8], "rarity": "rare" },
+    { "id": "lantern", "name": "Lantern", "on": "hand", "picture": "lantern", "pin": [4, 1] },
+    { "id": "bee", "name": "Bee", "on": "full", "sheet": "bee.png" }
   ],
   "colours": [
+    { "id": "blue", "name": "Blue", "swatch": "#4a86e0", "swap": { "#e24848": "#4a86e0", "#aa2c3e": "#2c55aa" } },
     {
-      "id": "blue",
-      "name": "Blue",
-      "swatch": "#4a86e0",
-      "swap": { "#e24848": "#4a86e0", "#f77868": "#7db4f7", "#aa2c3e": "#2c55aa" }
+      "id": "night",
+      "name": "Night",
+      "swatch": "#6a4fb0",
+      "swap": { "#e24848": "#6a4fb0", "#aa2c3e": "#3f2f78", "#fff7e8": "#8ff0c8" },
+      "rarity": "epic"
     }
   ],
-
   "tricks": [
+    { "id": "wave", "name": "Wave", "play": "wave" },
     {
       "id": "bounce",
       "name": "Somersault",
+      "steps": [{ "do": "play", "what": "puff", "rate": 1.6 }, { "do": "play", "what": "idle", "move": "spin", "times": 2 }]
+    },
+    {
+      "id": "lap",
+      "name": "Run a lap",
       "steps": [
-        { "do": "play", "what": "puff", "rate": 1.6 },
-        { "do": "play", "what": "idle", "move": "spin", "times": 2 }
+        { "do": "run", "to": "right" },
+        { "do": "jump", "high": 30 },
+        { "do": "run", "to": "left" },
+        { "do": "run", "to": "start" },
+        { "do": "play", "what": "happy" }
+      ]
+    },
+    {
+      "id": "dice",
+      "name": "Something else each time",
+      "steps": [
+        {
+          "do": "one-of",
+          "lists": [
+            [{ "do": "throw", "picture": "acorn", "at": "ahead", "count": 3 }],
+            [{ "do": "play", "what": "puff" }, { "do": "burst", "colours": ["#ffd45e", "#fff7e8"], "from": "head" }],
+            [
+              { "do": "turn", "to": "round" },
+              { "do": "wait", "ms": 500 },
+              { "do": "turn", "to": "round" },
+              { "do": "say", "text": "Boo." }
+            ]
+          ]
+        }
       ]
     }
   ],
@@ -71,15 +142,13 @@
       "id": "ring",
       "name": "Fairy ring",
       "hint": "It rained last night",
+      "others": "dance",
       "steps": [
         { "do": "play", "what": "puff" },
         { "do": "burst", "colours": ["#9be28a", "#fff7e8"], "from": "feet", "count": 20 },
         {
           "do": "all",
-          "steps": [
-            { "do": "little", "count": 4, "act": "happy", "ms": 4000 },
-            { "do": "play", "what": "party", "times": 3 }
-          ]
+          "steps": [{ "do": "little", "count": 4, "act": "happy", "ms": 4000 }, { "do": "play", "what": "party", "times": 4 }]
         }
       ]
     },
@@ -87,6 +156,7 @@
       "id": "giant",
       "name": "The other side of the mushroom",
       "hint": "One side makes you taller",
+      "others": "scared",
       "steps": [
         { "do": "play", "what": "puff" },
         { "do": "grow", "size": 2.4, "ms": 900 },
@@ -98,9 +168,51 @@
         { "do": "grow", "size": 1, "ms": 400 }
       ]
     },
-    { "id": "bump", "name": "Soft landing", "hint": "The side of the window is not a tree", "on": "wall", "play": "puff" }
+    {
+      "id": "glow",
+      "name": "It glows in the dark",
+      "hint": "Some mushrooms do",
+      "level": 2,
+      "steps": [
+        { "do": "dark", "how": 0.7 },
+        { "do": "wait", "ms": 600 },
+        { "do": "keep", "what": "happy" },
+        {
+          "do": "repeat",
+          "times": 4,
+          "steps": [{ "do": "burst", "colours": ["#8ff0c8", "#d8fff0"], "from": "head", "count": 12 }, { "do": "wait", "ms": 600 }]
+        },
+        { "do": "dark", "how": 0 },
+        {
+          "do": "if",
+          "is": { "hour": [22, 6] },
+          "then": [{ "do": "say", "text": "Good night." }],
+          "else": [{ "do": "say", "text": "Better at night." }]
+        }
+      ]
+    },
+    {
+      "id": "buzz",
+      "name": "Not a real bee",
+      "hint": "Dress up and wait",
+      "wear": "bee",
+      "steps": [
+        { "do": "say", "text": "Bzz." },
+        { "do": "jump", "to": 60, "high": 40 },
+        { "do": "jump", "to": -60, "high": 40 },
+        { "do": "show", "picture": "flower", "at": "front" },
+        { "do": "play", "what": "eat" }
+      ]
+    },
+    { "id": "bump", "name": "Soft landing", "hint": "The side of the window is not a tree", "on": "wall", "play": "puff" },
+    {
+      "id": "rocket",
+      "name": "Spores travel far",
+      "hint": "Up, up and out",
+      "on": "space",
+      "steps": [{ "do": "play", "what": "sad", "move": "nod" }, { "do": "say", "text": "It’s cold up there." }]
+    }
   ],
-
   "when": [
     {
       "on": "arrives",
@@ -108,8 +220,19 @@
       "steps": [
         { "do": "turn", "to": "them" },
         { "do": "say", "text": ["Hop on!", "Look who sprouted."] },
-        { "do": "play", "what": "hello" }
+        { "do": "play", "what": "wave" }
       ]
+    },
+    {
+      "on": "done",
+      "often": 0.3,
+      "steps": [{ "do": "play", "what": "happy", "times": 2 }, { "do": "burst", "colours": ["#ffd45e", "#fff7e8"], "from": "head" }]
+    },
+    {
+      "on": "failed",
+      "often": 0.5,
+      "if": { "chance": 0.5 },
+      "steps": [{ "do": "leave" }, { "do": "wait", "ms": 900 }, { "do": "return" }, { "do": "say", "text": "Is it gone?" }]
     }
   ],
   "together": [
@@ -129,44 +252,58 @@
           "steps": [
             {
               "do": "all",
-              "steps": [
-                { "do": "play", "what": "puff", "rate": 1.6 },
-                { "who": "them", "do": "jump", "to": "on-me", "high": 48 }
-              ]
+              "steps": [{ "do": "play", "what": "puff", "rate": 1.6 }, { "who": "them", "do": "jump", "to": "on-me", "high": 48 }]
             },
             { "do": "burst", "colours": ["#fff7e8", "#e24848", "#ffd45e"], "from": "head", "count": 14 }
           ]
         },
         { "who": "them", "do": "jump", "to": "me" },
+        { "do": "all", "steps": [{ "do": "play", "what": "happy" }, { "who": "them", "do": "play", "what": "thanks" }] }
+      ]
+    },
+    {
+      "id": "umbrella",
+      "name": "Under the umbrella",
+      "with": "anyone",
+      "starts": "them",
+      "mood": 1,
+      "steps": [
+        { "who": "them", "do": "run", "to": "me" },
+        { "who": "them", "do": "turn", "to": "me" },
         {
-          "do": "all",
-          "steps": [
-            { "do": "play", "what": "party" },
-            { "who": "them", "do": "play", "what": "thanks" }
-          ]
-        }
+          "do": "repeat",
+          "times": 4,
+          "steps": [{ "do": "burst", "colours": ["#60b0e8", "#e6f4ff"], "from": "head", "count": 14 }, { "do": "wait", "ms": 350 }]
+        },
+        { "do": "play", "what": "wave" },
+        { "who": "them", "do": "play", "what": "thanks" }
       ]
     },
     {
       "id": "spores",
       "name": "A cloud of spores",
       "with": "anyone",
+      "only": "rivals",
       "mood": -1,
       "steps": [
         { "do": "walk", "to": "them" },
         { "do": "play", "what": "puff" },
         { "do": "burst", "colours": ["#d9c7ff", "#fff7e8"], "from": "head", "count": 24 },
         { "who": "them", "do": "play", "what": "scared" },
-        { "do": "play", "what": "party" }
+        { "do": "play", "what": "happy" }
       ]
+    },
+    {
+      "id": "snow",
+      "name": "Everybody in the snow",
+      "with": "everybody",
+      "often": 1,
+      "steps": [{ "do": "say", "text": "Everybody out!" }, { "do": "everybody", "what": "snow" }]
     }
   ],
   "achievements": [
-    {
-      "id": "gardener",
-      "name": "Green thumb",
-      "how": "Water it five times",
-      "when": { "count": "item:can", "of": 5 }
-    }
+    { "id": "gardener", "name": "Green thumb", "how": "Water it five times", "when": { "count": "item:can", "of": 5 } },
+    { "id": "finder", "name": "Mushroom picker", "how": "Find three of its easter eggs", "when": { "secrets": 3 } },
+    { "id": "toadstool", "name": "Full grown", "how": "Reach level 5", "when": { "level": 5 } }
   ]
 }

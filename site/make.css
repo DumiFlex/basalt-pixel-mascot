@@ -3,7 +3,29 @@
 [data-mascot='make'] .stage { background: #1a1520; }
 #drop { position: absolute; inset: 14px; z-index: 9; display: grid; place-items: center; border: 4px dashed var(--gold); background: #1a1520d9; font: 40px 'Jersey 10', monospace; }
 #try .note { padding: 14px 0 0; }
-.main.second { background: var(--s2); color: var(--ink) !important; font-weight: 400; }
+.note.first { padding-block: 16px 8px; }
+/* the bar under the ground holds the file buttons */
+[data-mascot='make'] .box { justify-content: start; padding-inline: max(16px, 4vw, calc((100vw - 1240px) / 2 + 4vw)); }
+[data-mascot='make'] .box .second { height: 46px; padding: 0 20px; border-radius: 4px; background: var(--s2); color: var(--ink); font-weight: 400; }
+[data-mascot='make'] .box .second:hover { background: var(--line); }
+/* what it can do, and beside it the lines that make it */
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 20px 32px; align-items: start; }
+.lab aside { padding: 16px 18px 18px; border-radius: 4px; background: var(--s1); }
+.lab aside p { margin-top: 6px; font-size: 16px; }
+.lab aside pre { margin-top: 12px; padding: 14px 16px; max-height: 340px; overflow: auto; font-size: 13px; }
+.lab .cast { padding: 0 0 18px; }
+#try .do [aria-pressed='true'] { background: var(--on); color: var(--ink); box-shadow: none; }
+#try .tabs { overflow-x: auto; scrollbar-width: none; }
+/* the starter's sheet with the name of each row */
+.start { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 56px; margin-top: 22px; align-items: start; }
+.start p { margin-top: 6px; font-size: 16px; }
+.start h3 { margin-top: 28px; }
+.start > div > h3:first-child { margin-top: 0; }
+.start pre { margin-top: 12px; }
+.sheet { --k: min(1.5px, calc((100vw - 120px) / 320)); margin: 18px 0 0; padding: 0; list-style: none; width: fit-content; border-radius: 4px; overflow: hidden; background: url(../starter/morel.png) 84px 0 / calc(320 * var(--k)) calc(440 * var(--k)) no-repeat #46465c; image-rendering: pixelated; }
+.sheet li { display: flex; align-items: center; width: calc(84px + 320 * var(--k)); height: calc(40 * var(--k)); padding-left: 12px; font: 14px/1.1 ui-monospace, Consolas, monospace; }
+.sheet li:nth-child(even) { background: #ffffff0d; }
+@media (max-width: 960px) { .lab, .start { grid-template-columns: minmax(0, 1fr); } }
 #report { padding-bottom: 16px; }
 #report:empty { display: none; }
 #report h3 { margin-bottom: 8px; }
@@ -12,14 +34,11 @@
 #report code { color: var(--gold); }
 #report ul + h3 { margin-top: 18px; }
 #try .rest { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--mut); }
-#sheet { width: min(768px, 100%); margin-top: 18px; padding: 8px; background: #46465c; border-radius: 4px; }
-code { font: 0.92em ui-monospace, Consolas, monospace; }
-.row p + p { margin-top: 10px; }
-.row pre { margin-top: 14px; }
 #format details { border-top: 1px solid var(--line); }
 #format summary { cursor: pointer; padding: 12px 0; font-weight: 700; }
 #format details p { padding-bottom: 12px; }
-#tables { margin-top: 22px; }
+#tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 0 32px; margin-top: 22px; }
+#tables [open] { grid-column: 1 / -1; }
 #tables h3 { margin: 28px 0 10px; }
 .table { overflow-x: auto; padding-bottom: 16px; }
 .table table { border-collapse: collapse; width: 100%; font-size: 15px; }
@@ -29,5 +48,5 @@ code { font: 0.92em ui-monospace, Consolas, monospace; }
 .table td:nth-child(2):not(:last-child) { width: 36%; color: var(--mut); overflow-wrap: anywhere; }
 .table i { color: var(--lava); font-style: normal; }
 @media (max-width: 760px) { .table td:first-child { white-space: normal; } .table :is(td, th) { padding-right: 10px; } }
-[data-mascot='make'] .do .main:not(.second) { background: var(--lava); }
-[data-mascot='make'] .do .main:not(.second):hover { background: var(--gold); }
+[data-mascot='make'] #open { background: var(--lava); }
+[data-mascot='make'] #open:hover { background: var(--gold); }

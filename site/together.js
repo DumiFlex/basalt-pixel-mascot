@@ -1,9 +1,9 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=58';
-import { tabs } from './tabs.js?v=58';
-import { sounds } from './sounds.js?v=58';
-import { TOGETHER } from './friends.js?v=58';
+import { portrait } from './wardrobe.js?v=59';
+import { tabs } from './tabs.js?v=59';
+import { sounds } from './sounds.js?v=59';
+import { TOGETHER } from './friends.js?v=59';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -25,7 +25,7 @@ function scene() {
   TOGETHER({
     w,
     h,
-    base: Math.floor((stage.clientHeight - 74) / k),
+    base: Math.floor((stage.clientHeight - $('box').offsetHeight) / k),
     box: (col, a, b, cw, ch) => {
       x.fillStyle = col;
       x.fillRect(Math.round(a), Math.round(b), cw, ch);
@@ -61,6 +61,11 @@ const mascots = createMascots({
     '',
 });
 if (mascots.settings.size !== size) mascots.set({ size });
+/* spread out over the whole ground, until somebody is put somewhere else */
+mascots.settings.pets.forEach((id, i, l) => {
+  const own = mascots.save.pets[id];
+  if (own && own.at === null) Object.assign(own, { at: (i + 0.5) / l.length, place: 'box' });
+});
 mascots.mount($('layer'));
 const world = mascots.world;
 
@@ -236,7 +241,7 @@ $('faces').append(
   make(
     'a',
     { href: 'make.html' },
-    make('img', { src: 'site/morel.svg?v=58', alt: '' }),
+    make('img', { src: 'site/morel.svg?v=59', alt: '' }),
     make('h3', { textContent: 'Yours' }),
     make('p', { textContent: 'Draw a few pictures, and it lives here with the others.' }),
   ),
