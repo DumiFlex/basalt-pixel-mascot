@@ -459,8 +459,9 @@ export class Pet {
     if (Math.abs(at - this.x) > 5) await this.walk(at === x ? at : this.free(at));
     this.inwards();
   }
+  /* a mascot of your own can be gone from the list while the last of it is still falling */
   seen(id) {
-    if (this.world.watched[this.id].has(id)) this.world.count(this, 'anim:' + id);
+    if (this.world.watched[this.id]?.has(id)) this.world.count(this, 'anim:' + id);
   }
   /* ---- getting about ---- */
   async walk(x, kind) {

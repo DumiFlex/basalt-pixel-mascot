@@ -1932,7 +1932,7 @@ cast&&this.inwards(id2),this.play(id2,o)}get spread(){let p=this.pack,l=p.feet.x
 world.layer.clientWidth,room=d=>d>0?wide2-this.x:this.x;p.turn!=="flip"||this.air||this.side||this.leaving||this.gone||this.item||id2===p.states.takeoff?.[0]||room(this.dir)<this.spread[0]&&
 room(-this.dir)>room(this.dir)&&(this.dir=-this.dir)}async stage(x=this.x){if(this.roof||this.air)return;let[front,back2]=this.spread,[l,r2]=this.pack.turn==="flip"?[front,front]:this.
 pack.faces<0?[front,back2]:[back2,front],wide2=this.world.layer.clientWidth,at2=l<wide2-r2?clamp(x,l,wide2-r2):wide2/2;Math.abs(at2-this.x)>5&&await this.walk(at2===x?at2:this.free(
-at2)),this.inwards()}seen(id2){this.world.watched[this.id].has(id2)&&this.world.count(this,"anim:"+id2)}async walk(x,kind){let s=this.ground,[a2,b]=this.range(s);x=clamp(x,a2,b);let far=Math.
+at2)),this.inwards()}seen(id2){this.world.watched[this.id]?.has(id2)&&this.world.count(this,"anim:"+id2)}async walk(x,kind){let s=this.ground,[a2,b]=this.range(s);x=clamp(x,a2,b);let far=Math.
 abs(x-this.x);if(far<5)return;if(this.world.still){this.x=x;return}this.way={key:s.key,x};let P=this.pack,m=this.roof?P.hang.walk:P.moves[kind]||far>260&&!kind&&P.moves.run||P.moves.
 walk;await this.away(),await this.stride(x,this.cast&&!this.roof?this.hurry(far,m):m)}hurry(far,m){let{walk,run,carry}=this.pack.moves,time=m2=>far/(m2.speed*this.cell*this.pack.fps(
 m2.id)*(m2.rate||1));if(![walk,run,carry].includes(m))return m;m===walk&&run&&time(m)>SOON&&(m=run);let k=clamp(time(m)/SOON,1,7),legs=Math.min(k,3);return k>1?{...m,rate:(m.rate||
