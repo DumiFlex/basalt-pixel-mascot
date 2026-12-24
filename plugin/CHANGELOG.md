@@ -16,6 +16,7 @@
 - The panel opens as a tab in the right sidebar. New in the settings: start over, unlock everything, and one limit for the things they leave around.
 - They stand on more of DSH, move along when the sidebar opens, and jump or fly off an edge instead of vanishing.
 - Fixed: a second set of little helpers beside the real ones, speech bubbles that stayed on the screen, mascots stuck in the air after changing the page or running on the spot, wings and hats cut off at the top of the window, checkboxes that ticked themselves, things nobody could reach, and many drawings.
+- Fixed: mascots that stayed stuck, or invisible, in a game or scene that had been cut short. However it ends, everybody is let go at once.
 - Fixed: things they picked up and were never seen again. Notes, books, buckets, keys, feathers and more now get used in front of you, presents and eggs open where they lie, and what they hold drops back down when something interrupts them.
 
 ## 1.0.0

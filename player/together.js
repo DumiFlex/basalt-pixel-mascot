@@ -27,25 +27,27 @@ const BUSY = ['held', 'drop', 'thrown', 'secret', 'moment', 'group', 'danger', '
 
 /* Somebody who takes part. It does what it is told, one thing after another, until it is let go. One you pick up or tap
    leaves, and nobody waits for it. */
-class Guest {
+export class Guest {
   constructor(pet, lead) {
     this.pet = pet;
     this.list = [];
     pet.go(async () => {
       pet.cast = lead;
-      this.run = pet.run;
-      this.ready?.();
       while (!this.over) {
         const fn = this.list.shift();
-        if (fn) await fn(pet);
-        else await pet.wait(60);
+        if (fn) {
+          this.doing = true;
+          await fn(pet);
+          this.doing = false;
+        } else await pet.wait(60);
       }
       await pet.back();
       await pet.settle();
     }, 'group');
+    this.run = pet.run; // from here on, anything else it does means that it has left
   }
   get here() {
-    return !this.pet.dead && (this.run === undefined || this.run === this.pet.run);
+    return !this.pet.dead && this.run === this.pet.run;
   }
   /* resolves when it is done, has left, or takes too long */
   do(fn, most = 9000) {
@@ -60,8 +62,20 @@ class Guest {
       look();
     });
   }
-  free() {
+  /* The scene is over: it finishes what it is doing, but doesn't take long over it. cut: the scene was interrupted, and
+     what it waits for will never come, so it stops at once */
+  free(cut = false) {
     this.over = true;
+    const stop = () => {
+      const p = this.pet;
+      if (!this.here || (!cut && !this.doing)) return;
+      p.go(async () => {
+        await p.back();
+        await p.settle();
+      });
+    };
+    if (cut) stop();
+    else setTimeout(stop, 5000);
   }
 }
 

@@ -811,7 +811,7 @@ export const PLAYS = {
             /* it needs nothing to hide behind */
             hidden.add(g);
             await until(x, () => p.dir === d, 60000);
-            while (!found.has(g)) await x.act('hide', { rate: 0.6 });
+            while (!found.has(g)) await Promise.race([x.act('hide', { rate: 0.6 }), until(x, () => found.has(g), 20000)]);
             return;
           }
           x.loop(x.pick('quiet'));
@@ -852,7 +852,7 @@ export const PLAYS = {
         p.loop(p.pick('thinking'));
         await s.wait(n > 2 ? 700 : 1100);
         if (bare(g)) {
-          best = g; // looks right through him
+          if (!best?.here) best = g; // looks right through them, and the first one wins
           await s.jump(s.ground, clamp(spots[i] + d * (g.pet.half + p.half), a, b), { high: g.pet.high + 14 * u });
           continue;
         }
@@ -865,13 +865,14 @@ export const PLAYS = {
         s.world.count(p, 'found');
       }
       await put(s, props.filter(Boolean), false);
+      if (!best?.here) for (const g of hiders) found.add(g);
       if (best?.here) {
         for (const k of [-d, d, -d]) {
           p.dir = k;
           p.loop(p.pick('thinking'));
           await s.wait(700);
         }
-        found.add(best);
+        for (const g of hiders) found.add(g); // nobody goes on hiding
         await s.wait(900);
         s.burst(best.pet.x, best.pet.y - best.pet.high, NOTES, 20, 70 * u, 2 * u);
         for (const g of l) g.do(x => x.act(g === best ? 'party' : 'tickle'));

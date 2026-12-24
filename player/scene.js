@@ -148,6 +148,7 @@ export class Scene {
   invite(asked, only) {
     const l = this.world.together.guests(this.pet, asked, only);
     this.guests.push(...l);
+    for (const g of l) g.pet.part = this;
     return l;
   }
   gather(guests, free) {
@@ -396,14 +397,15 @@ export class Scene {
   step(t) {
     for (const f of [...this.steps]) if (!f(t)) this.steps.delete(f);
   }
-  close() {
+  /* cut: before it was over */
+  close(cut = false) {
     if (!this.open) return;
     this.open = false;
     if (this.sea?.open && !this.sea.ebbs) this.sea.drain(900);
     for (const t of this.timers) clearInterval(t);
     this.steps.clear();
     for (const e of [...this.parts]) this.drop(e, e === this.dark ? 600 : 180);
-    for (const g of this.guests) g.free();
+    for (const g of this.guests) g.free(cut);
     for (const off of this.risks) off();
     for (const l of this.extras) if (l.alive) l.leave();
   }

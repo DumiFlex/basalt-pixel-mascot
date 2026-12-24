@@ -233,12 +233,13 @@ export class Pet {
     this.moves = [];
     this.way = null;
     this.letGo();
-    this.scene?.close();
+    this.scene?.close(true);
     this.scene = null;
     this.busy = busy;
     this.asked = this.world.sounds.clicked; // whether you pressed something for this
     this.clumsy = undefined; // sure to slip, or sure not to
-    this.cast = null; // the scene for several it takes part in
+    this.cast = null; // whose scene for several it takes part in
+    this.part = null; // and that scene, when somebody else has started it
     this.item = null;
     if (this.played) this.costume();
     this.asleep = false;
@@ -259,6 +260,7 @@ export class Pet {
     this.scene = null;
     await this.recover();
     this.busy = '';
+    this.cast = this.part = null;
     this.asked = false;
     this.nextAt = now() + PAUSE[this.world.settings.wander] * (0.6 + Math.random() * 0.9);
     if (this.status !== 'idle' && busy !== 'work') this.go(() => this.work(), 'work');
@@ -1574,6 +1576,9 @@ export class Pet {
       flip = this.mirrored;
     if (flip !== this.flip) this.player.redraw = true; // letters in the drawing have to turn round with it
     this.flip = flip;
+    /* whatever went wrong: nobody stays behind in a scene that is over */
+    if (!this.part || this.part.open || this.busy !== 'group') this.late = 0;
+    else if (t - (this.late ||= t) > 9000) this.go(() => this.back());
     const n = this.player.step(t, { ...gaze, flip });
     if (this.moves.length) {
       const l = this.moves,
@@ -1677,7 +1682,7 @@ export class Pet {
     this.dead = true;
     this.run++;
     this.moves = [];
-    this.scene?.close();
+    this.scene?.close(true);
     this.hush();
     this.root.remove();
   }
