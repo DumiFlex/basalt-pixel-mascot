@@ -128,7 +128,7 @@ function perform(k) {
     if (AWAY.has(k)) { await p.duck(); await p.wait(700); await p.rise(); }
     else if (k === 'float' && about.branch) await p.jump(world.surfaces().find(q => q.place === 'ceiling'), p.x, { anim: k });
     else if (k === 'jump') { const [a, b] = p.range(); await p.jump(p.ground, p.x + (p.x > (a + b) / 2 ? -1 : 1) * Math.min(220, (b - a) / 3), { high: 90 }); }
-    else if (AIR.has(k)) { p.on = ''; p.air = true; p.y = Math.max(p.high + 8, p.y - stage.clientHeight * 0.45); p.loop(k); await p.wait(500); await p.drop(); }
+    else if (AIR.has(k)) { p.on = ''; p.air = true; p.y = Math.max((p.pack.moves.fly ? p.crest : p.high) + 8, p.y - stage.clientHeight * 0.45); p.loop(k); await p.wait(500); await p.drop(); }
     else if (move || k === pack.hang?.walk?.id) { const [a, b] = p.range(); await p.walk(p.x < (a + b) / 2 ? b : a, move); }
     else await p.play(k, { cycles: pack.anims[k].once ? 1 : 2 });
     if (about.after?.[k]) await p.play(about.after[k]);

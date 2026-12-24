@@ -350,7 +350,7 @@ export const FRIENDS = {
   },
   gus: {
     scene: gus,
-    part: { fly: 'lap', glide: 'lap' },
+    part: { fly: 'lap', glide: 'lap', splat: 'pane' },
     hello: 'Honk. State your business.',
     helpers: 'Shouting for the goslings',
     answers: [

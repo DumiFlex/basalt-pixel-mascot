@@ -201,3 +201,12 @@ test('who is based on somebody else says so everywhere', () => {
         `${p.id} in ${f}`,
       );
 });
+
+test('the window: there is a drawing for it, and everything after it can be played', () => {
+  for (const p of packs.filter(q => q.pane)) {
+    const { odds, hit, slide, after } = p.pane;
+    assert.ok(p.moves.fly && odds > 0 && odds < 0.2, p.id);
+    for (const id of [hit, ...after]) assert.ok(p.anims[id], `${p.id}: ${id}`);
+    assert.ok(p.anims[hit].once && slide < p.total(hit), p.id);
+  }
+});

@@ -305,7 +305,9 @@ export class World {
   /* where this mascot may be right now, best first */
   /* the ones it gets to without you */
   reach(pet) {
-    return this.standing(pet).filter(s => s.hang || ((!s.high || pet.flies) && s.y > pet.tall * pet.cell * 0.9));
+    return this.standing(pet).filter(
+      s => s.hang || ((!s.high || pet.flies) && s.y > (pet.flies ? pet.crest : pet.tall * pet.cell * 0.9)),
+    );
   }
   /* is there room for one more? */
   roomy(pet, s) {

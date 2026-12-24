@@ -51,7 +51,7 @@
       ...Object.fromEntries(['eat', 'eat-corn', 'eat-grass', 'eat-fish'].map(a => [a, { ...again([8, 22, 36], 'munch'), 54: 'gulp' }])),
       drink: again([28, 54], 'gulp'), tummy: { 7: 'tummy' }, gobble: { 11: 'gulp', 33: 'gulp', 48: 'glad' }, snatch: { 2: 'hiss', 11: 'snap' }, burn: { 26: 'yelp', 52: 'fire' },
       drag: { 1: 'yelp' }, shaken: again([1, 25], 'honk'), woozy: { 30: 'cross' }, fall: { 1: 'yelp' }, land: { 1: 'thump', 28: 'cross' },
-      wake: { 4: 'yelp' }, scared: { 1: 'yelp' }, ko: { 3: 'yelp', 21: 'thump' }, faint: { 4: 'yelp', 16: 'thump' }, slip: { 1: 'yelp', 38: 'thump' },
+      wake: { 4: 'yelp' }, scared: { 1: 'yelp' }, ko: { 3: 'yelp', 21: 'thump' }, faint: { 4: 'yelp', 16: 'thump' }, slip: { 1: 'yelp', 38: 'thump' }, splat: { 1: 'thump', 3: 'yelp' },
       takeoff: { 2: 'flap', 16: 'honk' }, touchdown: { 1: 'flap', 16: 'thump' }, jump: { 3: 'hop' }, leap: { 3: 'hop' },
       ball: { 15: 'knock', 51: 'knock', 74: 'glad' }, coin: { 40: 'coin' }, grow: { 6: 'levelup' }, scream: { 44: 'wail' },
       preen: { 9: 'rustle', 40: 'rustle', 60: 'rustle' }, butterfly: { 12: 'twinkle', 49: 'snap' }, nest: { 5: 'rustle', 54: 'rustle', 91: 'thump' }, ask: { 5: 'mutter' }, mine: { 6: 'snap', 30: 'snap' }, dizzy: { 3: 'cross' },

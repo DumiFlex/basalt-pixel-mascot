@@ -10,9 +10,10 @@
 - Add your own mascot from a file, a Codex pet or an Aseprite sheet.
 - Sounds like on an old handheld, for every animation, every secret and the little helpers. Off until you switch them on.
 - Pick one up and shake it.
+- Gus sometimes flies into the side of the window, like any bird that meets very clean glass. He is fine. He is not happy.
 - The panel opens as a tab in the right sidebar. New in the settings: start over, unlock everything, and one limit for the things they leave around.
 - They stand on more of DSH, move along when the sidebar opens, and jump or fly off an edge instead of vanishing.
-- Fixed: a second set of little helpers beside the real ones, speech bubbles that stayed on the screen, mascots stuck in the air after changing the page or running on the spot, checkboxes that ticked themselves, things nobody could reach, and many drawings.
+- Fixed: a second set of little helpers beside the real ones, speech bubbles that stayed on the screen, mascots stuck in the air after changing the page or running on the spot, wings and hats cut off at the top of the window, checkboxes that ticked themselves, things nobody could reach, and many drawings.
 
 ## 1.0.0
 

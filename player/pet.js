@@ -79,6 +79,33 @@ export class Pet {
   get high() {
     return (this.roof ? this.pack.body.h : this.tall) * this.cell;
   }
+  /* from its feet to the highest thing on it while it flies, in what it wears: feathers, a hat, a parachute. Closer to the
+     top of the window than that it doesn't fly, or it would be cut off there */
+  get crest() {
+    const dress = this.player.dress,
+      p = this.pack;
+    if (this.crested?.dress !== dress) {
+      let top = p.feet.y;
+      for (let f = 0; f < p.total(p.moves.fly.id); f += 3) {
+        const px = p.draw(p.moves.fly.id, f, dress);
+        for (let y = 0; y < top; y++) {
+          let n = 0; // a stray spark doesn't count
+          for (let x = 0; x < p.W; x++) if (px[y * p.W + x]) n++;
+          if (n > 2) top = y;
+        }
+      }
+      this.crested = { dress, rows: p.feet.y - top + 1 };
+    }
+    return this.crested.rows * this.cell;
+  }
+  /* from its feet to the foremost pixel of a drawing */
+  front(id, f) {
+    const p = this.pack,
+      px = p.draw(id, f, this.player.dress);
+    let x = 0;
+    while (x < p.feet.x && !px.some((c, i) => c && i % p.W === x)) x++;
+    return (p.feet.x - x) * this.cell;
+  }
   /* how far in front of it things lie when it puts them down or picks them up; body.reach in the pack */
   get reach() {
     return (this.pack.body.reach ?? this.pack.body.w * 0.625) * this.cell;
@@ -449,7 +476,7 @@ export class Pet {
       await this.stride(to, P.moves.run && Math.abs(edge - this.x) > 200 ? P.moves.run : P.moves.walk);
     this.dir = side;
     if (wings) {
-      await this.flap(side > 0 ? w.clientWidth + this.half * 2 : -this.half * 2, Math.max(this.high * 1.2, s.y - 180));
+      await this.flap(side > 0 ? w.clientWidth + this.half * 2 : -this.half * 2, Math.max(Math.min(this.crest, s.y), s.y - 180));
     } else {
       let vy = -560;
       this.loopLeap();
@@ -486,7 +513,7 @@ export class Pet {
     this.dir = -side;
     if (this.flies && !item) {
       this.x = side > 0 ? w.clientWidth + this.half * 2 : -this.half * 2;
-      this.y = Math.max(this.high * 1.2, s.y - 180);
+      this.y = Math.max(Math.min(this.crest, s.y), s.y - 180);
       await this.flap(x1, s.y);
     } else {
       this.x = x0;
@@ -504,7 +531,7 @@ export class Pet {
   }
   /* wings: only what the pack can really do */
   get flies() {
-    return !!this.pack.moves.fly && !this.world.still;
+    return !!this.pack.moves.fly && !this.world.still && this.world.layer.clientHeight > this.crest * 1.15;
   }
   /* how far it runs before its feet leave the ground; `lifts` in the pack: the drawing of its take-off runs on the spot from
      frame `run` on (none: it goes straight up) and is off the ground at frame `at` */
@@ -512,7 +539,8 @@ export class Pet {
     const l = this.pack.lifts;
     return l?.run === undefined ? 0 : (l.at - l.run) * this.pack.moves.run.speed * this.cell;
   }
-  async flap(to, y) {
+  /* through: it doesn't slow down at the end, something else will stop it */
+  async flap(to, y, through = false) {
     const way = typeof to === 'object' ? to : { x: to },
       m = this.pack.moves.fly,
       l = this.pack.lifts,
@@ -544,8 +572,9 @@ export class Pet {
       push = Math.min(2.5, (pace * time) / Math.max(1, Math.abs(way.x - x0))); // as fast as it was running
     await this.over(1000 * time, t => {
       const k = ease(t);
-      this.x = lerp(x0, way.x, t * t * (3 - 2 * t) + push * t * (1 - t) ** 2);
-      this.y = Math.max(this.high * 1.05, lerp(y0, y, k) - high * hill(k) + 3 * this.cell * Math.sin(t * far * 0.03) * hill(t));
+      this.x = lerp(x0, way.x, t * t * (through ? 2 - t : 3 - 2 * t) + push * t * (1 - t) ** 2);
+      const line = lerp(y0, y, k); // to a place right under the top it goes straight, without the curve
+      this.y = Math.max(Math.min(this.crest, line), line - high * hill(k) + 3 * this.cell * Math.sin(t * far * 0.03) * hill(t));
     });
     up = false;
   }
@@ -683,7 +712,7 @@ export class Pet {
     await this.every(dt => {
       vy += (-110 * w.unit - vy) * Math.min(1, dt * 9);
       vx *= Math.exp(-dt * 3);
-      this.y += vy * dt;
+      this.y = Math.max(this.y + vy * dt, Math.min(this.y, this.crest));
       this.x = clamp(this.x + vx * dt, this.half, w.layer.clientWidth - this.half);
       return now() - t0 > 650;
     });
@@ -702,6 +731,39 @@ export class Pet {
     this.land(this.world.surface(s.key) || s, way.x);
     this.way = null;
     await this.touch(this.pack.states.touchdown ? 'touchdown' : 'land');
+  }
+  /* The window is very clean, and a bird only finds out when it is there: flat against it, down it, off it. `pane` in the
+     pack: { odds, hit, slide, after, lines }: the drawing it hits the glass with, the frame from which it slides, what it does on
+     the ground afterwards, and what it says to the glass with the last of that */
+  async pane() {
+    const w = this.world,
+      p = this.pack.pane,
+      s = this.ground,
+      wide = w.layer.clientWidth,
+      far = side => (side > 0 ? wide - this.x : this.x),
+      l = [-1, 1].filter(side => far(side) > this.half * 5),
+      side = l.length ? one(l) : far(1) > far(-1) ? 1 : -1,
+      wall = () => (side > 0 ? w.layer.clientWidth : 0),
+      touching = (id, f) => wall() - side * this.front(id, f),
+      top = Math.min(this.crest, s.y);
+    await this.flap(touching(this.pack.moves.fly.id, 0), clamp(s.y - (60 + Math.random() * 60) * w.unit, top, s.y), true);
+    this.dir = side;
+    const end = this.pack.total(p.hit) - 1;
+    let v = 0;
+    this.play(p.hit);
+    await this.each(n => {
+      const f = Math.min(end, Math.floor(this.player.f));
+      if (this.player.id !== p.hit) return false;
+      this.x = touching(p.hit, f);
+      if (f >= p.slide) this.y += v = Math.min(2 * this.cell, v + 0.1 * this.cell * n);
+      return f >= end || this.y > w.layer.clientHeight - 4 * this.cell;
+    });
+    await this.fall(0, 60, false);
+    await this.wait(250);
+    for (const id of p.after.slice(0, -1)) await this.play(id);
+    if (p.lines) this.say(one(p.lines), null, 3200);
+    this.dir = side;
+    await this.play(p.after.at(-1));
   }
   /* nothing under its feet any more: it falls, and climbs back to where it may be */
   async drop() {
@@ -963,6 +1025,7 @@ export class Pet {
   }
   stroll(k) {
     this.go(async () => {
+      if (this.pack.pane && this.flies && !this.roof && k > 0.3 && Math.random() < this.pack.pane.odds) return this.pane();
       const w = this.world,
         others = now() < this.perched ? [] : w.reach(this).filter(s => s.key !== this.on && (s.hang || w.roomy(this, s))),
         up = others.filter(s => s.high || s.hang),

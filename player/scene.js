@@ -79,6 +79,10 @@ export class Scene {
     this.pet.on = '';
     return this._(this.pet.flap(x, y));
   }
+  /* into the side of the window, for whoever has `pane` in the pack */
+  pane() {
+    return this._(this.pet.pane());
+  }
   quake(force = 1) {
     this.world.quake(this.pet, force, true);
   }

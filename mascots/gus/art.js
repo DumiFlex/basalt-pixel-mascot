@@ -464,6 +464,9 @@ add('snap', 'You keep clicking', 'Snaps at you', { len: 40, once: 1, pose: f => 
 // you pick him up
 add('drag', 'You pick it up', 'Flaps and kicks', { pose: f => ({ dy: -8, rot: 6 * DEG * wave(f, 2), wing: .6 + .4 * wave(f, 6), l1x: 2 * wave(f, 4), l2x: -2 * wave(f, 4), l1y: 3 + wave(f, 4), l2y: 3 - wave(f, 4), hy: -2, beak: f % 16 < 8 ? .8 : 0, eye: 'wide', lx: flip(f, 12), noshadow: 1 }) });
 add('fall', 'You pick it up', 'Forgets he can fly', { pose: f => ({ dy: -8, rot: -14 * DEG, wing: 1.05 + .1 * wave(f, 8), l1y: 3, l2y: 4, l1x: 3, beak: 1, eye: 'wide', hy: -1, noshadow: 1 }) });
+/* what a clean window does to a bird: he comes in flying, folds up against it and slides down, flat on his front. The
+   window is at the left end of the picture (SPLAT.at in the pack) */
+add('splat', 'Getting around', 'Meets the window', { len: 48, once: 1, hold: 1, pose: f => { const k = go(f, 0, 7), b = bump(f, 0, 2, 4, 9), F = FLY(3), j = f > 12 ? Math.sin(f * .9) * .6 : 0; return { dx: lerp(0, -9, k), dy: lerp(F.dy, -9, k), rot: 74 * DEG * k + j * DEG, sq: 3 * b, hx: lerp(F.hx, -1, k) + 5 * b, hy: lerp(F.hy, 15, k), ha: -26 * k, face: 1, wing: lerp(.5, .3, k) + .5 * b + .06 * j, far: 0, beak: lerp(0, .6, b), l1x: lerp(F.l1x, 1, k), l2x: lerp(F.l2x, 3, k), l1y: -5 + 6 * k, l2y: -5 + 7 * k, eye: f < 3 ? 'wide' : 'x', noshadow: 1 }; }, fx: (d, f, P, o) => { for (let i = 0; i < 3; i++) plume(d, f - 1 - i * 2, 26 + i * 6, 22 + i % 2 * 6, i % 2 ? 1 : .6, o); if (f > 9) stars3(d, f, 31, 10); } });
 add('land', 'You pick it up', 'Lands on his belly', { once: 1, pose: f => { const k = 1 - go(f, 16, 26); return { dy: f < 2 ? -4 : 0, by: 6 * k, hy: 20 * k * (f < 2 ? .5 : 1), hx: -7 * k, wing: .5 * (1 - go(f, 2, 10)), eye: f < 14 ? 'x' : f < 30 ? 'wide' : f < 44 ? 'mad' : 'calm', lean: f > 28 && f < 40 ? 4 * Math.sin(f * 2) : 0, face: 1 }; }, fx: (d, f) => dust(d, f - 1, 36, 16) });
 
 // getting around
