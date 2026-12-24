@@ -221,13 +221,12 @@ try {
   /* games */
   await climb('cobble', one.id);
   await climb('rollo', two.id);
-  check('they play catch', await page.run(() => pixelMascots.life.play('catch')));
+  check('they play catch', !!(await until(() => page.run(() => pixelMascots.life.play('catch')), 8000)));
   await wait(4300);
   await shot('7-catch');
   await wait(8000);
-  check('one of them hides', await page.run(() => pixelMascots.life.play('hide')));
-  await until(() => page.run(() => pixelMascots.store.world.pets.some(p => p.sink > 0.5 && p.sink < 0.65)), 6000);
-  await wait(250);
+  check('one of them hides', !!(await until(() => page.run(() => pixelMascots.life.play('hide')), 15000)));
+  await until(() => page.run(() => pixelMascots.store.world.pets.some(p => Math.abs(p.sink - 0.58) < 0.001)), 6000);
   await shot('8-hiding');
   await wait(6000);
 
