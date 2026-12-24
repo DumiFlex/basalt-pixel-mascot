@@ -377,3 +377,32 @@ async function read(files, { taken = [], known = [], decode = pixels }) {
     problems,
   };
 }
+
+/* a piece of a mascot.json the way you would write it: short things on one line */
+const flat = v =>
+  Array.isArray(v)
+    ? `[${v.map(flat).join(', ')}]`
+    : v && typeof v === 'object'
+      ? `{ ${Object.entries(v)
+          .map(([k, x]) => `${JSON.stringify(k)}: ${flat(x)}`)
+          .join(', ')} }`
+      : JSON.stringify(v);
+export const written = (v, pad = '', wide = 62) => {
+  const line = flat(v);
+  if (!v || typeof v !== 'object' || line.length + pad.length < wide) return line;
+  const inner = pad + '  ',
+    l = Array.isArray(v)
+      ? v.map(x => written(x, inner, wide))
+      : Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${written(x, inner, wide)}`),
+    [a, b] = Array.isArray(v) ? '[]' : '{}';
+  return `${a}\n${l.map(x => inner + x).join(',\n')}\n${pad}${b}`;
+};
+/* Changes the mascot.json in a .mascot that open() gave, and leaves everything else in it. fn gets what is in it, to change */
+export async function edit(file, fn) {
+  const l = await unzip(file),
+    m = l.find(f => f.name === 'mascot.json'),
+    raw = JSON.parse(new TextDecoder().decode(m.bytes));
+  fn(raw);
+  m.bytes = new TextEncoder().encode(written(raw, '', 110) + '\n');
+  return zip(l);
+}

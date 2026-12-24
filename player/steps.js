@@ -98,7 +98,9 @@ export function runner({ pics, mixed, has }) {
       p.air = true;
       p.on = '';
       p.hopped = key;
-      p.loop(p.pick('air'));
+      p.jumps = p.pick('air'); // it means to: no scream
+      p.loop(p.jumps);
+      p.world.sounds.cue(p, 'hop');
       await p.over(clamp(240 + Math.sqrt(high) * 34, 320, 900), t => {
         p.x = lerp(from[0], to, t);
         p.y = lerp(from[1], y, t) - high * hill(t);
@@ -219,6 +221,11 @@ export function runner({ pics, mixed, has }) {
             it = s.prop(pics[x.picture], px, x.at === 'above' ? p.y - p.high - 6 * u : p.air ? p.y : g.y);
           if (x.ms) setTimeout(() => it.away(), s.still ? 300 : x.ms);
         }
+        return s._();
+      },
+      sound: x => {
+        const by = x.who === 'them' ? others[0]?.pet : mine.pet;
+        if (by) s.world.sounds.effect(x.what, { by, loud: x.loud ?? 0.8, pitch: x.pitch });
         return s._();
       },
       shake: x => {

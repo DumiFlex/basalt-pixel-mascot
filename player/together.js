@@ -123,7 +123,9 @@ export const GROUP = {
       const show = async q => {
         poof(s, q);
         q.costume(q.pack.costume);
-        await q.act('hero');
+        /* a short drawing goes round until everybody has seen the costume */
+        const long = Math.min(...q.pack.states.hero.map(id => q.pack.total(id) / q.pack.fps(id)));
+        await q.act('hero', long < 1.6 ? { cycles: Math.ceil(2.6 / long) } : {});
         poof(s, q);
         q.costume();
       };
@@ -748,12 +750,20 @@ export class Together {
      Every turn this easter egg could take right now: which twist, who does it, how likely */
   turns(p, egg, asked = false) {
     if (egg.on || egg.byHand || this.world.still || p.roof) return [];
-    const drawn = !egg.play || typeof egg.play === 'string',
+    const drawn = egg.like || !egg.play || typeof egg.play === 'string',
       l = this.others(p, asked);
-    return Object.entries(TWISTS).flatMap(([id, t]) =>
-      (t.for ? t.for.includes(`${p.id}:${egg.id}`) : drawn)
-        ? l.filter(q => !t.by || t.by(q)).map(q => ({ id, egg, by: q, often: t.for ? 1 : 0.1 }))
-        : [],
+    /* a mascot somebody made can bring endings of its own */
+    const own = egg.stolen
+      ? l
+          .filter(q => KIND[egg.stolen.by]?.(q) ?? q.pack.id === egg.stolen.by)
+          .map(q => ({ id: 'own', egg, by: q, often: egg.stolen.often }))
+      : [];
+    return own.concat(
+      Object.entries(TWISTS).flatMap(([id, t]) =>
+        (t.for ? t.for.includes(`${p.id}:${egg.id}`) : drawn)
+          ? l.filter(q => !t.by || t.by(q)).map(q => ({ id, egg, by: q, often: t.for ? 1 : 0.1 }))
+          : [],
+      ),
     );
   }
   /* is somebody's easter egg on right now, close by? One show at a time, unless you ask for more */
@@ -785,6 +795,7 @@ export class Together {
   }
   async twist(stage, { id, egg, by }) {
     const p = stage.pet,
+      how = id === 'own' ? egg.stolen : TWISTS[id],
       [g] = stage.invite(true, by);
     if (!g) return false; // off again, just now
     p.cast = p;
@@ -794,9 +805,10 @@ export class Together {
       others = this.world.pets.filter(q => q !== p && q !== by && !q.gone && q.on === p.key),
       wide = Math.min(p.half + by.half * 2 + 34 * this.world.unit, (b - a - others.reduce((n, q) => n + q.half * 2, 0)) / 2);
     if (wide > p.half) aside(stage, p.x - wide, p.x + wide);
-    await stage._(Promise.race([TWISTS[id].play(stage, g, egg.play || egg.id), stage.wait(LONGEST)]));
+    if (id === 'own') stage.enter(by);
+    await stage._(Promise.race([how.play(stage, g, egg.like || egg.play || egg.id), stage.wait(LONGEST)]));
     this.world.count(by, 'stage');
-    if (!TWISTS[id].nice) {
+    if (!how.nice) {
       this.bond(p, by, -1);
       this.tricked(by);
     }

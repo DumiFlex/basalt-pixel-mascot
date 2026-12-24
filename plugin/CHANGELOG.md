@@ -20,6 +20,7 @@
 - Gus isn't behind everything anymore. Bruno's bird chases people and moves into hats, Cobble enchants somebody's snack, and Moby sets fish free, juggles hats and wishes a good morning with his foghorn. The bucket of water is for whoever played the last trick.
 - Somebody cuts the spy's wire, and everybody looks at the wrong one.
 - Whoever stands by takes part: they look, warn, wince, point and laugh, each in their own way.
+- Mascots of your own can do what ours do: ten ready-made voices to choose from, higher or faster if you like, sounds that find their place on your pictures, an instrument and a part in the band and the carol, a costume when they are heroes, and endings of their own when somebody steals the show in their easter eggs.
 
 ## 1.1.0
 

@@ -98,4 +98,4 @@ await shelf.remove('morel');
 - What `url` has to answer is in [`plugin/files.js`](../plugin/files.js). `shelf.broken` lists files that are kept but can't be used, `shelf.shared` says whether the host keeps them.
 - They need no room and aren't counted for `starter`. `pack.custom` is true for them. Settings and progress wait when one is taken out or not read yet.
 - `mascots.world.together.nameOf(id)` is what a scene is called that one of them brought.
-- The format is one table in [`format.js`](format.js): the check, the schema, the guide and the page all come from it. [`custom.js`](custom.js) makes a pack of it, [`steps.js`](steps.js) plays the steps.
+- The format is one table in [`format.js`](format.js): the check, the schema, the guide and the page all come from it. [`custom.js`](custom.js) makes a pack of it, [`steps.js`](steps.js) plays the steps, and [`noises.js`](noises.js) gives it a voice from [`voices.js`](voices.js) and puts the sounds on its pictures. `edit(file, fn)` changes the `mascot.json` in a `.mascot`, `pack.placed` tells which picture makes which sound.

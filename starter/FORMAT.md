@@ -19,6 +19,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `points` | points | Places on the first standing picture. They move along with it; an animation can say it more exactly |
 | **`animations`** | names, each with: an animation | By name. `idle` and `walk` are needed |
 | `pictures` | names, each with: a picture | Small pictures for things, food and outfits. Always there: gift, flower, egg, cookie, apple, heart, star, note, drop, snowball |
+| `sound` | its sound | What it sounds like. People switch sounds on in the settings |
 | `nature` | its nature | What it is like |
 | `things` | list of: fields | What it brings you. Without any: a present, a flower and an egg |
 | `foods` | list of: fields | What it eats. Without any: a cookie and an apple |
@@ -62,11 +63,12 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `intro` | whole number from 0 to 60 | So many pictures at the start play only once, such as taking something out |
 | `outro` | whole number from 0 to 60 | So many at the end play only once, such as putting it away |
 | `speed` | number from 0.05 to 12 | For walking: drawn pixels it moves per picture, so the feet don’t slide |
-| `for` | list of: `idle` `quiet` `moment` `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` `asleep` `waking` `tap` `tickle` `drag` `shaken` `woozy` `air` `land` `kick` `hungry` `full` `growing` `hello` `meet` `give` `coin` `party` `scared` `sing` `faint` `revive` `leap` `hero` `slip` `shout` `snubbed` | Moments it is used for, on top of the one it is named after |
+| `for` | list of: `idle` `quiet` `moment` `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` `asleep` `waking` `tap` `tickle` `drag` `shaken` `woozy` `air` `land` `kick` `hungry` `full` `growing` `hello` `meet` `give` `coin` `party` `scared` `sing` `music` `ready` `faint` `revive` `leap` `hero` `slip` `shout` `snubbed` `take` `peek` `bedtime` `goodbye` `takeoff` `snowy` `wet` `catch` `robbed` `pour` `block` `snip` | Moments it is used for, on top of the one it is named after |
 | `name` | text, up to 40 letters | What it is called in lists |
 | `head` | false, or list of: two numbers like [24, 45] | Where the head is in each picture, for hats. `false`: no hat here |
 | `neck` | false, or list of: two numbers like [24, 45] | The same for what goes round the neck |
 | `hand` | false, or list of: two numbers like [24, 45] | The same for what it holds |
+| `sounds` | false, or names, each with: a word of its voice or a noise | What is heard on which picture, the first one is 0: `{ "0": "step", "3": "happy" }`. Without it they are put where the mouth opens and the feet come down. `false`: silent |
 
 ## `pictures`
 
@@ -74,6 +76,16 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | --- | --- | --- |
 | `file` | name of a .png or .webp | Another file. Without it, the sheet |
 | `at` | left, top, width, height | Which part of it |
+
+## `sound`
+
+| Field | What it holds | What it is for |
+| --- | --- | --- |
+| `voice` | `robot` `ghost` `kitten` `puppy` `frog` `monster` `slime` `fairy` `elder` `whistler` `none` | How it talks: `robot` clean beeps in small steps, every word a little code; `ghost` a hollow wobble that floats up and down, with an echo; `kitten` small mews that open and close, and a chirp when it is glad; `puppy` short yaps and little whines, always a bit too eager; `frog` round croaks in two halves, the second one always higher; `monster` deep grumbles from something that would like to be bigger; `slime` wet little bubbles that pop at the end of every word; `fairy` tiny bells, a word is a handful of them; `elder` mumbles through a long beard, and has seen it all before; `whistler` whistles instead of talking, and every word is a small tune; `none` only makes noises. Without it, it gets one of them |
+| `pitch` | number from -12 to 12 | Half tones higher, or lower with a minus. 12 is twice as high |
+| `speed` | number from 0.6 to 1.7 | How fast it talks, 1 is normal |
+| `plays` | `trumpet` `guitar` `keys` `marimba` `tuba` `drums` `microphone` `voice` | Its instrument when they are a band. `microphone`: it is the singer. `voice` without it: it hums along |
+| `enters` | `heroic` `funk` `techno` `surfrock` `riff` `waltz` `ditty` `west` `lullaby` `suspense` `organ` `strings` `spy` `march` `monster` `shanty` `banana` `disco` `lofi` `romance` `savanna` `montage` `temple` `bossa` `news` `musicbox` `toccata` `opera` `desert` `magicshow` `chase` `arcade` `accordion` `dojo` `space` `tiptoe` `choir` `island` `ragtime` `snowtune` `showdown` | The tune when it walks in and steals the show |
 
 ## `nature`
 
@@ -85,7 +97,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `sinks` | true or false | Stays at the bottom when the page is under water |
 | `chased` | `run` `ignore` `hide` `hit-back` | What it does when somebody chases it |
 | `steals` | number from 0 to 1 | How often it walks off with somebody else’s thing |
-| `starts` | names, each with: whole number from 0 to 5 | What it likes to start with the others, 1 to 5: `chase` `wake` `fish` `lullaby` `tower` `campfire` `fountain` `bath` `ride` `hat` |
+| `starts` | names, each with: whole number from 0 to 5 | What it likes to start with the others, 1 to 5: `chase` runs after somebody, `wake` wakes whoever sleeps, `fish` steals a fish, `lullaby` sings somebody to sleep, `tower` they stand on each other, `campfire` lights a fire, `fountain` plays in the water, `bath` takes a bath with somebody, `ride` gives them a ride, `hat` takes a hat, `shock` rubs its feet and gives somebody a shock, `soak` pours water on somebody, with an animation `pour`, `block` stands in the way, with an animation `block`, `unplug` cuts a cable, with an animation `snip` |
 
 ## `things`
 
@@ -119,6 +131,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `picture` | name of a picture | The hat, scarf or stick |
 | `pin` | two numbers like [24, 45] | The spot of that picture which sits on the head, neck or hand |
 | `behind` | true or false | Behind the body, such as a cape |
+| `hero` | true or false | Its costume when they are heroes |
 | `sheet` | name of a .png or .webp | For `full`: the whole sheet again in other clothes, laid out the same |
 | `auto` | true or false | `false`: it doesn’t put this on by itself in its season |
 | `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start |
@@ -148,6 +161,16 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `level` | whole number from 1 to 20 | From this level on |
 | `wear` | short name: small letters, digits, dashes | Only with this outfit on |
 | `others` | `scared` `laugh` `dance` | How the others take it. They watch without it |
+| `stolen` | another ending | Another ending: somebody walks in and steals the show |
+
+## `stolen`
+
+| Field | What it holds | What it is for |
+| --- | --- | --- |
+| `by` | `anyone` `one-that-flies` `one-that-hangs` `a-heavy-one` `a-light-one`, or the id of a mascot | Who can. `anyone` without it |
+| `often` | number from 0 to 1 | How often somebody does, when somebody is there. 0.5 without it |
+| `nice` | true or false | It doesn’t mind |
+| **`steps`** | list of steps | What happens instead. `them` is who steals it |
 
 ## `tricks`
 
@@ -377,6 +400,17 @@ Little ones of its own come, do something and go again
 | `count` | whole number from 1 to 5 | How many |
 | `ms` | whole number from 500 to 15000 | How long they stay |
 
+## Step `sound`
+
+Makes a noise. For what belongs to a drawing, use `sounds` of that animation
+
+| Field | What it holds | What it is for |
+| --- | --- | --- |
+| **`what`** | a word of its voice, a noise or a tune | What is heard |
+| `pitch` | number from 0.5 to 2 | Higher or lower, 1 is normal |
+| `loud` | number from 0.1 to 1 | How loud. 0.8 without it |
+| `who` | `me` `them` | `them` is the other one in a scene. Without it, it is your mascot |
+
 ## Step `everybody`
 
 All who are free join in
@@ -509,6 +543,8 @@ An animation with one of these names, or with it in its `for`, plays then. All a
 | `party` | Dances with the others |
 | `scared` | Gets a fright |
 | `sing` | Sings along with the others |
+| `music` | Plays its instrument. Without it: stands there with the one it `plays` |
+| `ready` | Waits with its instrument until it is its turn |
 | `faint` | Falls over and stays there |
 | `revive` | Gets up again |
 | `leap` | Crouches and jumps |
@@ -516,6 +552,111 @@ An animation with one of these names, or with it in its `for`, plays then. All a
 | `slip` | Slips on ice |
 | `shout` | Makes a noise |
 | `snubbed` | Is offended |
+| `take` | Takes something in its hand |
+| `peek` | Looks in from the side of the page |
+| `bedtime` | Goes to bed |
+| `goodbye` | Leaves for good |
+| `takeoff` | Runs up before it flies |
+| `snowy` | Something it only does in winter |
+| `wet` | Somebody poured water on it |
+| `catch` | Stands in goal, or catches something |
+| `robbed` | Somebody took its thing |
+| `pour` | Pours water on somebody from above, for `soak` |
+| `block` | Stands in the way with its arms out, for `block` |
+| `snip` | Cuts or pulls a cable, for `unplug` |
+
+## Words of its voice
+
+For `sounds` and the step `sound`.
+
+| Name | What it is |
+| --- | --- |
+| `hello` | Hello |
+| `happy` | That went well |
+| `sad` | That didn’t |
+| `scared` | A fright |
+| `yawn` | Tired |
+| `hm` | Let me think |
+| `laugh` | Funny |
+| `angry` | Not funny |
+| `effort` | Something heavy |
+| `call` | Over here! |
+
+## Noises
+
+For the same. They sound alike whoever makes them.
+
+| Name | What it is |
+| --- | --- |
+| `step` | A foot comes down |
+| `patter` | Little feet, quickly |
+| `gallop` | A few heavy steps |
+| `hop` | Jumps off |
+| `boing` | Bounces |
+| `thump` | Something heavy lands |
+| `knock` | Knocks |
+| `pop` | Pops up or out |
+| `whoosh` | Something quick goes by |
+| `flap` | Wings |
+| `slide` | Slides or drops, whistling |
+| `gulp` | Swallows |
+| `slurp` | Drinks |
+| `tummy` | An empty stomach |
+| `snore` | Asleep |
+| `giggle` | Giggles in its own voice |
+| `squeak` | Squeaks in its own voice |
+| `splash` | Water |
+| `drip` | One drop |
+| `bubbles` | Under water |
+| `waves` | The sea |
+| `wind` | Wind |
+| `rustle` | Leaves or paper |
+| `page` | Turns a page |
+| `scribble` | Writes by hand |
+| `key` | One key |
+| `keys` | Typing |
+| `tick` | A clock |
+| `camera` | Takes a picture |
+| `bell` | A small bell |
+| `gong` | A large one |
+| `clink` | Glass |
+| `clang` | Metal |
+| `twinkle` | Something magic |
+| `coin` | A coin |
+| `levelup` | A new level |
+| `fanfare` | Ta-da, on trumpets |
+| `tada` | Look at that |
+| `lose` | Didn’t work |
+| `aww` | What a pity |
+| `crowd` | People cheer |
+| `boo` | People don’t |
+| `whistle` | Whistles after somebody |
+| `drum` | A few beats |
+| `drumroll` | What is it going to be? |
+| `crack` | Something breaks |
+| `crumble` | And falls apart |
+| `boom` | An explosion |
+| `fire` | Fire |
+| `crackle` | A small one |
+| `laser` | Pew |
+| `saber` | A sword made of light |
+| `ufo` | Not from here |
+| `engine` | An engine |
+| `horn` | A car |
+| `creak` | An old door |
+| `scrape` | Something is pushed along |
+| `splat` | Something soft hits a wall |
+| `snow` | Steps in the snow |
+| `ice` | Skates |
+| `buzz` | A bee |
+| `moo` | A cow |
+| `baa` | A sheep |
+
+## Tunes
+
+| Name | What it is |
+| --- | --- |
+| `enters` | And for the step `sound`: `heroic` `funk` `techno` `surfrock` `riff` `waltz` `ditty` `west` `lullaby` `suspense` `organ` `strings` `spy` `march` `monster` `shanty` `banana` `disco` `lofi` `romance` `savanna` `montage` `temple` `bossa` `news` `musicbox` `toccata` `opera` `desert` `magicshow` `chase` `arcade` `accordion` `dojo` `space` `tiptoe` `choir` `island` `ragtime` `snowtune` `showdown` |
 
 ## Names for several moments
 

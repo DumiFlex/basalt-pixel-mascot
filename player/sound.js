@@ -6,8 +6,10 @@
      sing    (k, half tone, seconds) => [parts]: one note of the carol. Without it a mascot hums
      cues    { animation: { frame: sound } }, frames counted without taking a prop out
      soft    the same for what they do all day (walk, think, type, sleep): softer, unless you asked for that animation
+     plays   its instrument in the band (band.js), for a mascot somebody made; `key` is what its sounds are kept under
+     ends    { animation: { first: { frame: sound }, last: { … } } }: while it takes a prop out, and puts it away
      make    { sound: k => k.mix([...]) }, k being KIT below. What isn't in there is looked for in SHARED. */
-import { BEAT, leadOf, loop, loudOf, partOf } from './band.js';
+import { BEAT, leadOf, loop, loudOf, partOf, sings } from './band.js';
 import { castCarol, hum } from './carol.js';
 import { tunesOf } from './tunes.js';
 import { MAX_VOLUME, clamp, one } from './rules.js';
@@ -285,15 +287,21 @@ export const lean = v => {
 };
 const LEAN = Float32Array.from({ length: 8193 }, (_, i) => lean((i / 4096 - 1) * ROOM));
 /* The sounds of the frames from..to of an animation that just went by */
-export function cuesIn(pack, id, from, to) {
+export function cuesIn(pack, id, from, to, all = Infinity) {
   const loud = pack.sounds?.cues[id],
     cues = loud || pack.sounds?.soft?.[id],
     skip = loud ? 2 : 4; // once you know it: somebody who screams is still heard more than somebody who types
-  if (!cues) return [];
+  const ends = pack.sounds?.ends?.[id];
+  if (!cues && !ends) return [];
   const a = pack.intro(id),
     len = pack.total(id) - a - pack.outro(id),
-    out = [];
-  for (let f = Math.max(a, from); f <= to; f++) {
+    out = [],
+    end = ends ? all - pack.outro(id) : Infinity;
+  for (let f = from; ends && f <= to; f++) {
+    const name = f < a ? ends.first?.[f] : f >= end && ends.last?.[f - end];
+    if (name) out.push(name);
+  }
+  for (let f = Math.max(a, from); cues && f <= to && f < end; f++) {
     const round = Math.floor((f - a) / len),
       name = cues[(f - a) % len];
     if (name && (pack.anims[id].once ? !round : round < ROUNDS || round % skip === 0)) out.push(name);
@@ -308,11 +316,16 @@ const SAYS = {
 const said = ({ sing = hum, tone = 60 } = {}, name) =>
   SAYS[name] &&
   (k => k.mix(SAYS[name].flatMap(([at, d, n]) => [sing(k, tone + n, d)].flat(3).map(c => ({ ...c, at: c.at + at })))));
+/* What its sounds are kept under. A mascot somebody made can come back with the same name and another voice */
+const keyOf = ({ id, sounds }) => sounds?.key || id;
 /* what it plays in the band, alone */
 const parts = new Map(),
-  partFor = ({ id, sounds }) => {
-    if (!parts.has(id)) parts.set(id, () => loop(mix(partOf(KIT, id, false, sounds?.sing || hum), { loud: 0.7 }), RATE));
-    return parts.get(id);
+  partFor = pack => {
+    const { id, sounds } = pack,
+      k = keyOf(pack);
+    if (!parts.has(k))
+      parts.set(k, () => loop(mix(partOf(KIT, sounds?.plays || id, false, sounds?.sing || hum), { loud: 0.7 }), RATE));
+    return parts.get(k);
   };
 export const recipe = (pack, name) =>
   (name === 'part' && pack.id ? partFor(pack) : 0) ||
@@ -363,7 +376,8 @@ export class Sounds {
     if (t?.pet === pet) t.seen = this.time();
     this.settle(pet);
     if (pet.jumps === player.id) return;
-    for (const name of cuesIn(pet.pack, player.id, Math.max(from, to - 4), to)) this.cue(pet, name);
+    for (const name of cuesIn(pet.pack, player.id, Math.max(from, to - 4), to, player.on ? Infinity : player.length))
+      this.cue(pet, name);
   }
   /* Nothing rings on without what made it. When a mascot goes on to something else, what still sounds from before dies
      away, unless it is as good as over; and so does whatever is long while things are being put away */
@@ -411,7 +425,7 @@ export class Sounds {
   enter(pet, asked) {
     this.end();
     this.effect('scratch', { x: pet.x, loud: 0.9, asked });
-    const name = `enter-${pet.pack.id}`;
+    const name = pet.pack.sounds?.enters || `enter-${pet.pack.id}`;
     setTimeout(() => this.effect(SHARED[name] ? name : 'fanfare', { x: pet.x, loud: 0.8, asked }), 380);
   }
   /* a little one opens its mouth: each has a pitch of its own, and when several do they answer one after another */
@@ -474,7 +488,10 @@ export class Sounds {
   /* Everybody given sings the carol, each a part of it, all on one clock. It begins when this is done, which takes a moment
      while the speakers wake; without sound it is done at once. stop() lets them fade. */
   async sing(pets) {
-    const cast = castCarol(pets.map(p => p.pack.id)),
+    const cast = castCarol(
+        pets.map(p => p.pack.id),
+        Object.fromEntries(pets.map(p => [p.pack.id, p.pack.sounds?.tone])),
+      ),
       song = { pets: new Set(pets), stop() {} },
       notes = [];
     const c = await this.clear(song, async c => {
@@ -482,7 +499,7 @@ export class Sounds {
         const { notes: l, loud } = cast.get(p.pack.id) || { notes: [] },
           voice = p.pack.sounds?.sing || hum;
         for (const { at, d, n } of l) {
-          const k = `${p.pack.id} sings ${n} ${d.toFixed(3)}`;
+          const k = `${keyOf(p.pack)} sings ${n} ${d.toFixed(3)}`;
           if (!this.ready.has(k)) {
             this.ready.set(k, this.buffer(c, mix(voice(KIT, n, d), { loud: 0.8 })));
             await pause(); // a few at a time, so nothing on the page stands still
@@ -510,16 +527,16 @@ export class Sounds {
   async jam(pets) {
     const none = { join() {}, rest() {}, again() {}, stop() {} },
       song = { ...none, pets: new Set(pets) },
-      ids = pets.map(p => p.pack.id),
-      lead = leadOf(ids),
+      band = pets.map(p => p.pack.sounds?.plays || p.pack.id),
+      lead = band.indexOf(leadOf(band)),
       parts = new Map();
     const c = await this.clear(song, async c => {
       song.pets.clear();
-      for (const p of pets) {
-        const { id, sounds } = p.pack,
-          first = id === lead,
-          x = mix(partOf(KIT, id, first, sounds?.sing || hum), { loud: 0.8 });
-        parts.set(p, { x: this.buffer(c, loop(x, RATE)), loud: loudOf(id, first, ids.includes('gus')) });
+      for (const [i, p] of pets.entries()) {
+        const { sounds } = p.pack,
+          first = i === lead,
+          x = mix(partOf(KIT, band[i], first, sounds?.sing || hum), { loud: 0.8 });
+        parts.set(p, { x: this.buffer(c, loop(x, RATE)), loud: loudOf(band[i], first, band.some(sings)) });
         await pause();
       }
     });
@@ -711,7 +728,7 @@ export class Sounds {
     return b;
   }
   samples(pack, name) {
-    const k = `${pack.id} ${name}`,
+    const k = `${keyOf(pack)} ${name}`,
       make = recipe(pack, name);
     if (!this.ready.has(k) && make) {
       const c = this.wake();
@@ -726,10 +743,11 @@ export class Sounds {
   prepare(pet, id) {
     const { pack } = pet;
     if (!this.on || !this.may || this.quiet(pet)) return;
-    const cues = pack.sounds?.cues[id] || pack.sounds?.soft?.[id];
-    if (!cues) return;
+    const { cues, soft, ends } = pack.sounds || {},
+      names = [cues?.[id], soft?.[id], ends?.[id]?.first, ends?.[id]?.last].flatMap(x => Object.values(x || {}));
+    if (!names.length) return;
     this.wake();
-    const l = [...new Set(Object.values(cues))].filter(n => !this.ready.has(`${pack.id} ${n}`));
+    const l = [...new Set(names)].filter(n => !this.ready.has(`${keyOf(pack)} ${n}`));
     if (!l.length) return;
     const later = globalThis.requestIdleCallback || (fn => setTimeout(fn, 30)),
       next = () => {

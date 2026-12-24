@@ -320,10 +320,10 @@ pieces(wear).some(x=>list2.includes(x)),slotOf=(pack,id2)=>SLOTS.findIndex(k=>pa
 w=>w.id===x)))return!1;if(l.length===1)return!0;let at2=l.map(x=>slotOf(pack,x));return!l.includes(pack.wear[0].id)&&at2.every((n,i)=>n>=0&&(!i||n>at2[i-1]))}function putOn(pack,now2,id2){
 let bare=pack.wear[0].id,slot=slotOf(pack,id2);if(slot<0)return id2;let on=SLOTS.map((_,n)=>pieces(now2).find(x=>x!==bare&&slotOf(pack,x)===n));return on[slot]=id2===bare||on[slot]===
 id2?void 0:id2,on.filter(Boolean).join("+")||bare}function isOn(pack,now2,id2){let l=pieces(now2),slot=slotOf(pack,id2);return l.includes(id2)?!0:id2===pack.wear[0].id&&slot>=0&&l.
-every(x=>slotOf(pack,x)>=0&&slotOf(pack,x)!==slot)}var BARE_DAYS=45;function wearing(pack,own2,settings,now2=new Date){let auto=festive(pack,settings,now2),open2=id2=>{let x=pack.wear.
-find(w=>w.id===id2);return!!x&&(x===auto||bought("wear",x,own2,settings))};return own2.wear&&fits(pack,own2.wear)&&pieces(own2.wear).every(open2)?own2.wear:((own2.bare?(now2-new Date(
-`${own2.bare}T00:00`))/864e5:BARE_DAYS)<BARE_DAYS?pack.wear[0]:auto||pack.wear[0]).id}var coloured=(pack,own2,settings)=>pack.colours.find(x=>x.id===own2.colour&&bought("colours",x,
-own2,settings))?.id||pack.colours[0]?.id||"",dayOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;function greet(own2,now2=new Date){
+every(x=>slotOf(pack,x)>=0&&slotOf(pack,x)!==slot)}var BARE_DAYS=45;function wearing(pack,own2,settings,now2=new Date){let auto2=festive(pack,settings,now2),open2=id2=>{let x=pack.
+wear.find(w=>w.id===id2);return!!x&&(x===auto2||bought("wear",x,own2,settings))};return own2.wear&&fits(pack,own2.wear)&&pieces(own2.wear).every(open2)?own2.wear:((own2.bare?(now2-
+new Date(`${own2.bare}T00:00`))/864e5:BARE_DAYS)<BARE_DAYS?pack.wear[0]:auto2||pack.wear[0]).id}var coloured=(pack,own2,settings)=>pack.colours.find(x=>x.id===own2.colour&&bought("\
+colours",x,own2,settings))?.id||pack.colours[0]?.id||"",dayOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;function greet(own2,now2=new Date){
 let today=dayOf(now2),y=new Date(now2);return y.setDate(y.getDate()-1),own2.day===today?!1:(own2.days=own2.day===dayOf(y)?own2.days+1:1,own2.day=today,!0)}var HUNGRY=90,hungry=(own2,settings)=>settings.
 hunger&&own2.empty>=HUNGRY,counters=raw=>Object.fromEntries(Object.entries(raw&&typeof raw=="object"?raw:{}).filter(([k,v])=>/^[a-z][\w:-]{0,40}$/.test(k)&&count(v)>0).slice(0,200).
 map(([k,v])=>[k,count(v)])),BOND=12,FRIENDS=5,RIVALS=-5,pair=(a2,b)=>[a2,b].sort().join("|"),BORN={"brick|nimbo":-6},bondOf=(save,k)=>save.bonds[k]??BORN[k]??0,bonds=raw=>{let out={};
@@ -362,15 +362,16 @@ hat=i=>at2(i,i%4===2?.06:.03,11e3,{w:"noise",env:k.FADE,g:i%4===2?.35:.22}),out=
 (last?8:16);i+=2)out.push(hat(o+i));last?out.push([snare(o+8),snare(o+9),snare(o+10)],[240,190,140].map((f,i)=>drop(o+10+i/2,f*1.6,f*.6,.13,1.5)),kick(o+11),at2(o+11,.12,8e3,{w:"no\
 ise",env:k.FADE,g:.6})):out.push(snare(o+12),b%2?kick(o+14):[])}return out},BEAK=[[1050,290,1],[2025,380,.775],[3150,650,.4]],beak=(k,at2,d,n,mean)=>[k.chip(at2,d,[[0,k.note(n)*.84],
 [Math.min(.3,.04/d),k.note(n)],[.8,k.note(n)],[1,k.note(n)*(mean?.8:.94)]],{w:k.throat(k.note(n),BEAK,.175),arp:mean?[1,1,.93]:[1],vib:d>.3&&!mean?[6,.2]:[0,0],env:[[0,.8],[.15,1],
-[.8,.8],[1,0]],g:1.25}),k.chip(at2,.03,2400,{w:"noise",env:DOWN,g:.2})],HONK=[62,67,2.4],SUNG=TUNE.map(([i,n,d])=>i%16?[i,n-12,d]:[i+1,n-12,d-1]),WITH={bruno:{play:trumpet,own:every(
-[[0,6,1,12],[6,4,2,12],[10,5,1,12]]),up:0,loud:.56},cobble:{play:guitar,own:every([[0,2,0,-12],[3,2,0,-12],[6,2,2,-12],[8,3,0,-12],[11,2,2,-12],[14,2,1,-12]]),up:0,loud:.6},nimbo:{
-play:keys,own:strum([2,6,10,14],1.4),up:0,loud:.68},rollo:{play:marimba,own:every([[0,1,0],[2,1,1],[3,1,2],[5,1,1],[6,1,0],[8,1,2],[10,1,1],[11,1,0],[13,1,1],[14,1,2]].map(([i,d,n])=>[
-i,d,n,12])),up:12,loud:.62},moby:{play:tuba,own:every([[0,3,-1],[3,2,-1],[6,2,-1,12],[8,3,-1,7],[11,2,-1],[14,2,-1,12]]),up:-24,loud:.75},brick:{loud:1},gus:{play:beak,own:[],up:0,
-loud:1.3}},guest=sing=>({play:(k,at2,d,n)=>[sing(k,n,d)].flat(3).map(c=>({...c,at:c.at+at2})),own:every([[0,7,0],[8,6,2]]),up:0,loud:.6}),LEADS=["bruno","cobble","nimbo","rollo","g\
-us","moby"],leadOf=ids=>LEADS.find(id2=>ids.includes(id2))??ids[0];function partOf(k,id2,lead,sing){if(id2==="brick")return kit(k);let w=WITH[id2]||guest(sing),singer=id2==="gus";return[
-...(singer?SUNG:lead?TUNE.map(([i,n,d])=>[i,n+w.up,d]):w.own).filter(([i])=>i<STOP).map(([i,n,d])=>w.play(k,i*.125,Math.min(d,STOP-i)*.125*.94,n)),...singer?w.play(k,HONK[0]*.125,HONK[2]*
-.125,HONK[1],!0):[]]}var loudOf=(id2,lead,sung2)=>(WITH[id2]?.loud??.6)+(lead&&!sung2?.15:0),loop=(x,rate)=>{let n=Math.round(8*rate),out=new Float32Array(n);for(let i=0;i<x.length;i++)
-out[i%n]+=x[i];return out};var PARTS={melody:`G4:1.5 A4:.5 G4 E4:3 | G4:1.5 A4:.5 G4 E4:3 | D5:2 D5 B4:3 | C5:2 C5 G4:3 | A4:2 A4 C5:1.5 B4:.5 A4 | G4:1.5 A4:.5 G4 E4:3
+[.8,.8],[1,0]],g:1.25}),k.chip(at2,.03,2400,{w:"noise",env:DOWN,g:.2})],HONK=[62,67,2.4],SUNG=TUNE.map(([i,n,d])=>i%16?[i,n-12,d]:[i+1,n-12,d-1]),WITH={trumpet:{play:trumpet,own:every(
+[[0,6,1,12],[6,4,2,12],[10,5,1,12]]),up:0,loud:.56},guitar:{play:guitar,own:every([[0,2,0,-12],[3,2,0,-12],[6,2,2,-12],[8,3,0,-12],[11,2,2,-12],[14,2,1,-12]]),up:0,loud:.6},keys:{play:keys,
+own:strum([2,6,10,14],1.4),up:0,loud:.68},marimba:{play:marimba,own:every([[0,1,0],[2,1,1],[3,1,2],[5,1,1],[6,1,0],[8,1,2],[10,1,1],[11,1,0],[13,1,1],[14,1,2]].map(([i,d,n])=>[i,d,
+n,12])),up:12,loud:.62},tuba:{play:tuba,own:every([[0,3,-1],[3,2,-1],[6,2,-1,12],[8,3,-1,7],[11,2,-1],[14,2,-1,12]]),up:-24,loud:.75},drums:{loud:1},microphone:{loud:1.3}},PLAYS={bruno:"\
+trumpet",cobble:"guitar",nimbo:"keys",rollo:"marimba",moby:"tuba",brick:"drums",gus:"microphone"},INSTRUMENTS=Object.keys(WITH),played=who2=>PLAYS[who2]||who2,sings=who2=>played(who2)===
+"microphone",guest=sing=>({play:(k,at2,d,n)=>[sing(k,n,d)].flat(3).map(c=>({...c,at:c.at+at2})),own:every([[0,7,0],[8,6,2]]),up:0,loud:.6}),LEADS=["trumpet","guitar","keys","marimb\
+a","microphone","tuba"],leadOf=l=>LEADS.map(i=>l.find(who2=>played(who2)===i)).find(Boolean)??l[0];function partOf(k,who2,lead,sing){let i=played(who2);if(i==="drums")return kit(k);
+let goose=who2==="gus",singer=i==="microphone",w=goose?{play:beak}:!singer&&WITH[i]||guest(sing);return[...(singer?SUNG:lead?TUNE.map(([at2,n,d])=>[at2,n+w.up,d]):w.own).filter(([i2])=>i2<
+STOP).map(([i2,n,d])=>w.play(k,i2*.125,Math.min(d,STOP-i2)*.125*.94,n)),...goose?w.play(k,HONK[0]*.125,HONK[2]*.125,HONK[1],!0):[]]}var loudOf=(who2,lead,sung2)=>(WITH[played(who2)]?.
+loud??.6)+(lead&&!sung2?.15:0),loop=(x,rate)=>{let n=Math.round(8*rate),out=new Float32Array(n);for(let i=0;i<x.length;i++)out[i%n]+=x[i];return out};var PARTS={melody:`G4:1.5 A4:.5 G4 E4:3 | G4:1.5 A4:.5 G4 E4:3 | D5:2 D5 B4:3 | C5:2 C5 G4:3 | A4:2 A4 C5:1.5 B4:.5 A4 | G4:1.5 A4:.5 G4 E4:3
     | A4:2 A4 C5:1.5 B4:.5 A4 | G4:1.5 A4:.5 G4 E4:3 | D5:2 D5 F5:1.5 D5:.5 B4 | C5:3 E5:3 | C5:1.5 G4:.5 E4 G4:1.5 F4:.5 D4 | C4:6`,alto:`E4:1.5 F4:.5 E4 C4:3 | E4:1.5 F4:.5 E4 C4\
 :3 | B4:2 B4 G4:3 | E4:2 E4 E4:3 | F4:2 F4 A4:1.5 G4:.5 F4 | E4:1.5 F4:.5 E4 C4:3
     | F4:2 F4 A4:1.5 G4:.5 F4 | E4:1.5 F4:.5 E4 C4:3 | B4:2 B4 D5:1.5 B4:.5 G4 | G4:3 G4:3 | E4:1.5 E4:.5 C4 D4:1.5 D4:.5 B3 | C4:3 E4:3`,bass:`C3:3 G2:3 | C3:3 G2:3 | G2:3 B2:3 | \
@@ -384,12 +385,13 @@ F6:1.5 D6:.5 B5 | C6:3 E6:3 | C6:3 B5:3 | G5:6",drone:"C3:3 -:3 | C3:3 -:3 | G3:
 :6"},WORDS=[[0,"Silent night,"],[1,"holy night"],[2,"All is calm,"],[3,"all is bright"],[4,"Round yon Virgin"],[5,"Mother and Child"],[6,"Holy Infant so"],[7,"tender and mild"],[8,
 "Sleep in heavenly peace"],[10,"Sleep in heavenly peace"]],FIRST={melody:["gus","rollo","brick","nimbo","bruno","cobble","moby"],alto:["brick","rollo","nimbo","cobble","bruno","mob\
 y","gus"],bass:["moby","bruno","cobble"],tenor:["bruno","cobble","brick","moby"],bells:["nimbo","rollo","brick"],high:["rollo","nimbo","brick","gus"],drone:["cobble","moby","bruno"]},
-LOUD={melody:1,alto:.62,bass:.8,tenor:.5,bells:.3,high:.34,drone:.45},STEP2={C:0,D:2,E:4,F:5,G:7,A:9,B:11},read=text3=>{let at2=0;return text3.split(/[\s|]+/).flatMap(w=>{let[name,
-beats=1]=w.split(":"),start=at2;return at2+=beats*.35,name==="-"?[]:[{at:start,d:beats*.35,n:12*(+name[1]+1)+STEP2[name[0]]}]})},NOTES=Object.fromEntries(Object.entries(PARTS).map(
-([k,text3])=>[k,read(text3)]));function castCarol(ids){let left=[...new Set(ids)],out=new Map;for(;left.length;)for(let part2 of Object.keys(FIRST).slice(0,left.length)){let id2=FIRST[part2].
-find(x=>left.includes(x))||left.find(x=>!FIRST.melody.includes(x))||left[0];left.splice(left.indexOf(id2),1),out.set(id2,{part:part2,loud:LOUD[part2],notes:NOTES[part2]})}return out}
-function carolFor(ids){return{length:72*.35,words:WORDS.map(([bar,text3])=>[bar*6*.35,text3]),parts:Object.fromEntries([...castCarol(ids)].map(([id2,{notes}])=>[id2,notes.map(({at:at2,
-d})=>[at2,d])]))}}var hum=(k,n,d)=>k.chip(0,d,k.note(n),{w:k.TRI,vib:[5,.12],env:k.sung(d)});var tunesOf=({chip:chip2,mix:mix3,note:note3,TRI:TRI2,DOWN:DOWN3,FADE:FADE2,SWELL:SWELL2})=>{let STEP4={C:0,D:2,E:4,F:5,G:7,A:9,B:11},half=s=>12*(+s.at(-1)+1)+STEP4[s[0]]+(s[1]==="\
+LOW=["bass","tenor","drone"],HIGH=["bells","high"],LOUD={melody:1,alto:.62,bass:.8,tenor:.5,bells:.3,high:.34,drone:.45},STEP2={C:0,D:2,E:4,F:5,G:7,A:9,B:11},read=text3=>{let at2=0;
+return text3.split(/[\s|]+/).flatMap(w=>{let[name,beats=1]=w.split(":"),start=at2;return at2+=beats*.35,name==="-"?[]:[{at:start,d:beats*.35,n:12*(+name[1]+1)+STEP2[name[0]]}]})},NOTES=Object.
+fromEntries(Object.entries(PARTS).map(([k,text3])=>[k,read(text3)]));function castCarol(ids,heights2={}){let left=[...new Set(ids)],out=new Map;for(;left.length;)for(let part2 of Object.
+keys(FIRST).slice(0,left.length)){let guests=left.filter(x=>!FIRST.melody.includes(x)),id2=FIRST[part2].find(x=>left.includes(x))||guests.find(x=>LOW.includes(part2)?heights2[x]<56:
+HIGH.includes(part2)&&heights2[x]>68)||guests[0]||left[0];left.splice(left.indexOf(id2),1),out.set(id2,{part:part2,loud:LOUD[part2],notes:NOTES[part2]})}return out}function carolFor(ids,heights2){
+return{length:72*.35,words:WORDS.map(([bar,text3])=>[bar*6*.35,text3]),parts:Object.fromEntries([...castCarol(ids,heights2)].map(([id2,{notes}])=>[id2,notes.map(({at:at2,d})=>[at2,
+d])]))}}var hum=(k,n,d)=>k.chip(0,d,k.note(n),{w:k.TRI,vib:[5,.12],env:k.sung(d)});var tunesOf=({chip:chip2,mix:mix3,note:note3,TRI:TRI2,DOWN:DOWN3,FADE:FADE2,SWELL:SWELL2})=>{let STEP4={C:0,D:2,E:4,F:5,G:7,A:9,B:11},half=s=>12*(+s.at(-1)+1)+STEP4[s[0]]+(s[1]==="\
 #"?1:s[1]==="b"?-1:0),line3=(text3,step2,o)=>{let at2=0;return text3.split(/\s+/).flatMap(w=>{let[name,n=1]=w.split(":"),d=n*step2,from=at2;return at2+=d,name==="-"?[]:[chip2(from,
 d*(o.short||.95),note3(half(name)),{env:DOWN3,...o})]})},HIT={k:at2=>chip2(at2,.11,[[0,170],[1,45]],{w:TRI2,env:DOWN3,g:1.5}),s:at2=>chip2(at2,.11,3400,{w:"noise",env:DOWN3,g:.6}),
 h:at2=>chip2(at2,.035,9e3,{w:"noise",env:DOWN3,g:.3})},song=(step2,lead,bass,{drums="",lead2,loud=.65,echo,low={},...o}={})=>mix3([line3(lead,step2,{duty:.25,vib:[6,.12],...o}),lead2?
@@ -438,10 +440,10 @@ from({length:WIDE},(_,i)=>fn(i/WIDE)),top=Math.max(...l.map(Math.abs));return l.
 let amp=Array.from({length:15},(_,i)=>form.reduce((m,[c,wide2,k])=>m+k/(1+(((i+1)*f-c)/wide2)**2),.03)/(i+1)**roll);return table(t=>amp.reduce((v,k,i)=>v+k*Math.sin(TAU*(i+1)*t+i*i*
 .35),0))},soft=(p,w)=>p<w?2*(p/w)-(p/w)**2-1:p>1-w?((p-1)/w)**2+2*(p-1)/w+1:0,read2=(w,p,plain2)=>{let i=Math.floor(p*WIDE);return plain2?w[i]+(w[(i+1)%WIDE]-w[i])*(p*WIDE-i)*plain2:
 w[i]};function chip(at2,d,f,{w="pulse",duty=.5,arp=[1],pace=1,vib=[0,0],env,g=1}={}){let N4=Math.round(d*RATE),x=new Float32Array(N4),duties=[duty].flat(),span=Math.round(FRAME*RATE),
-noise=w==="noise"||w==="metal",p=0,bits=32767,turn=0,up=0,half=.5,amp=0,plain2=0,still=0;for(let n=0;n<N4;n++){if(n%span===0){let i=n/span,t=Math.min(1,n/N4);turn=line(f,t,!0)*arp[Math.
+noise2=w==="noise"||w==="metal",p=0,bits=32767,turn=0,up=0,half=.5,amp=0,plain2=0,still=0;for(let n=0;n<N4;n++){if(n%span===0){let i=n/span,t=Math.min(1,n/N4);turn=line(f,t,!0)*arp[Math.
 floor(i/pace)%arp.length]*2**(vib[1]*Math.sin(TAU*vib[0]*i*FRAME)/12)/RATE,plain2=clamp((280-turn*RATE)/100,0,1),half=duties[Math.min(i,duties.length-1)],amp=Math.round(clamp(env?line(
-env,t):1,0,1)*LEVELS)/LEVELS}if(still+=(amp-still)*.02,p+=turn,noise)for(;p>=1;){p-=1;let b=(bits^bits>>1)&1;bits=bits>>1|b<<14,w==="metal"&&(bits=bits&-65|b<<6),up=bits&1?1:-1}else
-p-=Math.floor(p);let v=noise?up:w==="pulse"?(p<half?1:-1)+soft(p,turn)-soft((p+1-half)%1,turn)+1-2*half:read2(w,p,plain2);x[n]=v*g*still*Math.min(1,(N4-n)/90)}return{at:at2,x}}var tune=(at2,notes,o={})=>{
+env,t):1,0,1)*LEVELS)/LEVELS}if(still+=(amp-still)*.02,p+=turn,noise2)for(;p>=1;){p-=1;let b=(bits^bits>>1)&1;bits=bits>>1|b<<14,w==="metal"&&(bits=bits&-65|b<<6),up=bits&1?1:-1}else
+p-=Math.floor(p);let v=noise2?up:w==="pulse"?(p<half?1:-1)+soft(p,turn)-soft((p+1-half)%1,turn)+1-2*half:read2(w,p,plain2);x[n]=v*g*still*Math.min(1,(N4-n)/90)}return{at:at2,x}}var tune=(at2,notes,o={})=>{
 let t=at2;return notes.flatMap(([n,long])=>{let from=t;return t+=long*FRAME,n==null?[]:[chip(from,long*FRAME,note(n),{env:DOWN2,...o})]})},note=n=>440*2**((n-69)/12),DOWN2=[[0,1],[
 1,.35]],FADE=[[0,1],[1,0]],SWELL=[[0,.2],[.4,1],[1,0]];function mix(parts2,{loud=1,echo}={}){parts2=[parts2].flat(3);let N4=Math.max(...parts2.map(p=>Math.round(p.at*RATE)+p.x.length)),
 gap=echo?Math.round(echo[0]*RATE):0,out=new Float32Array(N4+2*gap);for(let{at:at2,x}of parts2)for(let i=0,o=Math.round(at2*RATE);i<x.length;i++)out[o+i]+=x[i];for(let i=gap;gap&&i<
@@ -524,71 +526,74 @@ echo:[.24,.45]}),bleeps:()=>mix([tune(0,[[72,4],[79,4],[76,4],[84,8]],{duty:.5})
 3800],[1,5200]],{w:"noise",arp:[1,.6],env:SWELL})],{loud:.45}),scrape:()=>mix([chip(0,.4,[[0,900],[.5,1500],[1,800]],{w:"metal",arp:[1,.8],env:SWELL})],{loud:.4}),buzz:()=>mix([chip(
 0,.45,[[0,190],[.5,230],[1,175]],{duty:.125,vib:[22,.7],env:SWELL})],{loud:.4}),horn:()=>mix([chip(0,.16,392,{duty:.25}),chip(0,.16,494,{duty:.25}),chip(.22,.3,392,{duty:.25,env:DOWN2}),
 chip(.22,.3,494,{duty:.25,env:DOWN2})],{loud:.65})},LATE=1500,IDLE=6e4,ROUNDS=4,VOICES=4,TUNE2=2.4,FULL=.8,gainOf=volume=>FULL*(clamp(volume,0,MAX_VOLUME)/MAX_VOLUME)**1.6,ROOM=4,lean=v=>{
-let a2=Math.abs(v);return a2<=.6?v:Math.sign(v)*(.6+.37*Math.tanh((a2-.6)/.37))},LEAN=Float32Array.from({length:8193},(_,i)=>lean((i/4096-1)*ROOM));function cuesIn(pack,id2,from,to){
-let loud=pack.sounds?.cues[id2],cues=loud||pack.sounds?.soft?.[id2],skip=loud?2:4;if(!cues)return[];let a2=pack.intro(id2),len=pack.total(id2)-a2-pack.outro(id2),out=[];for(let f=Math.
-max(a2,from);f<=to;f++){let round=Math.floor((f-a2)/len),name=cues[(f-a2)%len];name&&(pack.anims[id2].once?!round:round<ROUNDS||round%skip===0)&&out.push(name)}return out}var SAYS={
-giggle:[[0,.08,0],[.11,.08,4],[.22,.08,0],[.33,.08,5],[.44,.14,2]],squeak:[[0,.06,7],[.07,.12,14]]},said=({sing=hum,tone=60}={},name)=>SAYS[name]&&(k=>k.mix(SAYS[name].flatMap(([at2,
-d,n])=>[sing(k,tone+n,d)].flat(3).map(c=>({...c,at:c.at+at2}))))),parts=new Map,partFor=({id:id2,sounds})=>(parts.has(id2)||parts.set(id2,()=>loop(mix(partOf(KIT,id2,!1,sounds?.sing||
-hum),{loud:.7}),RATE)),parts.get(id2)),recipe=(pack,name)=>(name==="part"&&pack.id?partFor(pack):0)||pack.sounds?.make?.[name]||pack.id&&said(pack.sounds,name)||SHARED[name],pause=(ms=0)=>new Promise(
-done=>setTimeout(done,ms)),Sounds=class{constructor(world,{Context=globalThis.AudioContext||globalThis.webkitAudioContext,time=()=>performance.now()}={}){Object.assign(this,{world,
-Context,time,ready:new Map,last:new Map,muted:new Set,out:null,tune:null}),this.voices=[],this.pressed=-1/0}get on(){return!!this.Context&&this.world.settings.sound&&this.world.settings.
-volume>0}get may(){return this.touched||!!globalThis.navigator?.userActivation?.hasBeenActive}touch(e2){e2?.isTrusted!==!1&&(this.touched=!0,e2&&e2.type!=="keydown"&&(this.pressed=
-this.time()),this.on&&this.wake())}get clicked(){return this.time()-this.pressed<250}quiet(pet){return this.world.calm(pet?.answers)||document.hidden||!(document.hasFocus()||pet?.answers)}frames(pet,from,to){
-if(!this.on)return;let{player}=pet,t=this.tune;if(t?.pet===pet&&(t.id!==player.id||this.quiet(pet))&&this.end(.08),t?.pet===pet&&(t.seen=this.time()),this.settle(pet),pet.jumps!==player.
-id)for(let name of cuesIn(pet.pack,player.id,Math.max(from,to-4),to))this.cue(pet,name)}settle(pet){let{id:id2,f}=pet.player,{pack}=pet,a2=pack.anims[id2],packing=a2?.once&&f>=pack.
-total(id2)-pack.outro(id2);for(let v of this.voices)v.pet===pet&&this.leave(v,v.id!==id2?.35:packing?.8:1/0);packing&&this.tune?.pet===pet&&this.tune.id===id2&&this.leave(this.tune,
-.8)}leave(v,most){v.left||!(v.over-v.c.currentTime>most)||(v.left=!0,v===this.tune&&(this.tune=null),this.fade(v,.12))}cut(scene){for(let v of this.voices)v.scene===scene&&this.leave(
-v,.2)}cue(pet,name){if(this.sings(pet)||!this.may||this.quiet(pet))return;let{pack,player}=pet,{soft:soft2}=pack.sounds||{},asked=pet.answers,still=[...pack.states.idle,...pack.states.
-quiet||[]].includes(player.id);!asked&&(still&&soft2?.[player.id]||this.voices.length>=VOICES-1)||this.play(pack,name,this.side(pet),{loud:soft2?.[player.id]&&!asked?.65:1,pet})}effect(name,{
-x,by,loud=.7,pitch,asked=by?.answers,scene}={}){let t=this.time(),k=by?`${by.pack.id} ${name}`:name;!this.on||!this.may||this.quiet({answers:asked})||t-(this.last.get(k)??-1e9)<90||
-this.voices.length>=VOICES&&!asked||(this.last.set(k,t),this.play(by?.pack||{id:""},name,by||x!==void 0?this.side({x:x??by.x}):0,{loud,pitch,scene}))}enter(pet,asked){this.end(),this.
-effect("scratch",{x:pet.x,loud:.9,asked});let name=`enter-${pet.pack.id}`;setTimeout(()=>this.effect(SHARED[name]?name:"fanfare",{x:pet.x,loud:.8,asked}),380)}small(l){let t=this.time(),
-{pack}=l.pet,name=pack.sounds?.little;if(!name||this.sings(l.pet)||!this.on||!this.may||this.quiet(l.pet))return;let at2=Math.max(t,this.chatter||0);if(at2-t>600)return;this.chatter=
-at2+150;let say2=()=>this.on&&!this.quiet(l.pet)&&this.play(pack,name,this.side(l),{pitch:.88+l.look%5*.09,loud:.8});at2>t?setTimeout(say2,at2-t):say2()}stage(c,k){let all2=c.createGain(),
-vol=()=>this.on&&!this.quiet({answers:!0})?gainOf(this.world.settings.volume)*k:0,watch=setInterval(()=>all2.gain.setTargetAtTime(vol(),c.currentTime,.08),200);return all2.gain.value=
-vol(),all2.connect(this.desk(c)),clearTimeout(this.nap),{add:(buffer,{loud=1,side=0,loop:loop2=!1,at:at2=0}={})=>{let s=c.createBufferSource(),g=c.createGain(),pan=c.createStereoPanner?.();
+let a2=Math.abs(v);return a2<=.6?v:Math.sign(v)*(.6+.37*Math.tanh((a2-.6)/.37))},LEAN=Float32Array.from({length:8193},(_,i)=>lean((i/4096-1)*ROOM));function cuesIn(pack,id2,from,to,all2=1/0){
+let loud=pack.sounds?.cues[id2],cues=loud||pack.sounds?.soft?.[id2],skip=loud?2:4,ends=pack.sounds?.ends?.[id2];if(!cues&&!ends)return[];let a2=pack.intro(id2),len=pack.total(id2)-
+a2-pack.outro(id2),out=[],end=ends?all2-pack.outro(id2):1/0;for(let f=from;ends&&f<=to;f++){let name=f<a2?ends.first?.[f]:f>=end&&ends.last?.[f-end];name&&out.push(name)}for(let f=Math.
+max(a2,from);cues&&f<=to&&f<end;f++){let round=Math.floor((f-a2)/len),name=cues[(f-a2)%len];name&&(pack.anims[id2].once?!round:round<ROUNDS||round%skip===0)&&out.push(name)}return out}
+var SAYS={giggle:[[0,.08,0],[.11,.08,4],[.22,.08,0],[.33,.08,5],[.44,.14,2]],squeak:[[0,.06,7],[.07,.12,14]]},said=({sing=hum,tone=60}={},name)=>SAYS[name]&&(k=>k.mix(SAYS[name].flatMap(
+([at2,d,n])=>[sing(k,tone+n,d)].flat(3).map(c=>({...c,at:c.at+at2}))))),keyOf2=({id:id2,sounds})=>sounds?.key||id2,parts=new Map,partFor=pack=>{let{id:id2,sounds}=pack,k=keyOf2(pack);
+return parts.has(k)||parts.set(k,()=>loop(mix(partOf(KIT,sounds?.plays||id2,!1,sounds?.sing||hum),{loud:.7}),RATE)),parts.get(k)},recipe=(pack,name)=>(name==="part"&&pack.id?partFor(
+pack):0)||pack.sounds?.make?.[name]||pack.id&&said(pack.sounds,name)||SHARED[name],pause=(ms=0)=>new Promise(done=>setTimeout(done,ms)),Sounds=class{constructor(world,{Context=globalThis.
+AudioContext||globalThis.webkitAudioContext,time=()=>performance.now()}={}){Object.assign(this,{world,Context,time,ready:new Map,last:new Map,muted:new Set,out:null,tune:null}),this.
+voices=[],this.pressed=-1/0}get on(){return!!this.Context&&this.world.settings.sound&&this.world.settings.volume>0}get may(){return this.touched||!!globalThis.navigator?.userActivation?.
+hasBeenActive}touch(e2){e2?.isTrusted!==!1&&(this.touched=!0,e2&&e2.type!=="keydown"&&(this.pressed=this.time()),this.on&&this.wake())}get clicked(){return this.time()-this.pressed<
+250}quiet(pet){return this.world.calm(pet?.answers)||document.hidden||!(document.hasFocus()||pet?.answers)}frames(pet,from,to){if(!this.on)return;let{player}=pet,t=this.tune;if(t?.
+pet===pet&&(t.id!==player.id||this.quiet(pet))&&this.end(.08),t?.pet===pet&&(t.seen=this.time()),this.settle(pet),pet.jumps!==player.id)for(let name of cuesIn(pet.pack,player.id,Math.
+max(from,to-4),to,player.on?1/0:player.length))this.cue(pet,name)}settle(pet){let{id:id2,f}=pet.player,{pack}=pet,a2=pack.anims[id2],packing=a2?.once&&f>=pack.total(id2)-pack.outro(
+id2);for(let v of this.voices)v.pet===pet&&this.leave(v,v.id!==id2?.35:packing?.8:1/0);packing&&this.tune?.pet===pet&&this.tune.id===id2&&this.leave(this.tune,.8)}leave(v,most){v.left||
+!(v.over-v.c.currentTime>most)||(v.left=!0,v===this.tune&&(this.tune=null),this.fade(v,.12))}cut(scene){for(let v of this.voices)v.scene===scene&&this.leave(v,.2)}cue(pet,name){if(this.
+sings(pet)||!this.may||this.quiet(pet))return;let{pack,player}=pet,{soft:soft2}=pack.sounds||{},asked=pet.answers,still=[...pack.states.idle,...pack.states.quiet||[]].includes(player.
+id);!asked&&(still&&soft2?.[player.id]||this.voices.length>=VOICES-1)||this.play(pack,name,this.side(pet),{loud:soft2?.[player.id]&&!asked?.65:1,pet})}effect(name,{x,by,loud=.7,pitch,
+asked=by?.answers,scene}={}){let t=this.time(),k=by?`${by.pack.id} ${name}`:name;!this.on||!this.may||this.quiet({answers:asked})||t-(this.last.get(k)??-1e9)<90||this.voices.length>=
+VOICES&&!asked||(this.last.set(k,t),this.play(by?.pack||{id:""},name,by||x!==void 0?this.side({x:x??by.x}):0,{loud,pitch,scene}))}enter(pet,asked){this.end(),this.effect("scratch",
+{x:pet.x,loud:.9,asked});let name=pet.pack.sounds?.enters||`enter-${pet.pack.id}`;setTimeout(()=>this.effect(SHARED[name]?name:"fanfare",{x:pet.x,loud:.8,asked}),380)}small(l){let t=this.
+time(),{pack}=l.pet,name=pack.sounds?.little;if(!name||this.sings(l.pet)||!this.on||!this.may||this.quiet(l.pet))return;let at2=Math.max(t,this.chatter||0);if(at2-t>600)return;this.
+chatter=at2+150;let say2=()=>this.on&&!this.quiet(l.pet)&&this.play(pack,name,this.side(l),{pitch:.88+l.look%5*.09,loud:.8});at2>t?setTimeout(say2,at2-t):say2()}stage(c,k){let all2=c.
+createGain(),vol=()=>this.on&&!this.quiet({answers:!0})?gainOf(this.world.settings.volume)*k:0,watch=setInterval(()=>all2.gain.setTargetAtTime(vol(),c.currentTime,.08),200);return all2.
+gain.value=vol(),all2.connect(this.desk(c)),clearTimeout(this.nap),{add:(buffer,{loud=1,side=0,loop:loop2=!1,at:at2=0}={})=>{let s=c.createBufferSource(),g=c.createGain(),pan=c.createStereoPanner?.();
 return Object.assign(s,{buffer,loop:loop2}),g.gain.value=loud,pan&&(pan.pan.value=side),s.connect(g),(pan?g.connect(pan):g).connect(all2),s.start(at2),Object.assign(s,{loud:g.gain})},
 end:()=>{clearInterval(watch),all2.gain.setTargetAtTime(0,c.currentTime,.1),c===this.out&&this.wake()}}}async clear(song,work){if(this.song?.stop(),!this.on||!this.may||!song.pets.
 size)return null;this.song=song,this.hush();let c=this.wake();c&&await work(c);for(let i=0;c&&c.state!=="running"&&i<20;i++)await pause(50);return this.song!==song?null:c&&c===this.
-out&&!this.world.gone?c:(this.song=null,null)}async sing(pets){let cast=castCarol(pets.map(p=>p.pack.id)),song={pets:new Set(pets),stop(){}},notes=[],c=await this.clear(song,async c2=>{
-for(let p of pets){let{notes:l,loud}=cast.get(p.pack.id)||{notes:[]},voice=p.pack.sounds?.sing||hum;for(let{at:at2,d,n}of l){let k=`${p.pack.id} sings ${n} ${d.toFixed(3)}`;this.ready.
-has(k)||(this.ready.set(k,this.buffer(c2,mix(voice(KIT,n,d),{loud:.8}))),await pause()),notes.push({at:at2,buffer:this.ready.get(k),loud,side:this.side(p)})}}});if(!c)return{stop(){}};
-let{add,end}=this.stage(c,1/(1+.16*(cast.size-1))),from=c.currentTime+.05,singing=notes.map(({at:at2,buffer,loud,side})=>add(buffer,{loud,side,at:from+at2})),done=setTimeout(()=>song.
-stop(),Math.max(...notes.map(n=>n.at+n.buffer.duration))*1e3+200);return song.stop=()=>{if(this.song===song){this.song=null,clearTimeout(done),end();for(let s of singing)s.stop(c.currentTime+
-.6)}},song}async jam(pets){let none={join(){},rest(){},again(){},stop(){}},song={...none,pets:new Set(pets)},ids=pets.map(p=>p.pack.id),lead=leadOf(ids),parts2=new Map,c=await this.
-clear(song,async c2=>{song.pets.clear();for(let p of pets){let{id:id2,sounds}=p.pack,first=id2===lead,x=mix(partOf(KIT,id2,first,sounds?.sing||hum),{loud:.8});parts2.set(p,{x:this.
-buffer(c2,loop(x,RATE)),loud:loudOf(id2,first,ids.includes("gus"))}),await pause()}});if(!c)return none;let{add,end}=this.stage(c,1/(1+.14*(pets.length-1))),now2=()=>Math.max(from,
-c.currentTime),from;return song.again=()=>{if(this.song===song){from=c.currentTime+.05,song.pets.clear();for(let[p,v]of parts2)v.play?.stop(from),v.play=add(v.x,{loud:0,side:this.side(
-p),loop:!0,at:from})}},song.again(),song.join=p=>{let v=parts2.get(p);!v||this.song!==song||song.pets.has(p)||(song.pets.add(p),v.play.loud.setTargetAtTime(v.loud,from+Math.ceil((now2()-
-from)/.5-.1)*.5,.004))},song.rest=p=>{song.pets.delete(p)&&parts2.get(p).play.loud.setTargetAtTime(0,c.currentTime,.02)},song.stop=()=>{if(this.song===song){this.song=null,end();for(let{
-play}of parts2.values())play.stop(c.currentTime+.6)}},song}score(name,{loud=.7,loop:again=!1,asked}={}){let none={stop(){},slow(){}};if(this.song||!this.on||!this.may||this.quiet({
-answers:asked}))return none;let x=this.samples({id:""},name),c=x&&this.wake();if(!c)return none;this.end();let{add,end}=this.stage(c,loud),from=add(x,{loop:again}),voice={name},quit=(dead=!1)=>{
-voice.over||(voice.over=!0,this.tune===voice&&(this.tune=null),end(),dead&&from.loud.setTargetAtTime(0,c.currentTime,.006),from.stop(c.currentTime+(dead?.05:.5)))};return voice.quit=
-quit,from.onended=()=>quit(),this.tune=voice,{stop:quit,slow:(k,s)=>from.playbackRate.setTargetAtTime(k,c.currentTime,s/3)}}sings(pet){return!!(this.song?.pets.has(pet)||this.muted.
-has(pet))}desk(c){if(this.table?.c===c)return this.table.into;let into=c.createGain(),bend=c.createWaveShaper?.();return bend?(into.gain.value=1/ROOM,bend.curve=LEAN,into.connect(bend).
-connect(c.destination)):into.connect(c.destination),this.table={c,into},into}side(pet){let w=this.world.layer?.clientWidth;return w?clamp(pet.x/w*2-1,-1,1)*.5:0}goes({pet,id:id2,seen}){
-let p=pet?.player;return!p||p.id!==id2||pet.gone||pet.pack.anims[id2].once||this.time()-seen>500?!1:!((p.length-p.f)/(pet.pack.fps(id2)*p.rate)<1)}play(pack,name,side=0,{pitch=1,loud=1,
-pet,scene}={}){let x=this.samples(pack,name),c=x&&this.wake();if(!c)return 0;let tune2=x.duration>TUNE2,now2=this.tune;if(tune2&&this.song||tune2&&now2&&(now2.pet===pet?now2.name===
-name:!pet?.answers))return 0;if(tune2)this.end();else for(;this.voices.length>=VOICES;)this.fade(this.voices.shift());if(c.state!=="running")for(let v of this.voices.splice(0))v.gain.
-disconnect?.();let from=c.createBufferSource(),gain=c.createGain(),pan=c.createStereoPanner?.(),voice={from,gain,c};return from.buffer=x,from.playbackRate.value=pitch*(tune2?1:.96+
-Math.random()*.08),gain.gain.value=loud*gainOf(this.world.settings.volume)/(1+this.voices.length*.3),pan&&(pan.pan.value=side),from.connect(gain),(pan?gain.connect(pan):gain).connect(
-this.desk(c)),tune2?this.tune=Object.assign(voice,{pet,name,id:pet?.player.id,seen:this.time()}):this.voices.push(Object.assign(voice,{pet,id:pet?.player.id,scene})),from.onended=()=>{
-let over3=this.tune===voice;over3&&(this.tune=null),this.voices=this.voices.filter(v=>v!==voice),over3&&this.goes(voice)&&this.cue(pet,name)},voice.over=c.currentTime+x.duration/from.
-playbackRate.value,from.start(),voice.late=c.state!=="running"&&setTimeout(()=>c.state!=="running"&&this.lost(c),LATE),x.duration/from.playbackRate.value}wake(){if(!this.may)return null;
-let t=this.time(),c=this.out;if(c?.state==="running"&&this.seen&&t-this.seen.t>1e3&&(c.currentTime<=this.seen.at?(this.lost(c),c=null):this.seen={t,at:c.currentTime}),!c)try{c=this.
-out=new this.Context}catch{return this.Context=null,null}return c.state!=="running"||this.napping?(this.napping=!1,this.seen=null,c.resume().then(()=>c===this.out&&!this.napping&&(this.
-seen={t:this.time(),at:c.currentTime}),()=>{})):this.seen||={t,at:c.currentTime},clearTimeout(this.nap),this.nap=setTimeout(()=>{this.napping=!0,this.seen=null,c.suspend?.().catch(
-()=>{})},IDLE),c}lost(c){c===this.out&&(clearTimeout(this.nap),this.voices=[],this.tune=this.out=this.seen=null,this.napping=!1,c.close?.().catch(()=>{}))}fade({from,gain,c,late},soft2=.02){
-clearTimeout(late),gain.gain.setTargetAtTime(0,c.currentTime,soft2),from.stop(c.currentTime+6*soft2)}end(soft2){this.tune?.quit?this.tune.quit():this.tune&&this.fade(this.tune,soft2),
-this.tune=null}hush(){this.end();for(let v of this.voices.splice(0))this.fade(v)}buffer(c,x){let b=c.createBuffer(1,x.length,RATE);return b.copyToChannel(x,0),b}samples(pack,name){
-let k=`${pack.id} ${name}`,make=recipe(pack,name);if(!this.ready.has(k)&&make){let c=this.wake();if(!c)return null;let x=make(KIT),b=this.buffer(c,x);this.ready.set(k,b)}return this.
-ready.get(k)}prepare(pet,id2){let{pack}=pet;if(!this.on||!this.may||this.quiet(pet))return;let cues=pack.sounds?.cues[id2]||pack.sounds?.soft?.[id2];if(!cues)return;this.wake();let l=[
-...new Set(Object.values(cues))].filter(n=>!this.ready.has(`${pack.id} ${n}`));if(!l.length)return;let later=globalThis.requestIdleCallback||(fn=>setTimeout(fn,30)),next=()=>{let n=l.
-shift();!n||!this.on||this.world.gone||(this.samples(pack,n),l.length&&later(next,{timeout:200}))};later(next,{timeout:200})}sample(){clearTimeout(this.soon),this.on&&(this.touch(),
-this.soon=setTimeout(()=>{let pack=(one(this.world.pets.filter(p=>p.pack.sounds))||{}).pack||this.world.packs.find(p=>p.sounds);!this.on||!pack||(this.hush(),this.play(pack,pack.sounds.
-hello))},150))}hello(pack){let name=pack?.sounds?.hello;!name||!this.on||this.world.calm(!0)||document.hidden||(clearTimeout(this.soon),this.touch(),!this.song&&(this.hush(),this.play(
-pack,name)))}close(){this.song?.stop(),clearTimeout(this.nap),clearTimeout(this.soon);for(let v of[...this.voices,...this.tune?[this.tune]:[]])clearTimeout(v.late);this.hush(),this.
-out?.close?.().catch(()=>{}),this.out=this.seen=null,this.napping=!1,this.ready.clear()}};var NEVER=new Promise(()=>{});var now=()=>performance.now(),lerp=(a2,b,t)=>a2+(b-a2)*t,ease=t=>t*t*(3-2*t),hill=t=>4*t*(1-t),row=(pets,x,d,space=1/0,k=.92)=>{let need=pets.reduce((n,p,i)=>n+(i?p.half+pets[i-1].
+out&&!this.world.gone?c:(this.song=null,null)}async sing(pets){let cast=castCarol(pets.map(p=>p.pack.id),Object.fromEntries(pets.map(p=>[p.pack.id,p.pack.sounds?.tone]))),song={pets:new Set(
+pets),stop(){}},notes=[],c=await this.clear(song,async c2=>{for(let p of pets){let{notes:l,loud}=cast.get(p.pack.id)||{notes:[]},voice2=p.pack.sounds?.sing||hum;for(let{at:at2,d,n}of l){
+let k=`${keyOf2(p.pack)} sings ${n} ${d.toFixed(3)}`;this.ready.has(k)||(this.ready.set(k,this.buffer(c2,mix(voice2(KIT,n,d),{loud:.8}))),await pause()),notes.push({at:at2,buffer:this.
+ready.get(k),loud,side:this.side(p)})}}});if(!c)return{stop(){}};let{add,end}=this.stage(c,1/(1+.16*(cast.size-1))),from=c.currentTime+.05,singing=notes.map(({at:at2,buffer,loud,side})=>add(
+buffer,{loud,side,at:from+at2})),done=setTimeout(()=>song.stop(),Math.max(...notes.map(n=>n.at+n.buffer.duration))*1e3+200);return song.stop=()=>{if(this.song===song){this.song=null,
+clearTimeout(done),end();for(let s of singing)s.stop(c.currentTime+.6)}},song}async jam(pets){let none={join(){},rest(){},again(){},stop(){}},song={...none,pets:new Set(pets)},band=pets.
+map(p=>p.pack.sounds?.plays||p.pack.id),lead=band.indexOf(leadOf(band)),parts2=new Map,c=await this.clear(song,async c2=>{song.pets.clear();for(let[i,p]of pets.entries()){let{sounds}=p.
+pack,first=i===lead,x=mix(partOf(KIT,band[i],first,sounds?.sing||hum),{loud:.8});parts2.set(p,{x:this.buffer(c2,loop(x,RATE)),loud:loudOf(band[i],first,band.some(sings))}),await pause()}});
+if(!c)return none;let{add,end}=this.stage(c,1/(1+.14*(pets.length-1))),now2=()=>Math.max(from,c.currentTime),from;return song.again=()=>{if(this.song===song){from=c.currentTime+.05,
+song.pets.clear();for(let[p,v]of parts2)v.play?.stop(from),v.play=add(v.x,{loud:0,side:this.side(p),loop:!0,at:from})}},song.again(),song.join=p=>{let v=parts2.get(p);!v||this.song!==
+song||song.pets.has(p)||(song.pets.add(p),v.play.loud.setTargetAtTime(v.loud,from+Math.ceil((now2()-from)/.5-.1)*.5,.004))},song.rest=p=>{song.pets.delete(p)&&parts2.get(p).play.loud.
+setTargetAtTime(0,c.currentTime,.02)},song.stop=()=>{if(this.song===song){this.song=null,end();for(let{play}of parts2.values())play.stop(c.currentTime+.6)}},song}score(name,{loud=.7,
+loop:again=!1,asked}={}){let none={stop(){},slow(){}};if(this.song||!this.on||!this.may||this.quiet({answers:asked}))return none;let x=this.samples({id:""},name),c=x&&this.wake();if(!c)
+return none;this.end();let{add,end}=this.stage(c,loud),from=add(x,{loop:again}),voice2={name},quit=(dead=!1)=>{voice2.over||(voice2.over=!0,this.tune===voice2&&(this.tune=null),end(),
+dead&&from.loud.setTargetAtTime(0,c.currentTime,.006),from.stop(c.currentTime+(dead?.05:.5)))};return voice2.quit=quit,from.onended=()=>quit(),this.tune=voice2,{stop:quit,slow:(k,s)=>from.
+playbackRate.setTargetAtTime(k,c.currentTime,s/3)}}sings(pet){return!!(this.song?.pets.has(pet)||this.muted.has(pet))}desk(c){if(this.table?.c===c)return this.table.into;let into=c.
+createGain(),bend=c.createWaveShaper?.();return bend?(into.gain.value=1/ROOM,bend.curve=LEAN,into.connect(bend).connect(c.destination)):into.connect(c.destination),this.table={c,into},
+into}side(pet){let w=this.world.layer?.clientWidth;return w?clamp(pet.x/w*2-1,-1,1)*.5:0}goes({pet,id:id2,seen}){let p=pet?.player;return!p||p.id!==id2||pet.gone||pet.pack.anims[id2].
+once||this.time()-seen>500?!1:!((p.length-p.f)/(pet.pack.fps(id2)*p.rate)<1)}play(pack,name,side=0,{pitch=1,loud=1,pet,scene}={}){let x=this.samples(pack,name),c=x&&this.wake();if(!c)
+return 0;let tune2=x.duration>TUNE2,now2=this.tune;if(tune2&&this.song||tune2&&now2&&(now2.pet===pet?now2.name===name:!pet?.answers))return 0;if(tune2)this.end();else for(;this.voices.
+length>=VOICES;)this.fade(this.voices.shift());if(c.state!=="running")for(let v of this.voices.splice(0))v.gain.disconnect?.();let from=c.createBufferSource(),gain=c.createGain(),pan=c.
+createStereoPanner?.(),voice2={from,gain,c};return from.buffer=x,from.playbackRate.value=pitch*(tune2?1:.96+Math.random()*.08),gain.gain.value=loud*gainOf(this.world.settings.volume)/
+(1+this.voices.length*.3),pan&&(pan.pan.value=side),from.connect(gain),(pan?gain.connect(pan):gain).connect(this.desk(c)),tune2?this.tune=Object.assign(voice2,{pet,name,id:pet?.player.
+id,seen:this.time()}):this.voices.push(Object.assign(voice2,{pet,id:pet?.player.id,scene})),from.onended=()=>{let over3=this.tune===voice2;over3&&(this.tune=null),this.voices=this.
+voices.filter(v=>v!==voice2),over3&&this.goes(voice2)&&this.cue(pet,name)},voice2.over=c.currentTime+x.duration/from.playbackRate.value,from.start(),voice2.late=c.state!=="running"&&
+setTimeout(()=>c.state!=="running"&&this.lost(c),LATE),x.duration/from.playbackRate.value}wake(){if(!this.may)return null;let t=this.time(),c=this.out;if(c?.state==="running"&&this.
+seen&&t-this.seen.t>1e3&&(c.currentTime<=this.seen.at?(this.lost(c),c=null):this.seen={t,at:c.currentTime}),!c)try{c=this.out=new this.Context}catch{return this.Context=null,null}return c.
+state!=="running"||this.napping?(this.napping=!1,this.seen=null,c.resume().then(()=>c===this.out&&!this.napping&&(this.seen={t:this.time(),at:c.currentTime}),()=>{})):this.seen||={
+t,at:c.currentTime},clearTimeout(this.nap),this.nap=setTimeout(()=>{this.napping=!0,this.seen=null,c.suspend?.().catch(()=>{})},IDLE),c}lost(c){c===this.out&&(clearTimeout(this.nap),
+this.voices=[],this.tune=this.out=this.seen=null,this.napping=!1,c.close?.().catch(()=>{}))}fade({from,gain,c,late},soft2=.02){clearTimeout(late),gain.gain.setTargetAtTime(0,c.currentTime,
+soft2),from.stop(c.currentTime+6*soft2)}end(soft2){this.tune?.quit?this.tune.quit():this.tune&&this.fade(this.tune,soft2),this.tune=null}hush(){this.end();for(let v of this.voices.
+splice(0))this.fade(v)}buffer(c,x){let b=c.createBuffer(1,x.length,RATE);return b.copyToChannel(x,0),b}samples(pack,name){let k=`${keyOf2(pack)} ${name}`,make=recipe(pack,name);if(!this.
+ready.has(k)&&make){let c=this.wake();if(!c)return null;let x=make(KIT),b=this.buffer(c,x);this.ready.set(k,b)}return this.ready.get(k)}prepare(pet,id2){let{pack}=pet;if(!this.on||
+!this.may||this.quiet(pet))return;let{cues,soft:soft2,ends}=pack.sounds||{},names=[cues?.[id2],soft2?.[id2],ends?.[id2]?.first,ends?.[id2]?.last].flatMap(x=>Object.values(x||{}));if(!names.
+length)return;this.wake();let l=[...new Set(names)].filter(n=>!this.ready.has(`${keyOf2(pack)} ${n}`));if(!l.length)return;let later=globalThis.requestIdleCallback||(fn=>setTimeout(
+fn,30)),next=()=>{let n=l.shift();!n||!this.on||this.world.gone||(this.samples(pack,n),l.length&&later(next,{timeout:200}))};later(next,{timeout:200})}sample(){clearTimeout(this.soon),
+this.on&&(this.touch(),this.soon=setTimeout(()=>{let pack=(one(this.world.pets.filter(p=>p.pack.sounds))||{}).pack||this.world.packs.find(p=>p.sounds);!this.on||!pack||(this.hush(),
+this.play(pack,pack.sounds.hello))},150))}hello(pack){let name=pack?.sounds?.hello;!name||!this.on||this.world.calm(!0)||document.hidden||(clearTimeout(this.soon),this.touch(),!this.
+song&&(this.hush(),this.play(pack,name)))}close(){this.song?.stop(),clearTimeout(this.nap),clearTimeout(this.soon);for(let v of[...this.voices,...this.tune?[this.tune]:[]])clearTimeout(
+v.late);this.hush(),this.out?.close?.().catch(()=>{}),this.out=this.seen=null,this.napping=!1,this.ready.clear()}};var NEVER=new Promise(()=>{});var now=()=>performance.now(),lerp=(a2,b,t)=>a2+(b-a2)*t,ease=t=>t*t*(3-2*t),hill=t=>4*t*(1-t),row=(pets,x,d,space=1/0,k=.92)=>{let need=pets.reduce((n,p,i)=>n+(i?p.half+pets[i-1].
 half:0),0)*k,tight=need>space?Math.max(0,space/need):1,places=new Map;return pets.forEach((p,i)=>{i&&(x+=d*(p.half+pets[i-1].half)*k*tight),places.set(p,x)}),places},el=(tag,cls,parent)=>{
 let e2=document.createElement(tag);return e2.className=cls,tag==="button"&&(e2.type="button"),parent?.append(e2),e2},crisp=v=>{let dpr=devicePixelRatio||1;return Math.round(v*dpr)/
 dpr},SIZES={small:1,medium:1.5,large:2,huge:3};function unitOf(size2){let dpr=devicePixelRatio||1,n=0;for(let k in SIZES)if(n=Math.max(n+1,Math.round(SIZES[k]*dpr)),k===size2)break;
@@ -946,210 +951,211 @@ x,pitch:1.5}),this.vx=dir*(180+Math.random()*260),this.vy=-480-Math.random()*160
 this.el.remove()}};var rnd2=(a2,b)=>a2+Math.random()*(b-a2),has3=(p,state)=>!!p.pack.states[state],anybody=()=>!0,heavy=p=>p.pack.heavy||0,tough=p=>heavy(p)>=1,size=p=>heavy(p)*1e4+p.pack.body.w*p.pack.
 body.h,back=p=>(p.pack.body.h-(p.pack.body.over||0))*p.cell*.86,runs=p=>p.pack.moves.flee||p.pack.moves.run||p.pack.moves.walk,face2=(p,x)=>{p.dir=x<p.x?-1:1},mix2=l=>l.map(x=>[Math.
 random(),x]).sort((a2,b)=>a2[0]-b[0]).map(x=>x[1]),until2=(p,ok,most=8e3)=>{let t0=now();return p.every(()=>ok()||now()-t0>most)},teller=(s,l)=>{let line3=Promise.resolve();return(p,fn,most)=>p===
-s.pet?line3=line3.then(()=>s._(fn(p))):l.find(g=>g.pet===p)?.do(fn,most)??Promise.resolve()},everyone=(s,l)=>[s.pet,...l.map(g=>g.pet)],STAND={gus:[16,0],moby:[24,0],rollo:[10,0],cobble:[
-9,0],brick:[6,16],bruno:[2,0]},lineUp=(all2,singer,{x0,x1},u)=>{let row3=all2.filter(q=>q!==singer).sort((a2,b)=>a2.x-b.x),mid=row3.length>>1;singer&&row3.splice(mid,0,singer);let dirs=new Map(
-row3.map((q,i)=>[q,i<mid||q===singer&&row3.length>1?1:-1])),parts2=row3.map(q=>{let[front,back2]=STAND[q.pack.id]||[0,0],[a2,b]=dirs.get(q)>0?[back2,front]:[front,back2];return[q,q.
-half*1.15+a2*u,q.half*1.15+b*u]}),wide2=parts2.reduce((n,[,a2,b])=>n+a2+b,0),k=Math.min(1,(x1-x0)/wide2),spots2=new Map,x=(x0+x1-wide2*k)/2;for(let[q,a2,b]of parts2)spots2.set(q,x+
-a2*k),x+=(a2+b)*k;return{spots:spots2,dirs}},come=async(x,s,to,kind="run")=>{x.key!==s.pet.key?await x.jump(s.ground,to):await x.walk(to,kind)},hop=async(x,to,y,high,ms=620)=>{let x0=x.
-x,y0=x.y;face2(x,to),x.air=!0,x.on="",x.loop(x.pick("leap")),await x.over(ms,t=>{x.x=lerp(x0,to,t),x.y=lerp(y0,typeof y=="function"?y():y,t)-high*hill(t)})},pic=(w,h,fn)=>({w,h,px:Array.
-from({length:w*h},(_,i)=>fn(i%w,Math.floor(i/w))||null)}),sketch=(key,...rows)=>{let w=Math.max(...rows.map(r2=>r2.length));return pic(w,rows.length,(x,y)=>key[rows[y][x]])},INK3="\
-#2a1a22",WOOD=["#c08a4e","#a06a3a","#8a562f","#6e4226"],TUB=17,tub=w=>pic(w,TUB,(x,y)=>{let e2=Math.min(x,w-1-x);return e2<Math.floor(y/6)?null:e2===Math.floor(y/6)||y===TUB-1||y===
-0&&e2>0?INK3:y<3?y===1?WOOD[0]:WOOD[1]:y===6||y===12?"#d9a441":x%9===4||y>12?WOOD[3]:WOOD[x%9<4?1:2]}),BUSH=pic(46,25,(x,y)=>{let blobs=[[10,16,10],[23,12,12],[36,16,10]],near3=9;for(let[
-a2,b,r2]of blobs)near3=Math.min(near3,Math.hypot(x-a2,(y-b)*1.05)-r2);return y>14&&(near3=Math.min(near3,x<1||x>44?9:-1)),near3>0?null:near3>-1.2||y===24?"#173a24":(x*7+y*13)%53===
-0?"#ff6b6b":y<8||(x+y*3)%11<2?"#7fd46a":(x*5+y*7)%13<3?"#2f7a3c":"#49a653"}),CRATE=pic(42,25,(x,y)=>{let e2=Math.min(x,41-x,y,24-y);return e2?e2<4?e2===1?WOOD[0]:WOOD[1]:e2===4?WOOD[3]:
-Math.abs((y-4)*2-(x-4))<4?WOOD[0]:y%6===2?WOOD[3]:WOOD[2]:INK3}),SNOWY=pic(44,23,(x,y)=>{let top=3+5*Math.abs(Math.sin(x/7.2))*(x/44)+Math.max(0,7-x)*1.6+Math.max(0,x-36)*1.6;return y<
-top?null:y<top+1?"#7d9cc4":y<top+4?"#ffffff":(x+y)%9===0?"#c9dcf0":y>18?"#b9cfe8":"#e8f1fb"}),BUCKET=sketch({k:INK3,a:"#c3ccd8",b:"#8b97a8",c:"#667184",w:"#6cc4ec",l:"#c8ecff"},"..\
-kkkkkkkkk..",".k.........k.","k...........k","kkkkkkkkkkkkk","kwlwwwwwlwwwk","kaabbbbbbbcck","kaabbbbbbbcck",".kabbbbbbcck.",".kaabbbbbcck.","..kabbbbcck..","..kkkkkkkkk.."),CAMERA=sketch(
-{k:INK3,a:"#4a4560",b:"#6b6588",l:"#9fdcff",w:"#ffffff",r:"#ff5f6d",o:WOOD[1]},"....kkkkk......","..kkkaaakkkkkk.",".kaabbbbbbbbark",".kabbkkkkbbbbak",".kabkllwkkbbbak",".kabklllkk\
-bbbak",".kabbkkkkbbbbak",".kaaaaaaaaaaaak","..kkkkkkkkkkkk.","......kok......","......kok......",".....kookk.....",".....kokok.....","....kok.kok....","....kok.kok....","...kok...k\
-ok...","...kok...kok...","..kok.....kok..","..kok.....kok..",".kok.......kok.",".kkk.......kkk."),GOAL=pic(26,48,(x,y)=>y<3||x<3?y===0||x===0||y===2&&x>2||x===2&&y>2?"#8e93b5":"#ff\
-ffff":x>24-(47-y)*.12?x<26-(47-y)*.12?"#c9cde4":null:(x+y)%5===0||(x-y+60)%5===0?"#c9cde488":null),put=async(s,l,up=!0)=>{if(await s.carry(380,t=>{let k=up?1-ease(t):ease(t);for(let p of l)
-p.at(p.x,p.y,k*p.h)}),!up)for(let p of l)p.away(0)},stand=(s,picture5,x,cls)=>{let p=s.prop(picture5,x,s.ground.y,cls);return Object.assign(p,{x,y:s.ground.y}),p.at(x,p.y,p.h),p},held=(s,picture5,first,lift=.38)=>{
-let p=s.prop(picture5,-999,-999),it={by:first,away:()=>(it.by=null,p.away(0)),el:p.el,at:p.at,h:p.h,tilt:0};return s.tick(()=>{let q=it.by;if(!q)return!1;carried(p.el,q);let{x0,x1}=s.
-ground,w=picture5.w*s.u,a2=q.x+(it.dx?it.dx(q):q.dir*q.reach*.75)-w/2,b=q.y-(it.dy?it.dy(q):q.pack.body.h*q.cell*lift+p.h/2);return p.el.style.visibility=q.gone?"hidden":"",p.el.style.
-transformOrigin="50% 100%",p.el.style.transform=`translate(${crisp(a2)}px,${crisp(b)}px) rotate(${it.tilt}rad) scaleX(${it.flip?-1:1})`,p.el.style.clipPath=`inset(-40px ${Math.max(
-0,a2+w-x1)}px -40px ${Math.max(0,x0-a2)}px)`,!0}),it},toss=(s,it,from,to,ms=520,high=60)=>(it.by=null,s.carry(ms,t=>{it.at(lerp(from[0],to[0],t),lerp(from[1],to[1],t)-high*s.u*hill(
-t))})),splash=(s,x,y,n=14,far=40)=>s.burst(x,y,["#6cc4ec","#c8ecff","#4a8fe0"],n,far*s.u,2*s.u),steam=(s,x,y)=>s.bit(x,y,{color:one(["#ffffffcc","#dfe6f0cc"]),size:rnd2(3,6)*s.u,ms:rnd2(
-900,1500),to:[[rnd2(-6,6)*s.u,-18*s.u,.8],[rnd2(-12,12)*s.u,-38*s.u,0]]}),NOTES2=["#ffd45e","#6cc4ec","#ff7f8f","#8fe07a","#c39bff"],note2=(s,p)=>s.bit(p.x+rnd2(-.6,.6)*p.half,p.y-
-p.high-4*s.u,{text:one(["♪","♫"]),color:one(NOTES2),size:12+4*s.u,ms:1300,to:[[rnd2(-8,8)*s.u,-14*s.u,1],[rnd2(-18,18)*s.u,-34*s.u,0]]}),headOf=p=>pieces(p.wears).find(x=>p.pack.
-slots?.head?.includes(x))||(p.pack.bald?p.pack.wear[0].id:null),single=p=>!p.pack.slots?.full?.includes(p.wears)||p.wears===p.pack.wear[0].id,without=(p,wears)=>{let hat=headOf({pack:p.
-pack,wears}),off2=putOn(p.pack,wears,p.pack.bald||hat),hand=p.pack.brings?.[hat];return hand&&!pieces(wears).some(x=>p.pack.slots.hand?.includes(x))?putOn(p.pack,off2,hand):off2},biggest=(W2,on)=>{
-let best=[],seen=new Set;return on.forEach((x,i)=>{if(!x||seen.has(i))return;let l=[i];seen.add(i);for(let k of l)for(let d of[-W2-1,-W2,1-W2,-1,1,W2-1,W2,W2+1])on[k+d]&&!seen.has(
-k+d)&&(seen.add(k+d),l.push(k+d));l.length>best.length&&(best=l)}),best},hatPic=(p,on,off2)=>{let P=p.pack,id2=P.states.idle[0],a2=P.draw(id2,0,{...P.dress(on,p.colour),shadow:!1}),
-b=P.draw(id2,0,{...P.dress(off2,p.colour),shadow:!1}),hits=biggest(P.W,a2.map((c,i)=>!!c&&c!==b[i])).map(i=>[i%P.W,Math.floor(i/P.W)]);if(!hits.length)return null;let all2=new Set(
-hits.map(([x,y])=>y*P.W+x)),xs=hits.map(q=>q[0]),ys=hits.map(q=>q[1]),[x0,x1,y0,y1]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)],w=x1-x0+1;return{...pic(w,y1-y0+
-1,(x,y)=>{let i=(y0+y)*P.W+x0+x;return all2.has(i)?a2[i]:null}),dx:x0+w/2-P.feet.x,dy:P.feet.y-y1-1}},facing=p=>p.pack.turn==="flip"?p.dir*p.pack.faces:1,crown=p=>{let id2=p.pack.slots?.
-head?.find(x=>x!==p.pack.bald&&x!==p.pack.wear[0].id),bare=p.pack.bald||p.pack.wear[0].id,h=id2&&hatPic(p,id2,bare);return h?{x:h.dx,y:h.dy}:{x:0,y:p.pack.body.h}},jet=(s,p,H2)=>{let u=s.
-u,W2=18;H2=Math.round(H2);let frame=0,water=()=>pic(W2,80,(x,y)=>{let e2=Math.min(x,W2-1-x);return y<5?e2>=3-y?y===0||e2===3-y?"#ffffff":(x+frame)%4?"#c8ecff":"#ffffff":null:e2<4?y<
-9&&e2>y-6?"#8fd4f5":null:e2===4?"#4a8fe0":(y+frame*3+x*2)%9<3?"#c8ecff":"#6cc4ec"}),col2=s.prop(water(),p.x,p.y,"pxm-front"),foot=()=>p.y-back(p)*.92,it={level:0,foot,top:()=>foot()-
-it.level*H2*u,away:()=>(it.level=0,col2.away(0))};return s.every(90,()=>{frame++,paint(col2.el,W2,80,water().px)}),s.tick(()=>(col2.at(p.x,foot(),80*u-it.level*H2*u),!0)),s.every(160,
-()=>{if(it.level<.05)return;let d=one([-1,1]);s.bit(p.x+d*7*u,it.top()+3*u,{color:one(["#6cc4ec","#c8ecff"]),size:2*u,ms:620,to:[[d*10*u,-5*u],[d*18*u,(it.level*H2+14)*u,.2]]})}),it},
-PLAYS={fountain:{lead:p=>!!p.pack.pranks?.fountain,several:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,big=l.find(g=>tough(g.pet)),riders=[...mix2(l.filter(g=>g!==big)).slice(0,big?
-2:3),...big?[big]:[]],[a2,b]=p.range(),room=Math.min(110*u,(b-a2)/2);await s.walk(clamp(p.x,a2+room,b-room),"run"),await s.gather(l);let water=jet(s,p,Math.min(62,(s.ground.y-p.high)/
-u-44)),{top,foot}=water;for(let g of riders){if(!g.here)continue;let q=g.pet,cheer=state=>{for(let o of l)o!==g&&o.do(x=>(face2(x,p.x),x.loop(x.pick(state))))};cheer("quiet"),p.loop(
-p.pack.anims.shower?"shower":p.pick("party"));let up=!1,off2=!1,ride=g.do(async x=>{await hop(x,p.x,()=>top()+u,46*u),up=!0,tough(x)&&splash(s,p.x,foot(),10),x.loop(x.pick("scared")),
-await x.every(()=>(x.x=p.x+Math.sin(now()/260)*3*u*water.level,x.y=top()+u+Math.sin(now()/130)*1.5*u*water.level,off2)),await x.fall(one([-1,1])*rnd2(170,260),-240),tough(x)||await x.
-walk(x.room()),face2(x,p.x),await x.act(tough(x)?"failed":"tap",{rate:1.3}),tough(x)&&await x.walk(x.room()),x.loop(x.pick("quiet"))},2e4);await until2(p,()=>up||!g.here,2500),g.here&&
-(tough(q)?(await s.carry(900,t=>water.level=.14*Math.abs(Math.sin(t*9))),p.loop(p.pick("scared")),s.every(110,()=>water.level&&steam(s,p.x+rnd2(-1,1)*q.half,top())),await s.carry(1500,
-t=>water.level=.1+.05*Math.sin(t*40)),s.burst(p.x,foot(),["#ffffff","#c8ecff","#6cc4ec"],26,90*u,3*u),off2=!0,water.level=0,p.loop(p.pick("tickle"))):(await s.carry(900,t=>water.level=
-ease(t)),q.loop(q.pick("party")),cheer("party"),await s.wait(1900),off2=!0,await s.carry(420,t=>water.level=1-ease(t))),await s._(ride))}water.away();for(let g of l)g.do(x=>x.act("\
-tickle",{rate:1.2}));await s._(p.act("done"));for(let x of everyone(s,l))s.world.count(x,"fountain")}},bath:{lead:p=>!!p.pack.pranks?.bath,several:!0,mood:2,play:async(s,l)=>{let p=s.
-pet,u=s.u,tell=teller(s,l),{x0,x1,y}=s.ground,gap=.72,in_=[p],wide2=p.half*2,queue=l.map(g=>g.pet).sort((a2,b)=>(a2.pack.hot?1:0)-(b.pack.hot?1:0)||size(b)-size(a2));for(let q of queue)
-(wide2+q.half*2*gap<x1-x0-30*u||q.pack.hot)&&(in_.push(q),wide2+=q.half*2*gap);wide2=Math.min(wide2,x1-x0-16*u);let mid=clamp(p.x,x0+wide2/2+8*u,x1-wide2/2-8*u),seats=new Map,at2=mid-
-wide2/2,row3=[...in_].sort((a2,b)=>a2.x-b.x),k=wide2/row3.reduce((n,q)=>n+q.half*2,0);for(let q of row3)seats.set(q,at2+q.half*k),at2+=q.half*2*k;let edge2=q=>q.x<mid?mid-wide2/2-q.
-half*1.1:mid+wide2/2+q.half*1.1;await s.all(row3.map(q=>tell(q,x=>come(x,s,clamp(edge2(x),...x.range())).then(()=>face2(x,mid)))));let box=stand(s,tub(Math.round(wide2/u)+8),mid,"p\
-xm-front");await put(s,[box]);let hot=0,brim=y-TUB*u;s.every(260,()=>steam(s,mid+rnd2(-.45,.45)*wide2,brim)),s.every(70,()=>{hot&&s.bit(mid+rnd2(-.47,.47)*wide2,brim+u,{color:one([
-"#ffb35c","#ff7a33","#ffffff"]),size:rnd2(2,4)*u,ms:420,to:[[rnd2(-3,3)*u,-rnd2(6,16)*u,0]]})});let enter=async x=>{let to=seats.get(x);await x.jump(s.ground,to,{high:44*u}),splash(
-s,x.x,brim,12,26),face2(x,mid),x.loop(x.pick(has3(x,"bathing")?"bathing":"quiet"))},warm=in_.filter(q=>q.pack.hot);for(let q of in_.filter(x=>!x.pack.hot))await tell(q,enter),await s.
-wait(350);await s.wait(warm.length?1200:3e3);for(let q of warm){await tell(q,enter),await s.wait(900),hot=1,box.el.animate([0,1,-1,1,0].map(n=>({marginLeft:n*u+"px"})),{duration:160,
-iterations:16});for(let x of in_)x!==q&&!has3(x,"unmoved")&&(x===p?p.loop(p.pick("scared")):tell(x,z=>z.loop(z.pick("scared"))));await s.wait(1300);let jump=x=>async z=>{splash(s,z.
-x,brim,10,34);let d=z.x<mid?-1:1,to=z.room(clamp(mid+d*(wide2/2+rnd2(.9,1.6)*z.half),...z.range()));await z.jump(s.ground,to,{high:90*u}),await z.act("scared",{rate:1.3}),face2(z,mid),
-z.loop(z.idle())};await s.all(in_.filter(x=>x!==q&&!has3(x,"unmoved")).map(x=>tell(x,jump(x)))),await tell(q,x=>x.act("done")),hot=0}await s.wait(warm.length?700:1500),await put(s,
-[box],!1);for(let x of in_)s.world.count(x,"bath");await s.all(in_.map(x=>tell(x,z=>z.act("tap"),6e3)))}},ride:{lead:p=>!!p.pack.pranks?.ride,with:p=>!tough(p),mood:3,play:async(s,q)=>{
-let p=s.pet,[g]=s.invite(!0,q);if(!g)return;let[a2,b]=p.range(),far=p.x-a2>b-p.x?a2:b,near3=far===a2?b:a2;await s.walk(Math.abs(far-p.x)<200*s.u?near3:p.x,"run"),await s._(g.do(x=>come(
-x,s,clamp(p.x-Math.sign(far-p.x)*(p.half+x.half),...x.range())))),p.dir=Math.sign(far-p.x)||1,p.loop(p.idle());let up=!1,off2=!1,sudden=Math.random()<.5,ride=g.do(async x=>{await hop(
-x,p.x,p.y-back(p),34*s.u),x.dir=p.dir,x.loop(x.pick("party")),up=!0,await x.every(()=>(x.x=p.x,x.y=p.y-back(p)+Math.abs(Math.sin(now()/150))*1.5*s.u,off2)),await x.fall(p.dir*(sudden?
--420:-190),sudden?-420:-200),face2(x,p.x),await x.act(sudden?"failed":"meet",{rate:1.2}),await x.walk(x.room())},3e4);if(await until2(p,()=>up||!g.here,2500),!g.here)return;await s.
-wait(500);let m={...p.pack.moves.walk,rate:1.8};await s._(p.stride(p.x+(far-p.x)*.55,m)),sudden?(off2=!0,await s._(p.stride(far,p.pack.moves.run||m)),await s._(p.act("thinking"))):
-(await s._(p.stride(far,m)),off2=!0),await s._(ride),face2(p,q.x),await s._(p.act("tap")),s.world.count(p,"rides"),s.world.count(q,"rides")}},hat:{lead:p=>!!p.pack.pranks?.hat,with:p=>!!p.
-pack.slots?.head,mood:-2,play:async(s,q)=>{let p=s.pet,u=s.u,[g]=s.invite(!0,q);if(!g)return;let on=q.wears;(!single(q)||!headOf(q))&&(on=one(q.pack.slots.head.filter(x=>x!==q.pack.
-bald&&x!==q.pack.wear[0].id)));let bare=without(q,on),hat=hatPic(q,on,bare);if(!hat)return;let[a2,b]=p.range(),side=q.x-a2>b-q.x?1:-1,gone=!1,fled=!1,there=!1,again=!1,owner=g.do(async x=>{
-x.key!==p.key&&await x.jump(p.ground,x.x),x.dir=-side,on!==x.wears&&x.costume(on),await x.act("done"),x.loop(x.idle()),await until2(x,()=>gone,15e3),x.costume(bare),await x.act("sc\
-ared",{rate:1.4}),x.loop(x.pick("thinking")),await until2(x,()=>fled,5e3),face2(x,p.x);let m={...runs(x),rate:(runs(x).rate||1)*1.1};x.loop(m.id,{rate:m.rate}),await x.each(n=>{let d=p.
-x-x.x,gap=(x.half+p.half)*.95;if(x.dir=Math.sign(d)||1,Math.abs(d)<=gap+1)return there;x.x=clamp(x.x+x.dir*Math.min(Math.abs(d)-gap,m.speed*x.cell*Math.min(n,4)),...x.range())}),x.
-loop(x.idle()),await until2(x,()=>again,9e3),x.costume(on===x.wears?void 0:on),await x.act("tap")},4e4),spot2=clamp(q.x+side*(q.half+p.half)*.95,a2,b);await s.walk(clamp(spot2+side*
-60*u,a2,b)),await s.wait(700),await s._(p.stride(spot2,p.pack.moves.sneak||p.pack.moves.walk)),face2(p,q.x);let grab=p.pick(has3(p,"snatch")?"snatch":"take"),got=s.play(grab,{item:null});
-if(await s.wait(p.pack.total(grab)/p.pack.fps(grab)*1e3*(p.pack.grabs??.45)),!g.here)return;q.costume(bare),gone=!0;let it=held(s,hat,p,.6);it.flip=facing(q)<0,await s._(got);let end=side>
-0?a2:b;await s.jump(s.ground,clamp(q.x-side*(q.half+p.half)*1.3,a2,b),{high:q.high+12*u}),fled=!0,await s._(p.stride(end,p.pack.moves.run||p.pack.moves.walk)),there=!0,p.dir=side;let seat=crown(
-p);if(it.dx=z=>facing(z)*seat.x*z.cell,it.dy=z=>seat.y*z.cell+it.h,p.loop(p.pick("quiet")),s.burst(p.x,p.y-p.high,["#ffd45e","#ffffff"],10,30*u,2*u),await until2(p,()=>Math.abs(q.x-
-p.x)<(q.half+p.half)*1.1||!g.here,9e3),!g.here)return;await s.wait(900),p.loop(p.pick("scared"));let own2=[q.x+facing(q)*hat.dx*q.cell,q.y-hat.dy*q.cell];it.flip=!1,it.el.style.clipPath=
-"",await toss(s,it,[p.x+facing(p)*seat.x*p.cell,p.y-seat.y*p.cell],own2,520,30),again=!0,it.el.remove(),await s._(p.act(has3(p,"snubbed")?"snubbed":"failed")),await s._(owner),s.world.
-count(p,"hats")}},tongue:{lead:p=>!!p.pack.pranks?.tongue&&!!p.pack.tongue,mood:-1,play:async(s,q)=>{let p=s.pet,u=s.u,T=p.pack.tongue,[g]=s.invite(!0,q);if(!g)return;let[a2,b]=p.range(),
-side=q.x-a2>b-q.x?-1:1,food=one(q.pack.foods),picture5=q.pack.thing(food.id);q.key!==p.key&&await s._(g.do(x=>x.jump(p.ground,x.x)));let x0=clamp(q.x+side*(q.half+(picture5.w/2+4)*
-u),a2,b),y0=s.ground.y,free2=p.room(clamp(x0+side*rnd2(120,190)*u,a2,b)),from=(free2-x0)*side>80*u?free2:clamp(x0+side*150*u,a2,b);g.do(x=>{x.dir=side,x.loop(x.idle())}),await s.walk(
-from,"run"),p.dir=-side;let it=s.prop(picture5,x0,y0-90*u,"pxm-front");await s.carry(420,t=>it.at(x0,y0-90*u*(1-t*t))),g.do(async x=>{await x.act("tap",{rate:1.3}),x.loop(x.pick("q\
-uiet"))}),p.loop(p.pick("quiet")),await s.wait(1700),p.loop(T.open),await s.wait(420);let mouth2=()=>[p.x+p.dir*T.at[0]*p.cell,p.y-T.at[1]*p.cell],goal=[x0,y0-picture5.h/2*u],out=0,
-full=!1;s.line(T.colour,3*u,()=>{if(out<0)return null;let[mx,my]=mouth2();return[mx,my,lerp(mx,goal[0],out),lerp(my,goal[1],out)]},p),await s.carry(170,t=>out=t),full=!0,await s.carry(
-300,t=>{out=1-t;let[mx,my]=mouth2();it.at(lerp(mx,goal[0],out),lerp(my,goal[1],out)+picture5.h/2*u)}),out=-1,it.away(0);let wonders=g.do(async x=>{await x.act("scared",{rate:1.4});
-for(let d of[-side,side,-side])x.dir=d,x.loop(x.pick("thinking")),await x.wait(700);x.dir=side,x.loop(x.idle()),await x.wait(900)},12e3);await s._(p.act("tap",{rate:1.2})),full&&has3(
-p,"hide")?await s._(p.act("hide")):await s._(p.act("tickle")),await s._(wonders),await s._(g.do(x=>x.act("failed",{rate:1.2}))),s.world.count(p,"tongue")}},revenge:{lead:p=>!p.world||
-p!==p.world.together.culprit(),with:p=>!p.world||p===p.world.together.culprit(),several:!0,mood:1,play:async(s,l)=>{let p=s.pet,u=s.u,T=s.world.together,bad2=l.find(g=>g.pet===T.culprit());
-if(!bad2)return;let q=bad2.pet,rest=l.filter(g=>g!==bad2),[a2,b]=p.range(),side=p.x<q.x?-1:1,x0=clamp(q.x,a2+70*u,Math.max(a2+70*u,b-70*u)),near3=p.nearer<0?-1:1,sits=row([q,...rest.
-map(g=>g.pet)],x0,-near3,near3<0?b-x0:x0-a2),wet=!1,lies2=!1,done=!1,victim=bad2.do(async x=>{if(await come(x,s,x0,"walk"),lies2=!0,x.dir=-side,x.loop(x.pick("asleep")),await until2(
-x,()=>wet,4e4),await x.fall(0,-620),x.pack.loves?.includes("rain")&&!x.pack.pranks?.chase){await x.act("done"),await x.act("party",{rate:1.1}),face2(x,p.x),await x.act("thanks"),done=
-!0;return}if(tough(x)){s.sound("fire",{x:x.x});for(let i=0;i<26;i++)s.wait(i*60).then(()=>steam(s,x.x+rnd2(-1,1)*x.half,x.y-rnd2(.3,1)*x.high));done=!0,x.loop(x.pick("scared")),await x.
-wait(1600),face2(x,p.x),await x.act("failed");return}for(let i=0,d2=-side;i<2;i++,d2=-d2){let[c,e2]=x.range();await x.stride(d2>0?Math.min(e2,x.x+190*u):Math.max(c,x.x-190*u),runs(
-x))}await x.walk(x.room()),face2(x,p.x),await x.act("snubbed"in x.pack.states?"snubbed":"failed"),done=!0},6e4);rest.forEach(g=>g.do(async x=>{await come(x,s,clamp(sits.get(x),...x.
-range()),"run"),face2(x,x0),x.loop(x.idle())})),await s.walk(near3<0?a2:b,"run"),await s.duck(),await s.wait(600);let it=held(s,BUCKET,p,.5);await s._(until2(p,()=>lies2||!bad2.here,
-8e3)),await s.rise();let at2=clamp(x0+(p.x<x0?-1:1)*(q.half+p.half+8*u),a2,b),d=Math.sign(x0-at2)||1;await s.walk(clamp(at2-d*40*u,a2,b)),await s._(p.stride(at2,p.pack.moves.sneak||
-{...p.pack.moves.walk,rate:.6})),p.dir=d,p.loop(p.idle()),await s.wait(900),it.dy=z=>z.high*.9+it.h*.4,await s.carry(260,t=>{it.tilt=d*1.9*ease(t)});let[bx,by]=[p.x+d*p.reach*.9,p.
-y-p.high];for(let i=0;i<34;i++)s.bit(bx+rnd2(-3,3)*u,by,{color:one(["#6cc4ec","#c8ecff","#4a8fe0"]),size:rnd2(2,4)*u,delay:i*8,ms:460,to:[[q.x-bx+rnd2(-16,16)*u,s.ground.y-by-rnd2(
-0,24)*u,.8]]});await s.wait(330),wet=!0,s.sound("splash",{x:q.x,loud:1}),splash(s,q.x,s.ground.y-q.high*.5,44,60),s.every(140,()=>{!done&&!q.gone&&s.bit(q.x+rnd2(-1,1)*q.half,q.y-rnd2(
-.2,.9)*q.high,{color:"#8fd4f5",size:2*u,ms:480,to:[[0,26*u,0]]})});for(let g of rest)g.do(x=>x.act("tickle").then(()=>x.loop(x.pick("party"))));await s.wait(500),await s.carry(240,
-t=>it.tilt=d*1.9*(1-ease(t))),it.dy=null,p.loop(p.pick("party")),await s.wait(2600),it.away(),s.burst(p.x+p.dir*p.reach*.75,p.y-p.high*.4,["#ffffff","#cfc8d4"],8,24*u,3*u),await s.
-_(victim),T.even(q);for(let x of[p,...rest.map(g=>g.pet)])s.world.count(x,"revenge")}},hide:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{let p=s.pet,u=s.u,{x0,x1}=s.ground,[a2,
-b]=p.range(),left=p.x-a2<b-p.x,d=left?1:-1,need=Math.max(...l.map(g=>g.pet.half*2))+26*u,n=Math.min(l.length,Math.max(1,Math.floor((x1-x0-p.half*4)/need))),hiders=mix2(l).slice(0,n),
-step2=(x1-x0-p.half*3)/n,winter=s.world.settings.season&&[11,0,1].includes(new Date().getMonth()),spots2=hiders.map((g,i)=>(left?x0+p.half*3:x1-p.half*3)+d*step2*(i+.5));await s.walk(
-left?a2:b,"run"),p.dir=-d,p.loop(p.pick("quiet"));let kinds=mix2([BUSH,CRATE,winter?SNOWY:BUSH,BUSH,CRATE]),bare=g=>has3(g.pet,"hide"),props=hiders.map((g,i)=>bare(g)?null:stand(s,
-kinds[i%kinds.length],spots2[i],"pxm-front"));await put(s,props.filter(Boolean));let found=new Set,hidden=new Set;hiders.forEach((g,i)=>g.do(async x=>{if(await x.wait(i*200),await come(
-x,s,spots2[i],"run"),x.dir=-d,bare(g)){for(hidden.add(g),await until2(x,()=>p.dir===d,6e4);!found.has(g);)await Promise.race([x.act("hide",{rate:.6}),until2(x,()=>found.has(g),2e4)]);
-return}x.loop(x.pick("quiet")),await x.over(260,t=>x.sink=.42*t),hidden.add(g),await until2(x,()=>found.has(g),6e4),await x.over(160,t=>x.sink=.42*(1-t)),x.sink=0,await x.fall(0,-520),
-await x.act("tickle",{rate:1.2}),x.loop(x.idle())},7e4));for(let g of l)hiders.includes(g)||g.do(x=>(face2(x,p.x),x.loop(x.pick("quiet"))));for(let i=1;i<=10||i<=30&&hiders.some(g=>g.
-here&&!hidden.has(g));i++)s.bit(p.x,p.y-p.high-6*u,{text:String(i),color:"#ffd45e",size:26,ms:800,to:[[0,-8*u,1],[0,-18*u,0]]}),s.world.sounds.effect("tick",{x:p.x,pitch:.8+Math.min(
-i,10)*.06}),await s.wait(700);p.dir=d,l.length<3&&await s._(p.act("meet",{rate:1.3}));let best=null;for(let[i,g]of hiders.entries()){if(!g.here)continue;let beside4=clamp(spots2[i]-
-d*(g.pet.half+p.half*.7),a2,b);if(await s.walk(beside4,n>2&&!i?"run":"walk"),p.dir=d,p.loop(p.pick("thinking")),s.sound("giggle",{by:g.pet,loud:.5}),await s.wait(n>2?700:1100),bare(
-g)){best?.here||(best=g),await s.jump(s.ground,clamp(spots2[i]+d*(g.pet.half+p.half),a2,b),{high:g.pet.high+14*u});continue}found.add(g),s.sound("tada"),props[i].el.animate([0,2,-2,
-2,0].map(k=>({marginLeft:k*u+"px"})),{duration:200}),await s._(p.act(has3(p,"shout")?"shout":"meet",{rate:1.5})),s.world.count(p,"found")}if(await put(s,props.filter(Boolean),!1),!best?.
-here)for(let g of hiders)found.add(g);if(best?.here){for(let k of[-d,d,-d])p.dir=k,p.loop(p.pick("thinking")),await s.wait(700);for(let g of hiders)found.add(g);await s.wait(900),s.
-burst(best.pet.x,best.pet.y-best.pet.high,NOTES2,20,70*u,2*u),s.sound("tada",{x:best.pet.x});for(let g of l)g.do(x=>x.act(g===best?"party":"tickle"));s.world.count(best.pet,"hidden"),
-await s._(p.act("failed",{rate:1.2}))}else{for(let g of l)g.do(x=>x.act("party"));await s._(p.act("done"))}}},goal:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{let p=s.pet,u=s.
-u,tell=teller(s,l),all2=everyone(s,l),{x0,x1,y}=s.ground,mid=(x0+x1)/2,right=p.x<mid,d=right?1:-1,keeper=one(l).pet,line3=(right?x1:x0)-d*(30*u+keeper.half),team=all2.filter(q=>q!==
-keeper),most=Math.max(...team.map(q=>q.half)),queue=team.reduce((n,q)=>n+q.half*1.8,0),free2=x1-x0-60*u-keeper.half*2-most*2.2-26*u,spot2=line3-d*clamp(free2-queue,90*u,240*u),k=Math.
-min(1,Math.max(.4,(free2-Math.abs(line3-spot2))/queue)),places=new Map,at2=spot2-d*(most*2.2+26*u);for(let q of team)places.set(q,at2-d*q.half*.9*k),at2-=d*q.half*1.8*k;let net={...GOAL};
-right?net.px=GOAL.px.map((_,i)=>GOAL.px[i]):net.px=GOAL.px.map((_,i)=>GOAL.px[Math.floor(i/26)*26+25-i%26]);let goal=stand(s,net,(right?x1:x0)-d*15*u,"pxm-back"),ready=tell(keeper,
-async x=>{await come(x,s,line3),x.dir=-d,x.loop(x.idle())});await put(s,[goal]),await s.all(team.map(q=>tell(q,async x=>{await come(x,s,clamp(places.get(x),...x.range())),x.dir=d,x.
-loop(x.idle())}))),await s._(ready);let kid=s.little({x:s.inside((line3+spot2)/2)});kid.rise();let ball=s.prop({w:N3,h:N3,px:BALL},spot2,y,"pxm-front");ball.el.style.transformOrigin=
-"50% 50%";let bird=referee(s),cheat=cheater(team.slice(0,3),s);bird&&await bird.come((right?x1:x0)-d*15*u,y-net.h*u);let goals=0,plugged=!1;for(let q of team.slice(0,3)){if(q!==p&&
-!l.find(g=>g.pet===q)?.here)continue;if(ball.at(spot2,y),q===cheat&&bird){let near3=line3-d*(keeper.half+44*u);await tell(q,async x=>{await x.walk(spot2-d*x.half*.8);let a2=x.x,to2=near3-
-d*x.half*.8,need=m2=>Math.abs(to2-a2)/u/(m2.speed*x.pack.fps(m2.id)*2.4),{sneak,walk}=x.pack.moves,m=sneak&&need(sneak)<3?sneak:walk,over3=!1;s.steps.add(()=>{if(x.x===a2&&ball.near===
-void 0)return!0;let b=clamp(x.x+d*x.half*.8,...right?[spot2,near3]:[near3,spot2]);return ball.near=b,ball.at(b,y,0,(b-spot2)/(6*u)),!over3&&kid.alive&&Math.abs(b-kid.x)<20*u&&(over3=
-!0,kid.hop(34)),!ball.stop}),await x.stride(to2,{...m,rate:Math.max(m.rate||1,need(m))}),x.loop(x.pick("quiet"))}),ball.stop=!0;let red=await bird.foul(q,tell);if(s.carry(500,t=>ball.
-at(lerp(near3,spot2,t),y-20*u*hill(t),0,-8*t)),red){tell(q,async x=>{await x.walk(clamp(mid-d*9999,...x.range())),x.dir=d,x.loop(sulks(x))}),await s.wait(700);continue}await tell(q,
-x=>x.walk(clamp(places.get(x),...x.range())))}let plug=!plugged&&keeper.pack.plugs&&s.world.odds.rare("plug",s.asked),save=plug||Math.random()<.42,high=rnd2(4,26)*u,into=(right?x1:
-x0)-d*12*u,hands=line3-d*keeper.half*.6;if(await tell(q,async x=>{await x.walk(clamp(spot2-d*(x.half+26*u),...x.range())),x.dir=d,x.loop(x.idle()),await x.wait(400),await x.stride(
-spot2-d*x.half*.95,x.pack.moves.run||x.pack.moves.walk)}),plug){plugged=!0;let{id:id2,x:far,y:up,hits,out}=keeper.pack.plugs,c=keeper.cell,f=n=>s._(until2(keeper,()=>keeper.player.
-id!==id2||keeper.player.f>=n,6e3)),mouth2=()=>[keeper.x-d*far*c,y-up*c+(ball.h||0)/2];tell(keeper,async x=>{x.dir=-d,await x.play(id2),x.loop(x.idle())}),await s._(until2(keeper,()=>keeper.
-player.id===id2,3e3)),await f(hits-10),tell(q,x=>x.act("kick",{rate:1.6})),await s.carry(330,t=>{let[a3,b2]=mouth2();ball.at(lerp(spot2,a3,t),lerp(y,b2,t)-14*u*hill(t))}),s.world.sounds.
-effect("thump",{x:keeper.x,loud:.6}),s.burst(...mouth2(),["#ffffff","#ffd45e"],8,24*u,2*u);let stuck=!0;s.steps.add(()=>stuck&&(ball.at(...mouth2()),!0)),await f(out),stuck=!1,s.world.
-sounds.effect("boing",{x:keeper.x,loud:.8});let[a2,b]=mouth2();await s.carry(800,t=>ball.at(lerp(a2,spot2,t),lerp(b,y,t*t)-40*u*hill(t),0,-d*12*t)),tell(q,x=>x.act("failed",{rate:1.6})),
-s.world.count(keeper,"saves"),await s.wait(900),tell(q,async x=>{await x.walk(clamp(places.get(x),...x.range())),x.dir=d,x.loop(x.idle())});continue}tell(q,x=>x.act("kick",{rate:1.6})),
-tell(keeper,async x=>{await x.wait(120),save||Math.random()<.5?await x.jump(s.ground,x.x-d*4*u,{high:24*u}):await x.act("scared",{rate:1.6}),x.dir=-d,x.loop(x.idle())});let to=save?
-hands:into;await s.carry(430,t=>ball.at(lerp(spot2,to,t),y-high*t-16*u*hill(t))),save?(s.burst(hands,y-high,["#ffffff","#ffd45e"],8,24*u,2*u),s.sound("groan",{x:mid}),tell(q,x=>x.act(
-"failed",{rate:1.6})),await s.carry(700,t=>ball.at(lerp(hands,spot2+d*40*u,t),y-high*(1-t)-50*u*Math.abs(Math.sin(t*7))*(1-t))),s.world.count(keeper,"saves")):(goals++,s.sound("cro\
-wd",{x:mid}),s.bit(mid,y-96*u,{text:"GOAL!",color:"#ffd45e",size:30,ms:1300,to:[[0,-10,1],[0,-22,0]]}),s.burst(q.x,q.y-q.high,NOTES2,16,60*u,2*u),tell(q,x=>x.act("party",{rate:1.2})),
-await s.carry(420,t=>ball.at(into,y-high*(1-t)*(1-t))),s.world.count(q,"goals")),await s.wait(900),tell(q,async x=>{await x.walk(clamp(places.get(x),...x.range())),x.dir=d,x.loop(x.
-idle())})}ball.away();let won=goals*2>=Math.min(3,team.length);kid.alive&&kid.hop(),await s.all(all2.map(q=>tell(q,x=>x.act(q===keeper!==won?"party":"failed")))),await s.all([put(s,
-[goal],!1),bird?.leave()])}},copy:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{let p=s.pet;await s.gather(l);let mid=(s.ground.x0+s.ground.x1)/2,same3=async(state,o,stay)=>{let rest=l.
-map((g,i)=>g.do(async x=>{await x.wait(260+i*170),x.dir=p.dir,await x.act(has3(x,state)?state:"failed",o),!stay&&(x.dir=p.dir,x.loop(x.idle()))}));await s._(p.act(state,o)),stay||p.
-loop(p.idle()),await s.all(rest)};p.dir=p.x<mid?1:-1,await same3("hello",{rate:1.3}),p.dir=-p.dir,p.loop(p.idle()),await s.wait(500),await same3("kick",{rate:1.2});for(let g of l)g.
-do(x=>(x.dir=-x.dir,x.loop(x.idle())));p.dir=-p.dir,p.loop(p.pick("thinking")),await s.wait(1700),await same3("tickle",{rate:1.2}),await same3(has3(p,"faint")?"faint":"failed",{rate:1.1},
-!0),has3(p,"revive")&&await s._(p.act("revive",{rate:1.4})),await s._(p.act("done")),await s.all(l.map(g=>g.do(x=>x.act(has3(x,"revive")?"revive":"tap"))))}},band:{lead:p=>has3(p,"\
-music"),several:!0,whole:!0,mood:2,play:async(s,l,{early=s.world.odds.rare("early",s.asked)}={})=>{let p=s.pet,u=s.u,tell=teller(s,l),all2=everyone(s,l),singer=all2.find(q=>has3(q,
-"mic")),others=mix2(all2).filter(q=>q!==singer),tuning=Promise.resolve(s.world.sounds.jam?.(all2));s.risks.push(()=>tuning.then(m=>m?.stop())),await s.gather(l),s.star=singer;let{spots:spots2,
-dirs}=lineUp(all2,singer,s.ground,u),wait=q=>{q.dir=dirs.get(q),q.loop(q.pick(has3(q,"ready")?"ready":"quiet"))},ready=s.all(all2.map(q=>tell(q,async x=>(await come(x,s,clamp(spots2.
-get(x),...x.range()),"walk"),wait(x)))));s.shade(.45);let music=await s._(tuning);await ready,singer?await tell(singer,async x=>(await x.act("mic"),wait(x))):await s.wait(900);let BAR=8*
-1e3/4,playing=new Set,t0=now()+50,bar=async(n,q)=>(await s.wait(Math.max(0,t0+n*BAR-90-now())),music?.join(q),await s.wait(Math.max(0,t0+n*BAR-now())),playing.add(q),tell(q,x=>x.loop(
-x.pick(has3(x,"music")?"music":"party"))));music?.again(),s.every(380,()=>{for(let q of playing)Math.random()<.7&&note2(s,q)});for(let i=0;i<others.length;i++)await bar(i,others[i]),
-early&&singer&&i===Math.min(1,others.length-1)&&tell(singer,async x=>(await x.act("early"),wait(x)));let sung2=Math.ceil((others.length+(early?1:0))/4)*4;early&&sung2<8&&(sung2=8),
+s.pet?line3=line3.then(()=>s._(fn(p))):l.find(g=>g.pet===p)?.do(fn,most)??Promise.resolve()},heights=l=>Object.fromEntries(l.map(q=>[q.pack.id,q.pack.sounds?.tone])),everyone=(s,l)=>[
+s.pet,...l.map(g=>g.pet)],STAND={gus:[16,0],moby:[24,0],rollo:[10,0],cobble:[9,0],brick:[6,16],bruno:[2,0]},lineUp=(all2,singer,{x0,x1},u)=>{let row3=all2.filter(q=>q!==singer).sort(
+(a2,b)=>a2.x-b.x),mid=row3.length>>1;singer&&row3.splice(mid,0,singer);let dirs=new Map(row3.map((q,i)=>[q,i<mid||q===singer&&row3.length>1?1:-1])),parts2=row3.map(q=>{let[front,back2]=STAND[q.
+pack.id]||q.pack.stand||[0,0],[a2,b]=dirs.get(q)>0?[back2,front]:[front,back2];return[q,q.half*1.15+a2*u,q.half*1.15+b*u]}),wide2=parts2.reduce((n,[,a2,b])=>n+a2+b,0),k=Math.min(1,
+(x1-x0)/wide2),spots2=new Map,x=(x0+x1-wide2*k)/2;for(let[q,a2,b]of parts2)spots2.set(q,x+a2*k),x+=(a2+b)*k;return{spots:spots2,dirs}},come=async(x,s,to,kind="run")=>{x.key!==s.pet.
+key?await x.jump(s.ground,to):await x.walk(to,kind)},hop=async(x,to,y,high,ms=620)=>{let x0=x.x,y0=x.y;face2(x,to),x.air=!0,x.on="",x.loop(x.pick("leap")),await x.over(ms,t=>{x.x=lerp(
+x0,to,t),x.y=lerp(y0,typeof y=="function"?y():y,t)-high*hill(t)})},pic=(w,h,fn)=>({w,h,px:Array.from({length:w*h},(_,i)=>fn(i%w,Math.floor(i/w))||null)}),sketch=(key,...rows)=>{let w=Math.
+max(...rows.map(r2=>r2.length));return pic(w,rows.length,(x,y)=>key[rows[y][x]])},INK3="#2a1a22",WOOD=["#c08a4e","#a06a3a","#8a562f","#6e4226"],TUB=17,tub=w=>pic(w,TUB,(x,y)=>{let e2=Math.
+min(x,w-1-x);return e2<Math.floor(y/6)?null:e2===Math.floor(y/6)||y===TUB-1||y===0&&e2>0?INK3:y<3?y===1?WOOD[0]:WOOD[1]:y===6||y===12?"#d9a441":x%9===4||y>12?WOOD[3]:WOOD[x%9<4?1:2]}),
+BUSH=pic(46,25,(x,y)=>{let blobs=[[10,16,10],[23,12,12],[36,16,10]],near3=9;for(let[a2,b,r2]of blobs)near3=Math.min(near3,Math.hypot(x-a2,(y-b)*1.05)-r2);return y>14&&(near3=Math.min(
+near3,x<1||x>44?9:-1)),near3>0?null:near3>-1.2||y===24?"#173a24":(x*7+y*13)%53===0?"#ff6b6b":y<8||(x+y*3)%11<2?"#7fd46a":(x*5+y*7)%13<3?"#2f7a3c":"#49a653"}),CRATE=pic(42,25,(x,y)=>{
+let e2=Math.min(x,41-x,y,24-y);return e2?e2<4?e2===1?WOOD[0]:WOOD[1]:e2===4?WOOD[3]:Math.abs((y-4)*2-(x-4))<4?WOOD[0]:y%6===2?WOOD[3]:WOOD[2]:INK3}),SNOWY=pic(44,23,(x,y)=>{let top=3+
+5*Math.abs(Math.sin(x/7.2))*(x/44)+Math.max(0,7-x)*1.6+Math.max(0,x-36)*1.6;return y<top?null:y<top+1?"#7d9cc4":y<top+4?"#ffffff":(x+y)%9===0?"#c9dcf0":y>18?"#b9cfe8":"#e8f1fb"}),BUCKET=sketch(
+{k:INK3,a:"#c3ccd8",b:"#8b97a8",c:"#667184",w:"#6cc4ec",l:"#c8ecff"},"..kkkkkkkkk..",".k.........k.","k...........k","kkkkkkkkkkkkk","kwlwwwwwlwwwk","kaabbbbbbbcck","kaabbbbbbbcck",
+".kabbbbbbcck.",".kaabbbbbcck.","..kabbbbcck..","..kkkkkkkkk.."),CAMERA=sketch({k:INK3,a:"#4a4560",b:"#6b6588",l:"#9fdcff",w:"#ffffff",r:"#ff5f6d",o:WOOD[1]},"....kkkkk......","..k\
+kkaaakkkkkk.",".kaabbbbbbbbark",".kabbkkkkbbbbak",".kabkllwkkbbbak",".kabklllkkbbbak",".kabbkkkkbbbbak",".kaaaaaaaaaaaak","..kkkkkkkkkkkk.","......kok......","......kok......","...\
+..kookk.....",".....kokok.....","....kok.kok....","....kok.kok....","...kok...kok...","...kok...kok...","..kok.....kok..","..kok.....kok..",".kok.......kok.",".kkk.......kkk."),GOAL=pic(
+26,48,(x,y)=>y<3||x<3?y===0||x===0||y===2&&x>2||x===2&&y>2?"#8e93b5":"#ffffff":x>24-(47-y)*.12?x<26-(47-y)*.12?"#c9cde4":null:(x+y)%5===0||(x-y+60)%5===0?"#c9cde488":null),put=async(s,l,up=!0)=>{
+if(await s.carry(380,t=>{let k=up?1-ease(t):ease(t);for(let p of l)p.at(p.x,p.y,k*p.h)}),!up)for(let p of l)p.away(0)},stand=(s,picture5,x,cls)=>{let p=s.prop(picture5,x,s.ground.y,
+cls);return Object.assign(p,{x,y:s.ground.y}),p.at(x,p.y,p.h),p},held=(s,picture5,first,lift=.38)=>{let p=s.prop(picture5,-999,-999),it={by:first,away:()=>(it.by=null,p.away(0)),el:p.
+el,at:p.at,h:p.h,tilt:0};return s.tick(()=>{let q=it.by;if(!q)return!1;carried(p.el,q);let{x0,x1}=s.ground,w=picture5.w*s.u,a2=q.x+(it.dx?it.dx(q):q.dir*q.reach*.75)-w/2,b=q.y-(it.
+dy?it.dy(q):q.pack.body.h*q.cell*lift+p.h/2);return p.el.style.visibility=q.gone?"hidden":"",p.el.style.transformOrigin="50% 100%",p.el.style.transform=`translate(${crisp(a2)}px,${crisp(
+b)}px) rotate(${it.tilt}rad) scaleX(${it.flip?-1:1})`,p.el.style.clipPath=`inset(-40px ${Math.max(0,a2+w-x1)}px -40px ${Math.max(0,x0-a2)}px)`,!0}),it},toss=(s,it,from,to,ms=520,high=60)=>(it.
+by=null,s.carry(ms,t=>{it.at(lerp(from[0],to[0],t),lerp(from[1],to[1],t)-high*s.u*hill(t))})),splash=(s,x,y,n=14,far=40)=>s.burst(x,y,["#6cc4ec","#c8ecff","#4a8fe0"],n,far*s.u,2*s.
+u),steam=(s,x,y)=>s.bit(x,y,{color:one(["#ffffffcc","#dfe6f0cc"]),size:rnd2(3,6)*s.u,ms:rnd2(900,1500),to:[[rnd2(-6,6)*s.u,-18*s.u,.8],[rnd2(-12,12)*s.u,-38*s.u,0]]}),NOTES2=["#ffd\
+45e","#6cc4ec","#ff7f8f","#8fe07a","#c39bff"],note2=(s,p)=>s.bit(p.x+rnd2(-.6,.6)*p.half,p.y-p.high-4*s.u,{text:one(["♪","♫"]),color:one(NOTES2),size:12+4*s.u,ms:1300,to:[[rnd2(
+-8,8)*s.u,-14*s.u,1],[rnd2(-18,18)*s.u,-34*s.u,0]]}),headOf=p=>pieces(p.wears).find(x=>p.pack.slots?.head?.includes(x))||(p.pack.bald?p.pack.wear[0].id:null),single=p=>!p.pack.slots?.
+full?.includes(p.wears)||p.wears===p.pack.wear[0].id,without=(p,wears)=>{let hat=headOf({pack:p.pack,wears}),off2=putOn(p.pack,wears,p.pack.bald||hat),hand=p.pack.brings?.[hat];return hand&&
+!pieces(wears).some(x=>p.pack.slots.hand?.includes(x))?putOn(p.pack,off2,hand):off2},biggest=(W2,on)=>{let best=[],seen=new Set;return on.forEach((x,i)=>{if(!x||seen.has(i))return;
+let l=[i];seen.add(i);for(let k of l)for(let d of[-W2-1,-W2,1-W2,-1,1,W2-1,W2,W2+1])on[k+d]&&!seen.has(k+d)&&(seen.add(k+d),l.push(k+d));l.length>best.length&&(best=l)}),best},hatPic=(p,on,off2)=>{
+let P=p.pack,id2=P.states.idle[0],a2=P.draw(id2,0,{...P.dress(on,p.colour),shadow:!1}),b=P.draw(id2,0,{...P.dress(off2,p.colour),shadow:!1}),hits=biggest(P.W,a2.map((c,i)=>!!c&&c!==
+b[i])).map(i=>[i%P.W,Math.floor(i/P.W)]);if(!hits.length)return null;let all2=new Set(hits.map(([x,y])=>y*P.W+x)),xs=hits.map(q=>q[0]),ys=hits.map(q=>q[1]),[x0,x1,y0,y1]=[Math.min(
+...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)],w=x1-x0+1;return{...pic(w,y1-y0+1,(x,y)=>{let i=(y0+y)*P.W+x0+x;return all2.has(i)?a2[i]:null}),dx:x0+w/2-P.feet.x,dy:P.feet.
+y-y1-1}},facing=p=>p.pack.turn==="flip"?p.dir*p.pack.faces:1,crown=p=>{let id2=p.pack.slots?.head?.find(x=>x!==p.pack.bald&&x!==p.pack.wear[0].id),bare=p.pack.bald||p.pack.wear[0].
+id,h=id2&&hatPic(p,id2,bare);return h?{x:h.dx,y:h.dy}:{x:0,y:p.pack.body.h}},jet=(s,p,H2)=>{let u=s.u,W2=18;H2=Math.round(H2);let frame=0,water=()=>pic(W2,80,(x,y)=>{let e2=Math.min(
+x,W2-1-x);return y<5?e2>=3-y?y===0||e2===3-y?"#ffffff":(x+frame)%4?"#c8ecff":"#ffffff":null:e2<4?y<9&&e2>y-6?"#8fd4f5":null:e2===4?"#4a8fe0":(y+frame*3+x*2)%9<3?"#c8ecff":"#6cc4ec"}),
+col2=s.prop(water(),p.x,p.y,"pxm-front"),foot=()=>p.y-back(p)*.92,it={level:0,foot,top:()=>foot()-it.level*H2*u,away:()=>(it.level=0,col2.away(0))};return s.every(90,()=>{frame++,paint(
+col2.el,W2,80,water().px)}),s.tick(()=>(col2.at(p.x,foot(),80*u-it.level*H2*u),!0)),s.every(160,()=>{if(it.level<.05)return;let d=one([-1,1]);s.bit(p.x+d*7*u,it.top()+3*u,{color:one(
+["#6cc4ec","#c8ecff"]),size:2*u,ms:620,to:[[d*10*u,-5*u],[d*18*u,(it.level*H2+14)*u,.2]]})}),it},PLAYS2={fountain:{lead:p=>!!p.pack.pranks?.fountain,several:!0,mood:2,play:async(s,l)=>{
+let p=s.pet,u=s.u,big=l.find(g=>tough(g.pet)),riders=[...mix2(l.filter(g=>g!==big)).slice(0,big?2:3),...big?[big]:[]],[a2,b]=p.range(),room=Math.min(110*u,(b-a2)/2);await s.walk(clamp(
+p.x,a2+room,b-room),"run"),await s.gather(l);let water=jet(s,p,Math.min(62,(s.ground.y-p.high)/u-44)),{top,foot}=water;for(let g of riders){if(!g.here)continue;let q=g.pet,cheer=state=>{
+for(let o of l)o!==g&&o.do(x=>(face2(x,p.x),x.loop(x.pick(state))))};cheer("quiet"),p.loop(p.pack.anims.shower?"shower":p.pick("party"));let up=!1,off2=!1,ride=g.do(async x=>{await hop(
+x,p.x,()=>top()+u,46*u),up=!0,tough(x)&&splash(s,p.x,foot(),10),x.loop(x.pick("scared")),await x.every(()=>(x.x=p.x+Math.sin(now()/260)*3*u*water.level,x.y=top()+u+Math.sin(now()/130)*
+1.5*u*water.level,off2)),await x.fall(one([-1,1])*rnd2(170,260),-240),tough(x)||await x.walk(x.room()),face2(x,p.x),await x.act(tough(x)?"failed":"tap",{rate:1.3}),tough(x)&&await x.
+walk(x.room()),x.loop(x.pick("quiet"))},2e4);await until2(p,()=>up||!g.here,2500),g.here&&(tough(q)?(await s.carry(900,t=>water.level=.14*Math.abs(Math.sin(t*9))),p.loop(p.pick("sc\
+ared")),s.every(110,()=>water.level&&steam(s,p.x+rnd2(-1,1)*q.half,top())),await s.carry(1500,t=>water.level=.1+.05*Math.sin(t*40)),s.burst(p.x,foot(),["#ffffff","#c8ecff","#6cc4ec"],
+26,90*u,3*u),off2=!0,water.level=0,p.loop(p.pick("tickle"))):(await s.carry(900,t=>water.level=ease(t)),q.loop(q.pick("party")),cheer("party"),await s.wait(1900),off2=!0,await s.carry(
+420,t=>water.level=1-ease(t))),await s._(ride))}water.away();for(let g of l)g.do(x=>x.act("tickle",{rate:1.2}));await s._(p.act("done"));for(let x of everyone(s,l))s.world.count(x,
+"fountain")}},bath:{lead:p=>!!p.pack.pranks?.bath,several:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,tell=teller(s,l),{x0,x1,y}=s.ground,gap=.72,in_=[p],wide2=p.half*2,queue=l.map(
+g=>g.pet).sort((a2,b)=>(a2.pack.hot?1:0)-(b.pack.hot?1:0)||size(b)-size(a2));for(let q of queue)(wide2+q.half*2*gap<x1-x0-30*u||q.pack.hot)&&(in_.push(q),wide2+=q.half*2*gap);wide2=
+Math.min(wide2,x1-x0-16*u);let mid=clamp(p.x,x0+wide2/2+8*u,x1-wide2/2-8*u),seats=new Map,at2=mid-wide2/2,row3=[...in_].sort((a2,b)=>a2.x-b.x),k=wide2/row3.reduce((n,q)=>n+q.half*2,
+0);for(let q of row3)seats.set(q,at2+q.half*k),at2+=q.half*2*k;let edge2=q=>q.x<mid?mid-wide2/2-q.half*1.1:mid+wide2/2+q.half*1.1;await s.all(row3.map(q=>tell(q,x=>come(x,s,clamp(edge2(
+x),...x.range())).then(()=>face2(x,mid)))));let box=stand(s,tub(Math.round(wide2/u)+8),mid,"pxm-front");await put(s,[box]);let hot=0,brim=y-TUB*u;s.every(260,()=>steam(s,mid+rnd2(-.45,
+.45)*wide2,brim)),s.every(70,()=>{hot&&s.bit(mid+rnd2(-.47,.47)*wide2,brim+u,{color:one(["#ffb35c","#ff7a33","#ffffff"]),size:rnd2(2,4)*u,ms:420,to:[[rnd2(-3,3)*u,-rnd2(6,16)*u,0]]})});
+let enter=async x=>{let to=seats.get(x);await x.jump(s.ground,to,{high:44*u}),splash(s,x.x,brim,12,26),face2(x,mid),x.loop(x.pick(has3(x,"bathing")?"bathing":"quiet"))},warm=in_.filter(
+q=>q.pack.hot);for(let q of in_.filter(x=>!x.pack.hot))await tell(q,enter),await s.wait(350);await s.wait(warm.length?1200:3e3);for(let q of warm){await tell(q,enter),await s.wait(
+900),hot=1,box.el.animate([0,1,-1,1,0].map(n=>({marginLeft:n*u+"px"})),{duration:160,iterations:16});for(let x of in_)x!==q&&!has3(x,"unmoved")&&(x===p?p.loop(p.pick("scared")):tell(
+x,z=>z.loop(z.pick("scared"))));await s.wait(1300);let jump=x=>async z=>{splash(s,z.x,brim,10,34);let d=z.x<mid?-1:1,to=z.room(clamp(mid+d*(wide2/2+rnd2(.9,1.6)*z.half),...z.range()));
+await z.jump(s.ground,to,{high:90*u}),await z.act("scared",{rate:1.3}),face2(z,mid),z.loop(z.idle())};await s.all(in_.filter(x=>x!==q&&!has3(x,"unmoved")).map(x=>tell(x,jump(x)))),
+await tell(q,x=>x.act("done")),hot=0}await s.wait(warm.length?700:1500),await put(s,[box],!1);for(let x of in_)s.world.count(x,"bath");await s.all(in_.map(x=>tell(x,z=>z.act("tap"),
+6e3)))}},ride:{lead:p=>!!p.pack.pranks?.ride,with:p=>!tough(p),mood:3,play:async(s,q)=>{let p=s.pet,[g]=s.invite(!0,q);if(!g)return;let[a2,b]=p.range(),far=p.x-a2>b-p.x?a2:b,near3=far===
+a2?b:a2;await s.walk(Math.abs(far-p.x)<200*s.u?near3:p.x,"run"),await s._(g.do(x=>come(x,s,clamp(p.x-Math.sign(far-p.x)*(p.half+x.half),...x.range())))),p.dir=Math.sign(far-p.x)||1,
+p.loop(p.idle());let up=!1,off2=!1,sudden=Math.random()<.5,ride=g.do(async x=>{await hop(x,p.x,p.y-back(p),34*s.u),x.dir=p.dir,x.loop(x.pick("party")),up=!0,await x.every(()=>(x.x=
+p.x,x.y=p.y-back(p)+Math.abs(Math.sin(now()/150))*1.5*s.u,off2)),await x.fall(p.dir*(sudden?-420:-190),sudden?-420:-200),face2(x,p.x),await x.act(sudden?"failed":"meet",{rate:1.2}),
+await x.walk(x.room())},3e4);if(await until2(p,()=>up||!g.here,2500),!g.here)return;await s.wait(500);let m={...p.pack.moves.walk,rate:1.8};await s._(p.stride(p.x+(far-p.x)*.55,m)),
+sudden?(off2=!0,await s._(p.stride(far,p.pack.moves.run||m)),await s._(p.act("thinking"))):(await s._(p.stride(far,m)),off2=!0),await s._(ride),face2(p,q.x),await s._(p.act("tap")),
+s.world.count(p,"rides"),s.world.count(q,"rides")}},hat:{lead:p=>!!p.pack.pranks?.hat,with:p=>!!p.pack.slots?.head,mood:-2,play:async(s,q)=>{let p=s.pet,u=s.u,[g]=s.invite(!0,q);if(!g)
+return;let on=q.wears;(!single(q)||!headOf(q))&&(on=one(q.pack.slots.head.filter(x=>x!==q.pack.bald&&x!==q.pack.wear[0].id)));let bare=without(q,on),hat=hatPic(q,on,bare);if(!hat)return;
+let[a2,b]=p.range(),side=q.x-a2>b-q.x?1:-1,gone=!1,fled=!1,there=!1,again=!1,owner=g.do(async x=>{x.key!==p.key&&await x.jump(p.ground,x.x),x.dir=-side,on!==x.wears&&x.costume(on),
+await x.act("done"),x.loop(x.idle()),await until2(x,()=>gone,15e3),x.costume(bare),await x.act("scared",{rate:1.4}),x.loop(x.pick("thinking")),await until2(x,()=>fled,5e3),face2(x,
+p.x);let m={...runs(x),rate:(runs(x).rate||1)*1.1};x.loop(m.id,{rate:m.rate}),await x.each(n=>{let d=p.x-x.x,gap=(x.half+p.half)*.95;if(x.dir=Math.sign(d)||1,Math.abs(d)<=gap+1)return there;
+x.x=clamp(x.x+x.dir*Math.min(Math.abs(d)-gap,m.speed*x.cell*Math.min(n,4)),...x.range())}),x.loop(x.idle()),await until2(x,()=>again,9e3),x.costume(on===x.wears?void 0:on),await x.
+act("tap")},4e4),spot2=clamp(q.x+side*(q.half+p.half)*.95,a2,b);await s.walk(clamp(spot2+side*60*u,a2,b)),await s.wait(700),await s._(p.stride(spot2,p.pack.moves.sneak||p.pack.moves.
+walk)),face2(p,q.x);let grab=p.pick(has3(p,"snatch")?"snatch":"take"),got=s.play(grab,{item:null});if(await s.wait(p.pack.total(grab)/p.pack.fps(grab)*1e3*(p.pack.grabs??.45)),!g.here)
+return;q.costume(bare),gone=!0;let it=held(s,hat,p,.6);it.flip=facing(q)<0,await s._(got);let end=side>0?a2:b;await s.jump(s.ground,clamp(q.x-side*(q.half+p.half)*1.3,a2,b),{high:q.
+high+12*u}),fled=!0,await s._(p.stride(end,p.pack.moves.run||p.pack.moves.walk)),there=!0,p.dir=side;let seat=crown(p);if(it.dx=z=>facing(z)*seat.x*z.cell,it.dy=z=>seat.y*z.cell+it.
+h,p.loop(p.pick("quiet")),s.burst(p.x,p.y-p.high,["#ffd45e","#ffffff"],10,30*u,2*u),await until2(p,()=>Math.abs(q.x-p.x)<(q.half+p.half)*1.1||!g.here,9e3),!g.here)return;await s.wait(
+900),p.loop(p.pick("scared"));let own2=[q.x+facing(q)*hat.dx*q.cell,q.y-hat.dy*q.cell];it.flip=!1,it.el.style.clipPath="",await toss(s,it,[p.x+facing(p)*seat.x*p.cell,p.y-seat.y*p.
+cell],own2,520,30),again=!0,it.el.remove(),await s._(p.act(has3(p,"snubbed")?"snubbed":"failed")),await s._(owner),s.world.count(p,"hats")}},tongue:{lead:p=>!!p.pack.pranks?.tongue&&
+!!p.pack.tongue,mood:-1,play:async(s,q)=>{let p=s.pet,u=s.u,T=p.pack.tongue,[g]=s.invite(!0,q);if(!g)return;let[a2,b]=p.range(),side=q.x-a2>b-q.x?-1:1,food=one(q.pack.foods),picture5=q.
+pack.thing(food.id);q.key!==p.key&&await s._(g.do(x=>x.jump(p.ground,x.x)));let x0=clamp(q.x+side*(q.half+(picture5.w/2+4)*u),a2,b),y0=s.ground.y,free2=p.room(clamp(x0+side*rnd2(120,
+190)*u,a2,b)),from=(free2-x0)*side>80*u?free2:clamp(x0+side*150*u,a2,b);g.do(x=>{x.dir=side,x.loop(x.idle())}),await s.walk(from,"run"),p.dir=-side;let it=s.prop(picture5,x0,y0-90*
+u,"pxm-front");await s.carry(420,t=>it.at(x0,y0-90*u*(1-t*t))),g.do(async x=>{await x.act("tap",{rate:1.3}),x.loop(x.pick("quiet"))}),p.loop(p.pick("quiet")),await s.wait(1700),p.loop(
+T.open),await s.wait(420);let mouth2=()=>[p.x+p.dir*T.at[0]*p.cell,p.y-T.at[1]*p.cell],goal=[x0,y0-picture5.h/2*u],out=0,full=!1;s.line(T.colour,3*u,()=>{if(out<0)return null;let[mx,
+my]=mouth2();return[mx,my,lerp(mx,goal[0],out),lerp(my,goal[1],out)]},p),await s.carry(170,t=>out=t),full=!0,await s.carry(300,t=>{out=1-t;let[mx,my]=mouth2();it.at(lerp(mx,goal[0],
+out),lerp(my,goal[1],out)+picture5.h/2*u)}),out=-1,it.away(0);let wonders=g.do(async x=>{await x.act("scared",{rate:1.4});for(let d of[-side,side,-side])x.dir=d,x.loop(x.pick("thin\
+king")),await x.wait(700);x.dir=side,x.loop(x.idle()),await x.wait(900)},12e3);await s._(p.act("tap",{rate:1.2})),full&&has3(p,"hide")?await s._(p.act("hide")):await s._(p.act("tic\
+kle")),await s._(wonders),await s._(g.do(x=>x.act("failed",{rate:1.2}))),s.world.count(p,"tongue")}},revenge:{lead:p=>!p.world||p!==p.world.together.culprit(),with:p=>!p.world||p===
+p.world.together.culprit(),several:!0,mood:1,play:async(s,l)=>{let p=s.pet,u=s.u,T=s.world.together,bad2=l.find(g=>g.pet===T.culprit());if(!bad2)return;let q=bad2.pet,rest=l.filter(
+g=>g!==bad2),[a2,b]=p.range(),side=p.x<q.x?-1:1,x0=clamp(q.x,a2+70*u,Math.max(a2+70*u,b-70*u)),near3=p.nearer<0?-1:1,sits=row([q,...rest.map(g=>g.pet)],x0,-near3,near3<0?b-x0:x0-a2),
+wet=!1,lies2=!1,done=!1,victim=bad2.do(async x=>{if(await come(x,s,x0,"walk"),lies2=!0,x.dir=-side,x.loop(x.pick("asleep")),await until2(x,()=>wet,4e4),await x.fall(0,-620),x.pack.
+loves?.includes("rain")&&!x.pack.pranks?.chase){await x.act("done"),await x.act("party",{rate:1.1}),face2(x,p.x),await x.act("thanks"),done=!0;return}if(tough(x)){s.sound("fire",{x:x.
+x});for(let i=0;i<26;i++)s.wait(i*60).then(()=>steam(s,x.x+rnd2(-1,1)*x.half,x.y-rnd2(.3,1)*x.high));done=!0,x.loop(x.pick("scared")),await x.wait(1600),face2(x,p.x),await x.act("f\
+ailed");return}for(let i=0,d2=-side;i<2;i++,d2=-d2){let[c,e2]=x.range();await x.stride(d2>0?Math.min(e2,x.x+190*u):Math.max(c,x.x-190*u),runs(x))}await x.walk(x.room()),face2(x,p.x),
+await x.act("snubbed"in x.pack.states?"snubbed":"failed"),done=!0},6e4);rest.forEach(g=>g.do(async x=>{await come(x,s,clamp(sits.get(x),...x.range()),"run"),face2(x,x0),x.loop(x.idle())})),
+await s.walk(near3<0?a2:b,"run"),await s.duck(),await s.wait(600);let it=held(s,BUCKET,p,.5);await s._(until2(p,()=>lies2||!bad2.here,8e3)),await s.rise();let at2=clamp(x0+(p.x<x0?
+-1:1)*(q.half+p.half+8*u),a2,b),d=Math.sign(x0-at2)||1;await s.walk(clamp(at2-d*40*u,a2,b)),await s._(p.stride(at2,p.pack.moves.sneak||{...p.pack.moves.walk,rate:.6})),p.dir=d,p.loop(
+p.idle()),await s.wait(900),it.dy=z=>z.high*.9+it.h*.4,await s.carry(260,t=>{it.tilt=d*1.9*ease(t)});let[bx,by]=[p.x+d*p.reach*.9,p.y-p.high];for(let i=0;i<34;i++)s.bit(bx+rnd2(-3,
+3)*u,by,{color:one(["#6cc4ec","#c8ecff","#4a8fe0"]),size:rnd2(2,4)*u,delay:i*8,ms:460,to:[[q.x-bx+rnd2(-16,16)*u,s.ground.y-by-rnd2(0,24)*u,.8]]});await s.wait(330),wet=!0,s.sound(
+"splash",{x:q.x,loud:1}),splash(s,q.x,s.ground.y-q.high*.5,44,60),s.every(140,()=>{!done&&!q.gone&&s.bit(q.x+rnd2(-1,1)*q.half,q.y-rnd2(.2,.9)*q.high,{color:"#8fd4f5",size:2*u,ms:480,
+to:[[0,26*u,0]]})});for(let g of rest)g.do(x=>x.act("tickle").then(()=>x.loop(x.pick("party"))));await s.wait(500),await s.carry(240,t=>it.tilt=d*1.9*(1-ease(t))),it.dy=null,p.loop(
+p.pick("party")),await s.wait(2600),it.away(),s.burst(p.x+p.dir*p.reach*.75,p.y-p.high*.4,["#ffffff","#cfc8d4"],8,24*u,3*u),await s._(victim),T.even(q);for(let x of[p,...rest.map(g=>g.
+pet)])s.world.count(x,"revenge")}},hide:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{let p=s.pet,u=s.u,{x0,x1}=s.ground,[a2,b]=p.range(),left=p.x-a2<b-p.x,d=left?1:-1,need=Math.
+max(...l.map(g=>g.pet.half*2))+26*u,n=Math.min(l.length,Math.max(1,Math.floor((x1-x0-p.half*4)/need))),hiders=mix2(l).slice(0,n),step2=(x1-x0-p.half*3)/n,winter=s.world.settings.season&&
+[11,0,1].includes(new Date().getMonth()),spots2=hiders.map((g,i)=>(left?x0+p.half*3:x1-p.half*3)+d*step2*(i+.5));await s.walk(left?a2:b,"run"),p.dir=-d,p.loop(p.pick("quiet"));let kinds=mix2(
+[BUSH,CRATE,winter?SNOWY:BUSH,BUSH,CRATE]),bare=g=>has3(g.pet,"hide"),props=hiders.map((g,i)=>bare(g)?null:stand(s,kinds[i%kinds.length],spots2[i],"pxm-front"));await put(s,props.filter(
+Boolean));let found=new Set,hidden=new Set;hiders.forEach((g,i)=>g.do(async x=>{if(await x.wait(i*200),await come(x,s,spots2[i],"run"),x.dir=-d,bare(g)){for(hidden.add(g),await until2(
+x,()=>p.dir===d,6e4);!found.has(g);)await Promise.race([x.act("hide",{rate:.6}),until2(x,()=>found.has(g),2e4)]);return}x.loop(x.pick("quiet")),await x.over(260,t=>x.sink=.42*t),hidden.
+add(g),await until2(x,()=>found.has(g),6e4),await x.over(160,t=>x.sink=.42*(1-t)),x.sink=0,await x.fall(0,-520),await x.act("tickle",{rate:1.2}),x.loop(x.idle())},7e4));for(let g of l)
+hiders.includes(g)||g.do(x=>(face2(x,p.x),x.loop(x.pick("quiet"))));for(let i=1;i<=10||i<=30&&hiders.some(g=>g.here&&!hidden.has(g));i++)s.bit(p.x,p.y-p.high-6*u,{text:String(i),color:"\
+#ffd45e",size:26,ms:800,to:[[0,-8*u,1],[0,-18*u,0]]}),s.world.sounds.effect("tick",{x:p.x,pitch:.8+Math.min(i,10)*.06}),await s.wait(700);p.dir=d,l.length<3&&await s._(p.act("meet",
+{rate:1.3}));let best=null;for(let[i,g]of hiders.entries()){if(!g.here)continue;let beside4=clamp(spots2[i]-d*(g.pet.half+p.half*.7),a2,b);if(await s.walk(beside4,n>2&&!i?"run":"wa\
+lk"),p.dir=d,p.loop(p.pick("thinking")),s.sound("giggle",{by:g.pet,loud:.5}),await s.wait(n>2?700:1100),bare(g)){best?.here||(best=g),await s.jump(s.ground,clamp(spots2[i]+d*(g.pet.
+half+p.half),a2,b),{high:g.pet.high+14*u});continue}found.add(g),s.sound("tada"),props[i].el.animate([0,2,-2,2,0].map(k=>({marginLeft:k*u+"px"})),{duration:200}),await s._(p.act(has3(
+p,"shout")?"shout":"meet",{rate:1.5})),s.world.count(p,"found")}if(await put(s,props.filter(Boolean),!1),!best?.here)for(let g of hiders)found.add(g);if(best?.here){for(let k of[-d,
+d,-d])p.dir=k,p.loop(p.pick("thinking")),await s.wait(700);for(let g of hiders)found.add(g);await s.wait(900),s.burst(best.pet.x,best.pet.y-best.pet.high,NOTES2,20,70*u,2*u),s.sound(
+"tada",{x:best.pet.x});for(let g of l)g.do(x=>x.act(g===best?"party":"tickle"));s.world.count(best.pet,"hidden"),await s._(p.act("failed",{rate:1.2}))}else{for(let g of l)g.do(x=>x.
+act("party"));await s._(p.act("done"))}}},goal:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{let p=s.pet,u=s.u,tell=teller(s,l),all2=everyone(s,l),{x0,x1,y}=s.ground,mid=(x0+x1)/
+2,right=p.x<mid,d=right?1:-1,keeper=one(l).pet,line3=(right?x1:x0)-d*(30*u+keeper.half),team=all2.filter(q=>q!==keeper),most=Math.max(...team.map(q=>q.half)),queue=team.reduce((n,q)=>n+
+q.half*1.8,0),free2=x1-x0-60*u-keeper.half*2-most*2.2-26*u,spot2=line3-d*clamp(free2-queue,90*u,240*u),k=Math.min(1,Math.max(.4,(free2-Math.abs(line3-spot2))/queue)),places=new Map,
+at2=spot2-d*(most*2.2+26*u);for(let q of team)places.set(q,at2-d*q.half*.9*k),at2-=d*q.half*1.8*k;let net={...GOAL};right?net.px=GOAL.px.map((_,i)=>GOAL.px[i]):net.px=GOAL.px.map((_,i)=>GOAL.
+px[Math.floor(i/26)*26+25-i%26]);let goal=stand(s,net,(right?x1:x0)-d*15*u,"pxm-back"),ready=tell(keeper,async x=>{await come(x,s,line3),x.dir=-d,x.loop(x.idle())});await put(s,[goal]),
+await s.all(team.map(q=>tell(q,async x=>{await come(x,s,clamp(places.get(x),...x.range())),x.dir=d,x.loop(x.idle())}))),await s._(ready);let kid=s.little({x:s.inside((line3+spot2)/
+2)});kid.rise();let ball=s.prop({w:N3,h:N3,px:BALL},spot2,y,"pxm-front");ball.el.style.transformOrigin="50% 50%";let bird=referee(s),cheat=cheater(team.slice(0,3),s);bird&&await bird.
+come((right?x1:x0)-d*15*u,y-net.h*u);let goals=0,plugged=!1;for(let q of team.slice(0,3)){if(q!==p&&!l.find(g=>g.pet===q)?.here)continue;if(ball.at(spot2,y),q===cheat&&bird){let near3=line3-
+d*(keeper.half+44*u);await tell(q,async x=>{await x.walk(spot2-d*x.half*.8);let a2=x.x,to2=near3-d*x.half*.8,need=m2=>Math.abs(to2-a2)/u/(m2.speed*x.pack.fps(m2.id)*2.4),{sneak,walk}=x.
+pack.moves,m=sneak&&need(sneak)<3?sneak:walk,over3=!1;s.steps.add(()=>{if(x.x===a2&&ball.near===void 0)return!0;let b=clamp(x.x+d*x.half*.8,...right?[spot2,near3]:[near3,spot2]);return ball.
+near=b,ball.at(b,y,0,(b-spot2)/(6*u)),!over3&&kid.alive&&Math.abs(b-kid.x)<20*u&&(over3=!0,kid.hop(34)),!ball.stop}),await x.stride(to2,{...m,rate:Math.max(m.rate||1,need(m))}),x.loop(
+x.pick("quiet"))}),ball.stop=!0;let red=await bird.foul(q,tell);if(s.carry(500,t=>ball.at(lerp(near3,spot2,t),y-20*u*hill(t),0,-8*t)),red){tell(q,async x=>{await x.walk(clamp(mid-d*
+9999,...x.range())),x.dir=d,x.loop(sulks(x))}),await s.wait(700);continue}await tell(q,x=>x.walk(clamp(places.get(x),...x.range())))}let plug=!plugged&&keeper.pack.plugs&&s.world.odds.
+rare("plug",s.asked),save=plug||Math.random()<.42,high=rnd2(4,26)*u,into=(right?x1:x0)-d*12*u,hands=line3-d*keeper.half*.6;if(await tell(q,async x=>{await x.walk(clamp(spot2-d*(x.half+
+26*u),...x.range())),x.dir=d,x.loop(x.idle()),await x.wait(400),await x.stride(spot2-d*x.half*.95,x.pack.moves.run||x.pack.moves.walk)}),plug){plugged=!0;let{id:id2,x:far,y:up,hits,
+out}=keeper.pack.plugs,c=keeper.cell,f=n=>s._(until2(keeper,()=>keeper.player.id!==id2||keeper.player.f>=n,6e3)),mouth2=()=>[keeper.x-d*far*c,y-up*c+(ball.h||0)/2];tell(keeper,async x=>{
+x.dir=-d,await x.play(id2),x.loop(x.idle())}),await s._(until2(keeper,()=>keeper.player.id===id2,3e3)),await f(hits-10),tell(q,x=>x.act("kick",{rate:1.6})),await s.carry(330,t=>{let[
+a3,b2]=mouth2();ball.at(lerp(spot2,a3,t),lerp(y,b2,t)-14*u*hill(t))}),s.world.sounds.effect("thump",{x:keeper.x,loud:.6}),s.burst(...mouth2(),["#ffffff","#ffd45e"],8,24*u,2*u);let stuck=!0;
+s.steps.add(()=>stuck&&(ball.at(...mouth2()),!0)),await f(out),stuck=!1,s.world.sounds.effect("boing",{x:keeper.x,loud:.8});let[a2,b]=mouth2();await s.carry(800,t=>ball.at(lerp(a2,
+spot2,t),lerp(b,y,t*t)-40*u*hill(t),0,-d*12*t)),tell(q,x=>x.act("failed",{rate:1.6})),s.world.count(keeper,"saves"),await s.wait(900),tell(q,async x=>{await x.walk(clamp(places.get(
+x),...x.range())),x.dir=d,x.loop(x.idle())});continue}tell(q,x=>x.act("kick",{rate:1.6})),tell(keeper,async x=>{await x.wait(120),save||Math.random()<.5?await x.jump(s.ground,x.x-d*
+4*u,{high:24*u}):await x.act("scared",{rate:1.6}),x.dir=-d,x.loop(x.idle())});let to=save?hands:into;await s.carry(430,t=>ball.at(lerp(spot2,to,t),y-high*t-16*u*hill(t))),save?(s.burst(
+hands,y-high,["#ffffff","#ffd45e"],8,24*u,2*u),s.sound("groan",{x:mid}),tell(q,x=>x.act("failed",{rate:1.6})),await s.carry(700,t=>ball.at(lerp(hands,spot2+d*40*u,t),y-high*(1-t)-50*
+u*Math.abs(Math.sin(t*7))*(1-t))),s.world.count(keeper,"saves")):(goals++,s.sound("crowd",{x:mid}),s.bit(mid,y-96*u,{text:"GOAL!",color:"#ffd45e",size:30,ms:1300,to:[[0,-10,1],[0,-22,
+0]]}),s.burst(q.x,q.y-q.high,NOTES2,16,60*u,2*u),tell(q,x=>x.act("party",{rate:1.2})),await s.carry(420,t=>ball.at(into,y-high*(1-t)*(1-t))),s.world.count(q,"goals")),await s.wait(
+900),tell(q,async x=>{await x.walk(clamp(places.get(x),...x.range())),x.dir=d,x.loop(x.idle())})}ball.away();let won=goals*2>=Math.min(3,team.length);kid.alive&&kid.hop(),await s.all(
+all2.map(q=>tell(q,x=>x.act(q===keeper!==won?"party":"failed")))),await s.all([put(s,[goal],!1),bird?.leave()])}},copy:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{let p=s.pet;
+await s.gather(l);let mid=(s.ground.x0+s.ground.x1)/2,same3=async(state,o,stay)=>{let rest=l.map((g,i)=>g.do(async x=>{await x.wait(260+i*170),x.dir=p.dir,await x.act(has3(x,state)?
+state:"failed",o),!stay&&(x.dir=p.dir,x.loop(x.idle()))}));await s._(p.act(state,o)),stay||p.loop(p.idle()),await s.all(rest)};p.dir=p.x<mid?1:-1,await same3("hello",{rate:1.3}),p.
+dir=-p.dir,p.loop(p.idle()),await s.wait(500),await same3("kick",{rate:1.2});for(let g of l)g.do(x=>(x.dir=-x.dir,x.loop(x.idle())));p.dir=-p.dir,p.loop(p.pick("thinking")),await s.
+wait(1700),await same3("tickle",{rate:1.2}),await same3(has3(p,"faint")?"faint":"failed",{rate:1.1},!0),has3(p,"revive")&&await s._(p.act("revive",{rate:1.4})),await s._(p.act("don\
+e")),await s.all(l.map(g=>g.do(x=>x.act(has3(x,"revive")?"revive":"tap"))))}},band:{lead:p=>has3(p,"music"),several:!0,whole:!0,mood:2,play:async(s,l,{early=s.world.odds.rare("earl\
+y",s.asked)}={})=>{let p=s.pet,u=s.u,tell=teller(s,l),all2=everyone(s,l),singer=all2.find(q=>has3(q,"mic"))||all2.find(q=>sings(q.pack.sounds?.plays)),others=mix2(all2).filter(q=>q!==
+singer),tuning=Promise.resolve(s.world.sounds.jam?.(all2));s.risks.push(()=>tuning.then(m=>m?.stop())),await s.gather(l),s.star=singer;let{spots:spots2,dirs}=lineUp(all2,singer,s.ground,
+u),wait=q=>{q.dir=dirs.get(q),q.loop(q.pick(has3(q,"ready")?"ready":"quiet"))},ready=s.all(all2.map(q=>tell(q,async x=>(await come(x,s,clamp(spots2.get(x),...x.range()),"walk"),wait(
+x)))));s.shade(.45);let music=await s._(tuning);await ready,singer&&has3(singer,"mic")?await tell(singer,async x=>(await x.act("mic"),wait(x))):await s.wait(900);let BAR=8*1e3/4,playing=new Set,
+t0=now()+50,bar=async(n,q)=>(await s.wait(Math.max(0,t0+n*BAR-90-now())),music?.join(q),await s.wait(Math.max(0,t0+n*BAR-now())),playing.add(q),tell(q,x=>x.loop(x.pick(has3(x,"musi\
+c")?"music":"party"))));music?.again(),s.every(380,()=>{for(let q of playing)Math.random()<.7&&note2(s,q)});for(let i=0;i<others.length;i++)await bar(i,others[i]),early&&singer&&has3(
+singer,"early")&&i===Math.min(1,others.length-1)&&tell(singer,async x=>(await x.act("early"),wait(x)));let sung2=Math.ceil((others.length+(early?1:0))/4)*4;early&&sung2<8&&(sung2=8),
 singer&&await bar(sung2,singer),s.every(520,()=>s.burst(one(all2).x+rnd2(-30,30)*u,s.ground.y-rnd2(60,110)*u,NOTES2,10,40*u,2*u)),await s.wait(t0+(sung2+4)*BAR-now()),playing.clear();
-for(let q of others)tell(q,wait);let drop=singer&&tell(singer,x=>x.act("micdrop"));music?.stop(),await s.wait(singer?3e3:400),s.sound("tada"),s.shade(0);for(let q of all2)s.world.count(
-q,"band");await s.all(all2.map(q=>q===singer?drop:tell(q,x=>x.act("done"),7e3)))}},carol:{lead:()=>!0,several:!0,whole:!0,mood:2,play:async(s,l)=>{let all2=everyone(s,l),tell=teller(
-s,l),u=s.u,singing=new Map;await s.gather(l);let mid=(Math.min(...all2.map(q=>q.x))+Math.max(...all2.map(q=>q.x)))/2;s.shade(.45),s.every(110,()=>{let y=s.ground.y;s.bit(rnd2(0,s.w),
-0,{color:one(["#ffffff","#dbe8f4","#f3f6ff"]),size:one([1,2,2,3])*u,ms:rnd2(4200,6800),to:[[rnd2(-20,20)*u,y*.5,.9],[rnd2(-30,30)*u,y,.7]]})});for(let q of all2)tell(q,x=>{Math.abs(
-mid-x.x)>4&&face2(x,mid),x.loop(x.pick("quiet"))});await s.wait(1100);let song=carolFor(all2.map(q=>q.pack.id)),music=Promise.resolve(s.world.sounds.sing?.(all2));s.risks.push(()=>music.
-then(m=>m?.stop())),await s._(music);let t0=now(),line3=-1;for(s.every(230,()=>{for(let[q,on]of singing)on&&Math.random()<.28&&note2(s,q)});now()-t0<song.length*1e3;){let t=(now()-
-t0)/1e3,i=song.words.findLastIndex(w=>w[0]<=t);i>line3&&(line3=i,s.say(song.words[i][1],1e3*((song.words[i+1]?.[0]??song.length)-song.words[i][0])-150));for(let q of all2){let on=(song.
-parts[q.pack.id]||[]).some(([at2,d])=>t>=at2&&t<at2+d);singing.get(q)!==on&&(singing.set(q,on),tell(q,x=>x.loop(x.pick(on?has3(x,"sing")?"sing":"music":"quiet"))))}await s.wait(50)}
-singing.clear(),await s.wait(500),s.shade(0);for(let q of all2)s.burst(q.x,q.y-q.high,NOTES2,14,50*u,2*u),s.world.count(q,"carol");await s.all(all2.map(q=>tell(q,x=>x.act("party",{
-rate:1.3}),7e3)))}},story:{lead:p=>!!p.pack.pranks?.story&&!!p.pack.anims.campfire,several:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,{x1,y}=s.ground;await s.walk(Math.min(p.x,x1-
-p.half-56*u),"run"),await s.gather(l,52*u),p.dir=1;let watch=g=>g.do(x=>(face2(x,p.x),x.loop(x.pick("quiet"))));l.forEach(watch),s.shade(.62);let dim=s.glow(p.x+8*u,y);await s.play(
-"marshmallow",{rate:1.8}),p.loop(p.pick(has3(p,"tale")?"tale":"asleep"));let P=p.pack,shape={w:P.W,h:P.H,px:P.draw(P.states.scared?.[0]||P.states.idle[0],6,{...P.dress(p.wears,p.colour),
-shadow:!1}).map(c=>c?"#05030c":null)},dark=s.prop(shape,p.x,y,"pxm-back"),big=.2,st=dark.el.style;st.transformOrigin=`${P.feet.x/P.W*100}% ${P.feet.y/P.H*100}%`,st.opacity=0;let eyes=[
--1,1].map(k=>s.box(0,0,4*u,3*u,"background:#ff4a2a;opacity:0"));s.tick(()=>{let z=big+.03*Math.sin(now()/160);return st.transform=`translate(${p.x-P.feet.x*u}px,${y-P.feet.y*u}px) \
-scale(${z})`,eyes.forEach((e2,i)=>e2.at(p.x+(i?5:-9)*u*z,y-P.body.h*.42*z*u)),!0}),st.transition="opacity .8s",st.opacity=.85;let max=Math.min(3,(y-10)/(P.body.h*1.25*u));for(let[k,
-g]of[[.45,null],[.75,one(l)],[1,one(l)]]){let from2=big,to=.4+(max-.4)*k;g?.do(async x=>{await x.act("scared",{rate:1.2}),x.loop(x.pick("quiet"))}),await s.carry(1500,t=>big=lerp(from2,
-to,ease(t))),await s.wait(500)}for(let e2 of eyes)e2.el.style.opacity=1;for(let g of l)g.do(x=>x.loop(x.pick("scared")));await s.wait(1100),s.bit(p.x,y-P.body.h*u*1.9,{text:"BOO!",
-color:"#ff6b3d",size:44,ms:1200,to:[[0,-10,1],[0,-20,0]]});let brave=l.find(g=>has3(g.pet,"unmoved"))||l.reduce((m,g)=>size(g.pet)>size(m.pet)?g:m),rest=l.filter(g=>g!==brave);brave.
-do(x=>(face2(x,p.x),x.loop(x.pick(has3(x,"unmoved")?"unmoved":"scared"))));let pile=rest.map((g,i)=>g.do(async x=>{await x.fall(0,-rnd2(420,560));let q=brave.pet,top=q.y-back(q);!i&&
-!tough(x)?(await hop(x,q.x,top,40*u,480),x.loop(x.pick("scared")),await x.wait(2600),await x.fall(-(q.dir||1)*130,-220),await x.walk(x.room())):(await x.jump(s.ground,clamp(q.x+(i%
-2?1:-1)*(q.half+x.half)*.62,...x.range()),{high:50*u}),face2(x,p.x),x.loop(x.pick("scared")),await x.wait(2e3),await x.walk(x.room()))},14e3));await s.wait(1600);let from=big;s.shade(
-.25);for(let e2 of eyes)e2.el.style.opacity=0;dim(),await s.carry(700,t=>big=lerp(from,.3,ease(t))),st.opacity=0;let kid=s.little({x:s.inside(p.x-(p.half+14*u))});kid.rise().then(()=>kid.
-alive&&kid.set("happy")),await s._(p.act("tickle")),s.shade(0),await s.all(pile);for(let x of everyone(s,l))s.world.count(x,"story");await s.all(l.map(g=>g.do(x=>x.act("tickle",{rate:1.3}))))}},
-photo:{lead:anybody,several:!0,whole:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,tell=teller(s,l),all2=everyone(s,l),[a2,b]=p.range(),d=p.x-a2<b-p.x?-1:1;await s.gather(l);let own2=p.
-x,x=clamp(d<0?Math.min(...all2.map(q=>q.x-q.half))-34*u:Math.max(...all2.map(q=>q.x+q.half))+34*u,s.ground.x0+10*u,s.ground.x1-10*u),cam={...CAMERA};d<0&&(cam.px=CAMERA.px.map((_,i)=>CAMERA.
-px[Math.floor(i/15)*15+14-i%15]));let box=stand(s,cam,x,"pxm-front");await put(s,[box]),await s.walk(clamp(x-d*(p.half+8*u),a2,b),"run"),p.dir=d,await s._(p.act("take",{rate:1.3}));
-for(let g of l)g.do(z=>(z.dir=d,z.loop(z.pick("party"))));s.every(500,()=>s.bit(x,box.y-23*u,{color:"#ff5f6d",size:3*u,ms:240,to:[[0,0,1]]})),await s.walk(own2,"run"),p.dir=d,p.loop(
-p.pick("party"));let away2=l.length>1&&Math.random()<.6?one(l):null;away2?.do(z=>(z.dir=-d,z.loop(z.pick("moment")))),await s.wait(1500);let flash=s.box(0,0,s.w,s.h,"background:#ff\
-f;opacity:0;z-index:6;transition:opacity .08s");flash.el.offsetWidth,flash.el.style.opacity=.9;let shot=picture2(s,all2);shot.el.style.opacity=0,await s.wait(110),flash.away(500),await s.
-wait(500);for(let q of all2)tell(q,z=>z.loop(z.idle()));let W2=shot.w*shot.k,H2=shot.h*shot.k,cx2=clamp((Math.min(...all2.map(q=>q.x))+Math.max(...all2.map(q=>q.x)))/2,W2/2+8,s.w-W2/
-2-8),cy2=Math.max(H2/2+W2*.026+16,s.ground.y-Math.max(...all2.map(q=>q.high))-H2/2-26*u),at2=(px,py,z,turn)=>{shot.el.style.transform=`translate(${crisp(px-W2/2)}px,${crisp(py-H2/2)}\
-px) rotate(${turn}deg) scale(${z})`};at2(x,box.y-18*u,.08,-14),shot.el.style.opacity=1,await s.carry(760,t=>at2(lerp(x,cx2,ease(t)),lerp(box.y-18*u,cy2,ease(t)),.08+.92*ease(t),-14+
-11*t)),s.burst(cx2,cy2,NOTES2,18,W2*.5,2*u),await s.wait(3400);let laugh=s.all(all2.map(q=>tell(q,z=>z.act(z===away2?.pet?"failed":"tickle"),7e3)));await s.wait(1500),await s.carry(
-520,t=>{at2(cx2,cy2-20*u*ease(t),1-.2*t,-3),shot.el.style.opacity=1-t}),await laugh,await put(s,[box],!1);for(let q of all2)s.world.count(q,"photo")}},yawn:{lead:p=>!!p.pack.anims.
-yawn,several:!0,mood:1,play:async(s,l)=>{let p=s.pet,line3=[...l].sort((a2,b)=>Math.abs(a2.pet.x-p.x)-Math.abs(b.pet.x-p.x)),yawn=x=>x.play(x.pack.anims.yawn?"yawn":x.pick("moment"),
-{rate:1.1}),dawn=!1;line3.forEach((g,i)=>g.do(async x=>{x.loop(x.idle()),await x.wait(1500+i*1300),await yawn(x),x.loop(x.pick("asleep")),await until2(x,()=>dawn,4e4),await x.wait(
-i*250),await x.act("waking",{rate:1.2})},1)),await s._(yawn(p)),p.loop(p.idle()),await s.wait(1500+line3.length*1300+900);let kids=[...s.world.littles].filter(k=>k.pet===p||l.some(
-g=>g.pet===k.pet)).slice(0,4);for(let i=0;i<4;i++)kids[i]&&s.sound("yawn",{by:kids[i].pet,x:kids[i].x,loud:.35,pitch:1.9+i*.12}),await s.wait(325);for(let g of[line3[0],line3.at(-1)])
-face2(p,g.pet.x),p.loop(p.pick("thinking")),await s.wait(1e3);await s._(yawn(p)),p.loop(p.pick("asleep")),await s.wait(6e3),dawn=!0,await s._(p.act("waking",{rate:1.2})),await s.wait(
-line3.length*250+600)}},share:{lead:anybody,mood:4,play:async(s,q)=>{let p=s.pet,u=s.u,[g]=s.invite(!0,q);if(!g)return;let sour=s.world.together.mood(p,q)<-2,d=q.x>p.x?1:-1,food=one(
-p.pack.foods),thing=p.pack.thing(food.id);g.do(async x=>{x.key!==p.key&&await x.jump(p.ground,x.x),sour?(x.dir=d,await x.act(has3(x,"snubbed")?"snubbed":"failed"),x.dir=d):face2(x,
-p.x),x.loop(x.idle())}),await s.walk(p.nearer<0?p.range()[0]:p.range()[1],"run"),await s.duck(),await s.wait(500);let it=held(s,thing,p,.42);await s.rise();let side=p.x<q.x?-1:1,mid=clamp(
-q.x+side*(q.half+(thing.w/2+5)*u),s.ground.x0,s.ground.x1);await s.walk(clamp(mid+side*(p.half+(thing.w/2+5)*u),...p.range())),face2(p,q.x),p.loop(p.idle()),await toss(s,it,[p.x+p.
-dir*p.reach*.75,p.y-p.high*.3],[mid,s.ground.y],360,12),await s._(g.do(async x=>{face2(x,p.x),await x.act(sour?"thinking":"tap",{rate:1.3}),x.loop(x.idle())})),it.el.remove();let w=Math.
-ceil(thing.w/2),halves=[0,1].map(k=>({pet:k===(side>0?1:0)?p:q,prop:s.prop(pic(w,thing.h,(x,y)=>x+k*(thing.w-w)<thing.w?thing.px[y*thing.w+x+k*(thing.w-w)]:null),mid+(k?1:-1)*(w/2)*
-u,s.ground.y,"pxm-front")}));await s.carry(300,t=>halves.forEach((h,k)=>h.prop.at(mid+(k?1:-1)*(w/2+3*t)*u,s.ground.y-8*u*hill(t))));let bite=async(x,h)=>{await x.wait(250),h.prop.
-away(120);for(let i=0;i<6;i++)s.bit(x.x+x.dir*x.half*.8,x.y-x.high*.4,{color:one(thing.px.filter(Boolean)),size:2*u,delay:i*130,ms:420,to:[[rnd2(-6,6)*u,14*u,0]]});await x.act("tak\
-e",{rate:1.2}),await x.act("tap",{rate:1.1})};await s.all(halves.map(h=>h.pet===p?s._(bite(p,h)):g.do(x=>bite(x,h))));for(let x of[p,q])s.world.count(x,"shared")}},sit:{lead:anybody,
+for(let q of others)tell(q,wait);let drop=singer&&tell(singer,x=>x.act(has3(x,"micdrop")?"micdrop":"done"),7e3);music?.stop(),await s.wait(singer?3e3:400),s.sound("tada"),s.shade(0);
+for(let q of all2)s.world.count(q,"band");await s.all(all2.map(q=>q===singer?drop:tell(q,x=>x.act("done"),7e3)))}},carol:{lead:()=>!0,several:!0,whole:!0,mood:2,play:async(s,l)=>{let all2=everyone(
+s,l),tell=teller(s,l),u=s.u,singing=new Map;await s.gather(l);let mid=(Math.min(...all2.map(q=>q.x))+Math.max(...all2.map(q=>q.x)))/2;s.shade(.45),s.every(110,()=>{let y=s.ground.y;
+s.bit(rnd2(0,s.w),0,{color:one(["#ffffff","#dbe8f4","#f3f6ff"]),size:one([1,2,2,3])*u,ms:rnd2(4200,6800),to:[[rnd2(-20,20)*u,y*.5,.9],[rnd2(-30,30)*u,y,.7]]})});for(let q of all2)tell(
+q,x=>{Math.abs(mid-x.x)>4&&face2(x,mid),x.loop(x.pick("quiet"))});await s.wait(1100);let song=carolFor(all2.map(q=>q.pack.id),heights(all2)),music=Promise.resolve(s.world.sounds.sing?.(
+all2));s.risks.push(()=>music.then(m=>m?.stop())),await s._(music);let t0=now(),line3=-1;for(s.every(230,()=>{for(let[q,on]of singing)on&&Math.random()<.28&&note2(s,q)});now()-t0<song.
+length*1e3;){let t=(now()-t0)/1e3,i=song.words.findLastIndex(w=>w[0]<=t);i>line3&&(line3=i,s.say(song.words[i][1],1e3*((song.words[i+1]?.[0]??song.length)-song.words[i][0])-150));for(let q of all2){
+let on=(song.parts[q.pack.id]||[]).some(([at2,d])=>t>=at2&&t<at2+d);singing.get(q)!==on&&(singing.set(q,on),tell(q,x=>x.loop(x.pick(on?has3(x,"sing")?"sing":"music":"quiet"))))}await s.
+wait(50)}singing.clear(),await s.wait(500),s.shade(0);for(let q of all2)s.burst(q.x,q.y-q.high,NOTES2,14,50*u,2*u),s.world.count(q,"carol");await s.all(all2.map(q=>tell(q,x=>x.act(
+"party",{rate:1.3}),7e3)))}},story:{lead:p=>!!p.pack.pranks?.story&&!!p.pack.anims.campfire,several:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,{x1,y}=s.ground;await s.walk(Math.
+min(p.x,x1-p.half-56*u),"run"),await s.gather(l,52*u),p.dir=1;let watch=g=>g.do(x=>(face2(x,p.x),x.loop(x.pick("quiet"))));l.forEach(watch),s.shade(.62);let dim=s.glow(p.x+8*u,y);await s.
+play("marshmallow",{rate:1.8}),p.loop(p.pick(has3(p,"tale")?"tale":"asleep"));let P=p.pack,shape={w:P.W,h:P.H,px:P.draw(P.states.scared?.[0]||P.states.idle[0],6,{...P.dress(p.wears,
+p.colour),shadow:!1}).map(c=>c?"#05030c":null)},dark=s.prop(shape,p.x,y,"pxm-back"),big=.2,st=dark.el.style;st.transformOrigin=`${P.feet.x/P.W*100}% ${P.feet.y/P.H*100}%`,st.opacity=
+0;let eyes=[-1,1].map(k=>s.box(0,0,4*u,3*u,"background:#ff4a2a;opacity:0"));s.tick(()=>{let z=big+.03*Math.sin(now()/160);return st.transform=`translate(${p.x-P.feet.x*u}px,${y-P.feet.
+y*u}px) scale(${z})`,eyes.forEach((e2,i)=>e2.at(p.x+(i?5:-9)*u*z,y-P.body.h*.42*z*u)),!0}),st.transition="opacity .8s",st.opacity=.85;let max=Math.min(3,(y-10)/(P.body.h*1.25*u));for(let[
+k,g]of[[.45,null],[.75,one(l)],[1,one(l)]]){let from2=big,to=.4+(max-.4)*k;g?.do(async x=>{await x.act("scared",{rate:1.2}),x.loop(x.pick("quiet"))}),await s.carry(1500,t=>big=lerp(
+from2,to,ease(t))),await s.wait(500)}for(let e2 of eyes)e2.el.style.opacity=1;for(let g of l)g.do(x=>x.loop(x.pick("scared")));await s.wait(1100),s.bit(p.x,y-P.body.h*u*1.9,{text:"\
+BOO!",color:"#ff6b3d",size:44,ms:1200,to:[[0,-10,1],[0,-20,0]]});let brave=l.find(g=>has3(g.pet,"unmoved"))||l.reduce((m,g)=>size(g.pet)>size(m.pet)?g:m),rest=l.filter(g=>g!==brave);
+brave.do(x=>(face2(x,p.x),x.loop(x.pick(has3(x,"unmoved")?"unmoved":"scared"))));let pile=rest.map((g,i)=>g.do(async x=>{await x.fall(0,-rnd2(420,560));let q=brave.pet,top=q.y-back(
+q);!i&&!tough(x)?(await hop(x,q.x,top,40*u,480),x.loop(x.pick("scared")),await x.wait(2600),await x.fall(-(q.dir||1)*130,-220),await x.walk(x.room())):(await x.jump(s.ground,clamp(
+q.x+(i%2?1:-1)*(q.half+x.half)*.62,...x.range()),{high:50*u}),face2(x,p.x),x.loop(x.pick("scared")),await x.wait(2e3),await x.walk(x.room()))},14e3));await s.wait(1600);let from=big;
+s.shade(.25);for(let e2 of eyes)e2.el.style.opacity=0;dim(),await s.carry(700,t=>big=lerp(from,.3,ease(t))),st.opacity=0;let kid=s.little({x:s.inside(p.x-(p.half+14*u))});kid.rise().
+then(()=>kid.alive&&kid.set("happy")),await s._(p.act("tickle")),s.shade(0),await s.all(pile);for(let x of everyone(s,l))s.world.count(x,"story");await s.all(l.map(g=>g.do(x=>x.act(
+"tickle",{rate:1.3}))))}},photo:{lead:anybody,several:!0,whole:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,tell=teller(s,l),all2=everyone(s,l),[a2,b]=p.range(),d=p.x-a2<b-p.x?-1:
+1;await s.gather(l);let own2=p.x,x=clamp(d<0?Math.min(...all2.map(q=>q.x-q.half))-34*u:Math.max(...all2.map(q=>q.x+q.half))+34*u,s.ground.x0+10*u,s.ground.x1-10*u),cam={...CAMERA};
+d<0&&(cam.px=CAMERA.px.map((_,i)=>CAMERA.px[Math.floor(i/15)*15+14-i%15]));let box=stand(s,cam,x,"pxm-front");await put(s,[box]),await s.walk(clamp(x-d*(p.half+8*u),a2,b),"run"),p.
+dir=d,await s._(p.act("take",{rate:1.3}));for(let g of l)g.do(z=>(z.dir=d,z.loop(z.pick("party"))));s.every(500,()=>s.bit(x,box.y-23*u,{color:"#ff5f6d",size:3*u,ms:240,to:[[0,0,1]]})),
+await s.walk(own2,"run"),p.dir=d,p.loop(p.pick("party"));let away2=l.length>1&&Math.random()<.6?one(l):null;away2?.do(z=>(z.dir=-d,z.loop(z.pick("moment")))),await s.wait(1500);let flash=s.
+box(0,0,s.w,s.h,"background:#fff;opacity:0;z-index:6;transition:opacity .08s");flash.el.offsetWidth,flash.el.style.opacity=.9;let shot=picture2(s,all2);shot.el.style.opacity=0,await s.
+wait(110),flash.away(500),await s.wait(500);for(let q of all2)tell(q,z=>z.loop(z.idle()));let W2=shot.w*shot.k,H2=shot.h*shot.k,cx2=clamp((Math.min(...all2.map(q=>q.x))+Math.max(...all2.
+map(q=>q.x)))/2,W2/2+8,s.w-W2/2-8),cy2=Math.max(H2/2+W2*.026+16,s.ground.y-Math.max(...all2.map(q=>q.high))-H2/2-26*u),at2=(px,py,z,turn)=>{shot.el.style.transform=`translate(${crisp(
+px-W2/2)}px,${crisp(py-H2/2)}px) rotate(${turn}deg) scale(${z})`};at2(x,box.y-18*u,.08,-14),shot.el.style.opacity=1,await s.carry(760,t=>at2(lerp(x,cx2,ease(t)),lerp(box.y-18*u,cy2,
+ease(t)),.08+.92*ease(t),-14+11*t)),s.burst(cx2,cy2,NOTES2,18,W2*.5,2*u),await s.wait(3400);let laugh=s.all(all2.map(q=>tell(q,z=>z.act(z===away2?.pet?"failed":"tickle"),7e3)));await s.
+wait(1500),await s.carry(520,t=>{at2(cx2,cy2-20*u*ease(t),1-.2*t,-3),shot.el.style.opacity=1-t}),await laugh,await put(s,[box],!1);for(let q of all2)s.world.count(q,"photo")}},yawn:{
+lead:p=>!!p.pack.anims.yawn,several:!0,mood:1,play:async(s,l)=>{let p=s.pet,line3=[...l].sort((a2,b)=>Math.abs(a2.pet.x-p.x)-Math.abs(b.pet.x-p.x)),yawn=x=>x.play(x.pack.anims.yawn?
+"yawn":x.pick("moment"),{rate:1.1}),dawn=!1;line3.forEach((g,i)=>g.do(async x=>{x.loop(x.idle()),await x.wait(1500+i*1300),await yawn(x),x.loop(x.pick("asleep")),await until2(x,()=>dawn,
+4e4),await x.wait(i*250),await x.act("waking",{rate:1.2})},1)),await s._(yawn(p)),p.loop(p.idle()),await s.wait(1500+line3.length*1300+900);let kids=[...s.world.littles].filter(k=>k.
+pet===p||l.some(g=>g.pet===k.pet)).slice(0,4);for(let i=0;i<4;i++)kids[i]&&s.sound("yawn",{by:kids[i].pet,x:kids[i].x,loud:.35,pitch:1.9+i*.12}),await s.wait(325);for(let g of[line3[0],
+line3.at(-1)])face2(p,g.pet.x),p.loop(p.pick("thinking")),await s.wait(1e3);await s._(yawn(p)),p.loop(p.pick("asleep")),await s.wait(6e3),dawn=!0,await s._(p.act("waking",{rate:1.2})),
+await s.wait(line3.length*250+600)}},share:{lead:anybody,mood:4,play:async(s,q)=>{let p=s.pet,u=s.u,[g]=s.invite(!0,q);if(!g)return;let sour=s.world.together.mood(p,q)<-2,d=q.x>p.x?
+1:-1,food=one(p.pack.foods),thing=p.pack.thing(food.id);g.do(async x=>{x.key!==p.key&&await x.jump(p.ground,x.x),sour?(x.dir=d,await x.act(has3(x,"snubbed")?"snubbed":"failed"),x.dir=
+d):face2(x,p.x),x.loop(x.idle())}),await s.walk(p.nearer<0?p.range()[0]:p.range()[1],"run"),await s.duck(),await s.wait(500);let it=held(s,thing,p,.42);await s.rise();let side=p.x<
+q.x?-1:1,mid=clamp(q.x+side*(q.half+(thing.w/2+5)*u),s.ground.x0,s.ground.x1);await s.walk(clamp(mid+side*(p.half+(thing.w/2+5)*u),...p.range())),face2(p,q.x),p.loop(p.idle()),await toss(
+s,it,[p.x+p.dir*p.reach*.75,p.y-p.high*.3],[mid,s.ground.y],360,12),await s._(g.do(async x=>{face2(x,p.x),await x.act(sour?"thinking":"tap",{rate:1.3}),x.loop(x.idle())})),it.el.remove();
+let w=Math.ceil(thing.w/2),halves=[0,1].map(k=>({pet:k===(side>0?1:0)?p:q,prop:s.prop(pic(w,thing.h,(x,y)=>x+k*(thing.w-w)<thing.w?thing.px[y*thing.w+x+k*(thing.w-w)]:null),mid+(k?
+1:-1)*(w/2)*u,s.ground.y,"pxm-front")}));await s.carry(300,t=>halves.forEach((h,k)=>h.prop.at(mid+(k?1:-1)*(w/2+3*t)*u,s.ground.y-8*u*hill(t))));let bite=async(x,h)=>{await x.wait(
+250),h.prop.away(120);for(let i=0;i<6;i++)s.bit(x.x+x.dir*x.half*.8,x.y-x.high*.4,{color:one(thing.px.filter(Boolean)),size:2*u,delay:i*130,ms:420,to:[[rnd2(-6,6)*u,14*u,0]]});await x.
+act("take",{rate:1.2}),await x.act("tap",{rate:1.1})};await s.all(halves.map(h=>h.pet===p?s._(bite(p,h)):g.do(x=>bite(x,h))));for(let x of[p,q])s.world.count(x,"shared")}},sit:{lead:anybody,
 mood:1,play:async(s,q)=>{let p=s.pet,[g]=s.invite(!0,q);if(!g)return;let side=p.x<q.x?-1:1;q.key!==p.key&&await s.jump(q.ground),g.do(x=>(face2(x,p.x),x.loop(x.idle()))),await s.walk(
 clamp(q.x+side*(q.half+p.half)*.86,...p.range())),face2(p,q.x),await s._(p.act("meet")),await s._(g.do(x=>x.act("tap")));let d=p.x<(s.ground.x0+s.ground.x1)/2?1:-1;g.do(x=>(x.dir=d,
 x.loop(x.pick("quiet")))),p.dir=d,p.loop(p.pick("quiet")),s.every(1500,()=>s.bit((p.x+q.x)/2+rnd2(-8,8)*s.u,p.y-Math.max(p.high,q.high)-2*s.u,{text:"♥",color:"#ff7f9f",size:10+4*
@@ -1516,7 +1522,7 @@ s.sound("splat",{x:glove[0],loud:.6});let prize=s.prop(G,gx,gy,"",{of:[p,q],cell
 at(lerp(glove[0],x,t),lerp(glove[1],y,t)+low)}),out=!1;let[a1,b1]=tip2(),[hx,hy]=q.pack.gloved;await s.carry(220,t=>prize.at(lerp(a1,q.x+q.dir*hx*q.cell,t),lerp(b1,q.y-hy*q.cell,t)+
 low)),prize.away(0);let snaps=g.do(x=>x.play("steal-snap",{skip:!0}),2e4);await s.wait(1e3),p.dir=1,s.set(p.pick("thinking")),await s._(snaps),s.react("laugh"),await s._(p.act("tic\
 kle"))}},wire:{for:["rollo:wire"],by:q=>!!q.pack.cuts,play:async(s,g)=>{let p=s.pet,q=g.pet,on=s.ground,c=p.cell,how=q.pack.cuts,[reach2,high]=how.at,arm=reach2*q.cell,gap=p.half+(how.
-eats?22:12)*s.u,noise=(name,loud=.7,x2=p.x)=>s.world.sounds.effect(name,{x:x2,loud}),[d,to]=how.side?[how.side,clamp(p.x+how.side*(gap+arm),...q.range())]:beside3(p,q,gap+arm),x=clamp(
+eats?22:12)*s.u,noise2=(name,loud=.7,x2=p.x)=>s.world.sounds.effect(name,{x:x2,loud}),[d,to]=how.side?[how.side,clamp(p.x+how.side*(gap+arm),...q.range())]:beside3(p,q,gap+arm),x=clamp(
 to-d*(gap+arm),...p.range()),hx=x+d*gap,roof=s.world.above(x)?.y??0,end=[hx,roof],cookie=s.prop(p.pack.thing("cookie"),x-d*13*c,on.y,"",{of:p});s.set(p.idle()),await s.wait(500),await s.
 duck();let guest2,fool,finds=()=>{let about=s.world.pets.filter(z=>z!==p&&z!==q&&z.key===on.key&&!z.gone&&z.busy!=="secret"),him=about.find(z=>z.pack.blamed)||about.find(z=>s.guests.
 some(o=>o.pet===z))||about[0];guest2=him&&(s.guests.find(z=>z.pet===him)||s.invite(!0,him)[0]),fool=guest2?.pet,fool&&(s.crowd.delete(fool),s.apart=fool,guest2.rest=null,guest2.do(
@@ -1526,8 +1532,8 @@ hx,roof,"",{of:q}),tied=!0,left=3,cutAt2=null,HIDE=[-99,-99,-99,-99],along2=(fro
 full-9*s.u:full*clamp((cutAt2[1]-roof)/(b-roof),0,1):full,put2=k=>clamp(k===0?0:k===3?full:at2+(k===1?-3.5:3.5)*s.u,0,full)/full,[i,j]=[put2(from2),put2(to2)];return j>i?[lerp(hx,a2,
 i),lerp(roof,b,i),lerp(hx,a2,j),lerp(roof,b,j)]:HIDE};s.line(WIRE,s.u,along2(0,1),q,DARK),s.line(WIRE,s.u,along2(2,3),q,DARK);let thin=along2(1,2);s.line(WIRE,s.u,()=>left>2?thin():
 end&&HIDE,q,DARK),s.line(DARK,2*s.u,()=>left===2?thin():end&&HIDE,q),s.line(DARK,s.u,()=>left===1?thin():end&&HIDE,q),await s.carry(380,t=>{end[1]=lerp(roof,on.y,t*t)-5*s.u,tied&&hook.
-at(hx,end[1]+5*s.u)}),noise("clink",.6,hx),await s.wait(150);let low=on.y-11*c,top=Math.max(roof+34*c,on.y-62*c),out=roof-4*c,up=null;p.dir=-d,s.show(x,out),p.dir=-d,s.set("egg-wir\
-e"),s.line(WIRE,s.u,()=>up===!1?null:[x+d*5.5*c,up??roof,x+d*5.5*c,p.y-18*c],p,DARK),s.react("notice",{most:2}),await s.carry(800,t=>p.y=lerp(out,lerp(out,low,.6),ease(t)));let crowd=()=>s.
+at(hx,end[1]+5*s.u)}),noise2("clink",.6,hx),await s.wait(150);let low=on.y-11*c,top=Math.max(roof+34*c,on.y-62*c),out=roof-4*c,up=null;p.dir=-d,s.show(x,out),p.dir=-d,s.set("egg-wi\
+re"),s.line(WIRE,s.u,()=>up===!1?null:[x+d*5.5*c,up??roof,x+d*5.5*c,p.y-18*c],p,DARK),s.react("notice",{most:2}),await s.carry(800,t=>p.y=lerp(out,lerp(out,low,.6),ease(t)));let crowd=()=>s.
 guests.filter(z=>z!==guest2&&z!==g),comes=g.do(async z=>{await over2(z,s,clamp(hx+d*arm,...z.range()),"walk"),z.dir=-d,z.loop(z.pick("quiet"))});await s.wait(350);let from=p.y;await s.
 carry(700,t=>p.y=lerp(from,low,ease(t))),await s.wait(250);let lick=(n,got)=>{p.player.opts={...p.player.opts,lick:n,got},p.player.redraw=!0};await s.carry(260,t=>lick(8*t,!1)),cookie.
 away(0),await s.carry(320,t=>lick(8*(1-t),!0)),lick(0,!1),await s._(comes);let hand=()=>[q.x+q.dir*reach2*q.cell,q.y-high*q.cell],tail=0;if(how.eats){let[a2,b]=end;await s.carry(300,
@@ -1539,30 +1545,30 @@ bit(i,j,{text:text3,color,size:size2,to:[[0,-8,1],[0,-10,1],[0,-14,0]],ms}),chip
 u,-rnd5(9,20)*s.u,0]],ms:380})}),how.eats&&s.tick(()=>left>0&&q.player.id===how.play&&(end=hand(),!0));let hang=top;for(let[n,f]of how.bites.entries()){await s._(until2(q,()=>q.player.
 f>=f,3e3)),left=2-n;let[i,j]=where();says3(q,left?how.word:`${how.word}!`,620,[i+d*16*s.u,j-16*s.u],"#ffd23f",14);for(let k=0;k<6;k++)s.bit(i,j,{color:one(chips),size:1.5*s.u,to:[[
 rnd5(-11,11)*s.u,rnd5(-9,9)*s.u,0]],ms:360});if(n<2&&s.react(n?"warn":"notice",{most:n?2:1,gap:250}),!left)break;n&&(p.player.play("egg-cut",{dir:p.dir,cycles:0}),says3(p,"!",700));
-let from2=hang;noise("creak",.5),hang+=(how.eats?-9:3)*c,await s.carry(how.eats?320:130,t=>p.y=lerp(from2,hang,t)+(how.eats?0:hill(t)*2*c))}let cut2=where(),[sx,sy]=cut2;if(noise("\
-twang",.9,sx),noise("whoosh",.5,sx),s.burst(sx,sy,chips,12,20*s.u,2*s.u),p.player.play("egg-cut",{dir:p.dir,cycles:0}),up=roof,how.eats){tail=1;let noodle=part2=>()=>{if(tail<=0)return null;
-let[i,j]=hand(),floor=on.y-1.5*s.u,turn=i+q.dir*4*s.u;return part2?[turn,floor,turn+q.dir*34*s.u*tail,floor]:[i,j,turn,floor]};s.line(WIRE,s.u,noodle(0),q,DARK),s.line(WIRE,s.u,noodle(
-1),q,DARK),s.carry(2800,t=>tail=1-.8*t)}else{let foot=on.y-2.5*s.u,long=foot-sy,lean2=0;s.line(WIRE,s.u,()=>[hx,foot,hx+d*long*Math.sin(lean2),foot-long*Math.cos(lean2)],q,DARK),s.
-carry(520,t=>lean2=1.57*t*t+.12*Math.sin(t*9)*(1-t))}end=null;{let tip2=[sx,sy];s.line(WIRE,s.u,()=>tip2&&[hx,roof,lerp(hx,tip2[0],.55)-(tip2[0]-hx)*.3,lerp(roof,tip2[1],.55)],q,DARK),
-s.line(WIRE,s.u,()=>tip2&&[lerp(hx,tip2[0],.55)-(tip2[0]-hx)*.3,lerp(roof,tip2[1],.55),...tip2],q,DARK),s.carry(520,t=>tip2=[hx+(sx-hx)*(1-t)+Math.sin(t*11)*16*s.u*(1-t*.6),lerp(sy,
-roof,t*t)]).then(()=>tip2=null)}await s.wait(600);let y0=p.y,[mx,my]=[p.x-d*15*c,y0-12*c],goal=fool?fool.x+Math.sign(p.x-fool.x)*(fool.half+5*s.u):p.x-d*(p.half+9*s.u),loose=s.prop(
-p.pack.thing("cookie"),mx,my,"",{of:fool?[p,fool]:p});await s.carry(clamp((on.y-y0)/c*6.5,160,460),t=>{p.y=lerp(y0,on.y,t*t),up=lerp(roof,on.y-40*c,t),loose.at(mx,lerp(my,on.y-14*c,
-t*t))}),noise("rolling",.6,goal);let cx2=mx,rolling=!0,rolls=s.carry(clamp(Math.abs(goal-mx)*3,420,1500),t=>{let k=1-(1-t)**2;cx2=lerp(mx,goal,k),rolling=t<1,loose.at(lerp(mx,goal,
-k),lerp(on.y-14*c,on.y,Math.min(1,t*5))-Math.abs(Math.sin(t*Math.PI*3))*(1-t)*14*c,0,(goal-mx)/(5*c)*k)});s.land(on,x),p.dir=-d,s.shake(4);let last=up;s.carry(260,t=>up=lerp(last,p.
-y-18*c,t)).then(()=>up=!1),s.react("ouch",{gap:160}),s.eyes=()=>rolling?cx2:p.x,await s.play("egg-cut-end",{skip:!0,rate:1.35}),await s._(rolls),await s._(cuts);let look=async(at2,what2)=>{
+let from2=hang;noise2("creak",.5),hang+=(how.eats?-9:3)*c,await s.carry(how.eats?320:130,t=>p.y=lerp(from2,hang,t)+(how.eats?0:hill(t)*2*c))}let cut2=where(),[sx,sy]=cut2;if(noise2(
+"twang",.9,sx),noise2("whoosh",.5,sx),s.burst(sx,sy,chips,12,20*s.u,2*s.u),p.player.play("egg-cut",{dir:p.dir,cycles:0}),up=roof,how.eats){tail=1;let noodle=part2=>()=>{if(tail<=0)
+return null;let[i,j]=hand(),floor=on.y-1.5*s.u,turn=i+q.dir*4*s.u;return part2?[turn,floor,turn+q.dir*34*s.u*tail,floor]:[i,j,turn,floor]};s.line(WIRE,s.u,noodle(0),q,DARK),s.line(
+WIRE,s.u,noodle(1),q,DARK),s.carry(2800,t=>tail=1-.8*t)}else{let foot=on.y-2.5*s.u,long=foot-sy,lean2=0;s.line(WIRE,s.u,()=>[hx,foot,hx+d*long*Math.sin(lean2),foot-long*Math.cos(lean2)],
+q,DARK),s.carry(520,t=>lean2=1.57*t*t+.12*Math.sin(t*9)*(1-t))}end=null;{let tip2=[sx,sy];s.line(WIRE,s.u,()=>tip2&&[hx,roof,lerp(hx,tip2[0],.55)-(tip2[0]-hx)*.3,lerp(roof,tip2[1],
+.55)],q,DARK),s.line(WIRE,s.u,()=>tip2&&[lerp(hx,tip2[0],.55)-(tip2[0]-hx)*.3,lerp(roof,tip2[1],.55),...tip2],q,DARK),s.carry(520,t=>tip2=[hx+(sx-hx)*(1-t)+Math.sin(t*11)*16*s.u*(1-
+t*.6),lerp(sy,roof,t*t)]).then(()=>tip2=null)}await s.wait(600);let y0=p.y,[mx,my]=[p.x-d*15*c,y0-12*c],goal=fool?fool.x+Math.sign(p.x-fool.x)*(fool.half+5*s.u):p.x-d*(p.half+9*s.u),
+loose=s.prop(p.pack.thing("cookie"),mx,my,"",{of:fool?[p,fool]:p});await s.carry(clamp((on.y-y0)/c*6.5,160,460),t=>{p.y=lerp(y0,on.y,t*t),up=lerp(roof,on.y-40*c,t),loose.at(mx,lerp(
+my,on.y-14*c,t*t))}),noise2("rolling",.6,goal);let cx2=mx,rolling=!0,rolls=s.carry(clamp(Math.abs(goal-mx)*3,420,1500),t=>{let k=1-(1-t)**2;cx2=lerp(mx,goal,k),rolling=t<1,loose.at(
+lerp(mx,goal,k),lerp(on.y-14*c,on.y,Math.min(1,t*5))-Math.abs(Math.sin(t*Math.PI*3))*(1-t)*14*c,0,(goal-mx)/(5*c)*k)});s.land(on,x),p.dir=-d,s.shake(4);let last=up;s.carry(260,t=>up=
+lerp(last,p.y-18*c,t)).then(()=>up=!1),s.react("ouch",{gap:160}),s.eyes=()=>rolling?cx2:p.x,await s.play("egg-cut-end",{skip:!0,rate:1.35}),await s._(rolls),await s._(cuts);let look=async(at2,what2)=>{
 s.eyes=()=>at2.x;for(let z of crowd())Math.abs(at2.x-z.pet.x)>4&&!z.doing&&face5(z.pet,at2),await s.wait(120);s.react(what2,{most:3,who:at2})};if(fool){face5(p,fool),s.set(p.pick("\
-quiet")),s.voice(p),says3(p,`${fool.name}!`);let points=g.do(async z=>{face5(z,fool),z.loop(z.pick("quiet"))});await look(fool,"blame"),await s._(points),noise("sting",.9,fool.x),await s.
-_(guest2.do(async z=>{face5(z,p),z.loop(z.pick("quiet")),await z.wait(700),noise("cricket",.6,z.x),await z.wait(1e3),z.pack.blamed?await shout2(z):(s.voice(z),says3(z,"Me?!",1100),
-await z.act("scared")),z.loop(z.pick("quiet"))})),await s.wait(300)}else{let stares=[z=>can(z,"stare")?"stare":can(z,"idle-front")?"idle-front":z.pick("quiet"),{stay:[20,76]}];face5(
-p,q),s.set(p.pick("quiet")),s.voice(p),says3(p,"?!"),await s.wait(1e3),g.do(async z=>z.loop(stares[0](z),stares[1])),await s.wait(500),s.voice(q),says3(q,"It was YOU!",1500,[q.x,q.
-y-q.high*1.35-14*s.u]),noise("knock",.7,q.x),await s.wait(900),s.set(stares[0](p),stares[1]),await s.wait(500),noise("sting",.9);let up2=t=>p.size=q.size=1+.35*t;s.risks.push(()=>up2(
-0)),await s.carry(180,t=>up2(ease(t))),await s.wait(900),noise("cricket",.6),await s.wait(1500),await s.carry(320,t=>up2(1-ease(t)))}let tells=g.do(async z=>{z.dir=-d,how.eats&&await z.
-over(500,t=>tail=.2*(1-t)),await z.play(can(z,how.tell)?how.tell:z.pick("hello"),{rate:1.35}),z.loop(z.pick("quiet"))},12e3);await s.wait(700),face5(p,q),s.set(p.pick("quiet")),guest2?.
-do(z=>{face5(z,q),z.loop(z.pick("quiet"))}),await look(q,"gotcha"),s.voice(p),says3(p,"?!"),await s._(tells);let caught=g.do(async z=>{face5(z,p),await z.act("scared"),z.dir=d,z.loop(
-z.pick("quiet"))});if(await s.wait(500),fool){s.wait(1300).then(()=>(s.eyes=()=>fool.x,s.react("laugh")));let laughs=s.wait(900).then(()=>s._(p.act("tickle")));await s._(guest2.do(
-async z=>{z.dir=goal<z.x?-1:1,z.loop(z.pick("quiet")),z.pack.blamed&&z.play("snap"),await z.wait(260);let[i,j]=mouth(z);await z.over(140,t=>loose.at(lerp(goal,i,t),lerp(on.y,j+4*c,
-hill(t/2)),0,0,1-t/2)),loose.away(0),noise("crack",.6,i),s.burst(i,j,["#dba45c","#5a3420"],8,14*s.u,1.5*s.u),await z.wait(500),await z.act("thanks")})),await laughs}else p.dir=-d,await s.
-carry(200,t=>loose.at(lerp(goal,p.x-d*14*c,t),on.y-hill(t)*10*c)),loose.away(0),await s.play("eat",{item:"cookie"});await s._(caught)}}};var COLOURS2=["#ff5f6d","#ffd45e","#5fd0c0","#c39bff","#7fd46a","#6cc4ec"],rnd6=(a2,b)=>a2+Math.random()*(b-a2),poof2=(s,p)=>{if(p.pack.costume)for(let i=0;i<12;i++)s.bit(p.x+rnd6(
+quiet")),s.voice(p),says3(p,`${fool.name}!`);let points=g.do(async z=>{face5(z,fool),z.loop(z.pick("quiet"))});await look(fool,"blame"),await s._(points),noise2("sting",.9,fool.x),
+await s._(guest2.do(async z=>{face5(z,p),z.loop(z.pick("quiet")),await z.wait(700),noise2("cricket",.6,z.x),await z.wait(1e3),z.pack.blamed?await shout2(z):(s.voice(z),says3(z,"Me?\
+!",1100),await z.act("scared")),z.loop(z.pick("quiet"))})),await s.wait(300)}else{let stares=[z=>can(z,"stare")?"stare":can(z,"idle-front")?"idle-front":z.pick("quiet"),{stay:[20,76]}];
+face5(p,q),s.set(p.pick("quiet")),s.voice(p),says3(p,"?!"),await s.wait(1e3),g.do(async z=>z.loop(stares[0](z),stares[1])),await s.wait(500),s.voice(q),says3(q,"It was YOU!",1500,[
+q.x,q.y-q.high*1.35-14*s.u]),noise2("knock",.7,q.x),await s.wait(900),s.set(stares[0](p),stares[1]),await s.wait(500),noise2("sting",.9);let up2=t=>p.size=q.size=1+.35*t;s.risks.push(
+()=>up2(0)),await s.carry(180,t=>up2(ease(t))),await s.wait(900),noise2("cricket",.6),await s.wait(1500),await s.carry(320,t=>up2(1-ease(t)))}let tells=g.do(async z=>{z.dir=-d,how.
+eats&&await z.over(500,t=>tail=.2*(1-t)),await z.play(can(z,how.tell)?how.tell:z.pick("hello"),{rate:1.35}),z.loop(z.pick("quiet"))},12e3);await s.wait(700),face5(p,q),s.set(p.pick(
+"quiet")),guest2?.do(z=>{face5(z,q),z.loop(z.pick("quiet"))}),await look(q,"gotcha"),s.voice(p),says3(p,"?!"),await s._(tells);let caught=g.do(async z=>{face5(z,p),await z.act("sca\
+red"),z.dir=d,z.loop(z.pick("quiet"))});if(await s.wait(500),fool){s.wait(1300).then(()=>(s.eyes=()=>fool.x,s.react("laugh")));let laughs=s.wait(900).then(()=>s._(p.act("tickle")));
+await s._(guest2.do(async z=>{z.dir=goal<z.x?-1:1,z.loop(z.pick("quiet")),z.pack.blamed&&z.play("snap"),await z.wait(260);let[i,j]=mouth(z);await z.over(140,t=>loose.at(lerp(goal,i,
+t),lerp(on.y,j+4*c,hill(t/2)),0,0,1-t/2)),loose.away(0),noise2("crack",.6,i),s.burst(i,j,["#dba45c","#5a3420"],8,14*s.u,1.5*s.u),await z.wait(500),await z.act("thanks")})),await laughs}else
+p.dir=-d,await s.carry(200,t=>loose.at(lerp(goal,p.x-d*14*c,t),on.y-hill(t)*10*c)),loose.away(0),await s.play("eat",{item:"cookie"});await s._(caught)}}};var COLOURS2=["#ff5f6d","#ffd45e","#5fd0c0","#c39bff","#7fd46a","#6cc4ec"],rnd6=(a2,b)=>a2+Math.random()*(b-a2),poof2=(s,p)=>{if(p.pack.costume)for(let i=0;i<12;i++)s.bit(p.x+rnd6(
 -1,1)*p.half,p.y-rnd6(.1,1)*p.high,{color:one(["#ffffff","#cfc8d4","#a59fae"]),size:rnd6(4,8)*s.u,to:[[rnd6(-14,14)*s.u,rnd6(-16,-4)*s.u,0]],ms:rnd6(350,650)})},WHOLE=["party","her\
 oes","race"],BUSY2=["held","drop","thrown","secret","moment","group","danger","play"],Guest=class{constructor(pet,lead){this.pet=pet,this.list=[],this.rest=null,pet.go(async()=>{for(pet.
 cast=lead;!this.over;){let fn=this.list.shift();fn?(this.doing=!0,await fn(pet),this.doing=!1):(await pet.wait(60),await this.rest?.(pet))}await pet.back(),await pet.settle()},"gro\
@@ -1573,122 +1579,124 @@ await p.back(),await p.settle()})};cut2?stop():setTimeout(stop,5e3)}},GROUP={par
 {x:s.inside(at2+k*14*s.u)})});for(let k of kids)k.rise().then(()=>k.alive&&k.set("happy"));s.every(700,()=>{let k=one(kids);k.alive&&!k.moves.length&&k.hop()});for(let g of l)g.do(
 p=>p.loop(p.pick("party")));s.set(s.pet.pick("party")),await s.wait(7500);for(let p of all2)s.world.count(p,"party")},heroes:async(s,l)=>{let all2=[s.pet,...l.map(g=>g.pet)].sort((a2,b)=>a2.
 x-b.x),mid=s.pet.x;for(let p of all2)p.dir=p.x>mid?-1:1;s.shade(.35);let each=all2.map(async(p,i)=>{await s.wait(i*260);let g=l.find(q=>q.pet===p),show2=async q=>{poof2(s,q),q.costume(
-q.pack.costume),await q.act("hero"),poof2(s,q),q.costume()};await(g?g.do(show2,12e3):s._(show2(p)))});await s.all(each),s.shade(0);for(let p of all2)s.world.count(p,"heroes")},race:async(s,l)=>{
-let p0=s.pet,{x0,x1}=s.ground,left=p0.x-x0>x1-p0.x,d=left?-1:1,u=s.u,all2=[p0,...l.map(g=>g.pet)].sort((a2,b)=>b.high-a2.high),n=all2.length,step2=clamp(Math.min(s.ground.y*.26,s.ground.
-y-all2[0].high*1.3)/n,0,8*u),runs4=q=>q.pack.moves.run||q.pack.moves.walk,nose=new Map(all2.map(q=>[q,(q.dir=d,q.front(runs4(q).id,0))])),tail=Math.max(...all2.map(q=>q.half+nose.get(
-q))),from=(left?x1:x0)+d*tail,lean2=i=>d*(n-1-i)*step2*.9,goal=(left?x0:x1)-d*Math.min((x1-x0)*.3,60*u+step2*n),tell=(p,fn)=>{let g=l.find(q=>q.pet===p);return g?g.do(fn,15e3):s._(
-fn(p))},deep=step2*(n-1)+3*u,track=s.box(x0,s.ground.y-deep,x1-x0,deep,"z-index:0;overflow:hidden").el.appendChild(el("div","pxm-track"));track.style.setProperty("--lane",step2+"px");
-for(let x of[from,goal]){let e2=track.appendChild(el("div","pxm-line"));e2.style.transform=`skewX(${-d*42}deg)`,e2.style.left=x-x0-1.5*u+"px",e2.style.width=3*u+"px"}await s.all(all2.
-map((p,i)=>tell(p,async q=>{q.row=i+1,q.over(700,t=>q.lane=-step2*(n-1-i)*t),await q.walk(from+lean2(i)-d*nose.get(q),"run"),q.dir=d,q.loop(q.idle())})));let bird=referee(s),cheat=cheater(
-all2,s),out=null;bird&&await bird.come(from+d*34*u,s.ground.y-all2[0].high*1.15-10*u);for(let n2 of["3","2","1"]){if(n2==="1"&&cheat){let start=q=>from+lean2(all2.indexOf(q))-d*nose.
-get(q);await tell(cheat,async q=>{let m=runs4(q);if(await q.stride(start(q)+d*80*u,{...m,rate:(m.rate||1)*2}),bird)return q.loop(q.pick("quiet"));await q.wait(700),await q.act(q.has(
-"shout")?"shout":"failed",{rate:1.5})}),await bird?.foul(cheat,tell)?(out=cheat,tell(cheat,async q=>{let was=q.lane;q.over(500,t=>q.lane=was*(1-t)),await q.walk(clamp(from-d*q.half*
-2,...q.range())),q.dir=d,q.loop(sulks(q))})):await tell(cheat,async q=>{await q.stride(start(q),{...q.pack.moves.walk,rate:2}),q.dir=d,q.loop(q.idle())})}s.bit((x0+x1)/2,s.ground.y-
-p0.high*1.4,{text:n2,color:"#ffd45e",size:34,to:[[0,-8,1],[0,-26,0]],ms:700}),await s.wait(600)}let first=null,last=null,behind=0,falls=Math.random()<.35?one(all2.filter(q=>q!==out&&
-q.has("slip"))):null;await s.all(all2.filter(q=>q!==out).map(p=>tell(p,async q=>{let m=runs4(q),speed=m.speed*q.pack.fps(m.id)*(m.rate||1),pace={...m,rate:(m.rate||1)*(rnd6(62,82)+
-clamp((speed-70)*.1,-5,5))/speed},end=goal+lean2(all2.indexOf(q))-d*nose.get(q);q===falls&&(await q.stride(lerp(q.x,end,rnd6(.35,.65)),pace),await q.act("slip",{rate:1.7})),await q.
-stride(end,pace),first||s.burst(goal,q.y-q.high,COLOURS2,22,80,s.u*2),first||=q,last&&(behind+=(last.half+q.half)*.85),last=q;let mine=clamp((left?x0:x1)-d*(first.half+behind),...q.
-range()),was=q.lane;q.over(500,t=>q.lane=was*(1-t)),await q.stride(mine,runs4(q)),q.dir=-d,q.loop(q===first?q.pick("party"):q.idle())}))),track.classList.add("pxm-gone"),await s.all(
-[s.wait(1300),bird?.leave()]),first&&s.world.count(first,"won")},snow:async(s,l)=>{let all2=[s.pet,...l.map(g=>g.pet)],tell=(p,fn)=>{let g=l.find(q=>q.pet===p);g?g.do(fn):fn(p)};for(let i=0;i<
-9;i++){let p=all2[i%all2.length],q=one(all2.filter(x=>x!==p)),d=Math.sign(q.x-p.x)||1,a2=[p.x+d*p.half*.7,p.y-p.high*.55],b=[q.x+rnd6(-8,8),q.y-q.pack.body.h*q.cell*rnd6(.4,.8)];tell(
-p,x=>{x.dir=d,x.loop(x.pick("kick"))}),await s.wait(260),s.bit(...a2,{color:"#f3f6ff",size:5*s.u,ms:460,to:Array.from({length:8},(_,k)=>{let t=(k+1)/8;return[(b[0]-a2[0])*t,(b[1]-a2[1])*
-t-60*hill(t)]})}),await s.wait(460),s.burst(...b,["#fff","#dbe8f4"],9,36,2*s.u);let x0=q.x;tell(q,x=>{x.dir=-d,x.loop(x.pick(i>5?"tickle":"scared")),x.over(160,t=>{x.x=clamp(x0+d*5*
-s.u*t,...x.range())})}),await s.wait(320)}for(let g of l)g.do(p=>p.loop(p.pick("tickle")));await s.play(s.pet.pick("tickle"))}},SCENES={...PRANKS,...PLAYS,...PESKY,...MISCHIEF},KIND={
-anyone:()=>!0,everybody:()=>!0,"one-that-flies":p=>!!p.pack.moves.fly,"one-that-hangs":p=>!!p.pack.hang,"a-heavy-one":p=>(p.pack.heavy||0)>0,"a-light-one":p=>!p.pack.heavy},brought=packs2=>new Map(
-packs2.flatMap(pack=>(pack.scenes||[]).map(x=>{let mine=p=>p.pack.id===pack.id,fits2=p=>!mine(p)&&(KIND[x.with]?.(p)??p.pack.id===x.with),theirs=x.starts==="them",several=x.with===
-"everybody",may=(me,q)=>!me.world||(!x.only||me.world.together.tie(me.id,q.id)===x.only)&&(!x.if||pack.ok(x.if,me,q));return[`${pack.id}:${x.id}`,{name:x.name,often:x.often,mood:x.
-mood??0,several,lead:theirs?fits2:mine,with:(q,lead)=>theirs?mine(q)&&may(q,lead):fits2(q)&&may(lead,q),play:async(s,who2)=>{let them=several?who2:s.invite(!0,who2)[0];them&&await(theirs?
-x.play(s,them,s.pet):x.play(s,void 0,them))}}]}))),MOODS={party:1,heroes:1,snow:1,campfire:2,tower:1,lullaby:1,chase:-2,wake:-2,fish:-2},LONGEST=75e3,NEAR=380,TRY=.4,pickBy=(l,weight)=>{
-let n=Math.random()*l.reduce((sum,x)=>sum+weight(x),0);return l.find(x=>(n-=weight(x))<0)??l[0]},Together=class{book=new Map;constructor(world){this.world=world,this.dangers=new Set,
-this.ice=new Ice(world),this.brought=brought(world.packs),this.score=new Map}know(){this.brought=brought(this.world.packs)}scene(id2){return SCENES[id2]||this.brought.get(id2)}nameOf(id2){
-return this.brought.get(id2)?.name}others(lead,asked=!1){let w=this.world;return w.pets.filter(p=>p!==lead&&!p.held&&!p.air&&!p.silent&&p.status==="idle"&&w.standing(p).some(s=>s.key===
-lead.key)&&(asked?!["held","drop","thrown"].includes(p.busy):!BUSY2.includes(p.busy)&&!p.asleep&&p.key===lead.key))}get choices(){let s=this.world.settings;return Object.keys(GROUP).
-filter(k=>k!=="snow"||s.season&&isWinter(new Date))}scenes(ids=this.world.pets.map(p=>p.id)){return ids.length<2?[]:[...this.choices,...Object.keys(SCENES),...this.brought.keys(),"\
-steal"].filter(id2=>GROUP[id2]||this.possible(id2,ids))}tie(a2,b){let n=bondOf(this.world.save,pair(a2,b));return n>=FRIENDS?"friends":n<=RIVALS?"rivals":""}mood(p,q){return bondOf(
-this.world.save,pair(p.id,q.id))}bond(p,q,n){if(!n||p===q)return;let w=this.world,k=pair(p.id,q.id),was=bondOf(w.save,k),is=clamp(was+n,-BOND,BOND)||(k in BORN?Math.sign(n):0);if(is?
-w.save.bonds[k]=is:delete w.save.bonds[k],is>=FRIENDS&&was<FRIENDS)for(let x of[p,q])w.count(x,"friend");w.store()}after(id2,lead,pets){let n=this.scene(id2)?.mood??MOODS[id2]??0;for(let q of pets)
-this.bond(lead,q,n),n<0&&this.tricked(lead)}tricked(p){this.score.set(p.id,(this.score.get(p.id)||0)+1),this.last=p.id}culprit(){let l=this.world.pets,worst=p=>(this.score.get(p.id)?
-1e3+(p.id===this.last?1e3:0):0)+(p.pack.pranks?.chase?100:0)+l.length-l.indexOf(p);return l.reduce((a2,b)=>worst(b)>worst(a2)?b:a2,l[0])}even(q){this.score.delete(q.id)}any(lead){let l=this.
-others(lead),{odds}=this.world;if(!l.length||odds.lead===lead.id)return!1;let can2=id3=>this.ready(id3,lead),close=l.some(q=>this.mood(lead,q)>=FRIENDS),sour=l.some(q=>this.mood(lead,
-q)<=RIVALS),fed=l.some(q=>q===this.culprit()&&(this.score.get(q.id)||0)>=2),wish=[...Object.entries(lead.pack.pranks||{}).map(([id3,k])=>[id3,id3==="wake"?0:k*4]),["revenge",fed?30:
-0],["share",close?8:sour?5:2],["sit",close?8:0],["huff",sour?8:0],...["hide","goal","copy","band","photo","yawn"].map(id3=>[id3,3]),...["behind","shove"].map(id3=>[id3,sour?6:2]),[
-"ice",3],["carol",isChristmas(new Date)&&this.world.settings.season?9:0],...[...this.brought].map(([id3,x])=>[id3,x.lead(lead)?x.often*2:0])].filter(([id3,k])=>k>0&&can2(id3));wish.
-push(["",5],...this.choices.filter(id3=>!WHOLE.includes(id3)||can2(id3)).map(id3=>[id3,2]));let[id2]=pickBy(odds.fresh("scene:",wish,x=>x[0]),x=>x[1]);return id2?this.play(id2,lead):
-this.world.meet(),this.world.pets.some(p=>p.busy&&(p===lead||!id2&&l.includes(p)))?(odds.lead=lead.id,odds.took("scene","scene:"+id2),!0):!1}rouse(lead){return!lead.pack.pranks?.wake||
-this.world.odds.t<(this.roused||0)||!this.ready("wake",lead)?!1:(this.roused=this.world.odds.t+WAKE.minutes*60*this.world.odds.busy,Math.random()<WAKE.chance&&this.play("wake",lead),
-lead.busy==="group")}ready(id2,lead,asked=!1){if(id2==="steal")return this.world.pets.length>1;let make=this.scene(id2);return(make?.whole||WHOLE.includes(id2))&&!asked&&this.world.
-pets.some(p=>p.air||BUSY2.includes(p.busy))?!1:make?(lead?[lead]:this.world.pets).some(p=>!p.held&&make.lead(p)&&this.partners(id2,p,asked).length>0):!!GROUP[id2]&&!!lead&&this.others(
-lead,asked).length>0}possible(id2,ids){if(id2==="steal")return ids.length>1;let make=this.scene(id2),l=this.world.packs.filter(p=>ids.includes(p.id)).map(pack=>({pack}));return l.some(
-p=>make.lead(p)&&l.some(q=>q!==p&&(!make.with||make.with(q,p))))}partners(id2,lead,asked){let make=this.scene(id2);return(make.sleepers&&!asked?this.asleep(lead):this.others(lead,asked)).
-filter(p=>!make.with||make.with(p,lead))}asleep(lead){return this.world.pets.filter(p=>p!==lead&&p.asleep&&!p.roof&&!p.held&&p.key===lead.key)}play(id2,lead,asked=!1){if(id2==="ste\
-al")return this.steal(lead,asked);if(this.scene(id2))return this.prank(id2,lead,asked);!GROUP[id2]||this.world.still||!lead||lead.go(async()=>{await lead.down(),lead.cast=lead;let s=lead.
-scene=new Scene(lead);s.asked=asked;let l=WHOLE.includes(id2)?await this.everybody(s):s.invite(asked);l.length&&(await s.gather(l),await s._(Promise.race([GROUP[id2](s,l),s.wait(LONGEST)])),
-this.after(id2,lead,l.map(g=>g.pet)),lead.scene.close(),await lead.settle())},"group")}start(id2,lead){this.play(id2,GROUP[id2]||this.scene(id2)&&this.ready(id2,lead,!0)?lead:null,
-!0)}prank(id2,lead,asked=!1){lead||=one(this.world.pets.filter(p=>this.ready(id2,p,asked))),!(!lead||this.world.still||!this.ready(id2,lead,asked))&&lead.go(async()=>{await lead.down(),
-lead.cast=lead,await this.act(id2,lead.scene=new Scene(lead),asked),lead.scene?.close(),await lead.settle()},"group")}async act(id2,s,asked){let make=this.scene(id2);s.asked=asked,
-make.whole&&(asked=!0,await this.land(s));let l=this.partners(id2,s.pet,asked);if(!l.length)return;let n=make.mood??MOODS[id2]??0,who2=make.several?s.invite(asked):pickBy(l,q=>Math.
-max(1,6+Math.sign(n)*this.mood(s.pet,q)));await s._(Promise.race([make.play(s,who2),s.wait(LONGEST)])),this.after(id2,s.pet,make.several?who2.map(g=>g.pet).filter(q=>!make.with||make.
-with(q,s.pet)):[who2])}async land(s){this.hush=s;let up=p=>p!==s.pet&&(p.air||["held","drop","thrown"].includes(p.busy));for(let i=0;i<30&&this.world.pets.some(up);i++)await s.wait(
-100)}async everybody(s){return await this.land(s),s.invite(!0)}guests(lead,asked,only2){return this.others(lead,asked).filter(p=>!only2||p===only2).map(p=>new Guest(p,lead))}stage(lead,wide2){
-let here=lead.ground,size2=s=>s.x1-s.x0;if(size2(here)>=wide2*.9)return here;let l=this.world.reach(lead).filter(s=>!s.hang&&!s.high&&size2(s)>size2(here));return l.filter(s=>size2(
-s)>=wide2*.9).sort((a2,b)=>Math.abs(a2.y-here.y)-Math.abs(b.y-here.y))[0]||l.sort((a2,b)=>size2(b)-size2(a2))[0]||here}async gather(stage2,guests,free2=0){let lead=stage2.pet,all2=[
-lead,...guests.map(g=>g.pet)].sort((a2,b)=>a2.x-b.x),wide2=all2.reduce((n,p)=>n+p.half*2.7,free2),s=this.stage(lead,wide2),k=Math.min(1,(s.x1-s.x0)/wide2),x=clamp(lead.x-wide2*k/2,
-s.x0,Math.max(s.x0,s.x1-wide2*k)),spots2=new Map;for(let p of all2)spots2.set(p,x+p.half*1.35*k),x+=(p.half*2.7+(p===lead?free2:0))*k;let mid=(s.x0+s.x1)/2,go=async p=>{let to=spots2.
-get(p);p.key!==s.key?await p.jump(s,to):await p.walk(to,"run"),p.dir=p===lead?to>mid?-1:1:to>spots2.get(lead)?-1:1,p.loop(p.idle())};await stage2.all([go(lead),...guests.map(g=>g.do(
-go))])}onStage(p,stage2){let w=this.world;w.still||this.others(p).filter(q=>Math.abs(q.x-p.x)<NEAR*w.unit+p.half+q.half).forEach((q,i)=>{(this.inMiddle(q)||Math.random()<.85)&&setTimeout(
-()=>this.watch(q,p,stage2),700+i*350+Math.random()*400)})}gape(p){let w=this.world;if(!w.still)for(let q of w.pets)q===p||q.busy||q.asleep||q.held||q.air||q.silent||q.roof||q.status!==
-"idle"||Math.abs(q.x-p.x)>NEAR*w.unit+p.half+q.half||q.go(async()=>{q.dir=p.x<q.x?-1:1,q.loop(q.pick("quiet")),await q.wait(300+Math.random()*500),await q.act(this.mood(q,p)<=RIVALS||
-Math.random()<.4?"tickle":"scared")},"watch")}show(q){return shows(this.world.pets).find(s=>s.pet.key===q.key&&!s.pet.gone)}inMiddle(q){let s=this.show(q);if(!s||s.passes||showOf(q))
-return;let pets=this.world.pets,[x0,x1]=q.range(),[a2,b]=middle(s,pets),out=outside(q,[a2,b],[x0,x1]);if(out===void 0)return;let d=out<(a2+b)/2?-1:1,free2=x=>pets.every(o=>o===q||o.
-gone||o.key!==q.key||showOf(o)&&o!==s.apart||Math.abs(o.bound-x)>(o.half+q.half)*.9);for(let x=out;x>=x0&&x<=x1;x+=d*8*this.world.unit)if(free2(x))return x;return out}seat(q,p){let room=p.
-pack.W/2*p.cell*.9+q.half,[a2,b]=q.range(),side=q.x<p.x?-1:1,free2=x=>this.world.pets.every(o=>o===q||o===p||o.gone||o.key!==q.key||Math.abs(o.bound-x)>(showOf(o)?wide(o)+q.half:(o.
-half+q.half)*.85));return Math.abs(q.x-p.x)>=room-4&&free2(q.x)?q.x:[side,-side].flatMap(k=>Array.from({length:12},(_,i)=>p.x+k*(room+i*24*this.world.unit))).filter(x=>x>=a2&&x<=b).
-find(free2)??q.x}watch(q,p,stage2){if(!stage2.open||!this.others(p).includes(q))return;let like=p.pack.crowd?.[stage2.secret?.id],mood=this.mood(q,p),look=()=>{!p.gone&&Math.abs(p.
-x-q.x)>8&&(q.dir=p.x<q.x?-1:1)};q.go(async()=>{let to=this.seat(q,p);Math.abs(to-q.x)>4&&await q.walk(to),look(),q.loop(q.pick(like==="dance"?"party":"quiet"));let mine=q.reaction(
-"secret",p,stage2.secret?.id);mine&&await q.respond(mine,p);let t0=now(),there=()=>stage2.open&&now()-t0<2e4,next=t0+1500+Math.random()*1500;for(;there();){await q.wait(200);let out=this.
-inMiddle(q);out!==void 0&&(await q.walk(out),q.loop(q.pick(like==="dance"?"party":"quiet"))),look(),!(now()<next||like==="dance")&&(next=now()+3500+Math.random()*3e3,await q.act(like===
-"laugh"?"tickle":like==="scared"?"scared":"meet"),q.loop(q.pick("quiet")))}look(),!p.gone&&mood<=RIVALS?await q.act(q.pack.states.snubbed?"snubbed":"failed"):await q.act(like==="sc\
-ared"?one(["scared","waking"]):like==="laugh"?"tickle":one(["done","tickle","thanks"])),mood>RIVALS&&Math.random()<.3&&this.bond(q,p,1);let own2=q.pack.copies?.[`${p.id}:${stage2.secret?.
-id}`];own2&&Math.random()<TRY&&await q.play(own2),await q.back()},"watch")}turns(p,egg2,asked=!1){if(egg2.on||egg2.byHand||this.world.still||p.roof)return[];let drawn2=!egg2.play||
-typeof egg2.play=="string",l=this.others(p,asked);return Object.entries(TWISTS).flatMap(([id2,t])=>(t.for?t.for.includes(`${p.id}:${egg2.id}`):drawn2)?l.filter(q=>!t.by||t.by(q)).map(
-q=>({id:id2,egg:egg2,by:q,often:t.for?1:.1})):[])}showing(p){return this.world.pets.some(q=>q!==p&&q.busy==="secret"&&q.key===p.key&&Math.abs(q.x-p.x)<NEAR*1.5*this.world.unit+p.half+
-q.half)}turn(p,eggs){let{odds}=this.world;if(!odds.due("steal"))return null;let l=eggs.flatMap(egg2=>this.turns(p,egg2)),others=l.filter(x2=>x2.by.id!==this.thief),x=this.whose(p,others.
-length?others:l);return x?(this.thief=x.by.id,odds.took("steal"),x):null}chance(p,egg2){let l=this.turns(p,egg2);return l.length&&Math.random()<=TRY*Math.max(...l.map(x=>x.often))?
-this.whose(p,l):null}whose(p,l){return l.length&&pickBy(l,x=>x.often*(2-Math.sign(this.mood(p,x.by))))}async twist(stage2,{id:id2,egg:egg2,by}){let p=stage2.pet,[g]=stage2.invite(!0,
-by);if(!g)return!1;p.cast=p,stage2.thief=by;let[a2,b]=p.range(),others=this.world.pets.filter(q=>q!==p&&q!==by&&!q.gone&&q.on===p.key),wide2=Math.min(p.half+by.half*2+34*this.world.
-unit,(b-a2-others.reduce((n,q)=>n+q.half*2,0))/2);return wide2>p.half&&aside(stage2,p.x-wide2,p.x+wide2),await stage2._(Promise.race([TWISTS[id2].play(stage2,g,egg2.play||egg2.id),
-stage2.wait(LONGEST)])),this.world.count(by,"stage"),TWISTS[id2].nice||(this.bond(p,by,-1),this.tricked(by)),!0}steal(star,asked=!0){let l=this.world.pets.filter(p=>(!star||p===star)&&
-!p.held).flatMap(p=>p.pack.secrets.filter(egg2=>!p.muted(egg2.id)).flatMap(egg2=>this.turns(p,egg2,asked).map(x2=>({...x2,star:p}))));if(!l.length)return;let kinds=[...new Set(l.map(
-x2=>x2.id))],kind=one(kinds.filter(k=>k!==this.stole))||kinds[0],x=one(l.filter(y=>y.id===kind));this.stole=kind,x.star.secret(x.egg.id,x)}danger({from,surface,x,half,luck=.35}){let h={
-from,surface,at:x,half,luck,x:x(),v:0,dir:0,on:!0,t:now(),seen:new Set};return this.dangers.add(h),()=>{h.on=!1,this.dangers.delete(h)}}step(t){let w=this.world;this.ice.step(t);for(let h of this.
-dangers){let x=h.at(),dt=(t-h.t)/1e3;if(!(!Number.isFinite(x)||dt<=0)&&(h.v=h.v*.7+.3*(x-h.x)/dt,h.x=x,h.t=t,!(Math.abs(h.v)<30))){h.dir=Math.sign(h.v);for(let l of w.littles)!l.lift&&
-!l.leaving&&!h.seen.has(l)&&Math.abs(l.x-x)<h.half*1.6&&!l.scene&&(h.seen.add(l),l.hop(h.half*2.2));for(let q of w.things.set)q.surface===h.surface&&!h.seen.has(q)&&Math.abs(q.x-x)<
-h.half&&(h.seen.add(q),w.things.kick(q,h.dir*rnd6(120,420),rnd6(380,620)));for(let p of w.pets){let far=(p.x-x)*h.dir-h.half-p.half;p===h.from||h.seen.has(p)||p.key!==h.surface||p.
-roof||p.held||p.air||p.silent||far<-h.half||["held","drop","thrown","secret","group"].includes(p.busy)||(h.seen.add(p),p.go(async()=>{await this.dodge(p,h),await p.back()},"danger"))}}}}async dodge(p,h){
-let u=this.world.unit,P=p.pack,far=()=>(p.x-h.x)*h.dir-h.half-p.half*.8,close=()=>!h.on||far()<Math.max(6*u,Math.abs(h.v)*.12);p.hush(),p.dir=-h.dir,p.loop(p.pick("scared"));let nerve=rnd6(
-50,130)*u;if(await p.every(()=>!h.on||far()<nerve),h.on){let m=P.moves.flee||P.moves.run||P.moves.walk,end=()=>p.range()[h.dir>0?1:0];Math.abs(end()-p.x)>12&&(p.dir=h.dir,p.loop(m.
-id,{rate:m.rate}),await p.each(n=>{let left=end()-p.x;return p.x+=Math.sign(left)*Math.min(Math.abs(left),m.speed*p.cell*Math.min(n,4)),close()||Math.abs(end()-p.x)<1}),close()||(p.
-dir=-h.dir,p.loop(p.pick("scared")))),await p.every(close)}if(h.on){if(Math.random()<h.luck){await this.bowl(p,h.dir);return}await this.over(p,h),p.dir=h.dir,await p.act("meet")}}async over(p,h){
-let u=this.world.unit,y=p.y,ms=clamp((h.half+p.half)*2/Math.max(120,Math.abs(h.v))*1e3+200,520,1300),high=h.half*2+16*u,key=p.key;p.air=!0,p.on="",p.loop(p.flies?p.pack.moves.fly.id:
-p.pick("air")),await p.over(ms,t=>{p.y=y-high*Math.min(1,hill(t)*1.25)}),p.land(this.world.surface(key)||p.fallback(),p.x),await p.touch()}async bowl(p,dir){let u=this.world.unit,x0=p.
-x,flat=p.pack.states.flat&&Math.random()<.5;p.dir=-dir,flat||p.over(520,t=>{p.x=clamp(x0+dir*34*u*ease(t),...p.range())}),await p.act(flat?"flat":p.pack.states.faint?"faint":"faile\
-d"),this.world.count(p,"bowled"),!(flat||!p.pack.states.faint)&&(await p.wait(rnd6(700,1800)),await p.act("revive"))}fiddle(p,t){if(!t.live||t.by)return;let w=this.world,owner=t.pet,
-free2=q=>!q.dead&&!BUSY2.includes(q.busy)&&!q.asleep&&!q.held&&!q.air&&!q.roof&&q.status==="idle"&&q.key===t.surface;p.go(async()=>{let s=w.surface(t.surface);await p.down(),s&&p.key!==
-s.key&&await p.jump(s);let side=p.x<t.x?-1:1;if(await p.walk(t.x+side*(p.half+4*w.unit)),!(!t.live||t.by))if(p.dir=t.x>p.x?1:-1,Math.random()<(p.pack.steals??.3))await this.grab(p,
-t,owner,free2);else{let to=free2(owner)&&owner!==p&&Math.sign(owner.x-t.x)||p.dir;if(to!==p.dir&&(await p.walk(t.x-to*(p.half+4*w.unit)),p.dir=to),!t.live)return;let kick=p.act("ki\
-ck",{rate:1.4});await p.wait(220);let far=owner!==p&&owner.key===t.surface?Math.abs(owner.x-t.x):rnd6(80,200);w.things.kick(t,to*clamp(far*1.5,120,620),rnd6(380,520)),await kick,owner!==
-p&&free2(owner)&&t.live&&owner.use(t)}})}async grab(p,t,owner,free2){this.bond(p,owner,-1);let w=this.world,item=borrow(p.pack,t.pet.pack,t.thing.id);if(item){let side=p.x<t.x?-1:1,
-[l,r2]=p.range(),there=k2=>t.x+k2*p.lays,fits2=k2=>there(k2)>=l&&there(k2)<=r2,same3=k2=>(p.pack.turn==="flip"&&-k2!==p.pack.faces)==!!t.flip,k=[-1,1].sort((a3,b2)=>fits2(b2)-fits2(
-a3)||same3(b2)-same3(a3)||(b2===side)-(a3===side))[0];if(await p.walk(there(k)),!t.live||t.by)return;p.dir=-k}let[a2,b]=p.range(),to=p.x-a2>b-p.x?a2:b,chased=owner!==p&&free2(owner);
-t.by=p,w.things.set.delete(t),w.things.set.add(t),p.hush(),item&&(t.drawn=item,await p.act("take",{item,rate:1.5}),p.item=item);let caught=!1;chased&&owner.go(async()=>{owner.dir=Math.
-sign(p.x-owner.x)||1,await owner.act("scared",{rate:1.5});let m2=owner.pack.moves.run||owner.pack.moves.walk;owner.loop(m2.id,{rate:(m2.rate||1)*1.25}),await owner.each(n=>{let d=p.
-x-owner.x,gap=(owner.half+p.half)*.9;return owner.dir=Math.sign(d)||1,Math.abs(d)<=gap+1||t.by!==p?!0:(owner.x=clamp(owner.x+owner.dir*Math.min(Math.abs(d)-gap,m2.speed*owner.cell*
-1.25*Math.min(n,4)),...owner.range()),owner.x===owner.range()[owner.dir>0?1:0])}),caught=!0,await owner.wait(500),t.live&&owner.use(t)});let{sneak,run,walk,carry}=p.pack.moves,m=item?
-carry:sneak||walk;await p.stride(to,chased?item?{...carry,rate:2}:run||m:m),item&&p.loop(carry.id,{item,rate:.01});for(let i=0;chased&&i<40&&!caught;i++)await p.wait(100);item&&!caught&&
-await p.act("give",{item,rate:1.3}),this.put(t,item&&!caught),await p.act(caught?"scared":"tickle")}put(t,down2){let p=t.by;if(!p)return;let[x,y]=t.drawn?holds(p):mouth(p);t.by=null,
-t.surface=p.shelf().key,t.x=down2?p.x+p.dir*p.lays:x,t.alt=down2?0:Math.max(1,p.y-y-t.h*this.world.unit/2),t.v=0,t.drawn&&(p.player.opts.item===t.drawn&&(p.player.opts={...p.player.
-opts,item:"nothing"},p.player.redraw=!0),p.item===t.drawn&&(p.item=null),!down2&&lies(p.pack,t.thing.id)&&!this.world.still&&t.c.animate?.([{rotate:p.dir*90+"deg"},{rotate:"0deg"}],
-{duration:220,easing:"ease-in"}),t.drawn="")}};var RISE=150,LONG=48,hump=(x,high)=>Math.round(high*(.5+.5*Math.sin(x/LONG*2*Math.PI)*.7+.15*Math.sin(x/LONG*6*Math.PI))),DEPTHS=["#7cc4ee6e","#5aa6e472","#3f86d478","#2f6bbe80","#\
+q.pack.costume);let long=Math.min(...q.pack.states.hero.map(id2=>q.pack.total(id2)/q.pack.fps(id2)));await q.act("hero",long<1.6?{cycles:Math.ceil(2.6/long)}:{}),poof2(s,q),q.costume()};
+await(g?g.do(show2,12e3):s._(show2(p)))});await s.all(each),s.shade(0);for(let p of all2)s.world.count(p,"heroes")},race:async(s,l)=>{let p0=s.pet,{x0,x1}=s.ground,left=p0.x-x0>x1-
+p0.x,d=left?-1:1,u=s.u,all2=[p0,...l.map(g=>g.pet)].sort((a2,b)=>b.high-a2.high),n=all2.length,step2=clamp(Math.min(s.ground.y*.26,s.ground.y-all2[0].high*1.3)/n,0,8*u),runs4=q=>q.
+pack.moves.run||q.pack.moves.walk,nose=new Map(all2.map(q=>[q,(q.dir=d,q.front(runs4(q).id,0))])),tail=Math.max(...all2.map(q=>q.half+nose.get(q))),from=(left?x1:x0)+d*tail,lean2=i=>d*
+(n-1-i)*step2*.9,goal=(left?x0:x1)-d*Math.min((x1-x0)*.3,60*u+step2*n),tell=(p,fn)=>{let g=l.find(q=>q.pet===p);return g?g.do(fn,15e3):s._(fn(p))},deep=step2*(n-1)+3*u,track=s.box(
+x0,s.ground.y-deep,x1-x0,deep,"z-index:0;overflow:hidden").el.appendChild(el("div","pxm-track"));track.style.setProperty("--lane",step2+"px");for(let x of[from,goal]){let e2=track.
+appendChild(el("div","pxm-line"));e2.style.transform=`skewX(${-d*42}deg)`,e2.style.left=x-x0-1.5*u+"px",e2.style.width=3*u+"px"}await s.all(all2.map((p,i)=>tell(p,async q=>{q.row=i+
+1,q.over(700,t=>q.lane=-step2*(n-1-i)*t),await q.walk(from+lean2(i)-d*nose.get(q),"run"),q.dir=d,q.loop(q.idle())})));let bird=referee(s),cheat=cheater(all2,s),out=null;bird&&await bird.
+come(from+d*34*u,s.ground.y-all2[0].high*1.15-10*u);for(let n2 of["3","2","1"]){if(n2==="1"&&cheat){let start=q=>from+lean2(all2.indexOf(q))-d*nose.get(q);await tell(cheat,async q=>{
+let m=runs4(q);if(await q.stride(start(q)+d*80*u,{...m,rate:(m.rate||1)*2}),bird)return q.loop(q.pick("quiet"));await q.wait(700),await q.act(q.has("shout")?"shout":"failed",{rate:1.5})}),
+await bird?.foul(cheat,tell)?(out=cheat,tell(cheat,async q=>{let was=q.lane;q.over(500,t=>q.lane=was*(1-t)),await q.walk(clamp(from-d*q.half*2,...q.range())),q.dir=d,q.loop(sulks(q))})):
+await tell(cheat,async q=>{await q.stride(start(q),{...q.pack.moves.walk,rate:2}),q.dir=d,q.loop(q.idle())})}s.bit((x0+x1)/2,s.ground.y-p0.high*1.4,{text:n2,color:"#ffd45e",size:34,
+to:[[0,-8,1],[0,-26,0]],ms:700}),await s.wait(600)}let first=null,last=null,behind=0,falls=Math.random()<.35?one(all2.filter(q=>q!==out&&q.has("slip"))):null;await s.all(all2.filter(
+q=>q!==out).map(p=>tell(p,async q=>{let m=runs4(q),speed=m.speed*q.pack.fps(m.id)*(m.rate||1),pace={...m,rate:(m.rate||1)*(rnd6(62,82)+clamp((speed-70)*.1,-5,5))/speed},end=goal+lean2(
+all2.indexOf(q))-d*nose.get(q);q===falls&&(await q.stride(lerp(q.x,end,rnd6(.35,.65)),pace),await q.act("slip",{rate:1.7})),await q.stride(end,pace),first||s.burst(goal,q.y-q.high,
+COLOURS2,22,80,s.u*2),first||=q,last&&(behind+=(last.half+q.half)*.85),last=q;let mine=clamp((left?x0:x1)-d*(first.half+behind),...q.range()),was=q.lane;q.over(500,t=>q.lane=was*(1-
+t)),await q.stride(mine,runs4(q)),q.dir=-d,q.loop(q===first?q.pick("party"):q.idle())}))),track.classList.add("pxm-gone"),await s.all([s.wait(1300),bird?.leave()]),first&&s.world.count(
+first,"won")},snow:async(s,l)=>{let all2=[s.pet,...l.map(g=>g.pet)],tell=(p,fn)=>{let g=l.find(q=>q.pet===p);g?g.do(fn):fn(p)};for(let i=0;i<9;i++){let p=all2[i%all2.length],q=one(
+all2.filter(x=>x!==p)),d=Math.sign(q.x-p.x)||1,a2=[p.x+d*p.half*.7,p.y-p.high*.55],b=[q.x+rnd6(-8,8),q.y-q.pack.body.h*q.cell*rnd6(.4,.8)];tell(p,x=>{x.dir=d,x.loop(x.pick("kick"))}),
+await s.wait(260),s.bit(...a2,{color:"#f3f6ff",size:5*s.u,ms:460,to:Array.from({length:8},(_,k)=>{let t=(k+1)/8;return[(b[0]-a2[0])*t,(b[1]-a2[1])*t-60*hill(t)]})}),await s.wait(460),
+s.burst(...b,["#fff","#dbe8f4"],9,36,2*s.u);let x0=q.x;tell(q,x=>{x.dir=-d,x.loop(x.pick(i>5?"tickle":"scared")),x.over(160,t=>{x.x=clamp(x0+d*5*s.u*t,...x.range())})}),await s.wait(
+320)}for(let g of l)g.do(p=>p.loop(p.pick("tickle")));await s.play(s.pet.pick("tickle"))}},SCENES={...PRANKS,...PLAYS2,...PESKY,...MISCHIEF},KIND={anyone:()=>!0,everybody:()=>!0,"o\
+ne-that-flies":p=>!!p.pack.moves.fly,"one-that-hangs":p=>!!p.pack.hang,"a-heavy-one":p=>(p.pack.heavy||0)>0,"a-light-one":p=>!p.pack.heavy},brought=packs2=>new Map(packs2.flatMap(pack=>(pack.
+scenes||[]).map(x=>{let mine=p=>p.pack.id===pack.id,fits2=p=>!mine(p)&&(KIND[x.with]?.(p)??p.pack.id===x.with),theirs=x.starts==="them",several=x.with==="everybody",may=(me,q)=>!me.
+world||(!x.only||me.world.together.tie(me.id,q.id)===x.only)&&(!x.if||pack.ok(x.if,me,q));return[`${pack.id}:${x.id}`,{name:x.name,often:x.often,mood:x.mood??0,several,lead:theirs?
+fits2:mine,with:(q,lead)=>theirs?mine(q)&&may(q,lead):fits2(q)&&may(lead,q),play:async(s,who2)=>{let them=several?who2:s.invite(!0,who2)[0];them&&await(theirs?x.play(s,them,s.pet):
+x.play(s,void 0,them))}}]}))),MOODS={party:1,heroes:1,snow:1,campfire:2,tower:1,lullaby:1,chase:-2,wake:-2,fish:-2},LONGEST=75e3,NEAR=380,TRY=.4,pickBy=(l,weight)=>{let n=Math.random()*
+l.reduce((sum,x)=>sum+weight(x),0);return l.find(x=>(n-=weight(x))<0)??l[0]},Together=class{book=new Map;constructor(world){this.world=world,this.dangers=new Set,this.ice=new Ice(world),
+this.brought=brought(world.packs),this.score=new Map}know(){this.brought=brought(this.world.packs)}scene(id2){return SCENES[id2]||this.brought.get(id2)}nameOf(id2){return this.brought.
+get(id2)?.name}others(lead,asked=!1){let w=this.world;return w.pets.filter(p=>p!==lead&&!p.held&&!p.air&&!p.silent&&p.status==="idle"&&w.standing(p).some(s=>s.key===lead.key)&&(asked?
+!["held","drop","thrown"].includes(p.busy):!BUSY2.includes(p.busy)&&!p.asleep&&p.key===lead.key))}get choices(){let s=this.world.settings;return Object.keys(GROUP).filter(k=>k!=="s\
+now"||s.season&&isWinter(new Date))}scenes(ids=this.world.pets.map(p=>p.id)){return ids.length<2?[]:[...this.choices,...Object.keys(SCENES),...this.brought.keys(),"steal"].filter(id2=>GROUP[id2]||
+this.possible(id2,ids))}tie(a2,b){let n=bondOf(this.world.save,pair(a2,b));return n>=FRIENDS?"friends":n<=RIVALS?"rivals":""}mood(p,q){return bondOf(this.world.save,pair(p.id,q.id))}bond(p,q,n){
+if(!n||p===q)return;let w=this.world,k=pair(p.id,q.id),was=bondOf(w.save,k),is=clamp(was+n,-BOND,BOND)||(k in BORN?Math.sign(n):0);if(is?w.save.bonds[k]=is:delete w.save.bonds[k],is>=
+FRIENDS&&was<FRIENDS)for(let x of[p,q])w.count(x,"friend");w.store()}after(id2,lead,pets){let n=this.scene(id2)?.mood??MOODS[id2]??0;for(let q of pets)this.bond(lead,q,n),n<0&&this.
+tricked(lead)}tricked(p){this.score.set(p.id,(this.score.get(p.id)||0)+1),this.last=p.id}culprit(){let l=this.world.pets,worst=p=>(this.score.get(p.id)?1e3+(p.id===this.last?1e3:0):
+0)+(p.pack.pranks?.chase?100:0)+l.length-l.indexOf(p);return l.reduce((a2,b)=>worst(b)>worst(a2)?b:a2,l[0])}even(q){this.score.delete(q.id)}any(lead){let l=this.others(lead),{odds}=this.
+world;if(!l.length||odds.lead===lead.id)return!1;let can2=id3=>this.ready(id3,lead),close=l.some(q=>this.mood(lead,q)>=FRIENDS),sour=l.some(q=>this.mood(lead,q)<=RIVALS),fed=l.some(
+q=>q===this.culprit()&&(this.score.get(q.id)||0)>=2),wish=[...Object.entries(lead.pack.pranks||{}).map(([id3,k])=>[id3,id3==="wake"?0:k*4]),["revenge",fed?30:0],["share",close?8:sour?
+5:2],["sit",close?8:0],["huff",sour?8:0],...["hide","goal","copy","band","photo","yawn"].map(id3=>[id3,3]),...["behind","shove"].map(id3=>[id3,sour?6:2]),["ice",3],["carol",isChristmas(
+new Date)&&this.world.settings.season?9:0],...[...this.brought].map(([id3,x])=>[id3,x.lead(lead)?x.often*2:0])].filter(([id3,k])=>k>0&&can2(id3));wish.push(["",5],...this.choices.filter(
+id3=>!WHOLE.includes(id3)||can2(id3)).map(id3=>[id3,2]));let[id2]=pickBy(odds.fresh("scene:",wish,x=>x[0]),x=>x[1]);return id2?this.play(id2,lead):this.world.meet(),this.world.pets.
+some(p=>p.busy&&(p===lead||!id2&&l.includes(p)))?(odds.lead=lead.id,odds.took("scene","scene:"+id2),!0):!1}rouse(lead){return!lead.pack.pranks?.wake||this.world.odds.t<(this.roused||
+0)||!this.ready("wake",lead)?!1:(this.roused=this.world.odds.t+WAKE.minutes*60*this.world.odds.busy,Math.random()<WAKE.chance&&this.play("wake",lead),lead.busy==="group")}ready(id2,lead,asked=!1){
+if(id2==="steal")return this.world.pets.length>1;let make=this.scene(id2);return(make?.whole||WHOLE.includes(id2))&&!asked&&this.world.pets.some(p=>p.air||BUSY2.includes(p.busy))?!1:
+make?(lead?[lead]:this.world.pets).some(p=>!p.held&&make.lead(p)&&this.partners(id2,p,asked).length>0):!!GROUP[id2]&&!!lead&&this.others(lead,asked).length>0}possible(id2,ids){if(id2===
+"steal")return ids.length>1;let make=this.scene(id2),l=this.world.packs.filter(p=>ids.includes(p.id)).map(pack=>({pack}));return l.some(p=>make.lead(p)&&l.some(q=>q!==p&&(!make.with||
+make.with(q,p))))}partners(id2,lead,asked){let make=this.scene(id2);return(make.sleepers&&!asked?this.asleep(lead):this.others(lead,asked)).filter(p=>!make.with||make.with(p,lead))}asleep(lead){
+return this.world.pets.filter(p=>p!==lead&&p.asleep&&!p.roof&&!p.held&&p.key===lead.key)}play(id2,lead,asked=!1){if(id2==="steal")return this.steal(lead,asked);if(this.scene(id2))return this.
+prank(id2,lead,asked);!GROUP[id2]||this.world.still||!lead||lead.go(async()=>{await lead.down(),lead.cast=lead;let s=lead.scene=new Scene(lead);s.asked=asked;let l=WHOLE.includes(id2)?
+await this.everybody(s):s.invite(asked);l.length&&(await s.gather(l),await s._(Promise.race([GROUP[id2](s,l),s.wait(LONGEST)])),this.after(id2,lead,l.map(g=>g.pet)),lead.scene.close(),
+await lead.settle())},"group")}start(id2,lead){this.play(id2,GROUP[id2]||this.scene(id2)&&this.ready(id2,lead,!0)?lead:null,!0)}prank(id2,lead,asked=!1){lead||=one(this.world.pets.
+filter(p=>this.ready(id2,p,asked))),!(!lead||this.world.still||!this.ready(id2,lead,asked))&&lead.go(async()=>{await lead.down(),lead.cast=lead,await this.act(id2,lead.scene=new Scene(
+lead),asked),lead.scene?.close(),await lead.settle()},"group")}async act(id2,s,asked){let make=this.scene(id2);s.asked=asked,make.whole&&(asked=!0,await this.land(s));let l=this.partners(
+id2,s.pet,asked);if(!l.length)return;let n=make.mood??MOODS[id2]??0,who2=make.several?s.invite(asked):pickBy(l,q=>Math.max(1,6+Math.sign(n)*this.mood(s.pet,q)));await s._(Promise.race(
+[make.play(s,who2),s.wait(LONGEST)])),this.after(id2,s.pet,make.several?who2.map(g=>g.pet).filter(q=>!make.with||make.with(q,s.pet)):[who2])}async land(s){this.hush=s;let up=p=>p!==
+s.pet&&(p.air||["held","drop","thrown"].includes(p.busy));for(let i=0;i<30&&this.world.pets.some(up);i++)await s.wait(100)}async everybody(s){return await this.land(s),s.invite(!0)}guests(lead,asked,only2){
+return this.others(lead,asked).filter(p=>!only2||p===only2).map(p=>new Guest(p,lead))}stage(lead,wide2){let here=lead.ground,size2=s=>s.x1-s.x0;if(size2(here)>=wide2*.9)return here;
+let l=this.world.reach(lead).filter(s=>!s.hang&&!s.high&&size2(s)>size2(here));return l.filter(s=>size2(s)>=wide2*.9).sort((a2,b)=>Math.abs(a2.y-here.y)-Math.abs(b.y-here.y))[0]||l.
+sort((a2,b)=>size2(b)-size2(a2))[0]||here}async gather(stage2,guests,free2=0){let lead=stage2.pet,all2=[lead,...guests.map(g=>g.pet)].sort((a2,b)=>a2.x-b.x),wide2=all2.reduce((n,p)=>n+
+p.half*2.7,free2),s=this.stage(lead,wide2),k=Math.min(1,(s.x1-s.x0)/wide2),x=clamp(lead.x-wide2*k/2,s.x0,Math.max(s.x0,s.x1-wide2*k)),spots2=new Map;for(let p of all2)spots2.set(p,
+x+p.half*1.35*k),x+=(p.half*2.7+(p===lead?free2:0))*k;let mid=(s.x0+s.x1)/2,go=async p=>{let to=spots2.get(p);p.key!==s.key?await p.jump(s,to):await p.walk(to,"run"),p.dir=p===lead?
+to>mid?-1:1:to>spots2.get(lead)?-1:1,p.loop(p.idle())};await stage2.all([go(lead),...guests.map(g=>g.do(go))])}onStage(p,stage2){let w=this.world;w.still||this.others(p).filter(q=>Math.
+abs(q.x-p.x)<NEAR*w.unit+p.half+q.half).forEach((q,i)=>{(this.inMiddle(q)||Math.random()<.85)&&setTimeout(()=>this.watch(q,p,stage2),700+i*350+Math.random()*400)})}gape(p){let w=this.
+world;if(!w.still)for(let q of w.pets)q===p||q.busy||q.asleep||q.held||q.air||q.silent||q.roof||q.status!=="idle"||Math.abs(q.x-p.x)>NEAR*w.unit+p.half+q.half||q.go(async()=>{q.dir=
+p.x<q.x?-1:1,q.loop(q.pick("quiet")),await q.wait(300+Math.random()*500),await q.act(this.mood(q,p)<=RIVALS||Math.random()<.4?"tickle":"scared")},"watch")}show(q){return shows(this.
+world.pets).find(s=>s.pet.key===q.key&&!s.pet.gone)}inMiddle(q){let s=this.show(q);if(!s||s.passes||showOf(q))return;let pets=this.world.pets,[x0,x1]=q.range(),[a2,b]=middle(s,pets),
+out=outside(q,[a2,b],[x0,x1]);if(out===void 0)return;let d=out<(a2+b)/2?-1:1,free2=x=>pets.every(o=>o===q||o.gone||o.key!==q.key||showOf(o)&&o!==s.apart||Math.abs(o.bound-x)>(o.half+
+q.half)*.9);for(let x=out;x>=x0&&x<=x1;x+=d*8*this.world.unit)if(free2(x))return x;return out}seat(q,p){let room=p.pack.W/2*p.cell*.9+q.half,[a2,b]=q.range(),side=q.x<p.x?-1:1,free2=x=>this.
+world.pets.every(o=>o===q||o===p||o.gone||o.key!==q.key||Math.abs(o.bound-x)>(showOf(o)?wide(o)+q.half:(o.half+q.half)*.85));return Math.abs(q.x-p.x)>=room-4&&free2(q.x)?q.x:[side,
+-side].flatMap(k=>Array.from({length:12},(_,i)=>p.x+k*(room+i*24*this.world.unit))).filter(x=>x>=a2&&x<=b).find(free2)??q.x}watch(q,p,stage2){if(!stage2.open||!this.others(p).includes(
+q))return;let like=p.pack.crowd?.[stage2.secret?.id],mood=this.mood(q,p),look=()=>{!p.gone&&Math.abs(p.x-q.x)>8&&(q.dir=p.x<q.x?-1:1)};q.go(async()=>{let to=this.seat(q,p);Math.abs(
+to-q.x)>4&&await q.walk(to),look(),q.loop(q.pick(like==="dance"?"party":"quiet"));let mine=q.reaction("secret",p,stage2.secret?.id);mine&&await q.respond(mine,p);let t0=now(),there=()=>stage2.
+open&&now()-t0<2e4,next=t0+1500+Math.random()*1500;for(;there();){await q.wait(200);let out=this.inMiddle(q);out!==void 0&&(await q.walk(out),q.loop(q.pick(like==="dance"?"party":"\
+quiet"))),look(),!(now()<next||like==="dance")&&(next=now()+3500+Math.random()*3e3,await q.act(like==="laugh"?"tickle":like==="scared"?"scared":"meet"),q.loop(q.pick("quiet")))}look(),
+!p.gone&&mood<=RIVALS?await q.act(q.pack.states.snubbed?"snubbed":"failed"):await q.act(like==="scared"?one(["scared","waking"]):like==="laugh"?"tickle":one(["done","tickle","thank\
+s"])),mood>RIVALS&&Math.random()<.3&&this.bond(q,p,1);let own2=q.pack.copies?.[`${p.id}:${stage2.secret?.id}`];own2&&Math.random()<TRY&&await q.play(own2),await q.back()},"watch")}turns(p,egg2,asked=!1){
+if(egg2.on||egg2.byHand||this.world.still||p.roof)return[];let drawn2=egg2.like||!egg2.play||typeof egg2.play=="string",l=this.others(p,asked);return(egg2.stolen?l.filter(q=>KIND[egg2.
+stolen.by]?.(q)??q.pack.id===egg2.stolen.by).map(q=>({id:"own",egg:egg2,by:q,often:egg2.stolen.often})):[]).concat(Object.entries(TWISTS).flatMap(([id2,t])=>(t.for?t.for.includes(`${p.
+id}:${egg2.id}`):drawn2)?l.filter(q=>!t.by||t.by(q)).map(q=>({id:id2,egg:egg2,by:q,often:t.for?1:.1})):[]))}showing(p){return this.world.pets.some(q=>q!==p&&q.busy==="secret"&&q.key===
+p.key&&Math.abs(q.x-p.x)<NEAR*1.5*this.world.unit+p.half+q.half)}turn(p,eggs){let{odds}=this.world;if(!odds.due("steal"))return null;let l=eggs.flatMap(egg2=>this.turns(p,egg2)),others=l.
+filter(x2=>x2.by.id!==this.thief),x=this.whose(p,others.length?others:l);return x?(this.thief=x.by.id,odds.took("steal"),x):null}chance(p,egg2){let l=this.turns(p,egg2);return l.length&&
+Math.random()<=TRY*Math.max(...l.map(x=>x.often))?this.whose(p,l):null}whose(p,l){return l.length&&pickBy(l,x=>x.often*(2-Math.sign(this.mood(p,x.by))))}async twist(stage2,{id:id2,
+egg:egg2,by}){let p=stage2.pet,how=id2==="own"?egg2.stolen:TWISTS[id2],[g]=stage2.invite(!0,by);if(!g)return!1;p.cast=p,stage2.thief=by;let[a2,b]=p.range(),others=this.world.pets.filter(
+q=>q!==p&&q!==by&&!q.gone&&q.on===p.key),wide2=Math.min(p.half+by.half*2+34*this.world.unit,(b-a2-others.reduce((n,q)=>n+q.half*2,0))/2);return wide2>p.half&&aside(stage2,p.x-wide2,
+p.x+wide2),id2==="own"&&stage2.enter(by),await stage2._(Promise.race([how.play(stage2,g,egg2.like||egg2.play||egg2.id),stage2.wait(LONGEST)])),this.world.count(by,"stage"),how.nice||
+(this.bond(p,by,-1),this.tricked(by)),!0}steal(star,asked=!0){let l=this.world.pets.filter(p=>(!star||p===star)&&!p.held).flatMap(p=>p.pack.secrets.filter(egg2=>!p.muted(egg2.id)).
+flatMap(egg2=>this.turns(p,egg2,asked).map(x2=>({...x2,star:p}))));if(!l.length)return;let kinds=[...new Set(l.map(x2=>x2.id))],kind=one(kinds.filter(k=>k!==this.stole))||kinds[0],
+x=one(l.filter(y=>y.id===kind));this.stole=kind,x.star.secret(x.egg.id,x)}danger({from,surface,x,half,luck=.35}){let h={from,surface,at:x,half,luck,x:x(),v:0,dir:0,on:!0,t:now(),seen:new Set};
+return this.dangers.add(h),()=>{h.on=!1,this.dangers.delete(h)}}step(t){let w=this.world;this.ice.step(t);for(let h of this.dangers){let x=h.at(),dt=(t-h.t)/1e3;if(!(!Number.isFinite(
+x)||dt<=0)&&(h.v=h.v*.7+.3*(x-h.x)/dt,h.x=x,h.t=t,!(Math.abs(h.v)<30))){h.dir=Math.sign(h.v);for(let l of w.littles)!l.lift&&!l.leaving&&!h.seen.has(l)&&Math.abs(l.x-x)<h.half*1.6&&
+!l.scene&&(h.seen.add(l),l.hop(h.half*2.2));for(let q of w.things.set)q.surface===h.surface&&!h.seen.has(q)&&Math.abs(q.x-x)<h.half&&(h.seen.add(q),w.things.kick(q,h.dir*rnd6(120,420),
+rnd6(380,620)));for(let p of w.pets){let far=(p.x-x)*h.dir-h.half-p.half;p===h.from||h.seen.has(p)||p.key!==h.surface||p.roof||p.held||p.air||p.silent||far<-h.half||["held","drop",
+"thrown","secret","group"].includes(p.busy)||(h.seen.add(p),p.go(async()=>{await this.dodge(p,h),await p.back()},"danger"))}}}}async dodge(p,h){let u=this.world.unit,P=p.pack,far=()=>(p.
+x-h.x)*h.dir-h.half-p.half*.8,close=()=>!h.on||far()<Math.max(6*u,Math.abs(h.v)*.12);p.hush(),p.dir=-h.dir,p.loop(p.pick("scared"));let nerve=rnd6(50,130)*u;if(await p.every(()=>!h.
+on||far()<nerve),h.on){let m=P.moves.flee||P.moves.run||P.moves.walk,end=()=>p.range()[h.dir>0?1:0];Math.abs(end()-p.x)>12&&(p.dir=h.dir,p.loop(m.id,{rate:m.rate}),await p.each(n=>{
+let left=end()-p.x;return p.x+=Math.sign(left)*Math.min(Math.abs(left),m.speed*p.cell*Math.min(n,4)),close()||Math.abs(end()-p.x)<1}),close()||(p.dir=-h.dir,p.loop(p.pick("scared")))),
+await p.every(close)}if(h.on){if(Math.random()<h.luck){await this.bowl(p,h.dir);return}await this.over(p,h),p.dir=h.dir,await p.act("meet")}}async over(p,h){let u=this.world.unit,y=p.
+y,ms=clamp((h.half+p.half)*2/Math.max(120,Math.abs(h.v))*1e3+200,520,1300),high=h.half*2+16*u,key=p.key;p.air=!0,p.on="",p.loop(p.flies?p.pack.moves.fly.id:p.pick("air")),await p.over(
+ms,t=>{p.y=y-high*Math.min(1,hill(t)*1.25)}),p.land(this.world.surface(key)||p.fallback(),p.x),await p.touch()}async bowl(p,dir){let u=this.world.unit,x0=p.x,flat=p.pack.states.flat&&
+Math.random()<.5;p.dir=-dir,flat||p.over(520,t=>{p.x=clamp(x0+dir*34*u*ease(t),...p.range())}),await p.act(flat?"flat":p.pack.states.faint?"faint":"failed"),this.world.count(p,"bow\
+led"),!(flat||!p.pack.states.faint)&&(await p.wait(rnd6(700,1800)),await p.act("revive"))}fiddle(p,t){if(!t.live||t.by)return;let w=this.world,owner=t.pet,free2=q=>!q.dead&&!BUSY2.
+includes(q.busy)&&!q.asleep&&!q.held&&!q.air&&!q.roof&&q.status==="idle"&&q.key===t.surface;p.go(async()=>{let s=w.surface(t.surface);await p.down(),s&&p.key!==s.key&&await p.jump(
+s);let side=p.x<t.x?-1:1;if(await p.walk(t.x+side*(p.half+4*w.unit)),!(!t.live||t.by))if(p.dir=t.x>p.x?1:-1,Math.random()<(p.pack.steals??.3))await this.grab(p,t,owner,free2);else{
+let to=free2(owner)&&owner!==p&&Math.sign(owner.x-t.x)||p.dir;if(to!==p.dir&&(await p.walk(t.x-to*(p.half+4*w.unit)),p.dir=to),!t.live)return;let kick=p.act("kick",{rate:1.4});await p.
+wait(220);let far=owner!==p&&owner.key===t.surface?Math.abs(owner.x-t.x):rnd6(80,200);w.things.kick(t,to*clamp(far*1.5,120,620),rnd6(380,520)),await kick,owner!==p&&free2(owner)&&t.
+live&&owner.use(t)}})}async grab(p,t,owner,free2){this.bond(p,owner,-1);let w=this.world,item=borrow(p.pack,t.pet.pack,t.thing.id);if(item){let side=p.x<t.x?-1:1,[l,r2]=p.range(),there=k2=>t.
+x+k2*p.lays,fits2=k2=>there(k2)>=l&&there(k2)<=r2,same3=k2=>(p.pack.turn==="flip"&&-k2!==p.pack.faces)==!!t.flip,k=[-1,1].sort((a3,b2)=>fits2(b2)-fits2(a3)||same3(b2)-same3(a3)||(b2===
+side)-(a3===side))[0];if(await p.walk(there(k)),!t.live||t.by)return;p.dir=-k}let[a2,b]=p.range(),to=p.x-a2>b-p.x?a2:b,chased=owner!==p&&free2(owner);t.by=p,w.things.set.delete(t),
+w.things.set.add(t),p.hush(),item&&(t.drawn=item,await p.act("take",{item,rate:1.5}),p.item=item);let caught=!1;chased&&owner.go(async()=>{owner.dir=Math.sign(p.x-owner.x)||1,await owner.
+act("scared",{rate:1.5});let m2=owner.pack.moves.run||owner.pack.moves.walk;owner.loop(m2.id,{rate:(m2.rate||1)*1.25}),await owner.each(n=>{let d=p.x-owner.x,gap=(owner.half+p.half)*
+.9;return owner.dir=Math.sign(d)||1,Math.abs(d)<=gap+1||t.by!==p?!0:(owner.x=clamp(owner.x+owner.dir*Math.min(Math.abs(d)-gap,m2.speed*owner.cell*1.25*Math.min(n,4)),...owner.range()),
+owner.x===owner.range()[owner.dir>0?1:0])}),caught=!0,await owner.wait(500),t.live&&owner.use(t)});let{sneak,run,walk,carry}=p.pack.moves,m=item?carry:sneak||walk;await p.stride(to,
+chased?item?{...carry,rate:2}:run||m:m),item&&p.loop(carry.id,{item,rate:.01});for(let i=0;chased&&i<40&&!caught;i++)await p.wait(100);item&&!caught&&await p.act("give",{item,rate:1.3}),
+this.put(t,item&&!caught),await p.act(caught?"scared":"tickle")}put(t,down2){let p=t.by;if(!p)return;let[x,y]=t.drawn?holds(p):mouth(p);t.by=null,t.surface=p.shelf().key,t.x=down2?
+p.x+p.dir*p.lays:x,t.alt=down2?0:Math.max(1,p.y-y-t.h*this.world.unit/2),t.v=0,t.drawn&&(p.player.opts.item===t.drawn&&(p.player.opts={...p.player.opts,item:"nothing"},p.player.redraw=
+!0),p.item===t.drawn&&(p.item=null),!down2&&lies(p.pack,t.thing.id)&&!this.world.still&&t.c.animate?.([{rotate:p.dir*90+"deg"},{rotate:"0deg"}],{duration:220,easing:"ease-in"}),t.drawn=
+"")}};var RISE=150,LONG=48,hump=(x,high)=>Math.round(high*(.5+.5*Math.sin(x/LONG*2*Math.PI)*.7+.15*Math.sin(x/LONG*6*Math.PI))),DEPTHS=["#7cc4ee6e","#5aa6e472","#3f86d478","#2f6bbe80","#\
 25549f88"],Water=class{constructor(world,star){Object.assign(this,{world,star,swims:new Map,line:world.layer.clientHeight,open:!0,t:0,way:null}),this.parts=["pxm-back","pxm-front"].
 map(c=>el("canvas",`pxm-extra ${c}`,world.layer)),this.bits=new Set,this.draw()}get high(){return this.world.layer.clientHeight}get top(){let u=this.world.unit;return this.high-clamp(
 this.high*.28,24*u,74*u)}draw(){let u=this.world.unit,w=Math.ceil(this.world.layer.clientWidth/u)+LONG*2,h=Math.ceil((this.high-this.top)/u)+10;this.size=[this.world.layer.clientWidth,
@@ -2136,65 +2144,127 @@ this.pets),this.crew.step(t),this.together.step(t);for(let l of[...this.littles]
 this.thought=t,this.yield();for(let p of this.pets)p.think(t);this.ask(),this.settings.tidy&&this.things.old(this.settings.tidy*6e4);let hidden=this.mode()==="hidden";hidden!==this.
 layer.classList.contains("pxm-hidden")&&(this.layer.classList.toggle("pxm-hidden",hidden),this.sync())}dispose(){this.water?.end(),this.sounds.close(),this.gone=!0,cancelAnimationFrame(
 this.raf);for(let f of this.offs)f();for(let p of[...this.pets,...this.parting])p.remove();this.layer.replaceChildren()}};var SLOW=45e3,same=(a2,b)=>JSON.stringify(a2)===JSON.stringify(b);function createMascots({packs:packs2,places,key="pixel-mascots",defaults={},t,homeSide:homeSide2,onOpen,onPanel,still,
-quakes,starter=!1,cast=[]}){packs2=[...packs2];let home=()=>packs2.filter(p=>!p.custom),moved=()=>home().filter(p=>s.met.includes(p.id)).length,ears=new Set,rules={ids:packs2.map(p=>p.
-id),places:places.map(p=>p.id),fresh:places.filter(p=>p.fresh).map(p=>p.id),defaults},read4=k=>{try{return JSON.parse(localStorage.getItem(`${key}.${k}`))}catch{return null}},write=(k,v)=>{
-try{localStorage.setItem(`${key}.${k}`,JSON.stringify(v))}catch{}},remote=null,alone=null,soon=0,slow=0,dirty=!1,s={packs:packs2,places,open:null,tab:"care",world:null,writable:!0,
-settings:null,save:cleanSave(read4("save"),packs2),subscribe:fn=>(ears.add(fn),()=>ears.delete(fn)),tell:()=>{for(let fn of[...ears])fn()},get met(){return starter&&!s.settings.unlocked?
-packs2.filter(p=>p.custom||s.save.met.includes(p.id)).map(p=>p.id):rules.ids},get room(){return moved()<Math.min(home().length,roomFor(s.save))},get roomPrice(){return moved()>=home().
-length?null:s.room?0:MASCOT_PRICE},get coins(){return coinsOf(s.save)},priceOf,owns(id2,kind,what2){let x=s.pack(id2)[kind].find(y=>y.id===what2);return!!x&&bought(kind,x,s.save.pets[id2],
-s.settings)},buy(id2,kind,what2){let x=KINDS.includes(kind)&&s.pack(id2)?.[kind].find(y=>y.id===what2);return!x||x.reward||!s.writable||s.owns(id2,kind,what2)||priceOf(x)>s.coins?!1:
-(s.edit(v=>{v.pets[id2].bought[keyOf(kind,what2)]=priceOf(x)}),s.push(),!0)},award(id2){if(!isAward(id2)||s.save.awards.includes(id2))return!1;let got=new Map;s.edit(v=>{v.awards.push(
-id2);for(let p2 of packs2)got.set(p2.id,rewards(p2,v.pets[p2.id],v.awards))}),s.push();let p=s.world?.pets.find(q=>got.get(q.id)?.length);return p&&s.world.news(p,t("rewardNew",{what:got.
-get(p.id).map(x=>x.name).join(", ")}),"looks"),[...got.values()].some(l=>l.length)},get next(){return moved()<home().length?{n:levelsOf(s.save),of:roomAt(Math.max(1,moved()))}:null},
-choose(id2){let price=s.roomPrice;price===null||price>s.coins||s.met.includes(id2)||!s.pack(id2)||(s.edit(v=>{price&&(v.purse.rooms[id2]=price),v.met.push(id2)}),s.set({pets:[...s.
-settings.pets,id2]}),s.hello(id2),today(),s.push())},set(change){let later=wish.pets.filter(id2=>!rules.ids.includes(id2));wish=cleanSettings({...wish,...change,pets:[...change.pets||
-s.settings.pets,...later]},rules),write("settings",wish),remote?.write("settings",wish),fit(),s.settings.sound||alone?.close(),("sound"in change||"volume"in change)&&s.world?.sounds.
-sample(),s.open&&!s.settings.pets.includes(s.open)&&(s.open=s.settings.pets[0]||null),s.tell()},hello(id2){let w=s.world;w||(alone||=new Sounds({get settings(){return s.settings},calm:()=>quietMode(
-s.settings)!=="off",pets:[],packs:packs2})),(w?.sounds||alone).hello(s.pack(id2))},add(pack,out=!1){let old=s.pack(pack.id);if(old&&!old.custom)return!1;old&&lift(pack.id),packs2.push(
-pack),rules.ids.push(pack.id);let known=cleanSave(s.save,packs2);return s.save.pets[pack.id]=known.pets[pack.id],delete s.save.away[pack.id],s.world?.know(),out&&!wish.pets.includes(
-pack.id)?s.set({pets:[...s.settings.pets,pack.id]}):(fit(),s.tell()),today(),!0},remove(id2,gone=!0){s.pack(id2)?.custom&&(lift(id2),gone&&(wish={...wish,pets:wish.pets.filter(x=>x!==
-id2)},write("settings",wish),remote?.write("settings",wish),s.keep()),fit(),s.open===id2&&(s.open=s.settings.pets[0]||null),s.tell())},mute(pet,secret,off2=!0){let k=`${pet}:${secret}`,
-l=s.settings.muted.filter(x=>x!==k);s.set({muted:off2?[...l,k]:l})},restart(id2){let blank=cleanSave(null,packs2);s.edit(v=>{id2||(v.away={}),id2||(v.purse={...blank.purse,day:v.purse.
-day,lucky:v.purse.lucky});for(let p of packs2)(!id2||p.id===id2)&&(v.pets[p.id]={...blank.pets[p.id],name:v.pets[p.id].name,again:v.pets[p.id].again+1,bare:dayOf(new Date)});for(let k of Object.
-keys(v.bonds))(!id2||k.split("|").includes(id2))&&delete v.bonds[k];for(let p of packs2)rewards(p,v.pets[p.id],v.awards);v.purse.made+=Math.max(0,-purse(v))});for(let p of s.world?.
-pets||[])(!id2||p.id===id2)&&p.renew();starter&&!id2&&(s.save.met=[],s.save.anew++,dirty=!0,fit(),s.tell()),s.push()},reset(){s.set({...cleanSettings({},rules),pets:s.settings.pets})},
-edit(fn){fn(s.save);for(let p of s.world?.pets||[])p.dressUp();s.keep(),s.tell()},keep(){dirty=!0,soon||=setTimeout(()=>{soon=0,write("save",s.save),s.tell()},400),slow||=setTimeout(
-()=>{slow=0,s.push()},SLOW)},push(){dirty&&(write("save",s.save),remote&&(dirty=!1,remote.write("save",s.save)))},pet:id2=>s.world?.pets.find(p=>p.id===id2),pack:id2=>packs2.find(p=>p.
-id===id2),wears:p=>wearing(p,s.save.pets[p.id],s.settings),nameOf:id2=>s.save.pets[id2].name||s.pack(id2).name,show(id2,tab){s.open=id2,tab&&(s.tab=tab),s.tell()},putOn(id2,piece2){
-let p=s.pack(id2);s.wear(id2,putOn(p,s.wears(p),piece2))},isOn:(id2,piece2)=>isOn(s.pack(id2),s.wears(s.pack(id2)),piece2),wear(id2,wear){s.edit(v=>{v.pets[id2].wear=wear});let p=s.
-pet(id2);if(p)for(let x of pieces(wear))s.world.count(p,"wear:"+x)},colour(id2,colour2){s.edit(v=>{v.pets[id2].colour=colour2});let p=s.pet(id2);p&&s.world.count(p,"colour:"+colour2)},
-goHome(){s.edit(v=>{for(let p of Object.values(v.pets))p.at=null,p.place=""});for(let p of s.world?.pets||[])if(!p.held){let f=p.fallback();p.go(()=>p.jump(f,p.free(p.homeX(f),f)))}},
-mount(layer){layer.classList.add("pxm-layer"),alone?.close(),alone=null;let w=s.world=new World({layer,packs:packs2,cast,places,settings:s.settings,save:s.save,t,homeSide:homeSide2,
-still,onOpen,onSave:s.keep,onLevel:p=>{starter&&s.room&&w.news(p,t("room"),"care")},onPanel:(id2,tab)=>{onPanel?.(id2,tab)||s.show(id2,tab)},quakes});today();let day2=setInterval(today,
-6e5),leave=()=>{document.visibilityState==="hidden"&&s.push()};return addEventListener("storage",other),addEventListener("pagehide",s.push),document.addEventListener("visibilitycha\
-nge",leave),s.tell(),()=>{clearInterval(day2),removeEventListener("storage",other),removeEventListener("pagehide",s.push),document.removeEventListener("visibilitychange",leave),clearTimeout(
-soon),clearTimeout(slow),soon=slow=0,s.push(),w.dispose(),s.world===w&&(s.world=null)}},link(r2){remote=r2},receive(kind,value){if(kind==="settings"){let next=cleanSettings(value,rules);
-if(same(next,wish))return;wish=next,write("settings",next),fit()}else{let next=mergeSaves(s.save,value,packs2);if(same(next,s.save))return;for(let p of packs2)s.save.pets[p.id]=next.
-pets[p.id];s.save.met=next.met,s.save.awards=next.awards,s.save.anew=next.anew,s.save.bonds=next.bonds,s.save.purse=next.purse,next.pace&&(s.save.pace=next.pace),s.save.away=next.away,
-fit()}s.tell()}},lift=id2=>{s.save.away[id2]={...s.save.pets[id2],here:!1},s.world?.apply({...s.settings,pets:s.settings.pets.filter(x=>x!==id2)}),packs2.splice(packs2.indexOf(s.pack(
-id2)),1),rules.ids.splice(rules.ids.indexOf(id2),1),delete s.save.pets[id2],s.world?.know()},today=()=>{let w=s.world,date=dayOf(new Date);if(w){for(let p of w.pets)greet(p.own)&&w.
-check(p);if(!s.settings.unlocked){for(let id2 of s.met){let l=gifts(s.pack(id2),s.save.pets[id2]);if(!l.length)continue;w.store();let p=s.pet(id2);p&&w.news(p,t("seasonNew",{what:l.
-slice(0,3).map(x=>x.name).join(", ")+(l.length>3?" …":"")}),"looks")}for(let p of w.pets)p.dressUp();s.save.purse.day===date||!w.pets.length||(Object.assign(s.save.purse,{day:date,
-lucky:0}),w.coin(w.pets[Math.floor(Math.random()*w.pets.length)],t("coinToday")))}}},wish=cleanSettings(read4("settings"),rules),fit=()=>{s.settings=wish,s.settings={...wish,pets:wish.
-pets.filter(id2=>s.met.includes(id2))},s.world?.apply(s.settings)};fit();let other=e2=>{for(let k of["save","settings"])e2.key===`${key}.${k}`&&e2.newValue&&s.receive(k,read4(k))};
-return s}var BODY=["......#",".....##","....###","#######","#######","#######","#######","#######","....###",".....##","......#"],WAVES=["..","..#..","...#.",".#..#","..#.#","..#.#","..#.#",
+quakes,starter=!1,cast=[]}){packs2=[...packs2];let home=()=>packs2.filter(p=>!p.custom),moved2=()=>home().filter(p=>s.met.includes(p.id)).length,ears=new Set,rules={ids:packs2.map(
+p=>p.id),places:places.map(p=>p.id),fresh:places.filter(p=>p.fresh).map(p=>p.id),defaults},read4=k=>{try{return JSON.parse(localStorage.getItem(`${key}.${k}`))}catch{return null}},
+write=(k,v)=>{try{localStorage.setItem(`${key}.${k}`,JSON.stringify(v))}catch{}},remote=null,alone=null,soon=0,slow=0,dirty=!1,s={packs:packs2,places,open:null,tab:"care",world:null,
+writable:!0,settings:null,save:cleanSave(read4("save"),packs2),subscribe:fn=>(ears.add(fn),()=>ears.delete(fn)),tell:()=>{for(let fn of[...ears])fn()},get met(){return starter&&!s.
+settings.unlocked?packs2.filter(p=>p.custom||s.save.met.includes(p.id)).map(p=>p.id):rules.ids},get room(){return moved2()<Math.min(home().length,roomFor(s.save))},get roomPrice(){
+return moved2()>=home().length?null:s.room?0:MASCOT_PRICE},get coins(){return coinsOf(s.save)},priceOf,owns(id2,kind,what2){let x=s.pack(id2)[kind].find(y=>y.id===what2);return!!x&&
+bought(kind,x,s.save.pets[id2],s.settings)},buy(id2,kind,what2){let x=KINDS.includes(kind)&&s.pack(id2)?.[kind].find(y=>y.id===what2);return!x||x.reward||!s.writable||s.owns(id2,kind,
+what2)||priceOf(x)>s.coins?!1:(s.edit(v=>{v.pets[id2].bought[keyOf(kind,what2)]=priceOf(x)}),s.push(),!0)},award(id2){if(!isAward(id2)||s.save.awards.includes(id2))return!1;let got=new Map;
+s.edit(v=>{v.awards.push(id2);for(let p2 of packs2)got.set(p2.id,rewards(p2,v.pets[p2.id],v.awards))}),s.push();let p=s.world?.pets.find(q=>got.get(q.id)?.length);return p&&s.world.
+news(p,t("rewardNew",{what:got.get(p.id).map(x=>x.name).join(", ")}),"looks"),[...got.values()].some(l=>l.length)},get next(){return moved2()<home().length?{n:levelsOf(s.save),of:roomAt(
+Math.max(1,moved2()))}:null},choose(id2){let price=s.roomPrice;price===null||price>s.coins||s.met.includes(id2)||!s.pack(id2)||(s.edit(v=>{price&&(v.purse.rooms[id2]=price),v.met.push(
+id2)}),s.set({pets:[...s.settings.pets,id2]}),s.hello(id2),today(),s.push())},set(change){let later=wish.pets.filter(id2=>!rules.ids.includes(id2));wish=cleanSettings({...wish,...change,
+pets:[...change.pets||s.settings.pets,...later]},rules),write("settings",wish),remote?.write("settings",wish),fit(),s.settings.sound||alone?.close(),("sound"in change||"volume"in change)&&
+s.world?.sounds.sample(),s.open&&!s.settings.pets.includes(s.open)&&(s.open=s.settings.pets[0]||null),s.tell()},hello(id2){let w=s.world;w||(alone||=new Sounds({get settings(){return s.
+settings},calm:()=>quietMode(s.settings)!=="off",pets:[],packs:packs2})),(w?.sounds||alone).hello(s.pack(id2))},add(pack,out=!1){let old=s.pack(pack.id);if(old&&!old.custom)return!1;
+old&&lift(pack.id),packs2.push(pack),rules.ids.push(pack.id);let known=cleanSave(s.save,packs2);return s.save.pets[pack.id]=known.pets[pack.id],delete s.save.away[pack.id],s.world?.
+know(),out&&!wish.pets.includes(pack.id)?s.set({pets:[...s.settings.pets,pack.id]}):(fit(),s.tell()),today(),!0},remove(id2,gone=!0){s.pack(id2)?.custom&&(lift(id2),gone&&(wish={...wish,
+pets:wish.pets.filter(x=>x!==id2)},write("settings",wish),remote?.write("settings",wish),s.keep()),fit(),s.open===id2&&(s.open=s.settings.pets[0]||null),s.tell())},mute(pet,secret,off2=!0){
+let k=`${pet}:${secret}`,l=s.settings.muted.filter(x=>x!==k);s.set({muted:off2?[...l,k]:l})},restart(id2){let blank=cleanSave(null,packs2);s.edit(v=>{id2||(v.away={}),id2||(v.purse=
+{...blank.purse,day:v.purse.day,lucky:v.purse.lucky});for(let p of packs2)(!id2||p.id===id2)&&(v.pets[p.id]={...blank.pets[p.id],name:v.pets[p.id].name,again:v.pets[p.id].again+1,bare:dayOf(
+new Date)});for(let k of Object.keys(v.bonds))(!id2||k.split("|").includes(id2))&&delete v.bonds[k];for(let p of packs2)rewards(p,v.pets[p.id],v.awards);v.purse.made+=Math.max(0,-purse(
+v))});for(let p of s.world?.pets||[])(!id2||p.id===id2)&&p.renew();starter&&!id2&&(s.save.met=[],s.save.anew++,dirty=!0,fit(),s.tell()),s.push()},reset(){s.set({...cleanSettings({},
+rules),pets:s.settings.pets})},edit(fn){fn(s.save);for(let p of s.world?.pets||[])p.dressUp();s.keep(),s.tell()},keep(){dirty=!0,soon||=setTimeout(()=>{soon=0,write("save",s.save),
+s.tell()},400),slow||=setTimeout(()=>{slow=0,s.push()},SLOW)},push(){dirty&&(write("save",s.save),remote&&(dirty=!1,remote.write("save",s.save)))},pet:id2=>s.world?.pets.find(p=>p.
+id===id2),pack:id2=>packs2.find(p=>p.id===id2),wears:p=>wearing(p,s.save.pets[p.id],s.settings),nameOf:id2=>s.save.pets[id2].name||s.pack(id2).name,show(id2,tab){s.open=id2,tab&&(s.
+tab=tab),s.tell()},putOn(id2,piece2){let p=s.pack(id2);s.wear(id2,putOn(p,s.wears(p),piece2))},isOn:(id2,piece2)=>isOn(s.pack(id2),s.wears(s.pack(id2)),piece2),wear(id2,wear){s.edit(
+v=>{v.pets[id2].wear=wear});let p=s.pet(id2);if(p)for(let x of pieces(wear))s.world.count(p,"wear:"+x)},colour(id2,colour2){s.edit(v=>{v.pets[id2].colour=colour2});let p=s.pet(id2);
+p&&s.world.count(p,"colour:"+colour2)},goHome(){s.edit(v=>{for(let p of Object.values(v.pets))p.at=null,p.place=""});for(let p of s.world?.pets||[])if(!p.held){let f=p.fallback();p.
+go(()=>p.jump(f,p.free(p.homeX(f),f)))}},mount(layer){layer.classList.add("pxm-layer"),alone?.close(),alone=null;let w=s.world=new World({layer,packs:packs2,cast,places,settings:s.
+settings,save:s.save,t,homeSide:homeSide2,still,onOpen,onSave:s.keep,onLevel:p=>{starter&&s.room&&w.news(p,t("room"),"care")},onPanel:(id2,tab)=>{onPanel?.(id2,tab)||s.show(id2,tab)},
+quakes});today();let day2=setInterval(today,6e5),leave=()=>{document.visibilityState==="hidden"&&s.push()};return addEventListener("storage",other),addEventListener("pagehide",s.push),
+document.addEventListener("visibilitychange",leave),s.tell(),()=>{clearInterval(day2),removeEventListener("storage",other),removeEventListener("pagehide",s.push),document.removeEventListener(
+"visibilitychange",leave),clearTimeout(soon),clearTimeout(slow),soon=slow=0,s.push(),w.dispose(),s.world===w&&(s.world=null)}},link(r2){remote=r2},receive(kind,value){if(kind==="se\
+ttings"){let next=cleanSettings(value,rules);if(same(next,wish))return;wish=next,write("settings",next),fit()}else{let next=mergeSaves(s.save,value,packs2);if(same(next,s.save))return;
+for(let p of packs2)s.save.pets[p.id]=next.pets[p.id];s.save.met=next.met,s.save.awards=next.awards,s.save.anew=next.anew,s.save.bonds=next.bonds,s.save.purse=next.purse,next.pace&&
+(s.save.pace=next.pace),s.save.away=next.away,fit()}s.tell()}},lift=id2=>{s.save.away[id2]={...s.save.pets[id2],here:!1},s.world?.apply({...s.settings,pets:s.settings.pets.filter(x=>x!==
+id2)}),packs2.splice(packs2.indexOf(s.pack(id2)),1),rules.ids.splice(rules.ids.indexOf(id2),1),delete s.save.pets[id2],s.world?.know()},today=()=>{let w=s.world,date=dayOf(new Date);
+if(w){for(let p of w.pets)greet(p.own)&&w.check(p);if(!s.settings.unlocked){for(let id2 of s.met){let l=gifts(s.pack(id2),s.save.pets[id2]);if(!l.length)continue;w.store();let p=s.
+pet(id2);p&&w.news(p,t("seasonNew",{what:l.slice(0,3).map(x=>x.name).join(", ")+(l.length>3?" …":"")}),"looks")}for(let p of w.pets)p.dressUp();s.save.purse.day===date||!w.pets.length||
+(Object.assign(s.save.purse,{day:date,lucky:0}),w.coin(w.pets[Math.floor(Math.random()*w.pets.length)],t("coinToday")))}}},wish=cleanSettings(read4("settings"),rules),fit=()=>{s.settings=
+wish,s.settings={...wish,pets:wish.pets.filter(id2=>s.met.includes(id2))},s.world?.apply(s.settings)};fit();let other=e2=>{for(let k of["save","settings"])e2.key===`${key}.${k}`&&e2.
+newValue&&s.receive(k,read4(k))};return s}var BODY=["......#",".....##","....###","#######","#######","#######","#######","#######","....###",".....##","......#"],WAVES=["..","..#..","...#.",".#..#","..#.#","..#.#","..#.#",
 ".#..#","...#.","..#..",".."],CROSS=["","","","#...#",".#.#.","..#..",".#.#.","#...#"],dots=(rows,x)=>rows.flatMap((r2,j)=>[...r2].map((c,i)=>c==="#"?`M${x+i} ${j}h1v1h-1z`:"")).join(
-""),speaker=on=>dots(BODY,0)+(on?dots(WAVES,8):dots(CROSS,9));var FORMAT=1,LIMITS={file:8*1024*1024,unpacked:24*1024*1024,files:40,side:8192,area:16e6,cell:128,frames:400,steps:400,deep:6},STATES={idle:"Standing there",quiet:"Standing there w\
+""),speaker=on=>dots(BODY,0)+(on?dots(WAVES,8):dots(CROSS,9));var WORDS2=["hello","happy","sad","scared","yawn","hm","laugh","angry","effort","call"],POP=[[0,1],[.6,.7],[1,0]],OPEN=[[0,.3],[.2,1],[.7,.7],[1,0]],voice=(name,about,tone,say2,words,{
+loud=.65,echo,ring=0}={})=>({name,about,tone,sing:(k,n,d)=>say2(k,0,Math.max(d,ring),k.note(n),k.note(n),{env:k.sung(d),sung:!0}),make:Object.fromEntries(WORDS2.map(w=>[w,k=>k.mix(
+words[w].map(([at2,d,h,more={}])=>{let l=[h].flat(),f=l.length<2?k.note(tone+l[0]):l.map((n,i)=>[i/(l.length-1),k.note(tone+n)]);return say2(k,at2,d,f,k.note(tone+l[l.length>>1]),more)}),
+{loud,...echo&&{echo}})]))}),noise=(k,at2,d,f,g,env=k.DOWN)=>k.chip(at2,d,f,{w:"noise",env,g}),VOICES2={robot:voice("Robot","Clean beeps in small steps, every word a little code",72,
+(k,at2,d,f,mid,{env=POP,g=1,sung:sung2})=>[k.chip(at2,d,f,{duty:.25,env,g}),sung2?[]:k.chip(at2,.012,5200,{w:"metal",g:.3*g})],{hello:[[0,.08,0],[.1,.08,7],[.2,.17,12]],happy:[[0,.06,
+7],[.07,.06,12],[.14,.06,7],[.21,.06,12],[.28,.15,19]],sad:[[0,.16,3],[.19,.16,-2],[.38,.36,-7]],scared:[[0,.05,17],[.06,.05,12],[.12,.05,17],[.18,.05,12],[.24,.05,18],[.3,.12,21]],
+yawn:[[0,.75,[-7,2,7,0,-12],{env:OPEN}],[.82,.07,-12]],hm:[[0,.09,-5],[.13,.17,0]],laugh:[[0,.06,12],[.09,.06,9],[.18,.06,12],[.27,.06,9],[.36,.06,7],[.45,.11,4]],angry:[[0,.1,-10],
+[.13,.1,-10],[.26,.26,[-9,-15]]],effort:[[0,.32,[-12,-5,2],{env:OPEN}],[.36,.09,12]],call:[[0,.13,12],[.18,.13,7],[.42,.13,12],[.6,.22,7]]},{loud:.55}),ghost:voice("Ghost","A hollo\
+w wobble that floats up and down, with an echo",64,(k,at2,d,f,mid,{env=OPEN,vib=[6,.45],g=1})=>[k.chip(at2,d,f,{w:k.table(t=>Math.sin(6.2832*t)+.12*Math.sin(18.85*t)),vib,env,g}),noise(
+k,at2,d,Array.isArray(f)?f.map(([t,x])=>[t,x*5]):f*5,.05*g,env)],{hello:[[0,.6,[0,7,4]]],happy:[[0,.24,[5,12]],[.22,.42,[9,17,14]]],sad:[[0,.95,[5,6,0,-4]]],scared:[[0,.55,[7,19,17],
+{vib:[13,1.1]}]],yawn:[[0,1.05,[-3,4,7,-5,-10]]],hm:[[0,.32,[-4,-5,-1],{vib:[5,.2]}]],laugh:[[0,.17,[9,5]],[.19,.17,[11,6]],[.38,.17,[9,4]],[.57,.3,[7,0]]],angry:[[0,.7,[-5,2,-9],{
+vib:[9,.9]}]],effort:[[0,.42,[-7,-5,3],{vib:[8,.3]}],[.42,.2,[5,0]]],call:[[0,.32,[0,9]],[.34,.75,[9,14,12,2]]]},{echo:[.19,.38],loud:.62}),kitten:voice("Kitten","Small mews that o\
+pen and close, and a chirp when it is glad",73,(k,at2,d,f,mid,{env=OPEN,g=1,shut,sung:sung2})=>[k.chip(at2,d,f,{w:k.TRI,env,vib:sung2?[5.5,.2]:[0,0],g:.9*g}),shut?[]:k.chip(at2+d*.15,
+d*.8,Array.isArray(f)?f.map(([t,x])=>[Math.max(0,(t-.15)/.8),x]):f,{w:k.throat(mid,[[1150,420,1],[2600,700,.55]],.4),vib:sung2?[5.5,.2]:[0,0],env:[[0,0],[.3,1],[.65,.7],[1,0]],g:.75*
+g})],{hello:[[0,.3,[0,6,1]]],happy:[[0,.09,[3,9],{shut:1}],[.1,.09,[5,11],{shut:1}],[.21,.26,[7,13,9]]],sad:[[0,.62,[4,6,2,-5]]],scared:[[0,.1,[10,17]],[.1,.3,[17,19,12]]],yawn:[[0,
+.62,[-2,6,8,-4]],[.64,.12,[-3,-7],{shut:1,g:.6}]],hm:[[0,.22,[-5,-3,2],{shut:1}]],laugh:[[0,.08,[9,6]],[.11,.08,[11,8]],[.22,.08,[9,6]],[.33,.08,[11,8]],[.44,.13,[8,3]]],angry:[[0,
+.16,[2,8]],[.17,.4,[8,5,-4]]],effort:[[0,.2,[-4,-1],{shut:1}],[.2,.18,[2,7,3]]],call:[[0,.26,[0,5,3]],[.32,.5,[2,9,7,3]]]}),puppy:voice("Puppy","Short yaps and little whines, alway\
+s a bit too eager",62,(k,at2,d,f,mid,{env=POP,g=1,sung:sung2,whine})=>[k.chip(at2,d,f,{w:k.throat(mid,[[720,260,1],[1500,380,.7]],.4),env:whine?OPEN:env,vib:sung2?[5,.15]:whine?[7,
+.2]:[0,0],g}),sung2||whine?[]:noise(k,at2,Math.min(d,.05),3e3,.4*g)],{hello:[[0,.09,[2,9,0]],[.16,.12,[4,12,2]]],happy:[[0,.07,[5,12,4]],[.11,.07,[5,12,4]],[.22,.07,[7,14,6]],[.33,
+.12,[9,16,7]]],sad:[[0,.34,[14,16,10],{whine:1}],[.38,.42,[12,13,5],{whine:1}]],scared:[[0,.08,[12,20,14]],[.1,.34,[19,21,13],{whine:1}]],yawn:[[0,.7,[4,14,17,6],{whine:1}],[.74,.07,
+[2,-3],{g:.6}]],hm:[[0,.24,[2,0,7],{whine:1}]],laugh:[[0,.05,[6,2],{g:.8}],[.09,.05,[8,4]],[.18,.05,[6,2],{g:.8}],[.27,.05,[8,4]],[.36,.05,[6,2],{g:.8}],[.45,.09,[9,3]]],angry:[[0,
+.22,[-9,-7,-8],{g:.7}],[.26,.11,[-2,5,-4]],[.42,.13,[-1,6,-5]]],effort:[[0,.24,[-5,-3,3],{g:.7}],[.27,.08,[3,10,2]]],call:[[0,.1,[2,10,1]],[.15,.1,[2,10,1]],[.42,.32,[5,13,11,3],{env:OPEN}]]}),
+frog:voice("Frog","Round croaks in two halves, the second one always higher",50,(k,at2,d,f,mid,{env=POP,g=1,sung:sung2})=>[k.chip(at2,d,f,{w:k.throat(mid,[[430,150,1],[1250,260,.75]],
+.45),arp:sung2?[1]:[1,1.07],pace:2,env,vib:sung2?[5,.15]:[0,0],g}),k.chip(at2,d,f,{w:k.TRI,env,g:.7*g})],{hello:[[0,.1,[0,5]],[.13,.15,[7,14]]],happy:[[0,.08,[2,7]],[.1,.1,[9,16]],
+[.25,.08,[4,9]],[.35,.14,[11,19]]],sad:[[0,.26,[5,7,2]],[.3,.5,[3,4,-4],{env:OPEN}]],scared:[[0,.07,[12,20]],[.08,.07,[14,22]],[.17,.18,[16,24,19]]],yawn:[[0,.85,[-2,7,11,0,-6],{env:OPEN}]],
+hm:[[0,.1,[0,-2]],[.13,.16,[0,4]]],laugh:[[0,.08,[7,12]],[.12,.08,[5,10]],[.24,.08,[7,12]],[.36,.08,[5,10]],[.48,.14,[3,8]]],angry:[[0,.14,[2,-3]],[.17,.34,[6,7,-5]]],effort:[[0,.3,
+[-3,0,6],{env:OPEN}],[.32,.12,[12,19]]],call:[[0,.11,[0,5]],[.14,.2,[7,14]],[.48,.11,[0,5]],[.62,.3,[7,15,13]]]},{loud:.68}),monster:voice("Little monster","Deep grumbles from some\
+thing that would like to be bigger",43,(k,at2,d,f,mid,{env=OPEN,g=1,sung:sung2})=>[k.chip(at2,d,f,{w:k.throat(mid,[[360,170,1],[820,260,.6]],.55),vib:sung2?[4.5,.15]:[11,.55],env,g}),
+sung2?[]:noise(k,at2,d,Array.isArray(f)?f.map(([t,x])=>[t,x*9]):f*9,.16*g,env)],{hello:[[0,.2,[0,4]],[.22,.32,[7,9,2]]],happy:[[0,.13,[5,10]],[.15,.13,[7,12]],[.3,.34,[10,17,12]]],
+sad:[[0,.8,[9,10,4,-1]]],scared:[[0,.12,[14,22]],[.13,.32,[22,24,15]]],yawn:[[0,1,[0,9,13,3,-4]]],hm:[[0,.36,[2,0,4]]],laugh:[[0,.13,[5,1]],[.17,.13,[7,3]],[.34,.13,[5,1]],[.51,.26,
+[4,-3]]],angry:[[0,.75,[2,8,7,-4],{g:1.2}]],effort:[[0,.4,[-2,0,7]],[.42,.12,[5,0]]],call:[[0,.24,[2,9]],[.26,.62,[9,12,10,1]]]},{loud:.75}),slime:voice("Slime","Wet little bubbles\
+ that pop at the end of every word",60,(k,at2,d,f,mid,{env=POP,g=1,sung:sung2})=>[k.chip(at2,d,f,{w:k.table(t=>Math.sin(6.2832*t)+.35*Math.sin(12.566*t)),vib:sung2?[7,.3]:[16,.7],env,
+g}),k.chip(at2+d*.8,.045,[[0,mid*1.5],[1,mid*4]],{w:k.TRI,env:k.DOWN,g:(sung2?.25:.7)*g})],{hello:[[0,.12,[0,9]],[.18,.16,[4,14]]],happy:[[0,.08,[2,10]],[.12,.08,[5,13]],[.24,.08,[
+8,16]],[.36,.14,[11,21]]],sad:[[0,.3,[7,3]],[.36,.44,[4,-7]]],scared:[[0,.06,[10,20]],[.08,.06,[12,22]],[.16,.06,[10,20]],[.24,.16,[14,26]]],yawn:[[0,.8,[-5,5,9,-9],{env:OPEN}]],hm:[
+[0,.24,[-2,-6,1]]],laugh:[[0,.07,[12,7]],[.11,.07,[10,5]],[.22,.07,[12,7]],[.33,.07,[10,5]],[.44,.12,[7,14]]],angry:[[0,.13,[3,-8]],[.16,.13,[4,-7]],[.33,.28,[5,-12]]],effort:[[0,.36,
+[-10,-7,4],{env:OPEN}],[.42,.08,[4,14]]],call:[[0,.2,[0,12]],[.3,.2,[0,12]],[.6,.32,[3,15,10]]]}),fairy:voice("Fairy","Tiny bells, a word is a handful of them",79,(k,at2,d,f,mid,{env=k.
+FADE,g=1,sung:sung2})=>[k.chip(at2,sung2?d:Math.max(d,.22),f,{w:k.TRI,env,g}),k.chip(at2,Math.min(d,.16),Array.isArray(f)?f.map(([t,x])=>[t,x*3]):f*3,{w:k.TRI,env:k.FADE,g:.32*g})],
+{hello:[[0,.2,0],[.09,.2,4],[.18,.36,9]],happy:[[0,.16,0],[.06,.16,4],[.12,.16,7],[.18,.16,12],[.3,.16,9],[.36,.4,16]],sad:[[0,.3,5],[.2,.3,3],[.42,.5,-4]],scared:[[0,.1,12],[.05,.1,
+13],[.1,.1,12],[.15,.1,13],[.2,.1,15],[.25,.26,[18,21]]],yawn:[[0,.7,[0,5,7,-5],{env:OPEN}],[.62,.3,-7,{g:.5}]],hm:[[0,.2,-3],[.14,.3,2]],laugh:[[0,.12,14],[.08,.12,11],[.16,.12,14],
+[.24,.12,9],[.32,.12,11],[.4,.28,7]],angry:[[0,.14,-4],[.01,.14,2],[.16,.14,-4],[.17,.14,2],[.32,.3,[-5,-10]]],effort:[[0,.3,[-8,-5,2],{env:OPEN}],[.3,.12,7],[.36,.26,14]],call:[[0,
+.3,7],[.16,.34,12],[.44,.3,7],[.6,.44,12]]},{echo:[.12,.3],loud:.55}),elder:voice("Old one","Mumbles through a long beard, and has seen it all before",46,(k,at2,d,f,mid,{env=OPEN,g=1,
+sung:sung2,ah})=>k.chip(at2,d,f,{w:k.throat(mid,ah?[[640,170,1],[1080,220,.7]]:[[300,110,1],[2100,420,.22]],.5),vib:sung2?[5,.2]:[4,.2],env,g}),{hello:[[0,.16,[2,0]],[.18,.13,[3,5],
+{ah:1}],[.33,.34,[5,3,-2],{ah:1}]],happy:[[0,.16,[3,7],{ah:1}],[.19,.12,[5,4]],[.33,.4,[7,12,7],{ah:1}]],sad:[[0,.3,[3,2]],[.34,.62,[4,0,-5],{ah:1}]],scared:[[0,.09,[7,10],{ah:1}],
+[.12,.09,[8,11],{ah:1}],[.24,.32,[12,17,14],{ah:1}]],yawn:[[0,.8,[0,7,10,2,-5],{ah:1}],[.84,.24,[-3,-6]]],hm:[[0,.2,[0,-1]],[.24,.3,[2,5,1]]],laugh:[[0,.1,[7,4],{ah:1}],[.15,.1,[6,
+3],{ah:1}],[.3,.1,[5,2],{ah:1}],[.45,.24,[4,-2]]],angry:[[0,.12,[4,3],{ah:1}],[.14,.1,[4,3]],[.26,.42,[7,9,-1],{ah:1}]],effort:[[0,.44,[-2,0,4]],[.46,.2,[5,-1],{ah:1}]],call:[[0,.24,
+[3,4]],[.27,.66,[9,10,6,4],{ah:1}]]},{loud:.75}),whistler:voice("Whistler","Whistles instead of talking, and every word is a small tune",77,(k,at2,d,f,mid,{env=OPEN,g=1,sung:sung2})=>[
+k.chip(at2,d,f,{w:k.table(t=>Math.sin(6.2832*t)),vib:d>.2||sung2?[6,.25]:[0,0],env,g}),noise(k,at2,d,9e3,.05*g,env)],{hello:[[0,.14,[-2,0]],[.16,.3,[2,9,7]]],happy:[[0,.09,[0,4]],[
+.1,.09,[4,7]],[.2,.09,12],[.31,.32,[9,16,12]]],sad:[[0,.28,[4,3]],[.3,.6,[3,2,-5]]],scared:[[0,.07,[9,14]],[.08,.07,[9,14]],[.16,.07,[9,14]],[.24,.24,[12,19]]],yawn:[[0,.9,[-5,2,7,
+2,-8]]],hm:[[0,.16,[-3,-5]],[.18,.2,[-3,2]]],laugh:[[0,.07,[12,9]],[.09,.07,[9,7]],[.18,.07,[12,9]],[.27,.07,[9,7]],[.36,.2,[7,0]]],angry:[[0,.1,[5,0]],[.12,.1,[5,0]],[.25,.32,[7,8,
+-5]]],effort:[[0,.34,[-7,-5,0]],[.36,.14,[4,12]]],call:[[0,.3,[-5,7]],[.34,.5,[7,0,12]]]},{loud:.55})};var FORMAT=1,LIMITS={file:8*1024*1024,unpacked:24*1024*1024,files:40,side:8192,area:16e6,cell:128,frames:400,steps:400,deep:6},STATES={idle:"Standing there",quiet:"Standing there w\
 hile you type or in quiet mode",moment:"Something small it does by itself now and then",thinking:"A chat is thinking",writing:"A chat is writing",tool:"A chat uses a tool",subagents:"\
 Helpers are at work",calling:"Calls its helpers",thanks:"Thanks somebody",compacting:"A chat tidies up what it knows",waiting:"A chat needs you",done:"An answer is finished",failed:"\
 Something went wrong",asleep:"Sleeping",waking:"Waking up",tap:"You clicked it",tickle:"You clicked it many times",drag:"You carry it",shaken:"You hold it and shake it. Without it:\
  drag, only faster",woozy:"It is dizzy from that. Without it: failed",air:"Falling or jumping",land:"Its feet touch the ground",kick:"Kicks or throws something",hungry:"Dreams of f\
 ood",full:"Has eaten well",growing:"A new level",hello:"Has just arrived",meet:"Says hello to one of the others",give:"Puts down what it brought",coin:"Has found a coin",party:"Dan\
-ces with the others",scared:"Gets a fright",sing:"Sings along with the others",faint:"Falls over and stays there",revive:"Gets up again",leap:"Crouches and jumps",hero:"Strikes a p\
-ose",slip:"Slips on ice",shout:"Makes a noise",snubbed:"Is offended"},GROUPS={walk:"Walking. Needed",run:"Running. Without it, it walks faster",carry:"Walking with something in its\
- hand",sneak:"Walking on tiptoe",flee:"Running from something",fly:'Flying, for one with "flies"',swim:"When the page is under water",work:"For thinking, writing and tool",read:"Fo\
-r tool",sleep:"For asleep and compacting",happy:"For done, thanks, party, hello, tap and other good moments",sad:"For failed, hungry and snubbed",fall:"For air and drag",jump:"For \
-leap and air",wave:"For hello, waiting, calling and meet",eat:"Eating"},MOTIONS={hop:"Little jumps",nod:"Rocks from side to side",shake:"Trembles",squash:"Squashed and back",droop:"\
-Sinks into itself",fall:"Falls over",getup:"Gets up from lying there",grow:"Swells up and back",lean:"Leans forward and back",spin:"Turns a somersault",duck:"Makes itself flat",doze:"\
-Breathes slowly",munch:"Chews"},PICTURES=["gift","flower","egg","cookie","apple","heart","star","note","drop","snowball"],PLACES={them:"Beside the other one","on-them":"On top of t\
-he other one","past-them":"On the other side of the other one",me:"Beside your mascot, for who: them","on-me":"On top of your mascot","past-me":"On the other side of your mascot",start:"\
-Where it was at the beginning",left:"The left end",right:"The right end",middle:"The middle"},bad=(c,at2,text3)=>void c.problems.push({at:at2,text:text3,level:"error"}),tip=(c,at2,text3)=>void c.
-problems.push({at:at2,text:text3,level:"tip"}),show=v=>{let s=JSON.stringify(v)??String(v);return s.length>40?s.slice(0,39)+"…":s},plain=s=>s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,
+ces with the others",scared:"Gets a fright",sing:"Sings along with the others",music:"Plays its instrument. Without it: stands there with the one it `plays`",ready:"Waits with its \
+instrument until it is its turn",faint:"Falls over and stays there",revive:"Gets up again",leap:"Crouches and jumps",hero:"Strikes a pose",slip:"Slips on ice",shout:"Makes a noise",
+snubbed:"Is offended",take:"Takes something in its hand",peek:"Looks in from the side of the page",bedtime:"Goes to bed",goodbye:"Leaves for good",takeoff:"Runs up before it flies",
+snowy:"Something it only does in winter",wet:"Somebody poured water on it",catch:"Stands in goal, or catches something",robbed:"Somebody took its thing",pour:"Pours water on somebo\
+dy from above, for `soak`",block:"Stands in the way with its arms out, for `block`",snip:"Cuts or pulls a cable, for `unplug`"},GROUPS={walk:"Walking. Needed",run:"Running. Without\
+ it, it walks faster",carry:"Walking with something in its hand",sneak:"Walking on tiptoe",flee:"Running from something",fly:'Flying, for one with "flies"',swim:"When the page is u\
+nder water",work:"For thinking, writing and tool",read:"For tool",sleep:"For asleep and compacting",happy:"For done, thanks, party, hello, tap and other good moments",sad:"For fail\
+ed, hungry and snubbed",fall:"For air and drag",jump:"For leap and air",wave:"For hello, waiting, calling and meet",eat:"Eating"},MOTIONS={hop:"Little jumps",nod:"Rocks from side t\
+o side",shake:"Trembles",squash:"Squashed and back",droop:"Sinks into itself",fall:"Falls over",getup:"Gets up from lying there",grow:"Swells up and back",lean:"Leans forward and b\
+ack",spin:"Turns a somersault",duck:"Makes itself flat",doze:"Breathes slowly",munch:"Chews"},PICTURES=["gift","flower","egg","cookie","apple","heart","star","note","drop","snowbal\
+l"],NOISES={step:"A foot comes down",patter:"Little feet, quickly",gallop:"A few heavy steps",hop:"Jumps off",boing:"Bounces",thump:"Something heavy lands",knock:"Knocks",pop:"Pops\
+ up or out",whoosh:"Something quick goes by",flap:"Wings",slide:"Slides or drops, whistling",gulp:"Swallows",slurp:"Drinks",tummy:"An empty stomach",snore:"Asleep",giggle:"Giggles \
+in its own voice",squeak:"Squeaks in its own voice",splash:"Water",drip:"One drop",bubbles:"Under water",waves:"The sea",wind:"Wind",rustle:"Leaves or paper",page:"Turns a page",scribble:"\
+Writes by hand",key:"One key",keys:"Typing",tick:"A clock",camera:"Takes a picture",bell:"A small bell",gong:"A large one",clink:"Glass",clang:"Metal",twinkle:"Something magic",coin:"\
+A coin",levelup:"A new level",fanfare:"Ta-da, on trumpets",tada:"Look at that",lose:"Didn’t work",aww:"What a pity",crowd:"People cheer",boo:"People don’t",whistle:"Whistles af\
+ter somebody",drum:"A few beats",drumroll:"What is it going to be?",crack:"Something breaks",crumble:"And falls apart",boom:"An explosion",fire:"Fire",crackle:"A small one",laser:"\
+Pew",saber:"A sword made of light",ufo:"Not from here",engine:"An engine",horn:"A car",creak:"An old door",scrape:"Something is pushed along",splat:"Something soft hits a wall",snow:"\
+Steps in the snow",ice:"Skates",buzz:"A bee",moo:"A cow",baa:"A sheep"},TUNES=["heroic","funk","techno","surfrock","riff","waltz","ditty","west","lullaby","suspense","organ","strin\
+gs","spy","march","monster","shanty","banana","disco","lofi","romance","savanna","montage","temple","bossa","news","musicbox","toccata","opera","desert","magicshow","chase","arcade",
+"accordion","dojo","space","tiptoe","choir","island","ragtime","snowtune","showdown"],PLACES={them:"Beside the other one","on-them":"On top of the other one","past-them":"On the ot\
+her side of the other one",me:"Beside your mascot, for who: them","on-me":"On top of your mascot","past-me":"On the other side of your mascot",start:"Where it was at the beginning",
+left:"The left end",right:"The right end",middle:"The middle"},bad=(c,at2,text3)=>void c.problems.push({at:at2,text:text3,level:"error"}),tip=(c,at2,text3)=>void c.problems.push({at:at2,
+text:text3,level:"tip"}),show=v=>{let s=JSON.stringify(v)??String(v);return s.length>40?s.slice(0,39)+"…":s},plain=s=>s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,
 " ").trim(),text2=(max=80,min=1)=>({check:(v,at2,c)=>{if(typeof v!="string")return bad(c,at2,`should be a text in quotes, not ${show(v)}`);let s=plain(v);return s.length<min?bad(c,
 at2,"is empty"):(s.length>max&&tip(c,at2,`is longer than ${max} letters, the rest is cut off`),s.slice(0,max))},schema:()=>({type:"string",maxLength:max}),says:`text, up to ${max} \
 letters`}),number=(min,max,whole2=!1)=>({check:(v,at2,c)=>typeof v!="number"||!Number.isFinite(v)?bad(c,at2,`should be a number, not ${show(v)}`):v<min||v>max?bad(c,at2,`is ${v}, b\
@@ -2207,133 +2277,167 @@ string",pattern:ID.source}),says:"short name: small letters, digits, dashes"};fu
 a2.length;i++){let next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(row3[j]+1,next[j-1]+1,row3[j-1]+(a2[i-1]===b[j-1]?0:1));row3=next}return row3[b.length]},w=String(word2).slice(
 0,40),[best,n]=list2.filter(x=>typeof x=="string").map(x=>[x,far(w,x)]).sort((a2,b)=>a2[1]-b[1])[0]||[];return n<=Math.max(1,Math.floor(w.length/3))?best:""}var maybe=(word2,list2)=>{
 let x=closest(word2,list2);return x?`. Did you mean "${x}"?`:""},word=(list2,more="")=>({check:(v,at2,c)=>typeof v=="string"&&list2.includes(v)?v:bad(c,at2,`can't be ${show(v)}${maybe(
-v,list2)||`. It has to be one of: ${list2.join(", ")}`}`),schema:()=>({enum:list2}),says:more||list2.map(x=>`\`${x}\``).join(" ")}),list=(of,max,min=0)=>({check:(v,at2,c)=>Array.isArray(
-v)?(v.length>max&&bad(c,at2,`has ${v.length} entries, ${max} is the most`),v.length<min?bad(c,at2,`needs at least ${min}`):v.slice(0,max).map((x,i)=>of.check(x,`${at2}[${i}]`,c)).filter(
-x=>x!==void 0)):bad(c,at2,`should be a list in [ ], not ${show(v)}`),of:[of],schema:()=>({type:"array",items:of.schema(),maxItems:max,...min&&{minItems:min}}),says:`list of: ${of.says}`}),
-some=(n,of,says3)=>({check:(v,at2,c)=>{if(!Array.isArray(v)||v.length!==n)return bad(c,at2,`should be ${says3}, not ${show(v)}`);let l=v.map((x,i)=>of.check(x,`${at2}[${i}]`,c));return l.
-includes(void 0)?void 0:l},schema:()=>({type:"array",items:of.schema(),minItems:n,maxItems:n}),says:says3}),map=(of,max,key=id)=>({check:(v,at2,c)=>{if(!v||typeof v!="object"||Array.
-isArray(v))return bad(c,at2,`should be names and values in { }, not ${show(v)}`);let keys2=Object.keys(v),out=Object.create(null);keys2.length>max&&bad(c,at2,`has ${keys2.length} e\
-ntries, ${max} is the most`);for(let k of keys2.slice(0,max)){if(key.check(k,`${at2}.${k}`,c)===void 0)continue;let x=of.check(v[k],`${at2}.${k}`,c);x!==void 0&&(out[k]=x)}return out},
-of:[of],schema:()=>({type:"object",additionalProperties:of.schema()}),says:`names, each with: ${of.says}`}),object=(fields,title)=>({fields,check:(v,at2,c)=>{if(!v||typeof v!="obje\
-ct"||Array.isArray(v))return bad(c,at2,`should be ${title||"fields"} in { }, not ${show(v)}`);let out={},p=at2?at2+".":"";for(let k of Object.keys(v))!Object.hasOwn(fields,k)&&k!==
-"$schema"&&!k.startsWith("//")&&tip(c,p+plain(k).slice(0,40),`is not a field here, so it does nothing${maybe(k,Object.keys(fields))}`);for(let[k,[type,,need]]of Object.entries(fields)){
-if(!Object.hasOwn(v,k)){need&&bad(c,p+k,"is missing");continue}let x=type.check(v[k],p+k,c);x!==void 0&&(out[k]=x)}return out},schema:()=>({type:"object",properties:Object.fromEntries(
-Object.entries(fields).map(([k,[type,about]])=>[k,{...type.schema(),description:about.replace(/`/g,"")}])),required:Object.keys(fields).filter(k=>fields[k][2]),additionalProperties:!1,
-patternProperties:{"^//":{}}}),says:title||"fields"}),either=(...l)=>({check:(v,at2,c)=>{let x=l.find(([is])=>is(v));return x?x[1].check(v,at2,c):bad(c,at2,`should be ${l.map(y=>y[1].
-says).join(", or ")}, not ${show(v)}`)},of:l.map(x=>x[1]),schema:()=>({anyOf:l.map(x=>x[1].schema())}),says:l.map(x=>x[1].says).join(", or ")}),isText=v=>typeof v=="string",isNumber=v=>typeof v==
-"number",isOff=v=>v===!1,off={check:()=>!1,schema:()=>({const:!1}),says:"false"},steps={check:(v,at2,c)=>{if(!Array.isArray(v))return bad(c,at2,`should be a list of steps in [ ], n\
-ot ${show(v)}`);if((c.deep=(c.deep||0)+1)>LIMITS.deep)return c.deep--,bad(c,at2,`is ${LIMITS.deep+1} lists deep, ${LIMITS.deep} is the most`);let out=[];return v.slice(0,100).forEach(
-(x,i)=>{let p=`${at2}[${i}]`;if(!x||typeof x!="object"||Array.isArray(x))return bad(c,p,'should be a step like { "do": "wait", "ms": 500 }');if(typeof x.do!="string"||!Object.hasOwn(
-STEPS2,x.do))return bad(c,`${p}.do`,`can't be ${show(x.do)}${maybe(x.do,Object.keys(STEPS2))||`. It has to be one of: ${Object.keys(STEPS2).join(", ")}`}`);let{do:what2,...rest}=x,
-s=STEPS2[what2].type.check(rest,p,c);s&&out.push({do:what2,...s})}),v.length>100&&bad(c,at2,`has ${v.length} steps, 100 is the most`),c.deep--,out},schema:()=>({$ref:"#/$defs/steps"}),
-says:"list of steps"},who=[word(["me","them"]),"`them` is the other one in a scene. Without it, it is your mascot"],place=either([isNumber,number(-400,400)],[isText,word(Object.keys(
-PLACES))]),picture3={...id,says:"name of a picture"},what={...id,says:"name of an animation or a state"},cond=object({level:[whole(1,20),"From this level on"],mood:[word(["friends",
-"rivals","neither"]),"How the two get along"],wears:[id,"It has this outfit on"],here:[id,"This mascot is out as well"],hour:[some(2,whole(0,24),"two hours like [22, 6]"),"From thi\
-s hour to that one, also over midnight"],season:[word(Object.keys(SEASONS)),"In this season"],room:[whole(0,2e3),"So many drawn pixels free in front of it"],chance:[number(0,1),"So\
- often, 0.5 is every other time"]},"conditions"),step=(about,fields)=>({about,type:object(fields)}),STEPS2={play:step("Plays an animation to its end",{what:[what,"One of your anima\
-tions, or a state. The other one only knows states",!0],or:[word(Object.keys(STATES),"a state"),"For `them`: this instead when it has no such animation"],move:[word(Object.keys(MOTIONS)),
-"Moves the drawing as well"],rate:[number(.25,4),"How fast, 1 is normal"],times:[whole(1,20),"How often"],who}),keep:step("Starts an animation and goes on with the next step while \
-it plays",{what:[what,"As in `play`",!0],or:[word(Object.keys(STATES),"a state"),"As in `play`"],move:[word(Object.keys(MOTIONS)),"Moves the drawing as well"],rate:[number(.25,4),"\
-How fast, 1 is normal"],who}),walk:step("Walks there",{to:[place,"A place, or how many drawn pixels forward",!0],who}),run:step("Runs there",{to:[place,"As in `walk`",!0],who}),jump:step(
-"Jumps, up and down again where it is, or to a place",{to:[place,"As in `walk`"],high:[whole(4,160),"How high, in drawn pixels"],who}),fly:step("Flies there. One that has no wings \
-jumps",{to:[place,"As in `walk`",!0],who}),leave:step("Goes out of sight by the nearer side",{who}),return:step("Comes back in",{who}),turn:step("Turns round",{to:[word(["them","me",
-"left","right","round"]),"Which way it looks then",!0],who}),wait:step("Waits",{ms:[whole(0,1e4),"Thousandths of a second",!0]}),say:step("Says something in a bubble",{text:[either(
-[isText,text2(120)],[Array.isArray,list(text2(120),20,1)]),"The words, or a list to take one from",!0],ms:[whole(500,1e4),"How long it stays there"],who}),burst:step("Little square\
-s fly off",{colours:[list(colour,12,1),"Which colours they have",!0],from:[word(["head","middle","feet","front"]),"Where they come from"],count:[whole(1,40),"How many"],far:[whole(
-10,200),"How far they fly"],who}),throw:step("Throws a picture",{picture:[picture3,"What it throws",!0],at:[word(["them","me","ahead","up"]),"Where to"],count:[whole(1,12),"How man\
-y, one after another"],who}),show:step("Puts a picture there. It goes when the scene ends",{picture:[picture3,"What to show",!0],at:[word(["here","front","behind","above","left","r\
-ight","middle"]),"Where"],ms:[whole(100,3e4),"How long it stays. Without it: to the end"],who}),shake:step("The ground shakes",{force:[whole(1,10),"How hard"]}),dark:step("Darkens \
-the page behind them",{how:[number(0,.8),"0 is light again",!0]}),grow:step("Gets bigger or smaller. It is back to normal when the scene ends",{size:[number(.4,2.5),"1 is normal",!0],
-ms:[whole(0,4e3),"How long that takes"],who}),little:step("Little ones of its own come, do something and go again",{act:[word(["happy","jumping","working","resting"]),"What they do"],
-count:[whole(1,5),"How many"],ms:[whole(500,15e3),"How long they stay"]}),everybody:step("All who are free join in",{what:[word(["party","race","heroes","snow"]),"What they do",!0]}),
-repeat:step("Does some steps several times",{times:[whole(1,20),"How often",!0],steps:[steps,"What",!0]}),all:step("Does several steps at the same time",{steps:[steps,"What",!0]}),
-"one-of":step("Takes one of several lists by chance",{lists:[list(steps,8,1),"The lists of steps",!0]}),if:step("Only when something is so",{is:[cond,"All of these",!0],then:[steps,
-"What it does then",!0],else:[steps,"What it does otherwise"]})},point=some(2,number(-64,512),"two numbers like [24, 45]"),file={check:(v,at2,c)=>typeof v=="string"&&/^[\w][\w .()-]{0,60}\.(png|webp)$/i.
-test(v)?v:bad(c,at2,`should be the name of a .png or .webp beside mascot.json, not ${show(v)}`),schema:()=>({type:"string",pattern:"\\.(png|webp)$"}),says:"name of a .png or .webp"},
-animation=object({row:[whole(0,200),"Which row of the sheet, the top one is 0"],from:[whole(0,200),"The first column, when it isn’t 0"],frames:[either([isNumber,whole(1,60)],[Array.
-isArray,list(whole(0,400),120,1)]),"How many pictures, or their columns in the order they play, like `[0, 1, 2, 1]`. Without it: all that are drawn in the row"],fps:[number(1,30),"\
-Pictures per second. 8 without it"],times:[list(whole(20,5e3),120,1),"How long each picture stays, in ms, instead of `fps`"],once:[yes,"Ends on its last picture instead of starting\
- over"],intro:[whole(0,60),"So many pictures at the start play only once, such as taking something out"],outro:[whole(0,60),"So many at the end play only once, such as putting it a\
-way"],speed:[number(.05,12),"For walking: drawn pixels it moves per picture, so the feet don’t slide"],for:[list(word(Object.keys(STATES)),40),"Moments it is used for, on top of \
-the one it is named after"],name:[text2(40),"What it is called in lists"],head:[either([isOff,off],[Array.isArray,list(point,120,1)]),"Where the head is in each picture, for hats. \
-`false`: no hat here"],neck:[either([isOff,off],[Array.isArray,list(point,120,1)]),"The same for what goes round the neck"],hand:[either([isOff,off],[Array.isArray,list(point,120,1)]),
-"The same for what it holds"]},"an animation"),goods={id:[id,"A name for the file",!0],name:[text2(40),"What people see",!0]},shop={rarity:[word(Object.keys(RARITY)),"Costs coins: \
-1, 2, 3, 5 or 8. Without it, it is there from the start"],season:[word(Object.keys(SEASONS)),"A present once this season has begun"]},egg={play:[what,"One animation, when that is a\
-ll"],steps:[steps,"Or several steps"]},TIE=["anyone","everybody","one-that-flies","one-that-hangs","a-heavy-one","a-light-one"],EVENTS={done:"an answer is finished",failed:"somethi\
-ng went wrong",thanks:"the helpers are done",tap:"you click it",tickle:"you click it many times",waking:"it wakes up",full:"it has eaten well",hungry:"it is hungry",growing:"it rea\
-ches a new level",hello:"it has just arrived",idle:"nothing is going on",arrives:"somebody else arrives",secret:"it watches somebody else’s easter egg"},when={check:(v,at2,c)=>{let x=WHEN.
-check(v,at2,c);return x&&(x.count!==void 0&&x.of===void 0?bad(c,`${at2}.of`,"is missing: how often?"):["count","secrets","secretsOf","level","days"].some(k=>x[k]!==void 0)?x:bad(c,
-at2,"says nothing it could be reached with"))},schema:()=>WHEN.schema(),says:"what has to be reached",get fields(){return WHEN.fields}},WHEN=object({count:[{check:(v,at2,c)=>typeof v==
-"string"&&/^[a-z]{2,12}(:[a-z][a-z0-9-]{0,30})?$/.test(v)?v:bad(c,at2,`should be a counter like "tap" or "feed:apple", not ${show(v)}`),schema:()=>({type:"string"}),says:"counter"},
-"`tap` `feed` `play` `wake` `done` `party` `won` `friend`, or `feed:<food>` `item:<thing>` `wear:<outfit>` `anim:<animation>`"],of:[whole(1,1e4),"How often"],secrets:[whole(1,60),"\
-So many easter eggs found"],secretsOf:[list(id,60,1),"These easter eggs found"],level:[whole(2,20),"This level"],days:[whole(2,365),"So many days in a row"]}),MASCOT=object({format:[
-whole(1,99),`The version of this format: ${FORMAT}`,!0],id:[id,"A name nobody else has. Progress is kept under it, so don’t change it later",!0],name:[text2(24),"What it is calle\
-d",!0],about:[text2(120),"One line about it"],by:[text2(60),"Who made it"],sheet:[object({file:[file,"The picture with all animations",!0],cell:[some(2,whole(8,512),"width and heig\
-ht like [48, 48]"),"Size of one picture in the sheet"],shrink:[whole(1,8),"For large drawings: 3 makes one pixel out of 3 by 3"],aseprite:[{check:(v,at2,c)=>typeof v=="string"&&/^[\w][\w .()-]{0,60}\.json$/i.
-test(v)?v:bad(c,at2,`should be the name of a .json, not ${show(v)}`),schema:()=>({type:"string",pattern:"\\.json$"}),says:"name of a .json"},"The JSON that Aseprite exported with i\
-t. Every tag is an animation then, and `cell` and `row` aren’t needed"]},"the sheet"),"Where the drawings are",!0],feet:[point,"Where it touches the ground, seen from the top lef\
-t of a picture. Found by itself without it"],body:[some(2,whole(4,512),"width and height like [36, 38]"),"How large the part is you can press. Found by itself without it"],faces:[word(
-["right","left"]),"Which way it looks in the drawings. `right` without it"],points:[object({head:[point,"Where hats sit: the middle of the top of the head"],neck:[point,"Where scar\
-ves sit"],hand:[point,"Where it holds things"],mouth:[point,"Where food goes"]},"points"),"Places on the first standing picture. They move along with it; an animation can say it mo\
-re exactly"],animations:[map(animation,80),"By name. `idle` and `walk` are needed",!0],pictures:[map(object({file:[file,"Another file. Without it, the sheet"],at:[some(4,whole(0,8192),
-"left, top, width, height"),"Which part of it"]},"a picture"),80),`Small pictures for things, food and outfits. Always there: ${PICTURES.join(", ")}`],nature:[object({weight:[word(
-["light","heavy","very-heavy"]),"What a heavy one lands on shakes, and the others go up in the air"],flies:[yes,"Has wings. Needs an animation `fly`"],hangs:[yes,"Can hang from the\
- top of the page, upside down"],sinks:[yes,"Stays at the bottom when the page is under water"],chased:[word(["run","ignore","hide","hit-back"]),"What it does when somebody chases i\
-t"],steals:[number(0,1),"How often it walks off with somebody else’s thing"],starts:[map(whole(0,5),12,word(["chase","wake","fish","lullaby","tower","campfire","fountain","bath",
-"ride","hat"],"a game")),"What it likes to start with the others, 1 to 5: `chase` `wake` `fish` `lullaby` `tower` `campfire` `fountain` `bath` `ride` `hat`"]},"its nature"),"What i\
-t is like"],things:[list(object({...goods,picture:[picture3,"What it looks like",!0],use:[what,"The animation when somebody clicks it"],steps:[steps,"Or several steps"],gives:[word(
-["snack","friend"]),"You get a snack, or a little one comes out"],says:[yes,"It says one of its `sayings`"]}),16),"What it brings you. Without any: a present, a flower and an egg"],
-foods:[list(object({...goods,picture:[picture3,"What it looks like",!0],...shop}),16),"What it eats. Without any: a cookie and an apple"],outfits:[list(object({...goods,on:[word(["\
-head","neck","hand","full"]),"Where it goes. One of each can be on at once, `full` goes alone",!0],picture:[picture3,"The hat, scarf or stick"],pin:[point,"The spot of that picture\
- which sits on the head, neck or hand"],behind:[yes,"Behind the body, such as a cape"],sheet:[file,"For `full`: the whole sheet again in other clothes, laid out the same"],auto:[yes,
-"`false`: it doesn’t put this on by itself in its season"],...shop}),40),"Clothes"],colours:[list(object({...goods,swatch:[colour,"The dot in the list",!0],swap:[map(colour,64,colour),
-"Colours of the drawing and what they turn into",!0],...shop}),24),"Other colours for it"],sayings:[list(text2(120),60),"For things with `says`"],secrets:[list(object({...goods,hint:[
-text2(100),"What people read before they have found it",!0],...egg,on:[word(["wall","space"]),"Found by throwing it at the side of the window, or up out of it"],level:[whole(1,20),
-"From this level on"],wear:[id,"Only with this outfit on"],others:[word(["scared","laugh","dance"]),"How the others take it. They watch without it"]}),60),"Easter eggs: they happen\
- by themselves now and then. Without any it gets three simple ones"],tricks:[list(object({...goods,...egg}),24),"What people can ask it for, a button each"],when:[list(object({on:[
-word(Object.keys(EVENTS)),`When: ${Object.entries(EVENTS).map(([k,v])=>`\`${k}\` ${v}`).join(", ")}`,!0],of:[{check:(v,at2,c)=>typeof v=="string"&&/^[a-z][a-z0-9-]{0,30}(:[a-z][a-z0-9-]{0,30})?$/.
-test(v)?v:bad(c,at2,`should be a mascot like "gus", or one of its easter eggs like "gus:flood", not ${show(v)}`),schema:()=>({type:"string"}),says:"mascot, or `mascot:easter-egg`"},
-"For `arrives` and `secret`: only with this one"],often:[number(0,1),"How often, 0.5 is every other time. Always without it"],if:[cond,"Only when all of this is so"],steps:[steps,"\
-What it does",!0]}),40),"How it reacts to what happens"],together:[list(object({...goods,with:[{check:(v,at2,c)=>TIE.includes(v)||goodId(v)?v:bad(c,at2,`should be one of ${TIE.join(
-", ")}, or the name of a mascot, not ${show(v)}`),schema:()=>({type:"string"}),says:`${TIE.map(x=>`\`${x}\``).join(" ")}, or the id of a mascot`},"Who with. `anyone` without it"],only:[
-word(["friends","rivals"]),"Only with those"],starts:[word(["me","them"]),"`them`: the others walk up and start it, such as using something it offers"],often:[whole(1,5),"How much \
-it likes to. 2 without it"],mood:[whole(-4,4),"What it does to how they get along: more than 0 makes friends"],if:[cond,"Only when all of this is so"],steps:[steps,"What happens",!0]}),
-30),"Scenes with the others"],achievements:[list(object({...goods,how:[text2(100),"How to get it",!0],when:[when,"What has to be reached",!0]}),40),"On top of the ones everybody ha\
-s"]},"a mascot"),LISTS=["things","foods","outfits","colours","secrets","tricks","together","achievements"],cost=(l=[])=>l.reduce((n,x)=>n+1+(x.do==="repeat"?(x.times||1)*cost(x.steps):
-x.do==="all"?cost(x.steps):x.do==="one-of"?Math.max(0,...(x.lists||[]).map(y=>cost(y))):x.do==="if"?Math.max(cost(x.then),cost(x.else)):0),0),inside=(l,at2,fn)=>l.forEach((x,i)=>{let p=`${at2}\
-[${i}]`;fn(x,p),x.steps&&inside(x.steps,`${p}.steps`,fn),x.lists?.forEach((y,k)=>inside(y,`${p}.lists[${k}]`,fn)),x.then&&inside(x.then,`${p}.then`,fn),x.else&&inside(x.else,`${p}.\
-else`,fn)});function check(raw,{taken=[],known=[],aseprite=!1}={}){let c={problems:[]},m=MASCOT.check(raw,"",c);if(!m)return{mascot:null,problems:c.problems};m.format>FORMAT&&bad(c,
-"format",`is ${m.format}, this version knows ${FORMAT}. The mascot is newer than the plugin: update the plugin`),taken.includes(m.id)&&bad(c,"id",`can't be "${m.id}", that is one o\
-f the built-in mascots`),m.sheet&&!m.sheet.cell&&!m.sheet.aseprite&&bad(c,"sheet.cell","is missing: how large is one picture, like [48, 48]?");let k=m.sheet?.shrink||1;for(let[i,n]of(m.
-sheet?.cell||[]).entries())n/k>LIMITS.cell&&bad(c,`sheet.cell[${i}]`,`is ${n}, the largest is ${LIMITS.cell}. Add "shrink": ${Math.ceil(n/LIMITS.cell)} to make it smaller`);let A=m.
-animations||{};if(m.animations&&!aseprite)for(let x of["idle","walk"])!A[x]&&!c.problems.some(p=>p.at.startsWith(`animations.${x}`))&&bad(c,`animations.${x}`,"is missing. Every mas\
-cot needs idle and walk");for(let[n,a2]of Object.entries(A)){let p=`animations.${n}`,l=Array.isArray(a2.frames)?a2.frames.length:a2.frames;a2.row===void 0&&!aseprite&&bad(c,`${p}.r\
-ow`,"is missing: which row of the sheet?"),a2.fps&&a2.times&&tip(c,`${p}.fps`,'does nothing beside "times"'),l&&a2.times&&a2.times.length!==l&&a2.times.length!==1&&bad(c,`${p}.time\
-s`,`has ${a2.times.length} entries, but there are ${l} pictures`),l&&(a2.intro||0)+(a2.outro||0)>=l&&bad(c,`${p}.intro`,"and outro leave nothing in between that could go on and on"),
-!Object.hasOwn(STATES,n)&&!Object.hasOwn(GROUPS,n)&&!a2.for&&(a2.own=!0)}for(let l of LISTS){let seen=new Set;m[l]?.forEach((x,i)=>{x.id&&seen.has(x.id)&&bad(c,`${l}[${i}].id`,`"${x.
-id}" is there twice`),seen.add(x.id)})}let anims=[...Object.keys(A),...Object.keys(STATES)],pics=[...PICTURES,...Object.keys(m.pictures||{})],wear=(m.outfits||[]).map(x=>x.id),anim=(x,at2)=>x&&
-!anims.includes(x)&&!aseprite&&bad(c,at2,`there is no animation "${x}"${maybe(x,anims)}`),pic2=(x,at2)=>x&&!pics.includes(x)&&bad(c,at2,`there is no picture "${x}"${maybe(x,pics)}`),
-outfit=(x,at2)=>x&&!wear.includes(x)&&bad(c,at2,`there is no outfit "${x}"${maybe(x,wear)}`),run=(l,at2,them)=>{if(!l)return;!l.length&&!c.problems.some(p=>p.at.startsWith(at2))&&bad(
-c,at2,"is empty");let n=cost(l);n>LIMITS.steps&&bad(c,at2,`comes to ${n} steps with everything that repeats, ${LIMITS.steps} is the most`),inside(l,at2,(x,p)=>{(x.who==="them"||[x.
-to,x.at].some(y=>typeof y=="string"&&y.endsWith("them"))||x.do==="if"&&x.is?.mood)&&!them&&bad(c,p,'speaks of "them", but nobody else is in this. That works in "together"'),(x.do===
-"play"||x.do==="keep")&&(x.who!=="them"?anim(x.what,`${p}.what`):!Object.hasOwn(STATES,x.what)&&!x.or&&bad(c,`${p}.what`,`the other one may not have "${x.what}". Add "or" with a st\
-ate everybody has, like "party"${maybe(x.what,Object.keys(STATES)).replace(". Did",", or did")}`)),(x.do==="throw"||x.do==="show")&&pic2(x.picture,`${p}.picture`),x.do==="throw"&&(x.
-at||"ahead")===(x.who||"me")&&bad(c,`${p}.at`,"can't be the one who throws"),x.do==="if"&&outfit(x.is?.wears,`${p}.is.wears`),["walk","run","jump","fly","turn"].includes(x.do)&&typeof x.
-to=="string"&&new RegExp(`${x.who||"me"}$`).test(x.to)&&x.to!=="start"&&bad(c,`${p}.to`,`can't be "${x.to}" for ${x.who==="them"?"them":"your own mascot"}`)})},act=(x,at2,need=!0)=>{
-anim(x.play,`${at2}.play`),run(x.steps,`${at2}.steps`),need&&!x.play&&!x.steps&&!anims.includes(x.id)&&bad(c,at2,'does nothing: give it "play" or "steps"')};m.things?.forEach((x,i)=>{
-pic2(x.picture,`things[${i}].picture`),anim(x.use,`things[${i}].use`),run(x.steps,`things[${i}].steps`)}),m.foods?.forEach((x,i)=>pic2(x.picture,`foods[${i}].picture`)),m.foods?.length&&
-m.foods.every(x=>x.rarity)&&bad(c,"foods","all cost coins. One has to be there from the start"),m.outfits?.forEach((x,i)=>{let p=`outfits[${i}]`;pic2(x.picture,`${p}.picture`),x.id===
-"plain"&&bad(c,`${p}.id`,`can't be "plain", that is what it wears without anything`),(x.on==="full"?!x.sheet&&!x.picture:x.on&&!x.picture)&&bad(c,p,x.on==="full"?'needs a "sheet" o\
-r a "picture"':'needs a "picture"'),x.sheet&&x.on!=="full"&&tip(c,`${p}.sheet`,'is only for "on": "full"')}),m.colours?.forEach((x,i)=>x.id==="own"&&bad(c,`colours[${i}].id`,`can't\
- be "own", that is the colour it is drawn in`)),m.secrets?.forEach((x,i)=>{act(x,`secrets[${i}]`,!x.on),outfit(x.wear,`secrets[${i}].wear`)}),m.tricks?.forEach((x,i)=>act(x,`tricks\
-[${i}]`)),m.when?.forEach((x,i)=>{outfit(x.if?.wears,`when[${i}].if.wears`);let other=["arrives","secret"].includes(x.on);x.of&&!other&&tip(c,`when[${i}].of`,`does nothing for "${x.
-on}"`),x.of?.includes(":")&&x.on==="arrives"&&bad(c,`when[${i}].of`,"should only be a mascot here"),run(x.steps,`when[${i}].steps`,x.on==="arrives")}),m.together?.forEach((x,i)=>{outfit(
-x.if?.wears,`together[${i}].if.wears`),x.with===m.id?bad(c,`together[${i}].with`,"is the mascot itself"):x.with&&!TIE.includes(x.with)&&known.length&&!known.includes(x.with)&&tip(c,
-`together[${i}].with`,`there is no mascot "${x.with}" here right now${maybe(x.with,[...known,...TIE])}. The scene waits until it moves in`),x.starts==="them"&&x.with==="everybody"&&
-bad(c,`together[${i}].starts`,`can't be "them" when it is with everybody`),run(x.steps,`together[${i}].steps`,!0)}),m.achievements?.forEach((x,i)=>x.when?.secretsOf?.forEach(y=>m.secrets?.
-some(s=>s.id===y)||bad(c,`achievements[${i}].when.secretsOf`,`there is no easter egg "${y}"`))),m.nature?.flies&&!A.fly&&!aseprite&&bad(c,"nature.flies",'needs an animation "fly"'),
-m.things?.some(x=>x.says)&&!m.sayings?.length&&bad(c,"sayings","is missing: one of the things says something");let files=[...new Set([m.sheet?.file,...Object.values(m.pictures||{}).
-map(x=>x.file),...(m.outfits||[]).map(x=>x.sheet)].filter(Boolean))];return{mascot:c.problems.some(p=>p.level==="error")?null:m,files,problems:c.problems,draft:m}}var INK4={k:"#2b2433",r:"#e2495b",R:"#a82c47",p:"#ff8fa8",y:"#ffd45e",Y:"#d99526",w:"#ffffff",c:"#f1e3c4",g:"#6fbf5a",G:"#3f8449",b:"#6cc4ec",B:"#3f86c0",o:"#c98647",O:"#8a5428"},picture4=(...rows)=>{
+v,list2)||(list2.length>30?". The guide has a list of them":`. It has to be one of: ${list2.join(", ")}`)}`),schema:()=>({enum:list2}),says:more||list2.map(x=>`\`${x}\``).join(" ")}),
+list=(of,max,min=0)=>({check:(v,at2,c)=>Array.isArray(v)?(v.length>max&&bad(c,at2,`has ${v.length} entries, ${max} is the most`),v.length<min?bad(c,at2,`needs at least ${min}`):v.slice(
+0,max).map((x,i)=>of.check(x,`${at2}[${i}]`,c)).filter(x=>x!==void 0)):bad(c,at2,`should be a list in [ ], not ${show(v)}`),of:[of],schema:()=>({type:"array",items:of.schema(),maxItems:max,
+...min&&{minItems:min}}),says:`list of: ${of.says}`}),some=(n,of,says3)=>({check:(v,at2,c)=>{if(!Array.isArray(v)||v.length!==n)return bad(c,at2,`should be ${says3}, not ${show(v)}`);
+let l=v.map((x,i)=>of.check(x,`${at2}[${i}]`,c));return l.includes(void 0)?void 0:l},schema:()=>({type:"array",items:of.schema(),minItems:n,maxItems:n}),says:says3}),map=(of,max,key=id)=>({
+check:(v,at2,c)=>{if(!v||typeof v!="object"||Array.isArray(v))return bad(c,at2,`should be names and values in { }, not ${show(v)}`);let keys2=Object.keys(v),out=Object.create(null);
+keys2.length>max&&bad(c,at2,`has ${keys2.length} entries, ${max} is the most`);for(let k of keys2.slice(0,max)){if(key.check(k,`${at2}.${k}`,c)===void 0)continue;let x=of.check(v[k],
+`${at2}.${k}`,c);x!==void 0&&(out[k]=x)}return out},of:[of],schema:()=>({type:"object",additionalProperties:of.schema()}),says:`names, each with: ${of.says}`}),object=(fields,title)=>({
+fields,check:(v,at2,c)=>{if(!v||typeof v!="object"||Array.isArray(v))return bad(c,at2,`should be ${title||"fields"} in { }, not ${show(v)}`);let out={},p=at2?at2+".":"";for(let k of Object.
+keys(v))!Object.hasOwn(fields,k)&&k!=="$schema"&&!k.startsWith("//")&&tip(c,p+plain(k).slice(0,40),`is not a field here, so it does nothing${maybe(k,Object.keys(fields))}`);for(let[
+k,[type,,need]]of Object.entries(fields)){if(!Object.hasOwn(v,k)){need&&bad(c,p+k,"is missing");continue}let x=type.check(v[k],p+k,c);x!==void 0&&(out[k]=x)}return out},schema:()=>({
+type:"object",properties:Object.fromEntries(Object.entries(fields).map(([k,[type,about]])=>[k,{...type.schema(),description:about.replace(/`/g,"")}])),required:Object.keys(fields).
+filter(k=>fields[k][2]),additionalProperties:!1,patternProperties:{"^//":{}}}),says:title||"fields"}),either=(...l)=>({check:(v,at2,c)=>{let x=l.find(([is])=>is(v));return x?x[1].check(
+v,at2,c):bad(c,at2,`should be ${l.map(y=>y[1].says).join(", or ")}, not ${show(v)}`)},of:l.map(x=>x[1]),schema:()=>({anyOf:l.map(x=>x[1].schema())}),says:l.map(x=>x[1].says).join("\
+, or ")}),isText=v=>typeof v=="string",isNumber=v=>typeof v=="number",isOff=v=>v===!1,off={check:()=>!1,schema:()=>({const:!1}),says:"false"},steps={check:(v,at2,c)=>{if(!Array.isArray(
+v))return bad(c,at2,`should be a list of steps in [ ], not ${show(v)}`);if((c.deep=(c.deep||0)+1)>LIMITS.deep)return c.deep--,bad(c,at2,`is ${LIMITS.deep+1} lists deep, ${LIMITS.deep}\
+ is the most`);let out=[];return v.slice(0,100).forEach((x,i)=>{let p=`${at2}[${i}]`;if(!x||typeof x!="object"||Array.isArray(x))return bad(c,p,'should be a step like { "do": "wait\
+", "ms": 500 }');if(typeof x.do!="string"||!Object.hasOwn(STEPS2,x.do))return bad(c,`${p}.do`,`can't be ${show(x.do)}${maybe(x.do,Object.keys(STEPS2))||`. It has to be one of: ${Object.
+keys(STEPS2).join(", ")}`}`);let{do:what2,...rest}=x,s=STEPS2[what2].type.check(rest,p,c);s&&out.push({do:what2,...s})}),v.length>100&&bad(c,at2,`has ${v.length} steps, 100 is the \
+most`),c.deep--,out},schema:()=>({$ref:"#/$defs/steps"}),says:"list of steps"},who=[word(["me","them"]),"`them` is the other one in a scene. Without it, it is your mascot"],place=either(
+[isNumber,number(-400,400)],[isText,word(Object.keys(PLACES))]),picture3={...id,says:"name of a picture"},what={...id,says:"name of an animation or a state"},HEARD=[...WORDS2,...Object.
+keys(NOISES)],heard=word(HEARD,"a word of its voice or a noise"),cond=object({level:[whole(1,20),"From this level on"],mood:[word(["friends","rivals","neither"]),"How the two get a\
+long"],wears:[id,"It has this outfit on"],here:[id,"This mascot is out as well"],hour:[some(2,whole(0,24),"two hours like [22, 6]"),"From this hour to that one, also over midnight"],
+season:[word(Object.keys(SEASONS)),"In this season"],room:[whole(0,2e3),"So many drawn pixels free in front of it"],chance:[number(0,1),"So often, 0.5 is every other time"]},"condi\
+tions"),step=(about,fields)=>({about,type:object(fields)}),STEPS2={play:step("Plays an animation to its end",{what:[what,"One of your animations, or a state. The other one only kno\
+ws states",!0],or:[word(Object.keys(STATES),"a state"),"For `them`: this instead when it has no such animation"],move:[word(Object.keys(MOTIONS)),"Moves the drawing as well"],rate:[
+number(.25,4),"How fast, 1 is normal"],times:[whole(1,20),"How often"],who}),keep:step("Starts an animation and goes on with the next step while it plays",{what:[what,"As in `play`",
+!0],or:[word(Object.keys(STATES),"a state"),"As in `play`"],move:[word(Object.keys(MOTIONS)),"Moves the drawing as well"],rate:[number(.25,4),"How fast, 1 is normal"],who}),walk:step(
+"Walks there",{to:[place,"A place, or how many drawn pixels forward",!0],who}),run:step("Runs there",{to:[place,"As in `walk`",!0],who}),jump:step("Jumps, up and down again where i\
+t is, or to a place",{to:[place,"As in `walk`"],high:[whole(4,160),"How high, in drawn pixels"],who}),fly:step("Flies there. One that has no wings jumps",{to:[place,"As in `walk`",
+!0],who}),leave:step("Goes out of sight by the nearer side",{who}),return:step("Comes back in",{who}),turn:step("Turns round",{to:[word(["them","me","left","right","round"]),"Which\
+ way it looks then",!0],who}),wait:step("Waits",{ms:[whole(0,1e4),"Thousandths of a second",!0]}),say:step("Says something in a bubble",{text:[either([isText,text2(120)],[Array.isArray,
+list(text2(120),20,1)]),"The words, or a list to take one from",!0],ms:[whole(500,1e4),"How long it stays there"],who}),burst:step("Little squares fly off",{colours:[list(colour,12,
+1),"Which colours they have",!0],from:[word(["head","middle","feet","front"]),"Where they come from"],count:[whole(1,40),"How many"],far:[whole(10,200),"How far they fly"],who}),throw:step(
+"Throws a picture",{picture:[picture3,"What it throws",!0],at:[word(["them","me","ahead","up"]),"Where to"],count:[whole(1,12),"How many, one after another"],who}),show:step("Puts \
+a picture there. It goes when the scene ends",{picture:[picture3,"What to show",!0],at:[word(["here","front","behind","above","left","right","middle"]),"Where"],ms:[whole(100,3e4),
+"How long it stays. Without it: to the end"],who}),shake:step("The ground shakes",{force:[whole(1,10),"How hard"]}),dark:step("Darkens the page behind them",{how:[number(0,.8),"0 i\
+s light again",!0]}),grow:step("Gets bigger or smaller. It is back to normal when the scene ends",{size:[number(.4,2.5),"1 is normal",!0],ms:[whole(0,4e3),"How long that takes"],who}),
+little:step("Little ones of its own come, do something and go again",{act:[word(["happy","jumping","working","resting"]),"What they do"],count:[whole(1,5),"How many"],ms:[whole(500,
+15e3),"How long they stay"]}),sound:step("Makes a noise. For what belongs to a drawing, use `sounds` of that animation",{what:[word([...HEARD,...TUNES],"a word of its voice, a nois\
+e or a tune"),"What is heard",!0],pitch:[number(.5,2),"Higher or lower, 1 is normal"],loud:[number(.1,1),"How loud. 0.8 without it"],who}),everybody:step("All who are free join in",
+{what:[word(["party","race","heroes","snow"]),"What they do",!0]}),repeat:step("Does some steps several times",{times:[whole(1,20),"How often",!0],steps:[steps,"What",!0]}),all:step(
+"Does several steps at the same time",{steps:[steps,"What",!0]}),"one-of":step("Takes one of several lists by chance",{lists:[list(steps,8,1),"The lists of steps",!0]}),if:step("On\
+ly when something is so",{is:[cond,"All of these",!0],then:[steps,"What it does then",!0],else:[steps,"What it does otherwise"]})},point=some(2,number(-64,512),"two numbers like [2\
+4, 45]"),file={check:(v,at2,c)=>typeof v=="string"&&/^[\w][\w .()-]{0,60}\.(png|webp)$/i.test(v)?v:bad(c,at2,`should be the name of a .png or .webp beside mascot.json, not ${show(v)}`),
+schema:()=>({type:"string",pattern:"\\.(png|webp)$"}),says:"name of a .png or .webp"},nth=(v,at2,c)=>/^(0|[1-9]\d{0,2})$/.test(v)?v:bad(c,at2,`should be the number of a picture lik\
+e "3", the first one is "0", not ${show(v)}`),animation=object({row:[whole(0,200),"Which row of the sheet, the top one is 0"],from:[whole(0,200),"The first column, when it isn’t 0"],
+frames:[either([isNumber,whole(1,60)],[Array.isArray,list(whole(0,400),120,1)]),"How many pictures, or their columns in the order they play, like `[0, 1, 2, 1]`. Without it: all th\
+at are drawn in the row"],fps:[number(1,30),"Pictures per second. 8 without it"],times:[list(whole(20,5e3),120,1),"How long each picture stays, in ms, instead of `fps`"],once:[yes,
+"Ends on its last picture instead of starting over"],intro:[whole(0,60),"So many pictures at the start play only once, such as taking something out"],outro:[whole(0,60),"So many at\
+ the end play only once, such as putting it away"],speed:[number(.05,12),"For walking: drawn pixels it moves per picture, so the feet don’t slide"],for:[list(word(Object.keys(STATES)),
+40),"Moments it is used for, on top of the one it is named after"],name:[text2(40),"What it is called in lists"],head:[either([isOff,off],[Array.isArray,list(point,120,1)]),"Where \
+the head is in each picture, for hats. `false`: no hat here"],neck:[either([isOff,off],[Array.isArray,list(point,120,1)]),"The same for what goes round the neck"],hand:[either([isOff,
+off],[Array.isArray,list(point,120,1)]),"The same for what it holds"],sounds:[either([isOff,off],[()=>!0,map(heard,60,{...whole(0,119),check:nth})]),'What is heard on which picture\
+, the first one is 0: `{ "0": "step", "3": "happy" }`. Without it they are put where the mouth opens and the feet come down. `false`: silent']},"an animation"),goods={id:[id,"A nam\
+e for the file",!0],name:[text2(40),"What people see",!0]},shop={rarity:[word(Object.keys(RARITY)),"Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start"],season:[word(
+Object.keys(SEASONS)),"A present once this season has begun"]},egg={play:[what,"One animation, when that is all"],steps:[steps,"Or several steps"]},TIE=["anyone","everybody","one-t\
+hat-flies","one-that-hangs","a-heavy-one","a-light-one"],GAMES={chase:"runs after somebody",wake:"wakes whoever sleeps",fish:"steals a fish",lullaby:"sings somebody to sleep",tower:"\
+they stand on each other",campfire:"lights a fire",fountain:"plays in the water",bath:"takes a bath with somebody",ride:"gives them a ride",hat:"takes a hat",shock:"rubs its feet a\
+nd gives somebody a shock",soak:"pours water on somebody, with an animation `pour`",block:"stands in the way, with an animation `block`",unplug:"cuts a cable, with an animation `sn\
+ip`"},NEEDS={soak:"pour",block:"block",unplug:"snip"},EVENTS={done:"an answer is finished",failed:"something went wrong",thanks:"the helpers are done",tap:"you click it",tickle:"yo\
+u click it many times",waking:"it wakes up",full:"it has eaten well",hungry:"it is hungry",growing:"it reaches a new level",hello:"it has just arrived",idle:"nothing is going on",arrives:"\
+somebody else arrives",secret:"it watches somebody else’s easter egg"},when={check:(v,at2,c)=>{let x=WHEN.check(v,at2,c);return x&&(x.count!==void 0&&x.of===void 0?bad(c,`${at2}.\
+of`,"is missing: how often?"):["count","secrets","secretsOf","level","days"].some(k=>x[k]!==void 0)?x:bad(c,at2,"says nothing it could be reached with"))},schema:()=>WHEN.schema(),
+says:"what has to be reached",get fields(){return WHEN.fields}},WHEN=object({count:[{check:(v,at2,c)=>typeof v=="string"&&/^[a-z]{2,12}(:[a-z][a-z0-9-]{0,30})?$/.test(v)?v:bad(c,at2,
+`should be a counter like "tap" or "feed:apple", not ${show(v)}`),schema:()=>({type:"string"}),says:"counter"},"`tap` `feed` `play` `wake` `done` `party` `won` `friend`, or `feed:<\
+food>` `item:<thing>` `wear:<outfit>` `anim:<animation>`"],of:[whole(1,1e4),"How often"],secrets:[whole(1,60),"So many easter eggs found"],secretsOf:[list(id,60,1),"These easter eg\
+gs found"],level:[whole(2,20),"This level"],days:[whole(2,365),"So many days in a row"]}),MASCOT=object({format:[whole(1,99),`The version of this format: ${FORMAT}`,!0],id:[id,"A n\
+ame nobody else has. Progress is kept under it, so don’t change it later",!0],name:[text2(24),"What it is called",!0],about:[text2(120),"One line about it"],by:[text2(60),"Who ma\
+de it"],sheet:[object({file:[file,"The picture with all animations",!0],cell:[some(2,whole(8,512),"width and height like [48, 48]"),"Size of one picture in the sheet"],shrink:[whole(
+1,8),"For large drawings: 3 makes one pixel out of 3 by 3"],aseprite:[{check:(v,at2,c)=>typeof v=="string"&&/^[\w][\w .()-]{0,60}\.json$/i.test(v)?v:bad(c,at2,`should be the name o\
+f a .json, not ${show(v)}`),schema:()=>({type:"string",pattern:"\\.json$"}),says:"name of a .json"},"The JSON that Aseprite exported with it. Every tag is an animation then, and `c\
+ell` and `row` aren’t needed"]},"the sheet"),"Where the drawings are",!0],feet:[point,"Where it touches the ground, seen from the top left of a picture. Found by itself without i\
+t"],body:[some(2,whole(4,512),"width and height like [36, 38]"),"How large the part is you can press. Found by itself without it"],faces:[word(["right","left"]),"Which way it looks\
+ in the drawings. `right` without it"],points:[object({head:[point,"Where hats sit: the middle of the top of the head"],neck:[point,"Where scarves sit"],hand:[point,"Where it holds\
+ things"],mouth:[point,"Where food goes"]},"points"),"Places on the first standing picture. They move along with it; an animation can say it more exactly"],animations:[map(animation,
+80),"By name. `idle` and `walk` are needed",!0],pictures:[map(object({file:[file,"Another file. Without it, the sheet"],at:[some(4,whole(0,8192),"left, top, width, height"),"Which \
+part of it"]},"a picture"),80),`Small pictures for things, food and outfits. Always there: ${PICTURES.join(", ")}`],sound:[object({voice:[word([...Object.keys(VOICES2),"none"]),`Ho\
+w it talks: ${Object.entries(VOICES2).map(([k,v])=>`\`${k}\` ${v.about[0].toLowerCase()}${v.about.slice(1)}`).join("; ")}; \`none\` only makes noises. Without it, it gets one of them`],
+pitch:[number(-12,12),"Half tones higher, or lower with a minus. 12 is twice as high"],speed:[number(.6,1.7),"How fast it talks, 1 is normal"],plays:[word([...INSTRUMENTS,"voice"]),
+"Its instrument when they are a band. `microphone`: it is the singer. `voice` without it: it hums along"],enters:[word(TUNES),"The tune when it walks in and steals the show"]},"its\
+ sound"),"What it sounds like. People switch sounds on in the settings"],nature:[object({weight:[word(["light","heavy","very-heavy"]),"What a heavy one lands on shakes, and the oth\
+ers go up in the air"],flies:[yes,"Has wings. Needs an animation `fly`"],hangs:[yes,"Can hang from the top of the page, upside down"],sinks:[yes,"Stays at the bottom when the page \
+is under water"],chased:[word(["run","ignore","hide","hit-back"]),"What it does when somebody chases it"],steals:[number(0,1),"How often it walks off with somebody else’s thing"],
+starts:[map(whole(0,5),16,word(Object.keys(GAMES),"a game")),`What it likes to start with the others, 1 to 5: ${Object.entries(GAMES).map(([k,v])=>`\`${k}\` ${v}`).join(", ")}`]},"\
+its nature"),"What it is like"],things:[list(object({...goods,picture:[picture3,"What it looks like",!0],use:[what,"The animation when somebody clicks it"],steps:[steps,"Or several\
+ steps"],gives:[word(["snack","friend"]),"You get a snack, or a little one comes out"],says:[yes,"It says one of its `sayings`"]}),16),"What it brings you. Without any: a present, \
+a flower and an egg"],foods:[list(object({...goods,picture:[picture3,"What it looks like",!0],...shop}),16),"What it eats. Without any: a cookie and an apple"],outfits:[list(object(
+{...goods,on:[word(["head","neck","hand","full"]),"Where it goes. One of each can be on at once, `full` goes alone",!0],picture:[picture3,"The hat, scarf or stick"],pin:[point,"The\
+ spot of that picture which sits on the head, neck or hand"],behind:[yes,"Behind the body, such as a cape"],hero:[yes,"Its costume when they are heroes"],sheet:[file,"For `full`: t\
+he whole sheet again in other clothes, laid out the same"],auto:[yes,"`false`: it doesn’t put this on by itself in its season"],...shop}),40),"Clothes"],colours:[list(object({...goods,
+swatch:[colour,"The dot in the list",!0],swap:[map(colour,64,colour),"Colours of the drawing and what they turn into",!0],...shop}),24),"Other colours for it"],sayings:[list(text2(
+120),60),"For things with `says`"],secrets:[list(object({...goods,hint:[text2(100),"What people read before they have found it",!0],...egg,on:[word(["wall","space"]),"Found by thro\
+wing it at the side of the window, or up out of it"],level:[whole(1,20),"From this level on"],wear:[id,"Only with this outfit on"],others:[word(["scared","laugh","dance"]),"How the\
+ others take it. They watch without it"],stolen:[object({by:[{check:(v,at2,c)=>TIE.includes(v)&&v!=="everybody"||goodId(v)?v:bad(c,at2,`should be ${TIE.filter(x=>x!=="everybody").join(
+", ")}, or the name of a mascot, not ${show(v)}`),schema:()=>({type:"string"}),says:`${TIE.filter(x=>x!=="everybody").map(x=>`\`${x}\``).join(" ")}, or the id of a mascot`},"Who ca\
+n. `anyone` without it"],often:[number(0,1),"How often somebody does, when somebody is there. 0.5 without it"],nice:[yes,"It doesn’t mind"],steps:[steps,"What happens instead. `t\
+hem` is who steals it",!0]},"another ending"),"Another ending: somebody walks in and steals the show"]}),60),"Easter eggs: they happen by themselves now and then. Without any it ge\
+ts three simple ones"],tricks:[list(object({...goods,...egg}),24),"What people can ask it for, a button each"],when:[list(object({on:[word(Object.keys(EVENTS)),`When: ${Object.entries(
+EVENTS).map(([k,v])=>`\`${k}\` ${v}`).join(", ")}`,!0],of:[{check:(v,at2,c)=>typeof v=="string"&&/^[a-z][a-z0-9-]{0,30}(:[a-z][a-z0-9-]{0,30})?$/.test(v)?v:bad(c,at2,`should be a m\
+ascot like "gus", or one of its easter eggs like "gus:flood", not ${show(v)}`),schema:()=>({type:"string"}),says:"mascot, or `mascot:easter-egg`"},"For `arrives` and `secret`: only\
+ with this one"],often:[number(0,1),"How often, 0.5 is every other time. Always without it"],if:[cond,"Only when all of this is so"],steps:[steps,"What it does",!0]}),40),"How it r\
+eacts to what happens"],together:[list(object({...goods,with:[{check:(v,at2,c)=>TIE.includes(v)||goodId(v)?v:bad(c,at2,`should be one of ${TIE.join(", ")}, or the name of a mascot,\
+ not ${show(v)}`),schema:()=>({type:"string"}),says:`${TIE.map(x=>`\`${x}\``).join(" ")}, or the id of a mascot`},"Who with. `anyone` without it"],only:[word(["friends","rivals"]),
+"Only with those"],starts:[word(["me","them"]),"`them`: the others walk up and start it, such as using something it offers"],often:[whole(1,5),"How much it likes to. 2 without it"],
+mood:[whole(-4,4),"What it does to how they get along: more than 0 makes friends"],if:[cond,"Only when all of this is so"],steps:[steps,"What happens",!0]}),30),"Scenes with the ot\
+hers"],achievements:[list(object({...goods,how:[text2(100),"How to get it",!0],when:[when,"What has to be reached",!0]}),40),"On top of the ones everybody has"]},"a mascot"),LISTS=[
+"things","foods","outfits","colours","secrets","tricks","together","achievements"],cost=(l=[])=>l.reduce((n,x)=>n+1+(x.do==="repeat"?(x.times||1)*cost(x.steps):x.do==="all"?cost(x.
+steps):x.do==="one-of"?Math.max(0,...(x.lists||[]).map(y=>cost(y))):x.do==="if"?Math.max(cost(x.then),cost(x.else)):0),0),inside=(l,at2,fn)=>l.forEach((x,i)=>{let p=`${at2}[${i}]`;
+fn(x,p),x.steps&&inside(x.steps,`${p}.steps`,fn),x.lists?.forEach((y,k)=>inside(y,`${p}.lists[${k}]`,fn)),x.then&&inside(x.then,`${p}.then`,fn),x.else&&inside(x.else,`${p}.else`,fn)});
+function check(raw,{taken=[],known=[],aseprite=!1}={}){let c={problems:[]},m=MASCOT.check(raw,"",c);if(!m)return{mascot:null,problems:c.problems};m.format>FORMAT&&bad(c,"format",`i\
+s ${m.format}, this version knows ${FORMAT}. The mascot is newer than the plugin: update the plugin`),taken.includes(m.id)&&bad(c,"id",`can't be "${m.id}", that is one of the built\
+-in mascots`),m.sheet&&!m.sheet.cell&&!m.sheet.aseprite&&bad(c,"sheet.cell","is missing: how large is one picture, like [48, 48]?");let k=m.sheet?.shrink||1;for(let[i,n]of(m.sheet?.
+cell||[]).entries())n/k>LIMITS.cell&&bad(c,`sheet.cell[${i}]`,`is ${n}, the largest is ${LIMITS.cell}. Add "shrink": ${Math.ceil(n/LIMITS.cell)} to make it smaller`);let A=m.animations||
+{};if(m.animations&&!aseprite)for(let x of["idle","walk"])!A[x]&&!c.problems.some(p=>p.at.startsWith(`animations.${x}`))&&bad(c,`animations.${x}`,"is missing. Every mascot needs id\
+le and walk");for(let[n,a2]of Object.entries(A)){let p=`animations.${n}`,l=Array.isArray(a2.frames)?a2.frames.length:a2.frames;a2.row===void 0&&!aseprite&&bad(c,`${p}.row`,"is miss\
+ing: which row of the sheet?"),a2.fps&&a2.times&&tip(c,`${p}.fps`,'does nothing beside "times"'),l&&a2.times&&a2.times.length!==l&&a2.times.length!==1&&bad(c,`${p}.times`,`has ${a2.
+times.length} entries, but there are ${l} pictures`);let most=l?l-1:119,late=Object.keys(a2.sounds||{}).find(i=>i>most);late&&tip(c,`${p}.sounds.${late}`,`is never heard, the last \
+picture is ${most}`),l&&(a2.intro||0)+(a2.outro||0)>=l&&bad(c,`${p}.intro`,"and outro leave nothing in between that could go on and on"),!Object.hasOwn(STATES,n)&&!Object.hasOwn(GROUPS,
+n)&&!a2.for&&(a2.own=!0)}for(let l of LISTS){let seen=new Set;m[l]?.forEach((x,i)=>{x.id&&seen.has(x.id)&&bad(c,`${l}[${i}].id`,`"${x.id}" is there twice`),seen.add(x.id)})}let anims=[
+...Object.keys(A),...Object.keys(STATES)],pics=[...PICTURES,...Object.keys(m.pictures||{})],wear=(m.outfits||[]).map(x=>x.id),anim=(x,at2)=>x&&!anims.includes(x)&&!aseprite&&bad(c,
+at2,`there is no animation "${x}"${maybe(x,anims)}`),pic2=(x,at2)=>x&&!pics.includes(x)&&bad(c,at2,`there is no picture "${x}"${maybe(x,pics)}`),outfit=(x,at2)=>x&&!wear.includes(x)&&
+bad(c,at2,`there is no outfit "${x}"${maybe(x,wear)}`),run=(l,at2,them)=>{if(!l)return;!l.length&&!c.problems.some(p=>p.at.startsWith(at2))&&bad(c,at2,"is empty");let n=cost(l);n>LIMITS.
+steps&&bad(c,at2,`comes to ${n} steps with everything that repeats, ${LIMITS.steps} is the most`),inside(l,at2,(x,p)=>{(x.who==="them"||[x.to,x.at].some(y=>typeof y=="string"&&y.endsWith(
+"them"))||x.do==="if"&&x.is?.mood)&&!them&&bad(c,p,'speaks of "them", but nobody else is in this. That works in "together"'),(x.do==="play"||x.do==="keep")&&(x.who!=="them"?anim(x.
+what,`${p}.what`):!Object.hasOwn(STATES,x.what)&&!x.or&&bad(c,`${p}.what`,`the other one may not have "${x.what}". Add "or" with a state everybody has, like "party"${maybe(x.what,Object.
+keys(STATES)).replace(". Did",", or did")}`)),(x.do==="throw"||x.do==="show")&&pic2(x.picture,`${p}.picture`),x.do==="throw"&&(x.at||"ahead")===(x.who||"me")&&bad(c,`${p}.at`,"can'\
+t be the one who throws"),x.do==="if"&&outfit(x.is?.wears,`${p}.is.wears`),["walk","run","jump","fly","turn"].includes(x.do)&&typeof x.to=="string"&&new RegExp(`${x.who||"me"}$`).test(
+x.to)&&x.to!=="start"&&bad(c,`${p}.to`,`can't be "${x.to}" for ${x.who==="them"?"them":"your own mascot"}`)})},act=(x,at2,need=!0)=>{anim(x.play,`${at2}.play`),run(x.steps,`${at2}.\
+steps`),need&&!x.play&&!x.steps&&!anims.includes(x.id)&&bad(c,at2,'does nothing: give it "play" or "steps"')};m.things?.forEach((x,i)=>{pic2(x.picture,`things[${i}].picture`),anim(
+x.use,`things[${i}].use`),run(x.steps,`things[${i}].steps`)}),m.foods?.forEach((x,i)=>pic2(x.picture,`foods[${i}].picture`)),m.foods?.length&&m.foods.every(x=>x.rarity)&&bad(c,"foo\
+ds","all cost coins. One has to be there from the start"),m.outfits?.forEach((x,i)=>{let p=`outfits[${i}]`;pic2(x.picture,`${p}.picture`),x.id==="plain"&&bad(c,`${p}.id`,`can't be \
+"plain", that is what it wears without anything`),(x.on==="full"?!x.sheet&&!x.picture:x.on&&!x.picture)&&bad(c,p,x.on==="full"?'needs a "sheet" or a "picture"':'needs a "picture"'),
+x.sheet&&x.on!=="full"&&tip(c,`${p}.sheet`,'is only for "on": "full"')}),m.colours?.forEach((x,i)=>x.id==="own"&&bad(c,`colours[${i}].id`,`can't be "own", that is the colour it is \
+drawn in`)),m.secrets?.forEach((x,i)=>{act(x,`secrets[${i}]`,!x.on),outfit(x.wear,`secrets[${i}].wear`),x.stolen?.by===m.id&&bad(c,`secrets[${i}].stolen.by`,"is the mascot itself"),
+x.stolen&&run(x.stolen.steps,`secrets[${i}].stolen.steps`,!0),x.stolen&&x.on&&tip(c,`secrets[${i}].stolen`,"does nothing: this one happens when you throw it")}),m.tricks?.forEach((x,i)=>act(
+x,`tricks[${i}]`)),m.when?.forEach((x,i)=>{outfit(x.if?.wears,`when[${i}].if.wears`);let other=["arrives","secret"].includes(x.on);x.of&&!other&&tip(c,`when[${i}].of`,`does nothing\
+ for "${x.on}"`),x.of?.includes(":")&&x.on==="arrives"&&bad(c,`when[${i}].of`,"should only be a mascot here"),run(x.steps,`when[${i}].steps`,x.on==="arrives")}),m.together?.forEach(
+(x,i)=>{outfit(x.if?.wears,`together[${i}].if.wears`),x.with===m.id?bad(c,`together[${i}].with`,"is the mascot itself"):x.with&&!TIE.includes(x.with)&&known.length&&!known.includes(
+x.with)&&tip(c,`together[${i}].with`,`there is no mascot "${x.with}" here right now${maybe(x.with,[...known,...TIE])}. The scene waits until it moves in`),x.starts==="them"&&x.with===
+"everybody"&&bad(c,`together[${i}].starts`,`can't be "them" when it is with everybody`),run(x.steps,`together[${i}].steps`,!0)}),m.achievements?.forEach((x,i)=>x.when?.secretsOf?.forEach(
+y=>m.secrets?.some(s=>s.id===y)||bad(c,`achievements[${i}].when.secretsOf`,`there is no easter egg "${y}"`)));for(let k2 of Object.keys(m.nature?.starts||{}))NEEDS[k2]&&!A[NEEDS[k2]]&&
+!Object.values(A).some(a2=>a2.for?.includes(NEEDS[k2]))&&!aseprite&&tip(c,`nature.starts.${k2}`,`needs an animation "${NEEDS[k2]}". Without one it never starts it`);m.nature?.flies&&
+!A.fly&&!aseprite&&bad(c,"nature.flies",'needs an animation "fly"'),m.things?.some(x=>x.says)&&!m.sayings?.length&&bad(c,"sayings","is missing: one of the things says something");let files=[
+...new Set([m.sheet?.file,...Object.values(m.pictures||{}).map(x=>x.file),...(m.outfits||[]).map(x=>x.sheet)].filter(Boolean))];return{mascot:c.problems.some(p=>p.level==="error")?
+null:m,files,problems:c.problems,draft:m}}var SAID={moment:"hm",thinking:"hm",writing:"scribble",tool:"key",subagents:"hm",calling:"call",thanks:"happy",compacting:"rustle",waiting:"call",done:"happy",failed:"sad",asleep:"\
+snore",bedtime:"yawn",waking:"yawn",tap:"laugh",tickle:"laugh",drag:"effort",shaken:"scared",woozy:"hm",kick:"effort",hungry:"tummy",full:"happy",growing:"levelup",hello:"hello",meet:"\
+hello",goodbye:"hello",give:"pop",take:"effort",coin:"coin",party:"happy",scared:"scared",faint:"sad",revive:"effort",leap:"effort",hero:"call",slip:"slide",shout:"call",snubbed:"a\
+ngry",wet:"angry",robbed:"sad",peek:"hm",pour:"splash",block:"angry",snip:"clink",music:"part",fly:"flap",swim:"bubbles",work:"scribble",read:"page",sleep:"snore",happy:"happy",sad:"\
+sad",fall:"scared",jump:"effort",wave:"hello",eat:"gulp",chase:"angry",hide:"scared",stomp:"thump"},SILENT=["idle","quiet","ready","sing","air","land"],SOFT=["idle","quiet","thinki\
+ng","writing","tool","subagents","compacting","asleep","moment"],PACES=["walk","run","carry","sneak","flee","chase"],MOVED={hop:[[0,"hop"],[.5,"step"]],spin:[[0,"whoosh"],[.95,"ste\
+p"]],fall:[[.45,"thump"]],munch:[[.25,"gulp"],[.75,"gulp"]]};function auto(shots,{name,also=[],floor,heavy:heavy3=!1}){let out={},n=shots.length,set=(i,what2)=>out[(i%n+n)%n]??=what2,
+word2=SAID[name]??SAID[also.find(s=>SAID[s])]??(PACES.includes(name)||SILENT.includes(name)?"":"hm");if(word2){let differs=shots.map(s=>s.mouth.reduce((sum,c,i)=>sum+(c!==shots[0].
+mouth[i]),0)),most=Math.max(...differs);set(most>2?differs.indexOf(most):0,word2)}if(name==="fly"||name==="swim")return out;let up=shots.map(s=>s.bottom<floor-2);if(up.includes(!0)&&
+up.includes(!1))for(let i=0;i<n;i++)up[i]&&!up[(i+n-1)%n]&&set(i,"hop"),!up[i]&&up[(i+n-1)%n]&&set(i,heavy3?"thump":"step");else if(PACES.includes(name)){let low=shots.map(s=>s.top),
+down2=low.flatMap((y,i)=>y>low[(i+n-1)%n]&&y>=low[(i+1)%n]?[i]:[]);for(let i of down2.length?down2:n>1?[0,n>>1]:[0])set(i,"step")}return out}function moved(state,move,frames){let out={};
+SAID[state]&&state!=="eat"&&(out[state==="music"?0:2]=SAID[state]);for(let[t,what2]of MOVED[move]||[])out[Math.round(t*(frames-1))]??=what2;return out}var shifted=(k,pitch,speed)=>{
+let up=2**(pitch/12);return{...k,chip:(at2,d,f,o)=>k.chip(at2/speed,d/speed,Array.isArray(f)?f.map(([t,x])=>[t,x*up]):f*up,o)}},voiceFor=id2=>{let l=Object.keys(VOICES2);return l[[
+...id2].reduce((n,c)=>n*31+c.charCodeAt(0)>>>0,7)%l.length]};function speech(id2,{voice:voice2=voiceFor(id2),pitch=0,speed=1,plays="voice",enters}={}){let v=VOICES2[voice2],key=`${v?
+voice2:"none"}/${pitch}/${speed}/${plays}`;if(!v)return{key,plays,enters,make:{},words:[]};let say2=(w,p=pitch,s=speed)=>k=>v.make[w](shifted(k,p,s));return{key,plays,enters,voice:voice2,
+hello:"hello",little:"little",tone:v.tone+pitch,sing:v.sing,make:{...Object.fromEntries(WORDS2.map(w=>[w,say2(w)])),little:say2("happy",pitch+7,speed*1.35)}}}var INK4={k:"#2b2433",r:"#e2495b",R:"#a82c47",p:"#ff8fa8",y:"#ffd45e",Y:"#d99526",w:"#ffffff",c:"#f1e3c4",g:"#6fbf5a",G:"#3f8449",b:"#6cc4ec",B:"#3f86c0",o:"#c98647",O:"#8a5428"},picture4=(...rows)=>{
 let w=Math.max(...rows.map(r2=>r2.length));return{w,h:rows.length,px:rows.flatMap(r2=>[...r2.padEnd(w,".")].map(c=>INK4[c]||null))}},PICS={gift:picture4("..kk.kk..",".kyykyyk.","..\
 kyyyk..","kkkkkkkkk","krrryrrrk","kkkkykkkk","krrryrrrk","krrryrrRk","krrryrRRk","kkkkkkkkk"),flower:picture4("..kkk..",".kpppk.","kppyppk","kpyyypk","kppyppk",".kpppk.","..kgk..",
 ".kkgkk.","kGkgkGk",".kkgkk.","..kgk.."),egg:picture4("...kkk...","..kwwck..",".kwwwcck.",".kwbwcck.","kwwwwbcck","kwwwwwcck","kwbwwwcck","kcwwwbcck",".kccccck.","..kkkkk.."),cookie:picture4(
@@ -2341,12 +2445,32 @@ kyyyk..","kkkkkkkkk","krrryrrrk","kkkkykkkk","krrryrrrk","krrryrrRk","krrryrRRk"
 Rk","krwrrrrRk","krrrrrrRk","krrrrrRRk",".krrrRRk.","..kkkkk.."),heart:picture4(".kk...kk.","krrk.krrk","krwrkrrrk","krrrrrrRk","krrrrrrRk",".krrrrRk.","..krrRk..","...kRk...","...\
 .k...."),star:picture4("....k....","...kyk...","...kyk...","kkkyyykkk","kyyyyyyYk",".kyyyyYk.","..kyyYk..",".kyyYyYk.",".kyYkkYk.",".kkk..kk."),note:picture4("...kkkkk","...kbbbk",
 "...kbkbk","...kbkbk","...kbkbk",".kkkbkbk","kbbbkbbk","kbbBkbBk",".kkk.kk."),drop:picture4("...k...","..kbk..","..kbk..",".kbbbk.",".kwbbk.","kbwbbBk","kbbbbBk",".kbbBk.","..kkk.."),
-snowball:picture4(".kkkk.","kwwwbk","kwwwbk","kwwbbk","kbbbbk",".kkkk.")},MARKS={thinking:[picture4(".....",".....","w...."),picture4(".....",".....","w.w.."),picture4(".....","...\
-..","w.w.w"),picture4(".....",".w...","w.w.w")],writing:[picture4("...rr","..yyr",".yyy.","cyy..","kc..."),picture4("....rr","...yyr","..yyy.",".cyy..","wkc...")],tool:[picture4(".\
-b.b.","bBBBb",".BwB.","bBBBb",".b.b."),picture4("b.b.b",".BBB.","bBwBb",".BBB.","b.b.b")],asleep:[picture4("ww.",".w.","ww."),picture4("....ww",".....w","....ww","ww....",".w....",
-"ww....")],waiting:[picture4("yy","yy","yy","..","yy"),picture4("ww","ww","ww","..","ww")],failed:[picture4(".b.","bbb","bwb",".b."),picture4("...",".b.","bbb","bwb",".b.")],hungry:[
-PICS.cookie],tap:[picture4("r.r","rrr",".r."),picture4("r.r","rrr","rrr",".r.")],done:[picture4("..y..","..y..","yywyy","..y..","..y.."),picture4(".....","..y..",".ywy.","..y..",".\
-....")]},mirrored=p=>({...p,px:p.px.map((_,i)=>p.px[i-i%p.w+p.w-1-i%p.w])});var LONGEST2=45e3,GROUND=4;function runner({pics,mixed,has:has7}){let ok=(is,pet,them)=>{let w=pet.world,s=pet.ground,d=new Date,other=Array.isArray(them)?them[0]:them,q=other?.pet||
+snowball:picture4(".kkkk.","kwwwbk","kwwwbk","kwwbbk","kbbbbk",".kkkk.")},pair2=(at2,a2,b=a2)=>({at:at2,shots:[picture4(...a2),picture4(...b)]}),PLAYED={guitar:pair2("hand",[".....\
+..........kk","..............kOk","....kkk......kOk.","..kkoookk...kOk..",".koooooookkkOk...",".koookkooOOOk....","koookwwkOOkk.....","kooowOOwook......","koookwwkook......","koooO\
+kkoook......",".kooooooOk.......","..kkooOkk........","....kkk.........."]),trumpet:pair2("mouth",["....k...k....kk","....k.k.k...kyk","k..kkkkkkkkkyyk","kyyyyyyyyyyyyyk","k.kYkkkk\
+kkYkyyk","..kYk.....Ykyyk","...kYYYYYYk.kYk","....kkkkkk...kk"],["......k......kk","....k.k.k...kyk","k..kkkkkkkkkyyk","kyyyyyyyyyyyyyk","k.kYkkkkkkYkyyk","..kYk.....Ykyyk","...kYY\
+YYYYk.kYk","....kkkkkk...kk"]),tuba:pair2("mouth",[".....kkkkkkk....","....kyyyyyyyk...",".....kYyyyYk....","......kYyYk.....","kk....kyYYk.....","kykkkkkyYYkkk...",".kyyyyyyYYyyyk\
+..","..kkkykkkkkkyyk.","....kyk.k.k.kyk.","....kyk.k.k.kyk.","....kyykkkkkyYk.",".....kyyyyyyYk..","......kkkkkkk..."]),microphone:pair2("mouth",["..kkkk.",".kwbbbk",".kbBbBk",".kB\
+bBBk",".kkkkk.","kRRk...","kRk....","kk....."]),drums:pair2("floor",[".kkkkkk..................","kyyyyyYk.................",".kkkkkk......kk..........","...k........kok..........",
+"...k.......kok...........","...k......kok....kk......","...k..kkkkkkkkkkkok......","...k.kwwwwwwwwwwwwwk.....","...k.krkkkkkkkkkkkRk.....","...k.krrrrrwwwrrrRRk.....","...k.krrrrw\
+wwwwrrRRk.....","...k.krrrrwwwwwrrRRk.....","...k.krrrrrwwwrrrRRk.....","..kkk.kkkkkkkkkkkkk......",".k.k.k.kk.......kk......."],[".kkkkkk..................","kyyyyyYk.........kk..\
+....",".kkkkkk.........kok......","...k...........kok.......","...k..........kok........","...k..kk......kk.........","...k..kokkkkkkkkkk.......","...k.kwwwwwwwwwwwwwk.....","...k.\
+krkkkkkkkkkkkRk.....","...k.krrrrrwwwrrrRRk.....","...k.krrrrwwwwwrrRRk.....","...k.krrrrwwwwwrrRRk.....","...k.krrrrrwwwrrrRRk.....","..kkk.kkkkkkkkkkkkk......",".k.k.k.kk.......k\
+k......."]),keys:pair2("floor",["kkkkkkkkkkkkkkkkkkkkk","kBBBBBBBBBBBBBBBBBBBk","kwkwwkwkwkwwkwkwwkwwk","kwkwwkwkwkwwkwkwwkwwk","kwwwwwwwwwwwwwwwwwwwk","kkkkkkkkkkkkkkkkkkkkk","...\
+kk...........kk...","....kk.........kk....",".....kk.......kk.....","......kk.....kk......",".......kk...kk.......","........kkkkk........",".......kk...kk.......","......kk.....kk\
+......"],["kkkkkkkkkkkkkkkkkkkkk","kBBBBBBBBBBBBBBBBBBBk","kwkwwkwkwkwwkwkwwkwwk","kbkwwkwkwkwbkwkwwkwwk","kbbwwwwwwwwbwwwwwwwwk","kkkkkkkkkkkkkkkkkkkkk","...kk...........kk...",".\
+...kk.........kk....",".....kk.......kk.....","......kk.....kk......",".......kk...kk.......","........kkkkk........",".......kk...kk.......","......kk.....kk......"]),marimba:pair2(
+"floor",["....rr................","....rrk...............",".....kok......rr......","......kok....krr......",".......kk...kok.......","kkkkkkkkkkkkkkkkkkkkkk","koOkoOkoOkoOkoOkoOko\
+Ok","koOkoOkoOkoOkoOkoOkoOk","kkkkkkkkkkkkkkkkkkkkkk",".kwk.kwk.kwk.kwk..kk..",".kwk.kwk.kwk.kkk..kk..",".kwk.kwk.kkk......kk..",".kwk.kkk..........kk..",".kkk..............kk..","\
+.kk...............kk.."],["..............rr......",".............krr......","......rr....kok.......","......rrk..kok........",".......kok.kk.........","kkkkkkkkkkkkkkkkkkkkkk","koO\
+koOkoOkoOkoOkoOkoOk","koOkoOkoOkoOkoOkoOkoOk","kkkkkkkkkkkkkkkkkkkkkk",".kwk.kwk.kwk.kwk..kk..",".kwk.kwk.kwk.kkk..kk..",".kwk.kwk.kkk......kk..",".kwk.kkk..........kk..",".kkk....\
+..........kk..",".kk...............kk.."])},larger=(p,k)=>k<2?p:{w:p.w*k,h:p.h*k,px:Array.from({length:p.w*p.h*k*k},(_,i)=>p.px[Math.floor(i/(p.w*k)/k)*p.w+Math.floor(i%(p.w*k)/k)])},
+MARKS={thinking:[picture4(".....",".....","w...."),picture4(".....",".....","w.w.."),picture4(".....",".....","w.w.w"),picture4(".....",".w...","w.w.w")],writing:[picture4("...rr",
+"..yyr",".yyy.","cyy..","kc..."),picture4("....rr","...yyr","..yyy.",".cyy..","wkc...")],tool:[picture4(".b.b.","bBBBb",".BwB.","bBBBb",".b.b."),picture4("b.b.b",".BBB.","bBwBb",".\
+BBB.","b.b.b")],asleep:[picture4("ww.",".w.","ww."),picture4("....ww",".....w","....ww","ww....",".w....","ww....")],waiting:[picture4("yy","yy","yy","..","yy"),picture4("ww","ww",
+"ww","..","ww")],failed:[picture4(".b.","bbb","bwb",".b."),picture4("...",".b.","bbb","bwb",".b.")],hungry:[PICS.cookie],singing:[PICS.note,picture4("...kk....","...kyk...","...kyk\
+k..","...kyYk..",".kkkk....","kyyyk....","kyyYk....",".kkk.....")],tap:[picture4("r.r","rrr",".r."),picture4("r.r","rrr","rrr",".r.")],done:[picture4("..y..","..y..","yywyy","..y..",
+"..y.."),picture4(".....","..y..",".ywy.","..y..",".....")]},mirrored=p=>({...p,px:p.px.map((_,i)=>p.px[i-i%p.w+p.w-1-i%p.w])});var LONGEST2=45e3,GROUND=4;function runner({pics,mixed,has:has7}){let ok=(is,pet,them)=>{let w=pet.world,s=pet.ground,d=new Date,other=Array.isArray(them)?them[0]:them,q=other?.pet||
 other;if(!is)return!0;if(is.level&&pet.level<is.level||is.wears&&!has(pet.wears,[is.wears])||is.here&&!w.pets.some(p=>p.id===is.here&&p!==pet&&!p.gone)||is.mood&&(q?w.together.tie(
 pet.id,q.id)||"neither":"")!==is.mood)return!1;if(is.hour){let[a2,b]=is.hour,h=d.getHours();if(a2<=b?h<a2||h>=b:h<a2&&h>=b)return!1}return is.season&&!SEASONS[is.season].is(d)||is.
 room&&(pet.dir>0?s.x1-pet.x:pet.x-s.x0)-pet.half<is.room*w.unit?!1:is.chance===void 0||Math.random()<is.chance};async function run(s,steps2,me,them){let guest2=g=>g?.pet?g:null,mine={
@@ -2360,83 +2484,85 @@ Math.abs(x-p.x)>4&&(p.dir=x>p.x?1:-1)},anim=(x,p,a2)=>{let own2=a2===mine&&has7(
 what]?x.what:x.or||"moment");return x.move&&a2===mine?mixed(own2?x.what:id2,x.move):id2},leap=async(x,p,a2,i)=>{let on=typeof x.to=="string"&&x.to.startsWith("on-"),key=p.on||p.hopped||
 p.key,from2=[p.x,p.y],q=on&&(x.to==="on-me"?mine.pet:facing2(a2)),high=(x.high||26)*u,to=x.to===void 0?p.x:clamp(spot2(x.to,a2,i),...p.range(p.world.surface(key)||p.ground)),floor=p.
 world.surface(key)?.y??p.ground.y,y=q?q.y-(q.pack.body.h-(q.pack.body.over||0))*q.cell*.9:x.to===void 0?p.y:floor,air=p.air&&x.to===void 0;if(await p.away(),look(p,to),p.air=!0,p.on=
-"",p.hopped=key,p.loop(p.pick("air")),await p.over(clamp(240+Math.sqrt(high)*34,320,900),t=>{p.x=lerp(from2[0],to,t),p.y=lerp(from2[1],y,t)-high*hill(t)}),q||air){p.loop(p.pick("qu\
-iet"));return}p.land(p.world.surface(key)||p.fallback(),to),await p.touch()},from=(p,where)=>{let h=p.pack.body.h*p.cell;return where==="head"?[p.x,p.y-h]:where==="feet"?[p.x,p.y-GROUND]:
-where==="front"?[p.x+p.dir*p.reach,p.y-h*.4]:[p.x,p.y-h*.5]},DO={wait:x=>s.wait(x.ms),play:x=>each(x,async(p,a2)=>{p.gone&&await p.rise();for(let i=0;i<(x.times||1);i++)await p.play(
-anim(x,p,a2),{rate:x.rate||1})}),keep:x=>each(x,async(p,a2)=>{await p.away(),p.loop(anim(x,p,a2),{rate:x.rate||1})}),walk:x=>each(x,async(p,a2,i)=>{await down2(p),await p.walk(spot2(
-x.to,a2,i),"walk"),p.rest()}),run:x=>each(x,async(p,a2,i)=>{await down2(p),await p.walk(spot2(x.to,a2,i),"run"),p.rest()}),jump:x=>each(x,(p,a2,i)=>leap(x,p,a2,i)),fly:x=>each(x,async(p,a2,i)=>{
-if(!p.flies||String(x.to).startsWith("on-"))return leap({...x,high:60},p,a2,i);let key=p.on||p.hopped||p.key,to=clamp(spot2(x.to,a2,i),...p.range(p.world.surface(key)||p.ground));await p.
-flap(to,(p.world.surface(key)||p.ground).y),p.land(p.world.surface(key)||p.fallback(),to),await p.touch()}),leave:x=>each(x,async p=>p.gone?void 0:(await down2(p),p.duck())),return:x=>each(
-x,p=>p.gone?p.rise():void 0),turn:x=>each(x,(p,a2)=>{if(x.to==="round")p.dir=-p.dir;else if(x.to==="left"||x.to==="right")p.dir=x.to==="left"?-1:1;else{let q=x.to==="me"?mine.pet:facing2(
-a2);q&&look(p,q.x)}}),say:x=>{let say2=p=>p.say(Array.isArray(x.text)?one(x.text):x.text,null,x.ms||2600);for(let a2 of x.who==="them"?others.slice(0,1):[mine])say2(a2.pet);return s.
-_()},burst:x=>{for(let a2 of x.who==="them"?others:[mine])s.burst(...from(a2.pet,x.from||"middle"),x.colours,x.count||16,(x.far||45)*u,2*u);return s._()},throw:async x=>{let pic2=pics[x.
-picture];await s.all((x.who==="them"?others:[mine]).map(async a2=>{for(let i=0;i<(x.count||1);i++){let p=a2.pet,q=x.at==="them"?facing2(a2):x.at==="me"?mine.pet:null;q&&look(p,q.x);
-let[x0,y0]=from(p,"front"),far=90*u,[x1,y1]=q?from(q,"middle"):x.at==="up"?[p.x,p.y-p.high-far]:[clamp(p.x+p.dir*far*1.6,8,s.w-8),p.y];tell(a2,z=>z.play(z.pick("kick"),{rate:1.6})),
-await s.wait(200);let it=s.prop(pic2,x0,y0);await fly(480,t=>it.at(lerp(x0,x1,t),lerp(y0,y1,t)-(x.at==="up"?0:46*u*hill(t))+it.h/2*(q?1:0))),it.away(x.at==="ahead"||!x.at?900:120)}}))},
-show:x=>{for(let a2 of x.who==="them"?others:[mine]){let p=a2.pet,g=p.world.surface(p.on)||p.ground,side=x.at==="behind"?-1:1,px=x.at==="left"?g.x0+24*u:x.at==="right"?g.x1-24*u:x.
-at==="middle"?(g.x0+g.x1)/2:x.at==="front"||x.at==="behind"?p.x+p.dir*side*(p.reach+6*u):p.x,it=s.prop(pics[x.picture],px,x.at==="above"?p.y-p.high-6*u:p.air?p.y:g.y);x.ms&&setTimeout(
-()=>it.away(),s.still?300:x.ms)}return s._()},shake:x=>(s.shake(x.force?x.force*1.5:5),s._()),dark:x=>(s.shade(x.how),s._()),grow:x=>each(x,p=>{let a2=p.size;return p.over(x.ms??400,
-t=>{p.size=lerp(a2,x.size,t*t*(3-2*t))})}),little:async x=>{let p=mine.pet,n=x.count||1,l=Array.from({length:n},(_,i)=>{let side=i%2?-1:1,q=new Little(s.world,p,{surface:p.key,look:s.
-world.nextLook(),x:clamp(p.x+side*(p.half+(14+18*(i>>1))*u),...p.range())});return s.extras.add(q),q.onclick=()=>q.set("happy",{},1),q});await s.all(l.map(q=>q.rise()));for(let q of l)
-q.set(x.act||"happy");await s.wait(x.ms||3e3);for(let q of l)q.alive&&q.leave()},everybody:x=>s.everybody(x.what),repeat:async x=>{for(let i=0;i<x.times;i++)await go(x.steps)},all:x=>s.
-all(x.steps.map(y=>go([y]))),"one-of":x=>go(one(x.lists)),if:x=>ok(x.is,mine.pet,others[0]?.pet)?go(x.then):go(x.else||[])},fly=(ms,fn)=>s._(new Promise(done=>{let t0=now();s.tick(
-t=>{let k=s.still?1:clamp((t-t0)/ms,0,1);return fn(k),k<1?!0:(done(),!1)})})),go=async l=>{for(let x of l){if(now()>end)return;await s._(DO[x.do](x))}};await s._(Promise.race([go(steps2),
-s.wait(LONGEST2)])),s.shade(0)}return run.ok=ok,run}var TAU2=Math.PI*2,STAND2={idle:{},quiet:{use:["idle"]},moment:{use:["happy","wave"],move:"nod"},thinking:{use:["work"],move:"nod",slow:2,mark:"thinking"},writing:{use:["work"],move:"\
+"",p.hopped=key,p.jumps=p.pick("air"),p.loop(p.jumps),p.world.sounds.cue(p,"hop"),await p.over(clamp(240+Math.sqrt(high)*34,320,900),t=>{p.x=lerp(from2[0],to,t),p.y=lerp(from2[1],y,
+t)-high*hill(t)}),q||air){p.loop(p.pick("quiet"));return}p.land(p.world.surface(key)||p.fallback(),to),await p.touch()},from=(p,where)=>{let h=p.pack.body.h*p.cell;return where==="\
+head"?[p.x,p.y-h]:where==="feet"?[p.x,p.y-GROUND]:where==="front"?[p.x+p.dir*p.reach,p.y-h*.4]:[p.x,p.y-h*.5]},DO={wait:x=>s.wait(x.ms),play:x=>each(x,async(p,a2)=>{p.gone&&await p.
+rise();for(let i=0;i<(x.times||1);i++)await p.play(anim(x,p,a2),{rate:x.rate||1})}),keep:x=>each(x,async(p,a2)=>{await p.away(),p.loop(anim(x,p,a2),{rate:x.rate||1})}),walk:x=>each(
+x,async(p,a2,i)=>{await down2(p),await p.walk(spot2(x.to,a2,i),"walk"),p.rest()}),run:x=>each(x,async(p,a2,i)=>{await down2(p),await p.walk(spot2(x.to,a2,i),"run"),p.rest()}),jump:x=>each(
+x,(p,a2,i)=>leap(x,p,a2,i)),fly:x=>each(x,async(p,a2,i)=>{if(!p.flies||String(x.to).startsWith("on-"))return leap({...x,high:60},p,a2,i);let key=p.on||p.hopped||p.key,to=clamp(spot2(
+x.to,a2,i),...p.range(p.world.surface(key)||p.ground));await p.flap(to,(p.world.surface(key)||p.ground).y),p.land(p.world.surface(key)||p.fallback(),to),await p.touch()}),leave:x=>each(
+x,async p=>p.gone?void 0:(await down2(p),p.duck())),return:x=>each(x,p=>p.gone?p.rise():void 0),turn:x=>each(x,(p,a2)=>{if(x.to==="round")p.dir=-p.dir;else if(x.to==="left"||x.to===
+"right")p.dir=x.to==="left"?-1:1;else{let q=x.to==="me"?mine.pet:facing2(a2);q&&look(p,q.x)}}),say:x=>{let say2=p=>p.say(Array.isArray(x.text)?one(x.text):x.text,null,x.ms||2600);for(let a2 of x.
+who==="them"?others.slice(0,1):[mine])say2(a2.pet);return s._()},burst:x=>{for(let a2 of x.who==="them"?others:[mine])s.burst(...from(a2.pet,x.from||"middle"),x.colours,x.count||16,
+(x.far||45)*u,2*u);return s._()},throw:async x=>{let pic2=pics[x.picture];await s.all((x.who==="them"?others:[mine]).map(async a2=>{for(let i=0;i<(x.count||1);i++){let p=a2.pet,q=x.
+at==="them"?facing2(a2):x.at==="me"?mine.pet:null;q&&look(p,q.x);let[x0,y0]=from(p,"front"),far=90*u,[x1,y1]=q?from(q,"middle"):x.at==="up"?[p.x,p.y-p.high-far]:[clamp(p.x+p.dir*far*
+1.6,8,s.w-8),p.y];tell(a2,z=>z.play(z.pick("kick"),{rate:1.6})),await s.wait(200);let it=s.prop(pic2,x0,y0);await fly(480,t=>it.at(lerp(x0,x1,t),lerp(y0,y1,t)-(x.at==="up"?0:46*u*hill(
+t))+it.h/2*(q?1:0))),it.away(x.at==="ahead"||!x.at?900:120)}}))},show:x=>{for(let a2 of x.who==="them"?others:[mine]){let p=a2.pet,g=p.world.surface(p.on)||p.ground,side=x.at==="be\
+hind"?-1:1,px=x.at==="left"?g.x0+24*u:x.at==="right"?g.x1-24*u:x.at==="middle"?(g.x0+g.x1)/2:x.at==="front"||x.at==="behind"?p.x+p.dir*side*(p.reach+6*u):p.x,it=s.prop(pics[x.picture],
+px,x.at==="above"?p.y-p.high-6*u:p.air?p.y:g.y);x.ms&&setTimeout(()=>it.away(),s.still?300:x.ms)}return s._()},sound:x=>{let by=x.who==="them"?others[0]?.pet:mine.pet;return by&&s.
+world.sounds.effect(x.what,{by,loud:x.loud??.8,pitch:x.pitch}),s._()},shake:x=>(s.shake(x.force?x.force*1.5:5),s._()),dark:x=>(s.shade(x.how),s._()),grow:x=>each(x,p=>{let a2=p.size;
+return p.over(x.ms??400,t=>{p.size=lerp(a2,x.size,t*t*(3-2*t))})}),little:async x=>{let p=mine.pet,n=x.count||1,l=Array.from({length:n},(_,i)=>{let side=i%2?-1:1,q=new Little(s.world,
+p,{surface:p.key,look:s.world.nextLook(),x:clamp(p.x+side*(p.half+(14+18*(i>>1))*u),...p.range())});return s.extras.add(q),q.onclick=()=>q.set("happy",{},1),q});await s.all(l.map(q=>q.
+rise()));for(let q of l)q.set(x.act||"happy");await s.wait(x.ms||3e3);for(let q of l)q.alive&&q.leave()},everybody:x=>s.everybody(x.what),repeat:async x=>{for(let i=0;i<x.times;i++)
+await go(x.steps)},all:x=>s.all(x.steps.map(y=>go([y]))),"one-of":x=>go(one(x.lists)),if:x=>ok(x.is,mine.pet,others[0]?.pet)?go(x.then):go(x.else||[])},fly=(ms,fn)=>s._(new Promise(
+done=>{let t0=now();s.tick(t=>{let k=s.still?1:clamp((t-t0)/ms,0,1);return fn(k),k<1?!0:(done(),!1)})})),go=async l=>{for(let x of l){if(now()>end)return;await s._(DO[x.do](x))}};await s.
+_(Promise.race([go(steps2),s.wait(LONGEST2)])),s.shade(0)}return run.ok=ok,run}var TAU2=Math.PI*2,STAND2={idle:{},quiet:{use:["idle"]},moment:{use:["happy","wave"],move:"nod"},thinking:{use:["work"],move:"nod",slow:2,mark:"thinking"},writing:{use:["work"],move:"\
 nod",mark:"writing"},tool:{use:["read","work"],move:"lean",slow:1.6,mark:"tool"},subagents:{use:["work","wave"],move:"nod",slow:2},calling:{use:["wave","shout","happy"],move:"hop"},
 thanks:{use:["happy","wave"],move:"nod",mark:"done"},compacting:{use:["sleep","work"],move:"doze",slow:3},waiting:{use:["wave"],move:"hop",mark:"waiting"},done:{use:["happy","jump"],
 move:"hop",mark:"done"},failed:{use:["sad"],move:"droop",slow:1.6,mark:"failed"},asleep:{use:["sleep"],move:"doze",slow:3,mark:"asleep"},waking:{move:"squash"},tap:{use:["happy"],move:"\
 squash",mark:"tap"},tickle:{use:["happy"],move:"shake"},drag:{use:["fall"],move:"shake"},air:{use:["fall","jump"],still:!0},land:{move:"squash",once:!0,quick:!0},kick:{move:"lean",
 quick:!0},hungry:{use:["sad"],move:"droop",slow:1.6,mark:"hungry"},full:{use:["happy"],move:"grow"},growing:{use:["happy"],move:"grow",mark:"done"},hello:{use:["wave","happy"],move:"\
 hop"},meet:{use:["wave","happy"],move:"nod"},give:{move:"lean",item:"down"},coin:{move:"lean",item:"coin"},party:{use:["happy"],move:"hop"},scared:{move:"shake"},faint:{move:"fall",
-once:!0},revive:{move:"getup",once:!0},leap:{use:["jump"],move:"squash",once:!0},hero:{use:["happy"],move:"grow"},slip:{move:"fall",once:!0},snubbed:{use:["sad"],move:"droop"}},MOVES={
-hop:t=>({up:9*Math.abs(Math.sin(t*TAU2)),sy:1+.07*Math.cos(t*TAU2*2),sx:1-.05*Math.cos(t*TAU2*2)}),nod:t=>({turn:.075*Math.sin(t*TAU2)}),shake:t=>({side:Math.round(1.4*Math.sin(t*TAU2*
-6))}),squash:t=>({sy:1-.24*hill(t)*Math.cos(t*6),sx:1+.15*hill(t)*Math.cos(t*6)}),droop:t=>({sy:1-.15*Math.sin(Math.min(1,t*1.4)*Math.PI),turn:.05*hill(t)}),fall:t=>({turn:TAU2/4*Math.
-min(1,t*2.2)**2}),getup:t=>({turn:TAU2/4*(1-Math.min(1,t*1.5))**1.5}),grow:t=>({sx:1+.16*hill(t),sy:1+.16*hill(t)}),lean:t=>({turn:.2*hill(t)}),spin:t=>({spin:TAU2*t*t*(3-2*t),up:14*
-hill(t)}),duck:t=>({sy:1-.68*Math.min(1,t*5,(1-t)*5),sx:1+.16*Math.min(1,t*5,(1-t)*5)}),doze:t=>({sy:.93+.03*Math.sin(t*TAU2),sx:1.03-.015*Math.sin(t*TAU2)}),munch:t=>({sy:1-.07*Math.
-abs(Math.sin(t*TAU2*2)),sx:1+.04*Math.abs(Math.sin(t*TAU2*2))})},MOVE_FPS=20,MOVE_FRAMES=28,EGGS=[{id:"flip",name:"Did you see that?",hint:"It has been practising",steps:[{do:"play",
-what:"idle",move:"spin",rate:1.2},{do:"wait",ms:250},{do:"play",what:"idle",move:"spin",rate:1.6,times:2},{do:"burst",colours:["#ffd45e","#ffffff","#ff8fa8"],from:"head",count:18},
-{do:"play",what:"done"}]},{id:"big",name:"Everybody is big sometimes",hint:"It ate something odd",steps:[{do:"grow",size:2.2,ms:700},{do:"shake",force:5},{do:"play",what:"hero"},{do:"\
-grow",size:.5,ms:500},{do:"wait",ms:900},{do:"grow",size:1,ms:400},{do:"play",what:"tap"}]},{id:"gang",name:"The whole gang",hint:"It has a few friends about its own shape",steps:[
-{do:"play",what:"calling"},{do:"all",steps:[{do:"little",act:"happy",count:4,ms:5e3},{do:"play",what:"party",times:4}]}]}],HEX=Array.from({length:256},(_,i)=>i.toString(16).padStart(
-2,"0"));function cut(img,x0,y0,w,h,k=1,coarse=!1){let W2=Math.ceil(w/k),H2=Math.ceil(h/k),out=new Array(W2*H2).fill(null),d=img.data;for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){let r2=0,
-g=0,b=0,a2=0;for(let j=0;j<k;j++)for(let i=0;i<k;i++){let p=x0+x*k+i,q=y0+y*k+j;if(p<0||q<0||p>=img.width||q>=img.height)continue;let n=(q*img.width+p)*4,s=d[n+3];r2+=d[n]*s,g+=d[n+
-1]*s,b+=d[n+2]*s,a2+=s}let solid=a2/(k*k);if(k>1?solid<110:solid<12)continue;let c=v=>HEX[coarse?Math.min(255,Math.round(v/a2/8)*8):Math.round(v/a2)];out[y*W2+x]="#"+c(r2)+c(g)+c(b)+
-(k>1||solid>243?"":HEX[Math.round(solid)])}return{w:W2,h:H2,px:out}}var empty=p=>!p.px.some(Boolean),bounds2=p=>{let x0=p.w,x1=-1,y0=p.h,y1=-1;return p.px.forEach((c,i)=>{if(!c)return;
-let x=i%p.w,y=i/p.w|0;x0=Math.min(x0,x),x1=Math.max(x1,x),y0=Math.min(y0,y),y1=Math.max(y1,y)}),x1<0?null:{x0,x1,y0,y1}},crown2=p=>{let b=bounds2(p);if(!b)return[0,0];let n=0,sum=0;
-for(let y=b.y0;y<Math.min(p.h,b.y0+5);y++)for(let x=0;x<p.w;x++)p.px[y*p.w+x]&&(n++,sum+=x);return[sum/n,b.y0]},rich=img=>{let seen=new Set;for(let i=0;i<img.data.length;i+=28)img.
-data[i+3]>12&&seen.add(img.data[i]<<16|img.data[i+1]<<8|img.data[i+2]);return seen.size>1500};function custom(m,images,tags=null){let problems=[],bad2=(at2,text3)=>void problems.push(
-{at:at2,text:text3,level:"error"}),tip2=(at2,text3)=>void problems.push({at:at2,text:text3,level:"tip"}),stop=()=>({pack:null,problems}),sheet=images[m.sheet.file];if(!sheet)return bad2(
-"sheet.file",`there is no ${m.sheet.file} beside mascot.json`),stop();let k=m.sheet.shrink||1,coarse=new Map,soft2=img=>(coarse.has(img)?coarse:coarse.set(img,rich(img))).get(img),
-[cw,ch]=m.sheet.cell||tags?.size||[0,0];if(!cw||!ch)return bad2("sheet.cell","is missing: how large is one picture, like [48, 48]?"),stop();if(cw/k>LIMITS.cell||ch/k>LIMITS.cell)return bad2(
-"sheet.cell",`is ${cw} by ${ch}, the largest is ${LIMITS.cell}. Add "shrink": ${Math.ceil(Math.max(cw,ch)/LIMITS.cell)}`),stop();let columns=Math.floor(sheet.width/cw),rows=Math.floor(
-sheet.height/ch);if(!tags&&(columns<1||rows<1))return bad2("sheet.cell",`is ${cw} by ${ch}, but the whole sheet is only ${sheet.width} by ${sheet.height}`),stop();!tags&&(sheet.width%
-cw||sheet.height%ch)&&tip2("sheet.cell",`is ${cw} by ${ch}, and the sheet is ${sheet.width} by ${sheet.height}: that leaves a strip over. Is the size right?`);let A=Object.create(null),
-cells=new Map,[sw,sh]=[cw,ch],cell=(r2,file2=m.sheet.file)=>{let key=`${file2}:${r2.x},${r2.y}`;if(!cells.has(key)){let img=images[file2],p=cut(img,r2.x,r2.y,r2.w??sw,r2.h??sh,k,k>
-1||soft2(img));if(r2.dx||r2.dy||p.w!==Math.ceil(sw/k)){let W3=Math.ceil(sw/k),H3=Math.ceil(sh/k),px=new Array(W3*H3).fill(null),dx=Math.round((r2.dx||0)/k),dy=Math.round((r2.dy||0)/
-k);p.px.forEach((c,i)=>{let x=i%p.w+dx,y=(i/p.w|0)+dy;c&&x>=0&&y>=0&&x<W3&&y<H3&&(px[y*W3+x]=c)}),cells.set(key,{w:W3,h:H3,px})}else cells.set(key,p)}return cells.get(key)},drawn2=tags?
-{...Object.fromEntries(Object.keys(tags.anims).map(n=>[n,{}])),...m.animations}:m.animations,count2=0;for(let[n,a2]of Object.entries(drawn2)){let p=`animations.${n}`,l,times;if(tags&&
-a2.row===void 0){let t=tags.anims[n];if(!t){bad2(p,`there is no tag "${n}" in the Aseprite file. It has: ${Object.keys(tags.anims).join(", ")}`);continue}l=t.map(x=>x.at),times=a2.
-fps?null:a2.times||t.map(x=>x.ms)}else{if(a2.row>=rows){bad2(`${p}.row`,`is ${a2.row}, but the sheet only has the rows 0 to ${rows-1}`);continue}let from=a2.from||0,at2=c=>({x:c*cw,
-y:a2.row*ch});if(Array.isArray(a2.frames))l=a2.frames;else{let last=columns;for(;last>from&&empty(cell(at2(last-1)));)last--;let there=last-from;if(there<1){bad2(`${p}.row`,`is ${a2.
-row}, and that row is empty${from?` from column ${from} on`:""}`);continue}if(a2.frames>columns-from){bad2(`${p}.frames`,`is ${a2.frames}, but row ${a2.row} only has room for ${columns-
-from}`);continue}a2.frames>there&&tip2(`${p}.frames`,`is ${a2.frames}, but row ${a2.row} has ${there} drawings: the rest would be invisible, so it stops there`),l=Array.from({length:Math.
-min(a2.frames||there,there)},(_,i)=>from+i)}let off2=l.find(c=>c>=columns);if(off2!==void 0){bad2(`${p}.frames`,`names column ${off2}, but the sheet only has 0 to ${columns-1}`);continue}
-l=l.map(at2),times=a2.times}if(count2+=l.length,l.every(r2=>empty(cell(r2)))){bad2(p,"is empty: nothing is drawn there");continue}let fps=a2.fps||8,hold2=l.map(()=>1);if(times){let t=l.
-map((_,i)=>times[i]??times[times.length-1]),tick=clamp(Math.min(...t),33,500);hold2=t.map(x=>clamp(Math.round(x/tick),1,60)),fps=1e3/tick}let seq=l.flatMap((_,i)=>new Array(hold2[i]).
-fill(i)),sum=(from,to)=>hold2.slice(from,to).reduce((s,x)=>s+x,0),intro=Math.min(a2.intro||0,l.length-1),outro=Math.min(a2.outro||0,l.length-1-intro);A[n]={...a2,at:l,seq,fps,intro:sum(
-0,intro),outro:outro?sum(-outro):0,frames:l.length}}count2>LIMITS.frames&&bad2("animations",`come to ${count2} pictures, ${LIMITS.frames} is the most`);for(let n of["idle","walk"])
-!A[n]&&!problems.some(p=>p.at.startsWith(`animations.${n}`)&&p.level==="error")&&bad2(`animations.${n}`,tags?`is missing. Name one of the tags "${n}": there are ${Object.keys(tags.
-anims).join(", ")||"none"}`:"is missing. Every mascot needs idle and walk");if(m.nature?.flies&&!A.fly&&bad2("nature.flies",'needs an animation "fly"'),problems.some(p=>p.level==="\
-error"))return stop();cw=Math.ceil(cw/k),ch=Math.ceil(ch/k);let still=cell(A.idle.at[0]),box=bounds2(still)||bounds2(cell(A.idle.at.find(r2=>!empty(cell(r2))))),given=(v,by=k)=>v&&
-v.map(x=>Math.round(x/by)),foot=given(m.feet)||[Math.round((box.x0+box.x1+1)/2),box.y1+1],feet=[clamp(foot[0],0,cw),clamp(foot[1],1,ch)],[bw,bh]=m.body?given(m.body).map((v,i)=>clamp(
-v,6,i?ch:cw)):[Math.max(8,box.x1-box.x0+1),Math.max(8,box.y1-box.y0+1)],faces=m.faces==="left"?-1:1,top0=crown2(still),pt=m.points||{},points={head:given(pt.head)||[Math.round(top0[0]),
-box.y0],neck:given(pt.neck)||[feet[0],Math.round(feet[1]-bh*.5)],hand:given(pt.hand)||[Math.round(feet[0]+faces*(bw*.5+3)),Math.round(feet[1]-bh*.36)],mouth:given(pt.mouth)||[Math.
-round(feet[0]+faces*bw*.34),Math.round(feet[1]-bh*.55)]};(feet[0]<box.x0-4||feet[0]>box.x1+4)&&tip2("feet",`is at ${feet.join(", ")}, and the drawing is somewhere else (${box.x0} t\
-o ${box.x1} across). It will stand beside itself`);let need=Math.max(46,bh+8),ox=Math.max(6,need-feet[0]),right=Math.max(6,need-(cw-feet[0])),oy=Math.max(26,Math.ceil(bh*.2)+18),W2=cw+
-ox+right,H2=Math.ceil(oy+feet[1]+Math.max(4,ch-feet[1])),fx=feet[0]+ox,fy=feet[1]+oy,pics=Object.create(null);for(let[n,p]of Object.entries(PICS))pics[n]=p;for(let[n,p]of Object.entries(
-m.pictures||{})){let at2=`pictures.${n}`,img=images[p.file||m.sheet.file];if(!img){bad2(`${at2}.file`,`there is no ${p.file} beside mascot.json`);continue}let[x,y,w,h]=p.at||[0,0,img.
-width,img.height],s=p.file?1:k;x+w>img.width||y+h>img.height||!w||!h?bad2(`${at2}.at`,`goes past the edge of the picture, which is ${img.width} by ${img.height}`):w/s>LIMITS.cell||
-h/s>LIMITS.cell?bad2(`${at2}.at`,`is ${w} by ${h}, the largest is ${LIMITS.cell}`):empty(pics[n]=cut(img,x,y,w,h,s,soft2(img)))&&bad2(at2,"is empty: nothing is drawn there")}let outfits=Object.
+once:!0},revive:{move:"getup",once:!0},leap:{use:["jump"],move:"squash",once:!0},hero:{use:["happy"],move:"grow"},slip:{move:"fall",once:!0},snubbed:{use:["sad"],move:"droop"},sing:{
+move:"nod",mark:"singing",open:"shout"},music:{move:"nod",plays:!0},ready:{plays:!0,still:!0}},MOVES={hop:t=>({up:9*Math.abs(Math.sin(t*TAU2)),sy:1+.07*Math.cos(t*TAU2*2),sx:1-.05*
+Math.cos(t*TAU2*2)}),nod:t=>({turn:.075*Math.sin(t*TAU2)}),shake:t=>({side:Math.round(1.4*Math.sin(t*TAU2*6))}),squash:t=>({sy:1-.24*hill(t)*Math.cos(t*6),sx:1+.15*hill(t)*Math.cos(
+t*6)}),droop:t=>({sy:1-.15*Math.sin(Math.min(1,t*1.4)*Math.PI),turn:.05*hill(t)}),fall:t=>({turn:TAU2/4*Math.min(1,t*2.2)**2}),getup:t=>({turn:TAU2/4*(1-Math.min(1,t*1.5))**1.5}),grow:t=>({
+sx:1+.16*hill(t),sy:1+.16*hill(t)}),lean:t=>({turn:.2*hill(t)}),spin:t=>({spin:TAU2*t*t*(3-2*t),up:14*hill(t)}),duck:t=>({sy:1-.68*Math.min(1,t*5,(1-t)*5),sx:1+.16*Math.min(1,t*5,(1-
+t)*5)}),doze:t=>({sy:.93+.03*Math.sin(t*TAU2),sx:1.03-.015*Math.sin(t*TAU2)}),munch:t=>({sy:1-.07*Math.abs(Math.sin(t*TAU2*2)),sx:1+.04*Math.abs(Math.sin(t*TAU2*2))})},LYING=[14,27],
+MOVE_FPS=20,MOVE_FRAMES=28,EGGS=[{id:"flip",name:"Did you see that?",hint:"It has been practising",steps:[{do:"play",what:"idle",move:"spin",rate:1.2},{do:"wait",ms:250},{do:"play",
+what:"idle",move:"spin",rate:1.6,times:2},{do:"burst",colours:["#ffd45e","#ffffff","#ff8fa8"],from:"head",count:18},{do:"play",what:"done"}]},{id:"big",name:"Everybody is big somet\
+imes",hint:"It ate something odd",steps:[{do:"grow",size:2.2,ms:700},{do:"shake",force:5},{do:"play",what:"hero"},{do:"grow",size:.5,ms:500},{do:"wait",ms:900},{do:"grow",size:1,ms:400},
+{do:"play",what:"tap"}]},{id:"gang",name:"The whole gang",hint:"It has a few friends about its own shape",steps:[{do:"play",what:"calling"},{do:"all",steps:[{do:"little",act:"happy",
+count:4,ms:5e3},{do:"play",what:"party",times:4}]}]}],HEX=Array.from({length:256},(_,i)=>i.toString(16).padStart(2,"0"));function cut(img,x0,y0,w,h,k=1,coarse=!1){let W2=Math.ceil(
+w/k),H2=Math.ceil(h/k),out=new Array(W2*H2).fill(null),d=img.data;for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){let r2=0,g=0,b=0,a2=0;for(let j=0;j<k;j++)for(let i=0;i<k;i++){let p=x0+
+x*k+i,q=y0+y*k+j;if(p<0||q<0||p>=img.width||q>=img.height)continue;let n=(q*img.width+p)*4,s=d[n+3];r2+=d[n]*s,g+=d[n+1]*s,b+=d[n+2]*s,a2+=s}let solid=a2/(k*k);if(k>1?solid<110:solid<
+12)continue;let c=v=>HEX[coarse?Math.min(255,Math.round(v/a2/8)*8):Math.round(v/a2)];out[y*W2+x]="#"+c(r2)+c(g)+c(b)+(k>1||solid>243?"":HEX[Math.round(solid)])}return{w:W2,h:H2,px:out}}
+var empty=p=>!p.px.some(Boolean),bounds2=p=>{let x0=p.w,x1=-1,y0=p.h,y1=-1;return p.px.forEach((c,i)=>{if(!c)return;let x=i%p.w,y=i/p.w|0;x0=Math.min(x0,x),x1=Math.max(x1,x),y0=Math.
+min(y0,y),y1=Math.max(y1,y)}),x1<0?null:{x0,x1,y0,y1}},crown2=p=>{let b=bounds2(p);if(!b)return[0,0];let n=0,sum=0;for(let y=b.y0;y<Math.min(p.h,b.y0+5);y++)for(let x=0;x<p.w;x++)p.
+px[y*p.w+x]&&(n++,sum+=x);return[sum/n,b.y0]},rich=img=>{let seen=new Set;for(let i=0;i<img.data.length;i+=28)img.data[i+3]>12&&seen.add(img.data[i]<<16|img.data[i+1]<<8|img.data[i+
+2]);return seen.size>1500};function custom(m,images,tags=null){let problems=[],bad2=(at2,text3)=>void problems.push({at:at2,text:text3,level:"error"}),tip2=(at2,text3)=>void problems.
+push({at:at2,text:text3,level:"tip"}),stop=()=>({pack:null,problems}),sheet=images[m.sheet.file];if(!sheet)return bad2("sheet.file",`there is no ${m.sheet.file} beside mascot.json`),
+stop();let k=m.sheet.shrink||1,coarse=new Map,soft2=img=>(coarse.has(img)?coarse:coarse.set(img,rich(img))).get(img),[cw,ch]=m.sheet.cell||tags?.size||[0,0];if(!cw||!ch)return bad2(
+"sheet.cell","is missing: how large is one picture, like [48, 48]?"),stop();if(cw/k>LIMITS.cell||ch/k>LIMITS.cell)return bad2("sheet.cell",`is ${cw} by ${ch}, the largest is ${LIMITS.
+cell}. Add "shrink": ${Math.ceil(Math.max(cw,ch)/LIMITS.cell)}`),stop();let columns=Math.floor(sheet.width/cw),rows=Math.floor(sheet.height/ch);if(!tags&&(columns<1||rows<1))return bad2(
+"sheet.cell",`is ${cw} by ${ch}, but the whole sheet is only ${sheet.width} by ${sheet.height}`),stop();!tags&&(sheet.width%cw||sheet.height%ch)&&tip2("sheet.cell",`is ${cw} by ${ch}\
+, and the sheet is ${sheet.width} by ${sheet.height}: that leaves a strip over. Is the size right?`);let A=Object.create(null),cells=new Map,[sw,sh]=[cw,ch],cell=(r2,file2=m.sheet.
+file)=>{let key=`${file2}:${r2.x},${r2.y}`;if(!cells.has(key)){let img=images[file2],p=cut(img,r2.x,r2.y,r2.w??sw,r2.h??sh,k,k>1||soft2(img));if(r2.dx||r2.dy||p.w!==Math.ceil(sw/k)){
+let W3=Math.ceil(sw/k),H3=Math.ceil(sh/k),px=new Array(W3*H3).fill(null),dx=Math.round((r2.dx||0)/k),dy=Math.round((r2.dy||0)/k);p.px.forEach((c,i)=>{let x=i%p.w+dx,y=(i/p.w|0)+dy;
+c&&x>=0&&y>=0&&x<W3&&y<H3&&(px[y*W3+x]=c)}),cells.set(key,{w:W3,h:H3,px})}else cells.set(key,p)}return cells.get(key)},drawn2=tags?{...Object.fromEntries(Object.keys(tags.anims).map(
+n=>[n,{}])),...m.animations}:m.animations,count2=0;for(let[n,a2]of Object.entries(drawn2)){let p=`animations.${n}`,l,times;if(tags&&a2.row===void 0){let t=tags.anims[n];if(!t){bad2(
+p,`there is no tag "${n}" in the Aseprite file. It has: ${Object.keys(tags.anims).join(", ")}`);continue}l=t.map(x=>x.at),times=a2.fps?null:a2.times||t.map(x=>x.ms)}else{if(a2.row>=
+rows){bad2(`${p}.row`,`is ${a2.row}, but the sheet only has the rows 0 to ${rows-1}`);continue}let from=a2.from||0,at2=c=>({x:c*cw,y:a2.row*ch});if(Array.isArray(a2.frames))l=a2.frames;else{
+let last=columns;for(;last>from&&empty(cell(at2(last-1)));)last--;let there=last-from;if(there<1){bad2(`${p}.row`,`is ${a2.row}, and that row is empty${from?` from column ${from} o\
+n`:""}`);continue}if(a2.frames>columns-from){bad2(`${p}.frames`,`is ${a2.frames}, but row ${a2.row} only has room for ${columns-from}`);continue}a2.frames>there&&tip2(`${p}.frames`,
+`is ${a2.frames}, but row ${a2.row} has ${there} drawings: the rest would be invisible, so it stops there`),l=Array.from({length:Math.min(a2.frames||there,there)},(_,i)=>from+i)}let off2=l.
+find(c=>c>=columns);if(off2!==void 0){bad2(`${p}.frames`,`names column ${off2}, but the sheet only has 0 to ${columns-1}`);continue}l=l.map(at2),times=a2.times}if(count2+=l.length,
+l.every(r2=>empty(cell(r2)))){bad2(p,"is empty: nothing is drawn there");continue}let fps=a2.fps||8,hold2=l.map(()=>1);if(times){let t=l.map((_,i)=>times[i]??times[times.length-1]),
+tick=clamp(Math.min(...t),33,500);hold2=t.map(x=>clamp(Math.round(x/tick),1,60)),fps=1e3/tick}let seq=l.flatMap((_,i)=>new Array(hold2[i]).fill(i)),sum=(from,to)=>hold2.slice(from,
+to).reduce((s,x)=>s+x,0),intro=Math.min(a2.intro||0,l.length-1),outro=Math.min(a2.outro||0,l.length-1-intro);A[n]={...a2,first:l.map((_,i)=>sum(0,i)),at:l,seq,fps,intro:sum(0,intro),
+outro:outro?sum(-outro):0,frames:l.length}}count2>LIMITS.frames&&bad2("animations",`come to ${count2} pictures, ${LIMITS.frames} is the most`);for(let n of["idle","walk"])!A[n]&&!problems.
+some(p=>p.at.startsWith(`animations.${n}`)&&p.level==="error")&&bad2(`animations.${n}`,tags?`is missing. Name one of the tags "${n}": there are ${Object.keys(tags.anims).join(", ")||
+"none"}`:"is missing. Every mascot needs idle and walk");if(m.nature?.flies&&!A.fly&&bad2("nature.flies",'needs an animation "fly"'),problems.some(p=>p.level==="error"))return stop();
+cw=Math.ceil(cw/k),ch=Math.ceil(ch/k);let still=cell(A.idle.at[0]),box=bounds2(still)||bounds2(cell(A.idle.at.find(r2=>!empty(cell(r2))))),given=(v,by=k)=>v&&v.map(x=>Math.round(x/
+by)),foot=given(m.feet)||[Math.round((box.x0+box.x1+1)/2),box.y1+1],feet=[clamp(foot[0],0,cw),clamp(foot[1],1,ch)],[bw,bh]=m.body?given(m.body).map((v,i)=>clamp(v,6,i?ch:cw)):[Math.
+max(8,box.x1-box.x0+1),Math.max(8,box.y1-box.y0+1)],faces=m.faces==="left"?-1:1,top0=crown2(still),pt=m.points||{},points={head:given(pt.head)||[Math.round(top0[0]),box.y0],neck:given(
+pt.neck)||[feet[0],Math.round(feet[1]-bh*.5)],hand:given(pt.hand)||[Math.round(feet[0]+faces*(bw*.5+3)),Math.round(feet[1]-bh*.36)],mouth:given(pt.mouth)||[Math.round(feet[0]+faces*
+bw*.34),Math.round(feet[1]-bh*.55)]};(feet[0]<box.x0-4||feet[0]>box.x1+4)&&tip2("feet",`is at ${feet.join(", ")}, and the drawing is somewhere else (${box.x0} to ${box.x1} across).\
+ It will stand beside itself`);let need=Math.max(46,bh+8),ox=Math.max(6,need-feet[0]),right=Math.max(6,need-(cw-feet[0])),oy=Math.max(26,Math.ceil(bh*.2)+18),W2=cw+ox+right,H2=Math.
+ceil(oy+feet[1]+Math.max(4,ch-feet[1])),fx=feet[0]+ox,fy=feet[1]+oy,pics=Object.create(null);for(let[n,p]of Object.entries(PICS))pics[n]=p;for(let[n,p]of Object.entries(m.pictures||
+{})){let at2=`pictures.${n}`,img=images[p.file||m.sheet.file];if(!img){bad2(`${at2}.file`,`there is no ${p.file} beside mascot.json`);continue}let[x,y,w,h]=p.at||[0,0,img.width,img.
+height],s=p.file?1:k;x+w>img.width||y+h>img.height||!w||!h?bad2(`${at2}.at`,`goes past the edge of the picture, which is ${img.width} by ${img.height}`):w/s>LIMITS.cell||h/s>LIMITS.
+cell?bad2(`${at2}.at`,`is ${w} by ${h}, the largest is ${LIMITS.cell}`):empty(pics[n]=cut(img,x,y,w,h,s,soft2(img)))&&bad2(at2,"is empty: nothing is drawn there")}let outfits=Object.
 create(null);for(let[i,o]of(m.outfits||[]).entries()){if(outfits[o.id]=o,!o.sheet)continue;let img=images[o.sheet];img?(img.width!==sheet.width||img.height!==sheet.height)&&bad2(`o\
 utfits[${i}].sheet`,`is ${img.width} by ${img.height}, but has to be as large as the sheet, ${sheet.width} by ${sheet.height}`):bad2(`outfits[${i}].sheet`,`there is no ${o.sheet} b\
 eside mascot.json`)}if(problems.some(p=>p.level==="error"))return stop();let put2=(out,pic2,x,y)=>{for(let i=0;i<pic2.px.length;i++){let c=pic2.px[i];if(!c)continue;let a2=x+i%pic2.
@@ -2447,57 +2573,76 @@ r2=a2.at[i],key=`${n},${i},${wear},${colour2}`,out=made2.get(key);if(out)return 
 sheet),plain2=suit?cell(r2):px,swap=(m.colours||[]).find(c=>c.id===colour2)?.swap,dress=back2=>{for(let o of on){if(!o.picture||!!o.behind!==back2)continue;let at2=spot2(a2,i,o.on,
 plain2),pic2=pics[o.picture],pin=given(o.pin,m.pictures?.[o.picture]?.file?1:k)||PIN[o.on](pic2);at2&&put2(out,pic2,ox+Math.round(at2[0]-pin[0]),oy+Math.round(at2[1]-pin[1]))}};return out=
 new Array(W2*H2).fill(null),dress(!0),put2(out,swap?{...px,px:px.px.map(c=>c&&swap[c]||c)}:px,ox,oy),dress(!1),made2.size>=KEEP&&made2.delete(made2.keys().next().value),made2.set(key,
-out),out},moved=(src,{up=0,side=0,sx=1,sy=1,turn=0,spin=0})=>{let out=new Array(W2*H2).fill(null),a2=-(turn+spin)*faces,c=Math.cos(a2),s=Math.sin(a2),cy2=spin?bh/2:0,lift=up+Math.abs(
-Math.sin(turn))*bw*.42;for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){let p=x+.5-fx-side,q=y+.5-fy+lift+cy2,u=Math.floor((p*c-q*s)/sx+fx),v=Math.floor((p*s+q*c-cy2)/sy+fy);u>=0&&v>=0&&
-u<W2&&v<H2&&(out[y*W2+x]=src[v*W2+u])}return out},plan=Object.create(null),anims=Object.create(null),states=Object.create(null),title=n=>n[0].toUpperCase()+n.slice(1).replace(/-/g,
+out),out},moved2=(src,{up=0,side=0,sx=1,sy=1,turn=0,spin=0})=>{let out=new Array(W2*H2).fill(null),a2=-(turn+spin)*faces,c=Math.cos(a2),s=Math.sin(a2),cy2=spin?bh/2:0,lift=up+Math.
+abs(Math.sin(turn))*bw*.42;for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){let p=x+.5-fx-side,q=y+.5-fy+lift+cy2,u=Math.floor((p*c-q*s)/sx+fx),v=Math.floor((p*s+q*c-cy2)/sy+fy);u>=0&&v>=
+0&&u<W2&&v<H2&&(out[y*W2+x]=src[v*W2+u])}return out},plan=Object.create(null),anims=Object.create(null),states=Object.create(null),title=n=>n[0].toUpperCase()+n.slice(1).replace(/-/g,
 " ");for(let[n,a2]of Object.entries(A)){plan[n]={a:n,fps:a2.fps},anims[n]={name:a2.name||STATES[n]||title(n),group:"Drawn",once:!!a2.once};for(let s of new Set([...a2.for||[],...Object.
 hasOwn(STATES,n)?[n]:[]]))(states[s]||=[]).push(n)}let missing=[],standIn=(s,from,x)=>{let n=`auto-${s}`,fps=x.move?MOVE_FPS:A[from].fps;return plan[n]={...x,a:from,fps:fps*(x.quick?
 1.6:1)},anims[n]={name:STATES[s]||title(s),group:"Stand-in",once:!!x.once},n};for(let[s,x]of Object.entries(STAND2)){if(states[s])continue;let own2=(x.use||[]).find(n=>A[n]||states[n]);
-own2?states[s]=A[own2]?[own2]:states[own2]:(states[s]=[standIn(s,"idle",x)],missing.push(s))}A.eat?plan["auto-eat"]={a:"eat",fps:A.eat.fps,item:"mouth"}:plan["auto-eat"]={a:"idle",
-fps:MOVE_FPS,move:"munch",item:"mouth",rounds:2},anims["auto-eat"]={name:"Eating",group:A.eat?"Drawn":"Stand-in",once:!1};let chased=m.nature?.chased;chased==="ignore"&&(states.unmoved||=
-states.quiet),chased==="hide"&&(states.hide||=[standIn("hide","idle",{move:"duck",slow:2.4})]),chased==="hit-back"&&(states.stomp||=[standIn("stomp","idle",{move:"squash",once:!0})]);
-let mixed=(n,move)=>{let id2=`${n}~${move}`;if(!plan[id2]){let p=plan[n]||plan[states[n]?.[0]]||plan.idle;plan[id2]={...p,move,fps:MOVE_FPS},anims[id2]={name:`${anims[n]?.name||title(
-n)}, ${MOTIONS[move].toLowerCase()}`,group:"Stand-in",once:["fall","getup"].includes(move)}}return id2},length=(n,cycles=1)=>{let p=plan[n],a2=A[p.a];return p.move?Math.round(MOVE_FRAMES*
-(p.slow||1))*(p.rounds||1)*cycles:p.still?cycles:a2.intro+(a2.seq.length-a2.intro-a2.outro)*cycles+a2.outro},draw2=(id2,f,o={})=>{let roof=id2.startsWith("roof:"),n=roof?id2.slice(
-5):id2,p=plan[n]||plan.idle,a2=A[p.a],cycles=o.cycles||1,all2=length(plan[n]?n:"idle",cycles),wear=o.outfit||"plain",colour2=o.colour||"own",t=0,i;if(p.move){let round_=Math.round(
-MOVE_FRAMES*(p.slow||1));t=p.once||anims[n]?.once?Math.min(1,f/(round_-1)):f%round_/round_,i=a2.seq[Math.floor(f*a2.fps/MOVE_FPS)%a2.seq.length]}else if(p.still)i=a2.seq[Math.min(a2.
-seq.length-1,Math.floor(a2.seq.length/2))];else{let loop2=a2.seq.length-a2.intro-a2.outro,j=Math.min(f,all2-1),x=j<a2.intro?j:j>=all2-a2.outro?a2.seq.length-(all2-j):a2.intro+(j-a2.
-intro)%loop2;i=a2.seq[clamp(x,0,a2.seq.length-1)]}let out=base(p.a,i,wear,colour2);o.mix<1&&!p.move&&(out=moved(out,{sy:1-.09*hill(o.mix),sx:1+.05*hill(o.mix)}));let own2=out,write=()=>out===
-own2?out=out.slice():out;p.move&&(out=moved(out,MOVES[p.move](t)));let pic2=p.item==="coin"?COIN:o.item&&thing(o.item);if(pic2){let plain2=cell(a2.at[i]),at2=spot2(a2,i,p.item==="m\
-outh"?"mouth":"hand",plain2)||points.hand,[x,y]=[ox+at2[0],oy+at2[1]],e2=clamp((t||f/Math.max(1,all2-1))*1.7,0,1),down2=e2*e2*(3-2*e2);p.item==="down"&&(y+=(fy-pic2.h/2-y)*down2),p.
-item==="coin"&&(x+=(fx+faces*34.5-x)*down2,y+=(fy-pic2.h/2-y)*down2);let q=p.item==="mouth"?clamp(Math.floor((f+1)/all2*5)/4,0,1)*pic2.w:0,left=q&&{...pic2,px:pic2.px.map((c,j)=>(faces>
+if(own2)states[s]=A[own2]?[own2]:states[own2];else{let open2=x.open&&[x.open,...states[x.open]||[]].find(n=>A[n]);states[s]=[standIn(s,open2||"idle",{...x,end:!!open2})],missing.push(
+s)}}let voice2=speech(m.id,m.sound),toy=PLAYED[voice2.plays],big=Math.max(1,Math.round(bh/44)),band=toy&&{at:toy.at,mid:{trumpet:.45,tuba:.4,microphone:.2}[voice2.plays]??.5,shots:toy.
+shots.map(s=>larger(faces<0?mirrored(s):s,big))};if(!band)for(let s of["music","ready"])missing.includes(s)&&(states[s]=s==="music"?states.sing:states.quiet);A.eat?plan["auto-eat"]=
+{a:"eat",fps:A.eat.fps,item:"mouth"}:plan["auto-eat"]={a:"idle",fps:MOVE_FPS,move:"munch",item:"mouth",rounds:2},anims["auto-eat"]={name:"Eating",group:A.eat?"Drawn":"Stand-in",once:!1};
+let chased=m.nature?.chased;chased==="ignore"&&(states.unmoved||=states.quiet),chased==="hide"&&(states.hide||=[standIn("hide","idle",{move:"duck",slow:2.4})]),chased==="hit-back"&&
+(states.stomp||=[standIn("stomp","idle",{move:"squash",once:!0})]);let length=(n,cycles=1)=>{let p=plan[n],a2=A[p.a];return p.move?Math.round(MOVE_FRAMES*(p.slow||1))*(p.rounds||1)*
+cycles:p.still?(p.plays?40:1)*cycles:a2.intro+(a2.seq.length-a2.intro-a2.outro)*cycles+a2.outro},cues={},daily={},ends={},placed={},known=new Set([...HEARD,...TUNES].filter(w=>voice2.
+make[w]||!WORDS2.includes(w))),shot=(a2,i)=>{let p=cell(a2.at[i]),b=bounds2(p)||{y0:0,y1:0},[x,y]=spot2(a2,i,"mouth",p),r2=Math.max(2,Math.round(bh/9));return{top:b.y0,bottom:b.y1+
+1,mouth:Array.from({length:(2*r2+1)**2},(_,j)=>p.px[(y-r2+(j/(2*r2+1)|0))*p.w+x-r2+j%(2*r2+1)]||"")}};for(let[n,a2]of Object.entries(A)){let own2=a2.sounds===!1?{}:a2.sounds||auto(
+a2.at.map((_,i)=>shot(a2,i)),{name:n,also:a2.for,floor:feet[1],heavy:!!m.nature?.weight&&m.nature.weight!=="light"}),len=a2.seq.length;placed[n]={sounds:own2,auto:a2.sounds===void 0,
+pictures:a2.at.length,seq:a2.seq};let into=SOFT.includes(n)||(a2.for||[]).some(s=>SOFT.includes(s))||["walk","sneak","work","read","sleep"].includes(n)?daily:cues;for(let[i,what3]of Object.
+entries(own2)){let t=a2.first[i];t===void 0||!known.has(what3)||(t<a2.intro?((ends[n]||={}).first||={})[t]=what3:t>=len-a2.outro?((ends[n]||={}).last||={})[t-len+a2.outro]=what3:(into[n]||=
+{})[t-a2.intro]=what3)}}for(let[s,x]of Object.entries(STAND2)){let id2=`auto-${s}`;plan[id2]&&x.move&&!x.still&&((SOFT.includes(s)?daily:cues)[id2]=moved(s,x.move,length(id2)))}if(A.
+eat)for(let l of[cues,ends])l.eat&&(l["auto-eat"]=l.eat);else cues["auto-eat"]=moved("eat","munch",Math.round(MOVE_FRAMES));let mixed=(n,move)=>{let id2=`${n}~${move}`;if(!plan[id2]){
+let p=plan[n]||plan[states[n]?.[0]]||plan.idle;plan[id2]={...p,move,fps:MOVE_FPS},anims[id2]={name:`${anims[n]?.name||title(n)}, ${MOTIONS[move].toLowerCase()}`,group:"Stand-in",once:[
+"fall","getup"].includes(move)},cues[id2]=moved(p.a,move,Math.round(MOVE_FRAMES*(p.slow||1)))}return id2},wide2=n=>{let l=Object.entries(placed[n].sounds).filter(([,w])=>WORDS2.includes(
+w)),[i]=l.find(([,w])=>w==="call")||l.at(-1)||[A[n].at.length-1];return Math.min(+i,A[n].at.length-1)},draw2=(id2,f,o={})=>{let roof=id2.startsWith("roof:"),n=roof?id2.slice(5):id2,
+p=plan[n]||plan.idle,a2=A[p.a],cycles=o.cycles||1,all2=length(plan[n]?n:"idle",cycles),wear=o.outfit||"plain",colour2=o.colour||"own",t=0,i;if(p.move){let round_=Math.round(MOVE_FRAMES*
+(p.slow||1));t=p.once||anims[n]?.once?Math.min(1,f/(round_-1)):f%round_/round_,i=p.end?wide2(p.a):a2.seq[Math.floor(f*a2.fps/MOVE_FPS)%a2.seq.length]}else if(p.still)i=a2.seq[Math.
+min(a2.seq.length-1,Math.floor(a2.seq.length/2))];else{let loop2=a2.seq.length-a2.intro-a2.outro,j=Math.min(f,all2-1),x=j<a2.intro?j:j>=all2-a2.outro?a2.seq.length-(all2-j):a2.intro+
+(j-a2.intro)%loop2;i=a2.seq[clamp(x,0,a2.seq.length-1)]}let out=base(p.a,i,wear,colour2);o.mix<1&&!p.move&&(out=moved2(out,{sy:1-.09*hill(o.mix),sx:1+.05*hill(o.mix)}));let own2=out,
+write=()=>out===own2?out=out.slice():out;p.move&&(out=moved2(out,MOVES[p.move](t)));let lent=Object.hasOwn(hands.items,o.item||"")&&hands.items[o.item],pic2=p.item==="coin"?COIN:!lent&&
+o.item&&thing(o.item);if(lent){let[x,y]=spot2(a2,i,"hand",cell(a2.at[i]))||points.hand;lent(write(),ox+x,oy+y)}if(p.plays&&band){let{at:at2,shots}=band,shot2=shots[p.still?0:Math.floor(
+t*8)%2],[x,y]=at2==="floor"?[feet[0]+faces*(bw/2-2),feet[1]]:spot2(a2,i,at2,cell(a2.at[i]))||points[at2],left=Math.round(ox+x+(at2==="hand"?-shot2.w/2:faces>0?0:-shot2.w)),up=p.still||
+at2==="floor"?0:Math.floor(t*8)%2;put2(write(),shot2,left,Math.round(oy+y-(at2==="floor"?shot2.h:shot2.h*band.mid))-up)}if(pic2){let plain2=cell(a2.at[i]),at2=spot2(a2,i,p.item==="\
+mouth"?"mouth":"hand",plain2)||points.hand,[x,y]=[ox+at2[0],oy+at2[1]],e2=clamp((t||f/Math.max(1,all2-1))*1.7,0,1),down2=e2*e2*(3-2*e2);p.item==="down"&&(y+=(fy-pic2.h/2-y)*down2),
+p.item==="coin"&&(x+=(fx+faces*34.5-x)*down2,y+=(fy-pic2.h/2-y)*down2);let q=p.item==="mouth"?clamp(Math.floor((f+1)/all2*5)/4,0,1)*pic2.w:0,left=q&&{...pic2,px:pic2.px.map((c,j)=>(faces>
 0?j%pic2.w:pic2.w-1-j%pic2.w)<q?null:c)};put2(write(),left||pic2,Math.round(x-pic2.w/2),Math.round(y-pic2.h/2))}if(p.mark&&o.shadow!==!1){let l=MARKS[p.mark],mark2=l[Math.floor(f/9)%
 l.length],at2=[ox+points.head[0]+faces*9,oy+points.head[1]-3],pic3=o.flip?mirrored(mark2):mark2,rim={...pic3,px:pic3.px.map(c=>c&&"#2b2433")},x=Math.round(at2[0]-pic3.w/2),y=Math.round(
 at2[1]-pic3.h);write();for(let[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])put2(out,rim,x+dx,y+dy);put2(out,pic3,x,y)}if(!roof)return out;let over3=new Array(W2*H2);for(let y=0;y<H2;y++)for(let x=0;x<
-W2;x++)over3[(H2-1-y)*W2+x]=out[y*W2+x];return over3},thing=n=>{let x=goods2.find(y=>y.id===n);return pics[x?.picture]||pics.gift},pace=n=>A[n]?.speed||clamp(bw*.7/(A[n]||A.walk).seq.
-length,.4,4),moves={walk:{id:"walk",speed:pace("walk")}};moves.run=A.run?{id:"run",speed:A.run.speed||pace("walk")*1.8}:{...moves.walk,rate:1.9},moves.carry=A.carry?{id:"carry",speed:pace(
+W2;x++)over3[(H2-1-y)*W2+x]=out[y*W2+x];return over3},hands={items:Object.create(null),at:[0,0],up:!0,rect:(d,x,y,w,h,c)=>{for(let j=Math.max(0,y);j<Math.min(H2,y+h);j++)for(let i=Math.
+max(0,x);i<Math.min(W2,x+w);i++)d[j*W2+i]=c}},thing=n=>{let x=goods2.find(y=>y.id===n);return pics[x?.picture]||pics.gift},pace=n=>A[n]?.speed||clamp(bw*.7/(A[n]||A.walk).seq.length,
+.4,4),moves={walk:{id:"walk",speed:pace("walk")}};moves.run=A.run?{id:"run",speed:A.run.speed||pace("walk")*1.8}:{...moves.walk,rate:1.9},moves.carry=A.carry?{id:"carry",speed:pace(
 "carry")}:{...moves.walk};for(let n of["sneak","flee"])A[n]&&(moves[n]={id:n,speed:pace(n),hidden:!0});m.nature?.flies&&(moves.fly={id:"fly",speed:A.fly.speed||3,hidden:!0});let hang=m.
 nature?.hangs&&{feet:{x:fx,y:H2-fy},up:states.air[0],walk:{id:"roof:walk",speed:pace("walk")},states:Object.fromEntries(["idle","quiet","moment","thinking","writing","tool","subage\
 nts","waiting","asleep","waking","tap","tickle","done","failed","thanks"].map(s=>[s,states[s].map(n=>`roof:${n}`)]))};if(hang)for(let n of new Set(["walk",...Object.values(hang.states).
-flat().map(x=>x.slice(5))]))anims[`roof:${n}`]={...anims[n],name:`${anims[n].name}, upside down`};let run=runner({id:m.id,pics,mixed,has:n=>!!A[n]}),scene=l=>s=>run(s,l),what2=(x,more={})=>({
-...more,play:x.steps?scene(x.steps):A[x.play||x.id]?x.play||x.id:states[x.play||x.id]?.[0]}),foods=m.foods?.length?m.foods:[{id:"cookie",name:"Cookie",picture:"cookie"},{id:"apple",
-name:"Apple",picture:"apple"}],things=m.things?.length?m.things:[{id:"gift",name:"Present",picture:"gift",use:"party",gives:"snack"},{id:"flower",name:"Flower",picture:"flower",use:"\
-thanks"},{id:"egg",name:"Egg",picture:"egg",gives:"friend"}],goods2=[...things,...foods],eggs=m.secrets?.length?m.secrets:EGGS,named=(l,on)=>l.filter(x=>x.on===on).map(x=>x.id),keep=(x,...ks)=>Object.
-fromEntries(ks.filter(q=>x[q]!==void 0).map(q=>[q,x[q]])),half=Math.max(2,Math.round(bh/17)),small={w:Math.ceil(cw/half),h:Math.ceil(ch/half)},smallOf=r2=>{let key=`small:${r2.x},${r2.
-y}`;if(!cells.has(key)){let p=cell(r2);cells.set(key,{...small,px:Array.from({length:small.w*small.h},(_,i)=>p.px[Math.min(ch-1,(i/small.w|0)*half+(half>>1))*cw+Math.min(cw-1,i%small.
-w*half+(half>>1))]||null)})}return cells.get(key)},LITTLE={walking:"walk",working:"work",done:"happy",happy:"happy",jumping:"jump"},smallAnim=s=>A[LITTLE[s]]?LITTLE[s]:"idle",pack={
-custom:!0,id:m.id,name:m.name,about:m.about||"",by:m.by||"",W:W2,H:H2,feet:{x:fx,y:fy},body:{w:bw,h:bh,over:2,reach:Math.max(bw*.5+4,Math.abs(points.hand[0]-feet[0]))},turn:"flip",
-faces,anims,states,moves,draw:draw2,total:(n,cycles)=>length(n.startsWith("roof:")?n.slice(5):n,cycles),intro:n=>plan[n.replace("roof:","")]?.move||plan[n.replace("roof:","")]?.still?
-0:A[plan[n.replace("roof:","")].a].intro,outro:n=>plan[n.replace("roof:","")]?.move||plan[n.replace("roof:","")]?.still?0:A[plan[n.replace("roof:","")].a].outro,fps:n=>plan[n.replace(
-"roof:","")].fps,thing,things:things.map(x=>({...keep(x,"id","name","gives","says"),use:x.steps?scene(x.steps):A[x.use]?x.use:(states[x.use]||states.party)[0]})),foods:foods.map(x=>({
-...keep(x,"id","name","rarity","season"),eat:"auto-eat"})),wear:[{id:"plain",name:"As it is"},...(m.outfits||[]).map(x=>keep(x,"id","name","rarity","season","auto"))],colours:[{id:"\
-own",name:"Its own",swatch:main(still)},...(m.colours||[]).map(x=>keep(x,"id","name","swatch","rarity","season"))],dress:(outfit,colour2)=>({outfit,colour:colour2}),mouth:[Math.abs(
-points.mouth[0]-feet[0]),feet[1]-points.mouth[1]],heavy:{heavy:.5,"very-heavy":1}[m.nature?.weight]||0,steals:m.nature?.steals??.2,pranks:{...m.nature?.starts},sayings:m.sayings?.length?
-m.sayings:["…"],secrets:eggs.map(x=>({...what2(x),...keep(x,"id","name","hint","on","level"),...x.wear&&{wear:[x.wear]}})),crowd:Object.fromEntries(eggs.filter(x=>x.others).map(x=>[
-x.id,x.others])),acts:(m.tricks||[]).map(x=>({id:x.id,name:x.name,...what2(x)})),scenes:(m.together||[]).map(x=>({...keep(x,"id","name","only","starts","mood","if"),with:x.with||"a\
-nyone",often:x.often||2,play:(s,me,them)=>run(s,x.steps,me,them)})),reacts:(m.when||[]).map(x=>({...keep(x,"on","of","if"),often:x.often??1,play:(s,them)=>run(s,x.steps,void 0,them)})),
-achievements:m.achievements||[],...hang&&{hang},...m.outfits?.length&&{slots:Object.fromEntries(["head","neck","hand","full"].map(q=>[q,named(m.outfits,q)]).filter(q=>q[1].length))},
-...(A.swim||m.nature?.sinks)&&{swim:m.nature?.sinks?{sinks:!0}:{id:"swim",deep:Math.round(bh*.3)}},little:{names:["small"],...small,feet:{x:Math.round(feet[0]/half),y:Math.round(feet[1]/
-half)},gap:small.w+6,scale:1,speed:26,fps:8,total:(_,s)=>A[smallAnim(s)].seq.length,draw:(_,s,f,{dir}={})=>{let a2=A[smallAnim(s)];return{...smallOf(a2.at[a2.seq[f%a2.seq.length]]),
-flip:dir*faces<0}}},drawn:Object.keys(A),missing,ok:(is,pet,them)=>run.ok(is,pet,them)},blank={n:{},secrets:[],badges:[],xp:0,days:0};return pack.achievements=achievementsFor(pack).
-filter(a2=>{let[n,of]=reach(pack,blank,a2.when);return of>0&&n<of&&(a2.id!=="wardrobe"||pack.wear.length>1)}),pack.badge=(a2,got)=>badge(m.id,a2,got),{pack,problems}}var main=p=>{let n=new Map;
-for(let c of p.px)c&&n.set(c.slice(0,7),(n.get(c.slice(0,7))||0)+1);let l=[...n].sort((a2,b)=>b[1]-a2[1]),light=c=>[1,3,5].reduce((s,i)=>s+parseInt(c.slice(i,i+2),16),0);return(l.find(
-([c])=>light(c)>150&&light(c)<700)||l[0])[0]};var MB=n=>`${Math.round(n/1048576*10)/10} MB`,oops=(at2,text3)=>({at:at2,text:text3,level:"error"}),Unreadable=class extends Error{},no=(text3,named)=>{throw new Unreadable(named?text3:
+flat().map(x=>x.slice(5))])){anims[`roof:${n}`]={...anims[n],name:`${anims[n].name}, upside down`};for(let l of[cues,daily,ends])l[n]&&(l[`roof:${n}`]=l[n])}let run=runner({id:m.id,
+pics,mixed,has:n=>!!A[n]}),scene=l=>s=>run(s,l),what2=(x,more={})=>({...more,play:x.steps?scene(x.steps):A[x.play||x.id]?x.play||x.id:states[x.play||x.id]?.[0]}),foods=m.foods?.length?
+m.foods:[{id:"cookie",name:"Cookie",picture:"cookie"},{id:"apple",name:"Apple",picture:"apple"}],things=m.things?.length?m.things:[{id:"gift",name:"Present",picture:"gift",use:"par\
+ty",gives:"snack"},{id:"flower",name:"Flower",picture:"flower",use:"thanks"},{id:"egg",name:"Egg",picture:"egg",gives:"friend"}],goods2=[...things,...foods],eggs=m.secrets?.length?
+m.secrets:EGGS,named=(l,on)=>l.filter(x=>x.on===on).map(x=>x.id),keep=(x,...ks)=>Object.fromEntries(ks.filter(q=>x[q]!==void 0).map(q=>[q,x[q]])),firstOf=l=>{let s=l.find(q=>(q.do===
+"play"||q.do==="keep")&&q.who!=="them");return s?A[s.what]?s.what:states[s.what]?.[0]||"idle":states.done[0]},half=Math.max(2,Math.round(bh/17)),small={w:Math.ceil(cw/half),h:Math.
+ceil(ch/half)},smallOf=r2=>{let key=`small:${r2.x},${r2.y}`;if(!cells.has(key)){let p=cell(r2);cells.set(key,{...small,px:Array.from({length:small.w*small.h},(_,i)=>p.px[Math.min(ch-
+1,(i/small.w|0)*half+(half>>1))*cw+Math.min(cw-1,i%small.w*half+(half>>1))]||null)})}return cells.get(key)},LITTLE={walking:"walk",working:"work",done:"happy",happy:"happy",jumping:"\
+jump"},smallAnim=s=>A[LITTLE[s]]?LITTLE[s]:"idle",pack={custom:!0,id:m.id,name:m.name,about:m.about||"",by:m.by||"",W:W2,H:H2,feet:{x:fx,y:fy},body:{w:bw,h:bh,over:2,reach:Math.max(
+bw*.5+4,Math.abs(points.hand[0]-feet[0]))},turn:"flip",faces,anims,states,moves,draw:draw2,total:(n,cycles)=>length(n.startsWith("roof:")?n.slice(5):n,cycles),intro:n=>plan[n.replace(
+"roof:","")]?.move||plan[n.replace("roof:","")]?.still?0:A[plan[n.replace("roof:","")].a].intro,outro:n=>plan[n.replace("roof:","")]?.move||plan[n.replace("roof:","")]?.still?0:A[plan[n.
+replace("roof:","")].a].outro,fps:n=>plan[n.replace("roof:","")].fps,thing,things:things.map(x=>({...keep(x,"id","name","gives","says"),use:x.steps?scene(x.steps):A[x.use]?x.use:(states[x.
+use]||states.party)[0]})),foods:foods.map(x=>({...keep(x,"id","name","rarity","season"),eat:"auto-eat"})),wear:[{id:"plain",name:"As it is"},...(m.outfits||[]).map(x=>keep(x,"id","\
+name","rarity","season","auto"))],colours:[{id:"own",name:"Its own",swatch:main(still)},...(m.colours||[]).map(x=>keep(x,"id","name","swatch","rarity","season"))],dress:(outfit,colour2)=>({
+outfit,colour:colour2}),mouth:[Math.abs(points.mouth[0]-feet[0]),feet[1]-points.mouth[1]],heavy:{heavy:.5,"very-heavy":1}[m.nature?.weight]||0,steals:m.nature?.steals??.2,pranks:{...m.
+nature?.starts},sayings:m.sayings?.length?m.sayings:["…"],secrets:eggs.map(x=>({...what2(x),...x.steps&&{like:firstOf(x.steps)},...x.stolen&&{stolen:{...keep(x.stolen,"nice"),by:x.
+stolen.by||"anyone",often:x.stolen.often??.5,play:(s,g)=>run(s,x.stolen.steps,s.pet,g)}},...keep(x,"id","name","hint","on","level"),...x.wear&&{wear:[x.wear]}})),crowd:Object.fromEntries(
+eggs.filter(x=>x.others).map(x=>[x.id,x.others])),acts:(m.tricks||[]).map(x=>({id:x.id,name:x.name,...what2(x)})),scenes:(m.together||[]).map(x=>({...keep(x,"id","name","only","sta\
+rts","mood","if"),with:x.with||"anyone",often:x.often||2,play:(s,me,them)=>run(s,x.steps,me,them)})),reacts:(m.when||[]).map(x=>({...keep(x,"on","of","if"),often:x.often??1,play:(s,them)=>run(
+s,x.steps,void 0,them)})),achievements:m.achievements||[],...hang&&{hang},sounds:{...voice2,cues,soft:daily,ends},placed,hands,...band&&{stand:[band.at==="hand"?0:band.shots[0].w,0]},
+...m.outfits?.some(x=>x.hero)&&{costume:m.outfits.find(x=>x.hero).id},...(missing.includes("slip")||A.slip?.once)&&{glide:missing.includes("slip")?LYING:[length("slip")-1,length("s\
+lip")]},...m.outfits?.length&&{slots:Object.fromEntries(["head","neck","hand","full"].map(q=>[q,named(m.outfits,q)]).filter(q=>q[1].length))},...(A.swim||m.nature?.sinks)&&{swim:m.
+nature?.sinks?{sinks:!0}:{id:"swim",deep:Math.round(bh*.3)}},little:{names:["small"],...small,feet:{x:Math.round(feet[0]/half),y:Math.round(feet[1]/half)},gap:small.w+6,scale:1,speed:26,
+fps:8,total:(_,s)=>A[smallAnim(s)].seq.length,draw:(_,s,f,{dir}={})=>{let a2=A[smallAnim(s)];return{...smallOf(a2.at[a2.seq[f%a2.seq.length]]),flip:dir*faces<0}}},drawn:Object.keys(
+A),missing,ok:(is,pet,them)=>run.ok(is,pet,them)},blank={n:{},secrets:[],badges:[],xp:0,days:0};return pack.achievements=achievementsFor(pack).filter(a2=>{let[n,of]=reach(pack,blank,
+a2.when);return of>0&&n<of&&(a2.id!=="wardrobe"||pack.wear.length>1)}),pack.badge=(a2,got)=>badge(m.id,a2,got),{pack,problems}}var main=p=>{let n=new Map;for(let c of p.px)c&&n.set(
+c.slice(0,7),(n.get(c.slice(0,7))||0)+1);let l=[...n].sort((a2,b)=>b[1]-a2[1]),light=c=>[1,3,5].reduce((s,i)=>s+parseInt(c.slice(i,i+2),16),0);return(l.find(([c])=>light(c)>150&&light(
+c)<700)||l[0])[0]};var MB=n=>`${Math.round(n/1048576*10)/10} MB`,oops=(at2,text3)=>({at:at2,text:text3,level:"error"}),Unreadable=class extends Error{},no=(text3,named)=>{throw new Unreadable(named?text3:
 `The file ${text3}`)},u16=(b,i)=>b[i]|b[i+1]<<8,u32=(b,i)=>(u16(b,i)|u16(b,i+2)<<16)>>>0,isZip=b=>u32(b,0)===67324752;async function inflate(bytes,most){let reader=new Blob([bytes]).
 stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(),parts2=[],n=0;for(;;){let{done,value}=await reader.read();if(done)break;(n+=value.length)>most&&(reader.cancel().
 catch(()=>{}),no(`unpacks to more than ${MB(LIMITS.unpacked)}`)),parts2.push(value)}let out=new Uint8Array(n),at2=0;for(let p of parts2)out.set(p,at2),at2+=p.length;return out}async function unzip(b){
@@ -2593,11 +2738,11 @@ snap2=t=>1+2.3*(t-1)**3+1.3*(t-1)**2,bump=(f,a2,b,c,d)=>snap2(ramp(f,a2,b))*(1-e
 w)))},hash=n=>{let s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)},lerp2=(a2,b,t)=>a2+(b-a2)*t,REST2={dx:0,dy:0,by:0,br:0,tx:0,lx:0,ly:0,hx:0,hy:0,tilt:0,tipx:0,tipy:0,ax:43,
 ay:39,bx:8,bz:38,gx:34,gy:44,s0x:6,s0y:17,s1x:8,s1y:45,grip:.64,l1x:0,l1y:0,l2x:0,l2y:0,toe:0,crown:0,glow:1,gem:1,heat:0,cold:0,clay:0},staff=(x=0,y=0,lean3=0)=>({s0x:6+x+lean3,s0y:17+
 y,s1x:8+x,s1y:45+y}),gemAt=P=>{let flat=Math.abs(P.s0x-P.s1x)>Math.abs(P.s0y-P.s1y),[u,v]=STAFF[P.staff]?.tip||[0,-5];return flat?[P.s0x+P.dx-Math.sign(P.s0x-P.s1x)*v,P.s0y+P.dy+u]:
-[P.s0x+P.dx+u,P.s0y+P.dy+(P.s0y>P.s1y?-v:v)]},OPEN=[".kkkk.","k....k","k....k","k....k","k....k","k....k",".wwww."],IRIS=["wwbb","wwkb","bkko","bkko","woow"],EYES={shut:["......","\
-......","......","k....k",".kkkk."],happy:["......","......",".kkkk.","k....k"],wide:[".kkkk.","kwwwwk","kwbbwk","kwkkwk","kwbbwk","kwwwwk",".wwww."],dizzy:[".kkkk.","kwwwwk","kwkk\
-wk","kwkwwk","kwkkkk","kwwwwk",".wwww."]},MOUTH={smile:[0,0,["k..k",".kk."]],flat:[0,1,["kkkk"]],dot:[1,1,["kk"]],o:[1,0,["kk","kk"]],sad:[0,0,[".kk.","k..k"]],open:[0,0,["kkkk","k\
-rrk",".kk."]],grin:[-1,0,["kkkkkk","kwwwwk",".krrk.","..kk.."]],yawn:[0,-1,[".kk.","krrk","krrk","krrk",".kk."]],wavy:[-1,0,[".k..k.","k.kk.k"]],side:[1,0,["..k","kk."]]};function eye(d,x,y,mode,lx2,ly,right,rock){
-let pal={k:INK5,w:WHITE,b:"#b9541a",o:"#ec8a35"};if(EYES[mode])return art(d,x,y,EYES[mode],pal);art(d,x,y,OPEN,pal),lx2=Math.max(-1,Math.min(1,Math.round(lx2))),ly=Math.max(-1,Math.
+[P.s0x+P.dx+u,P.s0y+P.dy+(P.s0y>P.s1y?-v:v)]},OPEN2=[".kkkk.","k....k","k....k","k....k","k....k","k....k",".wwww."],IRIS=["wwbb","wwkb","bkko","bkko","woow"],EYES={shut:["......",
+"......","......","k....k",".kkkk."],happy:["......","......",".kkkk.","k....k"],wide:[".kkkk.","kwwwwk","kwbbwk","kwkkwk","kwbbwk","kwwwwk",".wwww."],dizzy:[".kkkk.","kwwwwk","kwk\
+kwk","kwkwwk","kwkkkk","kwwwwk",".wwww."]},MOUTH={smile:[0,0,["k..k",".kk."]],flat:[0,1,["kkkk"]],dot:[1,1,["kk"]],o:[1,0,["kk","kk"]],sad:[0,0,[".kk.","k..k"]],open:[0,0,["kkkk","\
+krrk",".kk."]],grin:[-1,0,["kkkkkk","kwwwwk",".krrk.","..kk.."]],yawn:[0,-1,[".kk.","krrk","krrk","krrk",".kk."]],wavy:[-1,0,[".k..k.","k.kk.k"]],side:[1,0,["..k","kk."]]};function eye(d,x,y,mode,lx2,ly,right,rock){
+let pal={k:INK5,w:WHITE,b:"#b9541a",o:"#ec8a35"};if(EYES[mode])return art(d,x,y,EYES[mode],pal);art(d,x,y,OPEN2,pal),lx2=Math.max(-1,Math.min(1,Math.round(lx2))),ly=Math.max(-1,Math.
 min(1,Math.round(ly)));for(let j=0;j<5;j++)for(let i=0;i<4;i++)put2(d,x+1+i,y+1+j,pal[IRIS[j-ly]?.[i-lx2]||"w"]);if(mode==="half"&&(rect(d,x,y,6,3,rock),rect(d,x,y+3,6,1,INK5)),mode===
 "cross")for(let i=0;i<6;i++){let k=Math.round((right?5-i:i)*.6);for(let j=0;j<k;j++)put2(d,x+i,y+j,rock);put2(d,x+i,y+k,INK5),put2(d,x+i,y+k+1,INK5)}}let CANDY="#d62f3f",ICE=["#2f7\
 fb8","#6cc4ec","#b9ecfb","#ffffff"],WOOL=["#174f58","#227783","#3a9da6"],SNOW="#f7fbff",SHADE="#b9cbe0",guitar2=(d,P)=>{let x=P.gx+P.dx,y=P.gy+P.dy+P.guitar;part2(d,l=>{poly(l,[[x-
@@ -3618,7 +3763,7 @@ draw3(l),l.forEach((c,i)=>{c&&put2(d,BACK?a2+b-i%68:i%68,Math.floor(i/68),c)})},
 round(y);let n=Math.min(age,left);n<=0||(art(d,x,y,upright(n<2?[".....",".....","..#..",".....","....."]:n<3?[".....",".#.#.",".###.","..#..","....."]:[".#.#.","#####","#####",".##\
 #.","..#.."]),{"#":"#ff6b9d"}),n>=3&&put2(d,x+1,y+(UP?3:1),"#ffd0e0"))},circ=(l,x,y,r2,c)=>{x=Math.round(x),y=Math.round(y);for(let j=-Math.ceil(r2);j<=r2+1;j++)for(let i=-Math.ceil(
 r2);i<=r2+1;i++)i*i+j*j<=r2*r2+r2*.9&&put2(l,x+i,y+j,c)},ROOM2=null,aside2=(x,w)=>{if(!ROOM2)return 0;let lo=34-ROOM2[0]+2,hi=34+ROOM2[1]-w-2;return Math.max(lo,Math.min(x,Math.max(
-lo,hi)))-x},lower=y=>ROOM2?Math.max(y,FLOOR-ROOM2[2]+2)-y:0,shifted=(d,dx,dy,draw3)=>{if(!dx&&!dy)return draw3(d);let l=layer();draw3(l),slide(d,l,dx,dy)},balloon=(d0,k,x,y,w,h,c,inside2,ax=.8,ay=1)=>shifted(
+lo,hi)))-x},lower=y=>ROOM2?Math.max(y,FLOOR-ROOM2[2]+2)-y:0,shifted2=(d,dx,dy,draw3)=>{if(!dx&&!dy)return draw3(d);let l=layer();draw3(l),slide(d,l,dx,dy)},balloon=(d0,k,x,y,w,h,c,inside2,ax=.8,ay=1)=>shifted2(
 d0,aside2(x,w),lower(y),d=>{let b=ease2(ramp(k,0,.55));if(b<=0)return;let u=Math.max(3,Math.round(w*b)),v=Math.max(3,Math.round(h*b));bubble(d,Math.round(x+(w-u)*ax),Math.round(y+(h-
 v)*ay),u,v,c);let i=ramp(k,.55,1);if(i>0){let l=layer();inside2(l),l.forEach((q,n)=>{q&&Math.hypot(n%68-x-w/2,Math.floor(n/68)-y-h/2)<i*w*.7&&(d[n]=q)})}}),bubble=(d,x,y,w,h,c=PAPER)=>{
 let l=layer();rect(l,x+1,y,w-2,h,c),rect(l,x,y+1,w,h-2,c),stamp(d,l,{shade:!1})};function eye(a2,cx2,cy2,mode,lx2,ly,col2,r2=4.3){let e2=layer();if(ell(e2,cx2,cy2,r2,r2,mode==="shu\
@@ -3776,7 +3921,7 @@ let m=[P.head[0]-8,P.head[1]+4],reach3=f<5?0:f<8?(f-4)/3:f<14?1-(f-7)/6:0,x=m[0]
 0,1,2]){let k=(f+i*4)%12;put2(d,m[0]-1-i-k/5,m[1]+2+k,PAPER)}for(let y=48;y<52;y++)for(let q=0;q<16;q++)put2(d,q,y,null)}},"tidy-sweep":{group:"tidy",name:"Sweeps with his tail",pose:f=>({
 tail:"sweep",swish:3*wave(f,3),lx:1.4,ly:.6,hx:1,tap:0}),prop:(d,f)=>{for(let i=0;i<6;i++){let p=(f/48+i/6)%1,x=50+p*14,y=46-Math.abs(Math.sin(p*14))*3;p>.06&&p<.94&&rect(d,x,y,p>.8||
 p<.15?1:2,1,i%2?PAPER:"#9a94c4")}}},"wait-hop":{group:"wait",name:'Hops with a "!"',pop:8,pose:f=>({dy:f<24?-4*hop2(f):0,lx:0,ly:-1,curl:.3*wave(f,2)}),prop:(d,f,P,o)=>{let t=o.t??
-1,y=3-Math.round(f<24?2*hop2(f):0);if(balloon(d,t,5,y,12,12,GOLD2,l=>mark2(l,10,y+3,"!",INK5)),t>.4){let l=layer();poly(l,[[12,y+11],[17,y+10],[18,y+16]],GOLD2),shifted(d,aside2(5,
+1,y=3-Math.round(f<24?2*hop2(f):0);if(balloon(d,t,5,y,12,12,GOLD2,l=>mark2(l,10,y+3,"!",INK5)),t>.4){let l=layer();poly(l,[[12,y+11],[17,y+10],[18,y+16]],GOLD2),shifted2(d,aside2(5,
 12),lower(y),q=>stamp(q,l,{shade:!1,ink:!1}))}}},"wait-sign":{group:"wait",name:"Holds up a sign",stash:1,hide:[-16,28],pose:f=>({front:!0,pawR:[45+Math.round(wave(f,4)*.8),31],eye:"\
 open",lx:0,ly:0,hx:-2}),prop:(d,f)=>{let s=Math.round(wave(f,4)*.8),u=s+aside2(37,21),l=layer();line3(l,46+s,38,47+u,18,"#c98a3a",2),stamp(d,l),bubble(d,39+u,4,17,14),mark2(d,45+u,
 8,"?","#6366f1")}},"wait-wave":{group:"wait",name:"Waves at you",pose:f=>({front:!0,armL:1.5+.5*wave(f,6),eye:f>24&&f<32?"happy":"open",lx:0,ly:0,mouth:"grin",br:f%12<6?0:1})},sing:{
@@ -3851,7 +3996,7 @@ a0":p<.55?GOLD2:p<.8?"#ff8a3c":"#e8374a")}}},eat:{group:"eat",name:"Eats an appl
 cookie":{group:"eat",name:"Eats a cookie",about:"Crumbs everywhere",once:1,stash:"in",pose:eatPose,prop:eatProp("cookie")},"eat-berry":{group:"eat",name:"Eats a strawberry",once:1,
 stash:"in",pose:eatPose,prop:eatProp("berry")},hungry:{group:"care",name:"Hungry",about:"It is time to feed him",pop:14,pose:f=>{let r2=f%24>13&&f%24<21;return{eye:r2?"half":"open",
 lx:r2?1:-.4,ly:r2?1.4:-.6,mouth:r2?"sad":"flat",dx:r2&&f%4<2?1:0,hy:2,curl:-.2,blush:!1}},prop:(d,f,P,o)=>{let t=o.t??1,b=ease2(ramp(t,.2,.6)),i=t<.6?0:t<.75?1:t<.9?2:3;t>.08&&flat(
-d,17,17,2,2,PAPER),shifted(d,aside2(2,15),lower(3),d2=>{if(b>0){let w=Math.max(3,Math.round(15*b)),h=Math.max(3,Math.round(13*b));bubble(d2,Math.round(2+(15-w)*.8),Math.round(16-h),
+d,17,17,2,2,PAPER),shifted2(d,aside2(2,15),lower(3),d2=>{if(b>0){let w=Math.max(3,Math.round(15*b)),h=Math.max(3,Math.round(13*b));bubble(d2,Math.round(2+(15-w)*.8),Math.round(16-h),
 w,h)}if(i){let l=layer();ITEMS[o.item||"apple"](l,9,14,f),l.forEach((c,n)=>{c&&Math.hypot(n%68-9,Math.floor(n/68)-10)<i*2.6&&(d2[n]=c)})}})},after:(d,f)=>{let k=f%24-13;if(k>0&&k<8)
 for(let s of[0,1])for(let i=0;i<5;i++)put2(d,35+i*2+s*2-2,45+i%2+s*2-1+(k%4<2?0:1),GOLD2)}},full:{group:"care",name:"Full and happy",once:1,about:"He has had enough",pose:f=>({fat:3,
 low:2,hy:2,eye:f>21&&f<27?"wide":"happy",mouth:f>21&&f<27?"open":"smile",blush:2,bob:f%16<8?0:1,curl:.3*wave(f)}),prop:(d,f,P)=>{let k=f-22,x=P.head[0]-11-Math.min(k,16)*.5,y=P.head[1]+
@@ -4027,21 +4172,21 @@ a2,x-1,y+2,"#3a3354"),put2(a2,x+1,y+2,"#3a3354"));for(let i=Math.round(m[0]);i<=
 eye&&["open","half","wide","angry"].includes(e2)?SUIT.eye:e2,hushed=m=>!!SUIT?.mask&&!["open","yawn","blep","grit"].includes(m);function putHat(a2,hat,x,y,sway,f,top,press){x=Math.
 round(x),y=Math.round(y);let up=Math.max(0,Math.min(22,Math.floor(44-y))),l=layer();hat(l,x,y+up,sway,f);let t=l.findIndex(Boolean);if(t<0)return;t=Math.floor(t/68)-up;let base=Math.
 round(y-5),low=Math.max(0,top,press?Math.round(t+(base-2-t)*press):0);for(let r2=low;r2<52;r2++){let from2=r2>=base||t>=low?r2:Math.round(t+(r2-low)*(base-t)/Math.max(1,base-low));
-if(from2+up<52)for(let i=0;i<68;i++){let c=get(l,i,from2+up);c&&put2(a2,i,r2,c)}}}let moved=(pts,x,y)=>pts.map(([i,j])=>[x+i,y+j]);function knit(a2,dome,b,pom,x,y,w){let l=layer();
-poly(l,moved(dome,x,y),1),l.forEach((v,i)=>{v&&(l[i]=Math.floor((Math.floor(i/68)-Math.round(y)+60)/2)%2?"#4f8df5":"#ffd166")}),stamp(a2,l);let p=layer();circ(p,x+pom[0]+w*.4,y+pom[1],
-2,"#fffaf0"),stamp(a2,p);let r2=layer();line3(r2,x+b[0],y+b[1],x+b[2],y+b[3],"#fffaf0",3),stamp(a2,r2,{thin:r2})}function cone(a2,pts,tip2,x,y,w){let l=layer();poly(l,moved(pts,x,y),
-1),l.forEach((v,i)=>{v&&(l[i]=Math.floor((i%68-Math.round(x)+Math.floor(i/68)-Math.round(y)+90)/3)%3?"#a78bfa":"#ffd166")}),stamp(a2,l);let p=layer();circ(p,x+tip2[0]+w*.4,y+tip2[1],
-1.6,"#ff6b9d"),stamp(a2,p)}function brimmed(a2,x,y,top,b,c,band2){let l=layer();poly(l,moved(top,x,y),c),stamp(a2,l);for(let j=0;j<52;j++)for(let i=0;i<68;i++)if(get(l,i,j)){let at3=y+
+if(from2+up<52)for(let i=0;i<68;i++){let c=get(l,i,from2+up);c&&put2(a2,i,r2,c)}}}let moved2=(pts,x,y)=>pts.map(([i,j])=>[x+i,y+j]);function knit(a2,dome,b,pom,x,y,w){let l=layer();
+poly(l,moved2(dome,x,y),1),l.forEach((v,i)=>{v&&(l[i]=Math.floor((Math.floor(i/68)-Math.round(y)+60)/2)%2?"#4f8df5":"#ffd166")}),stamp(a2,l);let p=layer();circ(p,x+pom[0]+w*.4,y+pom[1],
+2,"#fffaf0"),stamp(a2,p);let r2=layer();line3(r2,x+b[0],y+b[1],x+b[2],y+b[3],"#fffaf0",3),stamp(a2,r2,{thin:r2})}function cone(a2,pts,tip2,x,y,w){let l=layer();poly(l,moved2(pts,x,
+y),1),l.forEach((v,i)=>{v&&(l[i]=Math.floor((i%68-Math.round(x)+Math.floor(i/68)-Math.round(y)+90)/3)%3?"#a78bfa":"#ffd166")}),stamp(a2,l);let p=layer();circ(p,x+tip2[0]+w*.4,y+tip2[1],
+1.6,"#ff6b9d"),stamp(a2,p)}function brimmed(a2,x,y,top,b,c,band2){let l=layer();poly(l,moved2(top,x,y),c),stamp(a2,l);for(let j=0;j<52;j++)for(let i=0;i<68;i++)if(get(l,i,j)){let at3=y+
 b[1]+(b[3]-b[1])*(i-x-b[0])/(b[2]-b[0])-j;at3>=2&&at3<4.5&&put2(a2,i,j,band2)}let r2=layer();line3(r2,x+b[0],y+b[1],x+b[2],y+b[3],c,2),stamp(a2,r2,{thin:r2})}function crown3(a2,pts,tips,gem,x,y){
-let l=layer();poly(l,moved(pts,x,y),"#fbbf24"),stamp(a2,l);for(let[i,j]of tips){let t=layer();rect(t,Math.round(x+i),Math.round(y+j),2,2,"#fff3c4"),stamp(a2,t,{shade:!1})}rect(a2,Math.
-round(x+gem[0]),Math.round(y+gem[1])-1,2,2,"#e8374a")}function propeller(a2,x,y,r2,peak,tilt,f){let l=layer();poly(l,moved([[-r2,-7],[-r2+1,-11],[-3,-14],[3,-14],[r2-1,-11],[r2,-7+
-tilt/2]],x,y),1),l.forEach((v,i)=>{if(v){let q=(i%68-x+r2)/(2*r2);l[i]=q<.33?"#ff6b6b":q<.67?"#ffd166":"#4f8df5"}}),stamp(a2,l);let p=layer();peak?line3(p,x-r2-5,y-6,x-r2+5,y-7,"#3\
-4a0f0",2):line3(p,x-r2-1,y-7,x+r2,y-7,"#34a0f0",2),stamp(a2,p,{thin:p});let m=layer(),n=[6,4,1,4][Math.floor((f||0)/3)%4];rect(m,Math.round(x),Math.round(y-17),1,3,"#cfc8ff"),rect(
-m,Math.round(x-n),Math.round(y-18),2*n+1,1,"#ff6b9d"),stamp(a2,m,{shade:!1})}let FOLLOW=new Set("idle-calm idle-sway idle-front look walk sneak carry hold peek hang hang-walk hang-\
-tap hang-front hang-wave hang-gum hang-dangle hang-stretch wait-sign wait-wave wait-hop hello gum done-card done-cheer long-music stuck-shrug fish-huff drag-paddle float jump tap-h\
-earts tap-nuzzle tickle-giggle snowman munch cap-off".split(" ")),GLANCE=new Set("work-laptop work-pencil search-glass search-book build-blocks build-hammer long-coffee fishing art\
- tidy-sweep hang-read think-colours".split(" ")),DITHER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],CLOSED=new Set(["shut","sleep","happy","cross"]);function blend(q,p,k,up){let e2=k*k*
-(3-2*k),was=q.fill,will=p.fill||SKIN,hang=!!(p.hang||up),out={...p},fill=(x,y)=>mix3(was(x,y),will(x,y),e2),tuck={lx:0,ly:0,eye:"shut",mouth:"dot",low:5,hy:8,uncurl:0},rolled=n=>({
+let l=layer();poly(l,moved2(pts,x,y),"#fbbf24"),stamp(a2,l);for(let[i,j]of tips){let t=layer();rect(t,Math.round(x+i),Math.round(y+j),2,2,"#fff3c4"),stamp(a2,t,{shade:!1})}rect(a2,
+Math.round(x+gem[0]),Math.round(y+gem[1])-1,2,2,"#e8374a")}function propeller(a2,x,y,r2,peak,tilt,f){let l=layer();poly(l,moved2([[-r2,-7],[-r2+1,-11],[-3,-14],[3,-14],[r2-1,-11],[
+r2,-7+tilt/2]],x,y),1),l.forEach((v,i)=>{if(v){let q=(i%68-x+r2)/(2*r2);l[i]=q<.33?"#ff6b6b":q<.67?"#ffd166":"#4f8df5"}}),stamp(a2,l);let p=layer();peak?line3(p,x-r2-5,y-6,x-r2+5,y-
+7,"#34a0f0",2):line3(p,x-r2-1,y-7,x+r2,y-7,"#34a0f0",2),stamp(a2,p,{thin:p});let m=layer(),n=[6,4,1,4][Math.floor((f||0)/3)%4];rect(m,Math.round(x),Math.round(y-17),1,3,"#cfc8ff"),
+rect(m,Math.round(x-n),Math.round(y-18),2*n+1,1,"#ff6b9d"),stamp(a2,m,{shade:!1})}let FOLLOW=new Set("idle-calm idle-sway idle-front look walk sneak carry hold peek hang hang-walk \
+hang-tap hang-front hang-wave hang-gum hang-dangle hang-stretch wait-sign wait-wave wait-hop hello gum done-card done-cheer long-music stuck-shrug fish-huff drag-paddle float jump \
+tap-hearts tap-nuzzle tickle-giggle snowman munch cap-off".split(" ")),GLANCE=new Set("work-laptop work-pencil search-glass search-book build-blocks build-hammer long-coffee fishin\
+g art tidy-sweep hang-read think-colours".split(" ")),DITHER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],CLOSED=new Set(["shut","sleep","happy","cross"]);function blend(q,p,k,up){let e2=k*
+k*(3-2*k),was=q.fill,will=p.fill||SKIN,hang=!!(p.hang||up),out={...p},fill=(x,y)=>mix3(was(x,y),will(x,y),e2),tuck={lx:0,ly:0,eye:"shut",mouth:"dot",low:5,hy:8,uncurl:0},rolled=n=>({
 ...tuck,ball:n,hang:p.hang,air:!0,dy:p.dy,fill}),turned=!!q.hang!==hang||!!q.onBack!=!!p.onBack,off2=q.hang&&!hang?-20:!q.hang&&hang&&!up?20:0;if(turned&&!up&&!p.turn){let own2=n=>({
 ...q,hang2:q.hang,air:q.air||q.hang,cap:p.cap,helmet:void 0,phones:void 0,glasses:void 0,paw:void 0,pawL:void 0,pawR:void 0,tailTo:void 0,walk:void 0,eye:n>.3?"shut":q.eye,roll:Math.
 min(.95,n),rollTo:p.ball||0,fill}),round=(n,dy)=>({...tuck,ball:n,air:!0,dy,fill});return p.ball!==void 0?k<.55?own2(k/.55):round(p.ball,(p.dy||0)+off2*(1-ramp(k,.55,1))):q.ball!==
@@ -5315,7 +5460,7 @@ l,x-4,y-1,x-6,y-6,1,2),GREY,{tidy:!1}),f%12<7&&put2(d,x-4,y-4,"#8fd6ff");else if
 infoOf:()=>Object.fromEntries(ANIMS.map(k=>[k,{name:A[k].name,group:A[k].group,once:!!A[k].once}])),introOf:id2=>A[id2]?.item?PULL:0,outroOf:id2=>A[id2]?.item&&A[id2].back!=="gone"?
 PULL:0,...EXTRA},api={id:ID2,name:NAME2,OUTFITS,SLOTS:SLOTS2,COLOURS:COLOURS3,CREW:[],fpsOf,A,ANIMS,ITEMS,W:104,H:80,OX:16,OY:20,FPS:16,FLOOR:55,PULL,total,draw:draw2,layer,paint:paint2,
 Mascot,kit:kit3};typeof module<"u"?module.exports=api:(root.PIXEL_MASCOTS??={})[ID2]=api})(typeof globalThis2<"u"?globalThis2:this);let rnd8=n=>Math.random()*n,arch=t=>4*t*(1-t),smooth=t=>t*
-t*(3-2*t),HIGH=36,SCENES2={flock:async s=>{let p=s.pet,u=s.u,on=s.ground;await s.walk(s.inside(p.x,80)),s.set("roof");let x=p.x,k=-p.dir,seats=p.wears==="plain"?[[4,26],[22,24],[13,
+t*(3-2*t),HIGH2=36,SCENES2={flock:async s=>{let p=s.pet,u=s.u,on=s.ground;await s.walk(s.inside(p.x,80)),s.set("roof");let x=p.x,k=-p.dir,seats=p.wears==="plain"?[[4,26],[22,24],[13,
 27],[9,36],[18,35]]:[[2,26],[22,24],[7,35],[17,34],[12,44]],tones=["sand","cocoa","slate","rose","brown"],off2=0;seats.forEach(async([a2,b],i)=>{await s.wait(500+i*620);let side=i%
 2?1:-1,from=[side>0?s.w+40:-40,60+rnd8(on.y*.4)],to=[x+k*a2*u,on.y-(b+5)*u],land=.28,gone=side*(260+rnd8(200)),T=9e3-i*620;await s.actor("bird",T,t=>{let tt=off2?Math.min(1,(performance.
 now()-off2)/900):0;if(off2)return{x:to[0]+gone*tt,y:to[1]-300*smooth(tt)-30*tt,flip:side>0,fade:tt>.95?0:1,o:{fly:1}};let e2=Math.min(1,t/land),q=1-(1-e2)**2;return{x:lerp2(from[0],
@@ -5521,8 +5666,8 @@ aa8",["#d2601f","#f78f35","#ffb766"]],blossom:[["#e39ab8","#ffd3e2","#fff2f7"],[
 by:0,lean:0,sq:0,hx:0,hy:0,ha:0,face:1,beak:0,lx:0,ly:0,wing:0,far:0,tail:0,tuck:0,l1x:0,l1y:0,l2x:0,l2y:0,toe:0},polar=(p,[cx2,cy2])=>{let a2=Math.atan2(p[1]-cy2,p[0]-cx2);return[
 a2>2.2?a2-TAU3:a2,Math.hypot(p[0]-cx2,p[1]-cy2)]},SHOULDER=[35,44],FOLD=[[31.4,43],[36.5,41.4],[49.6,40.6],[49,42.6],[47.6,44.4],[45,45.7],[42,46.6],[38.5,46.8],[35,46.4],[32,45]],
 UP=[[32,42],[32,34],[35,25],[38,29],[41,26],[42,31],[45,30],[44,36],[45,40],[40,45.6]],wingAt=w=>FOLD.map((p,i)=>{let[a2,r2]=polar(p,SHOULDER),[b,s]=polar(UP[i],SHOULDER),k=a2+(b-a2)*
-w,q=lerp3(r2,s,clamp2(w));return[SHOULDER[0]+Math.cos(k)*q,SHOULDER[1]+Math.sin(k)*q]}),OPEN=[[-2.4,-2.4],[4,-4],[10,-3.6],[14.6,-1.4],[12.6,1],[11.4,.8],[11,3],[8.6,2.6],[7.6,4.4],
-[2,4.4],[-2.4,2.4]],raised=(w,x=36.5,y=43.4,z=1)=>{let a2=lerp3(4,-74,w)*DEG,c=Math.cos(a2),n=Math.sin(a2);return OPEN.map(([u,v])=>[x+(u*c-v*n)*z,y+(u*n+v*c)*z])},neck=P=>{let[bx,
+w,q=lerp3(r2,s,clamp2(w));return[SHOULDER[0]+Math.cos(k)*q,SHOULDER[1]+Math.sin(k)*q]}),OPEN2=[[-2.4,-2.4],[4,-4],[10,-3.6],[14.6,-1.4],[12.6,1],[11.4,.8],[11,3],[8.6,2.6],[7.6,4.4],
+[2,4.4],[-2.4,2.4]],raised=(w,x=36.5,y=43.4,z=1)=>{let a2=lerp3(4,-74,w)*DEG,c=Math.cos(a2),n=Math.sin(a2);return OPEN2.map(([u,v])=>[x+(u*c-v*n)*z,y+(u*n+v*c)*z])},neck=P=>{let[bx,
 by]=hips(P,28,44.6);return[[bx,by],[21+P.hx*.4+(bx-28),40+P.by*.8+Math.max(0,P.hy-9)*.35],[28+P.hx*.8,34+P.hy*.8],[24.5+P.hx,28+P.hy]]},along2=(p,t)=>{let v=1-t;return[0,1].map(k=>v**
 3*p[0][k]+3*v*v*t*p[1][k]+3*v*t*t*p[2][k]+t**3*p[3][k])},hips=(P,x,y)=>{let c=Math.cos(P.lean*DEG),s=Math.sin(P.lean*DEG),u=x-39,v=y-47;return[39+u*c-v*s,47+u*s+v*c+P.by]},tip2=P=>{
 let a2=P.ha*DEG,x=-9.5*P.face,y=2.4,c=Math.cos(a2),s=Math.sin(a2),u=24+P.hx+x*c-y*s,v=27+P.hy+x*s+y*c,r2=P.rot,p=u-38,q=v-43;return[38+p*Math.cos(r2)-q*Math.sin(r2)+P.dx,43+p*Math.
@@ -6150,7 +6295,7 @@ l,x-4,y-1,x-6,y-6,1,2),GREY,{tidy:!1}),f%12<7&&put2(d,x-4,y-4,"#8fd6ff");else if
 infoOf:()=>Object.fromEntries(ANIMS.map(k=>[k,{name:A[k].name,group:A[k].group,once:!!A[k].once}])),introOf:id2=>A[id2]?.item?PULL:0,outroOf:id2=>A[id2]?.item&&A[id2].back!=="gone"?
 PULL:0,...EXTRA},api={id:ID2,name:NAME2,OUTFITS,SLOTS:SLOTS2,COLOURS:COLOURS3,CREW:[],fpsOf,A,ANIMS,ITEMS,W:104,H:80,OX:16,OY:20,FPS:16,FLOOR:55,PULL,total,draw:draw3,layer,paint:paint2,
 Mascot,kit:kit3};typeof module<"u"?module.exports=api:(root.PIXEL_MASCOTS??={})[ID2]=api})(typeof globalThis2<"u"?globalThis2:this);let rnd8=n=>Math.random()*n,arch=t=>4*t*(1-t),smooth=t=>t*
-t*(3-2*t),HIGH=36,SCENES2={thief:async s=>{let p=s.pet,on=s.ground,q=s.world.look,at2=s.inside(q?q.x:p.x+s.side(160)*160,50);s.set("stare"),await s.wait(500),await s.walk(at2+Math.
+t*(3-2*t),HIGH2=36,SCENES2={thief:async s=>{let p=s.pet,on=s.ground,q=s.world.look,at2=s.inside(q?q.x:p.x+s.side(160)*160,50);s.set("stare"),await s.wait(500),await s.walk(at2+Math.
 sign(p.x-at2)*Math.min(60,Math.abs(p.x-at2))),await s.walk(at2,"sneak"),await s.play("snap"),s.found();let left=at2-on.x0>on.x1-at2,far=left?Math.max(on.x0+50,at2-230):Math.min(on.
 x1-50,at2+230);await s.walk(far,"mine"),await s.play("mine"),s.say("That one was a copy. Yours is boring.",4e3),await s.play("honk")},migrate:async s=>{let p=s.pet,u=s.u,on=s.ground,
 back2=p.x,y=Math.max(80,on.y*.32),T=6e3;[[0,0],[1,-1],[1,1],[2,-2],[2,2]].forEach(([a2,b],i)=>s.actor("fly",T,t=>({x:s.w+80-(s.w+460)*t+a2*30*u,y:y+b*13*u+5*Math.sin(t*20+i)}),{colour:i?
@@ -6373,9 +6518,9 @@ ON_TOP={firework:"rocket",egg:"chick",island:"island",toadstool:"toadstool",post
 #ffffff"],beluga:[["#b3bfd6","#eaf0fa","#ffffff"],["#cfd8ea","#ffffff"],["#a3b0ca","#ccd6e8"],"#cdd8ec"],narwhal:[["#5f6f9c","#93a5d0","#c9d5f0"],["#d3dcee","#ffffff"],["#52608a","\
 #7d8fbd"],"#6b7aa6"],coral:[["#c95574","#f58ba0","#ffc0c9"],["#f3cfd0","#fff4ef"],["#a94462","#dd708a"],"#ffc0c9"],mint:[["#1f8a83","#3fc1b0","#93ead8"],["#c4e6dd","#f6fffb"],["#18\
 6e6b","#2fa298"],"#93ead8"],abyss:[["#171a3d","#2a2f63","#4f58a0"],["#3b4a86","#5d74b8"],["#121433","#20244f"],"#6ff5e4","#6ff5e4"]},REST2={dx:0,dy:0,rot:0,zoom:1,sq:0,lean:0,fat:0,
-face:.42,mouth:0,lx:0,ly:0,tail:0,fluke:0,n1x:0,n1y:0,n2x:0,n2y:0,sp:0,hat:0},NAVY="#17235c",HIP=[47,54],LOW=55.9,onFloor=P=>Math.abs(P.rot)<.02&&P.dy>-1,B=(P,x,y)=>{let s=P.sq,g=1+
-P.fat,u=38+(x-38)*(1+s*.55)*g,v=LOW-(LOW-y)*(1-s)*g,a2=P.lean*DEG,c=Math.cos(a2),n=Math.sin(a2),p=u-HIP[0],q=v-HIP[1];return u=HIP[0]+p*c-q*n,v=HIP[1]+p*n+q*c,[u,onFloor(P)?Math.min(
-v,LOW):v]},SHAPE=[[18.4,43],[19.6,35.6],[25,30],[33.6,27.4],[43,28.6],[50.6,33.4],[56,41],[57.4,48],[53.4,53.6],[46,55.9],[36,55.9],[27,55.9],[20.8,51.6]],turned=(P,a2,y,r2=17.4)=>{
+face:.42,mouth:0,lx:0,ly:0,tail:0,fluke:0,n1x:0,n1y:0,n2x:0,n2y:0,sp:0,hat:0},NAVY="#17235c",HIP=[47,54],LOW2=55.9,onFloor=P=>Math.abs(P.rot)<.02&&P.dy>-1,B=(P,x,y)=>{let s=P.sq,g=1+
+P.fat,u=38+(x-38)*(1+s*.55)*g,v=LOW2-(LOW2-y)*(1-s)*g,a2=P.lean*DEG,c=Math.cos(a2),n=Math.sin(a2),p=u-HIP[0],q=v-HIP[1];return u=HIP[0]+p*c-q*n,v=HIP[1]+p*n+q*c,[u,onFloor(P)?Math.
+min(v,LOW2):v]},SHAPE=[[18.4,43],[19.6,35.6],[25,30],[33.6,27.4],[43,28.6],[50.6,33.4],[56,41],[57.4,48],[53.4,53.6],[46,55.9],[36,55.9],[27,55.9],[20.8,51.6]],turned=(P,a2,y,r2=17.4)=>{
 let t=(a2-P.face*62)*DEG;return[...B(P,36.4+Math.sin(t)*r2,y),Math.cos(t)]},eyeAt=P=>{let a2=lerp3(26.2,32,clamp2((P.face-REST2.face)/(1-REST2.face)));return[a2,-a2]},eyeY=P=>40.4-
 5*clamp2(P.mouth-.7,0,.9)*clamp2((Math.abs(P.face)-.4)*2),inAll=(P,fn)=>inFrame(P.dx,P.dy,P.rot,38,43,fn),spot2=(P,fn)=>{let r2;return still(()=>inAll(P,()=>{r2=at2(...fn())})),r2},
 hole=P=>spot2(P,()=>B(P,40,28)),tip2=P=>spot2(P,()=>{let[x,y]=turned(P,0,46.4,20);return[x-1.5*P.face,y+P.mouth*3]}),crown3=P=>spot2(P,()=>B(P,30,28)),TAIL0=[54,47],swing=(P,x,y)=>{
@@ -6595,7 +6740,7 @@ Object.entries(a2).map(([n,v])=>[n,(REST2[n]||0)+(v-(REST2[n]||0))*k])),breathe=
 crown:9,tophat:12,octopus:13,viking:8,rocket:20,firework:20,tulip:20,bunny:17,sunhat:12,umbrella:18,witch:16,egg:9,island:20,toadstool:12,ginger:4,postie:5},onHat=o=>Math.max(0,...[
 hatOf(o),...wears(o)].map(k=>TALL[k]||0)),NEAR2={n1x:2,n1y:-15},WIDEUP={n1x:2,n1y:-15,n2x:-7,n2y:-13},crawl=(f,v,n,lift)=>{let fn=k=>{k=(k%n+n)%n;let h=n/2;return k<h?[v*(k-h/2),0]:
 [v*(h/2-(k-h)),-lift*arc((k-h)/h)]},[a2,b]=fn(f),[c,e2]=fn(f+n/2);return{n1x:a2-3,n1y:b,n2x:c-1,n2y:e2}},settle=r2=>{let m=-99;for(let[x,y]of SHAPE)m=Math.max(m,43+(x-38)*Math.sin(
-r2)+(y-43)*Math.cos(r2));return LOW-m},jetTop=P=>{let[x,y]=hole(P);return[x,y-22*P.sp-3]},slapping=(f,...at3)=>{let t=0;for(let s of at3)t+=-26*bump(f,s-7,s-2,s-1,s)+58*bump(f,s-1,
+r2)+(y-43)*Math.cos(r2));return LOW2-m},jetTop=P=>{let[x,y]=hole(P);return[x,y-22*P.sp-3]},slapping=(f,...at3)=>{let t=0;for(let s of at3)t+=-26*bump(f,s-7,s-2,s-1,s)+58*bump(f,s-1,
 s+1,s+4,s+10);return t},slapped=(d,f,...at3)=>{for(let s of at3){dust(d,f-s,72,5);let k=f-s;if(k>=0&&k<5)for(let[i,j]of[[-9,-5],[0,-9],[9,-6]])raw(d,70+i*(1+k*.15),46+j*(1+k*.15),WHITE)}};
 add("idle","Waiting","Lies there",{pose:f=>({track:1,...breathe(f)})}),add("sway","Waiting","Wags his tail",{len:96,pose:f=>{let k=bump(f,10,18,70,82);return{...breathe(f),tail:16*
 Math.sin(TAU3*f/24)*k,face:REST2.face-.85*bump(f,24,32,58,66),eye:f>25&&f<29||f>59&&f<63?"shut":"calm"}}}),add("stare","Waiting","Looks at you",{len:96,pose:f=>{let k=bump(f,6,16,80,
@@ -7018,7 +7163,7 @@ y-4,"#8fd6ff");else if(n===1)part2(d,l=>{rect(l,x-5,y-1,9,2)},["#8b62e0"],{tidy:
 let u=x-2+Math.round(2*Math.sin(f/6));part2(d,l=>{rect(l,u-2,y-4,4,4),line3(l,u+2,y,u+4,y+1)},["#a9e0ff"],{tidy:!1})}},infoOf:()=>Object.fromEntries(ANIMS.map(k=>[k,{name:A[k].name,
 group:A[k].group,once:!!A[k].once}])),introOf:id2=>A[id2]?.item?PULL:0,outroOf:id2=>A[id2]?.item&&A[id2].back!=="gone"?PULL:0,...EXTRA},api={id:ID2,name:NAME2,OUTFITS,SLOTS:SLOTS2,
 COLOURS:COLOURS3,CREW:[],fpsOf,A,ANIMS,ITEMS,W:104,H:80,OX:16,OY:20,FPS:16,FLOOR:55,PULL,total,draw:draw2,layer,paint:paint2,Mascot,kit:kit3};typeof module<"u"?module.exports=api:(root.
-PIXEL_MASCOTS??={})[ID2]=api})(typeof globalThis2<"u"?globalThis2:this);let rnd8=n=>Math.random()*n,smooth=t=>t*t*(3-2*t),HIGH=36,DROPS=["#8fd6ff","#5b9bec","#fff"],HIT=27e3/16,SCENES2={
+PIXEL_MASCOTS??={})[ID2]=api})(typeof globalThis2<"u"?globalThis2:this);let rnd8=n=>Math.random()*n,smooth=t=>t*t*(3-2*t),HIGH2=36,DROPS=["#8fd6ff","#5b9bec","#fff"],HIT=27e3/16,SCENES2={
 lonely:async s=>{let p=s.pet,u=s.u,on=s.ground,note3=(x,y2,big2)=>s.bit(x,y2,{text:"♪",color:big2?"#b9c6ff":"#8fd6ff",size:big2?30:15,to:[[-10,-26,1],[6,-60,0]],ms:1500});await s.
 walk(s.inside(p.x,60)),s.shade(.35),await s.play("song"),s.set("stare"),await s.wait(700),s.set("sink"),await s.wait(1500);let T=7e3,y=Math.max(30*u,on.y-158*u),big=s.actor("song",
 T,t=>({x:lerp2(s.w+210*u,-210*u,t),y:y+8*Math.sin(t*9),fade:.5*Math.min(1,t*6,(1-t)*6)}),{colour:"abyss",outfit:"plain"},3.4);await s.wait(T*.34),s.shake(4);for(let i=0;i<4;i++)note3(
@@ -7990,7 +8135,7 @@ rect(d,x,y-2,3,1,PAPER),f%24<5&&line3(d,x-1,y-2,x-1+f%24-2,y-5,WHITE);else{let u
 {tidy:!1})}},infoOf:()=>Object.fromEntries(ANIMS.map(k=>[k,{name:A[k].name,group:A[k].group,once:!!A[k].once}])),introOf:id2=>A[id2]?.item?24:0,outroOf:id2=>A[id2]?.item&&A[id2].back!==
 "gone"?24:0,...EXTRA},api={id:ID2,name:NAME2,OUTFITS,SLOTS:SLOTS2,COLOURS:COLOURS3,CREW:[],fpsOf,A,ANIMS,ITEMS,W:W2,H:H2,OX,OY,FPS,FLOOR,PULL:24,total,draw:draw2,layer,paint:paint2,
 Mascot,kit:kit3};typeof module<"u"?module.exports=api:(root.PIXEL_MASCOTS??={})[ID2]=api})(typeof globalThis2<"u"?globalThis2:this);let rnd8=n=>Math.random()*n,smooth=t=>t*t*(3-2*t),
-HIGH=42,DUST=["#f2a283","#d97757","#b4553a"],other=(s,id2)=>{let q=s.world.together.others(s.pet,!0).find(x=>x.pack.id===id2);return q&&s.invite(!0,q)[0]},thing=(id2,f)=>{let l=own2.
+HIGH2=42,DUST=["#f2a283","#d97757","#b4553a"],other=(s,id2)=>{let q=s.world.together.others(s.pet,!0).find(x=>x.pack.id===id2);return q&&s.invite(!0,q)[0]},thing=(id2,f)=>{let l=own2.
 draw(id2,f);return kit2.crop(q=>l.forEach((c,i)=>{c&&(q[i]=c)}))},leap=async(s,x,y,high,ms=520)=>{let p=s.pet,a2=p.x,b=p.y;Math.abs(x-a2)>2&&(p.dir=x<a2?-1:1),s.show(a2,b),s.set("d\
 iving"),await s.carry(ms,t=>{p.x=lerp2(a2,x,t),p.y=lerp2(b,y,t)-high*4*t*(1-t)})},clear=(s,a2,b)=>{let l=s.invite(),[c,d]=[s.ground.x0,s.ground.x1];for(let g of l){let q=g.pet,h=q.
 half+6*s.u;if(q.key!==s.pet.key||q.x+h<a2||q.x-h>b)continue;let left=a2-h>c+h,right=b+h<d-h,x=left&&(!right||q.x<(a2+b)/2)?a2-h:right?b+h:q.x;g.do(async z=>{await z.walk(x,"run"),z.
@@ -8047,7 +8192,7 @@ high*1.02+i*gap),i===after2-1?1.57:LEAN2),i%3===0&&s.world.sounds.effect("knock"
 at?",1800),await s.wait(1200),small.set("resting"),await s.wait(700),small.duck(),await s.wait(900),s.say("It was never anybody.",2600),await s.play("sulk")},army:async s=>{let p=s.
 pet,u=s.u,on=s.ground,back2=p.x,T=6400;s.shade(.35),s.set("stare"),await s.wait(300);let n=Math.max(3,Math.min(7,Math.floor(s.w/(64*u)))),odd=1+Math.floor(rnd8(n-2));for(let[row3,z]of[
 [1,.8],[0,1]])for(let i=0;i<n;i++){let x=(i+.5+(row3?.5:0))/(n+.5)*s.w;if(Math.abs(x-p.x)<(row3?38:52)*u)continue;let mine=!row3&&i===odd;s.actor(mine?"peek":"off",T,t=>({x,y:on.y-
-(HIGH+row3*16)*u*z+60*u*(1-smooth(Math.min(1,t*9)))+60*u*smooth(Math.max(0,t*9-8)),fade:(row3?.75:1)*Math.min(1,t*12,(1-t)*12)}),{colour:"sand",outfit:"plain"},z)}await s.wait(1500),
+(HIGH2+row3*16)*u*z+60*u*(1-smooth(Math.min(1,t*9)))+60*u*smooth(Math.max(0,t*9-8)),fade:(row3?.75:1)*Math.min(1,t*12,(1-t)*12)}),{colour:"sand",outfit:"plain"},z)}await s.wait(1500),
 s.set("sneak"),await s.walk(s.inside(back2+s.side()*9*u),"sneak"),s.set("stare"),await s.wait(700),s.say("One of them moved.",2600),await s.play("scared"),await s.wait(600),s.shade(
 0),await s.walk(back2)},stack:async s=>{let p=s.pet,u=s.u,on=s.ground,side=s.side(130*u),hits=0,mid=s.inside(p.x+side*78*u,40*u);p.dir=side,s.set("stare"),s.say("Click, and it fall\
 s. Stack them straight.",3200),await s.wait(500);let TALL=13,n=5,ends=[],foot=mid;for(let i=0;i<n;i++){let at2=null,done,got=new Promise(ok=>{done=ok}),y=on.y-(74+i*8)*u,home=mid,swing=t=>home+
@@ -10316,10 +10461,10 @@ key!==last&&(last=key,onChange({...r2,session}))}let slow=setInterval(update,1e3
 clearInterval(slow),clearTimeout(soon),quit(),statusOff?.(),listOff?.()}}}function profile(form,store){if(!form)return store.known=!0,()=>{};let waiting=0,over3=!1,last={},write=async(kind,value,again=!0)=>{let mine=last[kind]={};waiting++;let ok=!1;try{
 ok=await form.set(kind,value)!==!1}catch{}waiting--,!over3&&(!ok&&again&&last[kind]===mine?await write(kind,value,!1):read4())},read4=()=>{let f=form.getSnapshot();if(!(f?.status!==
 "ready"||waiting)){store.known=!0,store.writable=f.writable!==!1,store.link(store.writable?{write}:null);for(let k of["settings","save"])f.value?.[k]&&store.receive(k,f.value[k]);store.
-tell()}},off2=form.subscribe(read4);return read4(),()=>{store.push(),over3=!0,store.link(null),off2?.()}}var GAMES=["race","goal","hide","snow","ice","chase","tower","heroes","copy","fountain","ride"],COSY=["party","campfire","carol","band","bath","story","photo","sit","lullaby","shar\
-e","yawn","setfree"];function createPages(kit2){let{React,h,t,useStore,Portrait,Thing,Coins,Bar,rarity,Offer,Buy,Kinds,trying,act,invite,picked}=kit2,free2=(s,pack)=>!!s.pet(pack.id)&&
-s.world.mode()!=="hidden",about=x=>[rarity(x),x.season&&t(`free_${x.season}`)].filter(Boolean).join(". ");function Notes(){let s=useStore();return h(React.Fragment,null,s.room&&h("\
-button",{type:"button",className:"pxm-note",onClick:invite},h("span",null,h("b",null,t("more")),h("small",null,t("moreHelp"))),h("span",{className:"pxm-link"},t("moreDo"))),s.world?.
+tell()}},off2=form.subscribe(read4);return read4(),()=>{store.push(),over3=!0,store.link(null),off2?.()}}var GAMES2=["race","goal","hide","snow","ice","chase","tower","heroes","copy","fountain","ride"],COSY=["party","campfire","carol","band","bath","story","photo","sit","lullaby","sha\
+re","yawn","setfree"];function createPages(kit2){let{React,h,t,useStore,Portrait,Thing,Coins,Bar,rarity,Offer,Buy,Kinds,trying,act,invite,picked}=kit2,free2=(s,pack)=>!!s.pet(pack.
+id)&&s.world.mode()!=="hidden",about=x=>[rarity(x),x.season&&t(`free_${x.season}`)].filter(Boolean).join(". ");function Notes(){let s=useStore();return h(React.Fragment,null,s.room&&
+h("button",{type:"button",className:"pxm-note",onClick:invite},h("span",null,h("b",null,t("more")),h("small",null,t("moreHelp"))),h("span",{className:"pxm-link"},t("moreDo"))),s.world?.
 mode()==="hidden"&&h("div",{className:"pxm-note"},h("span",null,t("hiddenNow")),s.settings.quiet==="hidden"&&h("button",{type:"button",className:"pxm-link",onClick:()=>s.set({quiet:"\
 off"})},t("unhush"))))}function Snacks({pack}){let s=useStore(),own2=s.save.pets[pack.id],pet=s.pet(pack.id),[sel,setSel]=React.useState(null),has7=f=>bought("foods",f,own2,s.settings),
 want=pack.foods.find(f=>f.id===sel&&!has7(f));return h("section",null,h("div",{className:"pxm-title"},h("h3",null,t("snacks")),h("small",null,t("snacksHelp"))),h("div",{className:"\
@@ -10331,7 +10476,7 @@ name:want.name,onBuy:()=>s.buy(pack.id,"foods",want.id)&&setSel(null)})))}functi
 together.tie(pack.id,id2)]),names=kind=>l.filter(x=>x[1]===kind).map(([id2])=>s.nameOf(id2)).join(", ");return h("p",null,[names("friends")&&t("friendsWith",{names:names("friends")}),
 names("rivals")&&t("rivalsWith",{names:names("rivals")}),!l.some(x=>x[1])&&t("noTies")].filter(Boolean).join(" "))}function Together2({pack}){let s=useStore(),[now2,setNow]=React.useState(
 picked.together),w=s.world?.together,pet=s.pet(pack.id),ok=free2(s,pack);if(!w||s.settings.pets.length<2)return null;let all2=w.scenes(s.settings.pets),kindOf=k=>w.nameOf(k)?"yours":
-GAMES.includes(k)?"games":COSY.includes(k)?"cosy":"pranks",kinds=["games","cosy","pranks","yours"].filter(x=>all2.some(k=>kindOf(k)===x)),kind=kinds.includes(now2)?now2:kinds[0],go=k=>{
+GAMES2.includes(k)?"games":COSY.includes(k)?"cosy":"pranks",kinds=["games","cosy","pranks","yours"].filter(x=>all2.some(k=>kindOf(k)===x)),kind=kinds.includes(now2)?now2:kinds[0],go=k=>{
 w.start(k,pet),act(pack,"party")};return h("section",null,h("div",{className:"pxm-title"},h("h3",null,t("everybody")),h("button",{type:"button",className:"pxm-link",disabled:!ok,onClick:()=>go(
 one(all2))},t("surprise"))),h(Kinds,{label:t("everybody"),list:kinds.map(x=>[x,t(`kind_${x}`)]),now:kind,pick:x=>setNow(picked.together=x)}),h("div",{className:"pxm-row"},all2.filter(
 k=>kindOf(k)===kind).map(k=>h("button",{key:k,type:"button",disabled:!ok,onClick:()=>go(k)},w.nameOf(k)||t(`all_${k}`)))),h(Ties,{pack}))}function Care({pack}){let s=useStore(),own2=s.
@@ -10476,7 +10621,7 @@ m,idle(),{asked:!1}),show2(),timer=setTimeout(step2,still?m.asked?1800:400:1e3/p
 timer)},[pack,wear,colour2]),h("canvas",{ref,className:"pxm-pic pxm-actor","aria-hidden":!0,style:{width:pack.W*UNIT,height:pack.H*UNIT,marginLeft:-pack.feet.x*UNIT,bottom:`calc(va\
 r(--pxm-ground) - ${(pack.H-pack.feet.y)*UNIT}px)`}})}function Stage({pack,wear,colour:colour2,onPoke,name,children}){return h("div",{className:"pxm-stage"},h("div",{className:"pxm\
 -scene"},h(Landscape),pack&&h(Actor,{pack,wear,colour:colour2}),pack&&onPoke&&h("button",{type:"button",className:"pxm-poke","aria-label":t("poke",{name}),style:{width:(pack.body.w+
-8)*UNIT,height:(pack.body.h+6)*UNIT},onClick:onPoke})),children)}return Stage}var WORDS2={found:"You found a secret: {name}",badge:"Achievement: {name}",snack:"I got a snack: {name}",level:"Level {n}!",levelCoins:"Level {n}! Coins for you: {coins}",coin:"A c\
+8)*UNIT,height:(pack.body.h+6)*UNIT},onClick:onPoke})),children)}return Stage}var WORDS3={found:"You found a secret: {name}",badge:"Achievement: {name}",snack:"I got a snack: {name}",level:"Level {n}!",levelCoins:"Level {n}! Coins for you: {coins}",coin:"A c\
 oin",coinToday:"Your coin for today",coinFound:"Look what I found!",seasonNew:"New for the season: {what}",rewardNew:"A present for you: {what}",coins:"Coins: {n}",coinsHelp:"Every\
  new level brings a coin, and so does every day you see them. Now and then one of them finds one. The rarer something is, the more it costs. Season clothes are free once their seas\
 on is here.",buyFor:"Buy {name} for {n}",buy:"Buy",short:"{n} coins short",free_newyear:"Free at New Year",free_valentine:"Free on Valentine's",free_spring:"Free in spring",free_easter:"\
@@ -10529,7 +10674,7 @@ fter",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progr
 achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All of them",againSure:"Start over\
  with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep everything",basedOn:"{name} is a \
 fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",credits:"Many easter eggs and \
-costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"Send"},say=(k,v={})=>(WORDS2[k]??
+costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"Send"},say=(k,v={})=>(WORDS3[k]??
 k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var TABS=["care","looks","finds","settings"],MOON="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z";function createUi(React,store,marks,start){let h=React.
 createElement,t=say,useStore=()=>{let[,set]=React.useState(0);return React.useEffect(()=>store.subscribe(()=>set(n=>n+1)),[]),store},cue={pet:"",id:"",opts:{},n:0},trying={now:null},
 groups={open:new Set,goto:null},picked={looks:"",finds:"secrets",together:"games"},act=(pack,id2,opts={})=>{let l=pack.anims[id2]?[id2]:pack.states[id2]||[];l.length&&Object.assign(

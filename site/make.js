@@ -1,9 +1,10 @@
 /* The page for making a mascot of your own: it opens a file the way the plugin does, says what is wrong, and lets you try it. */
-import { tabs } from './tabs.js?v=103';
-import { sameLevel, sounds } from './sounds.js?v=103';
-import { STATES, createMascots, css, open, packs, tables } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=103';
-import { TOGETHER } from './friends.js?v=103';
+import { tabs } from './tabs.js?v=104';
+import { sameLevel, sounds } from './sounds.js?v=104';
+import { STATES, createMascots, css, edit, open, packs, tables, written } from '../dist/pixel-mascots.mjs';
+import { soundLab } from './sound-lab.js?v=104';
+import { portrait } from './wardrobe.js?v=104';
+import { TOGETHER } from './friends.js?v=104';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -63,34 +64,19 @@ let panels = null;
 const who = make('fieldset', { className: 'cast', id: 'who' }, make('legend', { textContent: 'Who is there' }));
 let now = null; // what open() gave for the one on the stage
 
+/* further down the page you wouldn't see what it does */
+const see = () => stage.getBoundingClientRect().bottom < 180 && stage.scrollIntoView({ block: 'start' });
 const button = (label, onclick, more = {}) => {
   const b = make('button', { type: 'button', textContent: label, ...more });
   b.onclick = () => {
     world.touched = performance.now();
     onclick(b);
-    /* further down the page you wouldn't see what it does */
-    if (stage.getBoundingClientRect().bottom < 180) stage.scrollIntoView({ block: 'start' });
+    see();
   };
   return b;
 };
 const own = () => mascots.pet(now.pack.id);
 
-/* ---- a piece of its file, the way you would write it: short things on one line ---- */
-const flat = v =>
-  Array.isArray(v)
-    ? `[${v.map(flat).join(', ')}]`
-    : v && typeof v === 'object'
-      ? `{ ${Object.entries(v)
-          .map(([k, x]) => `"${k}": ${flat(x)}`)
-          .join(', ')} }`
-      : JSON.stringify(v);
-const written = (v, pad = '') => {
-  const one = flat(v);
-  if (!v || typeof v !== 'object' || one.length + pad.length < 62) return one;
-  const list = Array.isArray(v),
-    l = list ? v.map(x => written(x, pad + '  ')) : Object.entries(v).map(([k, x]) => `"${k}": ${written(x, pad + '  ')}`);
-  return `${list ? '[' : '{'}\n${l.map(x => `${pad}  ${x}`).join(',\n')}\n${pad}${list ? ']' : '}'}`;
-};
 /* One tab: buttons on the left, and on the right how the one you pressed is made.
    items: [{ label, go, how: [words, field, value], rest }]; `field` is where in mascot.json it stands */
 const picked = {};
@@ -244,6 +230,8 @@ function buttons() {
               wall: 'Happens when you throw it against the side of the window.',
               space: 'Happens when you throw it out at the top.',
             }[x.on] ||
+              (from('secrets', x.id)?.stolen &&
+                'A list of steps, and in `stolen` another ending for when somebody steals the show.') ||
               (x.wear
                 ? 'Only happens while it wears the right thing: `wear`.'
                 : x.level
@@ -336,8 +324,21 @@ function buttons() {
         })),
       ),
     ];
+  list.push({ name: 'Sounds', body: lab.build(now) });
   panels = tabs($('try'), list, last);
 }
+/* Writes something in its file, and the one on the stage changes on the spot */
+let queue = Promise.resolve();
+const change = fn =>
+  (queue = queue.then(async () => {
+    const bytes = await edit(now.file, fn),
+      r = await open([{ name: `${now.pack.id}.mascot`, bytes }], { taken: built, known: built });
+    if (!r.pack) return console.warn(r.problems);
+    now = { ...r, pack: Object.assign(now.pack, r.pack) };
+    $('save').hidden = false;
+    return now;
+  }));
+const lab = soundLab({ mascots, make, text, change, see, shown: s => shown(s) });
 /* how much they like each other, see tie() in player/rules.js */
 const TIES = { friends: 6, rivals: -6 };
 const feed = id => {

@@ -12,11 +12,11 @@ A `.mascot` is a zip with those files in it. You can also drop a Codex pet (a sh
 
 Morel is drawn plainly on purpose. It uses nearly every field and every step once, so you can look up how something is written: on [the page](https://dumiflex.github.io/pixel-mascots/make.html) each button shows the lines behind it.
 
-| File | What is in it |
-| --- | --- |
-| `morel.png` | the sheet, a row for each animation |
-| `bee.png` | the same sheet in a bee costume, for an outfit that changes everything |
-| `bits.png` | leaf, watering can, acorn, scarf, lantern and cape |
+| File        | What is in it                                                          |
+| ----------- | ---------------------------------------------------------------------- |
+| `morel.png` | the sheet, a row for each animation                                    |
+| `bee.png`   | the same sheet in a bee costume, for an outfit that changes everything |
+| `bits.png`  | leaf, watering can, acorn, scarf, lantern and cape                     |
 
 ## The smallest one
 
@@ -29,6 +29,20 @@ Morel is drawn plainly on purpose. It uses nearly every field and every step onc
   "animations": { "idle": { "row": 0 }, "walk": { "row": 1, "fps": 12 } }
 }
 ```
+
+## Sounds
+
+Nobody has to record anything. Under **Sounds** on [the page](https://dumiflex.github.io/pixel-mascots/make.html) you choose and hear everything, and this is what it writes:
+
+```json
+"sound": { "voice": "frog", "pitch": 2, "speed": 1.1, "plays": "guitar", "enters": "surfrock" }
+```
+
+- `voice` is one of ten. Each can say ten words, such as `hello`, `laugh` or `effort`. Without `sound` it still gets one, always the same.
+- The words and the steps are put on your pictures by themselves: where the mouth opens, a foot comes down, or it lands. To place them yourself, give the animation `"sounds": { "3": "pop", "4": "call" }`: picture 3 (the first one is 0) makes a pop. `"sounds": false` keeps it silent.
+- `plays` is its instrument in the band. It gets a drawing of that without you making one. In the carol it sings along in its own voice.
+- `enters` is the tune when it steals the show in somebody else's easter egg. When somebody steals the show in one of yours, `stolen` in that easter egg can be an ending of your own.
+- In a list of steps, `{ "do": "sound", "what": "boom" }` makes a noise. [All of them](FORMAT.md#noises).
 
 ## Good to know
 

@@ -269,13 +269,27 @@
         "party",
         "scared",
         "sing",
+        "music",
+        "ready",
         "faint",
         "revive",
         "leap",
         "hero",
         "slip",
         "shout",
-        "snubbed"
+        "snubbed",
+        "take",
+        "peek",
+        "bedtime",
+        "goodbye",
+        "takeoff",
+        "snowy",
+        "wet",
+        "catch",
+        "robbed",
+        "pour",
+        "block",
+        "snip"
        ]
       },
       "maxItems": 40,
@@ -354,6 +368,94 @@
        }
       ],
       "description": "The same for what it holds"
+     },
+     "sounds": {
+      "anyOf": [
+       {
+        "const": false
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "enum": [
+          "hello",
+          "happy",
+          "sad",
+          "scared",
+          "yawn",
+          "hm",
+          "laugh",
+          "angry",
+          "effort",
+          "call",
+          "step",
+          "patter",
+          "gallop",
+          "hop",
+          "boing",
+          "thump",
+          "knock",
+          "pop",
+          "whoosh",
+          "flap",
+          "slide",
+          "gulp",
+          "slurp",
+          "tummy",
+          "snore",
+          "giggle",
+          "squeak",
+          "splash",
+          "drip",
+          "bubbles",
+          "waves",
+          "wind",
+          "rustle",
+          "page",
+          "scribble",
+          "key",
+          "keys",
+          "tick",
+          "camera",
+          "bell",
+          "gong",
+          "clink",
+          "clang",
+          "twinkle",
+          "coin",
+          "levelup",
+          "fanfare",
+          "tada",
+          "lose",
+          "aww",
+          "crowd",
+          "boo",
+          "whistle",
+          "drum",
+          "drumroll",
+          "crack",
+          "crumble",
+          "boom",
+          "fire",
+          "crackle",
+          "laser",
+          "saber",
+          "ufo",
+          "engine",
+          "horn",
+          "creak",
+          "scrape",
+          "splat",
+          "snow",
+          "ice",
+          "buzz",
+          "moo",
+          "baa"
+         ]
+        }
+       }
+      ],
+      "description": "What is heard on which picture, the first one is 0: { \"0\": \"step\", \"3\": \"happy\" }. Without it they are put where the mouth opens and the feet come down. false: silent"
      }
     },
     "required": [],
@@ -393,6 +495,104 @@
     }
    },
    "description": "Small pictures for things, food and outfits. Always there: gift, flower, egg, cookie, apple, heart, star, note, drop, snowball"
+  },
+  "sound": {
+   "type": "object",
+   "properties": {
+    "voice": {
+     "enum": [
+      "robot",
+      "ghost",
+      "kitten",
+      "puppy",
+      "frog",
+      "monster",
+      "slime",
+      "fairy",
+      "elder",
+      "whistler",
+      "none"
+     ],
+     "description": "How it talks: robot clean beeps in small steps, every word a little code; ghost a hollow wobble that floats up and down, with an echo; kitten small mews that open and close, and a chirp when it is glad; puppy short yaps and little whines, always a bit too eager; frog round croaks in two halves, the second one always higher; monster deep grumbles from something that would like to be bigger; slime wet little bubbles that pop at the end of every word; fairy tiny bells, a word is a handful of them; elder mumbles through a long beard, and has seen it all before; whistler whistles instead of talking, and every word is a small tune; none only makes noises. Without it, it gets one of them"
+    },
+    "pitch": {
+     "type": "number",
+     "minimum": -12,
+     "maximum": 12,
+     "description": "Half tones higher, or lower with a minus. 12 is twice as high"
+    },
+    "speed": {
+     "type": "number",
+     "minimum": 0.6,
+     "maximum": 1.7,
+     "description": "How fast it talks, 1 is normal"
+    },
+    "plays": {
+     "enum": [
+      "trumpet",
+      "guitar",
+      "keys",
+      "marimba",
+      "tuba",
+      "drums",
+      "microphone",
+      "voice"
+     ],
+     "description": "Its instrument when they are a band. microphone: it is the singer. voice without it: it hums along"
+    },
+    "enters": {
+     "enum": [
+      "heroic",
+      "funk",
+      "techno",
+      "surfrock",
+      "riff",
+      "waltz",
+      "ditty",
+      "west",
+      "lullaby",
+      "suspense",
+      "organ",
+      "strings",
+      "spy",
+      "march",
+      "monster",
+      "shanty",
+      "banana",
+      "disco",
+      "lofi",
+      "romance",
+      "savanna",
+      "montage",
+      "temple",
+      "bossa",
+      "news",
+      "musicbox",
+      "toccata",
+      "opera",
+      "desert",
+      "magicshow",
+      "chase",
+      "arcade",
+      "accordion",
+      "dojo",
+      "space",
+      "tiptoe",
+      "choir",
+      "island",
+      "ragtime",
+      "snowtune",
+      "showdown"
+     ],
+     "description": "The tune when it walks in and steals the show"
+    }
+   },
+   "required": [],
+   "additionalProperties": false,
+   "patternProperties": {
+    "^//": {}
+   },
+   "description": "What it sounds like. People switch sounds on in the settings"
   },
   "nature": {
    "type": "object",
@@ -439,7 +639,7 @@
       "minimum": 0,
       "maximum": 5
      },
-     "description": "What it likes to start with the others, 1 to 5: chase wake fish lullaby tower campfire fountain bath ride hat"
+     "description": "What it likes to start with the others, 1 to 5: chase runs after somebody, wake wakes whoever sleeps, fish steals a fish, lullaby sings somebody to sleep, tower they stand on each other, campfire lights a fire, fountain plays in the water, bath takes a bath with somebody, ride gives them a ride, hat takes a hat, shock rubs its feet and gives somebody a shock, soak pours water on somebody, with an animation pour, block stands in the way, with an animation block, unplug cuts a cable, with an animation snip"
     }
    },
    "required": [],
@@ -604,6 +804,10 @@
      "behind": {
       "type": "boolean",
       "description": "Behind the body, such as a cape"
+     },
+     "hero": {
+      "type": "boolean",
+      "description": "Its costume when they are heroes"
      },
      "sheet": {
       "type": "string",
@@ -782,6 +986,37 @@
        "dance"
       ],
       "description": "How the others take it. They watch without it"
+     },
+     "stolen": {
+      "type": "object",
+      "properties": {
+       "by": {
+        "type": "string",
+        "description": "Who can. anyone without it"
+       },
+       "often": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "How often somebody does, when somebody is there. 0.5 without it"
+       },
+       "nice": {
+        "type": "boolean",
+        "description": "It doesn’t mind"
+       },
+       "steps": {
+        "$ref": "#/$defs/steps",
+        "description": "What happens instead. them is who steals it"
+       }
+      },
+      "required": [
+       "steps"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Another ending: somebody walks in and steals the show"
      }
     },
     "required": [
@@ -1239,13 +1474,27 @@
          "party",
          "scared",
          "sing",
+         "music",
+         "ready",
          "faint",
          "revive",
          "leap",
          "hero",
          "slip",
          "shout",
-         "snubbed"
+         "snubbed",
+         "take",
+         "peek",
+         "bedtime",
+         "goodbye",
+         "takeoff",
+         "snowy",
+         "wet",
+         "catch",
+         "robbed",
+         "pour",
+         "block",
+         "snip"
         ],
         "description": "For them: this instead when it has no such animation"
        },
@@ -1343,13 +1592,27 @@
          "party",
          "scared",
          "sing",
+         "music",
+         "ready",
          "faint",
          "revive",
          "leap",
          "hero",
          "slip",
          "shout",
-         "snubbed"
+         "snubbed",
+         "take",
+         "peek",
+         "bedtime",
+         "goodbye",
+         "takeoff",
+         "snowy",
+         "wet",
+         "catch",
+         "robbed",
+         "pour",
+         "block",
+         "snip"
         ],
         "description": "As in play"
        },
@@ -2006,6 +2269,161 @@
        "^//": {}
       },
       "description": "Little ones of its own come, do something and go again"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "do": {
+        "const": "sound"
+       },
+       "what": {
+        "enum": [
+         "hello",
+         "happy",
+         "sad",
+         "scared",
+         "yawn",
+         "hm",
+         "laugh",
+         "angry",
+         "effort",
+         "call",
+         "step",
+         "patter",
+         "gallop",
+         "hop",
+         "boing",
+         "thump",
+         "knock",
+         "pop",
+         "whoosh",
+         "flap",
+         "slide",
+         "gulp",
+         "slurp",
+         "tummy",
+         "snore",
+         "giggle",
+         "squeak",
+         "splash",
+         "drip",
+         "bubbles",
+         "waves",
+         "wind",
+         "rustle",
+         "page",
+         "scribble",
+         "key",
+         "keys",
+         "tick",
+         "camera",
+         "bell",
+         "gong",
+         "clink",
+         "clang",
+         "twinkle",
+         "coin",
+         "levelup",
+         "fanfare",
+         "tada",
+         "lose",
+         "aww",
+         "crowd",
+         "boo",
+         "whistle",
+         "drum",
+         "drumroll",
+         "crack",
+         "crumble",
+         "boom",
+         "fire",
+         "crackle",
+         "laser",
+         "saber",
+         "ufo",
+         "engine",
+         "horn",
+         "creak",
+         "scrape",
+         "splat",
+         "snow",
+         "ice",
+         "buzz",
+         "moo",
+         "baa",
+         "heroic",
+         "funk",
+         "techno",
+         "surfrock",
+         "riff",
+         "waltz",
+         "ditty",
+         "west",
+         "lullaby",
+         "suspense",
+         "organ",
+         "strings",
+         "spy",
+         "march",
+         "monster",
+         "shanty",
+         "banana",
+         "disco",
+         "lofi",
+         "romance",
+         "savanna",
+         "montage",
+         "temple",
+         "bossa",
+         "news",
+         "musicbox",
+         "toccata",
+         "opera",
+         "desert",
+         "magicshow",
+         "chase",
+         "arcade",
+         "accordion",
+         "dojo",
+         "space",
+         "tiptoe",
+         "choir",
+         "island",
+         "ragtime",
+         "snowtune",
+         "showdown"
+        ],
+        "description": "What is heard"
+       },
+       "pitch": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 2,
+        "description": "Higher or lower, 1 is normal"
+       },
+       "loud": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 1,
+        "description": "How loud. 0.8 without it"
+       },
+       "who": {
+        "enum": [
+         "me",
+         "them"
+        ],
+        "description": "them is the other one in a scene. Without it, it is your mascot"
+       }
+      },
+      "required": [
+       "do",
+       "what"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^//": {}
+      },
+      "description": "Makes a noise. For what belongs to a drawing, use `sounds` of that animation"
      },
      {
       "type": "object",

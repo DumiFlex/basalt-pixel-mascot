@@ -16,7 +16,14 @@
       "row": 2,
       "fps": 14,
       "speed": 2.4,
-      "hand": [[31, 31], [31, 31], [31, 30], [31, 31], [31, 31], [31, 30]],
+      "hand": [
+        [31, 31],
+        [31, 31],
+        [31, 30],
+        [31, 31],
+        [31, 31],
+        [31, 30]
+      ],
       "name": "Running"
     },
     "carry": { "row": 9, "from": 2, "fps": 12, "speed": 1.2, "hand": [[36, 28]], "name": "Carrying something" },
@@ -24,21 +31,72 @@
     "happy": {
       "row": 4,
       "fps": 10,
-      "neck": [[20, 31], [20, 29], [20, 26], [20, 26], [20, 29], [20, 31]],
-      "hand": [[33, 31], [32, 22], [32, 19], [32, 19], [32, 22], [33, 31]],
+      "neck": [
+        [20, 31],
+        [20, 29],
+        [20, 26],
+        [20, 26],
+        [20, 29],
+        [20, 31]
+      ],
+      "hand": [
+        [33, 31],
+        [32, 22],
+        [32, 19],
+        [32, 19],
+        [32, 22],
+        [33, 31]
+      ],
       "name": "Hopping for joy"
     },
-    "sad": { "row": 5, "fps": 3, "neck": [[20, 31], [20, 31], [20, 31], [20, 31]], "name": "Sad" },
-    "sleep": { "row": 6, "fps": 3, "hand": false, "neck": [[20, 31], [20, 31], [20, 31], [20, 31]], "name": "Sleeping" },
-    "wave": { "row": 7, "fps": 7, "hand": [[33, 27], [33, 24], [35, 25], [33, 24]], "name": "Waving" },
+    "sad": {
+      "row": 5,
+      "fps": 3,
+      "neck": [
+        [20, 31],
+        [20, 31],
+        [20, 31],
+        [20, 31]
+      ],
+      "name": "Sad"
+    },
+    "sleep": {
+      "row": 6,
+      "fps": 3,
+      "hand": false,
+      "neck": [
+        [20, 31],
+        [20, 31],
+        [20, 31],
+        [20, 31]
+      ],
+      "name": "Sleeping"
+    },
+    "wave": {
+      "row": 7,
+      "fps": 7,
+      "hand": [
+        [33, 27],
+        [33, 24],
+        [35, 25],
+        [33, 24]
+      ],
+      "name": "Waving"
+    },
     "eat": { "row": 8, "fps": 6, "name": "Eating" },
     "fall": {
       "row": 9,
       "frames": 2,
       "fps": 8,
       "for": ["scared", "shaken"],
-      "neck": [[20, 29], [20, 29]],
-      "hand": [[32, 22], [34, 24]],
+      "neck": [
+        [20, 29],
+        [20, 29]
+      ],
+      "hand": [
+        [32, 22],
+        [34, 24]
+      ],
       "name": "In the air"
     },
     "puff": {
@@ -46,8 +104,27 @@
       "fps": 10,
       "once": true,
       "for": ["shout", "tap"],
-      "neck": [[20, 31], [20, 31], [20, 31], [20, 28], [20, 27], [20, 30], [20, 31], [20, 31]],
-      "hand": [[30, 31], [32, 31], [30, 31], [33, 26], [32, 20], [30, 31], [30, 31], [30, 31]],
+      "sounds": { "1": "effort", "3": "pop", "4": "call" },
+      "neck": [
+        [20, 31],
+        [20, 31],
+        [20, 31],
+        [20, 28],
+        [20, 27],
+        [20, 30],
+        [20, 31],
+        [20, 31]
+      ],
+      "hand": [
+        [30, 31],
+        [32, 31],
+        [30, 31],
+        [33, 26],
+        [32, 20],
+        [30, 31],
+        [30, 31],
+        [30, 31]
+      ],
       "name": "Puffing"
     }
   },
@@ -59,7 +136,8 @@
     "lantern": { "file": "bits.png", "at": [57, 0, 8, 8] },
     "cape": { "file": "bits.png", "at": [65, 0, 30, 13] }
   },
-  "nature": { "weight": "light", "chased": "hide", "steals": 0.1, "starts": { "campfire": 3, "lullaby": 2 } },
+  "sound": { "voice": "fairy", "pitch": -3, "speed": 1.1, "plays": "drums", "enters": "tiptoe" },
+  "nature": { "weight": "light", "chased": "hide", "steals": 0.1, "starts": { "campfire": 3, "lullaby": 2, "shock": 1 } },
   "sayings": ["Mushrooms need no light. I like company, though.", "It smells of rain."],
   "things": [
     {
@@ -85,7 +163,16 @@
     { "id": "leaf", "name": "Leaf", "on": "head", "picture": "leaf" },
     { "id": "flower", "name": "Flower", "on": "head", "picture": "flower", "rarity": "common", "season": "spring" },
     { "id": "scarf", "name": "Scarf", "on": "neck", "picture": "scarf", "pin": [8, 1] },
-    { "id": "cape", "name": "Cape", "on": "neck", "picture": "cape", "behind": true, "pin": [15, 8], "rarity": "rare" },
+    {
+      "id": "cape",
+      "name": "Cape",
+      "on": "neck",
+      "picture": "cape",
+      "behind": true,
+      "pin": [15, 8],
+      "rarity": "rare",
+      "hero": true
+    },
     { "id": "lantern", "name": "Lantern", "on": "hand", "picture": "lantern", "pin": [4, 1] },
     { "id": "bee", "name": "Bee", "on": "full", "sheet": "bee.png" }
   ],
@@ -104,7 +191,10 @@
     {
       "id": "bounce",
       "name": "Somersault",
-      "steps": [{ "do": "play", "what": "puff", "rate": 1.6 }, { "do": "play", "what": "idle", "move": "spin", "times": 2 }]
+      "steps": [
+        { "do": "play", "what": "puff", "rate": 1.6 },
+        { "do": "play", "what": "idle", "move": "spin", "times": 2 }
+      ]
     },
     {
       "id": "lap",
@@ -125,7 +215,10 @@
           "do": "one-of",
           "lists": [
             [{ "do": "throw", "picture": "acorn", "at": "ahead", "count": 3 }],
-            [{ "do": "play", "what": "puff" }, { "do": "burst", "colours": ["#ffd45e", "#fff7e8"], "from": "head" }],
+            [
+              { "do": "play", "what": "puff" },
+              { "do": "burst", "colours": ["#ffd45e", "#fff7e8"], "from": "head" }
+            ],
             [
               { "do": "turn", "to": "round" },
               { "do": "wait", "ms": 500 },
@@ -148,9 +241,29 @@
         { "do": "burst", "colours": ["#9be28a", "#fff7e8"], "from": "feet", "count": 20 },
         {
           "do": "all",
-          "steps": [{ "do": "little", "count": 4, "act": "happy", "ms": 4000 }, { "do": "play", "what": "party", "times": 4 }]
+          "steps": [
+            { "do": "little", "count": 4, "act": "happy", "ms": 4000 },
+            { "do": "play", "what": "party", "times": 4 }
+          ]
         }
-      ]
+      ],
+      "stolen": {
+        "by": "anyone",
+        "often": 0.5,
+        "steps": [
+          { "do": "play", "what": "puff" },
+          { "do": "burst", "colours": ["#9be28a", "#fff7e8"], "from": "feet", "count": 20 },
+          { "who": "them", "do": "run", "to": "me" },
+          { "who": "them", "do": "jump", "to": "on-me", "high": 40 },
+          { "do": "sound", "what": "boing" },
+          { "who": "them", "do": "keep", "what": "party" },
+          { "do": "little", "count": 4, "act": "happy", "ms": 3000 },
+          { "do": "play", "what": "snubbed" },
+          { "who": "them", "do": "jump", "to": "past-me" },
+          { "do": "say", "text": "That was my ring." },
+          { "do": "play", "what": "sad" }
+        ]
+      }
     },
     {
       "id": "giant",
@@ -160,6 +273,7 @@
       "steps": [
         { "do": "play", "what": "puff" },
         { "do": "grow", "size": 2.4, "ms": 900 },
+        { "do": "sound", "what": "boom" },
         { "do": "shake", "force": 6 },
         { "do": "wait", "ms": 700 },
         { "do": "grow", "size": 0.5, "ms": 500 },
@@ -180,7 +294,10 @@
         {
           "do": "repeat",
           "times": 4,
-          "steps": [{ "do": "burst", "colours": ["#8ff0c8", "#d8fff0"], "from": "head", "count": 12 }, { "do": "wait", "ms": 600 }]
+          "steps": [
+            { "do": "burst", "colours": ["#8ff0c8", "#d8fff0"], "from": "head", "count": 12 },
+            { "do": "wait", "ms": 600 }
+          ]
         },
         { "do": "dark", "how": 0 },
         {
@@ -210,7 +327,10 @@
       "name": "Spores travel far",
       "hint": "Up, up and out",
       "on": "space",
-      "steps": [{ "do": "play", "what": "sad", "move": "nod" }, { "do": "say", "text": "It’s cold up there." }]
+      "steps": [
+        { "do": "play", "what": "sad", "move": "nod" },
+        { "do": "say", "text": "It’s cold up there." }
+      ]
     }
   ],
   "when": [
@@ -226,7 +346,10 @@
     {
       "on": "done",
       "often": 0.3,
-      "steps": [{ "do": "play", "what": "happy", "times": 2 }, { "do": "burst", "colours": ["#ffd45e", "#fff7e8"], "from": "head" }]
+      "steps": [
+        { "do": "play", "what": "happy", "times": 2 },
+        { "do": "burst", "colours": ["#ffd45e", "#fff7e8"], "from": "head" }
+      ]
     },
     {
       "on": "failed",
@@ -252,13 +375,22 @@
           "steps": [
             {
               "do": "all",
-              "steps": [{ "do": "play", "what": "puff", "rate": 1.6 }, { "who": "them", "do": "jump", "to": "on-me", "high": 48 }]
+              "steps": [
+                { "do": "play", "what": "puff", "rate": 1.6 },
+                { "who": "them", "do": "jump", "to": "on-me", "high": 48 }
+              ]
             },
             { "do": "burst", "colours": ["#fff7e8", "#e24848", "#ffd45e"], "from": "head", "count": 14 }
           ]
         },
         { "who": "them", "do": "jump", "to": "me" },
-        { "do": "all", "steps": [{ "do": "play", "what": "happy" }, { "who": "them", "do": "play", "what": "thanks" }] }
+        {
+          "do": "all",
+          "steps": [
+            { "do": "play", "what": "happy" },
+            { "who": "them", "do": "play", "what": "thanks" }
+          ]
+        }
       ]
     },
     {
@@ -273,7 +405,10 @@
         {
           "do": "repeat",
           "times": 4,
-          "steps": [{ "do": "burst", "colours": ["#60b0e8", "#e6f4ff"], "from": "head", "count": 14 }, { "do": "wait", "ms": 350 }]
+          "steps": [
+            { "do": "burst", "colours": ["#60b0e8", "#e6f4ff"], "from": "head", "count": 14 },
+            { "do": "wait", "ms": 350 }
+          ]
         },
         { "do": "play", "what": "wave" },
         { "who": "them", "do": "play", "what": "thanks" }
@@ -298,7 +433,10 @@
       "name": "Everybody in the snow",
       "with": "everybody",
       "often": 1,
-      "steps": [{ "do": "say", "text": "Everybody out!" }, { "do": "everybody", "what": "snow" }]
+      "steps": [
+        { "do": "say", "text": "Everybody out!" },
+        { "do": "everybody", "what": "snow" }
+      ]
     }
   ],
   "achievements": [

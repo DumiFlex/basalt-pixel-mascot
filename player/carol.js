@@ -41,6 +41,8 @@ const FIRST = {
   high: ['rollo', 'nimbo', 'brick', 'gus'],
   drone: ['cobble', 'moby', 'bruno'],
 };
+const LOW = ['bass', 'tenor', 'drone'],
+  HIGH = ['bells', 'high'];
 /* how strong each part is next to the tune */
 const LOUD = { melody: 1, alto: 0.62, bass: 0.8, tenor: 0.5, bells: 0.3, high: 0.34, drone: 0.45 };
 
@@ -57,23 +59,29 @@ const read = text => {
 const NOTES = Object.fromEntries(Object.entries(PARTS).map(([k, text]) => [k, read(text)]));
 
 /* who sings what: a Map from id to { part, loud, notes: [{ at, d, n }] }, times in seconds and n a half tone (60 is middle C) */
-export function castCarol(ids) {
+/* heights: how high somebody talks who isn't in those lists: { id: a half tone } */
+export function castCarol(ids, heights = {}) {
   const left = [...new Set(ids)],
     out = new Map();
   while (left.length)
     for (const part of Object.keys(FIRST).slice(0, left.length)) {
-      const id = FIRST[part].find(x => left.includes(x)) || left.find(x => !FIRST.melody.includes(x)) || left[0];
+      const guests = left.filter(x => !FIRST.melody.includes(x)),
+        id =
+          FIRST[part].find(x => left.includes(x)) ||
+          guests.find(x => (LOW.includes(part) ? heights[x] < 56 : HIGH.includes(part) && heights[x] > 68)) ||
+          guests[0] ||
+          left[0];
       left.splice(left.indexOf(id), 1);
       out.set(id, { part, loud: LOUD[part], notes: NOTES[part] });
     }
   return out;
 }
 /* for the scene: how long it lasts, what is sung when, and when each of them has the mouth open */
-export function carolFor(ids) {
+export function carolFor(ids, heights) {
   return {
     length: 12 * 6 * BEAT,
     words: WORDS.map(([bar, text]) => [bar * 6 * BEAT, text]),
-    parts: Object.fromEntries([...castCarol(ids)].map(([id, { notes }]) => [id, notes.map(({ at, d }) => [at, d])])),
+    parts: Object.fromEntries([...castCarol(ids, heights)].map(([id, { notes }]) => [id, notes.map(({ at, d }) => [at, d])])),
   };
 }
 /* a voice for those who bring none */

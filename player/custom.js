@@ -8,11 +8,13 @@
 import { achievementsFor, reach } from './book.js';
 import { badge } from './icons.js';
 import { COIN } from './coin.js';
-import { LIMITS, MOTIONS, STATES } from './format.js';
-import { MARKS, PICS, mirrored } from './pictures.js';
+import { HEARD, LIMITS, MOTIONS, STATES, TUNES } from './format.js';
+import { SOFT, auto, moved as noises, speech } from './noises.js';
+import { MARKS, PICS, PLAYED, larger, mirrored } from './pictures.js';
 import { clamp } from './rules.js';
 import { runner } from './steps.js';
 import { hill } from './util.js';
+import { WORDS } from './voices.js';
 
 const TAU = Math.PI * 2;
 /* For every state: which of the drawn ones will do, and else how the standing one is moved. `mark` is shown over its head */
@@ -53,6 +55,9 @@ const STAND = {
   hero: { use: ['happy'], move: 'grow' },
   slip: { move: 'fall', once: true },
   snubbed: { use: ['sad'], move: 'droop' },
+  sing: { move: 'nod', mark: 'singing', open: 'shout' },
+  music: { move: 'nod', plays: true },
+  ready: { plays: true, still: true },
 };
 /* t goes from 0 to 1. up, side: moved by so many pixels; sx, sy: wider, taller; turn: round its feet; spin: round its middle */
 const MOVES = {
@@ -70,6 +75,8 @@ const MOVES = {
   doze: t => ({ sy: 0.93 + 0.03 * Math.sin(t * TAU), sx: 1.03 - 0.015 * Math.sin(t * TAU) }),
   munch: t => ({ sy: 1 - 0.07 * Math.abs(Math.sin(t * TAU * 2)), sx: 1 + 0.04 * Math.abs(Math.sin(t * TAU * 2)) }),
 };
+/* how it lies there after a stand-in `slip`, for as long as it slides on */
+const LYING = [14, 27];
 const MOVE_FPS = 20,
   MOVE_FRAMES = 28;
 /* the easter eggs of one that has none of its own */
@@ -311,7 +318,16 @@ export function custom(m, images, tags = null) {
       sum = (from, to) => hold.slice(from, to).reduce((s, x) => s + x, 0),
       intro = Math.min(a.intro || 0, l.length - 1),
       outro = Math.min(a.outro || 0, l.length - 1 - intro);
-    A[n] = { ...a, at: l, seq, fps, intro: sum(0, intro), outro: outro ? sum(-outro) : 0, frames: l.length };
+    A[n] = {
+      ...a,
+      first: l.map((_, i) => sum(0, i)),
+      at: l,
+      seq,
+      fps,
+      intro: sum(0, intro),
+      outro: outro ? sum(-outro) : 0,
+      frames: l.length,
+    };
   }
   if (count > LIMITS.frames) bad('animations', `come to ${count} pictures, ${LIMITS.frames} is the most`);
   for (const n of ['idle', 'walk'])
@@ -495,10 +511,24 @@ export function custom(m, images, tags = null) {
     const own = (x.use || []).find(n => A[n] || states[n]);
     if (own) states[s] = A[own] ? [own] : states[own];
     else {
-      states[s] = [standIn(s, 'idle', x)];
+      /* the mouth is open where it shouts */
+      const open = x.open && [x.open, ...(states[x.open] || [])].find(n => A[n]);
+      states[s] = [standIn(s, open || 'idle', { ...x, end: !!open })];
       missing.push(s);
     }
   }
+  /* its instrument: large enough for it, and turned the way it looks */
+  const voice = speech(m.id, m.sound),
+    toy = PLAYED[voice.plays],
+    big = Math.max(1, Math.round(bh / 44)),
+    band = toy && {
+      at: toy.at,
+      mid: { trumpet: 0.45, tuba: 0.4, microphone: 0.2 }[voice.plays] ?? 0.5,
+      shots: toy.shots.map(s => larger(faces < 0 ? mirrored(s) : s, big)),
+    };
+  if (!band)
+    /* it sings along */
+    for (const s of ['music', 'ready']) if (missing.includes(s)) states[s] = s === 'music' ? states.sing : states.quiet;
   if (A.eat) plan['auto-eat'] = { a: 'eat', fps: A.eat.fps, item: 'mouth' };
   else plan['auto-eat'] = { a: 'idle', fps: MOVE_FPS, move: 'munch', item: 'mouth', rounds: 2 };
   anims['auto-eat'] = { name: 'Eating', group: A.eat ? 'Drawn' : 'Stand-in', once: false };
@@ -507,6 +537,63 @@ export function custom(m, images, tags = null) {
   if (chased === 'ignore') states.unmoved ||= states.quiet;
   if (chased === 'hide') states.hide ||= [standIn('hide', 'idle', { move: 'duck', slow: 2.4 })];
   if (chased === 'hit-back') states.stomp ||= [standIn('stomp', 'idle', { move: 'squash', once: true })];
+  const length = (n, cycles = 1) => {
+    const p = plan[n],
+      a = A[p.a];
+    if (p.move) return Math.round(MOVE_FRAMES * (p.slow || 1)) * (p.rounds || 1) * cycles;
+    if (p.still) return (p.plays ? 40 : 1) * cycles;
+    return a.intro + (a.seq.length - a.intro - a.outro) * cycles + a.outro;
+  };
+  /* ---- what is heard when ---- */
+  const cues = {},
+    daily = {},
+    ends = {},
+    placed = {},
+    known = new Set([...HEARD, ...TUNES].filter(w => voice.make[w] || !WORDS.includes(w)));
+  /* the drawings round its mouth, and how far up and down each picture goes */
+  const shot = (a, i) => {
+    const p = cell(a.at[i]),
+      b = bounds(p) || { y0: 0, y1: 0 },
+      [x, y] = spot(a, i, 'mouth', p),
+      r = Math.max(2, Math.round(bh / 9));
+    return {
+      top: b.y0,
+      bottom: b.y1 + 1,
+      mouth: Array.from(
+        { length: (2 * r + 1) ** 2 },
+        (_, j) => p.px[(y - r + ((j / (2 * r + 1)) | 0)) * p.w + x - r + (j % (2 * r + 1))] || '',
+      ),
+    };
+  };
+  for (const [n, a] of Object.entries(A)) {
+    const own =
+        a.sounds === false
+          ? {}
+          : a.sounds ||
+            auto(
+              a.at.map((_, i) => shot(a, i)),
+              { name: n, also: a.for, floor: feet[1], heavy: !!m.nature?.weight && m.nature.weight !== 'light' },
+            ),
+      len = a.seq.length;
+    placed[n] = { sounds: own, auto: a.sounds === undefined, pictures: a.at.length, seq: a.seq };
+    const into =
+      SOFT.includes(n) || (a.for || []).some(s => SOFT.includes(s)) || ['walk', 'sneak', 'work', 'read', 'sleep'].includes(n)
+        ? daily
+        : cues;
+    for (const [i, what] of Object.entries(own)) {
+      const t = a.first[i];
+      if (t === undefined || !known.has(what)) continue;
+      if (t < a.intro) ((ends[n] ||= {}).first ||= {})[t] = what;
+      else if (t >= len - a.outro) ((ends[n] ||= {}).last ||= {})[t - len + a.outro] = what;
+      else (into[n] ||= {})[t - a.intro] = what;
+    }
+  }
+  for (const [s, x] of Object.entries(STAND)) {
+    const id = `auto-${s}`;
+    if (plan[id] && x.move && !x.still) (SOFT.includes(s) ? daily : cues)[id] = noises(s, x.move, length(id));
+  }
+  if (A.eat) for (const l of [cues, ends]) l.eat && (l['auto-eat'] = l.eat);
+  else cues['auto-eat'] = noises('eat', 'munch', Math.round(MOVE_FRAMES));
   /* a drawing with a move on top, for steps that ask for it */
   const mixed = (n, move) => {
     const id = `${n}~${move}`;
@@ -518,16 +605,16 @@ export function custom(m, images, tags = null) {
         group: 'Stand-in',
         once: ['fall', 'getup'].includes(move),
       };
+      cues[id] = noises(p.a, move, Math.round(MOVE_FRAMES * (p.slow || 1)));
     }
     return id;
   };
 
-  const length = (n, cycles = 1) => {
-    const p = plan[n],
-      a = A[p.a];
-    if (p.move) return Math.round(MOVE_FRAMES * (p.slow || 1)) * (p.rounds || 1) * cycles;
-    if (p.still) return cycles;
-    return a.intro + (a.seq.length - a.intro - a.outro) * cycles + a.outro;
+  /* the picture on which it calls out, for singing with an open mouth */
+  const wide = n => {
+    const l = Object.entries(placed[n].sounds).filter(([, w]) => WORDS.includes(w)),
+      [i] = l.find(([, w]) => w === 'call') || l.at(-1) || [A[n].at.length - 1];
+    return Math.min(+i, A[n].at.length - 1);
   };
   const draw = (id, f, o = {}) => {
     const roof = id.startsWith('roof:'),
@@ -544,7 +631,7 @@ export function custom(m, images, tags = null) {
       const round_ = Math.round(MOVE_FRAMES * (p.slow || 1));
       t = p.once || anims[n]?.once ? Math.min(1, f / (round_ - 1)) : (f % round_) / round_;
       /* the drawing itself goes on at its own pace, and where one round follows the other nothing jumps */
-      i = a.seq[Math.floor((f * a.fps) / MOVE_FPS) % a.seq.length];
+      i = p.end ? wide(p.a) : a.seq[Math.floor((f * a.fps) / MOVE_FPS) % a.seq.length];
     } else if (p.still) i = a.seq[Math.min(a.seq.length - 1, Math.floor(a.seq.length / 2))];
     else {
       const loop = a.seq.length - a.intro - a.outro,
@@ -559,7 +646,20 @@ export function custom(m, images, tags = null) {
       write = () => (out === own ? (out = out.slice()) : out);
     if (p.move) out = moved(out, MOVES[p.move](t));
     /* what it holds */
-    const pic = p.item === 'coin' ? COIN : o.item && thing(o.item);
+    const lent = Object.hasOwn(hands.items, o.item || '') && hands.items[o.item],
+      pic = p.item === 'coin' ? COIN : !lent && o.item && thing(o.item);
+    if (lent) {
+      const [x, y] = spot(a, i, 'hand', cell(a.at[i])) || points.hand;
+      lent(write(), ox + x, oy + y);
+    }
+    if (p.plays && band) {
+      const { at, shots } = band,
+        shot = shots[p.still ? 0 : Math.floor(t * 8) % 2],
+        [x, y] = at === 'floor' ? [feet[0] + faces * (bw / 2 - 2), feet[1]] : spot(a, i, at, cell(a.at[i])) || points[at],
+        left = Math.round(ox + x + (at === 'hand' ? -shot.w / 2 : faces > 0 ? 0 : -shot.w)),
+        up = p.still || at === 'floor' ? 0 : Math.floor(t * 8) % 2;
+      put(write(), shot, left, Math.round(oy + y - (at === 'floor' ? shot.h : shot.h * band.mid)) - up);
+    }
     if (pic) {
       const plain = cell(a.at[i]),
         at = spot(a, i, p.item === 'mouth' ? 'mouth' : 'hand', plain) || points.hand;
@@ -599,6 +699,16 @@ export function custom(m, images, tags = null) {
     const over = new Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) over[(H - 1 - y) * W + x] = out[y * W + x];
     return over;
+  };
+  /* what it can carry that belongs to somebody else (hands.js, twists.js) */
+  const hands = {
+    items: Object.create(null),
+    at: [0, 0],
+    up: true, // a sword points up in a hand
+    rect: (d, x, y, w, h, c) => {
+      for (let j = Math.max(0, y); j < Math.min(H, y + h); j++)
+        for (let i = Math.max(0, x); i < Math.min(W, x + w); i++) d[j * W + i] = c;
+    },
   };
   const thing = n => {
     const x = goods.find(y => y.id === n);
@@ -642,8 +752,10 @@ export function custom(m, images, tags = null) {
       ...Object.values(hang.states)
         .flat()
         .map(x => x.slice(5)),
-    ]))
+    ])) {
       anims[`roof:${n}`] = { ...anims[n], name: `${anims[n].name}, upside down` };
+      for (const l of [cues, daily, ends]) if (l[n]) l[`roof:${n}`] = l[n];
+    }
 
   /* ---- what it has and does ---- */
   const run = runner({ id: m.id, pics, mixed, has: n => !!A[n] }),
@@ -669,6 +781,10 @@ export function custom(m, images, tags = null) {
     eggs = m.secrets?.length ? m.secrets : EGGS,
     named = (l, on) => l.filter(x => x.on === on).map(x => x.id),
     keep = (x, ...ks) => Object.fromEntries(ks.filter(q => x[q] !== undefined).map(q => [q, x[q]]));
+  const firstOf = l => {
+    const s = l.find(q => (q.do === 'play' || q.do === 'keep') && q.who !== 'them');
+    return s ? (A[s.what] ? s.what : states[s.what]?.[0] || 'idle') : states.done[0];
+  };
   const half = Math.max(2, Math.round(bh / 17)),
     small = { w: Math.ceil(cw / half), h: Math.ceil(ch / half) };
   const smallOf = r => {
@@ -731,7 +847,21 @@ export function custom(m, images, tags = null) {
     steals: m.nature?.steals ?? 0.2,
     pranks: { ...m.nature?.starts },
     sayings: m.sayings?.length ? m.sayings : ['…'],
-    secrets: eggs.map(x => ({ ...what(x), ...keep(x, 'id', 'name', 'hint', 'on', 'level'), ...(x.wear && { wear: [x.wear] }) })),
+    secrets: eggs.map(x => ({
+      ...what(x),
+      /* what the others play with when they walk into it: its first animation */
+      ...(x.steps && { like: firstOf(x.steps) }),
+      ...(x.stolen && {
+        stolen: {
+          ...keep(x.stolen, 'nice'),
+          by: x.stolen.by || 'anyone',
+          often: x.stolen.often ?? 0.5,
+          play: (s, g) => run(s, x.stolen.steps, s.pet, g),
+        },
+      }),
+      ...keep(x, 'id', 'name', 'hint', 'on', 'level'),
+      ...(x.wear && { wear: [x.wear] }),
+    })),
     crowd: Object.fromEntries(eggs.filter(x => x.others).map(x => [x.id, x.others])),
     acts: (m.tricks || []).map(x => ({ id: x.id, name: x.name, ...what(x) })),
     scenes: (m.together || []).map(x => ({
@@ -747,6 +877,15 @@ export function custom(m, images, tags = null) {
     })),
     achievements: m.achievements || [],
     ...(hang && { hang }),
+    sounds: { ...voice, cues, soft: daily, ends },
+    placed,
+    hands,
+    ...(band && { stand: [band.at === 'hand' ? 0 : band.shots[0].w, 0] }),
+    ...(m.outfits?.some(x => x.hero) && { costume: m.outfits.find(x => x.hero).id }),
+    /* it falls over, and slides on lying there */
+    ...((missing.includes('slip') || A.slip?.once) && {
+      glide: missing.includes('slip') ? LYING : [length('slip') - 1, length('slip')],
+    }),
     ...(m.outfits?.length && {
       slots: Object.fromEntries(['head', 'neck', 'hand', 'full'].map(q => [q, named(m.outfits, q)]).filter(q => q[1].length)),
     }),

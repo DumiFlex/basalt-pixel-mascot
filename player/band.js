@@ -82,38 +82,54 @@ const HONK = [62, 67, 2.4];
 export const SUNG = TUNE.map(([i, n, d]) => (i % 16 ? [i, n - 12, d] : [i + 1, n - 12, d - 1]));
 /* play: how it sounds; own: what it plays when somebody else has the tune; up: where the tune sits on it */
 const WITH = {
-  bruno: { play: trumpet, own: every([[0, 6, 1, 12], [6, 4, 2, 12], [10, 5, 1, 12]]), up: 0, loud: 0.56 }, // prettier-ignore
-  cobble: { play: guitar, own: every([[0, 2, 0, -12], [3, 2, 0, -12], [6, 2, 2, -12], [8, 3, 0, -12], [11, 2, 2, -12], [14, 2, 1, -12]]), up: 0, loud: 0.6 }, // prettier-ignore
-  nimbo: { play: keys, own: strum([2, 6, 10, 14], 1.4), up: 0, loud: 0.68 },
-  rollo: { play: marimba, own: every([[0, 1, 0], [2, 1, 1], [3, 1, 2], [5, 1, 1], [6, 1, 0], [8, 1, 2], [10, 1, 1], [11, 1, 0], [13, 1, 1], [14, 1, 2]].map(([i, d, n]) => [i, d, n, 12])), up: 12, loud: 0.62 }, // prettier-ignore
-  moby: { play: tuba, own: every([[0, 3, -1], [3, 2, -1], [6, 2, -1, 12], [8, 3, -1, 7], [11, 2, -1], [14, 2, -1, 12]]), up: -24, loud: 0.75 }, // prettier-ignore
-  brick: { loud: 1 },
-  gus: { play: beak, own: [], up: 0, loud: 1.3 },
+  trumpet: { play: trumpet, own: every([[0, 6, 1, 12], [6, 4, 2, 12], [10, 5, 1, 12]]), up: 0, loud: 0.56 }, // prettier-ignore
+  guitar: { play: guitar, own: every([[0, 2, 0, -12], [3, 2, 0, -12], [6, 2, 2, -12], [8, 3, 0, -12], [11, 2, 2, -12], [14, 2, 1, -12]]), up: 0, loud: 0.6 }, // prettier-ignore
+  keys: { play: keys, own: strum([2, 6, 10, 14], 1.4), up: 0, loud: 0.68 },
+  marimba: { play: marimba, own: every([[0, 1, 0], [2, 1, 1], [3, 1, 2], [5, 1, 1], [6, 1, 0], [8, 1, 2], [10, 1, 1], [11, 1, 0], [13, 1, 1], [14, 1, 2]].map(([i, d, n]) => [i, d, n, 12])), up: 12, loud: 0.62 }, // prettier-ignore
+  tuba: { play: tuba, own: every([[0, 3, -1], [3, 2, -1], [6, 2, -1, 12], [8, 3, -1, 7], [11, 2, -1], [14, 2, -1, 12]]), up: -24, loud: 0.75 }, // prettier-ignore
+  drums: { loud: 1 },
+  microphone: { loud: 1.3 },
 };
-/* one of them who isn't known here: long notes in its own voice, or a hum */
+/* who has which. A mascot somebody made says it itself (`plays` in its sounds) */
+const PLAYS = {
+  bruno: 'trumpet',
+  cobble: 'guitar',
+  nimbo: 'keys',
+  rollo: 'marimba',
+  moby: 'tuba',
+  brick: 'drums',
+  gus: 'microphone',
+};
+export const INSTRUMENTS = Object.keys(WITH);
+/* `who` is everywhere one of our mascots, or an instrument */
+const played = who => PLAYS[who] || who;
+export const sings = who => played(who) === 'microphone';
+/* one who has none of those: long notes in its own voice, or a hum */
 const guest = sing => ({
   play: (k, at, d, n) => [sing(k, n, d)].flat(3).map(c => ({ ...c, at: c.at + at })),
   own: every([[0, 7, 0], [8, 6, 2]]), // prettier-ignore
   up: 0,
   loud: 0.6,
 });
-const LEADS = ['bruno', 'cobble', 'nimbo', 'rollo', 'gus', 'moby'];
+const LEADS = ['trumpet', 'guitar', 'keys', 'marimba', 'microphone', 'tuba'];
 
 /* who of these has the tune */
-export const leadOf = ids => LEADS.find(id => ids.includes(id)) ?? ids[0];
+export const leadOf = l => LEADS.map(i => l.find(who => played(who) === i)).find(Boolean) ?? l[0];
 /* The whole round of one of them, as sounds for mix(). kit is the one of sound.js, sing its voice */
-export function partOf(k, id, lead, sing) {
-  if (id === 'brick') return kit(k);
-  const w = WITH[id] || guest(sing),
-    singer = id === 'gus',
-    notes = singer ? SUNG : lead ? TUNE.map(([i, n, d]) => [i, n + w.up, d]) : w.own;
+export function partOf(k, who, lead, sing) {
+  const i = played(who);
+  if (i === 'drums') return kit(k);
+  const goose = who === 'gus',
+    singer = i === 'microphone',
+    w = goose ? { play: beak } : (!singer && WITH[i]) || guest(sing),
+    notes = singer ? SUNG : lead ? TUNE.map(([at, n, d]) => [at, n + w.up, d]) : w.own;
   return [
     ...notes.filter(([i]) => i < STOP).map(([i, n, d]) => w.play(k, i * STEP, Math.min(d, STOP - i) * STEP * 0.94, n)),
-    ...(singer ? w.play(k, HONK[0] * STEP, HONK[2] * STEP, HONK[1], true) : []),
+    ...(goose ? w.play(k, HONK[0] * STEP, HONK[2] * STEP, HONK[1], true) : []),
   ];
 }
 /* who has the tune is a little louder, unless somebody sings it */
-export const loudOf = (id, lead, sung) => (WITH[id]?.loud ?? 0.6) + (lead && !sung ? 0.15 : 0);
+export const loudOf = (who, lead, sung) => (WITH[played(who)]?.loud ?? 0.6) + (lead && !sung ? 0.15 : 0);
 /* cut to length, and what still rings at the end is heard at the beginning of the next round */
 export const loop = (x, rate) => {
   const n = Math.round(ROUND * rate),

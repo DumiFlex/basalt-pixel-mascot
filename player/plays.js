@@ -10,6 +10,7 @@ import { paint } from './animator.js';
 import { BALL, BALL_SIZE } from './things.js';
 import { ROUND } from './band.js';
 import { cheater, referee, sulks } from './referee.js';
+import { sings } from './band.js';
 import { carolFor } from './carol.js';
 import { carried } from './order.js';
 
@@ -40,6 +41,8 @@ const teller = (s, l) => {
   return (p, fn, most) =>
     p === s.pet ? (line = line.then(() => s._(fn(p)))) : (l.find(g => g.pet === p)?.do(fn, most) ?? Promise.resolve());
 };
+/* how high each of them talks, for the parts of the carol */
+export const heights = l => Object.fromEntries(l.map(q => [q.pack.id, q.pack.sounds?.tone]));
 const everyone = (s, l) => [s.pet, ...l.map(g => g.pet)];
 /* What their instruments need in front of them and behind them, in drawn pixels */
 const STAND = { gus: [16, 0], moby: [24, 0], rollo: [10, 0], cobble: [9, 0], brick: [6, 16], bruno: [2, 0] };
@@ -51,7 +54,7 @@ const lineUp = (all, singer, { x0, x1 }, u) => {
   if (singer) row.splice(mid, 0, singer);
   const dirs = new Map(row.map((q, i) => [q, i < mid || (q === singer && row.length > 1) ? 1 : -1])),
     parts = row.map(q => {
-      const [front, back] = STAND[q.pack.id] || [0, 0],
+      const [front, back] = STAND[q.pack.id] || q.pack.stand || [0, 0],
         [a, b] = dirs.get(q) > 0 ? [back, front] : [front, back];
       return [q, q.half * 1.15 + a * u, q.half * 1.15 + b * u];
     }),
@@ -1209,7 +1212,7 @@ export const PLAYS = {
         u = s.u,
         tell = teller(s, l),
         all = everyone(s, l),
-        singer = all.find(q => has(q, 'mic')),
+        singer = all.find(q => has(q, 'mic')) || all.find(q => sings(q.pack.sounds?.plays)),
         others = mix(all).filter(q => q !== singer);
       /* the parts are made while they find their places */
       const tuning = Promise.resolve(s.world.sounds.jam?.(all));
@@ -1227,7 +1230,7 @@ export const PLAYS = {
       s.shade(0.45);
       const music = await s._(tuning);
       await ready;
-      if (singer) await tell(singer, async x => (await x.act('mic'), wait(x)));
+      if (singer && has(singer, 'mic')) await tell(singer, async x => (await x.act('mic'), wait(x)));
       else await s.wait(900);
 
       const BAR = (ROUND * 1000) / 4,
@@ -1248,7 +1251,8 @@ export const PLAYS = {
       /* a new one every bar */
       for (let i = 0; i < others.length; i++) {
         await bar(i, others[i]);
-        if (early && singer && i === Math.min(1, others.length - 1)) tell(singer, async x => (await x.act('early'), wait(x)));
+        if (early && singer && has(singer, 'early') && i === Math.min(1, others.length - 1))
+          tell(singer, async x => (await x.act('early'), wait(x)));
       }
       /* the song begins with the next round, but not before he is done being embarrassed */
       let sung = Math.ceil((others.length + (early ? 1 : 0)) / 4) * 4;
@@ -1259,7 +1263,7 @@ export const PLAYS = {
       playing.clear();
       for (const q of others) tell(q, wait);
       /* he had the last word, and he knows it */
-      const drop = singer && tell(singer, x => x.act('micdrop'));
+      const drop = singer && tell(singer, x => x.act(has(x, 'micdrop') ? 'micdrop' : 'done'), 7000);
       music?.stop(); // only now, or they would play on alone
       await s.wait(singer ? 3000 : 400);
       s.sound('tada');
@@ -1301,7 +1305,10 @@ export const PLAYS = {
           x.loop(x.pick('quiet'));
         });
       await s.wait(1100);
-      const song = carolFor(all.map(q => q.pack.id)),
+      const song = carolFor(
+          all.map(q => q.pack.id),
+          heights(all),
+        ),
         music = Promise.resolve(s.world.sounds.sing?.(all));
       s.risks.push(() => music.then(m => m?.stop())); // when it is over, or somebody interrupts it
       await s._(music);

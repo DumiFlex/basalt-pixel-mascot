@@ -5,6 +5,8 @@
    whatever is wrong is in `problems` as { at: 'animations.walk.row', text, level: 'error' | 'tip' }. An error means it
    can't move in, a tip that something is left out. */
 import { SEASONS, RARITY } from './rules.js';
+import { INSTRUMENTS } from './band.js';
+import { VOICES, WORDS } from './voices.js';
 
 export const FORMAT = 1;
 export const LIMITS = {
@@ -54,6 +56,8 @@ export const STATES = {
   party: 'Dances with the others',
   scared: 'Gets a fright',
   sing: 'Sings along with the others',
+  music: 'Plays its instrument. Without it: stands there with the one it `plays`',
+  ready: 'Waits with its instrument until it is its turn',
   faint: 'Falls over and stays there',
   revive: 'Gets up again',
   leap: 'Crouches and jumps',
@@ -61,6 +65,18 @@ export const STATES = {
   slip: 'Slips on ice',
   shout: 'Makes a noise',
   snubbed: 'Is offended',
+  take: 'Takes something in its hand',
+  peek: 'Looks in from the side of the page',
+  bedtime: 'Goes to bed',
+  goodbye: 'Leaves for good',
+  takeoff: 'Runs up before it flies',
+  snowy: 'Something it only does in winter',
+  wet: 'Somebody poured water on it',
+  catch: 'Stands in goal, or catches something',
+  robbed: 'Somebody took its thing',
+  pour: 'Pours water on somebody from above, for `soak`',
+  block: 'Stands in the way with its arms out, for `block`',
+  snip: 'Cuts or pulls a cable, for `unplug`',
 };
 /* names with a meaning that are not one of those: used for several, or for moving about */
 export const GROUPS = {
@@ -99,6 +115,74 @@ export const MOTIONS = {
 };
 /* pictures that are there without drawing them */
 export const PICTURES = ['gift', 'flower', 'egg', 'cookie', 'apple', 'heart', 'star', 'note', 'drop', 'snowball'];
+/* what can be heard besides the voice, whoever does it */
+export const NOISES = {
+  step: 'A foot comes down',
+  patter: 'Little feet, quickly',
+  gallop: 'A few heavy steps',
+  hop: 'Jumps off',
+  boing: 'Bounces',
+  thump: 'Something heavy lands',
+  knock: 'Knocks',
+  pop: 'Pops up or out',
+  whoosh: 'Something quick goes by',
+  flap: 'Wings',
+  slide: 'Slides or drops, whistling',
+  gulp: 'Swallows',
+  slurp: 'Drinks',
+  tummy: 'An empty stomach',
+  snore: 'Asleep',
+  giggle: 'Giggles in its own voice',
+  squeak: 'Squeaks in its own voice',
+  splash: 'Water',
+  drip: 'One drop',
+  bubbles: 'Under water',
+  waves: 'The sea',
+  wind: 'Wind',
+  rustle: 'Leaves or paper',
+  page: 'Turns a page',
+  scribble: 'Writes by hand',
+  key: 'One key',
+  keys: 'Typing',
+  tick: 'A clock',
+  camera: 'Takes a picture',
+  bell: 'A small bell',
+  gong: 'A large one',
+  clink: 'Glass',
+  clang: 'Metal',
+  twinkle: 'Something magic',
+  coin: 'A coin',
+  levelup: 'A new level',
+  fanfare: 'Ta-da, on trumpets',
+  tada: 'Look at that',
+  lose: 'Didn’t work',
+  aww: 'What a pity',
+  crowd: 'People cheer',
+  boo: 'People don’t',
+  whistle: 'Whistles after somebody',
+  drum: 'A few beats',
+  drumroll: 'What is it going to be?',
+  crack: 'Something breaks',
+  crumble: 'And falls apart',
+  boom: 'An explosion',
+  fire: 'Fire',
+  crackle: 'A small one',
+  laser: 'Pew',
+  saber: 'A sword made of light',
+  ufo: 'Not from here',
+  engine: 'An engine',
+  horn: 'A car',
+  creak: 'An old door',
+  scrape: 'Something is pushed along',
+  splat: 'Something soft hits a wall',
+  snow: 'Steps in the snow',
+  ice: 'Skates',
+  buzz: 'A bee',
+  moo: 'A cow',
+  baa: 'A sheep',
+};
+/* whole tunes, for a step and for coming in when it steals the show */
+export const TUNES = ['heroic', 'funk', 'techno', 'surfrock', 'riff', 'waltz', 'ditty', 'west', 'lullaby', 'suspense', 'organ', 'strings', 'spy', 'march', 'monster', 'shanty', 'banana', 'disco', 'lofi', 'romance', 'savanna', 'montage', 'temple', 'bossa', 'news', 'musicbox', 'toccata', 'opera', 'desert', 'magicshow', 'chase', 'arcade', 'accordion', 'dojo', 'space', 'tiptoe', 'choir', 'island', 'ragtime', 'snowtune', 'showdown']; // prettier-ignore
 const PLACES = {
   them: 'Beside the other one',
   'on-them': 'On top of the other one',
@@ -195,7 +279,11 @@ const word = (list, more = '') => ({
   check: (v, at, c) =>
     typeof v === 'string' && list.includes(v)
       ? v
-      : bad(c, at, `can't be ${show(v)}${maybe(v, list) || `. It has to be one of: ${list.join(', ')}`}`),
+      : bad(
+          c,
+          at,
+          `can't be ${show(v)}${maybe(v, list) || (list.length > 30 ? '. The guide has a list of them' : `. It has to be one of: ${list.join(', ')}`)}`,
+        ),
   schema: () => ({ enum: list }),
   says: more || list.map(x => `\`${x}\``).join(' '),
 });
@@ -320,6 +408,8 @@ const who = [word(['me', 'them']), '`them` is the other one in a scene. Without 
 const place = either([isNumber, number(-400, 400)], [isText, word(Object.keys(PLACES))]);
 const picture = { ...id, says: 'name of a picture' };
 const what = { ...id, says: 'name of an animation or a state' };
+export const HEARD = [...WORDS, ...Object.keys(NOISES)];
+const heard = word(HEARD, 'a word of its voice or a noise');
 const cond = object(
   {
     level: [whole(1, 20), 'From this level on'],
@@ -398,6 +488,12 @@ export const STEPS = {
     count: [whole(1, 5), 'How many'],
     ms: [whole(500, 15000), 'How long they stay'],
   }),
+  sound: step('Makes a noise. For what belongs to a drawing, use `sounds` of that animation', {
+    what: [word([...HEARD, ...TUNES], 'a word of its voice, a noise or a tune'), 'What is heard', true],
+    pitch: [number(0.5, 2), 'Higher or lower, 1 is normal'],
+    loud: [number(0.1, 1), 'How loud. 0.8 without it'],
+    who,
+  }),
   everybody: step('All who are free join in', { what: [word(['party', 'race', 'heroes', 'snow']), 'What they do', true] }),
   repeat: step('Does some steps several times', { times: [whole(1, 20), 'How often', true], steps: [steps, 'What', true] }),
   all: step('Does several steps at the same time', { steps: [steps, 'What', true] }),
@@ -421,6 +517,11 @@ const point = some(2, number(-64, 512), 'two numbers like [24, 45]'),
     schema: () => ({ type: 'string', pattern: '\\.(png|webp)$' }),
     says: 'name of a .png or .webp',
   };
+/* the number of a picture, as the name of a field */
+const nth = (v, at, c) =>
+  /^(0|[1-9]\d{0,2})$/.test(v)
+    ? v
+    : bad(c, at, `should be the number of a picture like "3", the first one is "0", not ${show(v)}`);
 const animation = object(
   {
     row: [whole(0, 200), 'Which row of the sheet, the top one is 0'],
@@ -443,6 +544,10 @@ const animation = object(
     ],
     neck: [either([isOff, off], [Array.isArray, list(point, 120, 1)]), 'The same for what goes round the neck'],
     hand: [either([isOff, off], [Array.isArray, list(point, 120, 1)]), 'The same for what it holds'],
+    sounds: [
+      either([isOff, off], [() => true, map(heard, 60, { ...whole(0, 119), check: nth })]),
+      'What is heard on which picture, the first one is 0: `{ "0": "step", "3": "happy" }`. Without it they are put where the mouth opens and the feet come down. `false`: silent',
+    ],
   },
   'an animation',
 );
@@ -459,6 +564,24 @@ const egg = {
   steps: [steps, 'Or several steps'],
 };
 const TIE = ['anyone', 'everybody', 'one-that-flies', 'one-that-hangs', 'a-heavy-one', 'a-light-one'];
+/* what it can start, as `pranks` in the packs of the others */
+const GAMES = {
+  chase: 'runs after somebody',
+  wake: 'wakes whoever sleeps',
+  fish: 'steals a fish',
+  lullaby: 'sings somebody to sleep',
+  tower: 'they stand on each other',
+  campfire: 'lights a fire',
+  fountain: 'plays in the water',
+  bath: 'takes a bath with somebody',
+  ride: 'gives them a ride',
+  hat: 'takes a hat',
+  shock: 'rubs its feet and gives somebody a shock',
+  soak: 'pours water on somebody, with an animation `pour`',
+  block: 'stands in the way, with an animation `block`',
+  unplug: 'cuts a cable, with an animation `snip`',
+};
+const NEEDS = { soak: 'pour', block: 'block', unplug: 'snip' };
 const EVENTS = {
   done: 'an answer is finished',
   failed: 'something went wrong',
@@ -570,6 +693,27 @@ export const MASCOT = object(
       ),
       `Small pictures for things, food and outfits. Always there: ${PICTURES.join(', ')}`,
     ],
+    sound: [
+      object(
+        {
+          voice: [
+            word([...Object.keys(VOICES), 'none']),
+            `How it talks: ${Object.entries(VOICES)
+              .map(([k, v]) => `\`${k}\` ${v.about[0].toLowerCase()}${v.about.slice(1)}`)
+              .join('; ')}; \`none\` only makes noises. Without it, it gets one of them`,
+          ],
+          pitch: [number(-12, 12), 'Half tones higher, or lower with a minus. 12 is twice as high'],
+          speed: [number(0.6, 1.7), 'How fast it talks, 1 is normal'],
+          plays: [
+            word([...INSTRUMENTS, 'voice']),
+            'Its instrument when they are a band. `microphone`: it is the singer. `voice` without it: it hums along',
+          ],
+          enters: [word(TUNES), 'The tune when it walks in and steals the show'],
+        },
+        'its sound',
+      ),
+      'What it sounds like. People switch sounds on in the settings',
+    ],
     nature: [
       object(
         {
@@ -580,12 +724,10 @@ export const MASCOT = object(
           chased: [word(['run', 'ignore', 'hide', 'hit-back']), 'What it does when somebody chases it'],
           steals: [number(0, 1), 'How often it walks off with somebody else’s thing'],
           starts: [
-            map(
-              whole(0, 5),
-              12,
-              word(['chase', 'wake', 'fish', 'lullaby', 'tower', 'campfire', 'fountain', 'bath', 'ride', 'hat'], 'a game'),
-            ),
-            'What it likes to start with the others, 1 to 5: `chase` `wake` `fish` `lullaby` `tower` `campfire` `fountain` `bath` `ride` `hat`',
+            map(whole(0, 5), 16, word(Object.keys(GAMES), 'a game')),
+            `What it likes to start with the others, 1 to 5: ${Object.entries(GAMES)
+              .map(([k, v]) => `\`${k}\` ${v}`)
+              .join(', ')}`,
           ],
         },
         'its nature',
@@ -618,6 +760,7 @@ export const MASCOT = object(
           picture: [picture, 'The hat, scarf or stick'],
           pin: [point, 'The spot of that picture which sits on the head, neck or hand'],
           behind: [yes, 'Behind the body, such as a cape'],
+          hero: [yes, 'Its costume when they are heroes'],
           sheet: [file, 'For `full`: the whole sheet again in other clothes, laid out the same'],
           auto: [yes, '`false`: it doesn’t put this on by itself in its season'],
           ...shop,
@@ -649,6 +792,34 @@ export const MASCOT = object(
           level: [whole(1, 20), 'From this level on'],
           wear: [id, 'Only with this outfit on'],
           others: [word(['scared', 'laugh', 'dance']), 'How the others take it. They watch without it'],
+          stolen: [
+            object(
+              {
+                by: [
+                  {
+                    check: (v, at, c) =>
+                      (TIE.includes(v) && v !== 'everybody') || goodId(v)
+                        ? v
+                        : bad(
+                            c,
+                            at,
+                            `should be ${TIE.filter(x => x !== 'everybody').join(', ')}, or the name of a mascot, not ${show(v)}`,
+                          ),
+                    schema: () => ({ type: 'string' }),
+                    says: `${TIE.filter(x => x !== 'everybody')
+                      .map(x => `\`${x}\``)
+                      .join(' ')}, or the id of a mascot`,
+                  },
+                  'Who can. `anyone` without it',
+                ],
+                often: [number(0, 1), 'How often somebody does, when somebody is there. 0.5 without it'],
+                nice: [yes, 'It doesn’t mind'],
+                steps: [steps, 'What happens instead. `them` is who steals it', true],
+              },
+              'another ending',
+            ),
+            'Another ending: somebody walks in and steals the show',
+          ],
         }),
         60,
       ),
@@ -776,6 +947,9 @@ export function check(raw, { taken = [], known = [], aseprite = false } = {}) {
     if (a.fps && a.times) tip(c, `${p}.fps`, 'does nothing beside "times"');
     if (l && a.times && a.times.length !== l && a.times.length !== 1)
       bad(c, `${p}.times`, `has ${a.times.length} entries, but there are ${l} pictures`);
+    const most = l ? l - 1 : 119,
+      late = Object.keys(a.sounds || {}).find(i => i > most);
+    if (late) tip(c, `${p}.sounds.${late}`, `is never heard, the last picture is ${most}`);
     if (l && (a.intro || 0) + (a.outro || 0) >= l)
       bad(c, `${p}.intro`, 'and outro leave nothing in between that could go on and on');
     if (!Object.hasOwn(STATES, n) && !Object.hasOwn(GROUPS, n) && !a.for) a.own = true;
@@ -852,6 +1026,9 @@ export function check(raw, { taken = [], known = [], aseprite = false } = {}) {
   m.secrets?.forEach((x, i) => {
     act(x, `secrets[${i}]`, !x.on);
     outfit(x.wear, `secrets[${i}].wear`);
+    if (x.stolen?.by === m.id) bad(c, `secrets[${i}].stolen.by`, 'is the mascot itself');
+    if (x.stolen) run(x.stolen.steps, `secrets[${i}].stolen.steps`, true);
+    if (x.stolen && x.on) tip(c, `secrets[${i}].stolen`, 'does nothing: this one happens when you throw it');
   });
   m.tricks?.forEach((x, i) => act(x, `tricks[${i}]`));
   m.when?.forEach((x, i) => {
@@ -879,6 +1056,9 @@ export function check(raw, { taken = [], known = [], aseprite = false } = {}) {
       y => m.secrets?.some(s => s.id === y) || bad(c, `achievements[${i}].when.secretsOf`, `there is no easter egg "${y}"`),
     ),
   );
+  for (const k of Object.keys(m.nature?.starts || {}))
+    if (NEEDS[k] && !A[NEEDS[k]] && !Object.values(A).some(a => a.for?.includes(NEEDS[k])) && !aseprite)
+      tip(c, `nature.starts.${k}`, `needs an animation "${NEEDS[k]}". Without one it never starts it`);
   if (m.nature?.flies && !A.fly && !aseprite) bad(c, 'nature.flies', 'needs an animation "fly"');
   if (m.things?.some(x => x.says) && !m.sayings?.length) bad(c, 'sayings', 'is missing: one of the things says something');
   const files = [
@@ -891,6 +1071,18 @@ export function check(raw, { taken = [], known = [], aseprite = false } = {}) {
   return { mascot: c.problems.some(p => p.level === 'error') ? null : m, files, problems: c.problems, draft: m };
 }
 
+const SPOKEN = {
+  hello: 'Hello',
+  happy: 'That went well',
+  sad: 'That didn’t',
+  scared: 'A fright',
+  yawn: 'Tired',
+  hm: 'Let me think',
+  laugh: 'Funny',
+  angry: 'Not funny',
+  effort: 'Something heavy',
+  call: 'Over here!',
+};
 /* the whole format as tables, for the guide: [{ id, title, about, rows: [{ name, need, says, about }] }]. Backticks are code */
 export function tables() {
   const seen = new Set(),
@@ -927,6 +1119,9 @@ export function tables() {
     'An animation with one of these names, or with it in its `for`, plays then. All are optional.',
     STATES,
   );
+  names('voice', 'Words of its voice', 'For `sounds` and the step `sound`.', SPOKEN);
+  names('noises', 'Noises', 'For the same. They sound alike whoever makes them.', NOISES);
+  names('tunes', 'Tunes', '', { enters: `And for the step \`sound\`: ${TUNES.map(x => `\`${x}\``).join(' ')}` });
   names(
     'groups',
     'Names for several moments',

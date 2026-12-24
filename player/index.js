@@ -33,7 +33,9 @@ export {
   putOn,
 } from './rules.js';
 /* mascots people make themselves */
-export { LIMITS, FORMAT, GROUPS, STATES, check, schema, tables } from './format.js';
+export { LIMITS, FORMAT, GROUPS, NOISES, STATES, TUNES, check, schema, tables } from './format.js';
+export { VOICES, WORDS } from './voices.js';
+export { INSTRUMENTS } from './band.js';
 export { custom } from './custom.js';
-export { open } from './open.js';
+export { edit, open, written } from './open.js';
 export { createShelf } from './shelf.js';
