@@ -23,7 +23,7 @@
 - What they say to each other is always in a speech bubble now, and bubbles keep off faces and off each other. Only noises are loose letters.
 - They call each other by the names you gave them, in every scene, secret and achievement.
 - The little ones walk behind their mascot and go round it when it turns, so nobody runs into anybody.
-- Whoever loses something has it first: Moby lands the fish before anybody takes it. The bucket hangs by its handle, and Moby's fountain comes out of the right place.
+- Whoever loses something has it first: Moby lands the fish before anybody takes it. The bucket hangs by its handle, and whatever Moby juggles sits on the same fountain he blows by himself.
 - Somebody cuts the spy's wire, and everybody looks at the wrong one.
 - Whoever stands by takes part: they look, warn, wince, point and laugh, each in their own way.
 - Mascots of your own can do what ours do: ten ready-made voices to choose from, higher or faster if you like, sounds that find their place on your pictures, an instrument and a part in the band and the carol, a costume when they are heroes, and endings of their own when somebody steals the show in their easter eggs.

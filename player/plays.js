@@ -289,91 +289,133 @@ export const crown = p => {
   return h ? { x: h.dx, y: h.dy } : { x: 0, y: p.pack.body.h };
 };
 
-/* A tall jet out of the blowhole, `blow` in the pack: water like in his own drawings, narrow where it leaves him behind the
-   edge of his back, wider and foaming where it tips over. level 0 to 1 is how much of its H pixels it reaches */
-/* what he does under it: his shower, without the small jet of his own */
-export const spouts = p => (p.pack.anims.shower ? p.loop('shower', { dry: 1 }) : p.loop(p.pick('party')));
+/* ---- a fountain somebody or something sits on ----
+   Moby blows it himself: the water is part of his own drawing (`fountain` in the pack names the animation), only as high as
+   the scene wants it, and the drawing says where the top is. For who has no water of its own the same fountain comes up from
+   behind its back. level 0 to 1 is how much of its height it reaches, FULL is that in fountains of Moby's (22 pixels) */
+const FULL = 1.35;
 const WATER = { edge: '#2a63b8', dark: '#4aa8f0', mid: '#8fd6ff', light: '#ffffff' };
-export const jet = (s, p, H) => {
+export const jet = (s, p) => {
   const u = s.u,
-    W = 41,
-    M = W >> 1,
-    CAP = 6;
-  H = Math.round(H);
-  const T = H + CAP + 12;
-  let frame = 0,
-    last = '';
-  const draw = h => {
-    const px = new Array(W * T).fill(null),
-      top = T - 1 - h,
-      set = (x, y, c) => {
-        if (x >= 0 && x < W && y >= 0 && y < T) px[y * W + x] = c;
-      },
-      /* it leans a little this way and that, more so further up */
-      mid = j => M + Math.sin(j * 0.11 - frame * 0.42) * 1.6 * Math.min(1, j / 24);
-    for (let j = 0; j <= h; j++) {
-      const c = mid(j),
-        r = 1.6 + 2 * (j / H) + 0.6 * Math.sin(j * 0.6 - frame * 1.5),
-        [a, b] = [Math.round(c - r), Math.round(c + r)],
-        run = (((j - frame * 2) % 11) + 11) % 11; // streaks that shoot up in it
-      for (let x = a; x <= b; x++)
-        set(x, T - 1 - j, x === b ? WATER.dark : x === Math.round(c) - 1 && run < 6 ? WATER.light : WATER.mid);
-    }
-    /* the head: it wells up in the middle and curls over on both sides, in lumps that never stay the same */
-    const k = Math.min(1, h / 14),
-      c = Math.round(mid(h)),
-      R = 13 * k;
-    if (k > 0.2)
-      for (let x = -Math.floor(R); x <= R; x++) {
-        const e = Math.abs(x) / R,
-          lump = Math.sin(x * 0.9 + frame * 0.8) * 0.8 + Math.sin(x * 0.45 - frame * 0.5) * 0.7,
-          a = Math.round(top + (e * e * 8 - CAP) * k - lump),
-          b = Math.round(top + (e < 0.35 ? 3 : 5 + 5 * Math.sin((e - 0.35) * 3.4) + Math.sin(x * 1.7 + frame) * 1.2) * k);
-        for (let y = a; y <= b; y++)
-          set(c + x, y, y < a + 2 + (lump > 0.5 ? 1 : 0) ? WATER.light : y >= b - 1 ? WATER.dark : WATER.mid);
-      }
-    /* and a dark line around all of it, as everything here has */
-    const out = px.slice();
-    px.forEach((v, i) => {
-      if (v) return;
-      const x = i % W;
-      if ((x && px[i - 1]) || (x < W - 1 && px[i + 1]) || px[i - W] || px[i + W]) out[i] = WATER.edge;
-    });
-    return out;
-  };
-  const [bx, by] = p.pack.blow || [0, (back(p) * 0.92) / p.cell],
-    middle = () => p.x + p.dir * bx * p.cell,
-    foot = () => p.y - by * p.cell,
-    col = s.prop({ w: W, h: T, px: draw(0) }, p.x, p.y, '', { of: p, behind: true }),
-    it = { level: 0, middle, foot, top: () => foot() - it.level * H * u, away: () => ((it.level = 0), col.away(0)) };
-  s.every(80, () => frame++);
+    own = p.pack.fountain,
+    flow = { sp: 0, at: null },
+    t0 = now(),
+    it = { level: 0 },
+    /* it is never quite still, and what sits on it goes along */
+    high = () => Math.max(0, it.level * (FULL + 0.11 * Math.sin((now() - t0) / 230) + 0.05 * Math.sin((now() - t0) / 97))),
+    side = () => (p.mirrored ? -1 : 1) * p.cell,
+    back_ = back(p) * 0.92;
+  it.middle = () => p.x + (flow.at ? flow.at[0] * side() : 0);
+  it.foot = () => p.y - (flow.at ? flow.at[1] * p.cell : back_);
+  it.top = () => p.y - (flow.at ? flow.at[2] * p.cell : back_ + (22 * high() + 3) * u);
+  /* what p does under it */
+  it.blow = () => (own ? p.loop(own, { flow }) : p.loop(p.pick('party')));
+  it.away = () => (it.level = 0);
   s.tick(() => {
-    const h = Math.round(it.level * H),
-      key = `${h} ${frame}`;
-    col.el.style.visibility = h < 2 ? 'hidden' : '';
-    if (key !== last && h > 1) paint(col.el, W, T, draw(h));
-    last = key;
-    col.at(middle(), foot());
+    flow.sp = high();
     return true;
   });
-  /* what tips over comes down on both sides of him */
-  let d = 1;
-  s.every(70, () => {
-    if (it.level < 0.05) return;
-    d = -d;
-    const y = it.top();
-    s.bit(middle() + d * rnd(7, 10) * u, y + rnd(0, 5) * u, {
-      color: one([WATER.dark, WATER.mid, WATER.light]),
-      size: one([1, 2, 2]) * u,
-      ms: 520 + it.level * 260,
-      to: [
-        [d * rnd(3, 6) * u, rnd(2, 6) * u],
-        [d * rnd(6, 12) * u, (p.y - y) * 0.45],
-        [d * rnd(8, 17) * u, p.y - y - 4 * u, 0.4],
-      ],
-    });
-  });
+  if (!own) spray(s, p, it, high, () => p.y - back_);
   return it;
+};
+/* Moby's fountain once more, point for point, as a thing of its own */
+const spray = (s, p, it, high, foot) => {
+  const W = 41,
+    M = W >> 1,
+    T = 52,
+    G = T - 10;
+  let f = 0;
+  const draw = k => {
+    const on = new Uint8Array(W * T),
+      h = Math.round(22 * k),
+      top = G - h,
+      q = Math.min(1, h / 9),
+      get = (x, y) => x >= 0 && y >= 0 && x < W && y < T && on[y * W + x],
+      set = (x, y) => {
+        if (x >= 0 && y >= 0 && x < W && y < T) on[y * W + x] = 1;
+      };
+    for (let j = 0; j <= h; j++) {
+      const r = 1.5 + (j < 3 ? 0.6 : 0) + 0.5 * Math.sin((j + f * 1.6) * 0.8),
+        wide = Math.max(2, Math.round(r * 2));
+      for (let i = 0; i < wide; i++) set(Math.round(M - r) + i, G - j);
+    }
+    /* the cap: a round line through these points */
+    const P = [
+        [-7, 3.5],
+        [-5, -1.4],
+        [0, -3.4],
+        [5, -1.4],
+        [7, 3.5],
+        [3, 1.6],
+        [0, 2.8],
+        [-3, 1.6],
+      ].map(([x, y], i) => [M + x * q, top + y * q + (i === 2 ? Math.sin(f / 2) * 0.7 : 0)]),
+      line = P.flatMap((_, i) => {
+        const [a, b, c, d] = [7, 0, 1, 2].map(n => P[(i + n) % 8]);
+        return Array.from({ length: 10 }, (_, n) =>
+          [0, 1].map(
+            z =>
+              0.5 *
+              (2 * b[z] +
+                (c[z] - a[z]) * (n / 10) +
+                (2 * a[z] - 5 * b[z] + 4 * c[z] - d[z]) * (n / 10) ** 2 +
+                (3 * b[z] - a[z] - 3 * c[z] + d[z]) * (n / 10) ** 3),
+          ),
+        );
+      });
+    for (let y = 0; y < T; y++)
+      for (let x = 0; x < W; x++) {
+        let inside = false;
+        line.forEach(([x1, y1], i) => {
+          const [x2, y2] = line[(i + 1) % line.length];
+          if (y1 > y !== y2 > y && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1) inside = !inside;
+        });
+        if (inside) set(x, y);
+      }
+    const px = new Array(W * T).fill(null),
+      dot = (x, y, c) => {
+        if (x >= 0 && y >= 0 && x < W && y < T) px[Math.round(y) * W + Math.round(x)] = c;
+      };
+    for (let y = 0; y < T; y++)
+      for (let x = 0; x < W; x++)
+        if (get(x, y))
+          dot(
+            x,
+            y,
+            !get(x, y + 1) || !get(x + 1, y) || !get(x + 1, y + 1)
+              ? WATER.dark
+              : !get(x, y - 1) || !get(x - 1, y - 1)
+                ? WATER.light
+                : WATER.mid,
+          );
+        else if (get(x - 1, y) || get(x + 1, y) || get(x, y - 1) || get(x, y + 1)) dot(x, y, WATER.edge);
+    for (let j = 1; j < h - 1; j++) if ((j + f * 2) % 7 < 3) dot(M, G - j, WATER.light);
+    /* drops on both sides */
+    if (h > 6)
+      for (let i = 0; i < 6; i++) {
+        const t = ((f + i * 4) % 24) / 24,
+          x = Math.round(M + (i % 2 ? 1 : -1) * (6 + 5 * t + i * 0.5)),
+          y = Math.round(top + 2 + (h + 8) * t * t),
+          c = i % 3 ? WATER.mid : WATER.light;
+        if (y < T)
+          for (const [a, b] of [
+            [0, -1],
+            [0, 0],
+            [-1, 0],
+          ])
+            dot(x + a, y + b, c);
+      }
+    return px;
+  };
+  const col = s.prop({ w: W, h: T, px: draw(0) }, p.x, p.y, '', { of: p, behind: true });
+  s.every(1000 / 16, () => f++);
+  s.tick(() => {
+    const k = high();
+    col.el.style.visibility = k < 0.05 ? 'hidden' : '';
+    if (k >= 0.05) paint(col.el, W, T, draw(k));
+    col.at(it.middle(), foot() + (T - 1 - G) * s.u);
+    return true;
+  });
 };
 
 /* ---- the scenes ---- */
@@ -392,7 +434,7 @@ export const PLAYS = {
         room = Math.min(110 * u, (b - a) / 2);
       await s.walk(clamp(p.x, a + room, b - room), 'run');
       await s.gather(l);
-      const water = jet(s, p, Math.min(62, (s.ground.y - p.high) / u - 44)),
+      const water = jet(s, p),
         { top, foot } = water;
       for (const g of riders) {
         if (!g.here) continue;
@@ -401,17 +443,17 @@ export const PLAYS = {
           for (const o of l) if (o !== g) o.do(x => (face(x, p.x), x.loop(x.pick(state))));
         };
         cheer('quiet');
-        spouts(p);
+        water.blow();
         let up = false,
           off = false;
         const ride = g.do(async x => {
-          await hop(x, water.middle(), () => top() + u, 46 * u);
+          await hop(x, water.middle(), () => top() + 4 * u, 46 * u);
           up = true;
           if (tough(x)) splash(s, p.x, foot(), 10);
-          x.loop(x.pick('scared'));
+          x.loop(x.pick('scared'), { shadow: false }); // no ground under it
           await x.every(() => {
             x.x = water.middle() + Math.sin(now() / 260) * 3 * u * water.level;
-            x.y = top() + u + Math.sin(now() / 130) * 1.5 * u * water.level;
+            x.y = top() + 4 * u;
             return off;
           });
           await x.fall(one([-1, 1]) * rnd(170, 260), -240);
@@ -435,7 +477,7 @@ export const PLAYS = {
           p.loop(p.pick('tickle'));
         } else {
           await s.carry(900, t => (water.level = ease(t)));
-          q.loop(q.pick('party'));
+          q.loop(q.pick('party'), { shadow: false });
           cheer('party');
           await s.wait(1900);
           off = true;

@@ -7,7 +7,7 @@ import { paint } from './animator.js';
 import { borrow, mouth } from './hands.js';
 import { carried } from './order.js';
 import { aside } from './pranks.js';
-import { come, crown, facing, hatPic, headOf, jet, note, single, sketch, splash, spouts, until, without } from './plays.js';
+import { come, crown, facing, hatPic, headOf, jet, note, single, sketch, splash, until, without } from './plays.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -870,7 +870,7 @@ export const MISCHIEF = {
       p.loop(p.pick('quiet'));
       await s._(comes);
       /* a deep breath, and over it goes: right at the hat */
-      const water = jet(s, p, Math.min(50, (s.ground.y - p.high) / u - 34 - hat.h));
+      const water = jet(s, p);
       s.play('spout');
       await s.wait(((15 / p.pack.fps('spout')) * 1000) | 0);
       const from = [water.middle(), water.foot() - 10 * u],
@@ -900,10 +900,10 @@ export const MISCHIEF = {
       s.eyes = () => it.x;
       s.react('ouch');
       it.by = p;
-      spouts(p); // the small one turns into the big one
-      s.carry(900, t => (water.level = Math.max(0.3, ease(t))));
+      water.blow();
+      s.carry(900, t => (water.level = 0.7 + 0.3 * ease(t)));
       const t0 = now(),
-        lands = () => [water.middle() + Math.sin((now() - t0) / 300) * 2 * u, water.top() - 2 * u];
+        lands = () => [water.middle() + Math.sin((now() - t0) / 300) * u, water.top() + 3 * u];
       await s.carry(900, t => {
         const [x, y] = lands();
         it.x = lerp(to[0], x, ease(t));
@@ -914,8 +914,7 @@ export const MISCHIEF = {
       it.follow = () => {
         const k = (now() - t0) / 1000;
         [it.x, it.y] = lands();
-        it.y -= Math.abs(Math.sin(k * 5)) * 5 * u;
-        it.turn = Math.sin(k * 5) * 0.3;
+        it.turn = Math.sin(k * 5) * 0.16;
       };
       s.every(420, () => water.level > 0.5 && note(s, p));
       await s.wait(1300);
@@ -941,7 +940,6 @@ export const MISCHIEF = {
       const seat = crown(p),
         head = () => [p.x + facing(p) * seat.x * p.cell, p.y - seat.y * p.cell],
         [xa, ya, ta] = [it.x, it.y, it.turn];
-      p.loop(p.pick('quiet'));
       s.carry(700, t => (water.level = 1 - ease(t)));
       s.sound('slide');
       await s.carry(760, t => {
@@ -950,6 +948,7 @@ export const MISCHIEF = {
         it.y = lerp(ya, y, t * t);
         it.turn = ta * (1 - t);
       });
+      p.loop(p.pick('quiet'));
       it.follow = () => ([it.x, it.y] = head());
       await s._(p.act('done', { rate: 1.2 }));
       p.loop(p.pick('quiet'));
