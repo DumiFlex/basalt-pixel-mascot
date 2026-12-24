@@ -17,6 +17,7 @@ export const WORDS = {
   shakeHelp: 'Everybody feels it when somebody heavy lands, on other windows too',
   ownHere: 'Kept in this app only. Save it as a file to use it somewhere else.',
 
+  sPanel: 'Reset',
   sApps: 'Programs',
   appsHelp: 'Switch one off, and nobody stands on its windows or in front of them.',
   sumApps: '{n} left alone',

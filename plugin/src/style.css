@@ -853,8 +853,9 @@ label.pxm-field {
 }
 .pxm-ui .pxm-seg button[aria-pressed='true'] {
   background: var(--pxm-tint);
+  /* bold letters as a second coat: a real bold is wider, and the buttons beside it would shift */
+  -webkit-text-stroke: 0.4px currentColor;
   box-shadow: inset 0 0 0 2px var(--pxm-accent);
-  font-weight: 600;
 }
 .pxm-time {
   display: flex;

@@ -2286,7 +2286,7 @@ news(p,t("rewardNew",{what:got.get(p.id).map(x=>x.name).join(", ")}),"looks"),[.
 Math.max(1,moved2()))}:null},choose(id2){let price=s.roomPrice;price===null||price>s.coins||s.met.includes(id2)||!s.pack(id2)||(s.edit(v=>{price&&(v.purse.rooms[id2]=price),v.met.push(
 id2)}),s.set({pets:[...s.settings.pets,id2]}),s.hello(id2),today(),s.push())},set(change){let later=wish.pets.filter(id2=>!rules.ids.includes(id2));wish=cleanSettings({...wish,...change,
 pets:[...change.pets||s.settings.pets,...later]},rules),write("settings",wish),remote?.write("settings",wish),fit(),s.settings.sound||alone?.close(),("sound"in change||"volume"in change)&&
-s.world?.sounds.sample(),s.open&&!s.settings.pets.includes(s.open)&&(s.open=s.settings.pets[0]||null),s.tell()},hello(id2){let w=s.world;w||(alone||=new Sounds({get settings(){return s.
+s.world?.sounds.sample(),s.open&&!s.settings.pets.includes(s.open)&&(s.open=s.settings.pets[0]||s.open),s.tell()},hello(id2){let w=s.world;w||(alone||=new Sounds({get settings(){return s.
 settings},calm:()=>quietMode(s.settings)!=="off",pets:[],packs:packs2})),(w?.sounds||alone).hello(s.pack(id2))},add(pack,out=!1){let old=s.pack(pack.id);if(old&&!old.custom)return!1;
 old&&lift(pack.id),packs2.push(pack),rules.ids.push(pack.id);let known2=cleanSave(s.save,packs2);return s.save.pets[pack.id]=known2.pets[pack.id],delete s.save.away[pack.id],s.world?.
 know(),out&&!wish.pets.includes(pack.id)?s.set({pets:[...s.settings.pets,pack.id]}):(fit(),s.tell()),today(),!0},remove(id2,gone=!0){s.pack(id2)?.custom&&(lift(id2),gone&&(wish={...wish,
@@ -10392,8 +10392,9 @@ label.pxm-field {
 }
 .pxm-ui .pxm-seg button[aria-pressed='true'] {
   background: var(--pxm-tint);
+  /* bold letters as a second coat: a real bold is wider, and the buttons beside it would shift */
+  -webkit-text-stroke: 0.4px currentColor;
   box-shadow: inset 0 0 0 2px var(--pxm-accent);
-  font-weight: 600;
 }
 .pxm-time {
   display: flex;
@@ -10792,10 +10793,10 @@ toLowerCase(),sound:v.sound&&v.volume?v.volume:t("quiet_off").toLowerCase()})},h
 pick("quiet",t("quiet")),tick("quietTyping",t("quietTyping")),h(Field,{label:t("quietHours"),help:t("quietHoursHelp"),tall:!0},h("div",{className:"pxm-row"},["quietFrom","quietTo"].
 map(k=>h("label",{key:k,className:"pxm-time"},t(k==="quietFrom"?"from":"to"),h("input",{type:"time",disabled:off2,"aria-label":`${t("quietHours")}: ${t(k==="quietFrom"?"from":"to")}`,
 value:v[k],onChange:e2=>s.set({[k]:e2.target.value})})))))),h(Group,{id:"game",title:t("sGame"),sum:t(v.unlocked?"sumOpen":"sumEarn")},tick("season",t("season")),tick("snacks",t("e\
-arn")),tick("hunger",t("hunger")),tick("unlocked",t("unlocked"),t("unlockedHelp"))),h(Group,{id:"panel",title:t("sPanel"),sum:t(`panel_${v.panel}`)},pick("panel",t("panel"),void 0,
-t("panelHelp")),h(Field,{label:t("reset"),help:t("resetHelp")},h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},t("resetDo"))),h(Again,{off:off2})),h(Group,{id:"credi\
-ts",title:t("sCredits")},...s.packs.map(p=>(p.basedOn||p.inspiredBy)&&h("p",{key:p.id},[p.basedOn&&t("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&t("inspiredBy",{name:p.name,
-what:p.inspiredBy})].filter(Boolean).join(" "))),h("p",null,t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},t("creditsAll"))))))}}var DOT=3,GROUND2=12,UNIT=2,LAND={winter:{far:"#a5d0e4",near:"#7fb8a4",tree:"#3f7f63",cap:"#ffffff",top:"#ffffff",low:"#dcebf5",dots:"#c5dcec"},spring:{far:"#a9d6cf",near:"#86c48a",
+arn")),tick("hunger",t("hunger")),tick("unlocked",t("unlocked"),t("unlockedHelp"))),h(Group,{id:"panel",title:t("sPanel"),sum:!kit2.alone&&t(`panel_${v.panel}`)},!kit2.alone&&pick(
+"panel",t("panel"),void 0,t("panelHelp")),h(Field,{label:t("reset"),help:t("resetHelp")},h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},t("resetDo"))),h(Again,{off:off2})),
+h(Group,{id:"credits",title:t("sCredits")},...s.packs.map(p=>(p.basedOn||p.inspiredBy)&&h("p",{key:p.id},[p.basedOn&&t("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&t("inspir\
+edBy",{name:p.name,what:p.inspiredBy})].filter(Boolean).join(" "))),h("p",null,t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},t("creditsAll"))))))}}var DOT=3,GROUND2=12,UNIT=2,LAND={winter:{far:"#a5d0e4",near:"#7fb8a4",tree:"#3f7f63",cap:"#ffffff",top:"#ffffff",low:"#dcebf5",dots:"#c5dcec"},spring:{far:"#a9d6cf",near:"#86c48a",
 tree:"#4d9a5c",cap:"#f6b9cf",top:"#a4d67a",low:"#8cc466",dots:"#fdf0f5"},summer:{far:"#9fd0c9",near:"#6fb36f",tree:"#3c8a4c",cap:"#5aa85c",top:"#93cb62",low:"#7bb851",dots:"#ffe27a"},
 autumn:{far:"#d9c3a8",near:"#c99a5e",tree:"#b4602f",cap:"#e08a3a",top:"#d8b36a",low:"#c79c54",dots:"#b4602f"}},NIGHT={winter:{far:"#2e2856",near:"#251f47",tree:"#173336",cap:"#e4e8\
 ff",top:"#c9d0f2",low:"#aab3df",dots:"#e4e8ff"},spring:{far:"#2e2856",near:"#24303f",tree:"#1d4038",cap:"#8d6a94",top:"#3f6a4c",low:"#345a42",dots:"#b9a3cc"},summer:{far:"#2e2856",
@@ -10886,10 +10887,10 @@ min:0,max:MAX_VOLUME,value:sound?volume:0,onPointerDown:()=>before.current=volum
 s.set(n?{sound:!0,volume:n}:{sound:!1,volume:before.current})}})};function Loud(){let s=useStore(),{sound,volume}=s.settings;return h("span",{className:"pxm-sound"},h("button",{type:"\
 button",className:"pxm-key",disabled:!s.writable,"aria-pressed":sound,"aria-label":t("sSound"),title:t(sound?"soundOff":"soundOn"),onClick:()=>s.set({sound:!sound,volume:volume||5})},
 h("svg",{viewBox:"0 0 14 11",width:21,height:16.5,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:speaker(sound)}))),h("span",{className:"pxm-level"},
-h("span",null,h(Level,{off:!s.writable}))))}let kit2={React,h,t,useStore,cue,act,trying,groups,picked,invite,Level};Object.assign(kit2,createPieces(kit2)),kit2.Extra=more?.(kit2).Extra;
-let{Portrait,Coins,Bar,Offer,Buy}=kit2,Stage=createStage(kit2);function Faces({sel,setSel,off:off2,first}){let s=useStore();return h("div",{className:"pxm-grid",role:"group","aria-\
-label":t("sWho")},s.packs.map(p=>{let met=s.met.includes(p.id),here=s.settings.pets.includes(p.id);return h("button",{key:p.id,type:"button",className:`pxm-item${met||first?"":" px\
-m-shop"}`,disabled:off2,"aria-pressed":met?here:sel===p.id,onClick:()=>{let out=met?here:sel===p.id&&!first;met?s.set({pets:here?s.settings.pets.filter(x=>x!==p.id):[...s.settings.
+h("span",null,h(Level,{off:!s.writable}))))}let kit2={React,h,t,useStore,cue,act,trying,groups,picked,invite,Level};Object.assign(kit2,createPieces(kit2)),Object.assign(kit2,more?.(
+kit2));let{Portrait,Coins,Bar,Offer,Buy}=kit2,Stage=createStage(kit2);function Faces({sel,setSel,off:off2,first}){let s=useStore();return h("div",{className:"pxm-grid",role:"group",
+"aria-label":t("sWho")},s.packs.map(p=>{let met=s.met.includes(p.id),here=s.settings.pets.includes(p.id);return h("button",{key:p.id,type:"button",className:`pxm-item${met||first?"":
+" pxm-shop"}`,disabled:off2,"aria-pressed":met?here:sel===p.id,onClick:()=>{let out=met?here:sel===p.id&&!first;met?s.set({pets:here?s.settings.pets.filter(x=>x!==p.id):[...s.settings.
 pets,p.id]}):setSel(out?null:p.id),out||s.hello(p.id)}},h(Portrait,{pack:p,wear:met?s.wears(p):p.wear[0].id,colour:met?coloured(p,s.save.pets[p.id],s.settings):p.colours[0]?.id,pad:14,
 size:72,k:p.body.w>60||p.body.h>60?void 0:1}),h("span",null,s.nameOf(p.id)),!met&&s.roomPrice>0&&h(Coins,{n:s.roomPrice}),!met&&!first&&s.roomPrice===0&&h("em",null,t("free")))}))}
 kit2.Arrivals=function({off:off2}){let s=useStore(),[sel,setSel]=React.useState(null),p=s.pack(sel),open2=p&&!s.met.includes(sel),price=s.roomPrice;return h("div",{className:"pxm-a\

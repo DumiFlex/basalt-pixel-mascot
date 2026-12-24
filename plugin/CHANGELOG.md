@@ -7,6 +7,8 @@
 - Chats you are not in count as well. For each one that runs, one mascot works while the others are free, also on the page for a new chat. When it is done or needs you, they say which chat it is, and a click on that opens it.
 - Fixed: a chat that finished or failed while a mascot was in the air got no reaction.
 - Fixed: everybody froze when the browser no longer said how the screen is scaled, seen in Firefox. And a mistake in one mascot can't stop the others anymore: it leaves off what it was doing and carries on.
+- Fixed: with everybody sent away, the small window closed at every click in the settings. It stays open now, so you can bring them back.
+- Fixed: buttons beside each other in the settings moved a little when you picked one.
 
 ## 1.2.1
 

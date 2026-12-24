@@ -138,6 +138,7 @@ async function begin() {
     e => {
       if (store.world) store.world.moved = performance.now();
       if (!e.isTrusted) return;
+      down = e.buttons > 0; // let go where the page didn't see it
       at = { x: e.clientX, y: e.clientY };
       touch();
     },

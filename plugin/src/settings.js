@@ -243,8 +243,8 @@ export function createSettings(kit) {
         ),
         h(
           Group,
-          { id: 'panel', title: t('sPanel'), sum: t(`panel_${v.panel}`) },
-          pick('panel', t('panel'), undefined, t('panelHelp')),
+          { id: 'panel', title: t('sPanel'), sum: !kit.alone && t(`panel_${v.panel}`) },
+          !kit.alone && pick('panel', t('panel'), undefined, t('panelHelp')),
           h(
             Field,
             { label: t('reset'), help: t('resetHelp') },

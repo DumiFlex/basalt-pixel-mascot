@@ -50,6 +50,7 @@ $timer.Add_Tick({
       'mouse' { [void][Win]::SetCursorPos([int]$c[1], [int]$c[2]) }
       'down' { [Win]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero) }
       'up' { [Win]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) }
+      'wheel' { [Win]::mouse_event(0x800, 0, 0, [BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$c[1]), 0), [IntPtr]::Zero) }
       'keys' { [System.Windows.Forms.SendKeys]::SendWait($c[1]) }
       'shot' {
         $b = [System.Windows.Forms.SystemInformation]::VirtualScreen

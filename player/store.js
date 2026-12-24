@@ -184,7 +184,8 @@ export function createMascots({
       fit();
       if (!s.settings.sound) alone?.close();
       if ('sound' in change || 'volume' in change) s.world?.sounds.sample();
-      if (s.open && !s.settings.pets.includes(s.open)) s.open = s.settings.pets[0] || null;
+      /* when the last one goes out its panel stays: that is where they come back in */
+      if (s.open && !s.settings.pets.includes(s.open)) s.open = s.settings.pets[0] || s.open;
       s.tell();
     },
     /* What a mascot sounds like, for when somebody picks it. Also works with no mascots on the page */

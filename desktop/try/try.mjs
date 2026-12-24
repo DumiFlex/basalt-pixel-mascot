@@ -278,6 +278,67 @@ try {
   await page.run(() => document.querySelector('.pxm-groups').scrollIntoView());
   await wait(600);
   await shot('12-panel');
+  /* the real pointer in it: the wheel scrolls it without a jump, and a switch goes over where it is */
+  const spot = q =>
+    page.run(q => {
+      const l = [...document.querySelectorAll(q)],
+        b = document.querySelector('.pxm-body').getBoundingClientRect(),
+        r = l.map(e => e.getBoundingClientRect()).find(r => r.top > b.top + 40 && r.bottom < b.bottom - 40) || b;
+      return [(r.left + r.width / 2) * devicePixelRatio, (r.top + r.height / 2) * devicePixelRatio].map(Math.round);
+    }, q);
+  await page.run(() => {
+    document.querySelector('.pxm-body').scrollTop = 0;
+    window.wheel = [];
+    let last = performance.now();
+    window.wheeling = true;
+    const look = t => {
+      wheel.push([t - last, document.querySelector('.pxm-body').scrollTop]);
+      last = t;
+      if (wheeling) requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await tell(`mouse ${(await spot('.pxm-none')).join(' ')}`);
+  await wait(300);
+  for (let i = 0; i < 6; i++) await tell('wheel -120');
+  await wait(700);
+  const rolled = await page.run(() => {
+    wheeling = false;
+    const l = wheel.slice(1),
+      ms = l.map(x => x[0]).sort((a, b) => a - b);
+    return {
+      to: l.at(-1)[1],
+      back: l.filter((x, i) => i && x[1] < l[i - 1][1]).length,
+      half: Math.round(ms[ms.length >> 1]),
+      most: Math.round(ms.at(-1)),
+    };
+  });
+  console.log('scrolling, ms between two pictures:', JSON.stringify(rolled));
+  check('the wheel scrolls the panel, and never back', rolled.to > 300 && rolled.back === 0, rolled);
+  await page.run(() => document.querySelector('.pxm-programs').scrollIntoView({ block: 'center' }));
+  await wait(200);
+  await tell(`mouse ${(await spot('.pxm-programs .pxm-switch')).join(' ')}`);
+  await wait(300);
+  const state = () =>
+      page.run(() => {
+        const e = document.querySelector('.pxm-switch:hover');
+        return (
+          e && { on: e.checked, y: Math.round(e.getBoundingClientRect().y), top: document.querySelector('.pxm-body').scrollTop }
+        );
+      }),
+    lit = await state();
+  await tell('down');
+  await tell('up');
+  await wait(400);
+  const flipped = await state();
+  check(
+    'a switch goes over where it is, and nothing moves',
+    lit && flipped?.on === !lit.on && flipped.y === lit.y && flipped.top === lit.top,
+    [lit, flipped],
+  );
+  await tell('down');
+  await tell('up');
+  await wait(300);
   await page.run(() => pixelMascots.store.show('cobble', 'looks'));
   await wait(900);
   await shot('12b-outfits');
