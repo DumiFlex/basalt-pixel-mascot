@@ -22,6 +22,7 @@ import {
   putOn,
   roomAt,
   roomFor,
+  dayOf,
   wearing,
   RIVALS,
   bondOf,
@@ -409,6 +410,23 @@ test('buying: once, only with enough coins, and starting over never leaves a deb
   assert.deepEqual([s.coins, s.owns('cobble', 'wear', 'moss'), s.owns('gus', 'wear', 'bee')], [1, false, true]);
   s.restart('gus');
   assert.ok(s.coins >= 0);
+  const gus = s.pack('gus'),
+    own = s.save.pets.gus,
+    [day] = dayOf(new Date()).split('-'),
+    santa = new Date(`${day}-12-20T12:00`);
+  assert.equal(wearing(gus, { ...own, bare: '' }, { season: true }, santa) === gus.wear[0].id, false);
+  assert.equal(
+    wearing(gus, { ...own, bare: `${day}-12-20` }, { season: true }, santa),
+    gus.wear[0].id,
+    'nothing on after starting over',
+  );
+  assert.equal(
+    wearing(gus, { ...own, bare: `${day}-06-01` }, { season: true }, santa) === gus.wear[0].id,
+    false,
+    'until next season',
+  );
+  assert.equal(cleanSave(s.save, packs).pets.gus.bare, own.bare);
+  assert.ok(own.bare);
   s.restart();
   assert.deepEqual([s.coins, s.met], [0, []]);
 });

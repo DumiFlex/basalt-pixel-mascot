@@ -34,7 +34,9 @@ import {
   roomAt,
   roomFor,
   wearing,
+  quietMode,
 } from './rules.js';
+import { Sounds } from './sound.js';
 import { World } from './world.js';
 
 const SLOW = 45000,
@@ -79,6 +81,7 @@ export function createMascots({
       }
     };
   let remote = null,
+    alone = null, // the voices while there is no world
     soon = 0,
     slow = 0,
     dirty = false;
@@ -165,6 +168,7 @@ export function createMascots({
         v.met.push(id);
       });
       s.set({ pets: [...s.settings.pets, id] });
+      s.hello(id);
       today();
       s.push();
     },
@@ -175,9 +179,24 @@ export function createMascots({
       write('settings', wish);
       remote?.write('settings', wish);
       fit();
+      if (!s.settings.sound) alone?.close();
       if ('sound' in change || 'volume' in change) s.world?.sounds.sample();
       if (s.open && !s.settings.pets.includes(s.open)) s.open = s.settings.pets[0] || null;
       s.tell();
+    },
+    /* What a mascot sounds like, for when somebody picks it. Also works with no mascots on the page */
+    hello(id) {
+      const w = s.world;
+      if (!w)
+        alone ||= new Sounds({
+          get settings() {
+            return s.settings;
+          },
+          calm: () => quietMode(s.settings) !== 'off',
+          pets: [],
+          packs,
+        });
+      (w?.sounds || alone).hello(s.pack(id));
     },
     /* A mascot from a file, made by custom(). One with the same id takes the place of the old one, and keeps its level.
        out: puts it on the page, otherwise it is where it was */
@@ -226,7 +245,13 @@ export function createMascots({
         if (!id) v.away = {};
         if (!id) v.purse = { ...blank.purse, day: v.purse.day, lucky: v.purse.lucky };
         for (const p of packs)
-          if (!id || p.id === id) v.pets[p.id] = { ...blank.pets[p.id], name: v.pets[p.id].name, again: v.pets[p.id].again + 1 };
+          if (!id || p.id === id)
+            v.pets[p.id] = {
+              ...blank.pets[p.id],
+              name: v.pets[p.id].name,
+              again: v.pets[p.id].again + 1,
+              bare: dayOf(new Date()),
+            };
         for (const k of Object.keys(v.bonds)) if (!id || k.split('|').includes(id)) delete v.bonds[k];
         for (const p of packs) rewards(p, v.pets[p.id], v.awards);
         /* what the others wear was paid with its levels too, so nobody ends up owing anything */
@@ -315,6 +340,8 @@ export function createMascots({
     },
     mount(layer) {
       layer.classList.add('pxm-layer');
+      alone?.close();
+      alone = null;
       const w = (s.world = new World({
         layer,
         packs,

@@ -79,7 +79,7 @@ window.__ModuleLoader__.load({
           },
           quakes: () => document.getElementById('root'),
           places: [box, { id: 'floor' }, foot, ...spots()],
-          defaults: { places: ['box', 'sidebar', 'chat', 'cards', 'ceiling'] },
+          defaults: { places: ['box', 'sidebar', 'chat', 'cards', 'ceiling'], sound: true },
         });
         const shelf = createShelf({ store, name: NAME, url: 'pixel-mascots/files' });
         if (localStorage.getItem(`${NAME}.debug`)) window.pixelMascots = store; // to look inside from the console

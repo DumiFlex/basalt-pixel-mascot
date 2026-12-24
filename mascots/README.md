@@ -132,11 +132,11 @@ A mascot that can hang from the top has `hang: { feet, up, walk, states }` as we
 
 ### `sounds` (optional)
 
-For people who switch sounds on. Everything is worked out in code, the way an old handheld would play it; there are no files.
+What you hear while sound is on. Everything is worked out in code, the way an old handheld would play it; there are no files.
 
 ```js
 PIXEL_MASCOTS.gus.sounds = {
-  hello: 'honk', // what you hear when you switch sounds on
+  hello: 'honk', // what you hear when somebody picks it, or switches sounds on
   little: 'gosling', // what his little ones say when they are happy or done
   cues: { honk: { 8: 'honk', 26: 'honk' } }, // animation: { frame: sound }
   soft: { think: { 11: 'mutter' } }, // the same for what he does all day: softer when he does it by himself

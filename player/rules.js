@@ -184,6 +184,8 @@ export function inQuietHours(s, d) {
     b = minutes(s.quietTo);
   return a < b ? n >= a && n < b : n >= a || n < b;
 }
+/* how quiet they are right now, by hand or by the clock */
+export const quietMode = (s, d = new Date()) => (s.quiet !== 'off' ? s.quiet : inQuietHours(s, d) ? 'peek' : 'off');
 export const isWinter = d => [11, 0, 1].includes(d.getMonth());
 /* the Sunday of Easter, by the usual sum */
 export function easter(year) {
@@ -271,7 +273,9 @@ export function isOn(pack, now, id) {
   if (l.includes(id)) return true;
   return id === pack.wear[0].id && slot >= 0 && l.every(x => slotOf(pack, x) >= 0 && slotOf(pack, x) !== slot);
 }
-/* what it wears: your pick, or something for the season while you have picked nothing */
+/* what it wears: your pick, or something for the season while you have picked nothing. Right after it started over it wears
+   nothing at all, and puts something on by itself again next season */
+const BARE_DAYS = 45;
 export function wearing(pack, own, settings, now = new Date()) {
   const auto = festive(pack, settings, now),
     open = id => {
@@ -279,7 +283,8 @@ export function wearing(pack, own, settings, now = new Date()) {
       return !!x && (x === auto || bought('wear', x, own, settings));
     };
   if (own.wear && fits(pack, own.wear) && pieces(own.wear).every(open)) return own.wear;
-  return (auto || pack.wear[0]).id;
+  const since = own.bare ? (now - new Date(`${own.bare}T00:00`)) / 864e5 : BARE_DAYS;
+  return (since < BARE_DAYS ? pack.wear[0] : auto || pack.wear[0]).id;
 }
 export const coloured = (pack, own, settings) =>
   pack.colours.find(x => x.id === own.colour && bought('colours', x, own, settings))?.id || pack.colours[0]?.id || '';
@@ -378,6 +383,7 @@ export function cleanSave(raw, packs) {
       n: counters(q.n),
       /* how often it was started over: the later start always wins over an older copy */
       again: count(q.again),
+      bare: isDay(q.bare) ? q.bare : '',
       day: isDay(q.day) ? q.day : '',
       days: count(q.days),
     };

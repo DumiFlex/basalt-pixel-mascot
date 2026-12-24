@@ -1,7 +1,7 @@
 /* Everything on one transparent layer over a page: the mascots, their helpers, the things they bring and the ball.
    It knows nothing about the page it is on, and nothing about any one mascot. */
 import { el, now, unitOf } from './util.js';
-import { LUCKY, MAX_SNACKS, TOOLS, XP, along, bought, inQuietHours, levelCoins, levelOf, one } from './rules.js';
+import { LUCKY, MAX_SNACKS, TOOLS, XP, along, bought, levelCoins, levelOf, one, quietMode } from './rules.js';
 import { coinIcon } from './coin.js';
 import { collect, watched } from './book.js';
 import { icon } from './icons.js';
@@ -208,8 +208,7 @@ export class World {
     }
   }
   mode() {
-    const s = this.settings;
-    return s.quiet !== 'off' ? s.quiet : inQuietHours(s, new Date()) ? 'peek' : 'off';
+    return quietMode(this.settings);
   }
   /* asked: you clicked something, so you are done typing */
   calm(asked) {

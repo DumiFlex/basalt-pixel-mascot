@@ -14,13 +14,24 @@ export function createPieces({ React, h, t, useStore }) {
     return h('canvas', { ref, className: 'pxm-pic', 'aria-hidden': true, style: { width: data.w * k, height: data.h * k } });
   }
   /* a part of one frame, round where the mascot stands (or hangs) */
-  const cut = (pack, px, wide, tall, hangs) => {
-    const w = Math.min(pack.W, wide),
+  const cut = (pack, px, wide, tall, hangs, whole) => {
+    let w = Math.min(pack.W, wide),
       hi = Math.min(pack.H, tall),
       feet = hangs ? pack.hang.feet : pack.feet,
       x0 = Math.max(0, Math.min(pack.W - w, Math.round(feet.x - w / 2))),
-      y0 = hangs ? feet.y : Math.max(0, feet.y + 2 - hi),
-      out = [];
+      y0 = hangs ? feet.y : Math.max(0, feet.y + 2 - hi);
+    const out = [];
+    /* a tail or a tall hat that sticks out: the picture grows with it */
+    if (whole) {
+      let [x1, y1] = [x0 + w, y0 + hi];
+      px.forEach((on, i) => {
+        if (!on) return;
+        const x = i % pack.W,
+          y = Math.floor(i / pack.W);
+        [x0, x1, y0, y1] = [Math.min(x0, x), Math.max(x1, x + 1), Math.min(y0, y), Math.max(y1, y + 1)];
+      });
+      [w, hi] = [x1 - x0, y1 - y0];
+    }
     for (let y = 0; y < hi; y++) for (let x = 0; x < w; x++) out.push(px[(y + y0) * pack.W + x + x0]);
     return { w, h: hi, px: out };
   };
@@ -29,7 +40,7 @@ export function createPieces({ React, h, t, useStore }) {
     const data = React.useMemo(() => {
       const id = anim || (hangs ? pack.hang.states.idle[0] : pack.states.idle[0]),
         f = anim ? Math.floor(pack.total(id) * 0.55) : 0;
-      return cut(pack, pack.draw(id, f, pack.dress(wear, colour)), pack.body.w + pad, pack.body.h + pad, hangs);
+      return cut(pack, pack.draw(id, f, pack.dress(wear, colour)), pack.body.w + pad, pack.body.h + pad, hangs, !anim);
     }, [pack, anim, wear, colour, pad, hangs]);
     return h(Pic, { data, max: size, k });
   }

@@ -63,6 +63,33 @@ export function createUi(React, store, marks, start) {
     });
   };
 
+  /* the loudspeaker on the stage, with the level under it */
+  function Loud() {
+    const s = useStore(),
+      { sound, volume } = s.settings;
+    return h(
+      'span',
+      { className: 'pxm-sound' },
+      h(
+        'button',
+        {
+          type: 'button',
+          className: 'pxm-key',
+          disabled: !s.writable,
+          'aria-pressed': sound,
+          'aria-label': t('sSound'),
+          title: t(sound ? 'soundOff' : 'soundOn'),
+          onClick: () => s.set({ sound: !sound, volume: volume || 5 }),
+        },
+        h(
+          'svg',
+          { viewBox: '0 0 14 11', width: 21, height: 16.5, shapeRendering: 'crispEdges', 'aria-hidden': true },
+          h('path', { fill: 'currentColor', d: speaker(sound) }),
+        ),
+      ),
+      h('span', { className: 'pxm-level' }, h('span', null, h(Level, { off: !s.writable }))),
+    );
+  }
   const kit = { React, h, t, useStore, cue, act, trying, groups, picked, invite, Level };
   Object.assign(kit, createPieces(kit));
   const { Portrait, Coins, Bar, Offer, Buy } = kit,
@@ -85,10 +112,12 @@ export function createUi(React, store, marks, start) {
             className: `pxm-item${met || first ? '' : ' pxm-shop'}`,
             disabled: off,
             'aria-pressed': met ? here : sel === p.id,
-            onClick: () =>
-              met
-                ? s.set({ pets: here ? s.settings.pets.filter(x => x !== p.id) : [...s.settings.pets, p.id] })
-                : setSel(sel === p.id && !first ? null : p.id),
+            onClick: () => {
+              const out = met ? here : sel === p.id && !first;
+              if (met) s.set({ pets: here ? s.settings.pets.filter(x => x !== p.id) : [...s.settings.pets, p.id] });
+              else setSel(out ? null : p.id);
+              if (!out) s.hello(p.id);
+            },
           },
           h(Portrait, {
             pack: p,
@@ -140,7 +169,7 @@ export function createUi(React, store, marks, start) {
       h(
         Stage,
         { pack: p, wear: p.wear[0].id, colour: p.colours[0]?.id, name: p.name, onPoke: () => (act(p, 'tickle'), s.tell()) },
-        h('div', { className: 'pxm-hud' }, h('div', { className: 'pxm-id' }, h('b', { className: 'pxm-name' }, p.name))),
+        h('div', { className: 'pxm-hud' }, h('div', { className: 'pxm-id' }, h('b', { className: 'pxm-name' }, p.name)), h(Loud)),
       ),
       h(
         'div',
@@ -166,7 +195,7 @@ export function createUi(React, store, marks, start) {
       own = s.save.pets[pack.id],
       level = levelOf(own.xp),
       pct = Math.floor(progress(own.xp) * 100),
-      { quiet, sound, volume } = s.settings;
+      { quiet } = s.settings;
     return h(
       'div',
       { className: 'pxm-hud' },
@@ -220,28 +249,7 @@ export function createUi(React, store, marks, start) {
           h('path', { fill: 'currentColor', d: MOON }),
         ),
       ),
-      h(
-        'span',
-        { className: 'pxm-sound' },
-        h(
-          'button',
-          {
-            type: 'button',
-            className: 'pxm-key',
-            disabled: !s.writable,
-            'aria-pressed': sound,
-            'aria-label': t('sSound'),
-            title: t(sound ? 'soundOff' : 'soundOn'),
-            onClick: () => s.set({ sound: !sound, volume: volume || 5 }),
-          },
-          h(
-            'svg',
-            { viewBox: '0 0 14 11', width: 21, height: 16.5, shapeRendering: 'crispEdges', 'aria-hidden': true },
-            h('path', { fill: 'currentColor', d: speaker(sound) }),
-          ),
-        ),
-        h('span', { className: 'pxm-level' }, h('span', null, h(Level, { off: !s.writable }))),
-      ),
+      h(Loud),
       close &&
         h(
           'button',
@@ -304,7 +312,10 @@ export function createUi(React, store, marks, start) {
               title: s.nameOf(x),
               onClick: () => {
                 trying.now = null;
-                if (x !== id) act(p, 'hello');
+                if (x !== id) {
+                  act(p, 'hello');
+                  s.hello(x);
+                }
                 choose(x);
               },
             },

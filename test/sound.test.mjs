@@ -134,10 +134,14 @@ test('a cue is heard when its frame goes by, and what goes round for long is hea
   assert.deepEqual(cuesIn({ ...gus, sounds: undefined }, 'honk', 0, 60), []);
 });
 
-test('sounds are off until somebody wants them, and odd volumes are put right', () => {
+test('sounds are off unless the host starts with them, and odd volumes are put right', () => {
   const here = { ids: ['gus'], places: ['box'] };
   assert.equal(cleanSettings(null, here).sound, false);
   assert.equal(cleanSettings({ sound: 'yes', volume: 'loud' }, here).sound, false);
+  const loud = { ...here, defaults: { sound: true } };
+  assert.equal(cleanSettings(null, loud).sound, true);
+  assert.equal(cleanSettings({ size: 'small' }, loud).sound, true);
+  assert.equal(cleanSettings({ sound: false }, loud).sound, false, 'whoever switched it off keeps it off');
   assert.equal(cleanSettings({ volume: 99 }, here).volume, 10);
   assert.equal(cleanSettings({ sound: true, volume: -3 }, here).volume, 0);
   assert.equal(gainOf(0), 0);
@@ -207,6 +211,23 @@ test('a tune goes on for as long as the picture does, and no longer', () => {
   wait(6000);
   made.last.onended();
   assert.equal(heard.length, 3, 'the page stands still');
+  end();
+});
+test('whoever you pick says hello, one at a time, and not in quiet mode', () => {
+  const { s, world, heard, end } = stage(),
+    [gus, rollo] = ['gus', 'rollo'].map(id => packs.find(p => p.id === id));
+  s.hello(gus);
+  assert.equal(heard.length, 1);
+  s.hello(rollo);
+  assert.equal(heard.length, 2);
+  assert.ok(s.voices.length + !!s.tune === 1, 'the one before stops');
+  s.hello({ id: 'mine' });
+  world.quiet = true;
+  s.hello(gus);
+  world.quiet = false;
+  world.settings.sound = false;
+  s.hello(gus);
+  assert.equal(heard.length, 2);
   end();
 });
 test('nothing is heard before you touched the page, while it is quiet, or in another window', () => {

@@ -2,6 +2,9 @@
 
 ## 1.2.0
 
+- Sound is on from the start, at half volume, and a mascot says hello in its own voice when you pick it. The loudspeaker at the top of the panel turns it off, and it stays off. If you used 1.1.0 it may still be off: press the loudspeaker once.
+- Starting over takes their clothes off too, also the ones for the season. Those come back by themselves next season, or when you pick them.
+- Tails and tall hats are no longer cut off in the wardrobe and in the list of mascots.
 - Races and football have a referee: Bruno's little bird, in a striped shirt and with a whistle. It comes even when Bruno isn't there. Whoever cheats sees a yellow card, and with the second one a red card and a seat at the side. Anybody can be tempted, Gus a bit more than others, and Bruno gets his card with a kiss.
 - Gus sometimes takes a megaphone to whoever is about to shoot at his goal. The ball has an answer to that, and so has Gus.
 - Eight new scenes where somebody walks into Brick's and Nimbo's easter eggs, from a toll for the bridge to counting hydrants together.

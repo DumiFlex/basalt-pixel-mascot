@@ -729,6 +729,16 @@ export class Sounds {
       this.play(pack, pack.sounds.hello);
     }, 150);
   }
+  /* You picked somebody: that is what it sounds like. Call it from the click. Whoever you picked just before stops. */
+  hello(pack) {
+    const name = pack?.sounds?.hello;
+    if (!name || !this.on || this.world.calm(true) || document.hidden) return;
+    clearTimeout(this.soon);
+    this.touch();
+    if (this.song) return; // they are singing, and it is somewhere among them
+    this.hush();
+    this.play(pack, name);
+  }
   /* switched off: nothing of it stays behind */
   close() {
     this.song?.stop();
