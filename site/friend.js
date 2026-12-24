@@ -1,12 +1,12 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, icon as badge, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { FRIENDS } from './friends.js?v=49';
-import { emojis } from './emojis.js?v=49';
-import { gallery } from './gallery.js?v=49';
-import { sounds } from './sounds.js?v=49';
-import { SMALL } from './small.js?v=49';
-import { wardrobe } from './wardrobe.js?v=49';
+import { FRIENDS } from './friends.js?v=51';
+import { emojis } from './emojis.js?v=51';
+import { gallery } from './gallery.js?v=51';
+import { sounds } from './sounds.js?v=51';
+import { SMALL } from './small.js?v=51';
+import { wardrobe } from './wardrobe.js?v=51';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;
@@ -44,22 +44,23 @@ const show = () => stage.scrollIntoView({ block: 'center' });
 /* ---- the pretend chat ---- */
 const say = (cls, text) => { const m = make('div', { className: cls, textContent: text }), l = $('msgs'); l.append(m); while (l.children.length > (stage.clientHeight < 520 ? 3 : 4)) l.firstChild.remove(); return m; };
 let turn = 0;
-async function ask(text) {
+async function ask(text, bad) {
   const mine = ++turn, on = (state, helpers = []) => world.onState({ state, helpers, waiting: null }), crew = /\b(all|every|team|many|help)\b/i.test(text) || Math.random() < 0.3;
   say('me', text);
   const note = say('st', 'Thinking'), steps = [['thinking', 'Thinking', 3400], [crew ? 'subagents' : 'tool', crew ? about.helpers : 'Looking something up', crew ? 7000 : 3600], ['writing', 'Writing', 3600]];
   for (const [state, words, ms] of steps) { note.textContent = words; on(state, state === 'subagents' ? ['a', 'b', 'c', 'd'] : []); await wait(ms); if (mine !== turn) { note.remove(); return; } }
-  note.remove(); say('it', pick(about.answers)); on('idle'); world.onMoment('done');
+  note.remove(); say('it', bad ? about.oops || 'Something went wrong. It was not me.' : pick(about.answers)); on('idle'); world.onMoment(bad ? 'failed' : 'done');
 }
-$('box').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); $('txt').value = ''; if (t) ask(t); };
+$('box').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); $('txt').value = ''; if (!t) return; const word = page.words?.find(([re]) => re.test(t)); if (!word) return void ask(t); turn++; world.touched = performance.now(); say('me', t); world.onState({ state: 'idle', helpers: [], waiting: null }); word[1](); };
 
 /* ---- buttons ---- */
 const button = (text, onclick, ...before) => { const b = make('button', { type: 'button' }, ...before, text); b.onclick = () => { world.touched = performance.now(); onclick(b); }; return b; };
 let deck = [];
-const reveal = () => { if (!deck.length) deck = pack.secrets.filter(s => !s.on && !s.byHand).sort(() => Math.random() - 0.5); const s = deck.pop(); if (s.wear && !s.wear.some(x => me().wears.split('+').includes(x))) mascots.wear(id, s.wear[0]); me().secret(s.id); };
+const secret = key => { const s = pack.secrets.find(x => x.id === key); if (s.wear && !s.wear.some(x => me().wears.split('+').includes(x))) mascots.wear(id, s.wear[0]); me().secret(s.id); };
+const reveal = () => { if (!deck.length) deck = pack.secrets.filter(s => !s.on && !s.byHand).sort(() => Math.random() - 0.5); secret(deck.pop().id); };
 $('do').before(surprise(() => { world.touched = performance.now(); reveal(); }, still, id));
 $('do').append(
-  button('Bring me something', () => me().fetch()), button('Play ball', () => world.ball(me())), ...(pack.acts || []).map(a => button(a.name, () => me().special(a.id))), button('Little helpers', () => ask('Can you all help me with this?')), button('Sleep', () => me().sleep()));
+  button('Bring me something', () => me().fetch()), button('Play ball', () => world.ball(me())), ...(pack.acts || []).map(a => button(a.name, () => me().special(a.id))), button('Little helpers', () => ask('Can you all help me with this?')), button('Make it go wrong', () => ask('Can you do the impossible?', true)), button('Sleep', () => me().sleep()));
 sounds(stage, mascots);
 const icon = pic => { const c = make('canvas'); paint(c, pic.w, pic.h, pic.px); return c; };
 $('food').append(...pack.foods.map(f => button(f.name, () => { own().snacks[f.id] = 99; me().feed(f.id); }, icon(pack.thing(f.id)))));
@@ -87,7 +88,7 @@ const gif = (file, textContent) => make('a', { href: `mascots/${id}/gifs/${file}
 const put = (c, f) => { const x = c.getContext('2d'); x.clearRect(0, 0, pack.W, pack.H); x.drawImage(picture(c.k, f), 0, 0); };
 document.body.style.setProperty('--shape', `${pack.W}/${pack.H}`);
 $('count').textContent = ids.length;
-$('rows').append(...groups.map(g => { const [title, about] = TITLES[g] || [g, '']; return make('div', { className: 'row' }, make('div', {}, make('h3', { textContent: title }), make('p', { textContent: about })), make('div', { className: 'g' }, ...ids.filter(k => pack.anims[k].group === g).map(k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, () => { show(); perform(k); }, c), make('p', {}, gif(k, 'GIF'), ...(SMALL[id]?.includes(k) ? [gif(`small/${k}`, 'Emoji')] : []))); }))); }));
+$('rows').append(...groups.map(g => { const [title, what] = TITLES[g] || [g, about.says?.[g] || '']; return make('div', { className: 'row' }, make('div', {}, make('h3', { textContent: title }), make('p', { textContent: what })), make('div', { className: 'g' }, ...ids.filter(k => pack.anims[k].group === g).map(k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, () => { show(); perform(k); }, c), make('p', {}, gif(k, 'GIF'), ...(SMALL[id]?.includes(k) ? [gif(`small/${k}`, 'Emoji')] : []))); }))); }));
 gallery($('rows'));
 emojis($('faces'), id);
 /* The real thing, not just its picture: a part of a secret plays the secret it is from, a snack gets eaten, a move moves,
@@ -118,10 +119,13 @@ function perform(k) {
     else if (AIR.has(k)) { p.on = ''; p.air = true; p.y = Math.max(p.high + 8, p.y - stage.clientHeight * 0.45); p.loop(k); await p.wait(500); await p.drop(); }
     else if (move || k === pack.hang?.walk?.id) { const [a, b] = p.range(); await p.walk(p.x < (a + b) / 2 ? b : a, move); }
     else await p.play(k, { cycles: pack.anims[k].once ? 1 : 2 });
+    if (about.after?.[k]) await p.play(about.after[k]);
   });
 }
 if (!still) { const tick = t => { requestAnimationFrame(tick); for (const c of seen) { const f = Math.floor((t / 1000) * pack.fps(c.k)) % pack.total(c.k); if (f !== c.f) put(c, (c.f = f)); } }; requestAnimationFrame(tick); }
 
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('code')); $('copy').textContent = 'Press Ctrl+C'; } setTimeout(() => { $('copy').textContent = 'Copy'; }, 1800); };
+const page = { stage, mascots, me, scene, say, secret, paint: (c, pic) => paint(c, pic.w, pic.h, pic.px) };
+about.setup?.(page);
 say('it', about.hello);
 window.friend = { mascots, me };

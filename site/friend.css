@@ -2,6 +2,9 @@
 .friend { --bg: #17201f; --s1: #1e2a28; --s2: #293835; --line: #3b4f4a; --ink: #f1f7ee; --mut: #b2c2ba; --lava: #7fd858; --gold: #ffd45e; --on: #2f6b3a; }
 .friend[data-mascot='bruno'] { --bg: #211c26; --s1: #2a2431; --s2: #3a3143; --line: #55475f; --ink: #f8f0ea; --mut: #c8b9c4; --lava: #f0a24a; --on: #7a4a2c; }
 .friend[data-mascot='gus'] { --bg: #17212b; --s1: #1e2b38; --s2: #2a3b4b; --line: #3e5569; --ink: #eef5fa; --mut: #b0c1cd; --lava: #ff9d3c; --on: #1f5f80; }
+.friend[data-mascot='cobble'] { --bg: #211c22; --s1: #2b252d; --s2: #383039; --line: #4b414c; --ink: #f7f0e8; --mut: #c0b4bb; --lava: #ff7a33; --gold: #ffc04d; --on: #8a3214; }
+.weather { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+.tenant { position: absolute; overflow: hidden; pointer-events: none; }
 .friend .stage { background: #101a20; }
 .friend .box { background: var(--s1); border-color: var(--line); }
 .friend .box input { background: var(--bg); }

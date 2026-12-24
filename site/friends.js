@@ -1,4 +1,5 @@
 /* What each mascot's page says and shows behind him. The page itself is friend.js and works the same for all of them. */
+import { scene as columns, setup as knock } from './columns.js?v=51';
 const hash = n => {
   const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
   return v - Math.floor(v);
@@ -200,7 +201,26 @@ const everybody = p => {
 };
 export const TOGETHER = everybody;
 
+/* what the groups of his animations are about */
+const ABOUT_COBBLE = { 'With the others': 'What he does when there are more of them: run, fall over, celebrate', Waiting: 'Nothing is running', Peckish: 'When he has not eaten for a while', 'Small moments': 'Now and then, while waiting', 'Loading a model': 'Before the first answer', Thinking: 'Reading and reasoning', 'Writing the answer': 'Tokens are coming out', 'Using tools': 'Looking something up', 'Using subagents': 'Several helpers at once', 'Bringing you things': 'Fetched, and used when you click', 'Being a rock': 'What boulders do best', 'Easter eggs': 'Very rare. You may have seen the film', Surprises: 'Rare ones, and answers to certain words', 'In winter': 'When there is snow about', 'Needs you': 'Waiting for your reply', Done: 'The answer is ready', 'Something failed': 'An error, or no memory left', Asleep: 'Quiet for a while', 'Waking up': 'You are back', 'You click': 'One click', 'You keep clicking': 'Three clicks, then six', 'You pick it up': 'Drag and let go', 'Getting around': 'Moving about the page', 'Little stories': 'Longer ones, for slow moments', 'Pieces of stories': 'They belong to longer scenes', 'Switched off': 'When it is turned off' };
 export const FRIENDS = {
+  cobble: {
+    scene: columns,
+    setup: knock,
+    part: { moonride: 'moon', 'fish-bite': 'fishing', 'fish-show': 'fishing', 'fish-robbed': 'fishing' },
+    after: { stone: 'charge' },
+    hello: 'Hello! What are we running today?',
+    helpers: 'The pebble crew is on it',
+    answers: [
+      'Basalt is what lava becomes when it cools down quickly. I am still working on the cooling part.',
+      'I looked it up, thought about it twice, and set fire to only one scroll.',
+      'Here is your answer. The hat helped.',
+      'Done! I kept all four sparks in the air this time.',
+      'It was under a rock. So was I.',
+    ],
+    oops: 'Something went wrong. My fire went out.',
+    says: ABOUT_COBBLE,
+  },
   rollo: {
     scene: rollo,
     branch: true,
