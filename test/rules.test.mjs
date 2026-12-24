@@ -30,7 +30,7 @@ import {
   bondOf,
 } from '../player/rules.js';
 import { achievementsFor, collect } from '../player/book.js';
-import { cellOf, unitOf } from '../player/util.js';
+import { cellOf, crisp, density, unitOf } from '../player/util.js';
 import { World } from '../player/world.js';
 
 const here = { ids: ['cobble', 'rollo'], places: ['box', 'floor'] };
@@ -540,4 +540,40 @@ test('a card that rises under the pointer moves nobody on the row', () => {
     }),
     [is] = row(...moved);
   assert.equal(carriedAlong(740, was, is, 40), 590);
+});
+
+test('the screen loses its scaling: the last one still counts', () => {
+  const was = globalThis.devicePixelRatio;
+  globalThis.devicePixelRatio = 1.25;
+  assert.equal(density(), 1.25);
+  delete globalThis.devicePixelRatio;
+  assert.equal(density(), 1.25);
+  assert.equal(crisp(1.3), 1.6);
+  globalThis.devicePixelRatio = 1;
+  assert.equal(density(), 1);
+  if (was === undefined) delete globalThis.devicePixelRatio;
+  else globalThis.devicePixelRatio = was;
+});
+test('a mistake of one stops nobody else, and the page hears of it once', () => {
+  const said = [],
+    was = globalThis.reportError,
+    w = { told: new Set(), last: 10000 },
+    safely = (f, p) => World.prototype.safely.call(w, f, p);
+  let went = 0;
+  const pet = { go: async () => went++, back: async () => {} },
+    fail = () => {
+      throw new Error('no such thing');
+    };
+  globalThis.reportError = e => said.push(e.message);
+  for (let i = 0; i < 100; i++) {
+    w.last += 16;
+    safely(fail, pet);
+  }
+  assert.deepEqual([said, went], [['no such thing'], 1]);
+  w.last += 5000;
+  safely(fail, pet);
+  safely(fail, { ...pet, held: {} }); // nobody drops what you hold
+  assert.equal(went, 2);
+  if (was) globalThis.reportError = was;
+  else delete globalThis.reportError;
 });

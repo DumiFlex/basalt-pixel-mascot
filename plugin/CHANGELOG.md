@@ -1,5 +1,9 @@
 # What's new
 
+## 1.2.2
+
+- Fixed: everybody froze when the browser no longer said how the screen is scaled, seen in Firefox. And a mistake in one mascot can't stop the others anymore: it leaves off what it was doing and carries on.
+
 ## 1.2.1
 
 - Footsteps are much quieter. A mascot that walks, flies or rolls about by itself is heard for a few soft steps at the start, and then not any more. With several mascots out it is softer still. Typing and other sounds that go on fade too.

@@ -1,11 +1,11 @@
 /* The page for making a mascot of your own: it opens a file the way the plugin does, says what is wrong, and lets you try it. */
-import { tabs } from './tabs.js?v=127';
-import { sameLevel, sounds } from './sounds.js?v=127';
+import { tabs } from './tabs.js?v=128';
+import { sameLevel, sounds } from './sounds.js?v=128';
 import { STATES, createMascots, css, edit, open, packs, tables, written } from '../dist/pixel-mascots.mjs';
-import { soundLab } from './sound-lab.js?v=127';
-import { lookLab } from './look-lab.js?v=127';
-import { portrait } from './wardrobe.js?v=127';
-import { TOGETHER } from './friends.js?v=127';
+import { soundLab } from './sound-lab.js?v=128';
+import { lookLab } from './look-lab.js?v=128';
+import { portrait } from './wardrobe.js?v=128';
+import { TOGETHER } from './friends.js?v=128';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),

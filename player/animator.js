@@ -1,4 +1,5 @@
 /* Plays the drawings of one pack on a canvas, and eases from each into the next. */
+import { density } from './util.js';
 const inks = new Map();
 const ink = c => {
   let v = inks.get(c);
@@ -36,7 +37,7 @@ export function paint(canvas, w, h, px) {
    a little soft. cell: how large a drawn pixel is on the page */
 export function sharp(canvas, cell) {
   const d = drawn.get(canvas),
-    size = cell * (devicePixelRatio || 1);
+    size = cell * density();
   if (!d || !(size > 0)) return;
   const even = Math.abs(size - Math.round(size)) < 0.01,
     n = even || size < 1 ? 1 : Math.abs(size * 2 - Math.round(size * 2)) < 0.02 ? Math.round(size * 2) : Math.ceil(size) * 2;

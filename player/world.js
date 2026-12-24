@@ -1,7 +1,7 @@
 /* Everything on one transparent layer over a page: the mascots, their helpers, the things they bring and the ball.
    It knows nothing about the page it is on, and nothing about any one mascot. */
 import { sharpen } from './animator.js';
-import { el, now, unitOf } from './util.js';
+import { density, el, now, unitOf } from './util.js';
 import { LUCKY, MAX_SNACKS, TOOLS, XP, bought, carriedAlong, levelCoins, levelOf, one, quietMode } from './rules.js';
 import { coinIcon } from './coin.js';
 import { collect, watched } from './book.js';
@@ -82,6 +82,7 @@ export class World {
       count_: 0,
       steps: 0,
       ends: new Map(),
+      told: new Set(), // mistakes the page has heard of
       tops: {},
     });
     const less = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -649,6 +650,22 @@ export class World {
     );
   }
   /* ---- the clock ---- */
+  /* One mistake must not stop everybody. The page hears of each kind once and not sixty times a second, and whoever it
+     happened to leaves off what it was doing. */
+  safely(f, pet) {
+    try {
+      f();
+    } catch (e) {
+      const what = String(e?.message || e);
+      if (!this.told.has(what)) {
+        this.told.add(what);
+        (globalThis.reportError || console.error)(e);
+      }
+      if (!pet || pet.parting || pet.held || this.last - (pet.tripped || -5000) < 5000) return;
+      pet.tripped = this.last;
+      Promise.resolve(pet.go(() => pet.back())).catch(() => {});
+    }
+  }
   step(t) {
     const past = Math.max(0, (t - this.last) / 1000),
       dt = Math.min(0.05, past);
@@ -656,23 +673,24 @@ export class World {
     if (document.hidden) return;
     if (this.pets.length && this.odds.step(Math.min(1, past))) this.store();
     const look = this.settings.eyes && t - this.touched < 4000 ? this.look : null;
-    this.slide();
-    for (const p of [...this.pets, ...this.parting]) p.step(t, dt, look);
-    order(this.pets);
-    this.crew.step(t);
-    this.together.step(t);
-    for (const l of [...this.littles]) l.step(t);
-    this.toy?.step(dt, t);
-    this.things.step(dt);
-    this.water?.step(dt);
+    this.safely(() => this.slide());
+    for (const p of [...this.pets, ...this.parting]) this.safely(() => p.step(t, dt, look), p);
+    this.safely(() => order(this.pets));
+    this.safely(() => this.crew.step(t));
+    this.safely(() => this.together.step(t));
+    for (const l of [...this.littles]) this.safely(() => l.step(t));
+    this.safely(() => this.toy?.step(dt, t));
+    this.safely(() => this.things.step(dt));
+    this.safely(() => this.water?.step(dt));
     /* between two sizes; and once more after that, to put everything back */
-    const between = (this.unit * (devicePixelRatio || 1)) % 1 > 0.01 && (this.unit * (devicePixelRatio || 1)) % 1 < 0.99;
+    const part = (this.unit * density()) % 1,
+      between = part > 0.01 && part < 0.99;
     if (between || this.between) sharpen(this.layer);
     this.between = between;
     if (t - this.thought < 300) return;
     this.thought = t;
     this.yield(); // it may have walked there while the pointer stood still
-    for (const p of this.pets) p.think(t);
+    for (const p of this.pets) this.safely(() => p.think(t), p);
     this.ask();
     if (this.settings.tidy) this.things.old(this.settings.tidy * 60000);
     const hidden = this.mode() === 'hidden';
