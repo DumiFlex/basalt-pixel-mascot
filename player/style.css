@@ -59,8 +59,8 @@
   outline-offset: 2px;
 }
 .pxm-layer .pxm-more {
-  width: 32px;
-  height: 32px;
+  width: calc(var(--dots, 22px) + 8px);
+  height: calc(var(--dots, 22px) + 8px);
   pointer-events: none;
   cursor: pointer;
   opacity: 0;
@@ -71,12 +71,13 @@
 .pxm-layer .pxm-more i {
   display: block;
   margin: 4px;
-  width: 24px;
-  height: 24px;
+  width: var(--dots, 22px);
+  height: var(--dots, 22px);
   box-sizing: border-box;
   border-radius: 50%;
   font-style: normal;
-  line-height: 20px;
+  font-size: calc(var(--dots, 22px) * 0.6);
+  line-height: calc(var(--dots, 22px) - 3px);
   text-align: center;
   background: var(--pxm-bg, #fff);
   border: 1px solid var(--pxm-line, #ddd);

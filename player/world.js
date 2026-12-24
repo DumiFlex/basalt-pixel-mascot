@@ -349,6 +349,7 @@ export class World {
         p.nearTo = t + (at.touch ? 3000 : 400);
       const close = !p.held && !p.silent && t < (p.nearTo || 0);
       if (on !== !!p.yields) p.root.classList.toggle('pxm-yield', (p.yields = on));
+      if (close && !p.close) p.dotted = 0; // the button chooses its side anew
       if (close !== !!p.close) p.root.classList.toggle('pxm-near', (p.close = close));
     }
   }

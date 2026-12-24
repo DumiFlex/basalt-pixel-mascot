@@ -2001,7 +2001,22 @@ export class Pet {
       edge = side && (side > 0 ? this.ground.x1 : this.ground.x0),
       hide = this.gone || w.mode() === 'hidden';
     this.flip = flip;
-    const key = [crisp(this.x), crisp(this.y), c, this.high, hide, flip, off, roof, side, edge, flat, lane, this.row].join();
+    const key = [
+      this.close,
+      crisp(this.x),
+      crisp(this.y),
+      c,
+      this.high,
+      hide,
+      flip,
+      off,
+      roof,
+      side,
+      edge,
+      flat,
+      lane,
+      this.row,
+    ].join();
     if (key !== this.drawn) {
       this.drawn = key;
       const s = this.canvas.style,
@@ -2030,12 +2045,71 @@ export class Pet {
       h.width = Math.max(0, x1 - x0) + 'px';
       h.height = Math.max(14, bh) + 'px';
       h.transform = `translate(${crisp(x0)}px,${crisp(top)}px)`;
-      const W = w.layer.clientWidth, // beside the head; on the other side when the window ends there
-        mx = x1 + 24 > W ? x0 - 26 : x1 - 6;
-      this.more.style.transform = `translate(${crisp(clamp(mx, 0, Math.max(0, W - 32)))}px,${crisp(roof ? top + bh - 16 : Math.max(0, top - 14))}px)`;
+      if (this.close) this.dots(off, lane);
     }
     if (this.bubble && this.silent) this.hush();
     else if (this.bubble) this.placeBubble();
+  }
+  /* How far it reaches in every column while it stands about or walks, hats and tails included: up from its feet, or down
+     from where it holds on. In drawn pixels, as it is drawn and not mirrored */
+  get rim() {
+    const { dress } = this.player,
+      p = this.pack,
+      roof = this.roof && !!p.hang;
+    if (this.rims?.dress !== dress || this.rims.roof !== roof) {
+      const far = new Array(p.W).fill(0),
+        feet = roof ? p.hang.feet : p.feet;
+      for (const id of roof ? [p.hang.states.idle[0]] : [p.states.idle[0], p.moves.walk.id])
+        for (let f = 0; f < Math.min(p.total(id), 96); f += 3)
+          p.draw(id, f, dress).forEach((on, i) => {
+            if (!on) return;
+            const x = i % p.W,
+              y = (i - x) / p.W;
+            far[x] = Math.max(far[x], roof ? y - feet.y + 1 : feet.y - y);
+          });
+      this.rims = { dress, roof, far, x: feet.x };
+    }
+    return this.rims;
+  }
+  /* The button with the three dots sits on its back, close to the outline and never on it, so the face stays free and
+     nothing jumps when it moves its head. It stays on that side while you are near. off: how far it has sunk */
+  dots(off, lane) {
+    const c = this.cell,
+      { roof, far, x: mid } = this.rim,
+      W = this.world.layer.clientWidth,
+      size = 2 * Math.round(7 + 1.75 * c), // a little larger with the mascot, and only a little
+      r = size / 2,
+      box = size + 8, // what can be pressed
+      turned = this.mirrored ? -1 : 1;
+    const spot = side => {
+      const x = side * this.half * 0.85;
+      let up = 0;
+      for (let dx = -r; dx <= r; dx++) {
+        const n = far[Math.floor(mid + (turned * (x + dx)) / c)] || 0;
+        up = Math.max(up, n * c + Math.sqrt(r * r - dx * dx));
+      }
+      return { side, x: this.x + x, up: up + 2 };
+    };
+    const fits = s => s.x > box / 2 && s.x < W - box / 2,
+      both = [-1, 1].map(spot);
+    let s = both.find(q => q.side === this.dotted);
+    if (!s || !fits(s)) {
+      const back = this.pack.turn === 'flip' ? -this.dir : both[0].up < both[1].up ? -1 : 1;
+      s = both.find(q => q.side === back);
+      if (!fits(s)) s = both.find(fits) || s;
+      this.dotted = s.side;
+    }
+    const e = this.more.style,
+      x = clamp(s.x, box / 2, Math.max(box / 2, W - box / 2));
+    let y = roof ? this.y + s.up - off : this.y - s.up + off + lane;
+    /* too close to the top of the window: beside it */
+    let out = 0;
+    if (y < box / 2) {
+      y = box / 2;
+      while (far.some((n, i) => n && Math.abs(turned * (i - mid) * c - (x + s.side * out - this.x)) < r + 2)) out += c;
+    }
+    e.setProperty('--dots', size + 'px');
+    e.transform = `translate(${crisp(clamp(x + s.side * out, box / 2, Math.max(box / 2, W - box / 2)) - box / 2)}px,${crisp(y - box / 2)}px)`;
   }
   /* switched off: it leaves by the side, or the way only it can. Nobody just vanishes while you look */
   leave() {
