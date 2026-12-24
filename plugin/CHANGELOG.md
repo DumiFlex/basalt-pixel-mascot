@@ -10,6 +10,7 @@
 - Add your own mascot from a file, a Codex pet or an Aseprite sheet.
 - Sounds like on an old handheld, for every animation and the little helpers, tunes of their own for the secrets, and a carol they sing together in parts. Off until you switch them on.
 - In December they gather and sing Silent Night together, in as many voices as there are mascots. Nobody sleeps through it, and it doesn't begin in the middle of a chase.
+- What one takes from another it really holds, in its beak, its mouth or its hand: it picks the thing up, runs off with it and puts it down again.
 - Hide and seek: whoever seeks counts to ten, and on until the slowest one has hidden.
 - Races are fair now: a track, a lane each and one start line. Gus still tries.
 - Nobody waits for the slow ones: on the way to the others everybody hurries, and football starts when somebody is in goal.

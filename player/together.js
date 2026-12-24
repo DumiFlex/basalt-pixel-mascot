@@ -5,6 +5,7 @@ import { BOND, BORN, FRIENDS, RIVALS, bondOf, clamp, isChristmas, isWinter, one,
 import { ease, el, hill, lerp, now, row } from './util.js';
 import { middle, outside, showOf, wide, shows } from './order.js';
 import { Scene } from './scene.js';
+import { borrow, holds, lies, mouth } from './hands.js';
 import { PRANKS, Ice, aside } from './pranks.js';
 import { PLAYS } from './plays.js';
 import { PESKY } from './pesky.js';
@@ -886,13 +887,31 @@ export class Together {
   async grab(p, t, owner, free) {
     this.bond(p, owner, -1);
     const w = this.world,
-      [a, b] = p.range(),
+      item = borrow(p.pack, t.pet.pack, t.thing.id);
+    if (item) {
+      /* as far from it as its own things are, and it picks it up like one of those */
+      const side = p.x < t.x ? -1 : 1,
+        [l, r] = p.range(),
+        there = k => t.x + k * p.lays,
+        fits = k => there(k) >= l && there(k) <= r,
+        same = k => (p.pack.turn === 'flip' && -k !== p.pack.faces) === !!t.flip, // so that it lies there the way he will draw it
+        k = [-1, 1].sort((a, b) => fits(b) - fits(a) || same(b) - same(a) || (b === side) - (a === side))[0];
+      await p.walk(there(k));
+      if (!t.live || t.by) return;
+      p.dir = -k;
+    }
+    const [a, b] = p.range(),
       to = p.x - a > b - p.x ? a : b,
       chased = owner !== p && free(owner);
     t.by = p;
     w.things.set.delete(t); // so it isn't the first to be tidied away
     w.things.set.add(t);
     p.hush();
+    if (item) {
+      t.drawn = item;
+      await p.act('take', { item, rate: 1.5 });
+      p.item = item;
+    }
     let caught = false;
     if (chased)
       owner.go(async () => {
@@ -915,20 +934,34 @@ export class Together {
         await owner.wait(500);
         if (t.live) owner.use(t);
       });
-    const m = p.pack.moves.sneak || p.pack.moves.walk;
-    await p.stride(to, chased ? p.pack.moves.run || m : m);
+    const { sneak, run, walk, carry } = p.pack.moves,
+      m = item ? carry : sneak || walk;
+    await p.stride(to, !chased ? m : item ? { ...carry, rate: 2 } : run || m);
+    if (item) p.loop(carry.id, { item, rate: 0.01 });
     for (let i = 0; chased && i < 40 && !caught; i++) await p.wait(100);
-    this.put(t);
+    if (item && !caught) await p.act('give', { item, rate: 1.3 });
+    this.put(t, item && !caught);
     await p.act(caught ? 'scared' : 'tickle');
   }
-  put(t) {
+  /* down: he has put it on the floor himself. Otherwise it falls from where it was carried */
+  put(t, down) {
     const p = t.by;
     if (!p) return;
+    const [x, y] = t.drawn ? holds(p) : mouth(p);
     t.by = null;
     t.surface = p.shelf().key;
-    /* it falls from where it was carried */
-    t.x = p.x + p.dir * p.reach * 0.75;
-    t.alt = Math.max(1, p.pack.body.h * p.cell * 0.38 - (t.h * this.world.unit) / 2);
+    t.x = down ? p.x + p.dir * p.lays : x;
+    t.alt = down ? 0 : Math.max(1, p.y - y - (t.h * this.world.unit) / 2);
     t.v = 0;
+    if (!t.drawn) return;
+    /* from his drawing onto the page */
+    if (p.player.opts.item === t.drawn) {
+      p.player.opts = { ...p.player.opts, item: 'nothing' };
+      p.player.redraw = true;
+    }
+    if (p.item === t.drawn) p.item = null;
+    if (!down && lies(p.pack, t.thing.id) && !this.world.still)
+      t.c.animate?.([{ rotate: p.dir * 90 + 'deg' }, { rotate: '0deg' }], { duration: 220, easing: 'ease-in' });
+    t.drawn = '';
   }
 }

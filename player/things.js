@@ -4,6 +4,7 @@ import { el, now, crisp } from './util.js';
 import { paint } from './animator.js';
 import { COIN } from './coin.js';
 import { carried } from './order.js';
+import { holds, mouth } from './hands.js';
 
 const GRAVITY = 2600;
 export class Things {
@@ -52,8 +53,7 @@ export class Things {
         w: pic.w,
         h: pic.h,
       };
-    t.flip = !meal && pet.flip;
-    if (t.flip) c.style.transform = 'scaleX(-1)'; // the way round it was carried
+    this.turn(t, !meal && pet.flip); // the way round it was carried
     paint(c, pic.w, pic.h, pic.px);
     if (meal) {
       this.lift(this.meal);
@@ -143,6 +143,10 @@ export class Things {
   old(ms) {
     for (const t of [...this.set]) if (now() - t.born > ms) this.lift(t, true);
   }
+  turn(t, flip) {
+    t.flip = flip;
+    t.c.style.transform = flip ? 'scaleX(-1)' : '';
+  }
   place(t) {
     const w = this.world,
       s = w.surface(t.surface),
@@ -152,7 +156,11 @@ export class Things {
       carried(t.el, p);
       t.el.style.visibility = p.silent ? 'hidden' : '';
       t.c.style.width = t.w * k + 'px';
-      t.el.style.transform = `translate(${crisp(p.x + p.dir * p.reach * 0.75 - (t.w * k) / 2)}px,${crisp(p.y - p.pack.body.h * p.cell * 0.38 - (t.h * k) / 2)}px)`;
+      /* he draws it himself, and this is only there to be clicked. Somebody who can't has it hanging from his mouth */
+      t.el.style.opacity = t.drawn ? 0 : '';
+      if (t.drawn && t.flip !== p.flip) this.turn(t, p.flip);
+      const [x, y] = t.drawn ? holds(p) : mouth(p);
+      t.el.style.transform = `translate(${crisp(x - (t.w * k) / 2)}px,${crisp(y - k)}px)`;
       return;
     }
     if (s && (w.settings.places.includes(s.place) || s.place !== t.place)) {
@@ -165,6 +173,7 @@ export class Things {
       if (w.last - t.lost > 300 && (s || !t.on?.el?.getClientRects().length)) return this.loose(t);
     }
     t.el.style.visibility = s ? '' : 'hidden';
+    t.el.style.opacity = '';
     if (!s) return;
     t.x = this.room(t.x, s);
     /* put down behind somebody, it stays behind him until he has gone */

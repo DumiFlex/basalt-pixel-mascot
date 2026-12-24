@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { hasIcon, icon, packs } from '../dist/pixel-mascots.mjs';
 import { starter } from '../tools/starter.mjs';
 import { reach } from '../player/book.js';
+import { borrow, holds } from '../player/hands.js';
 import { PRANKS } from '../player/pranks.js';
 import { PLAYS } from '../player/plays.js';
 import { PESKY } from '../player/pesky.js';
@@ -250,7 +251,7 @@ test('a thing somebody takes is the one from the easter egg, on the same spot', 
   same(gus, 'mirror', 82, gus.props.mirror(plain(gus), 82));
 });
 test('everybody but a mascot of your own can carry what it takes', () => {
-  for (const p of packs.filter(q => q.id !== 'cobble')) {
+  for (const p of packs) {
     const h = p.hands;
     assert.ok(h.items && h.rect && h.at.length === 2, p.id);
     h.items.probe = (d, x, y) => h.rect(d, Math.round(x + h.at[0]) - 8, Math.round(y + h.at[1]) - 2, 9, 5, '#123456');
@@ -258,6 +259,23 @@ test('everybody but a mascot of your own can carry what it takes', () => {
     delete h.items.probe;
     assert.ok(px.includes('#123456'), p.id);
   }
+});
+test('whatever somebody takes is held where its mouth or hand is, and as large as it lies on the floor', () => {
+  for (const p of packs)
+    for (const q of packs)
+      for (const { id } of q.things) {
+        if (p === q) continue;
+        const item = borrow(p, q, id),
+          [mx, my] = holds({ pack: p, dir: p.faces || 1, x: p.feet.x, y: p.feet.y, cell: 1 }),
+          o = { ...plain(p), had: true, steady: true, cycles: 1e6 },
+          draw = (anim, x) => p.draw(anim, 0, { ...o, item: x }),
+          was = draw(p.moves.carry.id, 'nothing'),
+          dots = draw(p.moves.carry.id, item).flatMap((c, i) => (c !== was[i] ? [[i % p.W, Math.floor(i / p.W)]] : [])),
+          far = Math.min(...dots.map(([x, y]) => Math.hypot(x + 0.5 - mx, y + 0.5 - my))),
+          name = `${p.id} with ${item}`;
+        assert.ok(far < 6, `${name}: ${far} from its grip`);
+        assert.ok(dots.length > q.thing(id).px.filter(Boolean).length * 0.35, `${name}: ${dots.length} dots`);
+      }
 });
 test('an easter egg goes round until somebody is there, and then it ends', async () => {
   const { Animator } = await import('../player/animator.js'),

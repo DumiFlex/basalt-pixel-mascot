@@ -264,11 +264,13 @@ const ITEMS = {
   coin: (d, x, y) => { const l = layer(); art(l, Math.round(x) - 4, Math.round(y) - 8, COIN, COINS); l.forEach((c, i) => { if (c) d[i] = c; }); },
 };
 const lips = {}; // how far each thing sticks out to the right of where it stands, and how high its middle is
-/* a thing between his lips: its near edge is in his mouth. A balloon hangs on its string */
+/* a thing between his lips: its near edge is in his mouth. A balloon hangs on its string, and what has a stick lies across, held at its end */
+const STICKS = ['umbrella', 'pinwheel', 'marsh'];
 const inMouth = (d, id, P, f) => {
   const [r, m] = lips[id] ??= (() => { const l = layer(); ITEMS[id](l, 34, 40, 0); let x = 0, a = H, b = 0; l.forEach((c, i) => { if (c) { x = Math.max(x, i % W); a = Math.min(a, Math.floor(i / W)); b = Math.max(b, Math.floor(i / W)); } }); return [x - 34, 40 - Math.round((a + b) / 2)]; })();
-  const x = P.head[0] - 7, y = P.head[1] + 4; if (id === 'balloon') { ITEMS[id](d, x - 1, y, f); return [x - 1, y]; }
-  const at = [x + 1 - r, y + m + (id === 'leaf' ? 0 : 1)]; ITEMS[id](d, ...at, f); return at;
+  const x = P.head[0] - 7, y = P.head[1] + 4, last = id.split(' ').pop(); if (last === 'balloon') { ITEMS[id](d, x - 1, y, f); return [x - 1, y]; }
+  if (STICKS.includes(last)) { const l = layer(), n = 40; ITEMS[id](l, 34, n, 0); l.forEach((c, i) => { if (c) put(d, x + 1 - (n - Math.floor(i / W)), y + 34 - i % W, c); }); return [x - 9, y + 5]; }
+  const at = [x + (last === 'weight' ? 5 : 1) - r, y + m + (last === 'leaf' ? 0 : 1)]; ITEMS[id](d, ...at, f); return at;
 };
 const wet = (d, q) => { const l = layer(); stamp(l, q); l.forEach((c, i) => { if (c && i < 46 * W) d[i] = c; }); };
 const pond = (d, f) => { for (let x = 0; x < 14; x++) if (!get(d, x, 45)) put(d, x, 45 + ((x + Math.floor(f / 4)) % 4 < 2 ? 0 : 1), '#5ec8ff'); rect(d, 0, 46, 14, 2, '#3a7bd5'); };

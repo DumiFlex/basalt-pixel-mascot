@@ -530,11 +530,11 @@ add('roof', 'Getting around', 'Enjoys the view', { len: 96, pose: f => ({ ...LIE
 add('peek', 'Getting around', 'Peeks round the corner', { len: 96, pose: f => { const k = bump(f, 8, 20, 70, 82); return { hx: lerp(3, -5, k), hy: 1, by: 0, eye: k > .5 ? 'open' : 'calm', lx: k > .8 ? flip(f, 14) : 0, ba: -14 * k }; } });
 
 // bringing you things
-const inMouth = (n, dy = 6) => (d, f, P, o) => { const [x, y] = tip(P); ITEMS[o?.item || n]?.(d, x - 1, Math.min(55, y + dy)); };
-add('carry', 'Bringing you things', 'Brings you something', { speed: 1, pose: f => ({ ...A.walk.pose(f), ba: -10 }), held: inMouth('gift', 9) });
+const inMouth = (n, k = 1) => (d, f, P, o) => { const [x, y] = tip(P); hold(d, o?.item || n, x - 1, y, k, 4); };
+add('carry', 'Bringing you things', 'Brings you something', { speed: 1, pose: f => ({ ...A.walk.pose(f), ba: -10 }), held: inMouth('gift') });
 const PUT = { hx: -4, hy: 8, ha: -4 };
-add('give', 'Bringing you things', 'Puts it down for you', { len: 56, once: 1, keep: 1, pose: f => { const k = bump(f, 4, 14, 22, 32); return { ...pose(PUT, k), open: f > 14 && f < 24 ? .4 : 0, eye: f > 36 && f < 40 ? 'shut' : 'calm', ba: -10 }; }, held: (d, f, P, o) => { if (f < 17) inMouth('gift', 9)(d, f, P, o); }, fx: (d, f, P, o) => { if (f > 16) ITEMS[o?.item || 'gift'](d, 4, 55); } });
-add('take', 'Bringing you things', 'Picks it up', { len: 32, once: 1, keep: 1, pose: f => { const k = bump(f, 2, 12, 16, 28); return { ...pose(PUT, k), open: f > 7 && f < 15 ? .5 : 0, ba: -10 }; }, held: (d, f, P, o) => { if (f > 14) inMouth('gift', 9)(d, f, P, o); }, fx: (d, f, P, o) => { if (f < 15) ITEMS[o?.item || 'gift'](d, 4, 55); } });
+add('give', 'Bringing you things', 'Puts it down for you', { len: 56, once: 1, keep: 1, pose: f => { const k = bump(f, 4, 14, 22, 32); return { ...pose(PUT, k), open: f > 14 && f < 24 ? .4 : 0, eye: f > 36 && f < 40 ? 'shut' : 'calm', ba: -10 }; }, held: (d, f, P, o) => { if (f < 17) inMouth('gift', 1 - go(f, 10, 17))(d, f, P, o); }, fx: (d, f, P, o) => { if (f > 16) ITEMS[o?.item || 'gift'](d, 4, 55); } });
+add('take', 'Bringing you things', 'Picks it up', { len: 32, once: 1, keep: 1, pose: f => { const k = bump(f, 2, 12, 16, 28); return { ...pose(PUT, k), open: f > 7 && f < 15 ? .5 : 0, ba: -10 }; }, held: (d, f, P, o) => { if (f > 14) inMouth('gift', go(f, 14, 21))(d, f, P, o); }, fx: (d, f, P, o) => { if (f < 15) ITEMS[o?.item || 'gift'](d, 4, 55); } });
 
 // eating
 const BITES = [8, 28, 48];
@@ -832,8 +832,19 @@ const frame = (id, f, o = {}) => {
   } finally { MIRROR = false; ROOM = null; }
 };
 /* only the drawn part of what fn draws, or a picture of w x h whose bottom middle is (0, 0) */
-const crop = fn => { const l = layer(); fn(l); let x0 = W, y0 = H, x1 = 0, y1 = 0; l.forEach((c, i) => { if (!c) return; const x = i % W, y = i / W | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); const px = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) px.push(l[y * W + x]); return { w: x1 - x0 + 1, h: y1 - y0 + 1, px }; };
+const crop = fn => { const l = layer(); fn(l); let x0 = W, y0 = H, x1 = 0, y1 = 0; l.forEach((c, i) => { if (!c) return; const x = i % W, y = i / W | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); const px = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) px.push(l[y * W + x]); return { w: Math.max(0, x1 - x0 + 1), h: Math.max(0, y1 - y0 + 1), px, x0, y0 }; };
 const picture = (w, h, fn) => { const l = layer(); fn(l); const px = [], a = OX - (w >> 1), b = OY - h + 2; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.push(x + a >= 0 ? l[(y + b) * W + x + a] : null); return { w, h, px }; };
+/* ---- something in his mouth: held where one would hold it, not wherever it happens to end up ----
+   Where that is, as parts of its width and height, for all that isn't held at the middle of its top. A third number turns it by that many quarters: a stick lies across, with the rest of it in front of him. */
+const HOLDS = { 'cobble mug': [.5, .35], radio: [.6, .3], umbrella: [.5, 1, -1], pinwheel: [.5, 1, -1], marsh: [.5, 1, -1], balloon: [.5, 1], bottle: [1, .5], usb: [1, .5], plug: [1, .5], paperplane: [1, .5], leaf: [1, .5], lily: [1, .7], cactus: [1, .75], plant: [1, .75], weight: [.5, .4], feather: [1, 0], camera: [.7, 0], level: [.7, 0] }, held = {};
+/* what they call a thing of somebody else is 'whose what'; one that says itself where its grip is (player/twists.js) is held there */
+const holdOf = id => (held[id + MIRROR] ??= (() => { const pic = crop(l => ITEMS[id](l, 30, 50)), own = ITEMS[id].grip, [x, y, turn = 0] = HOLDS[id] || HOLDS[id.split(' ').pop()] || [.5, 0]; return own ? { ...pic, turn: 0, x: 30 + OX + own[0] - pic.x0, y: 50 + OY + own[1] - pic.y0 } : { ...pic, turn, x: Math.round(x * (pic.w - 1)), y: Math.round(y * (pic.h - 1)) }; })());
+/* k 1: at x, y in his mouth. k 0: on the floor with its bottom middle at fx, fy. In between it is on its way */
+const hold = (d, id, x, y, k = 1, fx = 0, fy = 55) => {
+  if (!ITEMS[id]) return;
+  const p = holdOf(id), gx = Math.round(lerp(fx - (p.w >> 1) + p.x, x, k)), gy = Math.round(Math.min(lerp(fy - p.h + 1 + p.y, y, k), 55 - (p.turn && k ? 0 : p.h - 1 - p.y))), a = p.turn * k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), r = p.w + p.h;
+  for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) { const i = Math.round(u * c + v * s) + p.x, j = Math.round(v * c - u * s) + p.y, q = i >= 0 && j >= 0 && i < p.w && j < p.h && p.px[j * p.w + i]; if (q) rect(d, gx + u, gy + v, 1, 1, q); }
+};
 /* what a little one works on, to its left */
 const task = (d, i, x, y, f) => { const n = i % 3; if (n === 0) { part(d, l => rect(l, x - 4, y, 7, 1), GREY, { tidy: false }); part(d, l => line(l, x - 4, y - 1, x - 6, y - 6, 1, 2), GREY, { tidy: false }); if (f % 12 < 7) put(d, x - 4, y - 4, '#8fd6ff'); } else if (n === 1) { part(d, l => { rect(l, x - 5, y - 1, 9, 2); }, ['#8b62e0'], { tidy: false }); rect(d, x - 4, y - 2, 3, 1, PAPER); rect(d, x, y - 2, 3, 1, PAPER); if (f % 24 < 5) line(d, x - 1, y - 2, x - 1 + (f % 24) - 2, y - 5, WHITE); } else { const u = x - 2 + Math.round(2 * Math.sin(f / 6)); part(d, l => { rect(l, u - 2, y - 4, 4, 4); line(l, u + 2, y, u + 4, y + 1); }, ['#a9e0ff'], { tidy: false }); } };
 const infoOf = () => Object.fromEntries(ANIMS.map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])), introOf = id => (A[id]?.item ? PULL : 0), outroOf = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0);

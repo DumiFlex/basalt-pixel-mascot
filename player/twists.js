@@ -7,6 +7,7 @@
    A thing in a scene looks the same from start to end: it is drawn by the easter egg it comes from (`props` in the pack), whoever
    holds it draws that very picture (lend), and it lies as far to the front as whoever it belongs to (`of`). The easter egg itself
    goes on until the other one is there (`stay`, then player.go()), so nothing vanishes and nothing starts over. */
+import { holds, mouth } from './hands.js';
 import { clamp, one } from './rules.js';
 import { ease, hill, lerp, now } from './util.js';
 import { hop, sketch, until } from './plays.js';
@@ -52,36 +53,8 @@ const lend = (q, id, pic) => {
     if (h.whole) h.whole(x, y, draw);
     else draw();
   };
+  h.items[id].grip = h.at;
   return true;
-};
-/* where its mouth is */
-const mouth = p => {
-  const [x, y] = p.pack.mouth || [p.pack.body.w * 0.4, p.pack.body.h * 0.5];
-  return [p.x + p.dir * x * p.cell, p.y - y * p.cell];
-};
-/* Where the grip of what it carries is, from its feet in pixels of its drawing. Its own drawing says so: it is given a single
-   dot to carry, and that is looked up in the picture */
-const DOT = '#010203',
-  grips = new WeakMap();
-const holds = q => {
-  const { pack } = q,
-    h = pack.hands;
-  if (!h) return mouth(q);
-  if (!grips.has(pack)) grips.set(pack, {});
-  const known = grips.get(pack),
-    dir = pack.turn === 'dir' ? q.dir : pack.faces; // drawn both ways, with the hand on the other side
-  if (!(dir in known)) {
-    h.items.nothing ??= () => {};
-    h.items.dot ??= (d, x, y) => {
-      const draw = () => h.rect(d, Math.round(x + h.at[0]), Math.round(y + h.at[1]), 1, 1, DOT);
-      if (h.whole) h.whole(x, y, draw);
-      else draw();
-    };
-    const i = pack.draw(pack.moves.carry.id, 0, { item: 'dot', had: true, steady: true, cycles: 1e6, dir }).indexOf(DOT);
-    known[dir] = i < 0 ? null : [(i % pack.W) + 0.5 - pack.feet.x, pack.feet.y - Math.floor(i / pack.W) - 0.5];
-  }
-  const at = known[dir];
-  return at ? [q.x + (q.mirrored ? -1 : 1) * at[0] * q.cell, q.y - at[1] * q.cell] : mouth(q);
 };
 /* a free spot at one side of somebody: the side q comes from, unless there is no room */
 const beside = (p, q, far) => {
