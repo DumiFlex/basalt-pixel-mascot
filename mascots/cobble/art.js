@@ -250,6 +250,19 @@ const TRIMS = {
 /* the tops of the costumes. They lift like a hat does */
 const BLOW = ['#2f8a2c', '#57c23a', '#9cf062', '#e4ffc2'];
 Object.assign(NEW_HATS, {
+  /* an old wanderer's hat: far too tall, bent twice, patched once, with a brim as wide as a cartwheel */
+  grey(d, q, Q, P) {
+    const [K, S, G, L] = HATS.grey;
+    part(d, t => { poly(t, Q([[3, 27], [8, 23], [16, 20.6], [36, 20.6], [44, 23], [50, 28], [47, 29.6], [37, 26], [15, 26], [6, 29]]), G); poly(t, Q([[5, 28], [15, 25], [37, 25], [48, 28.6], [47, 29.6], [37, 26.4], [15, 26.4], [6, 29.2]]), K); line(t, Q([[6, 24.6], [12, 22]]), L); });
+    const cone = Q([[13, 21], [16, 14], [19, 8], [18, 2.8], [21, -2], [27, -5.2], [34, -6], [40, -3.6], [42, 0.4], [39, -0.4], [35, -2.8], [31, -2], [29, 1.2], [32, 6], [36, 13], [39, 21]], [0, 0, .1, .2, .4, .7, .9, 1, 1, 1, .8, .6, .4, .2, 0, 0]);
+    part(d, t => {
+      poly(t, cone, G); poly(t, Q([[31, -2], [29, 1.2], [32, 6], [36, 13], [39, 21], [32, 21], [30, 12], [26, 5.2], [25, 1.2], [28, -2.8]], [.6, .4, .2, 0, 0, 0, 0, .1, .2, .5]), S); poly(t, Q([[34, -6], [40, -3.6], [42, 0.4], [39, -0.4], [35, -2.8]], [.9, 1, 1, 1, .8]), S);
+      line(t, Q([[16, 17], [20, 9], [19.4, 3.6], [22, -1.2]], [0, .1, .2, .4]), L); line(t, Q([[19, 8], [23, 9.4], [28, 8]], [.1, .1, .1]), K); line(t, Q([[19, 3.6], [23, 4.4], [26, 3.1]], [.2, .2, .2]), K);
+      poly(t, Q([[13, 17], [38, 17], [39, 21], [12.4, 21]]), '#5a3b26'); line(t, Q([[13, 17], [38, 17]]), '#8a6038');
+    }, cone);
+    part(d, t => poly(t, Q([[22, 16.4], [28, 16.4], [28, 21.6], [22, 21.6]]), '#e8b84a')); const [x, y] = q([24, 18]); rect(d, Math.round(x), Math.round(y), 3, 2, '#5a3b26');
+    const [u, v] = q([29, 11]).map(Math.round); rect(d, u, v, 5, 4, '#7d8a6a'); for (const [i, j] of [[-1, 0], [5, 2], [1, -1], [3, 4]]) put(d, u + i, v + j, '#e3dcc8');
+  },
   disco(d, q, Q, P, f) {
     part(d, t => { rect(t, ...q([24, 12]), 5, 5, GOLD[1]); rect(t, ...q([24, 12]), 1, 5, GOLD[3]); rect(t, ...q([28, 12]), 1, 5, GOLD[0]); }); part(d, t => { const [x, y] = q([26, 9]).map(Math.round); for (const [i, j] of [[-1, 2], [-2, 1], [-2, 0], [-1, -1], [0, -1], [1, -1], [2, 0], [2, 1], [1, 2]]) put(t, x + i, y + j, GOLD[2]); });
     [[10, 14, 0], [42, 16, 16], [14, 38, 32], [45, 33, 8]].forEach(([x, y, z]) => { const k = (f + z) % 48; if (k < 12) star(d, ...q([x, y]).map(Math.round), k > 3 && k < 9 ? 1 : 0, ['#ffffff', '#ff9ad0', '#8fe8ff', '#ffe08a'][z % 5 % 4]); });
@@ -348,7 +361,7 @@ const dyed = (d, y0, y1, of) => { for (let y = y0; y <= y1; y++) for (let x = 10
 const cap = (d, x, y, s = 1) => part(d, t => { rect(t, x, y - 2, s, 3, '#f3e3cf'); rect(t, x - 2, y - 3, 4 + s, 1, '#b3262f'); rect(t, x - 1, y - 4, 2 + s, 1, '#e23b32'); put(t, x - 1, y - 3, '#ffffff'); put(t, x + s, y - 4, '#ffffff'); });
 /* it hangs round his face. When something is under it, it goes up like a hat, and when he melts it sinks into what is left */
 function hood(d, P, T, by, melt) {
-  const up = Math.abs(P.hy) > 2 || melt ? P.hy : 0, at = (x, y) => [x, Math.min(47, y + up)], low = 41 + by - (melt ? 12 * melt : 0), edge = Math.min(29 + T, low - 1);
+  const up = Math.abs(P.hy) > 2 || melt ? P.hy : 0, at = (x, y) => [x, Math.min(46, y + up)], low = 41 + by - (melt ? 12 * melt : 0), edge = Math.min(29 + T, low - 1);
   part(d, t => {
     poly(t, [at(9, low), at(9, 27 + T), at(14, 18 + T), at(22, 12 + T), at(27, 10 + T), at(34, 14 + T), at(40, 20 + T), at(43, 28 + T), at(43, low), at(39, low), at(38, edge), at(34, 25 + T), at(18, 25 + T), at(14, edge), at(13, low)], ROBE[1]);
     poly(t, [at(34, 14 + T), at(40, 20 + T), at(43, 28 + T), at(43, low), at(40, low), at(40, 28 + T), at(35, 21 + T)], ROBE[0]);

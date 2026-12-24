@@ -463,7 +463,7 @@ const HATS = {
   bunny: { s: (a, x, y, w, f) => bunny(a, x + 1, x + 6, y, [x - 4, y - 7, x + 9, y - 5], w), f: (a, x, y, w, f) => bunny(a, x - 4, x + 4, y, [x - 7, y - 7, x + 7, y - 7], w) },
   toadstool: { s: (a, x, y) => toadstool(a, x + 3, y - 5, -.12), f: (a, x, y) => toadstool(a, x, y - 5, 0) },
   witch: { s: (a, x, y, w) => witch(a, [[-3, -8], [0, -14], [4, -19], [10, -22], [15, -20 + w], [14, -17 + w], [10, -17], [9, -12], [10, -6]], [-9, -8, 16, -5], x, y), f: (a, x, y, w) => witch(a, [[-6, -8], [-4, -14], [-1, -20], [4, -23], [9, -21 + w], [8, -18 + w], [4, -18], [5, -13], [6, -8]], [-13, -7, 13, -7], x, y) },
-  wreath: { s: (a, x, y) => wreath(a, [x - 5, y - 6, x + 9, y - 4], x, y), f: (a, x, y) => wreath(a, [x - 8, y - 6, x + 8, y - 6], x, y) },
+  wreath: { s: (a, x, y) => wreath(a, [x - 4, y - 9, x + 10, y - 6]), f: (a, x, y) => wreath(a, [x - 7, y - 9, x + 7, y - 9]) },
   // these four belong to costumes
   rocket: { s: (a, x, y, w, f) => rocket(a, x + 3, y - 6, f), f: (a, x, y, w, f) => rocket(a, x, y - 6, f) },
   shell: { s: (a, x, y) => shell(a, x + 3, y - 4, .14), f: (a, x, y) => shell(a, x, y - 5, 0) },
@@ -473,7 +473,7 @@ const HATS = {
 };
 /* round his neck, under his head: s from the side, f from the front. x, y is the middle of his head; loose ends don't hang up on the roof */
 const NECKS = {
-  bow: { s: (a, x, y) => { strap(a, x, y, '#b3243c', 2); ribbon(a, x + 3, y + 9); }, f: (a, x, y) => ribbon(a, x, y + 9) },
+  bow: { s: (a, x, y, f, up) => { strap(a, x, y, '#b3243c', 2); ribbon(a, x + 3, Math.min(y + (up ? 7 : 9), FLOOR - 6), up); }, f: (a, x, y, f, up) => ribbon(a, x, Math.min(y + (up ? 7 : 9), FLOOR - 6), up) },
   scarf: {
     s: (a, x, y, f, up) => { if (!up) { const l = layer(), w = Math.round(wave(f)); poly(l, [[x + 5, y + 7], [x + 10, y + 6], [x + 11 + w, y + 14], [x + 6 + w, y + 15]], 1); woolly(a, l, y); } const l = layer(); strapOf(l, x, y, 4); woolly(a, l, y, true); },
     f: (a, x, y, f, up) => { if (!up) { const l = layer(), w = Math.round(wave(f)); poly(l, [[x + 1, y + 9], [x + 6, y + 9], [x + 6 + w, y + 16], [x + 1 + w, y + 16]], 1); woolly(a, l, y); } const l = layer(); rect(l, Math.round(x - 7), Math.round(y + 7), 15, 4, 1); woolly(a, l, y, true); },
@@ -481,16 +481,21 @@ const NECKS = {
   /* the star postie's bag hangs at his side, so it only follows his head a little */
   satchel: { s: (a, x, y) => { strap(a, x, y, '#dc4654', 2); satchel(a, 46 + (x - 28) * .3, 36 + (y - 31) * .4); }, f: (a, x, y) => { const l = layer(); line(l, x - 6, y + 6, x + 8, y + 11, '#dc4654', 2); stamp(a, l, { thin: l }); satchel(a, x + 9, y + 9); } },
   bandana: { s: (a, x, y) => kerchief(a, [[x + 11, y + 1], [x + 9, y + 6], [x + 4, y + 13], [x - 2, y + 7]], x, y), f: (a, x, y) => kerchief(a, [[x - 8, y + 6], [x + 9, y + 6], [x + .5, y + 15]], x, y) },
-  lei: { s: (a, x, y) => blossoms(a, [[x + 10, y + 3], [x + 8, y + 6], [x + 5, y + 8], [x + 2, y + 9], [x - 1, y + 9]]), f: (a, x, y) => blossoms(a, [[x - 6, y + 8], [x - 3, y + 10], [x, y + 11], [x + 3, y + 10], [x + 6, y + 8]]) },
-  medal: { s: (a, x, y, f) => { strap(a, x, y, '#4f8df5', 2); coin(a, x + 4, y + 11, f); }, f: (a, x, y, f) => { const l = layer(); line(l, x - 5, y + 6, x, y + 10, '#4f8df5', 2); line(l, x + 5, y + 6, x, y + 10, '#4f8df5', 2); stamp(a, l, { thin: l }); coin(a, x, y + 11, f); } },
+  lei: { s: (a, x, y) => garland(a, [[x + 11, y + 2], [x + 8, y + 7], [x + 3, y + 10], [x - 2, y + 10]]), f: (a, x, y) => garland(a, [[x - 8, y + 7], [x - 4, y + 11], [x + 1, y + 12], [x + 6, y + 10], [x + 9, y + 6]]) },
+  medal: { s: (a, x, y, f, up) => { strap(a, x, y, '#4f8df5', 3); sash(a, x + 1, y + 7, x + 4, y + 10); coin(a, x + 3, Math.min(y + (up ? 10 : 13), FLOOR - 5), f); }, f: (a, x, y, f, up) => { sash(a, x - 6, y + 6, x - 1, y + 10); sash(a, x + 6, y + 6, x + 1, y + 10); coin(a, x, Math.min(y + (up ? 10 : 13), FLOOR - 5), f); } },
 };
 function neckOn(a, draw, x, y, P, f) { const l = layer(); draw(l, Math.round(x), Math.round(y), f, P.hang2 || P.hang); l.forEach((c, i) => { if (c && i < FLOOR * W) a[i] = c; }); }
 const strapOf = (l, x, y, t) => { line(l, x + 9, y, x + 7, y + 5, 1, t); line(l, x + 7, y + 5, x + 1, y + 7, 1, t); };
 function strap(a, x, y, c, t) { const l = layer(); strapOf(l, x, y + 1, t); l.forEach((v, i) => { if (v) l[i] = c; }); stamp(a, l, { thin: l }); }
-function ribbon(a, x, y) { const l = layer(); for (const s of [-1, 1]) for (let i = 1; i < 6; i++) for (let j = -Math.ceil(i / 2); j <= Math.ceil(i / 2); j++) put(l, x + s * i, y + j, '#e8374a'); stamp(a, l); const k = layer(); rect(k, x - 1, y - 1, 3, 3, '#ff7d8c'); stamp(a, k, { shade: false }); }
+function ribbon(a, x, y, up) {
+  const t = layer(); if (!up) { poly(t, [[x - 1, y], [x - 6, y + 6], [x - 2, y + 6], [x, y + 2]], '#b3243c'); poly(t, [[x + 1, y], [x + 6, y + 6], [x + 2, y + 6], [x, y + 2]], '#b3243c'); stamp(a, t); }
+  const l = layer(); for (const s of [-1, 1]) for (let i = 1; i < 9; i++) { const h = i > 7 ? 3 : Math.min(4, 1 + Math.ceil(i / 2)); for (let j = -h; j <= h; j++) put(l, x + s * i, y + j, [[4, -1], [6, 2], [7, -2]].some(([p, q]) => p === i && q === j) ? '#fffaf0' : '#e8374a'); } stamp(a, l);
+  const k = layer(); rect(k, x - 1, y - 2, 3, 5, '#ff7d8c'); stamp(a, k, { shade: false });
+}
 function woolly(a, l, y, thin) { l.forEach((v, i) => { if (v) { const r = Math.floor(i / W) - y; l[i] = thin ? Math.floor((i % W) / 3) % 2 ? '#ffd166' : '#ff7a59' : Math.floor(r / 2) % 2 ? '#ffd166' : '#ff7a59'; } }); stamp(a, l, thin ? { thin: l } : {}); }
+const sash = (a, x0, y0, x1, y1) => { const l = layer(); line(l, x0, y0, x1, y1, '#4f8df5', 4); line(l, x0 + 1, y0, x1 + 1, y1, '#fffaf0', 1); stamp(a, l, { thin: l }); };
 function kerchief(a, pts, x, y) { const l = layer(); poly(l, pts, '#3d6fe0'); l.forEach((v, i) => { if (v && (i % W - x + 60) % 4 === 1 && (Math.floor(i / W) - y + 60) % 4 === 1) l[i] = '#fffaf0'; }); stamp(a, l); }
-function coin(a, x, y, f) { const l = layer(); circ(l, x, y, 2.4, '#fbbf24'); stamp(a, l); put(a, x, y, '#fff3c4'); if (f % 48 < 5) put(a, x - 1, y - 1, '#ffffff'); }
+function coin(a, x, y, f) { const l = layer(); circ(l, x, y, 4.4, '#f5a81c'); circ(l, x, y, 3.2, '#ffd34d'); stamp(a, l); for (const [i, j, w] of [[0, -2, 1], [-2, -1, 5], [-1, 0, 3], [-1, 1, 1], [1, 1, 1]]) rect(a, x + i, y + j, w, 1, '#b86a10'); put(a, x - 2, y - 3, '#fff3c4'); put(a, x - 3, y - 2, '#fff3c4'); if (f % 48 < 5) { put(a, x + 3, y - 4, '#ffffff'); put(a, x + 4, y - 3, '#ffffff'); } }
 function headband(a, x, y, b, knot, f) {
   const t = layer(), w = Math.round(1.4 * wave(f, 2)); line(t, x + knot[0], y + knot[1], x + knot[0] + 6, y + knot[1] - 2 + w, '#c22a40', 2); line(t, x + knot[0], y + knot[1], x + knot[0] + 6, y + knot[1] + 3 + w, '#c22a40', 2); stamp(a, t, { thin: t });
   const l = layer(); line(l, x + b[0], y + b[1], x + b[2], y + b[3], '#e8374a', 3); stamp(a, l, { thin: l });
@@ -535,8 +540,12 @@ function blossoms(a, at, from = 0) {
   stamp(a, l, { shade: false });
 }
 function wreath(a, b) {
-  const g = layer(); line(g, b[0], b[1], b[2], b[3], '#3f9e4d', 2); for (let n = 0; n < 5; n++) { const k = (n + .5) / 5; put(g, b[0] + (b[2] - b[0]) * k, b[1] + (b[3] - b[1]) * k - 3, '#6cc95f'); } stamp(a, g, { thin: g });
-  blossoms(a, [0, 1, 2, 3].map(n => [b[0] + (b[2] - b[0]) * n / 3, b[1] + (b[3] - b[1]) * n / 3 - (n % 2 ? 2 : 1)]));
+  const at = k => [b[0] + (b[2] - b[0]) * k, b[1] + (b[3] - b[1]) * k], g = layer(); line(g, b[0], b[1], b[2], b[3], '#3f9e4d', 3); for (const [k, i, j] of [[0, -3, 1], [0, -2, -2], [.3, 0, -5], [.7, 0, -6], [1, 3, 0], [1, 3, -3]]) { const [x, y] = at(k); line(g, x, y, x + i, y + j, '#6cc95f', 2); } stamp(a, g, { thin: g });
+  garland(a, [.02, .34, .66, .98].map((k, n) => { const [x, y] = at(k); return [x, y - (n % 3 ? 3 : 1)]; }), 1);
+}
+/* big flowers in a row, five petals each */
+function garland(a, at, from = 0) {
+  at.forEach(([x, y], n) => { x = Math.round(x); y = Math.min(Math.round(y), FLOOR - 4); const l = layer(), c = PETALS[(n + from) % 5], m = mix(c, '#7a4a8c', .28); for (const [i, j] of [[0, -2], [-2, 0], [2, 0], [0, 2]]) { put(l, x + i, y + j, c); put(l, x + i / 2, y + j / 2, c); } for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(l, x + i, y + j, j > 0 ? m : c); for (const [i, j] of [[-1, -2], [2, -1], [1, 2], [-2, 1]]) put(l, x + i, y + j, m); rect(l, x, y, 1, 1, c === '#ffd84d' ? '#c9722a' : '#ffc94d'); stamp(a, l, { shade: false }); });
 }
 function rocket(a, x, y, f) {
   x = Math.round(x); const u = Math.floor(f / 3) % 2, fire = layer(); poly(fire, [[x - 2, y - 2], [x + 2, y - 2], [x + 1, y + 1 + u], [x - 1, y + 1 + u]], '#ff9a3c'); stamp(a, fire, { shade: false }); put(a, x, y - 1, '#fff3a8');
