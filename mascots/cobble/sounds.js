@@ -228,6 +228,7 @@
       hearts: { 1: 'gem', 12: 'gem', 26: 'gem', 39: 'gem' },
       pop: { 8: 'pop', 25: 'crumble', 36: 'crumble', 44: 'laugh' },
       chip: { 12: 'chip', 34: 'laugh' },
+      'steal-wire': { 12: 'gem', 28: 'crackle', 46: 'crackle', 64: 'crackle' },
       cast: { 8: 'magic' },
       twirl: { 4: 'whoosh', 17: 'whoosh', 30: 'whoosh' },
       relight: { 12: 'gem', 27: 'crumble', 35: 'crumble' },

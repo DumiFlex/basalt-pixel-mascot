@@ -159,6 +159,7 @@
       hammer: again([8, 24, 40], 'hammer'),
       clang: { 20: 'clang', 29: 'clang', 38: 'clang', 44: 'yelp' },
       stomp: { 9: 'thump' },
+      'steal-wire': { 30: 'click', 46: 'click', 62: 'click' },
       snip: { 17: 'click', 28: 'click', 38: 'click' },
       crack: { 8: 'crack', 28: 'yelp', 48: 'squish', 74: 'squish', 100: 'hm' },
       dent: { 16: 'squish', 32: 'hm', 56: 'pop' },

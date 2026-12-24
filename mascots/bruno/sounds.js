@@ -312,7 +312,7 @@
       ripple: { 16: 'thump', 36: 'thump', 56: 'thump', 57: 'drip', 58: 'tiptoe', 74: 'alarm', 88: 'thump', 130: 'hm' },
       trojan: { 14: 'creak', 56: 'creak', 57: 'march', 72: 'knock', 100: 'tweet', 159: 'song' },
       sphinx: { 10: 'wind', 12: 'desert', 94: 'desert', 148: 'crumble', 157: 'hm' },
-      'steal-wire': { 5: 'whoosh', 15: 'knock', 24: 'knock', 33: 'knock', 60: 'tweet' },
+      'steal-wire': { 5: 'whoosh', 24: 'knock', 40: 'knock', 56: 'knock', 66: 'tweet' },
       'steal-boulder': { 4: 'yawn', 40: 'crumble', 62: 'thump', 80: 'snore', 108: 'snore', 136: 'thump', 145: 'hm' },
       'steal-spider': { 20: 'temple', 25: 'whoosh', 60: 'creak', 84: 'squeak', 110: 'alarm', 124: 'thump' },
       'steal-ballet': { 6: 'musicbox', 112: 'thump', 120: 'tweet' },

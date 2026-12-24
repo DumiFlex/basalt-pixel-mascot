@@ -19,7 +19,7 @@ Object.assign(own, {
   },
   glide: [26, 38],
   moves: Object.fromEntries([['walk', { rate: 1.7 }], ['run', { rate: 1.7 }], ['carry', { rate: 1.7 }], ['sneak'], ['roll', { level: 2 }], ['fly', { rate: 1.7, level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
-  cuts: { play: 'zap', f: 13, at: [44, 32], sparks: true, tell: 'spark' }, heavy: 0, pranks: { soak: 5, shock: 4, fountain: 3, wake: 3 },                                                    // what he starts with the others
+  cuts: { play: 'steal-wire', bites: [20, 36, 52], at: [52, 32], word: 'ZAP', sparks: true, tell: 'spark' }, heavy: 0, pranks: { soak: 5, shock: 4, fountain: 3, wake: 3 },                                                    // what he starts with the others
   foods: [{ id: 'cookie', name: 'Cookie', eat: 'eat' }, { id: 'battery', name: 'Battery', eat: 'eat-battery' }, { id: 'cable', name: 'Charging cable', eat: 'eat-cable' }, { id: 'drop', name: 'Big drop of water', eat: 'eat-drop' }, { id: 'donut', name: 'Doughnut', eat: 'eat-donut' }, { id: 'cone', name: 'A very small cloud', eat: 'eat-cone', rarity: 'common' }, { id: 'jar', name: 'Bottled lightning', eat: 'eat-jar', rarity: 'uncommon' }],
   things: [
     { id: 'ball', name: 'Ball', use: 'ball', quick: true }, { id: 'pad', name: 'Game pad', use: 'game', quick: true }, { id: 'plug', name: 'Power bank', use: 'charge', quick: true }, { id: 'pinwheel', name: 'Pinwheel', use: 'breeze', quick: true }, { id: 'plant', name: 'Thirsty plant', use: 'garden', quick: true }, { id: 'camera', name: 'Camera', use: 'photo', quick: true },

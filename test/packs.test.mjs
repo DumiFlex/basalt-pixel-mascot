@@ -191,7 +191,9 @@ test('whoever cuts a wire can do it with drawings of its own, and nobody has to 
     const c = p.cuts;
     assert.ok(!p.blamed, `${p.id} is blamed for it and does it`);
     for (const id of [c.play, c.tell]) assert.ok(p.anims[id], `${p.id}: no ${id}`);
-    assert.ok(c.f < p.total(c.play), `${p.id} cuts after ${c.play} is over`);
+    assert.equal(c.bites.length, 3, `${p.id} needs three bites for it`);
+    assert.ok(Math.max(...c.bites) < p.total(c.play), `${p.id} cuts after ${c.play} is over`);
+    assert.ok(c.word, `${p.id}: you should read what it does`);
     assert.equal(c.at.length, 2);
   }
 });

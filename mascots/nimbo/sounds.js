@@ -190,6 +190,7 @@
       tantrum: { 1: 'thunder' },
       storm: { 20: 'thunder', 40: 'rain', 62: 'thunder', 84: 'rain' },
       spark: { 16: 'zap', 34: 'zap', 50: 'zap', 66: 'zap' },
+      'steal-wire': { 20: 'zap', 36: 'zap', 52: 'zap', 66: 'happy' },
       zap: { 12: 'zap', 30: 'happy' },
       signal: { 12: 'data', 34: 'data', 50: 'error', 66: 'ping', 92: 'happy' },
       lowbatt: { 26: 'error', 42: 'sad', 63: 'zap', 96: 'zap', 108: 'happy' },

@@ -106,7 +106,9 @@ const steam = (s, p, n = 16) => {
     });
 };
 /* what his wire is tied to */
-const WIRE = '#a4afcd',
+const WIRE = '#8b97c9',
+  DARK = '#241822',
+  FIRE = ['#ffe168', '#ff9a3d', '#f0503c'],
   HOOK = sketch(
     { o: '#241822', m: '#9aa0b8', l: '#e4e7f4' },
     '...ooo...',
@@ -920,13 +922,12 @@ export const TWISTS = {
         how = q.pack.cuts,
         [reach, high] = how.at,
         arm = reach * q.cell,
-        gap = p.half + (how.takes ? 18 : 12) * s.u, // from him to where the other end is tied
-        [d, to] = beside(p, q, gap + arm),
+        gap = p.half + (how.eats ? 22 : 12) * s.u, // from him to where the other end is tied
+        [d, to] = how.side ? [how.side, clamp(p.x + how.side * (gap + arm), ...q.range())] : beside(p, q, gap + arm),
         x = clamp(to - d * (gap + arm), ...p.range()),
         hx = x + d * gap,
-        roof = s.world.above(x)?.y ?? 0,
-        end = [hx, roof], // of the wire that comes down on the other side
-        does = (z, l) => (can(z, l) ? z.play(l) : z.act('hello'));
+        roof = s.world.above(x)?.y ?? 0;
+      let end = [hx, roof]; // of the wire that comes down on the other side
       const cookie = s.prop(p.pack.thing('cookie'), x - d * 13 * c, on.y, '', { of: p });
       s.set(p.idle());
       await s.wait(500);
@@ -959,7 +960,26 @@ export const TWISTS = {
       /* first the hook, which holds the other end */
       const hook = s.prop(HOOK, hx, roof, '', { of: q });
       let tied = true;
-      s.line(WIRE, s.u, () => (end ? [hx, roof, end[0], end[1]] : null), q);
+      /* The wire that comes down on the other side, in three pieces: around the spot where it is cut it gets thinner. Three
+         bites, and it is through */
+      let left = 3,
+        cutAt = null;
+      const HIDE = [-99, -99, -99, -99],
+        along = (from, to) => () => {
+          if (!end) return null;
+          const [a, b] = end,
+            full = Math.hypot(a - hx, b - roof) || 1,
+            at = cutAt ? (how.eats ? full - 9 * s.u : full * clamp((cutAt[1] - roof) / (b - roof), 0, 1)) : full,
+            put = k => clamp(k === 0 ? 0 : k === 3 ? full : at + (k === 1 ? -3.5 : 3.5) * s.u, 0, full) / full,
+            [i, j] = [put(from), put(to)];
+          return j > i ? [lerp(hx, a, i), lerp(roof, b, i), lerp(hx, a, j), lerp(roof, b, j)] : HIDE;
+        };
+      s.line(WIRE, s.u, along(0, 1), q, DARK);
+      s.line(WIRE, s.u, along(2, 3), q, DARK);
+      const thin = along(1, 2);
+      s.line(WIRE, s.u, () => (left > 2 ? thin() : end && HIDE), q, DARK);
+      s.line(DARK, 2 * s.u, () => (left === 2 ? thin() : end && HIDE), q);
+      s.line(DARK, s.u, () => (left === 1 ? thin() : end && HIDE), q);
       await s.carry(380, t => {
         end[1] = lerp(roof, on.y, t * t) - 5 * s.u;
         if (tied) hook.at(hx, end[1] + 5 * s.u);
@@ -975,12 +995,12 @@ export const TWISTS = {
       s.show(x, out);
       p.dir = -d;
       s.set('egg-wire');
-      s.line(WIRE, s.u, () => (up === false ? null : [x + d * 5.5 * c, up ?? roof, x + d * 5.5 * c, p.y - 18 * c]), p);
+      s.line(WIRE, s.u, () => (up === false ? null : [x + d * 5.5 * c, up ?? roof, x + d * 5.5 * c, p.y - 18 * c]), p, DARK);
       await s.carry(800, t => (p.y = lerp(out, lerp(out, low, 0.6), ease(t))));
       /* somebody finds the other end */
       const comes = g.do(async z => {
         await over(z, s, clamp(hx + d * arm, ...z.range()), 'walk');
-        z.dir = how.turned ? d : -d;
+        z.dir = -d;
         z.loop(z.pick('quiet'));
       });
       await s.wait(350);
@@ -996,82 +1016,127 @@ export const TWISTS = {
       await s.carry(320, t => lick(8 * (1 - t), true));
       lick(0, false);
       await s._(comes);
-      const hand = () => [q.x + (how.turned ? -1 : 1) * q.dir * reach * q.cell, q.y - high * q.cell],
-        takes = async () => {
-          /* off the hook, into its hand or its mouth */
-          const [a, b] = end;
-          await s.carry(300, t => {
-            const [i, j] = hand();
-            end[0] = lerp(a, i, t);
-            end[1] = lerp(b, j, t);
-          });
-          tied = false;
-        };
-      if (how.takes) await takes();
+      const hand = () => [q.x + q.dir * reach * q.cell, q.y - high * q.cell];
+      let tail = 0; // how much of it hangs out of a mouth
+      if (how.eats) {
+        /* a very long noodle: off the hook with it, and a little way back for a better grip */
+        const [a, b] = end;
+        await s.carry(300, t => {
+          const [i, j] = hand();
+          end[0] = lerp(a, i, t);
+          end[1] = lerp(b, j, t);
+        });
+        tied = false;
+        await s._(
+          g.do(z => {
+            const from = z.x,
+              to = clamp(from + d * 16 * s.u, ...z.range());
+            return z.over(500, t => {
+              z.x = lerp(from, to, ease(t));
+              end = hand();
+            });
+          }),
+        );
+      }
       if (!guest) finds(); // he was off somewhere
       await s.carry(900, t => (p.y = lerp(low, top, ease(t))));
       await s.wait(250);
-      /* snip */
-      const cuts = g.do(z => does(z, how.play), 12000);
-      if (how.pulls) {
-        /* it doesn't let go of a noodle: he goes up and down at the other end */
-        for (let i = 0; i < 3; i++) {
-          await s.carry(260, t => (p.y = top - hill(t) * 7 * c));
-          await s.wait(120);
+      const says = (z, text, ms = 1300, [i, j] = [z.x, z.y - z.high - 14 * s.u], color = '#f0503c', size = 15) =>
+          s.bit(i, j, {
+            text,
+            color,
+            size,
+            to: [
+              [0, -8, 1],
+              [0, -10, 1],
+              [0, -14, 0],
+            ],
+            ms,
+          }),
+        chips = how.sparks ? ['#ffe168', '#ffffff', '#8ff0ff'] : how.burns ? FIRE : [WIRE, '#ffffff', DARK],
+        where = () => (how.eats ? [lerp(end[0], hx, 0.1), end[1] - 9 * s.u] : [hx, hand()[1]]);
+      /* snip, snip, snip */
+      const cuts = g.do(z => z.play(how.play), 12000);
+      await s._(until(q, () => q.player.id === how.play, 2000));
+      cutAt = where();
+      if (how.burns)
+        s.every(60, () => {
+          if (left > 2 && q.player.f < how.bites[0] - 14) return;
+          if (left < 1) return;
+          const [i, j] = where();
+          for (let k = 0; k < 6 - left; k++)
+            s.bit(i + rnd(-2, 2) * s.u, j + rnd(-2, 2) * s.u, {
+              color: one(FIRE),
+              size: (5 - left) * s.u,
+              to: [[rnd(-3, 3) * s.u, -rnd(9, 20) * s.u, 0]],
+              ms: 380,
+            });
+        });
+      if (how.eats) s.tick(() => left > 0 && q.player.id === how.play && ((end = hand()), true));
+      let hang = top;
+      for (const [n, f] of how.bites.entries()) {
+        await s._(until(q, () => q.player.f >= f, 3000));
+        left = 2 - n;
+        const [i, j] = where();
+        says(q, left ? how.word : `${how.word}!`, 620, [i + d * 16 * s.u, j - 16 * s.u], '#ffd23f', 14);
+        for (let k = 0; k < 6; k++)
+          s.bit(i, j, { color: one(chips), size: 1.5 * s.u, to: [[rnd(-11, 11) * s.u, rnd(-9, 9) * s.u, 0]], ms: 360 });
+        if (!left) break;
+        if (n) {
+          /* now he feels it too */
+          p.player.play('egg-cut', { dir: p.dir, cycles: 0 });
+          says(p, '!', 700);
         }
+        /* a jerk down, or up to whoever eats at the other end */
+        const from = hang;
+        hang += (how.eats ? -9 : 3) * c;
+        await s.carry(how.eats ? 320 : 130, t => (p.y = lerp(from, hang, t) + (how.eats ? 0 : hill(t) * 2 * c)));
+      }
+      /* It snaps: one end whips up and away, the other falls over */
+      const cut = where(),
+        [sx, sy] = cut;
+      s.world.sounds.effect('pop', { x: sx, loud: 0.8 });
+      s.burst(sx, sy, chips, 12, 20 * s.u, 2 * s.u);
+      p.player.play('egg-cut', { dir: p.dir, cycles: 0 });
+      up = roof;
+      if (how.eats) {
+        /* the long rest of it hangs from his mouth to the floor and trails along it; he slurps it in, all but the last bit */
+        tail = 1;
+        const noodle = part => () => {
+          if (tail <= 0) return null;
+          const [i, j] = hand(),
+            floor = on.y - 1.5 * s.u,
+            turn = i + q.dir * 4 * s.u;
+          return part ? [turn, floor, turn + q.dir * 34 * s.u * tail, floor] : [i, j, turn, floor];
+        };
+        s.line(WIRE, s.u, noodle(0), q, DARK);
+        s.line(WIRE, s.u, noodle(1), q, DARK);
+        s.carry(2800, t => (tail = 1 - 0.8 * t));
       } else {
-        await s._(until(q, () => q.player.id === how.play, 2000));
-        await s._(until(q, () => q.player.f >= how.f, 3000));
+        const foot = on.y - 2.5 * s.u,
+          long = foot - sy;
+        let lean = 0;
+        s.line(WIRE, s.u, () => [hx, foot, hx + d * long * Math.sin(lean), foot - long * Math.cos(lean)], q, DARK);
+        s.carry(520, t => (lean = 1.57 * t * t + 0.12 * Math.sin(t * 9) * (1 - t)));
       }
-      if (how.sparks) {
-        /* up on this side, and down on his */
-        const [a, b] = hand(),
-          path = [
-            [a, b],
-            [hx, Math.min(b, on.y - 12 * s.u)],
-            [hx, roof],
-            [x + d * 5.5 * c, roof],
-            [x + d * 5.5 * c, p.y - 18 * c],
-          ];
-        for (let i = 1; i < path.length; i++) {
-          const [u0, v0] = path[i - 1],
-            [u1, v1] = path[i];
-          await s.carry(clamp(Math.hypot(u1 - u0, v1 - v0) * 1.1, 40, 260), t =>
-            s.bit(lerp(u0, u1, t), lerp(v0, v1, t), {
-              color: one(['#ffe168', '#ffffff', '#8ff0ff']),
-              size: 2 * s.u,
-              to: [[rnd(-5, 5) * s.u, rnd(-5, 5) * s.u, 0]],
-              ms: 260,
-            }),
-          );
-        }
-        s.burst(x + d * 5.5 * c, p.y - 20 * c, ['#ffe168', '#ffffff', '#8ff0ff'], 10, 26 * s.u, 2 * s.u);
-      }
-      /* what is left on the hook falls over, the rest is up and away */
-      const [, cut] = how.takes || how.sparks ? end : hand();
-      if (!how.takes && !how.sparks) {
-        let k = 0;
-        s.line(WIRE, s.u, () => [hx, on.y - 5 * s.u, hx + d * k * 7 * s.u, lerp(cut, on.y - s.u, k)], q);
-        s.carry(300, t => (k = t * t));
-      }
-      let rest = 1; // of what hangs out of a mouth
-      if (how.pulls)
+      end = null;
+      {
+        let tip = [sx, sy];
         s.line(
           WIRE,
           s.u,
-          () => {
-            const [i, j] = hand();
-            return rest > 0 ? [i, j, i + q.dir * 2 * s.u, j + rest * 7 * s.u] : null;
-          },
+          () => tip && [hx, roof, lerp(hx, tip[0], 0.55) - (tip[0] - hx) * 0.3, lerp(roof, tip[1], 0.55)],
           q,
+          DARK,
         );
-      end[0] = hx;
-      const whips = s.carry(200, t => (end[1] = lerp(cut, roof, t)));
-      p.player.play('egg-cut', { dir: p.dir, cycles: 0 });
-      up = roof;
-      await s._(whips);
+        s.line(WIRE, s.u, () => tip && [lerp(hx, tip[0], 0.55) - (tip[0] - hx) * 0.3, lerp(roof, tip[1], 0.55), ...tip], q, DARK);
+        s.carry(
+          520,
+          t => (tip = [hx + (sx - hx) * (1 - t) + Math.sin(t * 11) * 16 * s.u * (1 - t * 0.6), lerp(sy, roof, t * t)]),
+        ).then(() => (tip = null));
+      }
       /* he hangs there for a moment before he notices */
-      await s.wait(320);
+      await s.wait(600);
       const y0 = p.y;
       /* the cookie is out of his mouth, and rolls to whoever will be blamed */
       const [mx, my] = [p.x - d * 15 * c, y0 - 12 * c],
@@ -1100,18 +1165,6 @@ export const TWISTS = {
       await s._(rolls);
       await s._(cuts);
       const crowd = s.guests.filter(z => z !== guest && z !== g),
-        says = (z, text, ms = 1300) =>
-          s.bit(z.x, z.y - z.high - 14 * s.u, {
-            text,
-            color: '#f0503c',
-            size: 15,
-            to: [
-              [0, -8, 1],
-              [0, -10, 1],
-              [0, -14, 0],
-            ],
-            ms,
-          }),
         look = async (at, most = 170) => {
           for (const z of crowd) {
             z.do(w => {
@@ -1150,8 +1203,8 @@ export const TWISTS = {
       }
       /* and then it gives itself away */
       const tells = g.do(async z => {
-        z.dir = how.turned ? d : -d;
-        await z.over(how.pulls ? 420 : 1, t => (rest = 1 - t)); // slurp
+        z.dir = -d;
+        if (how.eats) await z.over(500, t => (tail = 0.2 * (1 - t))); // the last of it
         await z.play(can(z, how.tell) ? how.tell : z.pick('hello'), { rate: 1.35 });
         z.loop(z.pick('quiet'));
       }, 12000);

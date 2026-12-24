@@ -349,9 +349,10 @@ export class Scene {
     };
   }
   /* a line between two points that move: a rope, a web, a tongue. ends() gives [x0, y0, x1, y1] */
-  line(color, thick, ends, of) {
+  /* edge: a dark line along both sides, as thick */
+  line(color, thick, ends, of, edge = '') {
     const e = el('div', 'pxm-extra', this.world.layer);
-    e.style.cssText = `height:${thick}px;background:${color};transform-origin:0 50%`;
+    e.style.cssText = `height:${thick}px;background:${color};transform-origin:0 50%${edge && `;box-shadow:0 ${thick}px ${edge},0 -${thick}px ${edge}`}`;
     this.parts.add(e);
     if (of) this.among(e, of);
     const step = () => {
