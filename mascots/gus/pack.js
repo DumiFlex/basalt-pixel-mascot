@@ -7,6 +7,7 @@ const KIDS = ['yellow', 'grey', 'gold', 'pink', 'blue'];
 Object.assign(own, {
   about: 'A goose. He knows what he did', inspiredBy: 'Desktop Goose and Untitled Goose Game', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 38, h: 36, over: 8, reach: 30 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
+  gaze: { speed: 9, patience: 12 }, // how it looks at the pointer, see player/gaze.js
   peeks: .26, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], moment: ['jump', 'drink', 'preen', 'yawn', 'flap', 'butterfly', 'puddle', 'sneeze', 'honk', 'nest', 'ball', 'oneleg', 'gum', 'loud', 'selfie'],

@@ -14,6 +14,7 @@ const TINT_OF = R.little.tints, STATES = { resting: 'idle-calm', walking: 'walk'
 const stateOf = (i, state) => { const s = STATES[state] || state; return Array.isArray(s) ? s[i % s.length] : s; };
 Object.assign(R, {
   about: 'The Wildcard Pipeline chameleon', body: { w: 40, h: 32, over: 6, lays: 23 }, turn: 'flip', faces: -1, draw: frame, total: (id, n = 1) => OWN.intro(id) + OWN.outro(id) + OWN.loop(id) * n,
+  gaze: { eyes: true }, // how it looks at the pointer, see player/gaze.js
   peeks: .08, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
     idle: ['idle-calm', 'idle-sway', 'idle-front'], quiet: ['quiet'], peek: ['look'], goodbye: ['off-hide'], snowy: ['hat-on'], moment: ['long-coffee', 'play-ball', 'look', 'snack', 'yawn', 'sneeze', 'tailchase', 'gum', 'dice', 'art', 'long-music'], thinking: ['think-slots', 'think-colours', 'think-eyes'], writing: ['work-pencil', 'work-laptop', 'work-catch'], tool: ['build-hammer', 'build-blocks', 'search-glass', 'search-book'],

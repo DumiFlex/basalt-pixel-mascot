@@ -23,6 +23,7 @@ const hats = LOOKS.head.filter(c => !['rocket', 'hearts', 'nest', 'chocbunny', '
 Object.assign(own, {
   about: 'Our take on Claude: a small block of clay, solid in every sense', basedOn: { what: 'Claude, and on Clawd, the mascot of Claude Code', owner: 'Anthropic' }, feet: { x: 36 + LEFT, y: GROUND + 1 + TOP }, body: { w: 34, h: 28, over: 8, reach: 24 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && (36 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
+  gaze: { speed: 5, patience: 14, turns: false }, // how it looks at the pointer, see player/gaze.js
   peeks: 0, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], moment: ['jump', 'click', 'bits', 'dent', 'tall', 'measure', 'groove', 'pebble', 'yawn', 'sneeze', 'ball', 'yoyo'],

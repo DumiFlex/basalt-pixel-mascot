@@ -44,6 +44,18 @@ Nobody has to record anything. Under **Sounds** on [the page](https://dumiflex.g
 - `enters` is the tune when it steals the show in somebody else's easter egg. When somebody steals the show in one of yours, `stolen` in that easter egg can be an ending of your own.
 - In a list of steps, `{ "do": "sound", "what": "boom" }` makes a noise. [All of them](FORMAT.md#noises).
 
+## Looking at the pointer
+
+It does that by itself: it leans over a little, and turns round when the pointer goes behind it. With `looks` it can do more, from version 1.2.0 of the plugin on:
+
+```json
+"looks": { "eyes": [[18, 24, 4, 5], [23, 24, 4, 5]], "quick": 3 }
+```
+
+- `eyes` are boxes on the first standing picture: left, top, width, height. Make them a little larger than the eyes: what is inside moves about in them.
+- Or draw it yourself: `ahead`, `up`, `down` and `behind` are names of animations it shows when the pointer is there. The ones you leave out it does by itself.
+- `quick` goes from 1 (slow) to 5, and `"off": true` is for one that doesn't care.
+
 ## Good to know
 
 - `id` is what its level, snacks and secrets are kept under. Leave it as it is when you make a new version.

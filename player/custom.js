@@ -174,6 +174,62 @@ const bounds = p => {
   });
   return x1 < 0 ? null : { x0, x1, y0, y1 };
 };
+/* Moves what is in an eye's place: everything that isn't its main colour. It stays on that colour, so it never runs into an
+   outline, and what only reaches in from the side of the place (a brim, a lid) stays where it is */
+function shiftEye(px, W, left, top, w, h, wx, wy) {
+  const at = (c, r) => (top + r) * W + left + c,
+    count = new Map();
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) count.set(px[at(c, r)], (count.get(px[at(c, r)]) || 0) + 1);
+  const plain = [...count].sort((a, b) => b[1] - a[1])[0][0],
+    seen = new Set(),
+    parts = [];
+  for (let r = 0; r < h; r++)
+    for (let c = 0; c < w; c++) {
+      if (px[at(c, r)] === plain || seen.has(at(c, r))) continue;
+      const part = [],
+        todo = [[c, r]];
+      seen.add(at(c, r));
+      while (todo.length) {
+        const [a, b] = todo.pop();
+        part.push([a, b, px[at(a, b)]]);
+        for (const [d, e] of [
+          [a + 1, b],
+          [a - 1, b],
+          [a, b + 1],
+          [a, b - 1],
+        ]) {
+          if (d < 0 || e < 0 || d >= w || e >= h || seen.has(at(d, e)) || px[at(d, e)] === plain) continue;
+          seen.add(at(d, e));
+          todo.push([d, e]);
+        }
+      }
+      parts.push(part);
+    }
+  const free = parts.filter(p => p.every(([c, r]) => c > 0 && r > 0 && c < w - 1 && r < h - 1)),
+    eye = (free.length ? free : parts).flat(),
+    own = new Set(eye.map(([c, r]) => at(c, r))),
+    open = (a, b) => a >= 0 && b >= 0 && a < w && b < h && (px[at(a, b)] === plain || own.has(at(a, b))),
+    /* how much of it lies against something else, so it doesn't end up glued to an outline */
+    against = (dx, dy) =>
+      eye.reduce(
+        (n, [c, r]) =>
+          n +
+          [at(c + dx + 1, r + dy), at(c + dx - 1, r + dy), at(c + dx, r + dy + 1), at(c + dx, r + dy - 1)].filter(
+            i => px[i] !== plain && !own.has(i),
+          ).length,
+        0,
+      ),
+    rest = against(0, 0),
+    fits = (dx, dy) => eye.every(([c, r]) => open(c + dx, r + dy)) && against(dx, dy) <= rest;
+  let dx = Math.round(wx),
+    dy = Math.round(wy);
+  while (dx && !fits(dx, 0)) dx -= Math.sign(dx);
+  while (dy && !fits(dx, dy)) dy -= Math.sign(dy);
+  if (!dx && !dy) return;
+  for (const i of own) px[i] = plain;
+  for (const [c, r, v] of eye) px[at(c + dx, r + dy)] = v;
+}
+
 /* where the top of a drawing is: how high, and the middle of its uppermost rows. Hats follow that */
 const crown = p => {
   const b = bounds(p);
@@ -477,7 +533,7 @@ export function custom(m, images, tags = null) {
       /* round its middle for a somersault; lying down it rests on its side and not in the ground */
       cy = spin ? bh / 2 : 0,
       lift = up + Math.abs(Math.sin(turn)) * bw * 0.42;
-    for (let y = 0; y < H; y++)
+    for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const p = x + 0.5 - fx - side,
           q = y + 0.5 - fy + lift + cy,
@@ -485,7 +541,84 @@ export function custom(m, images, tags = null) {
           v = Math.floor((p * s + q * c - cy) / sy + fy);
         if (u >= 0 && v >= 0 && u < W && v < H) out[y * W + x] = src[v * W + u];
       }
+    }
     return out;
+  };
+  /* leaning n points to the side: all above a row goes one along, for n rows that are far enough apart. Those rows are the ones
+     where the step shows least, such as under a cap or at a neck */
+  const leaned = (src, n) => {
+    const by = Math.sign(n),
+      rows = [];
+    for (let q = Math.round(fy - bh * 0.85); q < fy - bh * 0.12; q++) {
+      let d = 0;
+      for (let c = 1; c < W - 1; c++) {
+        const under = src[(q + 1) * W + c];
+        d += (src[q * W + c - by] !== under) - (src[q * W + c] !== under);
+      }
+      rows.push([d, q]);
+    }
+    rows.sort((a, b) => a[0] - b[0]);
+    const steps = [];
+    for (const [, q] of rows) if (steps.length < Math.abs(n) && steps.every(r => Math.abs(r - q) > bh * 0.15)) steps.push(q);
+    if (!steps.length) return src;
+    const out = src.slice();
+    for (let y = 0; y < H; y++) {
+      const go = by * steps.filter(q => y <= q).length;
+      if (go)
+        for (let x = 0; x < W; x++) out[y * W + x] = src[y * W + x - go] && x >= go && x - go < W ? src[y * W + x - go] : null;
+    }
+    return out;
+  };
+  /* taller or lower by n rows. The row that comes in twice or goes is the one that looks most like the next, so no outline
+     gets thick or lost */
+  const tall = (src, n) => {
+    let out = src;
+    for (let r = Math.abs(n); r > 0; r--) {
+      let row = 0,
+        best = Infinity;
+      for (let q = Math.round(fy - bh * 0.7); q < fy - bh * 0.15; q++) {
+        let d = 0;
+        for (let c = 0; c < W; c++) d += out[q * W + c] !== out[(q + 1) * W + c];
+        if (d < best) [best, row] = [d, q];
+      }
+      const next = out.slice();
+      if (n > 0) next.splice(0, row * W, ...out.slice(W, (row + 1) * W));
+      else next.splice(0, (row + 1) * W, ...new Array(W).fill(null), ...out.slice(0, row * W));
+      out = next;
+    }
+    return out;
+  };
+  /* ---- looking at the pointer ----
+     With its own pictures for it, else its eyes move in their places and it leans over a little */
+  const looks = m.looks || {},
+    eyes = (looks.eyes || []).map(e => given(e)).map(([x, y, w, h]) => [x, y, Math.max(1, w), Math.max(1, h)]);
+  const looking = ({ k, x, y }) => {
+    if (k < 0.5) return null;
+    const ahead = x * faces,
+      way = Math.abs(y) > Math.abs(x) ? (y < 0 ? 'up' : 'down') : ahead > 0 ? 'ahead' : 'behind',
+      n = Math.max(Math.abs(x), Math.abs(y)) > 0.3 && looks[way];
+    return n && A[n] ? n : null;
+  };
+  const follow = (src, a, i, { k, x, y }) => {
+    let out = src;
+    if (eyes.length) {
+      const [hx, hy] = crown(cell(a.at[i])),
+        [mx, my] = [ox + Math.round(hx - top0[0]), oy + Math.round(hy - top0[1])];
+      out = src.slice();
+      for (const [l, t, w, h] of eyes) {
+        shiftEye(
+          out,
+          W,
+          mx + l,
+          my + t,
+          w,
+          h,
+          x * k * clamp(Math.round(w * 0.3), 1, 3),
+          y * k * clamp(Math.round(h * 0.25), 1, 2),
+        );
+      }
+    }
+    return tall(leaned(out, Math.round(x * k * clamp(bh * 0.06, 1, 4))), -Math.round(y * k * clamp(bh * 0.05, 1, 3)));
   };
 
   /* ---- which animation is for what ---- */
@@ -639,7 +772,13 @@ export function custom(m, images, tags = null) {
         x = j < a.intro ? j : j >= all - a.outro ? a.seq.length - (all - j) : a.intro + ((j - a.intro) % loop);
       i = a.seq[clamp(x, 0, a.seq.length - 1)];
     }
-    let out = base(p.a, i, wear, colour);
+    /* it looks at the pointer, and may have a picture of its own for that */
+    const gaze = !p.move && !roof && o.gaze,
+      turned = gaze && looking(gaze);
+    let out = turned
+      ? base(turned, A[turned].seq[Math.floor((f * A[turned].fps) / a.fps) % A[turned].seq.length], wear, colour)
+      : base(p.a, i, wear, colour);
+    if (gaze && !turned) out = follow(out, a, i, gaze);
     /* from one drawing to the next it gives in a little, so it doesn't just jump */
     if (o.mix < 1 && !p.move) out = moved(out, { sy: 1 - 0.09 * hill(o.mix), sx: 1 + 0.05 * hill(o.mix) });
     const own = out,
@@ -820,6 +959,7 @@ export function custom(m, images, tags = null) {
     body: { w: bw, h: bh, over: 2, reach: Math.max(bw * 0.5 + 4, Math.abs(points.hand[0] - feet[0])) },
     turn: 'flip',
     faces,
+    gaze: m.looks?.off ? false : m.looks?.quick ? { speed: [0, 2, 3, 5, 7, 9][m.looks.quick] } : {},
     anims,
     states,
     moves,

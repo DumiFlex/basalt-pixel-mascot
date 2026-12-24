@@ -4,6 +4,7 @@ import { coinIcon } from './coin.js';
 import { HUNGRY, allowed, called, MAX_SNACKS, clamp, coloured, has, hungry, isWinter, levelOf, one, wearing } from './rules.js';
 import { Animator } from './animator.js';
 import { Scene } from './scene.js';
+import { Gaze } from './gaze.js';
 import { HUNGER, ROAM, SMALL, pauseOf } from './odds.js';
 import { Shake, hold } from './shake.js';
 import { hatch, pocket, unpack } from './unpack.js';
@@ -1936,20 +1937,23 @@ export class Pet {
   }
   /* ---- every frame ---- */
   step(t, dt, look) {
-    const gaze =
-        look && !this.asleep
+    /* Rollo's eyes go along in nearly everything he does; the others look with more than their eyes, and only while they
+       have nothing else to do */
+    const eyes =
+        look && !this.asleep && this.pack.gaze?.eyes
           ? {
               lx: clamp((look.x - this.x) / 160, -1.4, 1.4) * (this.pack.turn === 'flip' && this.flip ? -1 : 1),
               ly: clamp((look.y - this.y + this.pack.body.h * this.cell * 0.6) / 160, -1, 1),
             }
           : undefined,
       flip = this.mirrored;
+    const gaze = this.watch(dt, look);
     if (flip !== this.flip) this.player.redraw = true; // letters in the drawing have to turn round with it
     this.flip = flip;
     /* whatever went wrong: nobody stays behind in a scene that is over */
     if (!this.part || this.part.open || this.busy !== 'group') this.late = 0;
     else if (t - (this.late ||= t) > 9000) this.go(() => this.back());
-    const n = this.player.step(t, { ...gaze, flip, room: this.margins });
+    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), flip, room: this.margins });
     if (this.moves.length) {
       const l = this.moves,
         r = this.run;
@@ -1992,6 +1996,38 @@ export class Pet {
     this.shake?.step();
     this.scene?.step(t);
     this.put(dt);
+  }
+  /* it looks at the pointer, in its own way. Gives nothing while it has something better to do */
+  watch(dt, look) {
+    const { pack } = this;
+    if (pack.gaze === false) return undefined;
+    const g = (this.gaze ||= new Gaze(pack.gaze)),
+      idle =
+        !this.busy &&
+        !this.scene &&
+        !this.item &&
+        !this.held &&
+        !this.air &&
+        !this.asleep &&
+        !this.roof &&
+        !this.gone &&
+        !this.side &&
+        this.status === 'idle' &&
+        pack.states.idle.includes(this.player.id) &&
+        !this.world.still &&
+        !this.world.calm();
+    if (!idle) {
+      g.stop();
+      return undefined;
+    }
+    const side = g.step(
+      dt,
+      look && { dx: look.x - this.x, dy: look.y - (this.y - pack.body.h * this.cell * 0.75) },
+      this.half / 45,
+      this.dir,
+    );
+    if (side) this.dir = side;
+    return g;
   }
   /* how far the page goes to the left, to the right and above its feet, in pixels of the drawing: words stay inside that */
   get margins() {

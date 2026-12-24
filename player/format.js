@@ -739,6 +739,24 @@ export const MASCOT = object(
       ),
       'What it is like',
     ],
+    looks: [
+      object(
+        {
+          eyes: [
+            list(some(4, whole(0, 512), 'left, top, width, height'), 6, 1),
+            'Boxes round its eyes on the first standing picture, a little larger than the eyes. What is inside moves towards the pointer',
+          ],
+          ahead: [text(40), 'An animation for when the pointer is in front of it, instead of moving the eyes'],
+          up: [text(40), 'The same for above it'],
+          down: [text(40), 'The same for below it'],
+          behind: [text(40), 'The same for behind it. After a moment it turns round by itself'],
+          quick: [whole(1, 5), 'How quick it is about it: 1 is slow, 5 is quick, 3 without it'],
+          off: [yes, 'It doesn’t care about the pointer'],
+        },
+        'how it looks',
+      ),
+      'How it looks at the pointer while it has nothing to do. Without it, it leans over a little and turns round. Needs version 1.2.0 of the plugin for more',
+    ],
     things: [
       list(
         object({
@@ -1005,6 +1023,13 @@ export function check(raw, { taken = [], known = [], aseprite = false } = {}) {
           bad(c, `${p}.to`, `can't be "${x.to}" for ${x.who === 'them' ? 'them' : 'your own mascot'}`);
       });
     };
+  for (const way of ['ahead', 'up', 'down', 'behind'])
+    if (m.looks?.[way] && !A[m.looks[way]] && !aseprite)
+      bad(c, `looks.${way}`, `there is no animation "${m.looks[way]}"${maybe(m.looks[way], Object.keys(A))}`);
+  const [cellW, cellH] = m.sheet?.cell || [];
+  for (const [i, e] of (m.looks?.eyes || []).entries())
+    if (!e[2] || !e[3] || (cellW && (e[0] + e[2] > cellW || e[1] + e[3] > cellH)))
+      bad(c, `looks.eyes[${i}]`, e[2] && e[3] ? 'goes past the edge of the picture' : 'needs a width and a height');
   const act = (x, at, need = true) => {
     anim(x.play, `${at}.play`);
     run(x.steps, `${at}.steps`);

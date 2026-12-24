@@ -845,6 +845,8 @@ const seal = d => {
 /* ---- one frame ---- */
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const total = (id, cycles = 1, inHand) => (A[id].item ? PULL * (A[id].back === 'gone' ? 1 : 2) - (inHand ? PULL : 0) : 0) + A[id].len * cycles;
+/* all of him looks: he rolls round, tips his nose up or down, and his tail goes along. k: how much, x and y where (player/gaze.js) */
+const GAZE = (P, { k, x, y }) => { const up = clamp(-y, 0, 1), low = clamp(y, 0, 1); P.face = lerp(P.face, clamp(-x * 1.15, -1, 1), k); P.lean += (9 * up - 3 * low) * k; P.tail += (10 * up - 12 * low) * k; P.sq += .05 * low * k; };
 /* the pose at frame f of an animation: numbers from REST, plus a few words such as eye */
 function poseAt(id, f, o = {}) {
   const a = A[id], L = a.len, n = o.cycles || 1, P = { ...REST }; let phase = 'loop', g = f, it = null, k = 1;
@@ -854,6 +856,7 @@ function poseAt(id, f, o = {}) {
   else { const q = { ...REST, ...a.pose(phase === 'in' ? 0 : L - 1, o) }, m = go(k, .55, 1); for (const key in REST) P[key] = lerp(REST[key], q[key], m); P.sit = q.sit; it = pull(a, k, P, m); }
   if (!P.eye) P.eye = phase === 'loop' && !a.once && (g % 48 === 30 || g % 48 === 31) ? 'shut' : 'calm';
   if (P.track && o.lx !== undefined) { P.lx = o.lx; P.ly = o.ly; }
+  if (o.gaze) GAZE(P, o.gaze);
   const before = phase === 'loop' ? { ...REST, ...a.pose(a.once ? Math.max(0, g - 2) : (g - 2 + L) % L, o) } : P; P.vx = clamp((P.dx + (P.hx - before.hx) - before.dx) * .8, -4, 4); P.vy = clamp(((P.dy + P.hy) - (before.dy + before.hy)) * .6, -4, 4);   // loose ends are always a moment late
   P._ = { id, g, f, phase, it, k, age: f - (a.item ? PULL : 0), left: total(id, n) - 1 - f }; return P;
 }

@@ -21,6 +21,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `pictures` | names, each with: a picture | Small pictures for things, food and outfits. Always there: gift, flower, egg, cookie, apple, heart, star, note, drop, snowball |
 | `sound` | its sound | What it sounds like. People switch sounds on in the settings |
 | `nature` | its nature | What it is like |
+| `looks` | how it looks | How it looks at the pointer while it has nothing to do. Without it, it leans over a little and turns round. Needs version 1.2.0 of the plugin for more |
 | `things` | list of: fields | What it brings you. Without any: a present, a flower and an egg |
 | `foods` | list of: fields | What it eats. Without any: a cookie and an apple |
 | `outfits` | list of: fields | Clothes |
@@ -98,6 +99,18 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `chased` | `run` `ignore` `hide` `hit-back` | What it does when somebody chases it |
 | `steals` | number from 0 to 1 | How often it walks off with somebody else’s thing |
 | `starts` | names, each with: whole number from 0 to 5 | What it likes to start with the others, 1 to 5: `chase` runs after somebody, `wake` wakes whoever sleeps, `fish` steals a fish, `lullaby` sings somebody to sleep, `tower` they stand on each other, `campfire` lights a fire, `fountain` plays in the water, `bath` takes a bath with somebody, `ride` gives them a ride, `hat` takes a hat, `shock` rubs its feet and gives somebody a shock, `soak` pours water on somebody, with an animation `pour`, `block` stands in the way, with an animation `block`, `unplug` cuts a cable, with an animation `snip`. `shock`, `soak`, `block`, `unplug` need version 1.2.0 of the plugin |
+
+## `looks`
+
+| Field | What it holds | What it is for |
+| --- | --- | --- |
+| `eyes` | list of: left, top, width, height | Boxes round its eyes on the first standing picture, a little larger than the eyes. What is inside moves towards the pointer |
+| `ahead` | text, up to 40 letters | An animation for when the pointer is in front of it, instead of moving the eyes |
+| `up` | text, up to 40 letters | The same for above it |
+| `down` | text, up to 40 letters | The same for below it |
+| `behind` | text, up to 40 letters | The same for behind it. After a moment it turns round by itself |
+| `quick` | whole number from 1 to 5 | How quick it is about it: 1 is slow, 5 is quick, 3 without it |
+| `off` | true or false | It doesn’t care about the pointer |
 
 ## `things`
 

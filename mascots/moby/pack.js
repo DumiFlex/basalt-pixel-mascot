@@ -9,6 +9,7 @@ const KIDS = ['blue', 'orca', 'narwhal', 'beluga', 'pink'];
 Object.assign(own, {
   about: 'A small whale. Everything you lose is probably in him', basedOn: { what: 'the DeepSeek whale', owner: 'DeepSeek' }, inspiredBy: 'Docker\'s whale', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 42, h: 30, over: 8, reach: 33 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
+  gaze: { speed: 3.5, patience: 18 }, // how it looks at the pointer, see player/gaze.js
   peeks: .05, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], moment: ['jump', 'drink', 'spout', 'yawn', 'banana', 'bubbles', 'song', 'itch', 'crab', 'sneeze', 'shower', 'ball', 'duck'],

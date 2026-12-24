@@ -275,7 +275,7 @@ export const WORDS = {
   from: 'From',
   to: 'To',
   bubbles: 'Speech bubbles',
-  eyes: 'Eyes follow the pointer',
+  eyes: 'Look at the pointer',
   through: 'Clicks go through them',
   throughHelp: 'You can still open this from Plugins.',
   season: 'Dress for the season',

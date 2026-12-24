@@ -137,6 +137,7 @@
     "cape": { "file": "bits.png", "at": [65, 0, 30, 13] }
   },
   "sound": { "voice": "fairy", "pitch": -3, "speed": 1.1, "plays": "drums", "enters": "tiptoe" },
+  "looks": { "eyes": [[18, 24, 4, 5], [23, 24, 4, 5]], "quick": 3 },
   "nature": { "weight": "light", "chased": "hide", "steals": 0.1, "starts": { "campfire": 3, "lullaby": 2 } },
   "sayings": ["Mushrooms need no light. I like company, though.", "It smells of rain."],
   "things": [

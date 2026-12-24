@@ -1116,6 +1116,8 @@ const fpsOf = id => A[id].fps || FPS;
 const ANIMS = Object.keys(A), total = (id, cycles = 1, inHand) => (A[id].item ? PULL * (inHand ? 1 : 2) : 0) + A[id].len * cycles;
 
 const JOIN = { call: ['crew', 'conduct'], crew: ['crew', 'thanks'], carry: ['give'], run: ['walk', 'carry'], walk: ['run'], take: ['eat', 'toss', 'unwrap'], fly: ['moonride'] };   // the second goes on with what is around the first
+/* what is under the hat turns, and the hat tips after it. k: how much, x and y where (player/gaze.js) */
+const GAZE = (P, { k, x, y }) => { P.tx = lerp(P.tx, 3 * x, k); P.lx = 1.8 * x * k; P.ly = 1.3 * y * k; P.tilt += 1.8 * x * k; P.hx += x * k; P.hy += (y < 0 ? 1.4 * y : .8 * y) * k; P.tipx += (y < 0 ? -1.6 * x : 1.2 * x) * k; };
 /* ---- one frame ----
    Returns the pose (numbers and words) at frame f of an animation. */
 function poseAt(id, f, o = {}) {
@@ -1129,6 +1131,7 @@ function poseAt(id, f, o = {}) {
   }
   if (!P.eye) P.eye = phase === 'loop' && (g % 48 === 30 || g % 48 === 31) ? 'shut' : 'open';
   if (P.track && o.lx !== undefined) { P.lx = o.lx; P.ly = o.ly; P.tx = o.lx * .8; }
+  if (o.gaze) GAZE(P, o.gaze);
   const age = f - (a.item ? PULL : 0), left = total(id, n) - 1 - (a.item ? PULL : 0) - f; P._ = { id, g, f, phase, it, k: ease(k), age, left };
   if (a.curl && !o.steady && Math.min(age, left) < CURL) curl(P, Math.min(age, left) / CURL);
   return P;
