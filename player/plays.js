@@ -1484,6 +1484,7 @@ export const PLAYS = {
       void flash.el.offsetWidth;
       flash.el.style.opacity = 0.9;
       const shot = picture(s, all);
+      shot.el.style.opacity = 0; // still in the camera
       await s.wait(110);
       flash.away(500);
       await s.wait(500);
@@ -1492,10 +1493,12 @@ export const PLAYS = {
       const W = shot.w * shot.k,
         H = shot.h * shot.k,
         cx = clamp((Math.min(...all.map(q => q.x)) + Math.max(...all.map(q => q.x))) / 2, W / 2 + 8, s.w - W / 2 - 8),
-        cy = Math.max(H / 2 + 10, s.ground.y - Math.max(...all.map(q => q.high)) - H / 2 - 26 * u);
+        cy = Math.max(H / 2 + W * 0.026 + 16, s.ground.y - Math.max(...all.map(q => q.high)) - H / 2 - 26 * u);
       const at = (px, py, z, turn) => {
         shot.el.style.transform = `translate(${crisp(px - W / 2)}px,${crisp(py - H / 2)}px) rotate(${turn}deg) scale(${z})`;
       };
+      at(x, box.y - 18 * u, 0.08, -14);
+      shot.el.style.opacity = 1;
       await s.carry(760, t => at(lerp(x, cx, ease(t)), lerp(box.y - 18 * u, cy, ease(t)), 0.08 + 0.92 * ease(t), -14 + 11 * t));
       s.burst(cx, cy, NOTES, 18, W * 0.5, 2 * u);
       await s.wait(3400);

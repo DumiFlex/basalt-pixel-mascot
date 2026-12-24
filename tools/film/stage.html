@@ -1,0 +1,75 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #1a1520;
+  }
+  #stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #ground {
+    position: absolute;
+    inset: auto 0 0;
+    height: 17px;
+    background: #38303a;
+    border-top: 3px solid #5a5b67;
+  }
+  #top {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0;
+  }
+  #layer {
+    position: absolute;
+    inset: 0;
+  }
+</style>
+<div id="stage">
+  <div id="top"></div>
+  <div id="ground"></div>
+  <div id="layer"></div>
+</div>
+<script type="module">
+  import { createMascots, css, packs } from '../../dist/pixel-mascots.mjs';
+  const $ = id => document.getElementById(id),
+    { cast, at = {} } = window.TAKE;
+  document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+  const mascots = createMascots({
+    packs,
+    key: 'film',
+    defaults: {
+      pets: packs.map(p => p.id).filter(id => cast.includes(id)),
+      places: ['ground'],
+      size: 'medium',
+      bubbles: false,
+      wander: 'none',
+      surprises: 'never',
+      sleep: 0,
+      snacks: false,
+      hunger: false,
+      season: false,
+      things: 0,
+      unlocked: true,
+      eyes: false,
+      sound: true,
+    },
+    places: [
+      { id: 'ground', elements: () => [$('ground')] },
+      { id: 'top', hang: true, elements: () => [$('top')] },
+    ],
+    t: () => '',
+  });
+  for (const id of cast)
+    Object.assign(mascots.save.pets[id], { at: at[id] ?? (cast.indexOf(id) + 0.5) / cast.length, place: 'ground' });
+  mascots.mount($('layer'));
+  mascots.world.sounds.touch();
+  window.film = { mascots, world: mascots.world, pet: id => mascots.pet(id) };
+</script>

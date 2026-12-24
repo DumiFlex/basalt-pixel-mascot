@@ -1,4 +1,4 @@
-<img src="site/logo.png" width="96" alt="">
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="site/banner.gif" width="100%" alt="All seven mascots in a row. Rollo comes down on a wire for a cookie, Brick cuts it, Gus gets the blame and eats the cookie. A boulder rolls over most of them, and at the end there is a group photo."></a>
 
 # Pixel mascots
 
@@ -127,6 +127,8 @@ node tools/check.js cobble                      # jumps, pop-ins, clipping, stra
 python tools/sheet.py cobble hello:0:20 wave    # frames side by side in sheet.png
 python tools/gifs.py cobble                     # every GIF again
 node tools/emojis.js gus                        # his emojis again
+node tools/film/film.mjs takes                  # films the scenes of the banner with the real player (needs playwright)
+node tools/film/edit.mjs takes out              # and cuts them: banner.gif (goes to site/), banner.mp4, long.mp4 with sound (needs ffmpeg)
 ```
 
 ## Credits

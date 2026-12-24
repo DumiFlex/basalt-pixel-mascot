@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: Jersey;
+    src: url(../../node_modules/@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2);
+  }
+  /* a font size of 10 is one pixel of this font, so everything here sits on a grid of its own */
+  body {
+    margin: 0;
+    overflow: hidden;
+    text-align: center;
+    font-family: Jersey;
+    -webkit-font-smoothing: none;
+  }
+  h1 {
+    margin: 14px 0 0;
+    font-size: 100px;
+    font-weight: 400;
+    line-height: 70px;
+    color: #fff6e6;
+  }
+  h1 span {
+    display: inline-block;
+    white-space: pre;
+    text-shadow: 5px 5px #8a3214;
+  }
+  p {
+    margin: 12px 0 0;
+    font-size: 25px;
+    line-height: 25px;
+    color: #ffc04d;
+  }
+  .go h1 span {
+    animation: up 0.32s steps(8) calc(var(--i) * 0.045s) both;
+  }
+  .go p {
+    animation: gone 0.2s steps(4) both;
+  }
+  @keyframes up {
+    25% {
+      transform: translateY(10px);
+    }
+    to {
+      transform: translateY(-120px);
+    }
+  }
+  @keyframes gone {
+    to {
+      opacity: 0;
+    }
+  }
+</style>
+<h1></h1>
+<p>Small living mascots, drawn in code</p>
+<script>
+  document.querySelector('h1').append(
+    ...[...'Pixel mascots'].map((c, i) => {
+      const e = document.createElement('span');
+      e.textContent = c;
+      e.style.setProperty('--i', i);
+      return e;
+    }),
+  );
+  document.fonts.ready.then(() => (window.film = {}));
+</script>
