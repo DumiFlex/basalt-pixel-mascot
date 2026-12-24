@@ -130,10 +130,11 @@ code { font: 0.92em ui-monospace, Consolas, monospace; }
 
 /* everybody dressed for a season */
 .year { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 10px; }
-.year p { grid-column: 1 / -1; }
-.year button { display: grid; align-content: end; gap: 8px; padding: 14px 10px 10px; border-radius: 4px; background: var(--s2); }
-.year button:hover:not([aria-pressed='true']) { background: var(--line); }
-.year [aria-pressed='true'] { background: var(--on); outline: 2px solid var(--gold); }
+.year p, .year .do { grid-column: 1 / -1; }
+.year .do [aria-pressed='true'] { background: var(--on); }
+.year > button { display: grid; align-content: end; gap: 8px; padding: 14px 10px 10px; border-radius: 4px; background: var(--s2); }
+.year > button:hover:not([aria-pressed='true']) { background: var(--line); }
+.year > [aria-pressed='true'] { background: var(--on); outline: 2px solid var(--gold); }
 .year span { display: flex; align-items: flex-end; justify-content: center; gap: 4px; }
 .year canvas { min-width: 0; height: auto; }
 

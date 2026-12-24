@@ -1,9 +1,9 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
-import { createMascots, css, packs, paint } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=59';
-import { tabs } from './tabs.js?v=59';
-import { sounds } from './sounds.js?v=59';
-import { TOGETHER } from './friends.js?v=59';
+import { createMascots, css, packs, paint, putOn } from '../dist/pixel-mascots.mjs';
+import { portrait } from './wardrobe.js?v=60';
+import { tabs } from './tabs.js?v=60';
+import { sounds } from './sounds.js?v=60';
+import { TOGETHER } from './friends.js?v=60';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -241,7 +241,7 @@ $('faces').append(
   make(
     'a',
     { href: 'make.html' },
-    make('img', { src: 'site/morel.svg?v=59', alt: '' }),
+    make('img', { src: 'site/morel.svg?v=60', alt: '' }),
     make('h3', { textContent: 'Yours' }),
     make('p', { textContent: 'Draw a few pictures, and it lives here with the others.' }),
   ),
@@ -280,7 +280,7 @@ $('ties').append(
     return make('div', {}, make('dt', { textContent: title }), make('dd', { textContent: text }), b);
   }),
 );
-/* a card for each season, with everybody in what it brings. A second click takes it off again */
+/* the normal look, a random one, and a card for each season with everybody in what it brings */
 const YEAR = [
     ['newyear', 'New Year'],
     ['winter', 'Winter'],
@@ -292,24 +292,52 @@ const YEAR = [
     ['halloween', 'Halloween'],
     ['christmas', 'Christmas'],
   ],
-  bring = (p, k) => p.wear.find(w => w.season === k && w.auto !== false) || p.wear.find(w => w.season === k);
-let dressed = null;
+  bring = (p, k) => p.wear.find(w => w.season === k && w.auto !== false) || p.wear.find(w => w.season === k),
+  /* the first outfit is no outfit. Asked for by name, or a festive day would dress them again */
+  bare = p => p.wear[0].id,
+  any = l => l[Math.floor(Math.random() * l.length)];
+/* something else than now, and nobody the same as somebody before. Sometimes a second piece goes with it */
+const lucky = () => {
+  const taken = new Set();
+  return new Map(
+    packs.map(p => {
+      const now = mascots.wears(p).split('+'),
+        free = p.wear
+          .slice(1)
+          .filter(w => !w.reward && !now.includes(w.id) && !taken.has(w.id)) // a reward can't be had here
+          .map(w => w.id),
+        one = any(free),
+        two = Math.random() < 0.4 ? putOn(p, one, any(free)) : one,
+        look = two.split('+').includes(one) ? two : one;
+      look.split('+').forEach(x => taken.add(x));
+      return [p, look];
+    }),
+  );
+};
+const dressAll = look => {
+  for (const p of packs) mascots.wear(p.id, look(p));
+  /* on a small screen the stage is out of sight from down here */
+  if (stage.getBoundingClientRect().bottom < 260) stage.scrollIntoView({ block: 'center' });
+};
+const normal = button('Normal look', () => dressAll(bare)),
+  random = button('Random outfits', () => {
+    const l = lucky();
+    dressAll(p => l.get(p));
+  });
 const seasons = YEAR.map(([k, name]) => {
   const b = make('button', { type: 'button' }),
-    row = make('span', { ariaHidden: 'true' });
+    row = make('span', { ariaHidden: 'true' }),
+    look = p => bring(p, k)?.id || bare(p);
   row.append(...packs.filter(p => bring(p, k)).map(p => portrait(p, bring(p, k).id)));
   b.append(row, name);
-  b.ariaPressed = 'false';
-  b.onclick = () => {
-    dressed = dressed === k ? null : k;
-    for (const p of packs) mascots.wear(p.id, dressed ? bring(p, k)?.id || '' : '');
-    seasons.forEach((x, i) => (x.ariaPressed = String(YEAR[i][0] === dressed)));
-    /* on a small screen the stage is out of sight from down here */
-    if (stage.getBoundingClientRect().bottom < 260) stage.scrollIntoView({ block: 'center' });
-  };
+  b.look = look;
+  /* a second click takes it off again */
+  b.onclick = () => dressAll(b.ariaPressed === 'true' ? bare : look);
   return b;
 });
+normal.look = bare;
 year.append(
+  make('div', { className: 'do' }, normal, random),
   make('p', {
     textContent:
       'When a season comes round it brings everybody something new, and on the festive days they put it on by themselves.',
@@ -319,6 +347,7 @@ year.append(
 const refresh = () => {
   const l = mascots.settings.pets;
   for (const b of faces) b.ariaPressed = String(l.includes(b.pet));
+  for (const b of [normal, ...seasons]) b.ariaPressed = String(packs.every(p => mascots.wears(p) === b.look(p)));
 };
 mascots.subscribe(refresh);
 refresh();
