@@ -565,23 +565,44 @@ export class World {
         [0, px, -px * 0.6, px * 0.35, -px * 0.2, 0].map(y => ({ transform: `translateY(${y}px)` })),
         { duration: 340 },
       );
+    /* How much of it arrives: all of it right beside, less with every step away. The harder it hits, the further it goes */
+    const reach = 160 + 640 * force,
+      felt = (x, y) => force * Math.max(0, 1 - Math.max(0, Math.hypot(x - from.x, y - from.y) - from.half) / reach);
+    const yOf = key => this.surface(key)?.y ?? from.y;
     for (const t of this.things.set) {
-      if (t.by || !near(t.surface)) continue;
+      const k = !t.by && near(t.surface) ? felt(t.x, yOf(t.surface)) : 0;
+      if (k < 0.02) continue;
       t.alt = Math.max(1, t.alt);
-      t.v = -(Math.min(260, 520 * force) + 260 * force * Math.random());
+      t.v = -(Math.min(260, 520 * k) + 260 * k * Math.random());
+      if (k > 0.3) t.vx = Math.sign(t.x - from.x || 1) * 160 * k;
     }
-    for (const l of this.littles) if (!l.lift && !l.leaving && near(l.surface)) l.hop(16 + 26 * force);
-    if (this.toy && !this.toy.held && near(this.toy.surface)) this.toy.vy = -500 * force;
-    /* everybody else goes up, whatever they are doing: asleep, in a story, at work. Not somebody heavier than what
+    for (const l of this.littles) {
+      const k = near(l.surface) ? felt(l.x, yOf(l.surface)) : 0;
+      if (!l.lift && !l.leaving && k > 0.02) l.hop(16 + 26 * k);
+    }
+    if (this.toy && !this.toy.held && near(this.toy.surface)) {
+      const k = felt(this.toy.x, yOf(this.toy.surface));
+      this.toy.vy = -500 * k;
+      this.toy.vx += Math.sign(this.toy.x - from.x || 1) * 260 * k;
+    }
+    /* Everybody else feels it too, whatever they are doing: asleep, in a story, at work. Far away or heavy they only
+       wobble, nearer they hop where they stand, and close by they are thrown away from it. Not somebody heavier than what
        landed, and not the ones who are in the same scene with it */
     const weight = p => p.pack.heavy || 0;
     for (const p of this.pets) {
       if (p === from || !near(p.key) || p.held || p.air || p.silent || p.roof || p.sink || p.side) continue;
-      if (p.flat < 1 || (force < 0.25 && p.busy)) continue; // a little hop is no reason to stop what they do
-      if (weight(p) > weight(from) || (from.cast && p.cast === from.cast)) continue;
-      const slept = p.asleep;
+      if (p.flat < 1 || weight(p) > weight(from) || (from.cast && p.cast === from.cast)) continue;
+      const k = felt(p.x, p.y) * (1 - 0.6 * weight(p));
+      if (k < 0.01) continue;
+      /* a wobble or a little hop is no reason to stop what they do */
+      if (k < 0.08 || (k < 0.25 && p.busy)) {
+        p.wobble(k);
+        continue;
+      }
+      const slept = p.asleep,
+        away = k < 0.3 ? 50 * k : 60 + 260 * k;
       p.go(async () => {
-        await p.fall(Math.sign(p.x - from.x || 1) * (60 + 200 * force), -Math.min(380, 160 + 900 * force) - 420 * force, false); // wherever it lands
+        await p.fall(Math.sign(p.x - from.x || 1) * away, -Math.min(380, 160 + 900 * k) - 420 * k, false); // wherever it lands
         if (slept) await p.act('waking', { rate: 1.3 });
         await p.back();
       }, 'thrown');

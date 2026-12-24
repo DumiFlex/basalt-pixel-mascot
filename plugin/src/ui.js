@@ -780,6 +780,26 @@ export function createUi(React, store, marks, start) {
     );
   }
 
+  /* How loud they are. It works while the sound is off too: moving it turns the sound on, and all the way down turns it off.
+     The level from before that is kept for the next time */
+  const Level = ({ s, t, off }) => {
+    const { sound, volume } = s.settings,
+      before = React.useRef(volume);
+    return h('input', {
+      type: 'range',
+      'aria-label': t('volume'),
+      disabled: off,
+      min: 0,
+      max: MAX_VOLUME,
+      value: sound ? volume : 0,
+      onPointerDown: () => (before.current = volume || 5),
+      onKeyDown: e => e.repeat || (before.current = volume || 5),
+      onChange: e => {
+        const n = Number(e.target.value);
+        s.set(n ? { sound: true, volume: n } : { sound: false, volume: before.current });
+      },
+    });
+  };
   const Field = ({ label, help, children }) =>
     h('div', { className: 'pxm-field' }, h('span', null, label, help && h('small', null, help)), children);
 
@@ -857,14 +877,14 @@ export function createUi(React, store, marks, start) {
           onChange: e => s.set({ [k]: e.target.checked }),
         }),
       );
-    const slide = (k, label, max, help, idle) =>
+    const slide = (k, label, max, help) =>
       h(
         Field,
         { label, help },
         h('input', {
           type: 'range',
           'aria-label': label,
-          disabled: off || idle,
+          disabled: off,
           min: 0,
           max,
           value: v[k],
@@ -946,7 +966,7 @@ export function createUi(React, store, marks, start) {
       group(
         t('sSound'),
         tick('sound', t('sound'), t('soundHelp')),
-        slide('volume', t('volume'), MAX_VOLUME, undefined, !v.sound),
+        h(Field, { label: t('volume') }, h(Level, { s, t, off }), h('output', null, v.sound ? v.volume : 0)),
       ),
       group(
         t('sLook'),
@@ -1032,21 +1052,26 @@ export function createUi(React, store, marks, start) {
             h(Coins, { n: s.coins }),
           ),
         h(
-          'button',
-          {
-            type: 'button',
-            className: 'pxm-loud',
-            disabled: !s.writable,
-            'aria-pressed': s.settings.sound,
-            'aria-label': t('sSound'),
-            title: t(s.settings.sound ? 'soundOff' : 'soundOn'),
-            onClick: () => s.set({ sound: !s.settings.sound }),
-          },
+          'span',
+          { className: 'pxm-sound' },
           h(
-            'svg',
-            { viewBox: '0 0 14 11', width: 21, height: 16.5, shapeRendering: 'crispEdges', 'aria-hidden': true },
-            h('path', { fill: 'currentColor', d: speaker(s.settings.sound) }),
+            'button',
+            {
+              type: 'button',
+              className: 'pxm-loud',
+              disabled: !s.writable,
+              'aria-pressed': s.settings.sound,
+              'aria-label': t('sSound'),
+              title: t(s.settings.sound ? 'soundOff' : 'soundOn'),
+              onClick: () => s.set({ sound: !s.settings.sound, volume: s.settings.volume || 5 }),
+            },
+            h(
+              'svg',
+              { viewBox: '0 0 14 11', width: 21, height: 16.5, shapeRendering: 'crispEdges', 'aria-hidden': true },
+              h('path', { fill: 'currentColor', d: speaker(s.settings.sound) }),
+            ),
           ),
+          h('span', { className: 'pxm-level' }, h('span', null, h(Level, { s, t, off: !s.writable }))),
         ),
         close && h('button', { type: 'button', className: 'pxm-x', 'aria-label': t('close'), onClick: close }, '\u00d7'),
       ),

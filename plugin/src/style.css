@@ -124,18 +124,47 @@
 .pxm-ui button[aria-pressed='true'] {
   border-color: var(--pxm-accent);
 }
+.pxm-sound {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+/* the level comes out under the button while you point at it */
+.pxm-level {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 5;
+  display: none;
+  padding-top: 6px;
+}
+.pxm-sound:hover .pxm-level,
+.pxm-sound:focus-within .pxm-level {
+  display: block;
+}
+.pxm-level span {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid var(--dsw-alias-border-l1, #ddd);
+  border-radius: 10px;
+  background: var(--pxm-bg);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.14);
+}
+.pxm-level input {
+  display: block;
+  width: 130px;
+  margin: 0;
+}
 .pxm-ui .pxm-loud {
   display: grid;
   place-items: center;
-  flex: none;
-  margin-left: auto;
   width: 34px;
   padding: 0;
 }
 .pxm-ui .pxm-loud[aria-pressed='true'] {
   color: var(--pxm-accent);
 }
-.pxm-purse + .pxm-loud {
+.pxm-purse + .pxm-sound {
   margin-left: 0;
 }
 .pxm-ui .pxm-x {

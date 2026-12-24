@@ -1295,20 +1295,21 @@ null,this.letGo(),this.scene?.close(!0),this.scene=null,this.busy=busy,this.aske
 this.costume(),this.asleep=!1,this.leaving=!1,this.root.classList.remove("pxm-asleep"),busy!=="held"){if(await this.recover(),r2!==this.run)return;dozing&&!["tap","sleep","thrown"].
 includes(busy)&&await this.act("waking",{rate:1.5})}try{await fn()}catch(e2){console.error("pixel mascots:",e2)}r2!==this.run||this.world.gone||(this.scene?.close(),this.scene=null,
 await this.recover(),this.busy="",this.cast=this.part=null,this.asked=!1,this.nextAt=now()+PAUSE[this.world.settings.wander]*(.6+Math.random()*.9),this.status!=="idle"&&busy!=="wor\
-k"?this.go(()=>this.work(),"work"):this.rest())}letGo(){let h=this.holding,w=this.world;if(this.holding=null,!h||w.gone||this.dead)return;if(h.meal){let{snacks}=this.own;this.player.
-f<this.player.length/4&&(snacks[h.meal.id]=Math.min(99,snacks[h.meal.id]+1));return}if(h.carried?this.side||this.sink:h.using&&this.player.f>this.player.length*.7)return;let s=w.surface(
-h.on||this.key);if(!s)return;this.player.on=!0;let t=w.things.drop(this,h.thing,{on:s.key,x:h.x??this.x+this.dir*this.lays,alt:h.x===void 0&&!w.still?this.pack.body.h*this.cell*.38:
-0});t.known=h.known}async recover(){this.size=this.flat=1,this.lane=this.row=0,this.air&&!this.world.water?.holds(this)&&await this.fall(),this.gone&&(this.gone=!1,this.sink=1),this.
-side?await this.enter(this.side):this.sink&&(this.loop(this.idle()),await this.rise())}_(p){let r2=this.run;return Promise.resolve(p).then(v=>r2===this.run&&!this.world.gone?v:NEVER)}wait(ms){
-return this._(new Promise(ok=>setTimeout(ok,ms)))}over(ms,fn){return this._(new Promise(ok=>{this.moves.push({t0:now(),ms:this.world.still?1:ms,fn,ok})}))}every(tick){return this._(
-new Promise(ok=>{this.moves.push({tick,ok})}))}each(frames){return this._(new Promise(ok=>{this.moves.push({frames,ok})}))}has(state){return!!(this.roof?this.pack.hang?.states[state]:
-this.pack.states[state])}pick(state){return one(this.roof&&this.pack.hang?.states[state]||this.pack.states[state]||this.pack.states.idle)}idle(){return this.pick(this.world.calm()||
-this.world.together?.hush?.open?"quiet":"idle")}rest(){this.world.gone||this.loop(this.idle())}loop(id2,o={}){let had=o.item&&o.item===this.item;this.player.play(id2,{dir:this.dir,
-...had&&{had,steady:!0},...o,cycles:0})}async play(id2,o={}){this.pack.chains?.[this.player.id]?.includes(id2)||await this.away(),this.seen(id2),await this._(this.player.play(id2,{
-dir:this.dir,...o}))}away(){return this.player.finish()?this._(new Promise(ok=>{this.player.done=ok})):this._()}reaction(on,q,what2){let l=this.pack.reacts?.filter(x=>x.on===on&&(!x.
-of||x.of===q?.id||x.of===`${q?.id}:${what2}`)&&Math.random()<x.often&&(!x.if||this.pack.ok(x.if,this,q)));return l?.length?one(l):null}async respond(x,q){let stage=this.scene=new Scene(
-this);await stage._(x.play(stage,q)),stage.close(),this.scene===stage&&(this.scene=null),await this.recover()}act(state,o){let mine=this.pack.reacts&&!this.scene&&!this.cast&&!this.
-roof&&this.reaction(state);if(mine)return this._(this.respond(mine));let next=state==="waking"&&this.pack.wakes?.[this.player.id];if(next)return this.play(next,{skip:!0,...o});let id2=this.
+k"?this.go(()=>this.work(),"work"):this.rest())}wobble(k){let up=2+22*k;this.root.animate?.([0,-up,0,-up*.4,0].map((y,i)=>({translate:`0 ${y}px`,rotate:`${[0,1.6,-1.6,.8,0][i]}deg`})),
+{duration:420,easing:"ease-out"})}letGo(){let h=this.holding,w=this.world;if(this.holding=null,!h||w.gone||this.dead)return;if(h.meal){let{snacks}=this.own;this.player.f<this.player.
+length/4&&(snacks[h.meal.id]=Math.min(99,snacks[h.meal.id]+1));return}if(h.carried?this.side||this.sink:h.using&&this.player.f>this.player.length*.7)return;let s=w.surface(h.on||this.
+key);if(!s)return;this.player.on=!0;let t=w.things.drop(this,h.thing,{on:s.key,x:h.x??this.x+this.dir*this.lays,alt:h.x===void 0&&!w.still?this.pack.body.h*this.cell*.38:0});t.known=
+h.known}async recover(){this.size=this.flat=1,this.lane=this.row=0,this.air&&!this.world.water?.holds(this)&&await this.fall(),this.gone&&(this.gone=!1,this.sink=1),this.side?await this.
+enter(this.side):this.sink&&(this.loop(this.idle()),await this.rise())}_(p){let r2=this.run;return Promise.resolve(p).then(v=>r2===this.run&&!this.world.gone?v:NEVER)}wait(ms){return this.
+_(new Promise(ok=>setTimeout(ok,ms)))}over(ms,fn){return this._(new Promise(ok=>{this.moves.push({t0:now(),ms:this.world.still?1:ms,fn,ok})}))}every(tick){return this._(new Promise(
+ok=>{this.moves.push({tick,ok})}))}each(frames){return this._(new Promise(ok=>{this.moves.push({frames,ok})}))}has(state){return!!(this.roof?this.pack.hang?.states[state]:this.pack.
+states[state])}pick(state){return one(this.roof&&this.pack.hang?.states[state]||this.pack.states[state]||this.pack.states.idle)}idle(){return this.pick(this.world.calm()||this.world.
+together?.hush?.open?"quiet":"idle")}rest(){this.world.gone||this.loop(this.idle())}loop(id2,o={}){let had=o.item&&o.item===this.item;this.player.play(id2,{dir:this.dir,...had&&{had,
+steady:!0},...o,cycles:0})}async play(id2,o={}){this.pack.chains?.[this.player.id]?.includes(id2)||await this.away(),this.seen(id2),await this._(this.player.play(id2,{dir:this.dir,
+...o}))}away(){return this.player.finish()?this._(new Promise(ok=>{this.player.done=ok})):this._()}reaction(on,q,what2){let l=this.pack.reacts?.filter(x=>x.on===on&&(!x.of||x.of===
+q?.id||x.of===`${q?.id}:${what2}`)&&Math.random()<x.often&&(!x.if||this.pack.ok(x.if,this,q)));return l?.length?one(l):null}async respond(x,q){let stage=this.scene=new Scene(this);
+await stage._(x.play(stage,q)),stage.close(),this.scene===stage&&(this.scene=null),await this.recover()}act(state,o){let mine=this.pack.reacts&&!this.scene&&!this.cast&&!this.roof&&
+this.reaction(state);if(mine)return this._(this.respond(mine));let next=state==="waking"&&this.pack.wakes?.[this.player.id];if(next)return this.play(next,{skip:!0,...o});let id2=this.
 pick(state);return this.cast&&BRIEF.includes(state)&&(o={rate:clamp(this.pack.total(id2)/this.pack.fps(id2)/3.2,1,1.8),...o}),!this.scene&&!this.cast&&this.inwards(id2),this.play(id2,
 o)}get spread(){let p=this.pack,l=p.feet.x*this.cell,r2=(p.W-p.feet.x)*this.cell;return p.faces<0?[l,r2]:[r2,l]}inwards(id2){let p=this.pack,wide2=this.world.layer.clientWidth,room=d=>d>
 0?wide2-this.x:this.x;p.turn!=="flip"||this.air||this.side||this.leaving||this.gone||this.item||id2===p.states.takeoff?.[0]||room(this.dir)<this.spread[0]&&room(-this.dir)>room(this.
@@ -1737,18 +1738,20 @@ XP[kind]||0;let b=levelOf(own2.xp);if(this.store(),b===a2)return;this.onLevel(p)
 40||(p.held||p.air||p.busy==="secret"||p.busy==="moment"?setTimeout(()=>up(tries+1),1500):p.growUp(b,coins))};setTimeout(up,1500)}ball(pet=this.pets[0]){this.touched=now(),this.toy?
 (this.toy.remove(),this.toy=null):pet&&(pet.roof&&pet.go(()=>pet.down()),this.toy=new Ball(this,pet))}quake(from,force=1,asked=!1,on=from.key){if(this.still)return;let px=1.5+10.5*
 force,all2=this.settings.shake||asked,near2=key=>all2||key===on;all2&&this.quakes()?.animate([0,px,-px*.6,px*.35,-px*.2,0].map(y=>({transform:`translateY(${y}px)`})),{duration:340});
-for(let t of this.things.set)t.by||!near2(t.surface)||(t.alt=Math.max(1,t.alt),t.v=-(Math.min(260,520*force)+260*force*Math.random()));for(let l of this.littles)!l.lift&&!l.leaving&&
-near2(l.surface)&&l.hop(16+26*force);this.toy&&!this.toy.held&&near2(this.toy.surface)&&(this.toy.vy=-500*force);let weight=p=>p.pack.heavy||0;for(let p of this.pets){if(p===from||
-!near2(p.key)||p.held||p.air||p.silent||p.roof||p.sink||p.side||p.flat<1||force<.25&&p.busy||weight(p)>weight(from)||from.cast&&p.cast===from.cast)continue;let slept=p.asleep;p.go(
-async()=>{await p.fall(Math.sign(p.x-from.x||1)*(60+200*force),-Math.min(380,160+900*force)-420*force,!1),slept&&await p.act("waking",{rate:1.3}),await p.back()},"thrown")}}meet(){
-let l=this.pets.filter(p=>!p.busy&&!p.roof&&p.status==="idle").slice(0,2).sort((a3,b2)=>a3.x-b2.x),[a2,b]=l;if(!b||a2.key!==b.key)return;let mid=(a2.x+b.x)/2,gap=(a2.half+b.half)*.6+
-8,there=0;l.forEach((p,i)=>p.go(async()=>{await p.walk(mid+(i?gap:-gap)),there++;for(let n=0;there<2&&n<80;n++)await p.wait(100);p.dir=i?-1:1;for(let n=0;n<2;n++)await p.act("meet");
-await p.walk(p.free(p.homeX()))}))}step(t){let dt=Math.min(.05,Math.max(0,(t-this.last)/1e3));if(this.last=t,document.hidden)return;let look=this.settings.eyes&&t-this.touched<4e3?
-this.look:null;this.slide();for(let p of[...this.pets,...this.parting])p.step(t,dt,look);order(this.pets),this.crew.step(t),this.together.step(t);for(let l of[...this.littles])l.step(
-t);if(this.toy?.step(dt,t),this.things.step(dt),this.water?.step(dt),t-this.thought<300)return;this.thought=t,this.yield();for(let p of this.pets)p.think(t);this.ask(),this.settings.
-tidy&&this.things.old(this.settings.tidy*6e4);let hidden=this.mode()==="hidden";hidden!==this.layer.classList.contains("pxm-hidden")&&(this.layer.classList.toggle("pxm-hidden",hidden),
-this.sync())}dispose(){this.water?.end(),this.sounds.close(),this.gone=!0,cancelAnimationFrame(this.raf);for(let f of this.offs)f();for(let p of[...this.pets,...this.parting])p.remove();
-this.layer.replaceChildren()}};var SLOW=45e3,same=(a2,b)=>JSON.stringify(a2)===JSON.stringify(b);function createMascots({packs:packs2,places,key="pixel-mascots",defaults={},t,homeSide:homeSide2,onOpen,onPanel,still,
+let reach2=160+640*force,felt=(x,y)=>force*Math.max(0,1-Math.max(0,Math.hypot(x-from.x,y-from.y)-from.half)/reach2),yOf=key=>this.surface(key)?.y??from.y;for(let t of this.things.set){
+let k=!t.by&&near2(t.surface)?felt(t.x,yOf(t.surface)):0;k<.02||(t.alt=Math.max(1,t.alt),t.v=-(Math.min(260,520*k)+260*k*Math.random()),k>.3&&(t.vx=Math.sign(t.x-from.x||1)*160*k))}
+for(let l of this.littles){let k=near2(l.surface)?felt(l.x,yOf(l.surface)):0;!l.lift&&!l.leaving&&k>.02&&l.hop(16+26*k)}if(this.toy&&!this.toy.held&&near2(this.toy.surface)){let k=felt(
+this.toy.x,yOf(this.toy.surface));this.toy.vy=-500*k,this.toy.vx+=Math.sign(this.toy.x-from.x||1)*260*k}let weight=p=>p.pack.heavy||0;for(let p of this.pets){if(p===from||!near2(p.
+key)||p.held||p.air||p.silent||p.roof||p.sink||p.side||p.flat<1||weight(p)>weight(from)||from.cast&&p.cast===from.cast)continue;let k=felt(p.x,p.y)*(1-.6*weight(p));if(k<.01)continue;
+if(k<.08||k<.25&&p.busy){p.wobble(k);continue}let slept=p.asleep,away2=k<.3?50*k:60+260*k;p.go(async()=>{await p.fall(Math.sign(p.x-from.x||1)*away2,-Math.min(380,160+900*k)-420*k,
+!1),slept&&await p.act("waking",{rate:1.3}),await p.back()},"thrown")}}meet(){let l=this.pets.filter(p=>!p.busy&&!p.roof&&p.status==="idle").slice(0,2).sort((a3,b2)=>a3.x-b2.x),[a2,
+b]=l;if(!b||a2.key!==b.key)return;let mid=(a2.x+b.x)/2,gap=(a2.half+b.half)*.6+8,there=0;l.forEach((p,i)=>p.go(async()=>{await p.walk(mid+(i?gap:-gap)),there++;for(let n=0;there<2&&
+n<80;n++)await p.wait(100);p.dir=i?-1:1;for(let n=0;n<2;n++)await p.act("meet");await p.walk(p.free(p.homeX()))}))}step(t){let dt=Math.min(.05,Math.max(0,(t-this.last)/1e3));if(this.
+last=t,document.hidden)return;let look=this.settings.eyes&&t-this.touched<4e3?this.look:null;this.slide();for(let p of[...this.pets,...this.parting])p.step(t,dt,look);order(this.pets),
+this.crew.step(t),this.together.step(t);for(let l of[...this.littles])l.step(t);if(this.toy?.step(dt,t),this.things.step(dt),this.water?.step(dt),t-this.thought<300)return;this.thought=
+t,this.yield();for(let p of this.pets)p.think(t);this.ask(),this.settings.tidy&&this.things.old(this.settings.tidy*6e4);let hidden=this.mode()==="hidden";hidden!==this.layer.classList.
+contains("pxm-hidden")&&(this.layer.classList.toggle("pxm-hidden",hidden),this.sync())}dispose(){this.water?.end(),this.sounds.close(),this.gone=!0,cancelAnimationFrame(this.raf);for(let f of this.
+offs)f();for(let p of[...this.pets,...this.parting])p.remove();this.layer.replaceChildren()}};var SLOW=45e3,same=(a2,b)=>JSON.stringify(a2)===JSON.stringify(b);function createMascots({packs:packs2,places,key="pixel-mascots",defaults={},t,homeSide:homeSide2,onOpen,onPanel,still,
 quakes,starter=!1,cast=[]}){packs2=[...packs2];let home=()=>packs2.filter(p=>!p.custom),moved=()=>home().filter(p=>s.met.includes(p.id)).length,ears=new Set,rules={ids:packs2.map(p=>p.
 id),places:places.map(p=>p.id),fresh:places.filter(p=>p.fresh).map(p=>p.id),defaults},read4=k=>{try{return JSON.parse(localStorage.getItem(`${key}.${k}`))}catch{return null}},write=(k,v)=>{
 try{localStorage.setItem(`${key}.${k}`,JSON.stringify(v))}catch{}},remote=null,soon=0,slow=0,dirty=!1,s={packs:packs2,places,open:null,tab:"care",world:null,writable:!0,settings:null,
@@ -8829,18 +8832,47 @@ return p.colours||=[],p.achievements=achievementsFor(p),p.badge=(a2,got)=>badge(
 .pxm-ui button[aria-pressed='true'] {
   border-color: var(--pxm-accent);
 }
+.pxm-sound {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+/* the level comes out under the button while you point at it */
+.pxm-level {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 5;
+  display: none;
+  padding-top: 6px;
+}
+.pxm-sound:hover .pxm-level,
+.pxm-sound:focus-within .pxm-level {
+  display: block;
+}
+.pxm-level span {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid var(--dsw-alias-border-l1, #ddd);
+  border-radius: 10px;
+  background: var(--pxm-bg);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.14);
+}
+.pxm-level input {
+  display: block;
+  width: 130px;
+  margin: 0;
+}
 .pxm-ui .pxm-loud {
   display: grid;
   place-items: center;
-  flex: none;
-  margin-left: auto;
   width: 34px;
   padding: 0;
 }
 .pxm-ui .pxm-loud[aria-pressed='true'] {
   color: var(--pxm-accent);
 }
-.pxm-purse + .pxm-loud {
+.pxm-purse + .pxm-sound {
   margin-left: 0;
 }
 .pxm-ui .pxm-x {
@@ -9356,16 +9388,18 @@ list2.filter(w=>onShow("wear",w,own2))).map(w=>{let{open:open2,price,props}=clot
 ressed":open2?s.isOn(pack.id,w.id):void 0,onClick:()=>s.putOn(pack.id,w.id),...props},h(Portrait,{pack,wear:w.id,colour:colour2,size:60}),w.name,h(Tier,{thing:w}),price)})))),pack.
 colours.length>0&&h("section",null,h("h3",null,t("colours")),h("div",{className:"pxm-row"},byRarity(pack.colours).map(c=>{let{open:open2,price,props}=paints(c);return h("button",{key:c.
 id,type:"button",className:"pxm-dot","aria-pressed":open2?colour2===c.id:void 0,onClick:()=>s.colour(pack.id,c.id),...props},h("i",{style:{background:c.swatch}}),c.name,h(Tier,{thing:c}),
-price)}))))}let Field=({label,help,children})=>h("div",{className:"pxm-field"},h("span",null,label,help&&h("small",null,help)),children);function Again({off:off2}){let s=useStore(),
-[ask,setAsk]=React.useState(null),name=id2=>id2==="all"?t("againAll"):s.nameOf(id2);return h("section",null,h("h3",null,t("sAgain")),h("p",{style:{marginBottom:8}},t("againHelp")),
-ask?h("div",{role:"alertdialog","aria-label":t("sAgain")},h("div",{style:{marginBottom:8}},t(ask==="all"?"againSureAll":"againSure",{name:name(ask)})),h("div",{className:"pxm-row"},
-h("button",{type:"button",className:"pxm-risk",onClick:()=>{s.restart(ask==="all"?void 0:ask),setAsk(null)}},t("againYes")),h("button",{type:"button",autoFocus:!0,onClick:()=>setAsk(
+price)}))))}let Level=({s,t:t2,off:off2})=>{let{sound,volume}=s.settings,before=React.useRef(volume);return h("input",{type:"range","aria-label":t2("volume"),disabled:off2,min:0,max:10,
+value:sound?volume:0,onPointerDown:()=>before.current=volume||5,onKeyDown:e2=>e2.repeat||(before.current=volume||5),onChange:e2=>{let n=Number(e2.target.value);s.set(n?{sound:!0,volume:n}:
+{sound:!1,volume:before.current})}})},Field=({label,help,children})=>h("div",{className:"pxm-field"},h("span",null,label,help&&h("small",null,help)),children);function Again({off:off2}){
+let s=useStore(),[ask,setAsk]=React.useState(null),name=id2=>id2==="all"?t("againAll"):s.nameOf(id2);return h("section",null,h("h3",null,t("sAgain")),h("p",{style:{marginBottom:8}},
+t("againHelp")),ask?h("div",{role:"alertdialog","aria-label":t("sAgain")},h("div",{style:{marginBottom:8}},t(ask==="all"?"againSureAll":"againSure",{name:name(ask)})),h("div",{className:"\
+pxm-row"},h("button",{type:"button",className:"pxm-risk",onClick:()=>{s.restart(ask==="all"?void 0:ask),setAsk(null)}},t("againYes")),h("button",{type:"button",autoFocus:!0,onClick:()=>setAsk(
 null)},t("againNo")))):h("div",{className:"pxm-row"},[...s.packs.map(p=>p.id),"all"].map(id2=>h("button",{key:id2,type:"button",disabled:off2,onClick:()=>setAsk(id2)},name(id2)))))}
 function Settings(){let s=useStore(),v=s.settings,off2=!s.writable,pick=(k,label,name=x=>t(`${k}_${x}`),help)=>h(Field,{label,help},h("select",{"aria-label":label,disabled:off2,value:String(
 v[k]),onChange:e2=>s.set({[k]:CHOICES[k].find(x=>String(x)===e2.target.value)})},CHOICES[k].map(x=>h("option",{key:x,value:String(x)},name(x))))),tick=(k,label,help)=>h(Field,{label,
-help},h("input",{type:"checkbox","aria-label":label,disabled:off2,checked:v[k],onChange:e2=>s.set({[k]:e2.target.checked})})),slide=(k,label,max,help,idle)=>h(Field,{label,help},h(
-"input",{type:"range","aria-label":label,disabled:off2||idle,min:0,max,value:v[k],onChange:e2=>s.set({[k]:Number(e2.target.value)})}),h("output",null,v[k])),several=(k,id2,on,label,last)=>h(
-"label",{key:id2},h("input",{type:"checkbox",disabled:off2||last,checked:on,onChange:e2=>s.set({[k]:e2.target.checked?[...v[k],id2]:v[k].filter(x=>x!==id2)})}),label),minutesOr=x=>x?
+help},h("input",{type:"checkbox","aria-label":label,disabled:off2,checked:v[k],onChange:e2=>s.set({[k]:e2.target.checked})})),slide=(k,label,max,help)=>h(Field,{label,help},h("inpu\
+t",{type:"range","aria-label":label,disabled:off2,min:0,max,value:v[k],onChange:e2=>s.set({[k]:Number(e2.target.value)})}),h("output",null,v[k])),several=(k,id2,on,label,last)=>h("\
+label",{key:id2},h("input",{type:"checkbox",disabled:off2||last,checked:on,onChange:e2=>s.set({[k]:e2.target.checked?[...v[k],id2]:v[k].filter(x=>x!==id2)})}),label),minutesOr=x=>x?
 t("min",{n:x}):t("never"),group=(title,...rows)=>h("section",null,h("h3",null,title),h("div",{className:"pxm-set"},...rows));return h(React.Fragment,null,h(Choose),group(t("sWho"),
 h("div",{className:"pxm-field",style:{justifyContent:"flex-start",flexWrap:"wrap"}},s.packs.filter(p=>s.met.includes(p.id)).map(p=>several("pets",p.id,v.pets.includes(p.id),s.save.
 pets[p.id].name||p.name))),pick("size",t("size"))),h(Choose,{coins:!0}),h(Own,{off:off2}),group(t("sPlace"),h("div",null,t("places"),h("small",{className:"pxm-tip"},t("placesHelp"))),
@@ -9374,24 +9408,25 @@ h("div",{className:"pxm-field",style:{justifyContent:"flex-start",flexWrap:"wrap
 sThings"),slide("things",t("things"),8,t("thingsHelp")),pick("tidy",t("tidy"),minutesOr),slide("helpers",t("helpers"),8),pick("surprises",t("surprisesOften"))),group(t("sQuiet"),pick(
 "quiet",t("quiet")),tick("quietTyping",t("quietTyping")),h(Field,{label:t("quietHours"),help:t("quietHoursHelp")},...["quietFrom","quietTo"].map(k=>h("input",{key:k,type:"time",disabled:off2,
 "aria-label":`${t("quietHours")}: ${t(k==="quietFrom"?"from":"to")}`,value:v[k],onChange:e2=>s.set({[k]:e2.target.value})})))),group(t("sSound"),tick("sound",t("sound"),t("soundHel\
-p")),slide("volume",t("volume"),10,void 0,!v.sound)),group(t("sLook"),tick("bubbles",t("bubbles")),tick("eyes",t("eyes")),tick("through",t("through"),t("throughHelp")),tick("shake",
-t("shake"),t("shakeHelp")),tick("season",t("season")),tick("snacks",t("earn")),tick("hunger",t("hunger")),tick("unlocked",t("unlocked")),pick("sleep",t("sleep"),minutesOr),pick("pa\
-nel",t("panel"),void 0,t("panelHelp"))),h(Again,{off:off2}),h("div",null,h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},t("reset"))),...s.packs.map(p=>(p.basedOn||p.
-inspiredBy)&&h("p",{key:p.id},[p.basedOn&&t("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&t("inspiredBy",{name:p.name,what:p.inspiredBy})].filter(Boolean).join(" "))),h("p",null,
-t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},t("creditsAll"))))}function Inside({id:id2,choose,close}){let s=useStore(),tab=s.tab,ref=React.useRef(null),pack=s.
-packs.find(p=>p.id===id2),View={care:Care,finds:Finds,looks:Looks,settings:Settings}[tab],turn=x=>{s.tab=x,s.tell()};return h("div",{ref,className:"pxm-inside",onKeyDown:e2=>{if(e2.
-target.getAttribute("role")!=="tab"||!/^Arrow(Left|Right)$/.test(e2.key))return;let next=TABS[(TABS.indexOf(tab)+(e2.key==="ArrowRight"?1:TABS.length-1))%TABS.length];turn(next),ref.
-current.querySelector(`[data-tab=${next}]`).focus()}},h("div",{className:"pxm-head"},h("div",{role:"tablist",className:"pxm-row"},TABS.map(x=>h("button",{key:x,type:"button",role:"\
-tab","data-tab":x,className:"pxm-tab",tabIndex:x===tab?0:-1,"aria-selected":x===tab,onClick:()=>turn(x)},t(x)))),!s.settings.unlocked&&s.met.length>0&&h("span",{className:"pxm-purs\
-e",title:t("coins",{n:s.coins}),role:"img","aria-label":t("coins",{n:s.coins})},h(Coins,{n:s.coins})),h("button",{type:"button",className:"pxm-loud",disabled:!s.writable,"aria-pres\
-sed":s.settings.sound,"aria-label":t("sSound"),title:t(s.settings.sound?"soundOff":"soundOn"),onClick:()=>s.set({sound:!s.settings.sound})},h("svg",{viewBox:"0 0 14 11",width:21,height:16.5,
-shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:speaker(s.settings.sound)}))),close&&h("button",{type:"button",className:"pxm-x","aria-label":t("close"),
-onClick:close},"×")),h("div",{className:"pxm-body",role:"tabpanel"},tab!=="settings"&&s.settings.pets.length>1&&h("div",{className:"pxm-row"},s.settings.pets.map(x=>h("button",{key:x,
-type:"button","aria-pressed":x===id2,onClick:()=>choose(x)},s.nameOf(x)))),pack?h(View,{pack}):h(Settings)))}function Panel(){let s=useStore(),ref=React.useRef(null),id2=s.open;React.
-useEffect(()=>{if(!id2)return;let back2=document.activeElement;return ref.current?.querySelector("[role=tab][aria-selected=true]")?.focus(),()=>back2?.isConnected&&back2.focus?.()},
-[id2!==null]);let pack=s.packs.find(p=>p.id===id2),later=()=>{s.later=!0,s.tell()};if(s.known&&!s.docks&&!s.met.length&&!s.later&&s.shelf?.ready!==!1&&s.room)return h("div",{className:"\
-pxm-panel pxm-ui pxm-first",role:"dialog","aria-label":t("first"),onKeyDown:e2=>{e2.key==="Escape"&&(e2.stopPropagation(),later())}},h("div",{className:"pxm-body"},h(Choose,{size:110}),
-h("div",{className:"pxm-row",style:{justifyContent:"flex-end"}},h("button",{type:"button",onClick:later},t("later")))));if(!pack)return null;let keys=e2=>{e2.key==="Escape"&&(e2.stopPropagation(),
+p")),h(Field,{label:t("volume")},h(Level,{s,t,off:off2}),h("output",null,v.sound?v.volume:0))),group(t("sLook"),tick("bubbles",t("bubbles")),tick("eyes",t("eyes")),tick("through",t(
+"through"),t("throughHelp")),tick("shake",t("shake"),t("shakeHelp")),tick("season",t("season")),tick("snacks",t("earn")),tick("hunger",t("hunger")),tick("unlocked",t("unlocked")),pick(
+"sleep",t("sleep"),minutesOr),pick("panel",t("panel"),void 0,t("panelHelp"))),h(Again,{off:off2}),h("div",null,h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},t("res\
+et"))),...s.packs.map(p=>(p.basedOn||p.inspiredBy)&&h("p",{key:p.id},[p.basedOn&&t("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&t("inspiredBy",{name:p.name,what:p.inspiredBy})].
+filter(Boolean).join(" "))),h("p",null,t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},t("creditsAll"))))}function Inside({id:id2,choose,close}){let s=useStore(),
+tab=s.tab,ref=React.useRef(null),pack=s.packs.find(p=>p.id===id2),View={care:Care,finds:Finds,looks:Looks,settings:Settings}[tab],turn=x=>{s.tab=x,s.tell()};return h("div",{ref,className:"\
+pxm-inside",onKeyDown:e2=>{if(e2.target.getAttribute("role")!=="tab"||!/^Arrow(Left|Right)$/.test(e2.key))return;let next=TABS[(TABS.indexOf(tab)+(e2.key==="ArrowRight"?1:TABS.length-
+1))%TABS.length];turn(next),ref.current.querySelector(`[data-tab=${next}]`).focus()}},h("div",{className:"pxm-head"},h("div",{role:"tablist",className:"pxm-row"},TABS.map(x=>h("but\
+ton",{key:x,type:"button",role:"tab","data-tab":x,className:"pxm-tab",tabIndex:x===tab?0:-1,"aria-selected":x===tab,onClick:()=>turn(x)},t(x)))),!s.settings.unlocked&&s.met.length>
+0&&h("span",{className:"pxm-purse",title:t("coins",{n:s.coins}),role:"img","aria-label":t("coins",{n:s.coins})},h(Coins,{n:s.coins})),h("span",{className:"pxm-sound"},h("button",{type:"\
+button",className:"pxm-loud",disabled:!s.writable,"aria-pressed":s.settings.sound,"aria-label":t("sSound"),title:t(s.settings.sound?"soundOff":"soundOn"),onClick:()=>s.set({sound:!s.
+settings.sound,volume:s.settings.volume||5})},h("svg",{viewBox:"0 0 14 11",width:21,height:16.5,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:speaker(
+s.settings.sound)}))),h("span",{className:"pxm-level"},h("span",null,h(Level,{s,t,off:!s.writable})))),close&&h("button",{type:"button",className:"pxm-x","aria-label":t("close"),onClick:close},
+"×")),h("div",{className:"pxm-body",role:"tabpanel"},tab!=="settings"&&s.settings.pets.length>1&&h("div",{className:"pxm-row"},s.settings.pets.map(x=>h("button",{key:x,type:"butto\
+n","aria-pressed":x===id2,onClick:()=>choose(x)},s.nameOf(x)))),pack?h(View,{pack}):h(Settings)))}function Panel(){let s=useStore(),ref=React.useRef(null),id2=s.open;React.useEffect(
+()=>{if(!id2)return;let back2=document.activeElement;return ref.current?.querySelector("[role=tab][aria-selected=true]")?.focus(),()=>back2?.isConnected&&back2.focus?.()},[id2!==null]);
+let pack=s.packs.find(p=>p.id===id2),later=()=>{s.later=!0,s.tell()};if(s.known&&!s.docks&&!s.met.length&&!s.later&&s.shelf?.ready!==!1&&s.room)return h("div",{className:"pxm-panel\
+ pxm-ui pxm-first",role:"dialog","aria-label":t("first"),onKeyDown:e2=>{e2.key==="Escape"&&(e2.stopPropagation(),later())}},h("div",{className:"pxm-body"},h(Choose,{size:110}),h("d\
+iv",{className:"pxm-row",style:{justifyContent:"flex-end"}},h("button",{type:"button",onClick:later},t("later")))));if(!pack)return null;let keys=e2=>{e2.key==="Escape"&&(e2.stopPropagation(),
 s.show(null))};return h("div",{ref,className:"pxm-panel pxm-ui",role:"dialog","aria-label":pack.name,onKeyDown:keys},h(Inside,{id:id2,choose:x=>s.show(x),close:()=>s.show(null)}))}
 function Dock(){let s=useStore(),list2=s.settings.pets,choose=x=>{s.docked=x,s.tell()};return React.useEffect(()=>(s.docks=(s.docks||0)+1,s.tell(),()=>{s.docks--,s.tell()}),[]),h("\
 div",{className:"pxm-dock pxm-ui"},h(Inside,{id:list2.includes(s.docked)?s.docked:list2[0],choose}))}return{Layer:()=>{let ref=React.useRef(null);return React.useEffect(()=>start(ref.

@@ -18,7 +18,8 @@
 - Pick one up and shake it.
 - Throw one onto ice at an angle and it slides, over the edge if it is fast enough, and takes along whoever stands in the way.
 - Drop one on somebody's head. Cobble leaves them flat for a moment, and whoever falls on Cobble bounces off. Everybody gets well again.
-- Cobble shakes the ground at every landing, a little one a little.
+- Whatever is heavy shakes the ground where it lands. How much depends on its weight, on how high it came from and on how close you stand: far away it is a wobble, nearer a hop, and right beside it you fly.
+- The loudspeaker has a level under it. Turning it all the way down switches the sound off.
 - Gus sometimes flies into the side of the window, like any bird that meets very clean glass. He is fine. He is not happy.
 - The panel opens as a tab in the right sidebar. New in the settings: start over, unlock everything, and one limit for the things they leave around.
 - They stand on more of DSH, move along when the sidebar opens, and jump or fly off an edge instead of vanishing.

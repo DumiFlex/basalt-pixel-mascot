@@ -279,6 +279,14 @@ export class Pet {
     if (this.status !== 'idle' && busy !== 'work') this.go(() => this.work(), 'work');
     else this.rest();
   }
+  /* the ground shook a little, somewhere else: it is felt, and nothing stops for it */
+  wobble(k) {
+    const up = 2 + 22 * k;
+    this.root.animate?.(
+      [0, -up, 0, -up * 0.4, 0].map((y, i) => ({ translate: `0 ${y}px`, rotate: `${[0, 1.6, -1.6, 0.8, 0][i]}deg` })),
+      { duration: 420, easing: 'ease-out' },
+    );
+  }
   /* Interrupted with something in hand: that falls to the ground, and lies there for the next time. Not when it was
      used up already, or far enough along to be put away. */
   letGo() {
