@@ -2136,7 +2136,7 @@ snowball:picture3(".kkkk.","kwwwbk","kwwwbk","kwwbbk","kbbbbk",".kkkk.")},MARKS=
 b.b.","bBBBb",".BwB.","bBBBb",".b.b."),picture3("b.b.b",".BBB.","bBwBb",".BBB.","b.b.b")],asleep:[picture3("ww.",".w.","ww."),picture3("....ww",".....w","....ww","ww....",".w....",
 "ww....")],waiting:[picture3("yy","yy","yy","..","yy"),picture3("ww","ww","ww","..","ww")],failed:[picture3(".b.","bbb","bwb",".b."),picture3("...",".b.","bbb","bwb",".b.")],hungry:[
 PICS.cookie],tap:[picture3("r.r","rrr",".r."),picture3("r.r","rrr","rrr",".r.")],done:[picture3("..y..","..y..","yywyy","..y..","..y.."),picture3(".....","..y..",".ywy.","..y..",".\
-....")]},mirrored=p=>({...p,px:p.px.map((_,i)=>p.px[i-i%p.w+p.w-1-i%p.w])});var LONGEST2=45e3,GROUND=4;function runner({pics,mixed,has:has7}){let ok=(is,pet,them)=>{let w=pet.world,s=pet.ground,d=new Date,other=Array.isArray(them)?them[0]:them,q=other?.pet||
+....")]},mirrored=p=>({...p,px:p.px.map((_,i)=>p.px[i-i%p.w+p.w-1-i%p.w])});var LONGEST2=45e3,GROUND=4;function runner({pics,mixed,has:has6}){let ok=(is,pet,them)=>{let w=pet.world,s=pet.ground,d=new Date,other=Array.isArray(them)?them[0]:them,q=other?.pet||
 other;if(!is)return!0;if(is.level&&pet.level<is.level||is.wears&&!has(pet.wears,[is.wears])||is.here&&!w.pets.some(p=>p.id===is.here&&p!==pet&&!p.gone)||is.mood&&(q?w.together.tie(
 pet.id,q.id)||"neither":"")!==is.mood)return!1;if(is.hour){let[a2,b]=is.hour,h=d.getHours();if(a2<=b?h<a2||h>=b:h<a2&&h>=b)return!1}return is.season&&!SEASONS[is.season].is(d)||is.
 room&&(pet.dir>0?s.x1-pet.x:pet.x-s.x0)-pet.half<is.room*w.unit?!1:is.chance===void 0||Math.random()<is.chance};async function run(s,steps2,me,them){let guest2=g=>g?.pet?g:null,mine={
@@ -2146,7 +2146,7 @@ map(a2=>[a2,a2.pet.x])),end=now()+LONGEST2,u=s.u,tell=(a2,fn)=>a2.guest?s._(a2.g
 let p=a2.pet,[x0,x1]=p.range();if(typeof to=="number")return p.x+p.dir*to*u;if(to==="left")return x0;if(to==="right")return x1;if(to==="middle")return(x0+x1)/2;if(to==="start")return starts.
 get(a2);let q=/them$/.test(to)?facing2(a2):mine.pet;if(!q)return p.x;if(to.startsWith("on-"))return q.x;let side=(p.x<q.x?-1:1)*(to.startsWith("past-")?-1:1)*(i%2?-1:1),gap=(p.half+
 q.half)*.95+(i>>1)*p.half*1.8,x=q.x+side*gap;return x<x0-2||x>x1+2?clamp(q.x-side*gap,x0,x1):x},down2=async p=>{p.air&&await p.fall(0,0,p.hopped||null),p.gone&&await p.rise()},look=(p,x)=>{
-Math.abs(x-p.x)>4&&(p.dir=x>p.x?1:-1)},anim=(x,p,a2)=>{let own2=a2===mine&&has7(x.what),id2=own2||p.pack.anims[x.what]&&!p.pack.states[x.what]&&a2!==mine?x.what:p.pick(p.pack.states[x.
+Math.abs(x-p.x)>4&&(p.dir=x>p.x?1:-1)},anim=(x,p,a2)=>{let own2=a2===mine&&has6(x.what),id2=own2||p.pack.anims[x.what]&&!p.pack.states[x.what]&&a2!==mine?x.what:p.pick(p.pack.states[x.
 what]?x.what:x.or||"moment");return x.move&&a2===mine?mixed(own2?x.what:id2,x.move):id2},leap=async(x,p,a2,i)=>{let on=typeof x.to=="string"&&x.to.startsWith("on-"),key=p.on||p.hopped||
 p.key,from2=[p.x,p.y],q=on&&(x.to==="on-me"?mine.pet:facing2(a2)),high=(x.high||26)*u,to=x.to===void 0?p.x:clamp(spot2(x.to,a2,i),...p.range(p.world.surface(key)||p.ground)),floor=p.
 world.surface(key)?.y??p.ground.y,y=q?q.y-(q.pack.body.h-(q.pack.body.over||0))*q.cell*.9:x.to===void 0?p.y:floor,air=p.air&&x.to===void 0;if(await p.away(),look(p,to),p.air=!0,p.on=
@@ -3227,10 +3227,10 @@ rest.n<1&&(this.rest=null)}this.smoke>=0&&!this.still&&(puff(d,this.smoke,0,18,1
 this.raf)}}typeof module<"u"&&(module.exports={OUTFITS,CREW,kid,fpsOf,A,ANIMS,ITEMS,FINDS,W:100,H:80,OX:25,OY:30,FPS:16,total,draw:draw2,layer});let one2=l=>l[Math.random()*l.length|
 0],FIRE2=[L0,L1,L2,"#ffe9b0"],PARTY=[L1,L2,"#5fd0c0","#c39bff","#ff8fa3"],JOKES=["Why did the magma leave the volcano? It needed to vent.","I would tell you a joke about sediment, \
 but it takes ages to settle.","What does a rock call its best friend? A boulder brother.","My favourite music? Rock. My second favourite? Slower rock.","I am not lazy. I am igneous\
-ly resting."],MOON=(()=>{let spots2=[[28,30,8],[58,24,5],[62,56,10],[34,62,6],[20,48,4]];return{w:90,h:90,px:Array.from({length:8100},(_,k)=>{let i=k%90,j=Math.floor(k/90),q=Math.hypot(
-i-44.5,j-44.5);return q>44?null:q>42?"#d9c48a":spots2.some(([u,v,z])=>Math.hypot(i-u,j-v)<z)?"#e2cf98":"#f7ebc0"})}})(),ends=s=>{let{x0,x1}=s.ground;return s.pet.x-x0>x1-s.pet.x?[x0,
-x1]:[x1,x0]},SCENES2={boulder:async s=>{let[far,near3]=ends(s);await s.walk(near3,"run"),await s.wait(300);let off2=s.danger(()=>s.pet.x,14*s.u);await s.walk(far,"boulder"),off2(),
-await s.play("giggle")},moon:async s=>{let p=s.pet,u=s.u,half=60*u,dir=p.x<s.w/2?1:-1,y=Math.max(60*u,s.h*.4),home=p.x,on=s.ground,moon=s.prop(MOON,s.w/2,y+45*u,"pxm-back");moon.el.
+ly resting."],MOON2=(()=>{let spots2=[[28,30,8],[58,24,5],[62,56,10],[34,62,6],[20,48,4]];return{w:90,h:90,px:Array.from({length:8100},(_,k)=>{let i=k%90,j=Math.floor(k/90),q=Math.
+hypot(i-44.5,j-44.5);return q>44?null:q>42?"#d9c48a":spots2.some(([u,v,z])=>Math.hypot(i-u,j-v)<z)?"#e2cf98":"#f7ebc0"})}})(),ends=s=>{let{x0,x1}=s.ground;return s.pet.x-x0>x1-s.pet.
+x?[x0,x1]:[x1,x0]},SCENES2={boulder:async s=>{let[far,near3]=ends(s);await s.walk(near3,"run"),await s.wait(300);let off2=s.danger(()=>s.pet.x,14*s.u);await s.walk(far,"boulder"),off2(),
+await s.play("giggle")},moon:async s=>{let p=s.pet,u=s.u,half=60*u,dir=p.x<s.w/2?1:-1,y=Math.max(60*u,s.h*.4),home=p.x,on=s.ground,moon=s.prop(MOON2,s.w/2,y+45*u,"pxm-back");moon.el.
 animate([{opacity:0},{opacity:1}],900),await s.duck(),await s.wait(500);let a2=dir>0?-half:s.w+half,b=dir>0?s.w+half:-half;s.show(a2,y),p.dir=dir,s.set("moonride"),await s.carry(Math.
 abs(b-a2)/(4*u*16)*1e3,t=>{p.x=lerp2(a2,b,t),p.y=y+27*u-Math.sin(t*14)*4*u,p.player.opts.dark=Math.abs(p.x-s.w/2)<34*u}),moon.away(700),s.hide(),s.land(on,home),p.sink=1,await s.rise()},
 chase:async s=>{let p=s.pet,dir=s.side(),k=s.little({x:s.inside(p.x+dir*45*s.u)});await k.rise(),p.dir=dir,k.dir=-dir,k.set("star"),await s.wait(900),await s.play("grumpy");let ends2=[
@@ -5116,11 +5116,11 @@ if(!got){await s.play("chew");return}s.found(),s.burst(got.x,got.y,["#ffc94d","#
 x;if(s.still||on.x0>30||on.x1<s.w-30){await s.play("pullup");return}await s.duck(),s.show(s.w+90*u,on.y),p.dir=-1,s.set("cruise"),await s.carry(Math.max(1600,(s.w-x)*4),t=>{p.x=lerp2(
 s.w+90*u,x,1-(1-t)**2)}),s.land(on,x),await s.play("pullup",{item:"here"})},ripple:async s=>{let r2=s.play("ripple");for(let[i,n]of[14,20,20,18,16,16,16].entries())await s.wait(n/16*
 1e3),s.shake(i<5?3+i:2);await r2,s.say("He is teething.",3e3)},wall:async s=>{s.say("Good wall.",3e3),await s.play("idle",{cycles:2}),await s.play("hearts")},space:async s=>{s.say(
-"He was up there too.",4e3),await s.play("ride")}},own2=PIXEL_MASCOTS.bruno,{kit:kit2,COLOURS:FURS,OX:LEFT,OY:TOP,FLOOR:GROUND2,FPS:RATE2,A:ANIM}=own2,{lerp:lerp2}=kit2,SNOWY2=["wi\
+"He was up there too.",4e3),await s.play("ride")}},own2=PIXEL_MASCOTS.bruno,{kit:kit2,COLOURS:FURS,OX:LEFT,OY:TOP,FLOOR:GROUND3,FPS:RATE2,A:ANIM}=own2,{lerp:lerp2}=kit2,SNOWY2=["wi\
 nter","santa"],LOOKS=own2.SLOTS,middle2=fn=>{let l=kit2.layer();return fn(l),l},SOLO={bird:(f,o={})=>middle2(l=>kit2.birdie(l,36,25,FURS[o.colour||"sand"][3],{flap:o.fly?.55+.5*Math.
 sin(f*Math.PI/3):0,air:!!o.fly,eye:o.fly||f%60>3?"open":"shut"})),pup:(f,o={})=>middle2(l=>kit2.pup(l,36,27,f,{kind:o.look||0,walk:!0})),swim:(f,o={})=>middle2(l=>{kit2.pup(l,36,27,
 f,{kind:o.look||0,lie:!0});for(let i=(26+own2.OY)*own2.W;i<l.length;i++)l[i]=null}),yuzu:(f,o={})=>middle2(l=>o.gold?kit2.part(l,q=>kit2.ell(q,36,20,4.4,4.2),["#c98a1b","#ffe066","\
-#ffffff"]):kit2.ITEMS.yuzu(l,36,23))};Object.assign(own2,{about:"A capybara, and the bird that lives on him",feet:{x:38+LEFT,y:GROUND2+1+TOP},body:{w:50,h:38,over:12,reach:34},turn:"\
+#ffffff"]):kit2.ITEMS.yuzu(l,36,23))};Object.assign(own2,{about:"A capybara, and the bird that lives on him",feet:{x:38+LEFT,y:GROUND3+1+TOP},body:{w:50,h:38,over:12,reach:34},turn:"\
 flip",faces:-1,anims:kit2.infoOf(),draw:(id2,f,o)=>SOLO[id2]?SOLO[id2](f,o):kit2.frame(id2,f,o),intro:kit2.introOf,outro:kit2.outroOf,stands:id2=>ANIM[id2]?.at&&38-ANIM[id2].at[0],
 fps:id2=>ANIM[id2]?.fps||RATE2,peeks:.22,states:{idle:["idle","idle","sway","roof","stare"],quiet:["quiet","roof"],bedtime:["off"],peek:["peek"],moment:["jump","preen","yawn","scra\
 tch","chirp","butterfly","stalk","bath","soak","sneeze","ball","warmup","spa","hiccup","leaf"],thinking:["think","ponder","chew"],writing:["work","rush","scribe"],tool:["read","sni\
@@ -5951,9 +5951,9 @@ let p=s.pet,x=s.inside(p.x+s.side(120)*110),low=s.ground.y;s.set("preen");let go
 t*16),fade:Math.min(1,(1-t)*10)}),{onclick:at2=>(got=at2,!0)}),!got){await s.play("sulk");return}s.found(),s.burst(got.x,got.y,["#fff","#dfe5f3","#ffd166"],16,60,5),s.say("You can \
 keep it. I have hundreds.",4e3),await s.play("hearts")},wall:async s=>{s.pet.dir=s.pet.x<s.w/2?-1:1,await s.play("dizzy"),await s.play("snap"),await s.play("honk")},space:async s=>{
 s.say("Houston, honk.",3500),await s.play("dizzy"),await s.play("proud")},clutch:async s=>{let p=s.pet,u=s.u;await s.play("golden");let l=s.little({look:rnd7(5)|0,x:s.inside(p.x-p.
-dir*26*u),below:!0});l.dir=p.dir,await s._(l.rise()),await s._(l.play("happy",2)),await s.play("hearts")}},{kit:kit2,COLOURS:FEATHERS,W:PIC_W,H:PIC_H,OX:LEFT,OY:TOP,FLOOR:GROUND2,FPS:RATE2,
+dir*26*u),below:!0});l.dir=p.dir,await s._(l.rise()),await s._(l.play("happy",2)),await s.play("hearts")}},{kit:kit2,COLOURS:FEATHERS,W:PIC_W,H:PIC_H,OX:LEFT,OY:TOP,FLOOR:GROUND3,FPS:RATE2,
 A:ANIM}=PIXEL_MASCOTS.gus,own2=PIXEL_MASCOTS.gus,{lerp:lerp2}=kit2,SNOWY2=["winter","santa"],LOOKS=own2.SLOTS,SOLO={feather:()=>{let l=kit2.layer();return kit2.feather(l,36,25,0),l}},
-KIDS=["yellow","grey","gold","pink","blue"];Object.assign(own2,{about:"A goose. He knows what he did",inspiredBy:"Desktop Goose and Untitled Goose Game",feet:{x:38+LEFT,y:GROUND2+1+
+KIDS=["yellow","grey","gold","pink","blue"];Object.assign(own2,{about:"A goose. He knows what he did",inspiredBy:"Desktop Goose and Untitled Goose Game",feet:{x:38+LEFT,y:GROUND3+1+
 TOP},body:{w:38,h:36,over:8,reach:30},turn:"flip",faces:-1,anims:kit2.infoOf(),draw:(id2,f,o)=>SOLO[id2]?SOLO[id2](f):kit2.frame(id2,f,o),intro:kit2.introOf,outro:kit2.outroOf,stands:id2=>ANIM[id2]?.
 at&&38-ANIM[id2].at[0],fps:id2=>ANIM[id2]?.fps||RATE2,peeks:.26,states:{idle:["idle","idle","sway","roof","stare"],quiet:["quiet","roof"],bedtime:["off"],peek:["peek"],moment:["jum\
 p","drink","preen","yawn","flap","butterfly","puddle","sneeze","honk","nest","ball","oneleg","gum","loud","selfie"],thinking:["think","ponder","pace"],writing:["work","rush","scrib\
@@ -6827,14 +6827,14 @@ play("bubbles");for(let i=0;i<n;i++){await s.wait(420);let dx=(rnd7(2)-1)*130,r2
 y-14*u-(on.y+20)*t*.96,fade:Math.min(1,t*14,(1-t)*10)}),{onclick:at2=>(hits++,s.burst(at2.x,at2.y,DROPS,9,34,4),!0)}))}if(await air,s.set("stare"),await s.all(all2),hits<n){s.say(hits?
 `${hits} of ${n}. The rest got away.`:"Those were my best bubbles.",3500),await s.play("sink");return}s.found(),s.say("All of them. I am a little bit proud.",4e3),await s.play("pro\
 ud")},wall:async s=>{s.pet.dir=s.pet.x<s.w/2?-1:1,await s.play("dizzy"),s.say("There is glass here. There is always glass.",3500),await s.play("knock")},space:async s=>{s.say("It i\
-s just like the sea. But nobody has shrimp.",4e3),await s.play("starry"),await s.play("balloon")}},{kit:kit2,COLOURS:SKINS,W:PIC_W,H:PIC_H,OX:LEFT,OY:TOP,FLOOR:GROUND2,FPS:RATE2,A:ANIM}=PIXEL_MASCOTS.
+s just like the sea. But nobody has shrimp.",4e3),await s.play("starry"),await s.play("balloon")}},{kit:kit2,COLOURS:SKINS,W:PIC_W,H:PIC_H,OX:LEFT,OY:TOP,FLOOR:GROUND3,FPS:RATE2,A:ANIM}=PIXEL_MASCOTS.
 moby,own2=PIXEL_MASCOTS.moby,{lerp:lerp2}=kit2,SNOWY2=["winter","santa","scarf"],LOOKS=own2.SLOTS,SOLO=Object.fromEntries([4,5.4,7].map((r2,i)=>["bubble"+i,()=>{let l=kit2.layer();
 return kit2.ell(l,36.5,20.5,r2+.5,r2+.5,"#3f7fe0"),kit2.ell(l,36.5,20.5,r2-.5,r2-.5,"#c9ecffb0"),kit2.rect(l,36-r2*.55,20-r2*.5,2,1,kit2.WHITE),kit2.rect(l,36-r2*.6,20-r2*.5,1,2,kit2.
 WHITE),l}]));SOLO.probe=f=>{let l=kit2.layer(),g=["#8a8c9c","#5a5b67","#c3c6d4"],low=3+2*Math.sin(f/9);kit2.part(l,q=>{kit2.rect(q,6,12,60,13),kit2.ell(q,6,18.5,5,6),kit2.ell(q,66,
 18.5,5,6)},["#23273c","#3a4060","#6b7299"],{tidy:!1});for(let x of[14,26,45,57])kit2.rect(l,x,12,1,13,"#23273c");for(let i=0;i<9;i++)kit2.rect(l,10+i*6.4,17,2,2,(f>>2)%9===i?"#8fe6\
 ff":"#23273c");return kit2.line(l,36,25,36,29+low,g[1]),kit2.part(l,q=>kit2.ell(q,36,31+low,3.4,3.4),f%16<8?["#3a9fc9","#8fe6ff","#ffffff"]:["#2b5f9e","#5bb8ff","#c9ecff"],{tidy:!1}),
 l};let KIDS=["blue","orca","narwhal","beluga","pink"];Object.assign(own2,{about:"A small whale. Everything you lose is probably in him",basedOn:{what:"the DeepSeek whale",owner:"De\
-epSeek"},inspiredBy:"Docker's whale",feet:{x:38+LEFT,y:GROUND2+1+TOP},body:{w:42,h:30,over:8,reach:33},turn:"flip",faces:-1,anims:kit2.infoOf(),draw:(id2,f,o)=>SOLO[id2]?SOLO[id2](
+epSeek"},inspiredBy:"Docker's whale",feet:{x:38+LEFT,y:GROUND3+1+TOP},body:{w:42,h:30,over:8,reach:33},turn:"flip",faces:-1,anims:kit2.infoOf(),draw:(id2,f,o)=>SOLO[id2]?SOLO[id2](
 f):kit2.frame(id2,f,o),intro:kit2.introOf,outro:kit2.outroOf,stands:id2=>ANIM[id2]?.at&&38-ANIM[id2].at[0],fps:id2=>ANIM[id2]?.fps||RATE2,peeks:.05,states:{idle:["idle","idle","swa\
 y","roof","stare"],quiet:["quiet","roof"],bedtime:["off"],peek:["peek"],moment:["jump","drink","spout","yawn","banana","bubbles","song","itch","crab","sneeze","shower","ball","duck"],
 thinking:["think","ponder","sink","pace"],writing:["work","rush","scribe"],tool:["read","sonar","dig"],subagents:["sonar","song","work"],calling:["horn"],thanks:["proud"],compacting:[
@@ -7178,10 +7178,10 @@ P,i),w=CLAY?17:21;return CLAY&&!P.free&&(y<TOPY+2||Math.abs(x-B(P,36,y)[0])>18.5
 57)},repaint=(d,s,P,SKIN,fn)=>{let[a2,b,c,e2,tx,ty]=M,q=a2*e2-b*c,[w,h,t]=shape(P);for(let i=0;i<s.length;i++)if(s[i]){let n=SKIN.indexOf(d[i]);if(n<0)continue;let X=UX(i%W-OX)-tx,
 Y=UY((i/W|0)-OY)-ty,u=(e2*X-c*Y)/q,v=(a2*Y-b*X)/q,k=49+P.by-v,y=49-k/h,x=36+(u+k*t-36)/w,r2=fn(x,y,n);r2&&(d[i]=Array.isArray(r2)?r2[n]:r2)}},SLEEVE=["#1c2a5c","#2f438c","#5a70c0"],
 jacket=(X,k)=>X.repaint((x,y,n)=>{let u=Math.abs(x-36),v=48.6-y;return y<lerp3(50,39.2,k)?0:u<1.5&&y>40.6?u<.8&&y<43?"#ff8a8c":"#d62f3f":u<v*.72?n?"#ffffff":"#c9cbe6":u<v*.72+1.5?SLEEVE[2]:
-y>44&&y<45.3&&x>46&&x<50?"#ffffff":u<3.2&&y>45&&x>36?"#ffd045":SLEEVE[n?1:0]}),GROUND3=OY+FLOOR+1;function figure(d,P,o={}){if(!(P.suit?[P.suit]:wears(o)).length&&!hatOf(o))return dress(
+y>44&&y<45.3&&x>46&&x<50?"#ffffff":u<3.2&&y>45&&x>36?"#ffd045":SLEEVE[n?1:0]}),GROUND4=OY+FLOOR+1;function figure(d,P,o={}){if(!(P.suit?[P.suit]:wears(o)).length&&!hatOf(o))return dress(
 d,P,o);if(Math.abs(P.rot||0)>.3){let t2=layer(),up=30;dress(t2,{...P,dy:P.dy-up},{...o,held:void 0,onHead:void 0,behind:void 0});let i=t2.length-1;for(;i>0&&!t2[i];)i--;let deep=Math.
-floor(i/W)+Math.round(up*.8)-GROUND3;deep>0&&(P.dy-=deep/.8)}let t=layer();dress(t,P,o);for(let y=GROUND3+1;y<H;y++)for(let x=0;x<W;x++)t[y*W+x]&&(t[y*W+x]=null,y===GROUND3+1&&t[GROUND3*
-W+x]&&(t[GROUND3*W+x]=INK4));t.forEach((c,i)=>{c&&(d[i]=c)})}function dress(d,P,o={}){P.dx=Math.round(P.dx*.8)/.8,P.dy=Math.round(P.dy*.8)/.8,P.by=Math.round(P.by*.8*2)/2/.8;let f=o.
+floor(i/W)+Math.round(up*.8)-GROUND4;deep>0&&(P.dy-=deep/.8)}let t=layer();dress(t,P,o);for(let y=GROUND4+1;y<H;y++)for(let x=0;x<W;x++)t[y*W+x]&&(t[y*W+x]=null,y===GROUND4+1&&t[GROUND4*
+W+x]&&(t[GROUND4*W+x]=INK4));t.forEach((c,i)=>{c&&(d[i]=c)})}function dress(d,P,o={}){P.dx=Math.round(P.dx*.8)/.8,P.dy=Math.round(P.dy*.8)/.8,P.by=Math.round(P.by*.8*2)/2/.8;let f=o.
 f||0,on=P.suit?[P.suit]:wears(o),suit=SUITS[on[0]],own3=COLOURS3[o.colour]||Object.values(COLOURS3)[0],hat=P.nohat?null:P.suit?suit?.hat:hatOf(o),SK0=suit?.skin||own3.skin,SKIN=CLAY?
 P.gloom>.02?SK0.map(c=>mix3(c,P.tint||"#ffffff",P.gloom)):SK0:mixAll(SK0,P.tint||GLOOM,P.gloom),LIMB=mixAll(suit?.limb||SKIN,SLEEVE,suit?.sleeves||P.jacket||0),DARK2=LIMB.map((c,i)=>mix3(
 c,LIMB[0],i?.45:0)).map((c,i)=>i?c:mix3(c,INK4,.22));P.eyesAt=suit?.eyes,P.pupil=suit?.pupil,P.hand=suit?.sleeves?SKIN:0,P.skin=SKIN;let X={d,P,o,f,SKIN,own:own3,on:(x,y)=>B(P,x,y)};
@@ -7842,7 +7842,7 @@ s.say("I was here first.",1700),await s.wait(1100),g.do(async x=>{x.say("I was h
 s.say("Same time?",1500),await s.wait(1100),s.burst((p.x+q.x)/2,p.y-30*u,["#d97757","#8196f3","#ffffff"],18,60,2*u),await both("dance","dance"),s.say("This changes nothing.",3e3)},
 wall:async s=>{s.pet.dir=s.pet.x<s.w/2?-1:1,s.burst(s.pet.x,s.pet.y-20*s.u,DUST,16,60,2*s.u),await s.play("stare"),s.say("Hello, wall. You look well.",3500),await s.play("knock")},
 space:async s=>{s.say("From up there you can see one thing that people built. It was me.",4500),await s.play("dizzy"),await s.play("proud")}},own2=PIXEL_MASCOTS.brick,{kit:kit2,COLOURS:SKINS,
-W:PIC_W,H:PIC_H,OX:LEFT,OY:TOP,FLOOR:GROUND2,FPS:RATE2,A:ANIM}=own2,{lerp:lerp2}=kit2,SNOWY2=["beanie","santa","scarf"],LOOKS=own2.SLOTS,SOLO=Object.fromEntries([["#b4553a","#d9775\
+W:PIC_W,H:PIC_H,OX:LEFT,OY:TOP,FLOOR:GROUND3,FPS:RATE2,A:ANIM}=own2,{lerp:lerp2}=kit2,SNOWY2=["beanie","santa","scarf"],LOOKS=own2.SLOTS,SOLO=Object.fromEntries([["#b4553a","#d9775\
 7","#f2a283"],["#b98f55","#e3bd80","#f6dcaa"],["#8a2f28","#c4553f","#e58a70"]].map((c,i)=>["slab"+i,()=>{let l=kit2.layer(),u=PIC_W/2-LEFT,v=PIC_H/2-TOP;return kit2.whole(u,v,()=>{
 kit2.part(l,q=>kit2.rect(q,u-16,v-5,32,10),c,{tidy:!1});for(let x of[-10,0,10])kit2.rect(l,u+x-2,v-2,3,3,c[0])}),l}])),MIDX=PIC_W/2-LEFT,MIDY=PIC_H/2-TOP,alone=fn=>(f=0)=>{let l=kit2.
 layer();return kit2.whole(MIDX,MIDY,()=>fn(l,MIDX,MIDY,f)),l},LIMESTONE=["#b98f55","#e3bd80","#f6dcaa"],LINEN=["#b3a98c","#e6dfc6","#fbf7e8"],STEEL=["#6d748c","#a9b0c6","#e2e6f2"],
@@ -7856,7 +7856,7 @@ baby(l,u+15,v+6,f,{kind:2,walk:!0}),stone(l,u,v)}),mate:alone((l,u,v,f)=>kit2.ba
 l,u,v,f,!0)),domino:alone((l,u,v)=>{kit2.part(l,q=>kit2.rect(q,u-4,v-13,8,26),["#b9bccb","#f4f1ea","#ffffff"],{tidy:!1}),kit2.rect(l,u-3,v,6,1,"#8d90a5");for(let[x,y]of[[-2,-10],[1,
 -5],[-2,-5],[1,-10],[0,6]])kit2.rect(l,u+x,v+y,2,2,"#2a2230")}),clawopen:alone((l,u,v)=>claw(l,u,v,1)),clawshut:alone((l,u,v)=>claw(l,u,v,0))});let hats=LOOKS.head.filter(c=>!["roc\
 ket","hearts","nest","chocbunny","dropped","squirrel","candle"].includes(c));Object.assign(own2,{about:"Our take on Claude: a small block of clay, solid in every sense",basedOn:{what:"\
-Claude, and on Clawd, the mascot of Claude Code",owner:"Anthropic"},feet:{x:36+LEFT,y:GROUND2+1+TOP},body:{w:34,h:28,over:8,reach:24},turn:"flip",faces:-1,anims:kit2.infoOf(),draw:(id2,f,o)=>SOLO[id2]?
+Claude, and on Clawd, the mascot of Claude Code",owner:"Anthropic"},feet:{x:36+LEFT,y:GROUND3+1+TOP},body:{w:34,h:28,over:8,reach:24},turn:"flip",faces:-1,anims:kit2.infoOf(),draw:(id2,f,o)=>SOLO[id2]?
 SOLO[id2](f):kit2.frame(id2,f,o),intro:kit2.introOf,outro:kit2.outroOf,stands:id2=>ANIM[id2]?.at&&(36-ANIM[id2].at[0])*kit2.SIZE,fps:id2=>ANIM[id2]?.fps||RATE2,peeks:0,states:{idle:[
 "idle","idle","sway","roof","stare"],quiet:["quiet","roof"],bedtime:["off"],peek:["peek"],moment:["jump","click","bits","dent","tall","measure","groove","pebble","yawn","sneeze","b\
 all","yoyo"],thinking:["think","ponder","pace"],writing:["work","rush","scribe"],tool:["hammer","drill","read"],subagents:["hammer","measure","work"],calling:["clang"],thanks:["par\
@@ -8199,9 +8199,9 @@ free&&(y<TOPY+2||Math.abs(x-B(P,37,y)[0])>18.5*shape(P)[0])?0:P[i?"z2":"z1"]??(M
 a2,b,c,e2,tx,ty]=M,q=a2*e2-b*c,[w,h,t]=shape(P);for(let i=0;i<s.length;i++)if(s[i]){let n=SKIN.indexOf(d[i]);if(n<0)continue;let X=UX(i%W-OX)-tx,Y=UY((i/W|0)-OY)-ty,u=(e2*X-c*Y)/q,
 v=(a2*Y-b*X)/q,k=49+P.by-v,y=49-k/h,x=37+(u+k*t-37)/w,r2=fn(x,y,n);r2&&(d[i]=Array.isArray(r2)?r2[n]:r2)}},SLEEVE=["#1c2a5c","#2f438c","#5a70c0"],jacket=(X,k)=>X.repaint((x,y,n)=>{
 let u=Math.abs(x-36),v=48.6-y;return y<lerp3(50,39.2,k)?0:u<1.5&&y>40.6?u<.8&&y<43?"#ff8a8c":"#d62f3f":u<v*.72?n?"#ffffff":"#c9cbe6":u<v*.72+1.5?SLEEVE[2]:y>44&&y<45.3&&x>46&&x<50?
-"#ffffff":u<3.2&&y>45&&x>36?"#ffd045":SLEEVE[n?1:0]}),GROUND3=OY+FLOOR+1;function figure(d,P,o={}){if(!(P.suit?[P.suit]:wears(o)).length&&!hatOf(o))return dress(d,P,o);if(Math.abs(
+"#ffffff":u<3.2&&y>45&&x>36?"#ffd045":SLEEVE[n?1:0]}),GROUND4=OY+FLOOR+1;function figure(d,P,o={}){if(!(P.suit?[P.suit]:wears(o)).length&&!hatOf(o))return dress(d,P,o);if(Math.abs(
 P.rot||0)>.3){let t2=layer(),up=30;dress(t2,{...P,dy:P.dy-up},{...o,held:void 0,onHead:void 0,behind:void 0});let i=t2.length-1;for(;i>0&&!t2[i];)i--;let deep=Math.floor(i/W)+Math.
-round(up*.8)-GROUND3;deep>0&&(P.dy-=deep/.8)}let t=layer();dress(t,P,o);for(let y=GROUND3+1;y<H;y++)for(let x=0;x<W;x++)t[y*W+x]&&(t[y*W+x]=null,y===GROUND3+1&&t[GROUND3*W+x]&&(t[GROUND3*
+round(up*.8)-GROUND4;deep>0&&(P.dy-=deep/.8)}let t=layer();dress(t,P,o);for(let y=GROUND4+1;y<H;y++)for(let x=0;x<W;x++)t[y*W+x]&&(t[y*W+x]=null,y===GROUND4+1&&t[GROUND4*W+x]&&(t[GROUND4*
 W+x]=INK4));t.forEach((c,i)=>{c&&(d[i]=c)})}function dress(d,P,o={}){P.dx=Math.round(P.dx*.8)/.8,P.dy=Math.round(P.dy*.8)/.8,P.by=Math.round(P.by*.8*2)/2/.8;let f=o.f||0,on=P.suit?
 [P.suit]:wears(o),suit=SUITS[on[0]],own3=COLOURS3[o.colour]||Object.values(COLOURS3)[0],hat=P.nohat?null:P.suit?suit?.hat:hatOf(o),SK0=suit?.skin||own3.skin,SKIN=CLAY?P.gloom>.02?SK0.
 map(c=>mix3(c,P.tint||"#ffffff",P.gloom)):SK0:mixAll(SK0,P.tint||GLOOM,P.gloom),LIMB=mixAll(suit?.limb||SKIN,SLEEVE,suit?.sleeves||P.jacket||0),DARK2=LIMB.map((c,i)=>mix3(c,LIMB[0],
@@ -8872,7 +8872,7 @@ p.x?-1:1;let both=(a2,b)=>s.all([s.play(a2),g.do(x=>x.play(b))]);s.set("stare"),
 x.say("Nice weather.",null,1700)}),await s.wait(1700),await both("rainon","stare"),g.do(async x=>{x.say("That tickled.",null,1700)}),await both("zap","click"),await s.wait(300),s.burst(
 (p.x+q.x)/2,p.y-30*u,["#d97757","#8196f3","#ffffff"],18,60,2*u),await both("dance","dance"),s.say("We never speak of this.",3e3)},wall:async s=>{s.pet.dir=s.pet.x<s.w/2?-1:1,s.burst(
 s.pet.x,s.pet.y-26*s.u,DROPS,18,60,2*s.u),await s.play("dizzy"),s.say("My screen is fine. Nobody asked, but it is fine.",3500),await s.play("drizzle")},space:async s=>{s.say("Up th\
-ere I am just fog.",4e3),await s.play("signal"),await s.play("fluff")}},own2=PIXEL_MASCOTS.nimbo,{kit:kit2,COLOURS:SKINS,W:PIC_W,H:PIC_H,OX:LEFT,OY:TOP,FLOOR:GROUND2,FPS:RATE2,A:ANIM}=own2,
+ere I am just fog.",4e3),await s.play("signal"),await s.play("fluff")}},own2=PIXEL_MASCOTS.nimbo,{kit:kit2,COLOURS:SKINS,W:PIC_W,H:PIC_H,OX:LEFT,OY:TOP,FLOOR:GROUND3,FPS:RATE2,A:ANIM}=own2,
 {lerp:lerp2}=kit2,SNOWY2=["beanie","santa","scarf"],LOOKS=own2.SLOTS,SOLO=Object.fromEntries([["#3f7fe0","#ffd84d"],["#d62f5f","#5de08a"],["#2ea06a","#ff9dbd"],["#8a5fc0","#5bb8ff"]].
 map(([c,k],i)=>["popup"+i,()=>{let l=kit2.layer(),x=PIC_W/2-LEFT-23,y=PIC_H/2-TOP-15;return kit2.whole(x+23,y+15,()=>{kit2.rect(l,x-1,y-1,48,32,kit2.INK),kit2.rect(l,x,y,46,30,"#ee\
 f1f8"),kit2.rect(l,x,y,46,7,c),kit2.rect(l,x+38,y+1,6,5,"#ff5d73");for(let[a2,b]of[[0,0],[1,1],[2,2],[2,0],[0,2]])kit2.rect(l,x+40+a2-0,y+2+b,1,1,kit2.WHITE);kit2.part(l,q=>i%2?kit2.
@@ -8881,7 +8881,7 @@ ell(q,x+11,y+18,6,6):kit2.poly(q,[[x+4,y+25],[x+11,y+11],[x+18,y+25]]),[k,k,kit2
 3])kit2.rect(l,u+x+(h?1:-1),v+4,3,2,"#ff9dbd");kit2.part(l,q=>{kit2.ell(q,u+1,v,7,5),kit2.ell(q,u-5,v-2,4.6,4.4),kit2.rect(q,u-5,v-8,3,3)},fur,{tidy:!1}),kit2.ell(l,u-6,v+1,2.4,1.8,
 "#fff0dc"),kit2.rect(l,u-7,v-3,2,2,kit2.INK),kit2.rect(l,u-10,v-1,1,1,"#ff9dbd"),kit2.rect(l,u+9,v-1,1,2,"#ff9dbd")}),l};let hats=LOOKS.head.filter(c=>!["luckypig","arrow","frog","\
 chicks","flamingo","owl","ghost","antlers"].includes(c));Object.assign(own2,{about:"Our take on ChatGPT: a small cloud with a screen for a face",basedOn:{what:"ChatGPT, and on the \
-companion in the Codex app",owner:"OpenAI"},feet:{x:37+LEFT,y:GROUND2+1+TOP},body:{w:40,h:38,over:8,reach:24},turn:"flip",faces:-1,anims:kit2.infoOf(),draw:(id2,f,o)=>SOLO[id2]?SOLO[id2](
+companion in the Codex app",owner:"OpenAI"},feet:{x:37+LEFT,y:GROUND3+1+TOP},body:{w:40,h:38,over:8,reach:24},turn:"flip",faces:-1,anims:kit2.infoOf(),draw:(id2,f,o)=>SOLO[id2]?SOLO[id2](
 f):kit2.frame(id2,f,o),intro:kit2.introOf,outro:kit2.outroOf,stands:id2=>ANIM[id2]?.at&&(37-ANIM[id2].at[0])*kit2.SIZE,fps:id2=>ANIM[id2]?.fps||RATE2,peeks:.03,states:{idle:["idle",
 "idle","sway","roof","stare","hover"],quiet:["quiet","roof"],bedtime:["off"],peek:["peek"],moment:["jump","drink","drizzle","spark","emoji","signal","lowbatt","fluff","bow","yawn",
 "sneeze","ball"],thinking:["think","ponder","storm","pace"],writing:["work","rush","scribe"],tool:["search","cables","read"],subagents:["cables","signal","work"],calling:["thunder"],
@@ -9002,6 +9002,22 @@ brick","nimbo"].map(id2=>{let p=PIXEL_MASCOTS[id2];return p.colours||=[],p.achie
   --pxm-line: var(--dsw-alias-border-l2, #ddd);
   --pxm-accent: var(--dsw-alias-state-business-primary, #4d6bfe);
 }
+.pxm-ui {
+  --pxm-pixel: 'Pixel Mascots', var(--pxm-font);
+  --pxm-dim: var(--dsw-alias-label-tertiary, #777);
+  --pxm-page: var(--dsw-alias-bg-layer-1, #fff);
+  --pxm-fill: color-mix(in srgb, var(--pxm-text) 5%, transparent);
+  --pxm-over: color-mix(in srgb, var(--pxm-text) 10%, transparent);
+  --pxm-tint: color-mix(in srgb, var(--pxm-accent) 15%, transparent);
+  --pxm-ink: #17132b;
+  --pxm-ground: 24px;
+  color: var(--pxm-text);
+  font: 13px/1.45 var(--pxm-font);
+}
+.pxm-ui *,
+.pxm-ui {
+  box-sizing: border-box;
+}
 .pxm-mark {
   height: 0;
   width: 100%;
@@ -9014,248 +9030,162 @@ brick","nimbo"].map(id2=>{let p=PIXEL_MASCOTS[id2];return p.colours||=[],p.achie
   margin: 0;
 }
 
+/* ---- where it is shown: a small window, a page of the sidebar, a card on the Plugins page ---- */
 .pxm-panel {
   position: absolute;
   right: 16px;
   bottom: 16px;
-  width: 372px;
+  width: 388px;
   max-width: calc(100% - 32px);
-  max-height: min(620px, calc(100% - 32px));
+  height: min(660px, calc(100% - 32px));
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
-  background: var(--dsw-alias-bg-layer-1, #fff);
-  color: var(--dsw-alias-label-primary, #222);
-  border: 1px solid var(--dsw-alias-border-l2, #ddd);
-  box-shadow: 0 16px 48px rgb(0 0 0 / 0.24);
-  font: 13px/1.45 var(--dsw-alias-font-family, system-ui, sans-serif);
+  border-radius: 12px;
+  background: var(--pxm-page);
+  box-shadow:
+    0 0 0 1px var(--pxm-line),
+    0 16px 48px rgb(0 0 0 / 0.24);
 }
-.pxm-inside {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  flex: 1;
+.pxm-panel.pxm-first {
+  height: min(550px, calc(100% - 32px));
+}
+.pxm-panel .pxm-scene {
+  border-radius: 12px 12px 0 0;
 }
 .pxm-dock {
   height: 100%;
   display: flex;
   flex-direction: column;
-  color: var(--dsw-alias-label-primary, #222);
-  font: 13px/1.45 var(--dsw-alias-font-family, system-ui, sans-serif);
 }
-.pxm-dock .pxm-body > * {
-  width: 100%;
-  max-width: 560px;
-  margin-inline: auto;
-}
-.pxm-ui .pxm-risk {
-  border-color: var(--dsw-alias-state-error-primary, #d33);
-  color: var(--dsw-alias-state-error-primary, #d33);
-}
-.pxm-head {
+.pxm-card {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 10px 8px 14px;
-  border-bottom: 1px solid var(--dsw-alias-border-l1, #eee);
+  flex-direction: column;
+  gap: 18px;
+  max-width: 520px;
+}
+.pxm-inside {
+  container: pxm / size;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
 }
 .pxm-body {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
+  scrollbar-width: thin;
   padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
+.pxm-body > * {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  flex: none;
+}
+.pxm-ui section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- text and buttons ---- */
 .pxm-ui h3 {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--dsw-alias-label-secondary, #666);
+  margin: 0;
+  font: 21px/1 var(--pxm-pixel);
+  color: var(--pxm-text);
 }
 .pxm-ui p {
   margin: 0;
-  color: var(--dsw-alias-label-tertiary, #888);
+  color: var(--pxm-dim);
+}
+.pxm-ui small {
+  color: var(--pxm-dim);
+  font-size: 12px;
+  font-weight: 400;
+}
+.pxm-ui b {
+  font-weight: 600;
+}
+.pxm-ui a {
+  color: var(--pxm-accent);
 }
 .pxm-ui button {
   font: inherit;
+  font-weight: 500;
   color: inherit;
   cursor: pointer;
-  border: 1px solid var(--dsw-alias-border-l2, #ddd);
-  background: var(--dsw-alias-bg-layer-1, transparent);
-  border-radius: 8px;
-  padding: 5px 10px;
-  min-height: 30px;
+  border: 0;
+  background: var(--pxm-fill);
+  border-radius: 4px;
+  padding: 5px 12px;
+  min-height: 34px;
 }
 .pxm-ui button:hover:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-hover, rgb(0 0 0 / 0.05));
+  background: var(--pxm-over);
 }
 .pxm-ui button:disabled {
   opacity: 0.45;
   cursor: default;
 }
-.pxm-ui :is(button, input, select):focus-visible {
+.pxm-ui :is(button, input, summary, a):focus-visible {
   outline: 2px solid var(--pxm-accent);
   outline-offset: 1px;
 }
-.pxm-ui .pxm-tab {
-  border-color: transparent;
-  background: none;
-  color: var(--dsw-alias-label-secondary, #666);
-}
-.pxm-head .pxm-row {
-  flex-wrap: nowrap;
-  gap: 2px;
-}
-.pxm-ui .pxm-tab {
-  padding-inline: 8px;
-}
-.pxm-ui .pxm-tab[aria-selected='true'],
-.pxm-ui button[aria-pressed='true'] {
-  background: var(--dsw-alias-interactive-bg-hover, rgb(0 0 0 / 0.07));
-  color: var(--dsw-alias-label-primary, #222);
+.pxm-ui button.pxm-go {
+  background: var(--pxm-accent);
+  color: var(--pxm-page);
   font-weight: 600;
 }
-.pxm-ui button[aria-pressed='true'] {
-  border-color: var(--pxm-accent);
+.pxm-ui button.pxm-go:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pxm-accent) 86%, #000);
 }
-.pxm-sound {
-  position: relative;
-  flex: none;
-  margin-left: auto;
+.pxm-ui button.pxm-risk {
+  color: var(--dsw-alias-state-error-primary, #d33);
+  box-shadow: inset 0 0 0 1px currentColor;
 }
-/* the level comes out under the button while you point at it */
-.pxm-level {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: 5;
-  display: none;
-  padding-top: 6px;
-}
-.pxm-sound:hover .pxm-level,
-.pxm-sound:focus-within .pxm-level {
-  display: block;
-}
-.pxm-level span {
-  display: block;
-  padding: 10px 12px;
-  border: 1px solid var(--dsw-alias-border-l1, #ddd);
-  border-radius: 10px;
-  background: var(--pxm-bg);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.14);
-}
-.pxm-level input {
-  display: block;
-  width: 130px;
-  margin: 0;
-}
-.pxm-ui .pxm-loud {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  padding: 0;
-}
-.pxm-ui .pxm-loud[aria-pressed='true'] {
-  color: var(--pxm-accent);
-}
-.pxm-purse + .pxm-sound {
-  margin-left: 0;
-}
-.pxm-ui .pxm-x {
-  border-color: transparent;
+.pxm-ui button.pxm-link,
+.pxm-link {
+  min-height: 24px;
+  padding: 2px 4px;
   background: none;
-  width: 30px;
-  padding: 0;
-  font-size: 18px;
-  line-height: 1;
+  color: var(--pxm-accent);
+  font-weight: 500;
+}
+.pxm-ui button.pxm-link:hover:not(:disabled) {
+  background: var(--pxm-tint);
+}
+.pxm-ui button.pxm-chip {
+  min-height: 30px;
+  padding: 4px 11px;
+}
+.pxm-ui button.pxm-chip[aria-pressed='true'] {
+  background: var(--pxm-text);
+  color: var(--pxm-page);
+}
+.pxm-own button[aria-pressed='true'] {
+  background: var(--pxm-tint);
+  box-shadow: inset 0 0 0 2px var(--pxm-accent);
 }
 .pxm-row {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
 }
-.pxm-who {
+.pxm-title {
   display: flex;
-  gap: 12px;
-  align-items: center;
-}
-.pxm-who > div {
-  flex: 1;
-  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 10px;
 }
 .pxm-pic {
   image-rendering: pixelated;
   display: block;
   flex: none;
-}
-.pxm-ui input[type='text'],
-.pxm-ui input[type='time'],
-.pxm-ui select {
-  font: inherit;
-  color: inherit;
-  background: var(--dsw-alias-bg-base, #fff);
-  border: 1px solid var(--dsw-alias-border-l2, #ddd);
-  border-radius: 8px;
-  padding: 4px 8px;
-  min-height: 30px;
-  box-sizing: border-box;
-}
-.pxm-ui input[type='text'] {
-  width: 100%;
-  font-weight: 600;
-}
-.pxm-bar {
-  height: 6px;
-  border-radius: 3px;
-  margin: 8px 0 4px;
-  overflow: hidden;
-  background: var(--dsw-alias-border-l1, #eee);
-}
-.pxm-bar i {
-  display: block;
-  height: 100%;
-  background: var(--pxm-accent);
-}
-.pxm-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 8px;
-}
-.pxm-ui .pxm-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 6px;
-  text-align: center;
-  line-height: 1.3;
-  min-height: 92px;
-}
-.pxm-card small {
-  color: var(--dsw-alias-label-tertiary, #888);
-  font-size: 11px;
-}
-.pxm-choose .pxm-grid {
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-}
-.pxm-ui .pxm-choose .pxm-card {
-  justify-content: flex-end;
-  padding: 12px 8px 10px;
-}
-.pxm-first {
-  width: 420px;
-}
-.pxm-ui.pxm-first h3 {
-  font-size: 15px;
-  margin-bottom: 4px;
-  color: inherit;
-}
-.pxm-tier {
-  padding: 1px 7px;
-  border-radius: 9px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.45;
 }
 .pxm-price {
   display: inline-flex;
@@ -9267,161 +9197,655 @@ brick","nimbo"].map(id2=>{let p=PIXEL_MASCOTS[id2];return p.colours||=[],p.achie
 .pxm-price img {
   image-rendering: pixelated;
 }
-.pxm-purse {
-  margin-left: auto;
+.pxm-go .pxm-price {
+  margin-left: 6px;
+}
+.pxm-bar {
+  height: 6px;
+  border-radius: 1px;
+  overflow: hidden;
+  background: var(--pxm-over);
+}
+.pxm-bar i {
+  display: block;
+  height: 100%;
+  background: var(--pxm-accent);
+}
+
+/* ---- the stage ---- */
+.pxm-stage {
+  position: relative;
+  flex: none;
+  height: 166px;
+  z-index: 2;
+}
+.pxm-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.pxm-land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.pxm-actor {
+  position: absolute;
+  left: 50%;
+  pointer-events: none;
+}
+.pxm-ui .pxm-poke {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pxm-ground) - 4px);
+  translate: -50% 0;
+  padding: 0;
+  background: none;
+}
+.pxm-ui .pxm-poke:hover:not(:disabled) {
+  background: none;
+}
+.pxm-hud {
+  position: absolute;
+  inset: 10px 10px auto 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #fff;
+  pointer-events: none;
+}
+.pxm-hud > * {
+  pointer-events: auto;
+}
+.pxm-id {
+  flex: 1 1 0;
+  min-width: 0;
+  font: 19px/1 var(--pxm-pixel);
+  text-shadow:
+    2px 0 var(--pxm-ink),
+    -2px 0 var(--pxm-ink),
+    0 2px var(--pxm-ink),
+    0 -2px var(--pxm-ink),
+    2px 2px var(--pxm-ink);
+}
+.pxm-id > span {
+  display: inline-block;
+  margin: 5px 0 0 2px;
+}
+.pxm-ui .pxm-name {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: 32px;
+  margin: 0 0 0 -4px;
   padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #fff;
+  font: 28px/32px var(--pxm-pixel);
+  text-shadow: inherit;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
 }
-.pxm-ui .pxm-shop {
-  border-style: dashed;
+.pxm-ui input.pxm-name::placeholder {
+  color: #fff;
+  opacity: 1;
 }
-.pxm-ui .pxm-shop:has(.pxm-sure),
-.pxm-ui .pxm-dot:has(.pxm-sure) {
-  border-style: solid;
+.pxm-ui input.pxm-name:is(:hover, :focus) {
+  background: rgb(23 19 43 / 0.55);
+}
+.pxm-id .pxm-bar {
+  width: 96px;
+  height: 10px;
+  margin: 2px 0 0 2px;
+  border: 2px solid var(--pxm-ink);
+  background: var(--pxm-ink);
+}
+.pxm-id .pxm-bar i {
+  background: #ffc04d;
+}
+.pxm-purse,
+.pxm-ui button.pxm-key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 32px;
+  min-height: 32px;
+  min-width: 32px;
+  padding: 0;
+  border-radius: 4px;
+  background: rgb(23 19 43 / 0.85);
+  color: #fff;
+}
+.pxm-purse {
+  padding: 0 9px;
+  font: 20px/1 var(--pxm-pixel);
+}
+.pxm-purse .pxm-price {
+  font-weight: 400;
+}
+.pxm-ui button.pxm-key:hover:not(:disabled) {
+  background: #2f2858;
+}
+.pxm-ui button.pxm-key[aria-pressed='true'] {
+  color: #ffc04d;
+}
+.pxm-sound {
+  position: relative;
+  flex: none;
+}
+/* the level comes out under the button while you point at it */
+.pxm-level {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  display: none;
+  padding-top: 6px;
+}
+.pxm-sound:hover .pxm-level,
+.pxm-sound:focus-within .pxm-level {
+  display: block;
+}
+.pxm-level > span {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--pxm-ink);
+}
+.pxm-level input {
+  accent-color: #ffc04d;
+}
+
+/* ---- who is here, and the tabs ---- */
+.pxm-crew {
+  display: flex;
+  gap: 4px;
+  padding: 6px 12px 0;
+  overflow-x: auto;
+  flex: none;
+  scrollbar-width: none;
+}
+.pxm-ui button.pxm-face {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: end center;
+  min-width: 44px;
+  height: 48px;
+  padding: 0 1px 4px;
+  overflow: hidden;
+  background: none;
+}
+.pxm-ui button.pxm-face:hover {
+  background: var(--pxm-fill);
+}
+.pxm-ui button.pxm-face[aria-pressed='true'] {
+  background: var(--pxm-tint);
+  box-shadow: inset 0 -3px var(--pxm-accent);
+}
+.pxm-crew button:focus-visible {
+  outline-offset: -2px;
+}
+.pxm-ui button.pxm-new {
+  place-items: center;
+  padding: 0;
+  font: 30px/1 var(--pxm-pixel);
+  color: var(--pxm-dim);
+}
+.pxm-ui button.pxm-new.pxm-room {
+  background: #ffc04d;
+  color: #2a1c04;
+}
+.pxm-tabs {
+  display: flex;
+  flex: none;
+  padding: 4px 12px 0;
+  border-bottom: 1px solid var(--pxm-line);
+}
+.pxm-ui .pxm-tabs button {
+  min-height: 40px;
+  padding: 4px 11px 2px;
+  border-bottom: 4px solid transparent;
+  border-radius: 0;
+  background: none;
+  font: 23px/1 var(--pxm-pixel);
+  color: var(--pxm-text-soft);
+}
+.pxm-ui .pxm-tabs button:hover {
+  color: var(--pxm-text);
+}
+.pxm-ui .pxm-tabs button[aria-selected='true'] {
+  color: var(--pxm-text);
   border-color: var(--pxm-accent);
 }
-.pxm-shut .pxm-pic {
-  filter: brightness(0);
-  opacity: 0.28;
+.pxm-tabs button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---- things you can pick ---- */
+.pxm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 8px;
+}
+.pxm-ui button.pxm-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 3px 9px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: inset 0 -4px var(--rare, transparent);
+}
+.pxm-ui button.pxm-item[aria-pressed='true'] {
+  background: var(--pxm-tint);
+  box-shadow:
+    inset 0 0 0 2px var(--pxm-accent),
+    inset 0 -6px var(--rare, transparent);
+}
+.pxm-item > span:not(.pxm-price) {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.pxm-item em {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--pxm-text-soft);
+}
+.pxm-paint {
+  width: 34px;
+  height: 34px;
+  margin: 8px 0 4px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.4);
+}
+.pxm-offer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--pxm-tint);
+}
+.pxm-offer > span {
+  flex: 1;
+  min-width: 0;
+}
+.pxm-offer :is(b, small) {
+  display: block;
+}
+.pxm-offer button {
+  flex: none;
+}
+.pxm-offer.pxm-foot {
+  flex: none;
+  min-height: 58px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--pxm-line);
+  border-radius: 0;
+  background: none;
+}
+.pxm-ui .pxm-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--pxm-tint);
+  text-align: left;
+  font-weight: 400;
+}
+.pxm-note > span:first-child {
+  flex: 1;
+}
+.pxm-note small {
+  display: block;
+}
+.pxm-arrivals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0 12px;
+}
+
+/* ---- finds ---- */
+.pxm-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pxm-count .pxm-bar {
+  flex: 1;
+}
+.pxm-find {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 7px 0;
+}
+.pxm-find + .pxm-find {
+  border-top: 1px solid var(--pxm-line);
+}
+.pxm-find > :first-child {
+  flex: none;
+  image-rendering: pixelated;
+}
+.pxm-find > canvas {
+  width: 48px !important;
+  height: 48px !important;
+  object-fit: contain;
+}
+.pxm-find > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.pxm-find :is(b, span > small) {
+  display: block;
+}
+.pxm-find .pxm-bar {
+  height: 4px;
+  margin-top: 5px;
+}
+.pxm-later b {
+  color: var(--pxm-text-soft);
+}
+.pxm-q {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--pxm-fill);
+  font: 26px/1 var(--pxm-pixel);
+  color: var(--pxm-dim);
+}
+.pxm-find-do {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.pxm-find-do label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* ---- settings ---- */
+.pxm-sizes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.pxm-ui .pxm-sizes button.pxm-item {
+  height: 126px;
+}
+.pxm-map {
+  position: relative;
+  height: 172px;
+  border: 1px solid var(--pxm-line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.pxm-map-side {
+  position: absolute;
+  inset: 0 74% 20px 0;
+  background: var(--pxm-fill);
+}
+.pxm-ui .pxm-map button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 0 2px;
+  border-radius: 3px;
+  overflow: visible;
+  font-size: 11px;
+  line-height: 1.1;
+  color: var(--pxm-text-soft);
+  background: var(--pxm-fill);
+  box-shadow: inset 0 0 0 1px var(--pxm-line);
+}
+.pxm-ui .pxm-map button:hover:not(:disabled) {
+  background: var(--pxm-over);
+}
+.pxm-ui .pxm-map button[aria-pressed='true'] {
+  background: var(--pxm-tint);
+  color: var(--pxm-text);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px var(--pxm-accent);
+}
+.pxm-map .pxm-pic {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.pxm-map .pxm-at-ceiling {
+  inset: 0 0 auto 28%;
+  height: 20px;
+}
+.pxm-map .pxm-at-ceiling .pxm-pic {
+  top: 100%;
+  bottom: auto;
+  left: 12%;
+}
+.pxm-map .pxm-at-chat {
+  left: 48%;
+  width: 28%;
+  top: 60px;
+  height: 24px;
+}
+.pxm-map .pxm-at-cards {
+  right: 2%;
+  width: 17%;
+  top: 64px;
+  height: 40px;
+}
+.pxm-map .pxm-at-sidebar {
+  left: 0;
+  width: 26%;
+  top: 106px;
+  height: 46px;
+}
+.pxm-map .pxm-at-box {
+  left: 31%;
+  width: 47%;
+  top: 116px;
+  height: 32px;
+}
+.pxm-map .pxm-at-box .pxm-pic {
+  left: 22%;
+}
+.pxm-map .pxm-at-floor {
+  inset: auto 0 0;
+  height: 20px;
+}
+.pxm-map .pxm-at-floor .pxm-pic {
+  left: 88%;
+}
+.pxm-group {
+  border-top: 1px solid var(--pxm-line);
+}
+.pxm-group:last-child {
+  border-bottom: 1px solid var(--pxm-line);
+}
+.pxm-group summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  cursor: pointer;
+  list-style: none;
+}
+.pxm-group summary::-webkit-details-marker {
+  display: none;
+}
+.pxm-group summary b {
+  flex: 1;
+  font: 21px/1 var(--pxm-pixel);
+}
+.pxm-group summary:hover b {
+  color: var(--pxm-accent);
+}
+.pxm-group summary::after {
+  content: '+';
+  width: 14px;
+  text-align: center;
+  font: 26px/1 var(--pxm-pixel);
+  color: var(--pxm-dim);
+}
+.pxm-group[open] > summary::after {
+  content: '-';
 }
 .pxm-set {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  padding-bottom: 10px;
+}
+.pxm-set > p + p {
+  margin-top: 8px;
 }
 .pxm-field {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 30px;
+  gap: 14px;
+  min-height: 46px;
+  padding: 7px 0;
+}
+.pxm-field + .pxm-field {
+  border-top: 1px solid color-mix(in srgb, var(--pxm-line) 60%, transparent);
+}
+label.pxm-field {
+  cursor: pointer;
 }
 .pxm-field > span:first-child {
   flex: 1;
   min-width: 0;
 }
+.pxm-field.pxm-tall {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 0;
+}
 .pxm-field small {
   display: block;
-  color: var(--dsw-alias-label-tertiary, #888);
 }
-.pxm-field input[type='checkbox'] {
-  width: 17px;
-  height: 17px;
+.pxm-ui input[type='range'] {
+  width: 120px;
+  height: 24px;
   margin: 0;
   accent-color: var(--pxm-accent);
 }
-.pxm-field input[type='range'] {
-  width: 110px;
-  accent-color: var(--pxm-accent);
+.pxm-ui .pxm-level input[type='range'] {
+  display: block;
+  accent-color: #ffc04d;
 }
 .pxm-field output {
   width: 18px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.pxm-field label {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
+.pxm-ui .pxm-switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--pxm-text) 38%, transparent);
+  cursor: pointer;
+  transition: background 0.15s;
 }
-.pxm-list {
+.pxm-ui .pxm-switch::after {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: 16px;
+  border-radius: 2px;
+  background: #fff;
+  transition: translate 0.15s;
+}
+.pxm-ui .pxm-switch:checked {
+  background: var(--pxm-accent);
+}
+.pxm-ui .pxm-switch:checked::after {
+  translate: 16px 0;
+}
+.pxm-ui .pxm-switch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.pxm-ui .pxm-switch.pxm-small {
+  width: 30px;
+  height: 18px;
+}
+.pxm-ui .pxm-switch.pxm-small::after {
+  width: 12px;
+}
+.pxm-ui .pxm-switch.pxm-small:checked::after {
+  translate: 12px 0;
+}
+.pxm-seg {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  padding: 3px;
+  border-radius: 4px;
+  background: var(--pxm-fill);
 }
-.pxm-badge {
-  display: grid;
-  grid-template-columns: 48px 1fr auto;
-  gap: 1px 12px;
-  align-items: center;
+.pxm-ui .pxm-seg button {
+  flex: 1 1 auto;
+  min-height: 28px;
+  padding: 2px 6px;
+  background: none;
+  font-weight: 400;
 }
-.pxm-badge > img {
-  grid-row: 1 / span 3;
-  align-self: start;
-  width: 48px;
-  height: 48px;
-  image-rendering: pixelated;
+.pxm-ui .pxm-seg button:hover:not(:disabled) {
+  background: var(--pxm-fill);
 }
-.pxm-badge b {
+.pxm-ui .pxm-seg button[aria-pressed='true'] {
+  background: var(--pxm-tint);
+  box-shadow: inset 0 0 0 2px var(--pxm-accent);
   font-weight: 600;
-  color: var(--pxm-text-soft);
 }
-.pxm-badge.pxm-got b {
-  color: var(--pxm-text);
-}
-.pxm-badge small {
-  grid-column: 2 / span 2;
-  color: var(--dsw-alias-label-tertiary, #888);
-}
-.pxm-badge .pxm-bar {
-  grid-column: 2 / span 2;
-  margin: 2px 0 0;
-  height: 4px;
-}
-.pxm-badge span {
-  color: var(--dsw-alias-label-tertiary, #888);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-}
-.pxm-ui .pxm-dot {
+.pxm-time {
   display: flex;
   align-items: center;
   gap: 7px;
+  margin-right: 10px;
 }
-.pxm-dot > i {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
+.pxm-ui input[type='time'] {
+  font: inherit;
+  color: inherit;
+  min-height: 32px;
+  padding: 3px 8px;
+  border: 1px solid var(--pxm-line);
+  border-radius: 4px;
+  background: var(--dsw-alias-bg-base, transparent);
 }
-.pxm-dot small {
-  color: var(--dsw-alias-label-tertiary, #888);
-}
-.pxm-parts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.pxm-parts button {
-  display: flex;
-  justify-content: center;
-  align-items: baseline;
-  gap: 8px;
-}
-.pxm-parts small {
-  font-weight: 400;
-  color: var(--dsw-alias-label-tertiary, #888);
-  font-variant-numeric: tabular-nums;
-}
-.pxm-ui .pxm-card.pxm-shut:disabled {
-  opacity: 1;
-  color: var(--dsw-alias-label-tertiary, #888);
-}
-.pxm-ui .pxm-shut small {
-  color: var(--pxm-text-soft);
-}
-.pxm-ui .pxm-tip {
-  display: block;
-  color: var(--dsw-alias-label-tertiary, #888);
-  font-size: 11px;
-}
-
-.pxm-secret {
+.pxm-sure {
   display: flex;
   flex-direction: column;
-}
-.pxm-ui .pxm-secret .pxm-card {
-  flex: 1;
-}
-.pxm-secret label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 28px;
-  font-size: 11px;
-  cursor: pointer;
-}
-.pxm-secret.pxm-off .pxm-pic {
-  opacity: 0.4;
+  gap: 8px;
 }
 
 /* ---- your own mascots ---- */
@@ -9429,13 +9853,6 @@ brick","nimbo"].map(id2=>{let p=PIXEL_MASCOTS[id2];return p.colours||=[],p.achie
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-.pxm-own h3,
-.pxm-own p {
-  margin: 0;
-}
-.pxm-own a {
-  color: var(--pxm-accent);
 }
 .pxm-own small {
   display: block;
@@ -9464,7 +9881,7 @@ brick","nimbo"].map(id2=>{let p=PIXEL_MASCOTS[id2];return p.colours||=[],p.achie
   gap: 6px;
   padding: 12px;
   border: 1px dashed var(--pxm-line, #8886);
-  border-radius: 10px;
+  border-radius: 4px;
 }
 .pxm-drop.pxm-over {
   border-color: var(--pxm-accent);
@@ -9489,12 +9906,12 @@ brick","nimbo"].map(id2=>{let p=PIXEL_MASCOTS[id2];return p.colours||=[],p.achie
   flex-direction: column;
   gap: 4px;
 }
-.pxm-stage {
+.pxm-meet-pic {
   width: 150px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 4px;
   overflow: hidden;
 }
 .pxm-problems {
@@ -9511,13 +9928,147 @@ brick","nimbo"].map(id2=>{let p=PIXEL_MASCOTS[id2];return p.colours||=[],p.achie
   font-size: 0.92em;
   color: var(--pxm-accent);
 }
-.pxm-ui button.pxm-go {
-  background: var(--pxm-accent);
-  border-color: var(--pxm-accent);
-  color: #fff;
-  font-weight: 600;
+
+/* ---- when there is not much room ---- */
+@container pxm (height < 540px) {
+  .pxm-stage {
+    height: 128px;
+  }
 }
-`;var snap=s=>typeof s?.getSnapshot=="function"?s.getSnapshot()??null:null,isSide=o=>o==="subagent"||o==="side";function readStatus({session,status,list:list2,phase,compacting}){let st=id2=>status?.
+@container pxm (height < 420px) {
+  .pxm-stage {
+    height: 60px;
+  }
+  .pxm-actor,
+  .pxm-poke,
+  .pxm-id .pxm-bar,
+  .pxm-id > span {
+    display: none;
+  }
+}
+@container pxm (width < 330px) {
+  .pxm-ui .pxm-tabs button {
+    padding-inline: 7px;
+    font-size: 20px;
+  }
+  .pxm-tabs {
+    padding-inline: 6px;
+  }
+  .pxm-sizes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pxm-seg {
+    flex-wrap: wrap;
+  }
+  .pxm-id > span {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pxm-ui .pxm-switch,
+  .pxm-ui .pxm-switch::after {
+    transition: none;
+  }
+}
+`;var jersey_10_default="data:font/woff2;base64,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";var snap=s=>typeof s?.getSnapshot=="function"?s.getSnapshot()??null:null,isSide=o=>o==="subagent"||o==="side";function readStatus({session,status,list:list2,phase,compacting}){let st=id2=>status?.
 get?.(id2),running=id2=>(st(id2)?.running??list2?.byId?.[id2]?.running)===!0,waits=id2=>st(id2)?.pendingInteraction!==void 0&&st(id2)?.pendingInteraction!==null,ids=(list2?.ids||[]).
 filter(id2=>!isSide(list2?.byId?.[id2]?.origin)),helpers=[],kids=id2=>{let c=list2?.projectionsBySession?.[id2]?.values?.subagentCatalog;return Array.isArray(c)?c:[]},waiting=[session,
 ...ids].find(id2=>id2&&(waits(id2)||kids(id2).some(k=>waits(k.id))))||null;for(let id2 of session?[session]:ids)for(let k of kids(id2))running(k.id)&&helpers.push(k.id);let busy=session?
@@ -9542,184 +10093,269 @@ key!==last&&(last=key,onChange({...r2,session}))}let slow=setInterval(update,1e3
 clearInterval(slow),clearTimeout(soon),quit(),statusOff?.(),listOff?.()}}}function profile(form,store){if(!form)return store.known=!0,()=>{};let waiting=0,over2=!1,last={},write=async(kind,value,again=!0)=>{let mine=last[kind]={};waiting++;let ok=!1;try{
 ok=await form.set(kind,value)!==!1}catch{}waiting--,!over2&&(!ok&&again&&last[kind]===mine?await write(kind,value,!1):read4())},read4=()=>{let f=form.getSnapshot();if(!(f?.status!==
 "ready"||waiting)){store.known=!0,store.writable=f.writable!==!1,store.link(store.writable?{write}:null);for(let k of["settings","save"])f.value?.[k]&&store.receive(k,f.value[k]);store.
-tell()}},off2=form.subscribe(read4);return read4(),()=>{store.push(),over2=!0,store.link(null),off2?.()}}var WORDS2={found:"You found a secret: {name}",badge:"Achievement: {name}",snack:"I got a snack: {name}",level:"Level {n}!",levelCoins:"Level {n}! Coins for you: {coins}",coin:"A c\
+tell()}},off2=form.subscribe(read4);return read4(),()=>{store.push(),over2=!0,store.link(null),off2?.()}}var GAMES=["race","goal","hide","snow","ice","chase","tower","heroes","copy","fountain","ride"],COSY=["party","campfire","carol","band","bath","story","photo","sit","lullaby","shar\
+e","yawn"];function createPages(kit2){let{React,h,t,useStore,Portrait,Thing,Coins,Bar,rarity,Offer,Buy,Kinds,trying,act,invite,picked}=kit2,free2=(s,pack)=>!!s.pet(pack.id)&&s.world.
+mode()!=="hidden",about=x=>[rarity(x),x.season&&t(`free_${x.season}`)].filter(Boolean).join(". ");function Notes(){let s=useStore();return h(React.Fragment,null,s.room&&h("button",
+{type:"button",className:"pxm-note",onClick:invite},h("span",null,h("b",null,t("more")),h("small",null,t("moreHelp"))),h("span",{className:"pxm-link"},t("moreDo"))),s.world?.mode()===
+"hidden"&&h("div",{className:"pxm-note"},h("span",null,t("hiddenNow")),s.settings.quiet==="hidden"&&h("button",{type:"button",className:"pxm-link",onClick:()=>s.set({quiet:"off"})},
+t("unhush"))))}function Snacks({pack}){let s=useStore(),own2=s.save.pets[pack.id],pet=s.pet(pack.id),[sel,setSel]=React.useState(null),has6=f=>bought("foods",f,own2,s.settings),want=pack.
+foods.find(f=>f.id===sel&&!has6(f));return h("section",null,h("div",{className:"pxm-title"},h("h3",null,t("snacks")),h("small",null,t("snacksHelp"))),h("div",{className:"pxm-grid"},
+byRarity(pack.foods).map(f=>{let open2=has6(f),n=own2.snacks[f.id]||0;return h("button",{key:f.id,type:"button",className:`pxm-item${open2?"":" pxm-shop"}`,style:{"--rare":RARITY[rarityOf(
+f)].colour},title:`${f.name}, ${rarity(f)}`,"aria-label":open2?`${f.name}, ${t("left",{n})}`:t("buyFor",{name:f.name,n:priceOf(f)}),"aria-pressed":open2?void 0:want===f,disabled:open2&&
+(!n||!free2(s,pack)),onClick:()=>{if(!open2)return setSel(sel===f.id?null:f.id);pet.feed(f.id),act(pack,f.after||f.eat,{item:f.id,skip:f.skip}),s.tell()}},h(Thing,{pack,id:f.id}),h(
+"span",null,f.name),open2?h("em",null,n):h(Coins,{n:priceOf(f)}))})),want&&h(Offer,{title:want.name,sub:`${about(want)}. ${t("snackNew")}`},h(Buy,{n:priceOf(want),name:want.name,onBuy:()=>s.
+buy(pack.id,"foods",want.id)&&setSel(null)})))}function Ties({pack}){let s=useStore(),l=s.settings.pets.filter(id2=>id2!==pack.id).map(id2=>[id2,s.world.together.tie(pack.id,id2)]),
+names=kind=>l.filter(x=>x[1]===kind).map(([id2])=>s.nameOf(id2)).join(", ");return h("p",null,[names("friends")&&t("friendsWith",{names:names("friends")}),names("rivals")&&t("rival\
+sWith",{names:names("rivals")}),!l.some(x=>x[1])&&t("noTies")].filter(Boolean).join(" "))}function Together2({pack}){let s=useStore(),[now2,setNow]=React.useState(picked.together),
+w=s.world?.together,pet=s.pet(pack.id),ok=free2(s,pack);if(!w||s.settings.pets.length<2)return null;let all2=w.scenes(s.settings.pets),kindOf=k=>w.nameOf(k)?"yours":GAMES.includes(
+k)?"games":COSY.includes(k)?"cosy":"pranks",kinds=["games","cosy","pranks","yours"].filter(x=>all2.some(k=>kindOf(k)===x)),kind=kinds.includes(now2)?now2:kinds[0],go=k=>{w.start(k,
+pet),act(pack,"party")};return h("section",null,h("div",{className:"pxm-title"},h("h3",null,t("everybody")),h("button",{type:"button",className:"pxm-link",disabled:!ok,onClick:()=>go(
+one(all2))},t("surprise"))),h(Kinds,{label:t("everybody"),list:kinds.map(x=>[x,t(`kind_${x}`)]),now:kind,pick:x=>setNow(picked.together=x)}),h("div",{className:"pxm-row"},all2.filter(
+k=>kindOf(k)===kind).map(k=>h("button",{key:k,type:"button",disabled:!ok,onClick:()=>go(k)},w.nameOf(k)||t(`all_${k}`)))),h(Ties,{pack}))}function Care({pack}){let s=useStore(),own2=s.
+save.pets[pack.id],pet=s.pet(pack.id),ok=free2(s,pack),count2=k=>own2.n[k]||0,does=(name,fn,more={})=>h("button",{key:name,type:"button",disabled:!ok,onClick:fn,...more},name);return h(
+React.Fragment,null,h(Notes),h(Snacks,{pack}),h("section",null,h("h3",null,t("with",{name:s.nameOf(pack.id)})),h("div",{className:"pxm-row"},does(t(s.world?.toy?"ballAway":"playBal\
+l"),()=>{s.world.toy||act(pack,"kick"),s.world.ball(pet),s.tell()}),does(t("bring"),()=>pet.fetch(),{disabled:!ok||!s.settings.things}),does(t("trick"),()=>{pet.trick(),act(pack,"m\
+oment")}),(pack.acts||[]).map(a2=>does(a2.name,()=>{pet.special(a2.id),act(pack,typeof a2.play=="string"?a2.play:pack.anims[a2.id]?a2.id:"moment")}))),h("p",null,s.settings.hunger&&
+`${t(hungry(own2,s.settings)?"peckish":"content")} `,t("stats",{fed:count2("feed"),played:count2("play"),days:own2.days||1}))),h(Together2,{pack}))}function Finds({pack}){let s=useStore(),
+[part2,setPart]=React.useState(picked.finds),own2=s.save.pets[pack.id],secrets=secretsOf(pack,own2),badges=achievementsOf(pack,own2),ok=free2(s,pack),n=secrets.filter(x=>x.found).length,
+got=badges.filter(x=>x.got).length,[have,all2]=part2==="secrets"?[n,secrets.length]:[got,badges.length],secret=x=>{let off2=s.settings.muted.includes(`${pack.id}:${x.id}`);return x.
+found?h("div",{key:x.id,role:"listitem",className:"pxm-find"},h(Portrait,{pack,anim:pack.anims[x.id]?x.id:void 0,wear:x.wear?.[0]||pack.wear[0].id,size:48,pad:14}),h("span",null,h(
+"b",null,x.name),h("small",null,x.hint)),h("span",{className:"pxm-find-do"},!x.on&&h("button",{type:"button",className:"pxm-link",disabled:!ok,"aria-label":t("replay",{name:x.name}),
+onClick:()=>{s.pet(pack.id).secret(x.id),act(pack,typeof x.play=="string"?x.play:x.id,{wear:x.wear?.[0]})}},t("play")),h("label",{title:t("byItselfOf",{name:x.name})},h("small",null,
+t("byItself")),h("input",{type:"checkbox",role:"switch",className:"pxm-switch pxm-small",checked:!off2,disabled:!s.writable,"aria-label":t("byItselfOf",{name:x.name}),onChange:e2=>s.
+mute(pack.id,x.id,!e2.target.checked)})))):h("div",{key:x.id,role:"listitem",className:"pxm-find"},h("i",{className:"pxm-q","aria-hidden":!0},"?"),h("span",null,h("b",null,x.hint),
+h("small",null,t(x.locked?"fromLevel":"notYet",{n:x.level}))))},badge2=a2=>h("div",{key:a2.id,role:"listitem",className:`pxm-find${a2.got?"":" pxm-later"}`},h("img",{src:icon(pack.
+id,a2.id,a2.got),alt:"",width:48,height:48}),h("span",null,h("b",null,a2.name),h("small",null,a2.how),!a2.got&&a2.of>1&&h(Bar,{part:a2.n/a2.of})),h("small",{className:"pxm-find-do"},
+a2.got?t("reached"):a2.of>1?t("progressOf",{n:a2.n,all:a2.of}):""));return h(React.Fragment,null,h(Kinds,{label:t("finds"),list:[["secrets",`${t("secrets")} ${n}/${secrets.length}`],
+["achievements",`${t("achievements")} ${got}/${badges.length}`]],now:part2,pick:x=>setPart(picked.finds=x)}),h("section",null,h("div",{className:"pxm-count"},h(Bar,{part:have/all2}),
+h("small",null,have<all2?t("toGo",{n:all2-have}):t("allFound"))),h("p",null,t(part2==="achievements"?"achievementsHelp":n?"secretsHelp":"secretsNone")),h("div",{className:"pxm-list",
+role:"list"},part2==="secrets"?[...secrets].sort((a2,b)=>b.found-a2.found||a2.locked-b.locked).map(secret):[...badges].sort((a2,b)=>b.got-a2.got||b.n/b.of-a2.n/a2.of).map(badge2))))}
+let racksOf=(pack,own2)=>{let placed=Object.values(pack.slots||{}).flat();return[...pack.slots?["head","neck","hand","full"].filter(k=>pack.slots[k]).map(k=>[k,pack.slotNames?.[k]||
+t(`wear_${k}`),pack.wear.filter((w,i)=>pack.slots[k].includes(w.id)||k==="full"&&!i&&!placed.includes(w.id))]):[["all",t("wardrobe"),pack.wear]],["colours",t("colours"),pack.colours]].
+map(([k,name,list2])=>[k,name,byRarity(list2.filter(x=>onShow(k==="colours"?k:"wear",x,own2)))]).filter(([,,list2])=>list2.length)};function Looks({pack}){let s=useStore(),own2=s.save.
+pets[pack.id],racks=racksOf(pack,own2),[now2,setNow]=React.useState(picked.looks),[kind,,list2]=racks.find(r2=>r2[0]===now2)||racks[0],type=kind==="colours"?"colours":"wear",colour2=coloured(
+pack,own2,s.settings),click=x=>{bought(type,x,own2,s.settings)?(trying.now=null,type==="colours"?s.colour(pack.id,x.id):(s.putOn(pack.id,x.id),act(pack,"tap"))):trying.now=trying.now?.
+x===x?null:{pet:pack.id,type,x},s.tell()};return h(React.Fragment,null,h(Kinds,{label:t("looks"),list:racks.map(([k,name])=>[k,name]),now:kind,pick:k=>{trying.now=null,setNow(picked.
+looks=k),s.tell()}}),h("div",{className:"pxm-grid"},list2.map(x=>{let open2=bought(type,x,own2,s.settings),tried=trying.now?.x===x,on=type==="colours"?colour2===x.id:s.isOn(pack.id,
+x.id);return h("button",{key:x.id,type:"button",className:`pxm-item${open2?"":" pxm-shop"}`,style:{"--rare":RARITY[rarityOf(x)].colour},title:`${x.name}, ${rarity(x)}`,"aria-label":open2?
+x.name:`${t("tryOn",{name:x.name})}, ${t("coins",{n:priceOf(x)})}`,"aria-pressed":tried||open2&&on&&!trying.now,disabled:open2&&!s.writable,onClick:()=>click(x)},type==="colours"?h(
+"i",{className:"pxm-paint",style:{background:x.swatch}}):h(Portrait,{pack,wear:x.id,colour:colour2,size:72,pad:20,k:pack.body.w>60||pack.body.h>60?void 0:1}),h("span",null,x.name),
+!open2&&h(Coins,{n:priceOf(x)}))})))}function Till({pack}){let s=useStore(),own2=s.save.pets[pack.id],now2=trying.now?.pet===pack.id?trying.now:null;if(!now2){let wears=s.wears(pack).
+split("+"),names=pack.wear.filter(w=>wears.includes(w.id)).map(w=>w.name);return h(Offer,{foot:!0,title:t("wearsNow",{what:names.join(", ")}),sub:t(s.settings.unlocked?"pickHelp":"\
+tryHelp")})}let{x,type}=now2;return h(Offer,{foot:!0,title:x.name,sub:about(x)},h("button",{type:"button",onClick:()=>{trying.now=null,s.tell()}},t("tryStop")),h(Buy,{n:priceOf(x),
+name:x.name,onBuy:()=>{s.buy(pack.id,type,x.id)&&(trying.now=null,type==="colours"?s.colour(pack.id,x.id):s.putOn(pack.id,x.id),act(pack,"party"),s.tell())}}))}return{Care,Finds,Looks,
+Till}}function createPieces({React,h,t,useStore}){function Pic({data,max,k}){let ref=React.useRef(null);return React.useEffect(()=>{paint(ref.current,data.w,data.h,data.px)},[data]),k||=
+Math.max(1,Math.floor(max/Math.max(data.w,data.h)*2)/2),h("canvas",{ref,className:"pxm-pic","aria-hidden":!0,style:{width:data.w*k,height:data.h*k}})}let cut2=(pack,px,wide2,tall,hangs)=>{
+let w=Math.min(pack.W,wide2),hi=Math.min(pack.H,tall),feet=hangs?pack.hang.feet:pack.feet,x0=Math.max(0,Math.min(pack.W-w,Math.round(feet.x-w/2))),y0=hangs?feet.y:Math.max(0,feet.y+
+2-hi),out=[];for(let y=0;y<hi;y++)for(let x=0;x<w;x++)out.push(px[(y+y0)*pack.W+x+x0]);return{w,h:hi,px:out}};function Portrait({pack,anim,wear,colour:colour2,size:size2=64,pad=22,
+k,hangs}){let data=React.useMemo(()=>{let id2=anim||(hangs?pack.hang.states.idle[0]:pack.states.idle[0]),f=anim?Math.floor(pack.total(id2)*.55):0;return cut2(pack,pack.draw(id2,f,pack.
+dress(wear,colour2)),pack.body.w+pad,pack.body.h+pad,hangs)},[pack,anim,wear,colour2,pad,hangs]);return h(Pic,{data,max:size2,k})}function Alive({pack,anim,size:size2}){let[f,set]=React.
+useState(0),id2=pack.states[anim]?.[0]||(pack.anims[anim]?anim:pack.states.idle[0]),still=React.useMemo(()=>matchMedia("(prefers-reduced-motion: reduce)").matches,[]);React.useEffect(
+()=>{if(still)return;let go=setInterval(()=>set(n=>n+1),1e3/pack.fps(id2));return()=>clearInterval(go)},[pack,id2]);let data=React.useMemo(()=>{let dress=pack.dress(pack.wear[0].id,
+pack.colours[0]?.id);return cut2(pack,pack.draw(id2,f%pack.total(id2),{...dress,cycles:1e6}),pack.body.w+34,pack.body.h+27)},[pack,id2,f]);return h(Pic,{data,max:size2})}function Thing({
+pack,id:id2,max=36}){let data=React.useMemo(()=>pack.thing(id2,0),[pack,id2]);return h(Pic,{data,max})}let Coins=({n})=>h("span",{className:"pxm-price"},h("img",{src:coinIcon,alt:"",
+width:16,height:16}),n),Bar=({part:part2})=>h("div",{className:"pxm-bar"},h("i",{style:{width:`${part2*100}%`}})),rarity=thing=>t(`rarity_${rarityOf(thing)}`),Offer=({title,sub,foot,
+children})=>h("div",{className:`pxm-offer${foot?" pxm-foot":""}`},h("span",{role:"status"},title&&h("b",null,title),sub&&h("small",null,sub)),children);function Buy({n,name,onBuy,word:word2}){
+let s=useStore(),poor=n>s.coins;return h("button",{type:"button",className:"pxm-go",disabled:poor||!s.writable,"aria-label":n?t("buyFor",{name,n}):void 0,onClick:onBuy},n?poor?t("s\
+hort",{n:n-s.coins}):h(React.Fragment,null,word2||t("buy"),h(Coins,{n})):word2)}let Kinds=({label,list:list2,now:now2,pick})=>h("div",{className:"pxm-row",role:"group","aria-label":label},
+list2.map(([id2,name])=>h("button",{key:id2,type:"button",className:"pxm-chip","aria-pressed":now2===id2,onClick:()=>pick(id2)},name))),Field=({label,help,tall,children})=>h("div",
+{className:`pxm-field${tall?" pxm-tall":""}`},h("span",null,label,help&&h("small",null,help)),children);return{Pic,Portrait,Alive,Thing,Coins,Bar,rarity,Offer,Buy,Kinds,Field,Switch:({
+label,help,on,off:off2,set})=>h("label",{className:"pxm-field"},h("span",null,label,help&&h("small",null,help)),h("input",{type:"checkbox",role:"switch",className:"pxm-switch","ari\
+a-label":label,disabled:off2,checked:on,onChange:e2=>set(e2.target.checked)})),OneOf:({label,help,list:list2,now:now2,off:off2,set})=>h(Field,{label,help,tall:!0},h("div",{className:"\
+pxm-seg",role:"group","aria-label":label},list2.map(([id2,name])=>h("button",{key:id2,type:"button",disabled:off2,"aria-pressed":now2===id2,onClick:()=>set(id2)},name)))),Slide:({label,
+help,max,now:now2,off:off2,set})=>h(Field,{label,help},h("input",{type:"range","aria-label":label,disabled:off2,min:0,max,value:now2,onChange:e2=>set(Number(e2.target.value))}),h("\
+output",null,now2))}}var GUIDE="https://dumiflex.github.io/pixel-mascots/make.html";function createOwn({React,h,t,useStore,Portrait,Alive}){let Problems=({list:list2})=>h(React.Fragment,null,h("ul",{className:"\
+pxm-problems"},list2.slice(0,8).map((p,i)=>h("li",{key:i},p.at&&h("code",null,p.at),p.at&&" ",p.text))),list2.length>8&&h("p",null,t("ownMore",{n:list2.length-8}))),SHOW=["idle","w\
+alk","writing","waiting","done","failed","asleep","party"];function Own({off:off2}){let s=useStore(),shelf=s.shelf,[found,setFound]=React.useState(null),[busy,setBusy]=React.useState(
+!1),[why,setWhy]=React.useState(""),[anim,setAnim]=React.useState("idle"),[over2,setOver]=React.useState(!1),[ask,setAsk]=React.useState(null),input=React.useRef(null),add=React.useRef(
+null),alive=React.useRef(!0);if(React.useEffect(()=>(alive.current=!0,()=>{alive.current=!1}),[]),!shelf)return null;let doing=async fn=>{setBusy(!0),setWhy("");try{let r2=await fn();
+alive.current&&setFound(r2||null)}catch(e2){alive.current&&setWhy(t("ownFull",{why:e2.message}))}alive.current&&setBusy(!1)},look=files=>{!files.length||busy||off2||(setAnim("idle"),
+doing(()=>shelf.look(files)))},save=id2=>{let a2=Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([shelf.bytes(id2)],{type:"application/zip"})),download:`${id2}\
+.mascot`});document.body.append(a2),a2.click(),a2.remove(),setTimeout(()=>URL.revokeObjectURL(a2.href),1e4)},drag=on=>e2=>{[...e2.dataTransfer?.types||[]].includes("Files")&&(e2.preventDefault(),
+e2.stopPropagation(),setOver(on&&!off2))},list2=s.packs.filter(p2=>p2.custom),p=found?.pack,errors=found?.problems.filter(x=>x.level==="error")||[],tips=found?.problems.filter(x=>x.
+level!=="error")||[],extras=p&&["wear","things","foods","secrets","scenes","acts"].filter(k=>found.mascot[{wear:"outfits",scenes:"together",acts:"tricks"}[k]||k]?.length),done=()=>{
+setFound(null),setWhy(""),add.current?.focus()};return h("section",{className:"pxm-own"},h("p",null,t("ownHelp")," ",h("a",{href:GUIDE,target:"_blank",rel:"noreferrer"},t("ownGuide"))),
+list2.map(x=>h("div",{key:x.id,className:"pxm-mine"},h(Portrait,{pack:x,wear:"plain",colour:"own",size:44}),h("span",null,h("b",null,s.nameOf(x.id)),x.by&&h("small",null,t("ownBy",
+{name:x.by}))),ask===x.id?h("div",{className:"pxm-sure-row",role:"alertdialog","aria-label":t("ownOutOf",{name:s.nameOf(x.id)})},h("div",null,t("ownSure",{name:s.nameOf(x.id)})),h(
+"div",{className:"pxm-row"},h("button",{type:"button",className:"pxm-risk",onClick:()=>{setAsk(null),doing(()=>shelf.remove(x.id))}},t("ownYes")),h("button",{type:"button",autoFocus:!0,
+onClick:()=>setAsk(null)},t("ownKeep")))):h("div",{className:"pxm-row"},h("button",{type:"button","aria-label":t("ownSaveOf",{name:s.nameOf(x.id)}),onClick:()=>save(x.id)},t("ownSa\
+ve")),h("button",{type:"button",disabled:off2||busy,"aria-label":t("ownOutOf",{name:s.nameOf(x.id)}),onClick:()=>setAsk(x.id)},t("ownOut"))))),list2.length>0&&shelf.ready&&!shelf.shared&&
+h("p",null,t("ownHere")),shelf.broken.map(x=>h("div",{key:x.file,className:"pxm-found"},h("b",null,t("ownBroken",{file:x.file})),h(Problems,{list:x.problems}),h("div",{className:"p\
+xm-row"},h("button",{type:"button",disabled:off2,onClick:()=>shelf.drop(x.file)},t("ownOut"))))),h("div",{className:`pxm-drop${over2?" pxm-over":""}`,onDragEnter:drag(!0),onDragOver:drag(
+!0),onDragLeave:e2=>!e2.currentTarget.contains(e2.relatedTarget)&&setOver(!1),onDrop:e2=>{drag(!1)(e2),look([...e2.dataTransfer.files])}},found?h("div",{className:"pxm-found",role:"\
+group","aria-label":p?p.name:t("ownBad")},p?h(React.Fragment,null,h("div",{className:"pxm-meet"},h("div",{className:"pxm-meet-pic"},h(Alive,{pack:p,anim,size:150})),h("div",null,h(
+"b",null,p.name),p.by&&h("small",null,t("ownBy",{name:p.by})),found.from!=="mascot"&&h("small",null,t(`ownFrom_${found.from}`)),p.about&&h("p",null,p.about),h("p",null,t(p.drawn.length===
+1?"ownHasOne":"ownHas",{n:p.drawn.length})),extras.length>0&&h("p",null,t("ownExtras",{list:extras.map(k=>t(`ownN_${k}`)).join(", ")})))),h("div",{className:"pxm-row",role:"group",
+"aria-label":t("ownShow")},SHOW.map(k=>h("button",{key:k,type:"button","aria-pressed":anim===k,onClick:()=>setAnim(k)},t(`ownShow_${k}`)))),tips.length>0&&h("div",null,t("ownTips"),
+h(Problems,{list:tips})),found.old&&h("p",null,t("ownInsteadHelp",{name:s.nameOf(p.id)})),h("div",{className:"pxm-row"},h("button",{type:"button",className:"pxm-go",autoFocus:!0,disabled:busy,
+onClick:()=>doing(()=>shelf.keep(found))},found.old?t("ownInstead",{name:s.nameOf(p.id)}):t("ownIn",{name:p.name})),h("button",{type:"button",onClick:done},t("ownNo")))):h(React.Fragment,
+null,h("b",null,t("ownBad")),h("p",null,t("ownBadHelp")),h(Problems,{list:errors}),h("div",{className:"pxm-row"},h("button",{type:"button",onClick:()=>input.current.click()},t("own\
+Add")),h("button",{type:"button",autoFocus:!0,onClick:done},t("close"))))):h(React.Fragment,null,h("button",{ref:add,type:"button",disabled:off2||busy,onClick:()=>input.current.click()},
+t("ownAdd")),h("small",{className:"pxm-tip"},t(busy?"ownLooking":"ownDrop"))),why&&h("p",{role:"alert"},why),h("input",{ref:input,type:"file",hidden:!0,multiple:!0,accept:".mascot,\
+.zip,.json,.png,.webp",onChange:e2=>{let l=[...e2.target.files];e2.target.value="",look(l)}})))}return Own}var CREDITS="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md",SIZES2={small:.5,medium:.75,large:1,huge:1.5};function createSettings(kit2){let{React,h,t,useStore,Portrait,
+Arrivals,Field,Switch,OneOf,Slide,Level,groups}=kit2,Own=createOwn(kit2);function Map2({off:off2}){let s=useStore(),on=s.settings.places,here=s.settings.pets.map(id2=>s.pack(id2)),
+left=[...here],sits={};for(let id2 of["ceiling","cards","chat","box","sidebar","floor"]){if(!on.includes(id2))continue;let i=left.findIndex(p=>id2==="ceiling"?p.hang:["chat","cards"].
+includes(id2)?p.moves.fly:!0);i>=0&&(sits[id2]=left.splice(i,1)[0])}return h("div",{className:"pxm-map",role:"group","aria-label":t("places")},h("i",{className:"pxm-map-side"}),s.places.
+map(({id:id2})=>{let p=sits[id2],last=on.length===1&&on[0]===id2;return h("button",{key:id2,type:"button",className:`pxm-at-${id2}`,disabled:off2,"aria-disabled":last||void 0,"aria\
+-label":t(`place_${id2}`),"aria-pressed":on.includes(id2),title:t(last?"lastPlace":`place_${id2}`),onClick:()=>!last&&s.set({places:on.includes(id2)?on.filter(x=>x!==id2):[...on,id2]})},
+p&&h(Portrait,{pack:p,wear:s.wears(p),colour:s.save.pets[p.id].colour,pad:10,k:.75,hangs:id2==="ceiling"}),h("span",null,t(`map_${id2}`)))}))}function Again({off:off2}){let s=useStore(),
+[ask,setAsk]=React.useState(null),name=id2=>id2==="all"?t("againAll"):s.nameOf(id2);return h(Field,{label:t("sAgain"),help:t("againHelp"),tall:!0},ask?h("div",{className:"pxm-sure",
+role:"alertdialog","aria-label":t("sAgain")},h("b",null,t(ask==="all"?"againSureAll":"againSure",{name:name(ask)})),h("div",{className:"pxm-row"},h("button",{type:"button",className:"\
+pxm-risk",onClick:()=>{s.restart(ask==="all"?void 0:ask),setAsk(null)}},t("againYes")),h("button",{type:"button",autoFocus:!0,onClick:()=>setAsk(null)},t("againNo")))):h("div",{className:"\
+pxm-row"},[...s.packs.filter(p=>s.met.includes(p.id)).map(p=>p.id),"all"].map(id2=>h("button",{key:id2,type:"button",disabled:off2,onClick:()=>setAsk(id2)},name(id2)))))}function Group({
+id:id2,title,sum,children}){let ref=React.useRef(null);return useStore(),React.useEffect(()=>{groups.goto===id2&&(groups.goto=null,ref.current.scrollIntoView({block:"start"}),ref.current.
+firstChild.focus({preventScroll:!0}))}),h("details",{ref,className:"pxm-group",open:groups.open.has(id2),onToggle:e2=>{e2.target===e2.currentTarget&&groups.open[e2.target.open?"add":
+"delete"](id2)}},h("summary",null,h("b",null,title),sum&&h("small",null,sum)),h("div",{className:"pxm-set"},children))}return function({pack}){let s=useStore(),v=s.settings,off2=!s.
+writable,model=pack||s.pack(v.pets[0])||s.packs[0],own2=s.packs.filter(p=>p.custom).length,pick=(k,label,name=x=>t(`${k}_${x}`),help)=>h(OneOf,{label,help,off:off2,now:v[k],list:CHOICES[k].
+map(x=>[x,name(x)]),set:x=>s.set({[k]:x})}),tick=(k,label,help)=>h(Switch,{label,help,off:off2,on:v[k],set:x=>s.set({[k]:x})}),slide=(k,label,max,help)=>h(Slide,{label,help,off:off2,
+max,now:v[k],set:x=>s.set({[k]:x})}),minutesOr=x=>x?t("min",{n:x}):t("never");return h(React.Fragment,null,h("section",null,h("h3",null,t("size")),h("div",{className:"pxm-sizes",role:"\
+group","aria-label":t("size")},CHOICES.size.map(x=>h("button",{key:x,type:"button",className:"pxm-item",disabled:off2,"aria-pressed":v.size===x,onClick:()=>s.set({size:x})},h(Portrait,
+{pack:model,wear:s.wears(model),colour:s.save.pets[model.id].colour,pad:10,k:SIZES2[x]}),t(`size_${x}`))))),h("section",null,h("h3",null,t("places")),h("p",null,t("placesHelp")),h(
+Map2,{off:off2})),h("div",{className:"pxm-groups"},h(Group,{id:"who",title:t("sWho"),sum:t("sumWho",{n:v.pets.length,all:s.packs.length})},h(Arrivals,{off:off2})),h(Group,{id:"own",
+title:t("sOwn"),sum:own2?String(own2):t("sumOwn")},h(Own,{off:off2})),h(Group,{id:"move",title:t("sPlace"),sum:t("sumMove",{much:t(`wander_${v.wander}`).toLowerCase()})},pick("wand\
+er",t("wander")),pick("side",t("side"),void 0,t("sideHelp")),h(Field,{label:t("forget"),help:t("forgetHelp")},h("button",{type:"button",onClick:()=>s.goHome()},t("forgetDo")))),h(Group,
+{id:"does",title:t("sLook"),sum:t("sumLook",{often:t(`surprises_${v.surprises}`).toLowerCase()})},pick("surprises",t("surprisesOften")),slide("things",t("things"),8,t("thingsHelp")),
+pick("tidy",t("tidy"),minutesOr),slide("helpers",t("helpers"),8),pick("sleep",t("sleep"),minutesOr),tick("bubbles",t("bubbles")),tick("eyes",t("eyes")),tick("through",t("through"),
+t("throughHelp")),tick("shake",t("shake"),t("shakeHelp"))),h(Group,{id:"calm",title:t("sQuiet"),sum:t("sumQuiet",{quiet:t(`quiet_${v.quiet}`).toLowerCase(),sound:v.sound&&v.volume?
+v.volume:t("quiet_off").toLowerCase()})},h(Field,{label:t("sound"),help:t("soundHelp")},h(Level,{off:off2}),h("output",null,v.sound?v.volume:0)),pick("quiet",t("quiet")),tick("quie\
+tTyping",t("quietTyping")),h(Field,{label:t("quietHours"),help:t("quietHoursHelp"),tall:!0},h("div",{className:"pxm-row"},["quietFrom","quietTo"].map(k=>h("label",{key:k,className:"\
+pxm-time"},t(k==="quietFrom"?"from":"to"),h("input",{type:"time",disabled:off2,"aria-label":`${t("quietHours")}: ${t(k==="quietFrom"?"from":"to")}`,value:v[k],onChange:e2=>s.set({[k]:e2.
+target.value})})))))),h(Group,{id:"game",title:t("sGame"),sum:t(v.unlocked?"sumOpen":"sumEarn")},tick("season",t("season")),tick("snacks",t("earn")),tick("hunger",t("hunger")),tick(
+"unlocked",t("unlocked"),t("unlockedHelp"))),h(Group,{id:"panel",title:t("sPanel"),sum:t(`panel_${v.panel}`)},pick("panel",t("panel"),void 0,t("panelHelp")),h(Field,{label:t("reset"),
+help:t("resetHelp")},h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},t("resetDo"))),h(Again,{off:off2})),h(Group,{id:"credits",title:t("sCredits")},...s.packs.map(p=>(p.
+basedOn||p.inspiredBy)&&h("p",{key:p.id},[p.basedOn&&t("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&t("inspiredBy",{name:p.name,what:p.inspiredBy})].filter(Boolean).join(" "))),
+h("p",null,t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},t("creditsAll"))))))}}var DOT=3,GROUND2=12,UNIT=2,LAND={winter:{far:"#a5d0e4",near:"#7fb8a4",tree:"#3f7f63",cap:"#ffffff",top:"#ffffff",low:"#dcebf5",dots:"#c5dcec"},spring:{far:"#a9d6cf",near:"#86c48a",
+tree:"#4d9a5c",cap:"#f6b9cf",top:"#a4d67a",low:"#8cc466",dots:"#fdf0f5"},summer:{far:"#9fd0c9",near:"#6fb36f",tree:"#3c8a4c",cap:"#5aa85c",top:"#93cb62",low:"#7bb851",dots:"#ffe27a"},
+autumn:{far:"#d9c3a8",near:"#c99a5e",tree:"#b4602f",cap:"#e08a3a",top:"#d8b36a",low:"#c79c54",dots:"#b4602f"}},NIGHT={winter:{far:"#2e2856",near:"#251f47",tree:"#173336",cap:"#e4e8\
+ff",top:"#c9d0f2",low:"#aab3df",dots:"#e4e8ff"},spring:{far:"#2e2856",near:"#24303f",tree:"#1d4038",cap:"#8d6a94",top:"#3f6a4c",low:"#345a42",dots:"#b9a3cc"},summer:{far:"#2e2856",
+near:"#213245",tree:"#173a34",cap:"#255244",top:"#386447",low:"#2e553d",dots:"#d9cf7a"},autumn:{far:"#35284f",near:"#3b2a3f",tree:"#58301f",cap:"#8a5230",top:"#6b5237",low:"#5a442f",
+dots:"#a5683a"}},seasonOf=d=>isWinter(d)?"winter":["spring","summer","autumn"][Math.floor((d.getMonth()-2)/3)];function landscape(canvas,dark,season){let w=canvas.width=Math.ceil(canvas.
+clientWidth/DOT)||1,hi=canvas.height=Math.ceil(canvas.clientHeight/DOT)||1,c=(dark?NIGHT:LAND)[season],base=hi-GROUND2,x=canvas.getContext("2d"),box=(colour2,a2,b,wide2,tall)=>{x.fillStyle=
+colour2,x.fillRect(Math.round(a2),Math.round(b),wide2,tall)},sky=dark?["#1d1a3a","#251f49","#2f2858","#3b3263"]:["#8ec5ec","#a3d0ef","#b9dcf3","#cfe8f7"];if(sky.forEach((s,i)=>box(
+s,0,base*i/sky.length,w,hi)),dark){for(let i=0;i<w/4;i++)box(i%5?"#8d86c9":"#ffffff",i*37%w,i*23%(base*.66),1,1);let mx=Math.round(w*.7);for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++)
+i*i+j*j<30&&(i-3)**2+(j+2)**2>20&&box("#ffe9b0",mx+i,19+j,1,1)}else for(let[a2,b]of[[.39,12],[.1,27],[.8,24]])box("#ffffff",w*a2,b,16,4),box("#ffffff",w*a2+4,b-3,8,3);let hill2=(colour2,up,high,long,off2)=>{
+for(let i=0;i<w;i++){let y=Math.round(base-up-high*(.5+.5*Math.sin((i+off2)/long))-2*Math.sin((i+off2)/5));box(colour2,i,y,1,hi-y)}};hill2(c.far,9,8,17,4),hill2(c.near,2,7,11,60);for(let[
+a2,b]of[[14,8],[24,11],[w-16,9]]){for(let i=0;i<9;i++)box(c.tree,a2-(i>>1),base-b+i,1+2*(i>>1),1);box(c.cap,a2-1,base-b+2,3,1),box(c.cap,a2-3,base-b+6,7,1)}box(c.top,0,base,w,GROUND2),
+box(c.low,0,base+5,w,GROUND2);for(let i=0;i<w/5;i++)box(c.dots,i*29%w,base+2+i%9,season==="winter"?2:1,1)}function createStage({React,h,t,cue}){function useDark(ref){let[dark,set]=React.
+useState(!1);return React.useEffect(()=>{let dot=document.createElement("canvas");dot.width=dot.height=1;let x=dot.getContext("2d",{willReadFrequently:!0}),later=0,read4=()=>{if(!ref.
+current)return;x.fillStyle=getComputedStyle(ref.current).color,x.fillRect(0,0,1,1);let[r2,g,b]=x.getImageData(0,0,1,1).data;set(r2*.3+g*.6+b*.1>128)},look=()=>{clearTimeout(later),
+later=setTimeout(read4,60)};read4();let see=new MutationObserver(look),media=matchMedia("(prefers-color-scheme: dark)");for(let e2 of[document.documentElement,document.body])see.observe(
+e2,{attributes:!0});return media.addEventListener("change",look),()=>{clearTimeout(later),see.disconnect(),media.removeEventListener("change",look)}},[]),dark}function Landscape(){
+let ref=React.useRef(null),dark=useDark(ref);return React.useEffect(()=>{let draw2=()=>ref.current&&landscape(ref.current,dark,seasonOf(new Date)),see=new ResizeObserver(draw2);return see.
+observe(ref.current),draw2(),()=>see.disconnect()},[dark]),h("canvas",{ref,className:"pxm-land","aria-hidden":!0})}function Actor({pack,wear,colour:colour2}){let ref=React.useRef(null),
+now2=React.useRef(null),still=React.useMemo(()=>matchMedia("(prefers-reduced-motion: reduce)").matches,[]),idle=()=>{let l=pack.states.idle;return{id:Math.random()<.7?l[0]:one(l),f:0,
+opts:{}}};return now2.current?.pack!==pack.id&&(now2.current={pack:pack.id,seen:cue.n,...idle()}),React.useEffect(()=>{let dress=pack.dress(wear,colour2),timer=0,show2=()=>{let m=now2.
+current,own2=m.opts.wear?pack.dress(m.opts.wear,colour2):dress,long=pack.total(m.id);paint(ref.current,pack.W,pack.H,pack.draw(m.id,Math.min(m.f,long-1),{...own2,...m.opts,cycles:1}))},
+step2=()=>{if(!ref.current)return;let m=now2.current;cue.n!==m.seen?(m.seen=cue.n,cue.pet===pack.id&&pack.anims[cue.id]&&Object.assign(m,{id:cue.id,opts:cue.opts,f:cue.opts.skip?pack.
+intro(cue.id):0,asked:!0}),still&&(m.f=Math.floor(pack.total(m.id)*.55))):still?m.asked&&Object.assign(m,idle(),{asked:!1}):!document.hidden&&++m.f>=pack.total(m.id)&&Object.assign(
+m,idle(),{asked:!1}),show2(),timer=setTimeout(step2,still?m.asked?1800:400:1e3/pack.fps(m.id))};return show2(),timer=setTimeout(step2,1e3/pack.fps(now2.current.id)),()=>clearTimeout(
+timer)},[pack,wear,colour2]),h("canvas",{ref,className:"pxm-pic pxm-actor","aria-hidden":!0,style:{width:pack.W*UNIT,height:pack.H*UNIT,marginLeft:-pack.feet.x*UNIT,bottom:`calc(va\
+r(--pxm-ground) - ${(pack.H-pack.feet.y)*UNIT}px)`}})}function Stage({pack,wear,colour:colour2,onPoke,name,children}){return h("div",{className:"pxm-stage"},h("div",{className:"pxm\
+-scene"},h(Landscape),pack&&h(Actor,{pack,wear,colour:colour2}),pack&&onPoke&&h("button",{type:"button",className:"pxm-poke","aria-label":t("poke",{name}),style:{width:(pack.body.w+
+8)*UNIT,height:(pack.body.h+6)*UNIT},onClick:onPoke})),children)}return Stage}var WORDS2={found:"You found a secret: {name}",badge:"Achievement: {name}",snack:"I got a snack: {name}",level:"Level {n}!",levelCoins:"Level {n}! Coins for you: {coins}",coin:"A c\
 oin",coinToday:"Your coin for today",coinFound:"Look what I found!",seasonNew:"New for the season: {what}",rewardNew:"A present for you: {what}",coins:"Coins: {n}",coinsHelp:"Every\
  new level brings a coin, and so does every day you see them. Now and then one of them finds one. The rarer something is, the more it costs. Season clothes are free once their seas\
-on is here.",buyFor:"Buy {name} for {n}",buySure:"Buy?",short:"{n} more to go",free_newyear:"Free at New Year",free_valentine:"Free on Valentine's",free_spring:"Free in spring",free_easter:"\
+on is here.",buyFor:"Buy {name} for {n}",buy:"Buy",short:"{n} coins short",free_newyear:"Free at New Year",free_valentine:"Free on Valentine's",free_spring:"Free in spring",free_easter:"\
 Free at Easter",free_summer:"Free in summer",free_autumn:"Free in autumn",free_halloween:"Free at Halloween",free_christmas:"Free at Christmas",free_winter:"Free in winter",needsYou:"\
-A chat needs you",open:"Open {name}'s panel",ball:"Ball",care:"Care",finds:"Finds",looks:"Looks",settings:"Settings",close:"Close",name:"Name",levelLine:"Level {n}, {pct}% to the n\
-ext",topLevel:"Level {n}, as high as it goes",snacks:"Snacks",snacksHelp:"Finished answers earn snacks of the kinds you have. Nobody ever starves: a mascot that has not eaten for a\
- while only daydreams about food.",left:"{n} left",atLevel:"Level {n}",together:"Do something",playBall:"Play ball",ballAway:"Put the ball away",bring:"Bring me something",trick:"S\
-how a trick",room:"There is room for one more!",first:"Who moves in first?",firstHelp:"The others follow later, once you know each other better.",more:"Somebody new can move in",moreHelp:"\
-Pick who comes next.",sooner:"Somebody new",soonerHelp:"Moves in for free when your mascots have {of} levels together. Now: {n}. Or right away, for coins.",take:"Take {name}",later:"\
-Later",special:"Special moves",everybody:"All together",all_party:"Have a party",all_heroes:"Heroes, assemble",all_race:"Run a race",all_snow:"Snowball fight",all_chase:"Chase some\
-body",all_wake:"Wake a sleeper",all_fish:"Steal a fish",all_ice:"Slide on the ice",all_lullaby:"Sing a lullaby",all_tower:"Build a tower",all_campfire:"Light a campfire",all_fountain:"\
-Ride the fountain",all_bath:"Share a hot bath",all_ride:"Give a ride",all_hat:"Swap a hat",all_tongue:"Snatch a snack",all_revenge:"Get even",all_hide:"Hide and seek",all_goal:"Pla\
-y football",all_copy:"Copycat",all_band:"Start a band",all_carol:"Sing a carol",all_story:"Tell a scary story",all_photo:"Take a group photo",all_yawn:"Pass on a yawn",all_share:"S\
-hare something",all_sit:"Sit together",all_huff:"Have a sulk",all_block:"Stand in the way",all_unplug:"Pull the plug",all_soak:"Rain on somebody",all_shock:"Give a small shock",all_behind:"\
-Tap and hide",all_shove:"Shove somebody along",all_steal:"Steal the show",friendsWith:"Friends with {names}.",rivalsWith:"Not on speaking terms with {names}.",noTies:"Nobody is a f\
-riend or a rival yet. That comes with what they do together.",hush:"Quiet for now",unhush:"End quiet",stats:"Fed {fed} times, played {played} times, days in a row: {days}",peckish:"\
-Could eat something",content:"Well fed",secrets:"Secrets",secretsHelp:"They happen on their own, or when you do something clever. Click one you have found to see it again, or untic\
-k it so that it only plays when you ask.",byItself:"By itself",byItselfOf:"{name} plays by itself",unknown:"???",replay:"Show {name} again",needsWear:"Wear {name}",achievements:"Ac\
-hievements",achievementsHelp:"Each one gives a little experience.",reached:"Reached",progressOf:"{n} of {all}",finds_got:"{s} secrets and {a} achievements",wardrobe:"Outfits",rarity_common:"\
-Common",rarity_uncommon:"Uncommon",rarity_rare:"Rare",rarity_epic:"Epic",rarity_legendary:"Legendary",wear_head:"On the head",wear_neck:"Round the neck",wear_hand:"In the hand",wear_full:"\
-Costumes",colours:"Colours",hiddenNow:"Quiet mode is hiding them right now.",sWho:"Mascots",sOwn:"Your own mascots",ownHelp:"Add one that somebody made, or make one yourself: a pic\
-ture with a few animations and a list of what it can do. No programming.",ownAdd:"Add a mascot",ownDrop:"or drop its file here: a .mascot, a Codex pet, or a sheet from Aseprite wit\
-h its JSON",ownGuide:"How to make one",ownLooking:"Looking at it...",ownBy:"by {name}",ownFrom_codex:"From a Codex pet",ownFrom_aseprite:"From Aseprite",ownHas:"Drawn: {n} animatio\
-ns. The rest is played with those.",ownHasOne:"Drawn: 1 animation. The rest is played with it.",ownExtras:"Brings {list}.",ownN_wear:"outfits",ownN_things:"things",ownN_foods:"snac\
-ks",ownN_secrets:"secrets",ownN_scenes:"scenes with the others",ownN_acts:"special moves",ownShow:"Show",ownShow_idle:"Standing",ownShow_walk:"Walking",ownShow_writing:"Working",ownShow_waiting:"\
-Needs you",ownShow_done:"Finished",ownShow_failed:"Went wrong",ownShow_asleep:"Sleeping",ownShow_party:"Dancing",ownIn:"Let {name} move in",ownInstead:"Replace {name}",ownInsteadHelp:"\
-{name} is here already. The new one keeps its level, snacks and secrets.",ownNo:"Not now",ownBad:"This one can’t move in yet",ownBadHelp:"Fix this in the file, then drop it here \
-again:",ownTips:"It works. Something could be better:",ownMore:"And {n} more.",ownFull:"It couldn’t be kept: {why}",ownHere:"Kept in this browser only. Save it as a file to use i\
-t somewhere else.",ownSave:"Save as file",ownSaveOf:"Save {name} as a file",ownOut:"Remove",ownOutOf:"Remove {name}",ownSure:"Remove {name}? Its level and secrets are kept in case \
-it comes back, the file is not.",ownYes:"Yes, remove",ownKeep:"Keep it",ownBroken:"{file} is kept, but can’t be used:",sPlace:"Where and how much",sThings:"Things and helpers",sQuiet:"\
-Quiet",sSound:"Sound",soundOn:"Turn sound on",soundOff:"Turn sound off",sound:"Sounds, like an old handheld",soundHelp:"One at a time, and never while you type, in quiet mode or wh\
-en you are in another window.",volume:"Volume",sLook:"Behaviour",size:"Size",size_small:"Small",size_medium:"Medium",size_large:"Large",size_huge:"Huge",places:"Where they may go",
-place_box:"Message box",place_floor:"Bottom of the window",place_sidebar:"Sidebar",place_chat:"Your messages in the chat",place_cards:"Cards on the start page and in the sidebar",place_ceiling:"\
-Under the title bar (only those who can hang)",placesHelp:"Messages and cards are high up: only those who can fly get there by themselves, but you can put anybody there.",wander:"H\
-ow much they wander",wander_none:"Stay put",wander_little:"A little",wander_some:"Some",wander_lots:"Everywhere",side:"Home side",side_auto:"Automatic",side_left:"Left",side_middle:"\
-Middle",side_right:"Right",sideHelp:"Drag a mascot to give it its own spot.",things:"Things they may leave around",thingsHelp:"All mascots together.",shake:"Shake the window when s\
-omething heavy lands",shakeHelp:"And it throws everybody in the air, not only those beside it.",panel:"Open this panel",panel_side:"In the sidebar",panel_window:"As a small window",
-panelHelp:"Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their secrets",tidy:"Tidy things up after",helpers:"\
-Helpers shown for subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"Sometimes",surprises_often:"\
-Often",quiet:"Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Peek over the edge",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"Quiet hours",
-quietHoursHelp:"They peek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Eyes follow the pointer",through:"Clicks go through them",throughHelp:"\
-You can still open this from Plugins.",season:"Dress for the season",unlocked:"Open every mascot, outfit, colour and snack now",hunger:"Get peckish now and then",earn:"Earn snacks",
-sleep:"Fall asleep after",reset:"Reset settings",sAgain:"Start over",againHelp:"Wipes level, snacks, outfits, secrets and achievements. Names and settings stay. Starting over with \
-all of them also empties the purse and lets you choose your first one again.",againAll:"All of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start \
-over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep everything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owne\
-r}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"\
-All credits",forget:"Send them back to their home spot"},say=(k,v={})=>(WORDS2[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var GUIDE="https://dumiflex.github.io/pixel-mascots/make.html",CREDITS="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md",TABS=["care","finds","looks","settings"];function createUi(React,store,marks,start){
-let h=React.createElement,t=say,useStore=()=>{let[,set]=React.useState(0);return React.useEffect(()=>store.subscribe(()=>set(n=>n+1)),[]),store};function Pic({data,max}){let ref=React.
-useRef(null);React.useEffect(()=>{paint(ref.current,data.w,data.h,data.px)},[data]);let k=Math.max(1,Math.floor(max/Math.max(data.w,data.h)*2)/2);return h("canvas",{ref,className:"\
-pxm-pic","aria-hidden":!0,style:{width:data.w*k,height:data.h*k}})}function Portrait({pack,anim,wear,colour:colour2,size:size2=64}){let data=React.useMemo(()=>{let id2=anim||pack.states.
-idle[0],o=pack.dress(wear,colour2),f=Math.floor(pack.total(id2)*.55),full=pack.draw(id2,f,o),w=Math.min(pack.W,pack.body.w+22),tall=Math.min(pack.feet.y+2,pack.body.h+22),x0=Math.max(
-0,Math.min(pack.W-w,Math.round(pack.feet.x-w/2))),y0=pack.feet.y+2-tall,px=[];for(let y=0;y<tall;y++)for(let x=0;x<w;x++)px.push(full[(y+y0)*pack.W+x+x0]);return{w,h:tall,px}},[pack,
-anim,wear,colour2]);return h(Pic,{data,max:size2})}function Thing({pack,id:id2}){let data=React.useMemo(()=>pack.thing(id2,0),[pack,id2]);return h(Pic,{data,max:40})}let Tier=({thing})=>{
-let r2=rarityOf(thing),{colour:colour2,ink:ink2}=RARITY[r2];return h("span",{className:"pxm-tier",style:{background:colour2,color:ink2}},t(`rarity_${r2}`))},Coins=({n})=>h("span",{
-className:"pxm-price"},h("img",{src:coinIcon,alt:"",width:16,height:16}),n),Price=({thing,sure})=>{let s=useStore(),n=priceOf(thing);return h(React.Fragment,null,sure?h("span",{className:"\
-pxm-price pxm-sure"},t("buySure"),h(Coins,{n})):h(Coins,{n}),thing.season&&h("small",null,t(`free_${thing.season}`)),!sure&&n>s.coins&&h("small",null,t("short",{n:n-s.coins})))};function useShop(pack,kind,then){
-let s=useStore(),[ask,setAsk]=React.useState(null);return x=>{let open2=bought(kind,x,s.save.pets[pack.id],s.settings);if(open2)return{open:open2};let key=`${kind}:${x.id}`,sure=ask===
-key;return{open:open2,price:h(Price,{thing:x,sure}),props:{disabled:!s.writable||priceOf(x)>s.coins,"aria-label":`${t("buyFor",{name:x.name,n:priceOf(x)})}${sure?`. ${t("buySure")}`:
-""}`,onBlur:()=>setAsk(null),onClick:()=>{if(!sure)return setAsk(key);setAsk(null),s.buy(pack.id,kind,x.id)&&then?.(x)}}}}}function Alive({pack,anim,size:size2}){let[f,set]=React.useState(
-0),id2=pack.states[anim]?.[0]||(pack.anims[anim]?anim:pack.states.idle[0]),still=React.useMemo(()=>matchMedia("(prefers-reduced-motion: reduce)").matches,[]);React.useEffect(()=>{if(still)
-return;let go=setInterval(()=>set(n=>n+1),1e3/pack.fps(id2));return()=>clearInterval(go)},[pack,id2]);let data=React.useMemo(()=>{let w=Math.min(pack.W,pack.body.w+34),tall=Math.min(
-pack.feet.y+3,pack.body.h+26),x0=Math.max(0,Math.min(pack.W-w,Math.round(pack.feet.x-w/2))),y0=pack.feet.y+3-tall,full=pack.draw(id2,f%pack.total(id2),{...pack.dress(pack.wear[0].id,
-pack.colours[0]?.id),cycles:1e6}),px=[];for(let y=0;y<tall;y++)for(let x=0;x<w;x++)px.push(full[(y+y0)*pack.W+x+x0]);return{w,h:tall,px}},[pack,id2,f]);return h(Pic,{data,max:size2})}
-function Choose({size:size2=84,coins=!1}){let s=useStore(),[on,setOn]=React.useState(null);if(coins?!s.roomPrice:!s.room)return null;let first=!s.met.length,word2=first?"first":coins?
-"sooner":"more";return h("section",{className:"pxm-choose"},h("h3",null,t(word2)),h("p",{style:{marginBottom:10}},t(`${word2}Help`,s.next)),h("div",{className:"pxm-grid"},s.packs.filter(
-p=>!s.met.includes(p.id)).map(p=>h("button",{key:p.id,type:"button",className:"pxm-card",disabled:!s.writable||s.roomPrice>s.coins,"aria-label":s.roomPrice?t("buyFor",{name:p.name,
-n:s.roomPrice}):t("take",{name:p.name}),onClick:()=>s.choose(p.id),onMouseEnter:()=>setOn(p.id),onMouseLeave:()=>setOn(null),onFocus:()=>setOn(p.id),onBlur:()=>setOn(null)},h(Alive,
-{pack:p,anim:on===p.id?"party":"idle",size:size2}),h("b",null,p.name),h("small",null,p.about),s.roomPrice>0&&h(Coins,{n:s.roomPrice}),s.roomPrice>s.coins&&h("small",null,t("short",
-{n:s.roomPrice-s.coins}))))))}let Problems=({list:list2})=>h(React.Fragment,null,h("ul",{className:"pxm-problems"},list2.slice(0,8).map((p,i)=>h("li",{key:i},p.at&&h("code",null,p.
-at),p.at&&" ",p.text))),list2.length>8&&h("p",null,t("ownMore",{n:list2.length-8}))),SHOW=["idle","walk","writing","waiting","done","failed","asleep","party"];function Own({off:off2}){
-let s=useStore(),shelf=s.shelf,[found,setFound]=React.useState(null),[busy,setBusy]=React.useState(!1),[why,setWhy]=React.useState(""),[anim,setAnim]=React.useState("idle"),[over2,
-setOver]=React.useState(!1),[ask,setAsk]=React.useState(null),input=React.useRef(null),add=React.useRef(null),alive=React.useRef(!0);if(React.useEffect(()=>(alive.current=!0,()=>{alive.
-current=!1}),[]),!shelf)return null;let doing=async fn=>{setBusy(!0),setWhy("");try{let r2=await fn();alive.current&&setFound(r2||null)}catch(e2){alive.current&&setWhy(t("ownFull",
-{why:e2.message}))}alive.current&&setBusy(!1)},look=files=>{!files.length||busy||off2||(setAnim("idle"),doing(()=>shelf.look(files)))},save=id2=>{let a2=Object.assign(document.createElement(
-"a"),{href:URL.createObjectURL(new Blob([shelf.bytes(id2)],{type:"application/zip"})),download:`${id2}.mascot`});document.body.append(a2),a2.click(),a2.remove(),setTimeout(()=>URL.
-revokeObjectURL(a2.href),1e4)},drag=on=>e2=>{[...e2.dataTransfer?.types||[]].includes("Files")&&(e2.preventDefault(),e2.stopPropagation(),setOver(on&&!off2))},list2=s.packs.filter(
-p2=>p2.custom),p=found?.pack,errors=found?.problems.filter(x=>x.level==="error")||[],tips=found?.problems.filter(x=>x.level!=="error")||[],extras=p&&["wear","things","foods","secre\
-ts","scenes","acts"].filter(k=>found.mascot[{wear:"outfits",scenes:"together",acts:"tricks"}[k]||k]?.length),done=()=>{setFound(null),setWhy(""),add.current?.focus()};return h("sec\
-tion",{className:"pxm-own"},h("h3",null,t("sOwn")),h("p",null,t("ownHelp")," ",h("a",{href:GUIDE,target:"_blank",rel:"noreferrer"},t("ownGuide"))),list2.map(x=>h("div",{key:x.id,className:"\
-pxm-mine"},h(Portrait,{pack:x,wear:"plain",colour:"own",size:44}),h("span",null,h("b",null,s.nameOf(x.id)),x.by&&h("small",null,t("ownBy",{name:x.by}))),ask===x.id?h("div",{className:"\
-pxm-sure-row",role:"alertdialog","aria-label":t("ownOutOf",{name:s.nameOf(x.id)})},h("div",null,t("ownSure",{name:s.nameOf(x.id)})),h("div",{className:"pxm-row"},h("button",{type:"\
-button",className:"pxm-risk",onClick:()=>{setAsk(null),doing(()=>shelf.remove(x.id))}},t("ownYes")),h("button",{type:"button",autoFocus:!0,onClick:()=>setAsk(null)},t("ownKeep")))):
-h("div",{className:"pxm-row"},h("button",{type:"button","aria-label":t("ownSaveOf",{name:s.nameOf(x.id)}),onClick:()=>save(x.id)},t("ownSave")),h("button",{type:"button",disabled:off2||
-busy,"aria-label":t("ownOutOf",{name:s.nameOf(x.id)}),onClick:()=>setAsk(x.id)},t("ownOut"))))),list2.length>0&&shelf.ready&&!shelf.shared&&h("p",null,t("ownHere")),shelf.broken.map(
-x=>h("div",{key:x.file,className:"pxm-found"},h("b",null,t("ownBroken",{file:x.file})),h(Problems,{list:x.problems}),h("div",{className:"pxm-row"},h("button",{type:"button",disabled:off2,
-onClick:()=>shelf.drop(x.file)},t("ownOut"))))),h("div",{className:`pxm-drop${over2?" pxm-over":""}`,onDragEnter:drag(!0),onDragOver:drag(!0),onDragLeave:e2=>!e2.currentTarget.contains(
-e2.relatedTarget)&&setOver(!1),onDrop:e2=>{drag(!1)(e2),look([...e2.dataTransfer.files])}},found?h("div",{className:"pxm-found",role:"group","aria-label":p?p.name:t("ownBad")},p?h(
-React.Fragment,null,h("div",{className:"pxm-meet"},h("div",{className:"pxm-stage"},h(Alive,{pack:p,anim,size:150})),h("div",null,h("b",null,p.name),p.by&&h("small",null,t("ownBy",{
-name:p.by})),found.from!=="mascot"&&h("small",null,t(`ownFrom_${found.from}`)),p.about&&h("p",null,p.about),h("p",null,t(p.drawn.length===1?"ownHasOne":"ownHas",{n:p.drawn.length})),
-extras.length>0&&h("p",null,t("ownExtras",{list:extras.map(k=>t(`ownN_${k}`)).join(", ")})))),h("div",{className:"pxm-row",role:"group","aria-label":t("ownShow")},SHOW.map(k=>h("bu\
-tton",{key:k,type:"button","aria-pressed":anim===k,onClick:()=>setAnim(k)},t(`ownShow_${k}`)))),tips.length>0&&h("div",null,t("ownTips"),h(Problems,{list:tips})),found.old&&h("p",null,
-t("ownInsteadHelp",{name:s.nameOf(p.id)})),h("div",{className:"pxm-row"},h("button",{type:"button",className:"pxm-go",autoFocus:!0,disabled:busy,onClick:()=>doing(()=>shelf.keep(found))},
-found.old?t("ownInstead",{name:s.nameOf(p.id)}):t("ownIn",{name:p.name})),h("button",{type:"button",onClick:done},t("ownNo")))):h(React.Fragment,null,h("b",null,t("ownBad")),h("p",
-null,t("ownBadHelp")),h(Problems,{list:errors}),h("div",{className:"pxm-row"},h("button",{type:"button",onClick:()=>input.current.click()},t("ownAdd")),h("button",{type:"button",autoFocus:!0,
-onClick:done},t("close"))))):h(React.Fragment,null,h("button",{ref:add,type:"button",disabled:off2||busy,onClick:()=>input.current.click()},t("ownAdd")),h("small",{className:"pxm-t\
-ip"},t(busy?"ownLooking":"ownDrop"))),why&&h("p",{role:"alert"},why),h("input",{ref:input,type:"file",hidden:!0,multiple:!0,accept:".mascot,.zip,.json,.png,.webp",onChange:e2=>{let l=[
-...e2.target.files];e2.target.value="",look(l)}})))}function Ties({pack}){let s=useStore(),l=s.settings.pets.filter(id2=>id2!==pack.id).map(id2=>[id2,s.world.together.tie(pack.id,id2)]),
-names=kind=>l.filter(x=>x[1]===kind).map(([id2])=>s.save.pets[id2].name||s.packs.find(p=>p.id===id2).name).join(", ");return h("p",{style:{marginTop:8}},[names("friends")&&t("frien\
-dsWith",{names:names("friends")}),names("rivals")&&t("rivalsWith",{names:names("rivals")}),!l.some(x=>x[1])&&t("noTies")].filter(Boolean).join(" "))}function Care({pack}){let s=useStore(),
-own2=s.save.pets[pack.id],level=levelOf(own2.xp),pet=s.pet(pack.id),hidden=s.world?.mode()==="hidden",free2=!!pet&&!hidden,count2=k=>own2.n[k]||0,shop2=useShop(pack,"foods");return h(
-React.Fragment,null,h(Choose),h("div",{className:"pxm-who"},h(Portrait,{pack,wear:s.wears(pack),colour:coloured(pack,own2,s.settings),size:84}),h("div",null,h("input",{type:"text",
-"aria-label":t("name"),maxLength:24,value:own2.name,placeholder:pack.name,onChange:e2=>{let v=e2.target.value;s.edit(()=>{own2.name=v})}}),h("div",{className:"pxm-bar"},h("i",{style:{
-width:`${progress(own2.xp)*100}%`}})),h("p",null,level>=20?t("topLevel",{n:level}):t("levelLine",{n:level,pct:Math.floor(progress(own2.xp)*100)})),h("p",null,t("stats",{fed:count2(
-"feed"),played:count2("play"),days:own2.days||1})),s.settings.hunger&&h("p",null,t(hungry(own2,s.settings)?"peckish":"content")))),hidden&&h("p",null,t("hiddenNow")),h("section",null,
-h("h3",null,t("snacks")),h("div",{className:"pxm-grid"},byRarity(pack.foods).map(f=>{let{open:open2,price,props}=shop2(f),n=own2.snacks[f.id];return h("button",{key:f.id,type:"butt\
-on",className:`pxm-card${open2?"":" pxm-shop"}`,disabled:!n||!free2,onClick:()=>{pet.feed(f.id),s.tell()},...props},h(Thing,{pack,id:f.id}),f.name,h(Tier,{thing:f}),open2?h("small",
-null,t("left",{n})):price)})),h("p",{style:{marginTop:8}},t("snacksHelp"))),h("section",null,h("h3",null,t("together")),h("div",{className:"pxm-row"},h("button",{type:"button",disabled:!free2,
-onClick:()=>{s.world.ball(pet),s.tell()}},t(s.world?.toy?"ballAway":"playBall")),h("button",{type:"button",disabled:!free2||!s.settings.things,onClick:()=>pet.fetch()},t("bring")),
-h("button",{type:"button",disabled:!free2,onClick:()=>pet.trick()},t("trick")),h("button",{type:"button",onClick:()=>s.set({quiet:s.settings.quiet==="off"?"peek":"off"})},t(s.settings.
-quiet==="off"?"hush":"unhush")))),s.settings.pets.length>1&&s.world&&h("section",null,h("h3",null,t("everybody")),h("div",{className:"pxm-row"},s.world.together.scenes(s.settings.pets).
-map(k=>h("button",{key:k,type:"button",disabled:!free2,onClick:()=>s.world.together.start(k,pet)},s.world?.together.nameOf(k)||t(`all_${k}`)))),h(Ties,{pack})),pack.acts?.length>0&&
-h("section",null,h("h3",null,t("special")),h("div",{className:"pxm-row"},pack.acts.map(a2=>h("button",{key:a2.id,type:"button",disabled:!free2,onClick:()=>pet.special(a2.id)},a2.name)))),
-h(Choose,{coins:!0}))}function Finds({pack}){let[part2,setPart]=React.useState("secrets"),s=useStore(),own2=s.save.pets[pack.id],secrets=secretsOf(pack,own2),badges=achievementsOf(
-pack,own2),pet=s.pet(pack.id),free2=!!pet&&s.world.mode()!=="hidden",count2=(l,k)=>l.filter(x=>x[k]).length,hint=x=>x.locked?t("atLevel",{n:x.level}):x.hint,part_=(id2,n,of)=>h("bu\
-tton",{type:"button","aria-pressed":part2===id2,onClick:()=>setPart(id2)},t(id2),h("small",null,t("progressOf",{n,all:of})));return h(React.Fragment,null,h("div",{className:"pxm-pa\
-rts"},part_("secrets",count2(secrets,"found"),secrets.length),part_("achievements",count2(badges,"got"),badges.length)),part2==="secrets"?h("section",null,h("p",{style:{marginBottom:10}},
-t("secretsHelp")),h("div",{className:"pxm-grid"},secrets.map(x=>{let off2=x.found&&s.settings.muted.includes(`${pack.id}:${x.id}`);return h("div",{key:x.id,className:`pxm-secret${off2?
-" pxm-off":""}`},h("button",{type:"button",className:`pxm-card${x.found?"":" pxm-shut"}`,disabled:!x.found||!free2||!!x.on,"aria-label":x.found?t("replay",{name:x.name}):`${t("unkn\
-own")} ${hint(x)}`,onClick:()=>pet.secret(x.id)},h(Portrait,{pack,anim:x.found&&pack.anims[x.id]?x.id:void 0,wear:x.wear?.[0]||"plain",size:60}),x.found?x.name:t("unknown"),h("smal\
-l",null,hint(x))),x.found&&h("label",null,h("input",{type:"checkbox",checked:!off2,"aria-label":t("byItselfOf",{name:x.name}),onChange:e2=>s.mute(pack.id,x.id,!e2.target.checked)}),
-t("byItself")))}))):h("section",null,h("p",{style:{marginBottom:10}},t("achievementsHelp")),h("div",{className:"pxm-list",role:"list"},[...badges].sort((a2,b)=>b.got-a2.got||b.n/b.
-of-a2.n/a2.of).map(a2=>h("div",{key:a2.id,role:"listitem",className:`pxm-badge${a2.got?" pxm-got":""}`},h("img",{src:icon(pack.id,a2.id,a2.got),alt:"",width:48,height:48}),h("b",null,
-a2.name),h("span",null,a2.got?t("reached"):t("progressOf",{n:a2.n,all:a2.of})),h("small",null,a2.how),!a2.got&&a2.of>1&&h("div",{className:"pxm-bar"},h("i",{style:{width:`${a2.n/a2.
-of*100}%`}})))))))}function Looks({pack}){let s=useStore(),own2=s.save.pets[pack.id],worn=s.wears(pack),racks=pack.slots?["head","neck","hand","full"].filter(k=>pack.slots[k]).map(
-k=>[pack.slotNames?.[k]||t(`wear_${k}`),pack.wear.filter((w,i)=>pack.slots[k].includes(w.id)||k==="full"&&!i&&!Object.values(pack.slots).flat().includes(w.id))]).filter(([,l])=>l.length):
-[[t("wardrobe"),pack.wear]],colour2=coloured(pack,own2,s.settings),clothes=useShop(pack,"wear",w=>s.putOn(pack.id,w.id)),paints=useShop(pack,"colours",c=>s.colour(pack.id,c.id));return h(
-React.Fragment,null,!s.settings.unlocked&&h("p",null,t("coinsHelp")),...racks.map(([title,list2])=>h("section",{key:title},h("h3",null,title),h("div",{className:"pxm-grid"},byRarity(
-list2.filter(w=>onShow("wear",w,own2))).map(w=>{let{open:open2,price,props}=clothes(w);return h("button",{key:w.id,type:"button",className:`pxm-card${open2?"":" pxm-shop"}`,"aria-p\
-ressed":open2?s.isOn(pack.id,w.id):void 0,onClick:()=>s.putOn(pack.id,w.id),...props},h(Portrait,{pack,wear:w.id,colour:colour2,size:60}),w.name,h(Tier,{thing:w}),price)})))),pack.
-colours.length>0&&h("section",null,h("h3",null,t("colours")),h("div",{className:"pxm-row"},byRarity(pack.colours).map(c=>{let{open:open2,price,props}=paints(c);return h("button",{key:c.
-id,type:"button",className:"pxm-dot","aria-pressed":open2?colour2===c.id:void 0,onClick:()=>s.colour(pack.id,c.id),...props},h("i",{style:{background:c.swatch}}),c.name,h(Tier,{thing:c}),
-price)}))))}let Level=({s,t:t2,off:off2})=>{let{sound,volume}=s.settings,before=React.useRef(volume);return h("input",{type:"range","aria-label":t2("volume"),disabled:off2,min:0,max:10,
-value:sound?volume:0,onPointerDown:()=>before.current=volume||5,onKeyDown:e2=>e2.repeat||(before.current=volume||5),onChange:e2=>{let n=Number(e2.target.value);s.set(n?{sound:!0,volume:n}:
-{sound:!1,volume:before.current})}})},Field=({label,help,children})=>h("div",{className:"pxm-field"},h("span",null,label,help&&h("small",null,help)),children);function Again({off:off2}){
-let s=useStore(),[ask,setAsk]=React.useState(null),name=id2=>id2==="all"?t("againAll"):s.nameOf(id2);return h("section",null,h("h3",null,t("sAgain")),h("p",{style:{marginBottom:8}},
-t("againHelp")),ask?h("div",{role:"alertdialog","aria-label":t("sAgain")},h("div",{style:{marginBottom:8}},t(ask==="all"?"againSureAll":"againSure",{name:name(ask)})),h("div",{className:"\
-pxm-row"},h("button",{type:"button",className:"pxm-risk",onClick:()=>{s.restart(ask==="all"?void 0:ask),setAsk(null)}},t("againYes")),h("button",{type:"button",autoFocus:!0,onClick:()=>setAsk(
-null)},t("againNo")))):h("div",{className:"pxm-row"},[...s.packs.map(p=>p.id),"all"].map(id2=>h("button",{key:id2,type:"button",disabled:off2,onClick:()=>setAsk(id2)},name(id2)))))}
-function Settings(){let s=useStore(),v=s.settings,off2=!s.writable,pick=(k,label,name=x=>t(`${k}_${x}`),help)=>h(Field,{label,help},h("select",{"aria-label":label,disabled:off2,value:String(
-v[k]),onChange:e2=>s.set({[k]:CHOICES[k].find(x=>String(x)===e2.target.value)})},CHOICES[k].map(x=>h("option",{key:x,value:String(x)},name(x))))),tick=(k,label,help)=>h(Field,{label,
-help},h("input",{type:"checkbox","aria-label":label,disabled:off2,checked:v[k],onChange:e2=>s.set({[k]:e2.target.checked})})),slide=(k,label,max,help)=>h(Field,{label,help},h("inpu\
-t",{type:"range","aria-label":label,disabled:off2,min:0,max,value:v[k],onChange:e2=>s.set({[k]:Number(e2.target.value)})}),h("output",null,v[k])),several=(k,id2,on,label,last)=>h("\
-label",{key:id2},h("input",{type:"checkbox",disabled:off2||last,checked:on,onChange:e2=>s.set({[k]:e2.target.checked?[...v[k],id2]:v[k].filter(x=>x!==id2)})}),label),minutesOr=x=>x?
-t("min",{n:x}):t("never"),group=(title,...rows)=>h("section",null,h("h3",null,title),h("div",{className:"pxm-set"},...rows));return h(React.Fragment,null,h(Choose),group(t("sWho"),
-h("div",{className:"pxm-field",style:{justifyContent:"flex-start",flexWrap:"wrap"}},s.packs.filter(p=>s.met.includes(p.id)).map(p=>several("pets",p.id,v.pets.includes(p.id),s.save.
-pets[p.id].name||p.name))),pick("size",t("size"))),h(Choose,{coins:!0}),h(Own,{off:off2}),group(t("sPlace"),h("div",null,t("places"),h("small",{className:"pxm-tip"},t("placesHelp"))),
-h("div",{className:"pxm-field",style:{justifyContent:"flex-start",flexWrap:"wrap"}},s.places.map(p=>p.id).map(p=>several("places",p,v.places.includes(p),t(`place_${p}`),v.places.length===
-1&&v.places[0]===p))),pick("wander",t("wander")),pick("side",t("side"),void 0,t("sideHelp")),h("div",null,h("button",{type:"button",onClick:()=>s.goHome()},t("forget")))),group(t("\
-sThings"),slide("things",t("things"),8,t("thingsHelp")),pick("tidy",t("tidy"),minutesOr),slide("helpers",t("helpers"),8),pick("surprises",t("surprisesOften"))),group(t("sQuiet"),pick(
-"quiet",t("quiet")),tick("quietTyping",t("quietTyping")),h(Field,{label:t("quietHours"),help:t("quietHoursHelp")},...["quietFrom","quietTo"].map(k=>h("input",{key:k,type:"time",disabled:off2,
-"aria-label":`${t("quietHours")}: ${t(k==="quietFrom"?"from":"to")}`,value:v[k],onChange:e2=>s.set({[k]:e2.target.value})})))),group(t("sSound"),tick("sound",t("sound"),t("soundHel\
-p")),h(Field,{label:t("volume")},h(Level,{s,t,off:off2}),h("output",null,v.sound?v.volume:0))),group(t("sLook"),tick("bubbles",t("bubbles")),tick("eyes",t("eyes")),tick("through",t(
-"through"),t("throughHelp")),tick("shake",t("shake"),t("shakeHelp")),tick("season",t("season")),tick("snacks",t("earn")),tick("hunger",t("hunger")),tick("unlocked",t("unlocked")),pick(
-"sleep",t("sleep"),minutesOr),pick("panel",t("panel"),void 0,t("panelHelp"))),h(Again,{off:off2}),h("div",null,h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},t("res\
-et"))),...s.packs.map(p=>(p.basedOn||p.inspiredBy)&&h("p",{key:p.id},[p.basedOn&&t("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&t("inspiredBy",{name:p.name,what:p.inspiredBy})].
-filter(Boolean).join(" "))),h("p",null,t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},t("creditsAll"))))}function Inside({id:id2,choose,close}){let s=useStore(),
-tab=s.tab,ref=React.useRef(null),pack=s.packs.find(p=>p.id===id2),View={care:Care,finds:Finds,looks:Looks,settings:Settings}[tab],turn=x=>{s.tab=x,s.tell()};return h("div",{ref,className:"\
-pxm-inside",onKeyDown:e2=>{if(e2.target.getAttribute("role")!=="tab"||!/^Arrow(Left|Right)$/.test(e2.key))return;let next=TABS[(TABS.indexOf(tab)+(e2.key==="ArrowRight"?1:TABS.length-
-1))%TABS.length];turn(next),ref.current.querySelector(`[data-tab=${next}]`).focus()}},h("div",{className:"pxm-head"},h("div",{role:"tablist",className:"pxm-row"},TABS.map(x=>h("but\
-ton",{key:x,type:"button",role:"tab","data-tab":x,className:"pxm-tab",tabIndex:x===tab?0:-1,"aria-selected":x===tab,onClick:()=>turn(x)},t(x)))),!s.settings.unlocked&&s.met.length>
-0&&h("span",{className:"pxm-purse",title:t("coins",{n:s.coins}),role:"img","aria-label":t("coins",{n:s.coins})},h(Coins,{n:s.coins})),h("span",{className:"pxm-sound"},h("button",{type:"\
-button",className:"pxm-loud",disabled:!s.writable,"aria-pressed":s.settings.sound,"aria-label":t("sSound"),title:t(s.settings.sound?"soundOff":"soundOn"),onClick:()=>s.set({sound:!s.
-settings.sound,volume:s.settings.volume||5})},h("svg",{viewBox:"0 0 14 11",width:21,height:16.5,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:speaker(
-s.settings.sound)}))),h("span",{className:"pxm-level"},h("span",null,h(Level,{s,t,off:!s.writable})))),close&&h("button",{type:"button",className:"pxm-x","aria-label":t("close"),onClick:close},
-"×")),h("div",{className:"pxm-body",role:"tabpanel"},tab!=="settings"&&s.settings.pets.length>1&&h("div",{className:"pxm-row"},s.settings.pets.map(x=>h("button",{key:x,type:"butto\
-n","aria-pressed":x===id2,onClick:()=>choose(x)},s.nameOf(x)))),pack?h(View,{pack}):h(Settings)))}function Panel(){let s=useStore(),ref=React.useRef(null),id2=s.open;React.useEffect(
-()=>{if(!id2)return;let back2=document.activeElement;return ref.current?.querySelector("[role=tab][aria-selected=true]")?.focus(),()=>back2?.isConnected&&back2.focus?.()},[id2!==null]);
-let pack=s.packs.find(p=>p.id===id2),later=()=>{s.later=!0,s.tell()};if(s.known&&!s.docks&&!s.met.length&&!s.later&&s.shelf?.ready!==!1&&s.room)return h("div",{className:"pxm-panel\
- pxm-ui pxm-first",role:"dialog","aria-label":t("first"),onKeyDown:e2=>{e2.key==="Escape"&&(e2.stopPropagation(),later())}},h("div",{className:"pxm-body"},h(Choose,{size:110}),h("d\
-iv",{className:"pxm-row",style:{justifyContent:"flex-end"}},h("button",{type:"button",onClick:later},t("later")))));if(!pack)return null;let keys2=e2=>{e2.key==="Escape"&&(e2.stopPropagation(),
-s.show(null))};return h("div",{ref,className:"pxm-panel pxm-ui",role:"dialog","aria-label":pack.name,onKeyDown:keys2},h(Inside,{id:id2,choose:x=>s.show(x),close:()=>s.show(null)}))}
-function Dock(){let s=useStore(),list2=s.settings.pets,choose=x=>{s.docked=x,s.tell()};return React.useEffect(()=>(s.docks=(s.docks||0)+1,s.tell(),()=>{s.docks--,s.tell()}),[]),h("\
-div",{className:"pxm-dock pxm-ui"},h(Inside,{id:list2.includes(s.docked)?s.docked:list2[0],choose}))}return{Layer:()=>{let ref=React.useRef(null);return React.useEffect(()=>start(ref.
-current),[]),h("div",{ref,"data-pixel-mascots":""})},Mark:({id:id2})=>{let ref=React.useRef(null);return React.useEffect(()=>{let m=ref.current;return marks[id2].add(m),()=>{marks[id2].
-delete(m)}},[]),h("div",{ref,className:`pxm-mark${id2==="box"?" pxm-block":""}`,"aria-hidden":!0})},Panel,Dock,Icon:({size:size2=24})=>h("svg",{width:size2,height:size2,viewBox:"0 \
-0 12 12",shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"#7cb85c",d:"M3 2h6v1h1v1h1v5h-1v1H2V9H1V4h1V3h1z"}),h("path",{fill:"#fff",d:"M3 4h2v3H3zM7 4h2v3H7z"}),h("pat\
-h",{fill:"#23241f",d:"M4 5h1v2H4zM8 5h1v2H8z"})),Card:()=>h("div",{className:"pxm-ui",style:{display:"flex",flexDirection:"column",gap:16,maxWidth:520}},h(Settings))}}var all=q=>[...document.querySelectorAll(q)],drawn=(e2,side)=>{let s=getComputedStyle(e2);return parseFloat(s[`border${side}Width`])>0&&!/rgba\(.*, 0\)|transparent/.test(s[`border${side}\
+A chat needs you",open:"Open {name}'s panel",ball:"Ball",care:"Care",finds:"Finds",looks:"Outfits",settings:"Settings",close:"Close",name:"Name",rename:"Click to give it another na\
+me",levelLine:"Level {n}, {pct}% to the next",topLevel:"Level {n}, as high as it goes",snacks:"Snacks",snacksHelp:"Finished answers earn more",snackNew:"Answers will earn these too",
+left:"{n} left",atLevel:"Level {n}",fromLevel:"Not found yet, from level {n}",notYet:"Not found yet",with:"With {name}",poke:"Tickle {name}",playBall:"Play ball",ballAway:"Put the \
+ball away",bring:"Bring me something",trick:"Show a trick",room:"There is room for one more!",first:"Who moves in first?",firstHelp:"The others follow later, once you know each oth\
+er better.",more:"Somebody new can move in",moreHelp:"There is room for one more. Pick who comes next.",moreDo:"Choose",sooner:"Somebody new",soonerHelp:"Somebody new moves in for \
+free when your mascots have {of} levels together. Now: {n}. Or right away, for coins.",whoHelp:"Click one to let it in or send it out for a while.",free:"Free",take:"Take {name}",later:"\
+Later",everybody:"All together",surprise:"Surprise me",kind_games:"Games",kind_cosy:"Cosy",kind_pranks:"Pranks",kind_yours:"Your own",all_party:"Have a party",all_heroes:"Heroes, a\
+ssemble",all_race:"Run a race",all_snow:"Snowball fight",all_chase:"Chase somebody",all_wake:"Wake a sleeper",all_fish:"Steal a fish",all_ice:"Slide on the ice",all_lullaby:"Sing a\
+ lullaby",all_tower:"Build a tower",all_campfire:"Light a campfire",all_fountain:"Ride the fountain",all_bath:"Share a hot bath",all_ride:"Give a ride",all_hat:"Swap a hat",all_tongue:"\
+Snatch a snack",all_revenge:"Get even",all_hide:"Hide and seek",all_goal:"Play football",all_copy:"Copycat",all_band:"Start a band",all_carol:"Sing a carol",all_story:"Tell a scary\
+ story",all_photo:"Take a group photo",all_yawn:"Pass on a yawn",all_share:"Share something",all_sit:"Sit together",all_huff:"Have a sulk",all_block:"Stand in the way",all_unplug:"\
+Pull the plug",all_soak:"Rain on somebody",all_shock:"Give a small shock",all_behind:"Tap and hide",all_shove:"Shove somebody along",all_steal:"Steal the show",friendsWith:"Friends\
+ with {names}.",rivalsWith:"Not on speaking terms with {names}.",noTies:"Nobody is a friend or a rival yet. That comes with what they do together.",hush:"Quiet for now, they only p\
+eek over the edge",unhush:"End quiet",stats:"Fed {fed} times, played {played} times, days in a row: {days}.",peckish:"Could eat something.",content:"Well fed.",secrets:"Secrets",secretsHelp:"\
+They happen by themselves, or when you do something clever. The switch says whether one may play by itself.",secretsNone:"They happen by themselves, or when you do something clever\
+. Here is a hint for each.",toGo:"{n} to go",allFound:"All found",play:"Play",byItself:"By itself",byItselfOf:"{name} plays by itself",replay:"Show {name} again",achievements:"Achi\
+evements",achievementsHelp:"Each one gives a little experience.",reached:"Reached",progressOf:"{n} of {all}",wardrobe:"Outfits",tryOn:"Try on {name}",tryStop:"Take off",wearsNow:"W\
+ears: {what}",tryHelp:"Click something to try it on. You pay only to keep it.",pickHelp:"A hat, a scarf and more can go together.",rarity_common:"Common",rarity_uncommon:"Uncommon",
+rarity_rare:"Rare",rarity_epic:"Epic",rarity_legendary:"Legendary",wear_head:"Head",wear_neck:"Neck",wear_hand:"Hand",wear_full:"Costumes",colours:"Colours",hiddenNow:"Quiet mode i\
+s hiding them right now.",sWho:"Who is here",sumWho:"{n} of {all}",sumOwn:"Add one",sumMove:"Wander: {much}",sumLook:"Secrets: {often}",sumQuiet:"Quiet: {quiet}, sound: {sound}",sumOpen:"\
+Everything open",sumEarn:"Earned as you go",sGame:"Snacks and seasons",sPanel:"Panel and reset",sCredits:"Credits",sOwn:"Your own mascots",ownHelp:"Add one that somebody made, or m\
+ake one yourself: a picture with a few animations and a list of what it can do. No programming.",ownAdd:"Add a mascot",ownDrop:"or drop its file here: a .mascot, a Codex pet, or a \
+sheet from Aseprite with its JSON",ownGuide:"How to make one",ownLooking:"Looking at it...",ownBy:"by {name}",ownFrom_codex:"From a Codex pet",ownFrom_aseprite:"From Aseprite",ownHas:"\
+Drawn: {n} animations. The rest is played with those.",ownHasOne:"Drawn: 1 animation. The rest is played with it.",ownExtras:"Brings {list}.",ownN_wear:"outfits",ownN_things:"thing\
+s",ownN_foods:"snacks",ownN_secrets:"secrets",ownN_scenes:"scenes with the others",ownN_acts:"special moves",ownShow:"Show",ownShow_idle:"Standing",ownShow_walk:"Walking",ownShow_writing:"\
+Working",ownShow_waiting:"Needs you",ownShow_done:"Finished",ownShow_failed:"Went wrong",ownShow_asleep:"Sleeping",ownShow_party:"Dancing",ownIn:"Let {name} move in",ownInstead:"Re\
+place {name}",ownInsteadHelp:"{name} is here already. The new one keeps its level, snacks and secrets.",ownNo:"Not now",ownBad:"This one can’t move in yet",ownBadHelp:"Fix this i\
+n the file, then drop it here again:",ownTips:"It works. Something could be better:",ownMore:"And {n} more.",ownFull:"It couldn’t be kept: {why}",ownHere:"Kept in this browser on\
+ly. Save it as a file to use it somewhere else.",ownSave:"Save as file",ownSaveOf:"Save {name} as a file",ownOut:"Remove",ownOutOf:"Remove {name}",ownSure:"Remove {name}? Its level\
+ and secrets are kept in case it comes back, the file is not.",ownYes:"Yes, remove",ownKeep:"Keep it",ownBroken:"{file} is kept, but can’t be used:",sPlace:"Moving about",sQuiet:"\
+Quiet and sound",sSound:"Sound",soundOn:"Turn sound on",soundOff:"Turn sound off",sound:"Sounds",soundHelp:"Like an old handheld. All the way down is off, and there are none while \
+you type or in quiet mode.",volume:"Volume",sLook:"Behaviour",size:"Size",size_small:"Small",size_medium:"Medium",size_large:"Large",size_huge:"Huge",places:"Where they may go",place_box:"\
+Message box",place_floor:"Bottom of the window",place_sidebar:"Sidebar",place_chat:"Your messages in the chat",place_cards:"Cards on the start page and in the sidebar",place_ceiling:"\
+Under the title bar (only those who can hang)",placesHelp:"Click where they may go. Messages and cards are for those who fly, but you can put anybody there.",lastPlace:"They need a\
+t least one place",map_box:"Message box",map_floor:"Bottom of the window",map_sidebar:"Sidebar",map_chat:"Messages",map_cards:"Cards",map_ceiling:"Title bar",wander:"How much they \
+wander",wander_none:"Stay put",wander_little:"A little",wander_some:"Some",wander_lots:"Everywhere",side:"Home side",side_auto:"Automatic",side_left:"Left",side_middle:"Middle",side_right:"\
+Right",sideHelp:"Drag a mascot to give it its own spot.",things:"Things lying around",thingsHelp:"All mascots together.",shake:"Shake the window when something heavy lands",shakeHelp:"\
+And it throws everybody in the air, not only those beside it.",panel:"Open this panel in",panel_side:"The sidebar",panel_window:"A small window",panelHelp:"Without an open chat the\
+re is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their secrets",tidy:"Tidied up after",helpers:"Helpers for subagents",min:"{n} mi\
+n",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"Sometimes",surprises_often:"Often",quiet:"Quiet mode",quiet_off:"\
+Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"Quiet hours",quietHoursHelp:"They peek over the edge betwee\
+n these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Eyes follow the pointer",through:"Clicks go through them",throughHelp:"You can still open this from Plugins.",season:"\
+Dress for the season",unlocked:"Open everything now",unlockedHelp:"Every mascot, outfit, colour and snack",hunger:"Get peckish now and then",earn:"Earn snacks",sleep:"Fall asleep a\
+fter",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Start over",againHelp:"Wipes level, snacks, outfits, secrets and \
+achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All of them",againSure:"Start over\
+ with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep everything",basedOn:"{name} is a \
+fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",credits:"Many easter eggs and \
+costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"Send"},say=(k,v={})=>(WORDS2[k]??
+k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var TABS=["care","looks","finds","settings"],MOON="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z";function createUi(React,store,marks,start){let h=React.
+createElement,t=say,useStore=()=>{let[,set]=React.useState(0);return React.useEffect(()=>store.subscribe(()=>set(n=>n+1)),[]),store},cue={pet:"",id:"",opts:{},n:0},trying={now:null},
+groups={open:new Set,goto:null},picked={looks:"",finds:"secrets",together:"games"},act=(pack,id2,opts={})=>{let l=pack.anims[id2]?[id2]:pack.states[id2]||[];l.length&&Object.assign(
+cue,{pet:pack.id,id:l[Math.floor(Math.random()*l.length)],opts,n:cue.n+1})},turn=x=>{trying.now=null,store.tab=x,store.tell()},invite=()=>{groups.open.add("who"),groups.goto="who",
+turn("settings")},Level=({off:off2})=>{let s=useStore(),{sound,volume}=s.settings,before=React.useRef(volume);return h("input",{type:"range","aria-label":t("volume"),disabled:off2,
+min:0,max:10,value:sound?volume:0,onPointerDown:()=>before.current=volume||5,onKeyDown:e2=>e2.repeat||(before.current=volume||5),onChange:e2=>{let n=Number(e2.target.value);s.set(n?
+{sound:!0,volume:n}:{sound:!1,volume:before.current})}})},kit2={React,h,t,useStore,cue,act,trying,groups,picked,invite,Level};Object.assign(kit2,createPieces(kit2));let{Portrait,Coins,
+Bar,Offer,Buy}=kit2,Stage=createStage(kit2);function Faces({sel,setSel,off:off2,first}){let s=useStore();return h("div",{className:"pxm-grid",role:"group","aria-label":t("sWho")},s.
+packs.map(p=>{let met=s.met.includes(p.id),here=s.settings.pets.includes(p.id);return h("button",{key:p.id,type:"button",className:`pxm-item${met||first?"":" pxm-shop"}`,disabled:off2,
+"aria-pressed":met?here:sel===p.id,onClick:()=>met?s.set({pets:here?s.settings.pets.filter(x=>x!==p.id):[...s.settings.pets,p.id]}):setSel(sel===p.id&&!first?null:p.id)},h(Portrait,
+{pack:p,wear:met?s.wears(p):p.wear[0].id,colour:met?coloured(p,s.save.pets[p.id],s.settings):p.colours[0]?.id,pad:14,size:72,k:p.body.w>60||p.body.h>60?void 0:1}),h("span",null,s.nameOf(
+p.id)),!met&&s.roomPrice>0&&h(Coins,{n:s.roomPrice}),!met&&!first&&s.roomPrice===0&&h("em",null,t("free")))}))}kit2.Arrivals=function({off:off2}){let s=useStore(),[sel,setSel]=React.
+useState(null),p=s.pack(sel),open2=p&&!s.met.includes(sel),price=s.roomPrice;return h("div",{className:"pxm-arrivals"},h("p",null,price===null?t("whoHelp"):price?t("soonerHelp",s.next):
+t("moreHelp")),h(Faces,{sel,setSel,off:off2}),open2&&h(Offer,{title:p.name,sub:p.about},h(Buy,{n:price,name:p.name,word:t("take",{name:p.name}),onBuy:()=>s.choose(sel)})))};function First({
+later}){let s=useStore(),[sel,setSel]=React.useState(s.packs[0].id),p=s.pack(sel)||s.packs[0],choose=id2=>{setSel(id2),act(s.pack(id2),"party"),s.tell()};return h("div",{className:"\
+pxm-inside"},h(Stage,{pack:p,wear:p.wear[0].id,colour:p.colours[0]?.id,name:p.name,onPoke:()=>(act(p,"tickle"),s.tell())},h("div",{className:"pxm-hud"},h("div",{className:"pxm-id"},
+h("b",{className:"pxm-name"},p.name)))),h("div",{className:"pxm-body"},h("section",null,h("h3",null,t("first")),h("p",null,t("firstHelp"))),h(Faces,{sel:p.id,setSel:choose,off:!s.writable,
+first:!0})),h(Offer,{foot:!0,title:p.name,sub:p.about},later&&h("button",{type:"button",onClick:later},t("later")),h(Buy,{n:0,name:p.name,word:t("take",{name:p.name}),onBuy:()=>s.choose(
+p.id)})))}let{Care,Finds,Looks,Till}=createPages(kit2),Settings=createSettings(kit2);function Hud({pack,close}){let s=useStore(),own2=s.save.pets[pack.id],level=levelOf(own2.xp),pct=Math.
+floor(progress(own2.xp)*100),{quiet,sound,volume}=s.settings;return h("div",{className:"pxm-hud"},h("div",{className:"pxm-id"},h("input",{type:"text",className:"pxm-name","aria-lab\
+el":t("name"),title:t("rename"),maxLength:24,spellCheck:!1,value:own2.name,placeholder:pack.name,onChange:e2=>{let v=e2.target.value;s.edit(()=>{own2.name=v})},onKeyDown:e2=>e2.key===
+"Enter"&&e2.target.blur()}),h(Bar,{part:progress(own2.xp)}),h("span",{title:level>=20?t("topLevel",{n:level}):t("levelLine",{n:level,pct})},t("atLevel",{n:level}))),!s.settings.unlocked&&
+h("span",{className:"pxm-purse",title:t("coinsHelp"),role:"img","aria-label":t("coins",{n:s.coins})},h(Coins,{n:s.coins})),h("button",{type:"button",className:"pxm-key",disabled:!s.
+writable,"aria-pressed":quiet!=="off","aria-label":t("hush"),title:t(quiet==="off"?"hush":"unhush"),onClick:()=>s.set({quiet:quiet==="off"?"peek":"off"})},h("svg",{viewBox:"0 0 12 \
+14",width:15,height:17.5,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:MOON}))),h("span",{className:"pxm-sound"},h("button",{type:"button",className:"\
+pxm-key",disabled:!s.writable,"aria-pressed":sound,"aria-label":t("sSound"),title:t(sound?"soundOff":"soundOn"),onClick:()=>s.set({sound:!sound,volume:volume||5})},h("svg",{viewBox:"\
+0 0 14 11",width:21,height:16.5,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:speaker(sound)}))),h("span",{className:"pxm-level"},h("span",null,h(Level,
+{off:!s.writable})))),close&&h("button",{type:"button",className:"pxm-key","aria-label":t("close"),title:t("close"),onClick:close},h("svg",{viewBox:"0 0 7 7",width:14,height:14,shapeRendering:"\
+crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:"M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v\
+1H2zM1 5h1v1H1zM0 6h1v1H0z"}))))}function Inside({id:id2,choose,close}){let s=useStore(),tab=s.tab,ref=React.useRef(null),pack=s.pack(id2),keys2=e2=>{if(e2.target.getAttribute("rol\
+e")!=="tab"||!/^(Arrow(Left|Right)|Home|End)$/.test(e2.key))return;e2.preventDefault();let i=TABS.indexOf(tab),next={ArrowRight:TABS[(i+1)%4],ArrowLeft:TABS[(i+3)%4],Home:TABS[0],End:TABS[3]}[e2.
+key];turn(next),ref.current.querySelector(`[data-tab=${next}]`).focus()};if(!pack)return h("div",{className:"pxm-inside"},h("div",{className:"pxm-body"},h(Settings)));let own2=s.save.
+pets[id2],now2=trying.now?.pet===id2&&tab==="looks"?trying.now:null,wear=now2?.type==="wear"?putOn(pack,s.wears(pack),now2.x.id):s.wears(pack),colour2=now2?.type==="colours"?now2.x.
+id:coloured(pack,own2,s.settings),View={care:Care,finds:Finds,looks:Looks,settings:Settings}[tab]||Care;return h("div",{ref,className:"pxm-inside",onKeyDown:keys2},h(Stage,{pack,wear,
+colour:colour2,name:s.nameOf(id2),onPoke:()=>(act(pack,"tickle"),s.tell())},h(Hud,{pack,close})),h("div",{className:"pxm-crew",role:"group","aria-label":t("sWho")},s.settings.pets.
+map(x=>{let p=s.pack(x);return h("button",{key:x,type:"button",className:"pxm-face","aria-pressed":x===id2,"aria-label":s.nameOf(x),title:s.nameOf(x),onClick:()=>{trying.now=null,x!==
+id2&&act(p,"hello"),choose(x)}},h(Portrait,{pack:p,wear:s.wears(p),colour:coloured(p,s.save.pets[x],s.settings),pad:6,k:Math.min(1,Math.floor(40/Math.max(p.body.w,p.body.h)*4)/4)||
+.25}))}),(s.roomPrice!==null||s.settings.pets.length<s.packs.length)&&h("button",{type:"button",className:`pxm-face pxm-new${s.room?" pxm-room":""}`,"aria-label":t(s.room?"more":"s\
+ooner"),title:t(s.room?"more":"sooner"),onClick:invite},"+")),h("div",{role:"tablist",className:"pxm-tabs"},TABS.map(x=>h("button",{key:x,type:"button",role:"tab","data-tab":x,tabIndex:x===
+tab?0:-1,"aria-selected":x===tab,onClick:()=>turn(x)},t(x)))),h("div",{key:tab+(tab==="settings"?"":id2),className:"pxm-body",role:"tabpanel","aria-label":t(tab)},h(View,{pack})),tab===
+"looks"&&h(Till,{pack}))}function Panel(){let s=useStore(),ref=React.useRef(null),id2=s.open;React.useEffect(()=>{if(!id2)return;let back2=document.activeElement;return ref.current?.
+querySelector("[role=tab][aria-selected=true]")?.focus(),()=>{trying.now=null,back2?.isConnected&&back2.focus?.()}},[id2!==null]);let pack=s.pack(id2),escape=fn=>e2=>{e2.key==="Esc\
+ape"&&(e2.stopPropagation(),fn())},later=()=>{s.later=!0,s.tell()};return s.known&&!s.docks&&!s.met.length&&!s.later&&s.shelf?.ready!==!1&&s.room?h("div",{className:"pxm-panel pxm-\
+ui pxm-first",role:"dialog","aria-label":t("first"),onKeyDown:escape(later)},h(First,{later})):pack?h("div",{ref,className:"pxm-panel pxm-ui",role:"dialog","aria-label":s.nameOf(id2),
+onKeyDown:escape(()=>s.show(null))},h(Inside,{id:id2,choose:x=>s.show(x),close:()=>s.show(null)})):null}function Dock(){let s=useStore(),list2=s.settings.pets,choose=x=>{s.docked=x,
+s.tell()};return React.useEffect(()=>(s.docks=(s.docks||0)+1,s.tell(),()=>{s.docks--,s.tell()}),[]),h("div",{className:"pxm-dock pxm-ui"},s.known&&!s.met.length?h(First):h(Inside,{
+id:list2.includes(s.docked)?s.docked:list2[0],choose}))}return{Layer:()=>{let ref=React.useRef(null);return React.useEffect(()=>start(ref.current),[]),h("div",{ref,"data-pixel-masc\
+ots":""})},Mark:({id:id2})=>{let ref=React.useRef(null);return React.useEffect(()=>{let m=ref.current;return marks[id2].add(m),()=>{marks[id2].delete(m)}},[]),h("div",{ref,className:`\
+pxm-mark${id2==="box"?" pxm-block":""}`,"aria-hidden":!0})},Panel,Dock,Icon:({size:size2=24})=>h("svg",{width:size2,height:size2,viewBox:"0 0 12 12",shapeRendering:"crispEdges","ar\
+ia-hidden":!0},h("path",{fill:"#7cb85c",d:"M3 2h6v1h1v1h1v5h-1v1H2V9H1V4h1V3h1z"}),h("path",{fill:"#fff",d:"M3 4h2v3H3zM7 4h2v3H7z"}),h("path",{fill:"#23241f",d:"M4 5h1v2H4zM8 5h1v\
+2H8z"})),Card:()=>h("div",{className:"pxm-card pxm-ui"},h(Settings))}}var all=q=>[...document.querySelectorAll(q)],drawn=(e2,side)=>{let s=getComputedStyle(e2);return parseFloat(s[`border${side}Width`])>0&&!/rgba\(.*, 0\)|transparent/.test(s[`border${side}\
 Color`])},view=()=>{let r2=document.querySelector("[data-conversation-scroll]")?.getBoundingClientRect();if(!r2)return null;let boxes=all("[data-composer-card]").map(e2=>e2.getBoundingClientRect().
 top);return{top:r2.top,bottom:Math.min(r2.bottom,...boxes)}},messages=()=>{let v=view();return v?all("[data-message-bubble], [data-question-reply] > :last-child").filter(e2=>{let y=e2.
 getBoundingClientRect().top;return y>v.top+24&&y<v.bottom-24}):[]},guide=()=>all("[data-sidebar-right-guide]").map(e2=>e2.querySelector("[data-sidebar-right-guide-entry]")).filter(
@@ -9735,10 +10371,11 @@ data-sidebar-scrollport]");return l.length?[...l]:[...marks.sidebar]},at:e2=>e2.
 places:["box","sidebar","chat","cards","ceiling"]}}),shelf=createShelf({store,name:NAME,url:"pixel-mascots/files"});localStorage.getItem(`${NAME}.debug`)&&(window.pixelMascots=store);
 let ui=createUi(React,store,marks,layer=>{let stop=store.mount(layer),w=store.world,away2=shelf.start();return signals=createSignals(ctx,x=>w.onState(x),k=>w.onMoment(k)),()=>{away2(),
 signals.dispose(),signals=null,stop()}}),put2=(name,options,view2)=>ctx.slots.inject(name,()=>ctx.slots.register({name,...options},view2));ctx.effect(()=>{let s=document.createElement(
-"style");return s.dataset.plugin=NAME,s.textContent=style_default+style_default2,document.head.append(s),()=>s.remove()},`${NAME}: style`),ctx.effect(()=>{let wait=setTimeout(()=>{
-store.known=!0,store.tell()},4e3);return()=>clearTimeout(wait)},`${NAME}: first mascot`),ctx.inject(["configForms"],scope=>{scope.effect(()=>profile(profileOf(scope),store),`${NAME}\
-: profile`)}),ctx.inject(["sidebarRight","sidebarRightTabs"],scope=>{scope.effect(()=>(side=scope.sidebarRight,()=>{side=null}),`${NAME}: sidebar`),scope.effect(()=>scope.sidebarRightTabs.
-register({id:NAME,kind:NAME,title:()=>say("tabTitle"),guide:[{id:"open",order:90,title:()=>say("tabTitle"),description:()=>say("tabHelp"),icon:ui.Icon}]}),`${NAME}: sidebar page`),
-scope.effect(()=>scope.slots.inject("sidebar.right.pane.tab",()=>scope.slots.register({name:"sidebar.right.pane.tab",key:NAME},ui.Dock)),`${NAME}: sidebar body`)}),put2("shell.over\
-lay",{id:ROW,order:5},ui.Layer),put2("shell.overlay",{id:`${ROW}-panel`,order:60},ui.Panel),put2("conversation.input.dock",{id:ROW,order:100},()=>h(ui.Mark,{id:"box"})),put2("sideb\
-ar.footer.action",{id:ROW,order:100},()=>h(ui.Mark,{id:"sidebar"})),put2("plugins.bundle.config",{key:NAME},ui.Card)}}}});})();
+"style");return s.dataset.plugin=NAME,s.textContent=`@font-face{font-family:'Pixel Mascots';src:url(${jersey_10_default}) format('woff2')}${style_default}${style_default2}`,document.
+head.append(s),()=>s.remove()},`${NAME}: style`),ctx.effect(()=>{let wait=setTimeout(()=>{store.known=!0,store.tell()},4e3);return()=>clearTimeout(wait)},`${NAME}: first mascot`),ctx.
+inject(["configForms"],scope=>{scope.effect(()=>profile(profileOf(scope),store),`${NAME}: profile`)}),ctx.inject(["sidebarRight","sidebarRightTabs"],scope=>{scope.effect(()=>(side=
+scope.sidebarRight,()=>{side=null}),`${NAME}: sidebar`),scope.effect(()=>scope.sidebarRightTabs.register({id:NAME,kind:NAME,title:()=>say("tabTitle"),guide:[{id:"open",order:90,title:()=>say(
+"tabTitle"),description:()=>say("tabHelp"),icon:ui.Icon}]}),`${NAME}: sidebar page`),scope.effect(()=>scope.slots.inject("sidebar.right.pane.tab",()=>scope.slots.register({name:"si\
+debar.right.pane.tab",key:NAME},ui.Dock)),`${NAME}: sidebar body`)}),put2("shell.overlay",{id:ROW,order:5},ui.Layer),put2("shell.overlay",{id:`${ROW}-panel`,order:60},ui.Panel),put2(
+"conversation.input.dock",{id:ROW,order:100},()=>h(ui.Mark,{id:"box"})),put2("sidebar.footer.action",{id:ROW,order:100},()=>h(ui.Mark,{id:"sidebar"})),put2("plugins.bundle.config",
+{key:NAME},ui.Card)}}}});})();

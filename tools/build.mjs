@@ -52,7 +52,7 @@ const make = async (entry, format, banner) =>
       minifySyntax: true,
       minifyWhitespace: true,
       lineLimit: 180,
-      loader: { '.css': 'text' },
+      loader: { '.css': 'text', '.woff2': 'dataurl' },
       external: ['react'],
       banner: { js: banner },
       plugins,

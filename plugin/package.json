@@ -39,6 +39,7 @@
     "docs",
     "icon.svg",
     "NOTICE.md",
+    "FONT-LICENSE.txt",
     "CHANGELOG.md"
   ],
   "scripts": {

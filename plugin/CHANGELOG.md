@@ -4,6 +4,13 @@
 
 - The band really plays: a tune of its own and an instrument for each of them, from Cobble's guitar to a tiny trumpet for Bruno's bird. They wait for their turn, come in one after another, and Gus sings into a real microphone, a little late. Now and then he starts too soon.
 - Ten more jokes you can hear: a giggle behind the bush and a ta-da in hide and seek, a scratch and an entrance tune when somebody steals the show, sneaky music for the fish thief, Nimbo powering down and starting up again, squeaks when Cobble lands, a yawn that goes round to the smallest, a music box that runs down before the snoring starts, a showdown for the two rivals, and a tiny crowd at the football.
+- The panel has a new look. Your mascot stands on a little stage at the top, by day or by night and with the season behind it, and acts out what you do below: it eats, plays its moves and shows its secrets. Click it.
+- Try clothes and colours on before you pay for them. The wardrobe shows one kind at a time.
+- Settings are much shorter: pick the size by looking at it, click on a small map of the window where they may go, and find the rest in groups that say how they are set.
+- The mascots are picked by their faces, and the plus beside them shows who could move in.
+- What they do together is sorted into games, cosy evenings and pranks, or let Surprise me choose.
+- Secrets are a list now: what you have found comes first, with a hint for each of the others.
+- Quiet for now is a button at the top of the panel, beside the sound.
 
 ## 1.1.0
 

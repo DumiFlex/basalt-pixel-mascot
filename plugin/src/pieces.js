@@ -1,0 +1,152 @@
+/* The small parts every page of the panel is made of. */
+import { paint } from '../../player/animator.js';
+import { coinIcon } from '../../player/coin.js';
+import { rarityOf } from '../../player/rules.js';
+
+export function createPieces({ React, h, t, useStore }) {
+  /* k: how large a drawn pixel is; without it, as large as fits into max */
+  function Pic({ data, max, k }) {
+    const ref = React.useRef(null);
+    React.useEffect(() => {
+      paint(ref.current, data.w, data.h, data.px);
+    }, [data]);
+    k ||= Math.max(1, Math.floor((max / Math.max(data.w, data.h)) * 2) / 2);
+    return h('canvas', { ref, className: 'pxm-pic', 'aria-hidden': true, style: { width: data.w * k, height: data.h * k } });
+  }
+  /* a part of one frame, round where the mascot stands (or hangs) */
+  const cut = (pack, px, wide, tall, hangs) => {
+    const w = Math.min(pack.W, wide),
+      hi = Math.min(pack.H, tall),
+      feet = hangs ? pack.hang.feet : pack.feet,
+      x0 = Math.max(0, Math.min(pack.W - w, Math.round(feet.x - w / 2))),
+      y0 = hangs ? feet.y : Math.max(0, feet.y + 2 - hi),
+      out = [];
+    for (let y = 0; y < hi; y++) for (let x = 0; x < w; x++) out.push(px[(y + y0) * pack.W + x + x0]);
+    return { w, h: hi, px: out };
+  };
+  /* a still of a mascot. pad: how much room there is round its body for hats and wings */
+  function Portrait({ pack, anim, wear, colour, size = 64, pad = 22, k, hangs }) {
+    const data = React.useMemo(() => {
+      const id = anim || (hangs ? pack.hang.states.idle[0] : pack.states.idle[0]),
+        f = anim ? Math.floor(pack.total(id) * 0.55) : 0;
+      return cut(pack, pack.draw(id, f, pack.dress(wear, colour)), pack.body.w + pad, pack.body.h + pad, hangs);
+    }, [pack, anim, wear, colour, pad, hangs]);
+    return h(Pic, { data, max: size, k });
+  }
+  /* moving, so you see who they are before you choose */
+  function Alive({ pack, anim, size }) {
+    const [f, set] = React.useState(0),
+      id = pack.states[anim]?.[0] || (pack.anims[anim] ? anim : pack.states.idle[0]),
+      still = React.useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+    React.useEffect(() => {
+      if (still) return undefined;
+      const go = setInterval(() => set(n => n + 1), 1000 / pack.fps(id));
+      return () => clearInterval(go);
+    }, [pack, id]);
+    const data = React.useMemo(() => {
+      const dress = pack.dress(pack.wear[0].id, pack.colours[0]?.id);
+      return cut(pack, pack.draw(id, f % pack.total(id), { ...dress, cycles: 1e6 }), pack.body.w + 34, pack.body.h + 27);
+    }, [pack, id, f]);
+    return h(Pic, { data, max: size });
+  }
+  function Thing({ pack, id, max = 36 }) {
+    const data = React.useMemo(() => pack.thing(id, 0), [pack, id]);
+    return h(Pic, { data, max });
+  }
+
+  const Coins = ({ n }) => h('span', { className: 'pxm-price' }, h('img', { src: coinIcon, alt: '', width: 16, height: 16 }), n);
+  const Bar = ({ part }) => h('div', { className: 'pxm-bar' }, h('i', { style: { width: `${part * 100}%` } }));
+  const rarity = thing => t(`rarity_${rarityOf(thing)}`);
+
+  /* what you picked, and what you can do with it: at the bottom of the page, or right under where you picked it */
+  const Offer = ({ title, sub, foot, children }) =>
+    h(
+      'div',
+      { className: `pxm-offer${foot ? ' pxm-foot' : ''}` },
+      h('span', { role: 'status' }, title && h('b', null, title), sub && h('small', null, sub)),
+      children,
+    );
+  /* buying: says what it costs, or how much is missing */
+  function Buy({ n, name, onBuy, word }) {
+    const s = useStore(),
+      poor = n > s.coins;
+    return h(
+      'button',
+      {
+        type: 'button',
+        className: 'pxm-go',
+        disabled: poor || !s.writable,
+        'aria-label': n ? t('buyFor', { name, n }) : undefined,
+        onClick: onBuy,
+      },
+      n ? (poor ? t('short', { n: n - s.coins }) : h(React.Fragment, null, word || t('buy'), h(Coins, { n }))) : word,
+    );
+  }
+
+  /* one of a few kinds, to see less at once */
+  const Kinds = ({ label, list, now, pick }) =>
+    h(
+      'div',
+      { className: 'pxm-row', role: 'group', 'aria-label': label },
+      list.map(([id, name]) =>
+        h(
+          'button',
+          { key: id, type: 'button', className: 'pxm-chip', 'aria-pressed': now === id, onClick: () => pick(id) },
+          name,
+        ),
+      ),
+    );
+
+  /* ---- settings ---- */
+  const Field = ({ label, help, tall, children }) =>
+    h(
+      'div',
+      { className: `pxm-field${tall ? ' pxm-tall' : ''}` },
+      h('span', null, label, help && h('small', null, help)),
+      children,
+    );
+  const Switch = ({ label, help, on, off, set }) =>
+    h(
+      'label',
+      { className: 'pxm-field' },
+      h('span', null, label, help && h('small', null, help)),
+      h('input', {
+        type: 'checkbox',
+        role: 'switch',
+        className: 'pxm-switch',
+        'aria-label': label,
+        disabled: off,
+        checked: on,
+        onChange: e => set(e.target.checked),
+      }),
+    );
+  /* a few answers side by side, so you see them all */
+  const OneOf = ({ label, help, list, now, off, set }) =>
+    h(
+      Field,
+      { label, help, tall: true },
+      h(
+        'div',
+        { className: 'pxm-seg', role: 'group', 'aria-label': label },
+        list.map(([id, name]) =>
+          h('button', { key: id, type: 'button', disabled: off, 'aria-pressed': now === id, onClick: () => set(id) }, name),
+        ),
+      ),
+    );
+  const Slide = ({ label, help, max, now, off, set }) =>
+    h(
+      Field,
+      { label, help },
+      h('input', {
+        type: 'range',
+        'aria-label': label,
+        disabled: off,
+        min: 0,
+        max,
+        value: now,
+        onChange: e => set(Number(e.target.value)),
+      }),
+      h('output', null, now),
+    );
+  return { Pic, Portrait, Alive, Thing, Coins, Bar, rarity, Offer, Buy, Kinds, Field, Switch, OneOf, Slide };
+}

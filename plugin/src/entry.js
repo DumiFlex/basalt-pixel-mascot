@@ -2,6 +2,7 @@
    stand on, the panel, and a settings card. The mascots themselves come from ../../player and ../../mascots. */
 import { createMascots, createShelf, css, packs } from '../../player/all.js';
 import own from './style.css';
+import font from './jersey-10.woff2';
 import { createSignals } from './signals.js';
 import { profile } from './profile.js';
 import { createUi } from './ui.js';
@@ -103,7 +104,8 @@ window.__ModuleLoader__.load({
         ctx.effect(() => {
           const s = document.createElement('style');
           s.dataset.plugin = NAME;
-          s.textContent = css + own;
+          /* headings in the same letters as on the website, without asking anybody else for them */
+          s.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}${css}${own}`;
           document.head.append(s);
           return () => s.remove();
         }, `${NAME}: style`);
