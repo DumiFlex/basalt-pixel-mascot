@@ -215,3 +215,52 @@ test('the window: there is a drawing for it, and everything after it can be play
     assert.ok(p.anims[hit].once && slide < p.total(hit), p.id);
   }
 });
+
+/* The steal-the-show scenes: what is taken looks the same before, during and after */
+const by = id => packs.find(p => p.id === id),
+  plain = p => p.dress(p.wear[0].id, p.colours[0].id);
+test('a thing somebody takes is the one from the easter egg, on the same spot', () => {
+  const same = (p, id, f, pic, o) => {
+    const px = p.draw(id, f, { ...plain(p), ...o, cycles: 1 }),
+      x0 = Math.round(p.feet.x + pic.from[0] - pic.w / 2),
+      y0 = p.feet.y - pic.from[1] - pic.h;
+    pic.px.forEach((c, i) => {
+      if (c) assert.equal(px[(y0 + Math.floor(i / pic.w)) * p.W + x0 + (i % pic.w)], c, `${p.id} ${id}: ${i}`);
+    });
+  };
+  const { sword, glove } = by('cobble').props,
+    gus = by('gus');
+  same(by('cobble'), 'sword', 62, sword, { taken: true });
+  same(by('cobble'), 'snap', 57, { ...glove, px: glove.px.map(c => (c === '#17131c' ? null : c)) });
+  same(gus, 'mirror', 82, gus.props.mirror(plain(gus), 82));
+});
+test('everybody but a mascot of your own can carry what it takes', () => {
+  for (const p of packs.filter(q => q.id !== 'cobble')) {
+    const h = p.hands;
+    assert.ok(h.items && h.rect && h.at.length === 2, p.id);
+    h.items.probe = (d, x, y) => h.rect(d, Math.round(x + h.at[0]) - 8, Math.round(y + h.at[1]) - 2, 9, 5, '#123456');
+    const px = p.draw(p.moves.carry.id, 0, { ...plain(p), item: 'probe' });
+    delete h.items.probe;
+    assert.ok(px.includes('#123456'), p.id);
+  }
+});
+test('an easter egg goes round until somebody is there, and then it ends', async () => {
+  const { Animator } = await import('../player/animator.js'),
+    p = by('cobble'),
+    canvas = {
+      getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} }),
+    },
+    a = new Animator(p, canvas);
+  a.dress = plain(p);
+  let over = false;
+  a.play('sword', { stay: [60, 80] }, 0).then(() => (over = true));
+  const fps = p.fps('sword');
+  for (let i = 0; i < 400; i++) a.step((i / fps) * 1000);
+  assert.ok(a.f >= 60 && a.f < 80, `at ${a.f}`);
+  a.go(81, (400 / fps) * 1000);
+  for (let i = 400; i < 402; i++) a.step((i / fps) * 1000);
+  assert.ok(a.f >= 81 && a.f < 84, `at ${a.f}`);
+  for (let i = 402; i < 480; i++) a.step((i / fps) * 1000);
+  await null;
+  assert.ok(over);
+});

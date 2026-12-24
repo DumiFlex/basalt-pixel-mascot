@@ -3,7 +3,10 @@
      by       who can do it, a test on the other one
      nice     nobody minds afterwards
      play     s is the stage of the one whose easter egg it is, g the one who walks in, id the drawing that belongs to it
-   The easter egg counts as found all the same. */
+   The easter egg counts as found all the same.
+   A thing in a scene looks the same from start to end: it is drawn by the easter egg it comes from (`props` in the pack), whoever
+   holds it draws that very picture (lend, and `had` keeps it from fading in), and it lies as far to the front as whoever it belongs to (`of`). The easter egg itself
+   goes on until the other one is there (`stay`, then player.go()), so nothing vanishes and nothing starts over. */
 import { clamp, one } from './rules.js';
 import { ease, hill, lerp, now } from './util.js';
 import { hop, sketch, until } from './plays.js';
@@ -19,6 +22,28 @@ const rnd = (a, b) => a + Math.random() * (b - a),
   },
   near = (p, q, k = 1) => (p.half + q.half) * k,
   secs = (p, id) => p.pack.total(id) / p.pack.fps(id);
+/* once its easter egg is at that frame */
+const at = (s, f, p = s.pet) => s._(until(p, () => p.player.f >= f, 20000));
+/* a thing of the pack's where it is in the drawing: its bottom middle on the screen */
+const spot = (p, pic) => [p.x + pic.from[0] * p.cell, p.y - pic.from[1] * p.cell];
+/* the same picture on its side, what was up is to the right now */
+const onItsSide = ({ w, h, px, grip: [a, b] }) => ({
+  w: h,
+  h: w,
+  px: Array.from({ length: w * h }, (_, i) => px[(h - 1 - (i % h)) * w + Math.floor(i / h)]),
+  grip: [h - 1 - b, a],
+});
+/* From now on it can carry this as if it were a thing of its own. False for one who can't: a mascot somebody made */
+const lend = (q, id, pic) => {
+  const h = q.pack.hands;
+  if (!h) return false;
+  h.items[id] ??= (d, x, y) => {
+    const a = Math.round(x + h.at[0]) - pic.grip[0],
+      b = Math.round(y + h.at[1]) - pic.grip[1];
+    pic.px.forEach((c, i) => c && h.rect(d, a + (i % pic.w), b + Math.floor(i / pic.w), 1, 1, c));
+  };
+  return true;
+};
 /* where its mouth is */
 const mouth = p => {
   const [x, y] = p.pack.mouth || [p.pack.body.w * 0.4, p.pack.body.h * 0.5];
@@ -71,43 +96,6 @@ const steam = (s, p, n = 16) => {
       to: [[rnd(-10, 10) * s.u, -rnd(20, 44) * s.u, 0]],
     });
 };
-const K = { o: '#241822', s: '#dfe6ef', S: '#a9b6c6', g: '#f2b03a', r: '#c8433c' };
-const SWORD = sketch(
-  K,
-  '..o..',
-  '.ogo.',
-  '.oro.',
-  'ogggo',
-  '.oso.',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-);
-const DRAWN = sketch(
-  K,
-  '..o..',
-  '.oso.',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  '.osSo',
-  'ogggo',
-  '.oro.',
-  '.ogo.',
-  '..o..',
-);
 const PLATE = sketch(
   { o: '#241822', w: '#f4f1ea', d: '#c9c2b6', y: '#f2c14e', Y: '#d99a2b', r: '#d8483f' },
   '......rryyrr......',
@@ -117,15 +105,6 @@ const PLATE = sketch(
   '.oddddddddddddddo.',
   '...oooooooooooo...',
 );
-const GLOVE = sketch(
-  { o: '#5a3411', g: '#ffc53d', G: '#d98f1f', r: '#ff5f6d', b: '#5bb6f2', v: '#b58cff' },
-  '.oooo.',
-  'ogrgbo',
-  'ogggvo',
-  'ogGggo',
-  '.oooo.',
-);
-
 export const TWISTS = {
   /* the light follows whoever is more interesting */
   spotlight: {
@@ -146,6 +125,7 @@ export const TWISTS = {
           'background:linear-gradient(#fff6c800,#fff6c84d);clip-path:polygon(42% 0,58% 0,100% 96%,92% 100%,8% 100%,0 96%);transform-origin:50% 0',
         ),
         light = { x: p.x };
+      cone.el.classList.add('pxm-back'); // over the dark, behind whoever stands in it
       let on = () => p.x;
       s.tick(() => {
         light.x += (on() - light.x) * 0.14;
@@ -215,74 +195,103 @@ export const TWISTS = {
   /* somebody else pulls it out, at the first try */
   sword: {
     for: ['cobble:sword'],
-    play: async (s, g) => {
+    play: async (s, g, id) => {
       const p = s.pet,
         q = g.pet,
         u = s.u,
-        y0 = () => p.y - (p.pack.body.h - (p.pack.body.over || 0)) * p.cell * 0.92;
-      s.set('sword', { rate: 1.1 });
-      await s.wait((secs(p, 'sword') * 1000 * 0.3) / 1.1);
-      p.costume(p.pack.bald);
-      s.set(p.idle());
-      const sword = s.prop(SWORD, p.x, y0(), 'pxm-front');
-      let hold = () => [p.x, y0()];
-      s.tick(() => {
-        if (hold) sword.at(...hold());
-        return !!hold;
-      });
-      /* he tries it himself first */
-      for (let i = 0; i < 2; i++) {
-        s.set(p.pick('failed'));
-        await s.carry(500, t => {
-          const [x, y] = [p.x, y0()];
-          hold = () => [x + Math.sin(t * 25) * u, y];
-        });
-        hold = () => [p.x, y0()];
-        s.set(p.idle());
-        await s.wait(400);
-      }
+        S = p.pack.props.sword,
+        flat = onItsSide(S);
       const [d, to] = beside(p, q, near(p, q, 1.25));
+      /* the first kid gives up, and there it is, still in the stone */
+      const show = s.play(id, { stay: [60, 80], taken: true, to: d });
+      await at(s, 34);
       await s._(
         g.do(async x => {
           await over(x, s, to, 'walk');
           x.dir = -d;
           await x.act('thinking');
-          await hop(x, p.x + d * near(p, q, 0.72), s.ground.y - p.high * 0.35, 14 * u, 420);
         }, 14000),
       );
-      s.set(p.pick('scared'));
-      /* plop */
-      sword.away(0);
-      const mine = s.prop(DRAWN, ...mouth(q), 'pxm-front');
-      s.tick(() => {
-        if (!mine.el.isConnected) return false;
-        const [x, y] = mouth(q);
-        mine.at(x + q.dir * 2 * u, y + 5 * u);
-        return true;
-      });
-      s.burst(p.x, y0() - 8 * u, ['#ffe08a', '#ffffff', '#ffc53d'], 26, 110, 2 * u);
-      p.costume();
-      const lands = g.do(async x => {
-        await hop(x, clamp(to, ...x.range()), s.ground.y, 26 * u, 520);
-        x.land(s.ground, x.x);
-        x.dir = -d;
-        await x.act('done');
-      });
-      await s._(lands);
-      p.dir = d;
-      await s.play(p.pick('scared'), { rate: 1.2 }); // that was his
+      await at(s, 60);
+      /* one jump right over him, and it comes along */
       const [a, b] = q.range(),
-        end = d > 0 ? b : a;
-      const gone = g.do(async x => {
-        x.dir = d;
-        await x.stride(end, quick(x));
-        x.dir = -d;
+        free = near(p, q, 1.25) + 14 * u, // the blade is in front of it
+        e = p.x - d * free > a && p.x - d * free < b ? -d : d,
+        end = clamp(p.x + e * free, a, b),
+        [hx, hy] = spot(p, S),
+        grip = [hx, hy - (S.h - S.grip[1]) * p.cell];
+      let sword = null;
+      const leaps = g.do(async x => {
+        const x0 = x.x,
+          high = (p.pack.body.h - (p.pack.body.over || 0)) * p.cell * 0.72,
+          top = e === d ? p.x + d * near(p, q, 0.5) : p.x;
+        x.air = true;
+        x.on = '';
+        x.loop(x.pick('leap'));
+        const mine = lend(x, 'sword', flat);
+        let t0 = 0;
+        await x.over(900, t => {
+          x.x = lerp(x0, end, t) + (e === d ? (top - x0) * hill(t) : 0);
+          x.y = s.ground.y - high * hill(t);
+          const [mx, my] = mouth(x);
+          if (!sword && (t > 0.5 || (t > 0.3 && Math.abs(mx - grip[0]) < 5 * u))) {
+            /* plop */
+            t0 = t;
+            sword = s.prop(S, hx, hy, '', { of: [p, x], cell: p.cell });
+            p.player.go(81);
+            s.burst(hx, grip[1], ['#ffe08a', '#ffffff', '#ffc53d'], 22, 90, 2 * u);
+          }
+          if (!sword) return;
+          /* out of the stone and into its mouth, turning with it. The middle of the picture is what is moved here */
+          const k = ease(Math.min(1, (t - t0) / 0.3)),
+            c = x.cell / p.cell,
+            off = (flat.grip[0] + 0.5 - flat.w / 2) * x.cell;
+          const cx = lerp(hx, mx + x.dir * off, k),
+            cy = lerp(hy - (S.h / 2) * p.cell, my, k) - 6 * u * hill(k);
+          sword.at(cx, cy + (S.h / 2) * p.cell, 0, (-x.dir * Math.PI * k) / 2, lerp(1, c, k));
+          if (k === 1 && mine && !x.item) {
+            x.item = 'sword';
+            x.loop(x.pack.moves.carry.id, { had: true, item: 'sword' });
+            sword.away(0);
+          }
+        });
+        x.land(s.ground, x.x);
+        x.dir = x.x < p.x ? 1 : -1;
+        if (mine) {
+          x.item = 'sword';
+          x.loop(x.pack.moves.carry.id, { had: true, item: 'sword', rate: 0.01 });
+          sword.away(0);
+        } else {
+          x.loop(x.pick('party'));
+          s.tick(() => {
+            if (!sword.el.isConnected || !x.pack) return false;
+            const [mx, my] = mouth(x);
+            sword.at(mx + (x.dir * S.h * x.cell) / 4, my + (S.h / 2) * p.cell, 0, (-x.dir * Math.PI) / 2, x.cell / p.cell);
+            return !x.gone;
+          });
+        }
+        await x.wait(500);
+        /* look at that */
+        await x.over(420, t => (x.y = s.ground.y - 10 * u * hill(t)));
+        x.y = s.ground.y;
+        await x.wait(900);
+        /* and out by the side with it */
+        x.dir = e;
+        await x.stride(e > 0 ? x.range()[1] : x.range()[0], x.pack.hands ? { ...x.pack.moves.carry, rate: 1.8 } : quick(x));
+        await x.duck();
+        x.item = null;
+        sword.away(0);
+        await x.wait(900);
+        await x.rise();
         await x.act('tickle');
-      });
-      if (Math.abs(end - q.x) > 60 * u) await s.walk(clamp(end - d * near(p, q, 1.3), ...p.range()), 'run');
-      await s._(gone);
-      mine.away(500);
+      }, 30000);
+      await s._(until(p, () => !!sword, 9000));
+      p.player.opts = { ...p.player.opts, to: e };
+      await show;
+      p.dir = e;
+      if (!q.gone) await s.walk(clamp(q.x - e * near(p, q, 1.3), ...p.range()), 'run');
       await s._(p.act('failed'));
+      await s._(leaps);
     },
   },
   /* what he pulls out of the hat is no rabbit */
@@ -338,6 +347,8 @@ export const TWISTS = {
         await x.act('done');
       }, 12000);
       s.burst(hat, lip - 10 * u, ['#ffd45e', '#ff9ec4', '#7fd46a', '#ffffff'], 30, 120, 2 * u);
+      /* he waves his wand at it, the hat stays where it is until it is empty */
+      await s._(until(p, () => !q.air && q.size === 1, 9000));
       await s.play(p.pick('scared'));
       await s._(out);
       await s.play('stuck-shrug');
@@ -351,13 +362,14 @@ export const TWISTS = {
       const p = s.pet,
         q = g.pet,
         [d, to] = beside(p, q, near(p, q, 1.5));
-      s.set(id);
+      /* he floats until it is there */
+      s.play(id, { stay: [58, 106], waits: true });
       const comes = g.do(async x => {
         await over(x, s, to, 'walk');
         x.dir = -d;
         x.loop(x.pick('quiet'));
       });
-      await s.wait(secs(p, id) * 1000 * 0.5);
+      await at(s, 58);
       await s._(comes);
       await s.wait(500);
       const honk = g.do(shout);
@@ -386,26 +398,27 @@ export const TWISTS = {
         q = g.pet,
         u = s.u,
         [d, to] = beside(p, q, near(p, q, 1.35));
-      s.set(id);
-      await s.wait(1700);
-      const ms = secs(q, 'steal-ballet') * 1000;
+      /* he turns and turns, until there are two of them */
+      const show = s.play(id, { stay: [24, 72] });
+      await at(s, 24);
+      const own = q.pack.intro('steal-ballet');
       const dance = g.do(async x => {
         await over(x, s, to, 'walk');
         x.dir = -d;
         await x.act('hello', { rate: 1.4 });
         await x.play('steal-ballet');
       }, 24000);
-      await s.wait(3600);
-      p.dir = d;
-      s.set(id);
-      await s.wait(ms * 0.55);
+      await s._(until(p, () => q.player.id === 'steal-ballet' && q.player.f >= own + 28, 14000));
       /* round each other, as in the theatre */
       const c = (p.x + q.x) / 2,
         r = Math.abs(p.x - q.x) / 2;
-      s.carry(1800, t => {
+      await s.carry(1800, t => {
         p.x = clamp(c - d * r * Math.cos(Math.PI * ease(t)), ...p.range());
         q.x = clamp(c + d * r * Math.cos(Math.PI * ease(t)), ...q.range());
       });
+      p.player.go();
+      await show;
+      s.set(p.pick('quiet'));
       await s._(dance);
       face(p, q);
       s.set(p.pick('done'));
@@ -440,35 +453,59 @@ export const TWISTS = {
       const p = s.pet,
         q = g.pet,
         u = s.u,
-        far = near(p, q, 1) + 30 * u,
-        [a, b] = p.range();
-      if (p.x - far < a) await s.walk(clamp(a + far, a, b));
+        { mirror } = p.pack.props,
+        full = mirror(p.player.dress, 82),
+        far = -full.from[0] * p.cell,
+        [a, b] = p.range(),
+        room = Math.max(far + 14 * u, q.half + far);
+      if (p.x - room < a - p.half) await s.walk(clamp(a - p.half + room, a, b));
       p.dir = -1;
-      s.set(id);
+      const show = s.play(id, { stay: [74, 89] });
+      await at(s, 60);
       await s._(
         g.do(async x => {
-          await over(x, s, clamp(p.x - far, ...x.range()), 'walk');
+          await over(x, s, clamp(p.x - far - x.half - 16 * u, ...x.range()), 'walk');
           x.dir = 1;
           x.loop(x.pick('quiet'));
-        }),
+        }, 14000),
       );
+      await at(s, 74);
+      await s.wait(500);
+      /* the same mirror on its own, with nobody in it any more, so that somebody can stand behind it */
+      const [mx, my] = [p.x - far, p.y],
+        put = o =>
+          s.prop(mirror({ ...p.player.dress, ...o }, 82), mx, my - full.from[1] * p.cell, '', { of: [p, q], cell: p.cell }),
+        old = put(),
+        clear = put({ empty: 2 }); // right behind it
+      p.player.stay = null;
+      s.set(p.pick('quiet'));
+      void show;
+      await s._(g.do(x => x.walk(clamp(mx, ...x.range()), 'sneak')));
+      g.do(async x => {
+        x.dir = 1;
+        x.loop(x.pick('quiet'));
+      });
+      old.away(420);
       await s.wait(900);
       /* whatever he does, the one behind the glass does it too */
       for (let i = 0; i < 2; i++) {
         await s._(p.player.finish() ? p.away() : null);
-        s.set(p.pick(i ? 'party' : 'hello'));
+        s.set(p.pick(i ? 'tickle' : 'hello'));
         await s.wait(450);
-        g.do(x => x.act(i ? 'party' : 'hello', { rate: 1.2 }));
+        g.do(x => x.act(i ? 'tickle' : 'hello', { rate: 1.2 }));
         await s.wait(1700);
         s.set(p.pick('thinking'));
         await s.wait(350);
         g.do(x => x.loop(x.pick('thinking')));
         await s.wait(1100);
       }
-      g.do(x => x.act('tickle'));
+      const laughs = g.do(x => x.act('tickle'));
       await s.wait(500);
       await s.play(p.pick('scared'));
       await s._(p.fall(90, -300));
+      await s._(laughs);
+      await s.carry(420, t => clear.at(mx, my - full.from[1] * p.cell, clear.h * ease(t)));
+      clear.away(0);
       await s.play(p.pick(has(p, 'shout') ? 'shout' : 'failed'));
     },
   },
@@ -482,7 +519,9 @@ export const TWISTS = {
         q = g.pet,
         u = s.u,
         [d, to] = beside(p, q, near(p, q, can(q, 'spout') ? 1.7 : 1.3));
-      s.set(id);
+      /* it burns, or he is liquid, until something happens; then the rest of the drawing */
+      const [stay, rest] = p.id === 'cobble' ? [[46, 64], 65] : [[63, 87], 112],
+        show = s.play(id, { stay });
       await s.wait(2600);
       if (can(q, 'spout')) {
         const wet = g.do(async x => {
@@ -501,9 +540,10 @@ export const TWISTS = {
         );
         await s.wait(700);
         steam(s, p, 30);
-        s.set(has(p, 'unmoved') ? p.pick('unmoved') : p.pick('failed'));
-        await s._(wet);
-        await s.wait(700);
+        await at(s, stay[0]);
+        p.player.go(rest);
+        await s.all([show, s._(wet)]);
+        s.set(p.pick('quiet'));
         await s._(g.do(x => x.act('done')));
         p.dir = d;
         await s._(p.act('thanks'));
@@ -516,9 +556,11 @@ export const TWISTS = {
         x.dir = -d;
         await x.play('steal-fine');
       }, 24000);
-      await s.wait(6000);
-      s.set(id);
       await s._(sits);
+      await at(s, stay[0]);
+      p.player.go(rest);
+      g.do(x => x.loop(x.pick('quiet')));
+      await show;
       await s.all([s._(p.act('tickle')), g.do(x => x.act('tickle'))]);
       s.world.together.bond(p, q, 2);
     },
@@ -538,25 +580,42 @@ export const TWISTS = {
       if (p.x - far < q.range()[0]) await s.walk(clamp(q.range()[0] + far, ...p.range()));
       const to = p.x - far;
       p.dir = d;
-      const mine = s.play(id);
+      const mine = s.play(id, { stay: [38, 40], duel: true });
+      let ready = false;
       const his = g.do(async x => {
         await over(x, s, to);
         x.dir = -d;
-        await x.play('steal-saber');
-      }, 20000);
-      await s._(until(p, () => q.player.id === 'steal-saber', 6000));
-      await s.wait(1300);
+        ready = true;
+        await x.play('steal-saber', { stay: [31, 33], duel: true });
+        x.loop(x.pick('quiet'));
+      }, 30000);
+      await s._(until(p, () => ready && q.player.id === 'steal-saber' && q.player.f >= 31, 12000));
+      await at(s, 38);
+      await s.wait(300);
       const x0 = p.x,
-        x1 = q.x;
-      for (let i = 0; i < 6; i++) {
+        x1 = q.x,
+        HIT = [
+          [31, 27],
+          [45, 37],
+          [59, 47],
+        ];
+      /* both strike at once, and the sparks fly where the blades meet */
+      for (let i = 0; i < 7; i++) {
         const k = i % 2 ? 1 : -1;
+        p.player.go(HIT[i % 3][0]);
+        q.player.go(HIT[i % 3][1]);
+        s.wait(90).then(() =>
+          s.burst((p.x + q.x) / 2, s.ground.y - rnd(18, 30) * u, ['#ffffff', '#8fe3ff', '#ff9ec4', '#ffe08a'], 9, 46, 1.5 * u),
+        );
         await s.carry(260, t => {
           p.x = clamp(x0 + d * k * 5 * u * hill(t), ...p.range());
           q.x = clamp(x1 + d * k * 5 * u * hill(t), ...q.range());
         });
-        s.burst((p.x + q.x) / 2, s.ground.y - rnd(18, 30) * u, ['#ffffff', '#8fe3ff', '#ff9ec4', '#ffe08a'], 9, 46, 1.5 * u);
-        await s.wait(170);
+        await s.wait(150);
       }
+      /* enough, both put it away */
+      p.player.go(98);
+      q.player.go(66);
       await s._(Promise.all([mine, his]));
       await s.all([s._(p.act('thanks')), g.do(x => x.act('done'))]);
     },
@@ -574,7 +633,7 @@ export const TWISTS = {
       p.dir = d;
       const mid = (p.x + to) / 2,
         y = s.ground.y,
-        plate = s.prop(PLATE, mid, y, 'pxm-front');
+        plate = s.prop(PLATE, mid, y, '', { of: [p, q] });
       s.set(p.idle());
       await s.carry(420, t => plate.at(mid, y, (1 - ease(t)) * plate.h));
       await s.wait(500);
@@ -599,12 +658,14 @@ export const TWISTS = {
       };
       let whole = true;
       const low = [0.25, 0.5, 0.75];
-      const at = k => {
+      const along = k => {
         const [a, b, c, e] = sag(),
           len = Math.abs(c - a);
         return [lerp(a, c, k), lerp(b, e, k) + hill(k) * Math.min(12 * u, len * 0.22)];
       };
-      [0, ...low].forEach((k, i) => s.line('#f2c14e', 1.5 * u, () => (whole ? [...at(k), ...at([...low, 1][i])] : null)));
+      [0, ...low].forEach((k, i) =>
+        s.line('#f2c14e', 1.5 * u, () => (whole ? [...along(k), ...along([...low, 1][i])] : null), [p, q]),
+      );
       await s.wait(700);
       plate.away(300);
       const x0 = p.x,
@@ -664,14 +725,18 @@ export const TWISTS = {
         u = s.u,
         [d, to] = beside(p, q, near(p, q, 1.1));
       p.dir = d;
-      s.set(id);
-      await s.wait(2600);
+      const show = s.play(id, { stay: [36, 86] });
+      await at(s, 40);
       await s._(
         g.do(async x => {
           await over(x, s, to);
           x.dir = d;
+          x.loop(x.pick('quiet'));
         }),
       );
+      /* something better is here: the ship sails on without him */
+      p.player.go(100);
+      await show;
       const high = (q.pack.body.h - (q.pack.body.over || 0)) * q.cell * 0.86;
       p.air = true;
       p.on = '';
@@ -722,25 +787,26 @@ export const TWISTS = {
       const [a, b] = p.range(),
         d = p.x + reach + q.half * 2 > b ? -1 : p.x - reach - q.half * 2 < a ? 1 : p.dir;
       p.dir = d;
-      s.set(id);
+      s.play(id, { stay: [84, 108] });
       const lurks = g.do(async x => {
         await over(x, s, clamp(p.x + d * (reach + x.half * 2.2), ...x.range()), 'walk');
         x.dir = -d;
         x.loop(x.pick('quiet'));
       });
-      await s.wait(secs(p, id) * 1000 * 0.52);
+      await at(s, 84);
       await s._(lurks);
       const eats = g.do(async x => {
         await x.walk(clamp(p.x + d * (reach + x.reach * 0.6), ...x.range()), 'sneak');
         x.dir = -d;
-        await x.act('snatch', { item: 'fish' });
+        await x.act('snatch', { item: 'minnow' });
         x.dir = d;
-        x.item = 'fish';
-        await x.stride(d > 0 ? x.range()[1] : x.range()[0], { ...x.pack.moves.carry, rate: 1.8 });
+        x.item = 'minnow';
+        await x.stride(d > 0 ? x.range()[1] - 24 * u : x.range()[0] + 24 * u, { ...x.pack.moves.carry, rate: 1.8 });
         x.item = null;
-        await x.act('gobble', { item: 'fish' });
+        await x.act('gobble', { item: 'minnow' });
       }, 20000);
-      await s.wait(1500);
+      /* it lies there until he has it */
+      await s._(until(p, () => q.player.id === q.pack.states.snatch[0] && q.player.f >= 14, 9000));
       await s.play(p.pick('robbed' in p.pack.states ? 'robbed' : 'scared'));
       await s.play(can(p, 'tantrum') ? 'tantrum' : p.pick('failed'));
       await s._(eats);
@@ -756,41 +822,57 @@ export const TWISTS = {
         u = s.u,
         T = q.pack.tongue;
       const [a, b] = p.range(),
-        far = near(p, q, 1) + 34 * u;
-      if (p.x + far > b) await s.walk(clamp(b - far, a, b));
+        far = near(p, q, 1) + 34 * u,
+        tail = 14 * u;
+      if (p.x + far + tail > b) await s.walk(clamp(b - far - tail, a, b));
       p.dir = 1;
-      s.set(id);
+      const G = p.pack.props.glove;
+      s.play(id, { stay: [57, 58] });
       const stands = g.do(async x => {
         await over(x, s, clamp(p.x + far, ...x.range()), 'walk');
         x.dir = -1;
+        x.loop(x.pick('quiet'));
       });
       await s._(stands);
-      await s.wait(500);
-      const glove = [p.x + 24 * p.cell, p.y - 25 * p.cell];
+      /* all six are in, and he is about to snap his fingers */
+      await at(s, 57);
+      await s.wait(250);
+      const [gx, gy] = spot(p, G),
+        glove = [gx, gy - (G.h / 2) * p.cell];
       let k = 0,
         out = true;
       const tip = () => [q.x + q.dir * T.at[0] * q.cell, q.y - T.at[1] * q.cell];
       g.do(x => x.loop(T.open));
-      s.line(T.colour, 3 * u, () => {
-        if (!out) return null;
-        const [x, y] = tip();
-        return [x, y, lerp(x, glove[0], k), lerp(y, glove[1], k)];
-      });
+      s.line(
+        T.colour,
+        3 * u,
+        () => {
+          if (!out) return null;
+          const [x, y] = tip();
+          return [x, y, lerp(x, glove[0], k), lerp(y, glove[1], k)];
+        },
+        [p, q],
+      );
       await s.carry(150, t => (k = t));
-      const prize = s.prop(GLOVE, glove[0], glove[1] + 3 * u, 'pxm-front');
+      const prize = s.prop(G, gx, gy, '', { of: [p, q], cell: p.cell }),
+        low = (G.h / 2) * p.cell;
       s.set(p.pick('scared'));
       await s.carry(230, t => {
         k = 1 - t;
         const [x, y] = tip();
-        prize.at(lerp(glove[0], x, t), lerp(glove[1], y, t) + 3 * u);
+        prize.at(lerp(glove[0], x, t), lerp(glove[1], y, t) + low);
       });
       out = false;
-      prize.away(60);
-      const his = g.do(x => x.play('steal-snap'), 20000);
+      /* from his mouth onto his hand, which is where his own drawing has it */
+      const [a1, b1] = tip(),
+        [hx, hy] = q.pack.gloved;
+      await s.carry(220, t => prize.at(lerp(a1, q.x + q.dir * hx * q.cell, t), lerp(b1, q.y - hy * q.cell, t) + low));
+      prize.away(0);
+      const snaps = g.do(x => x.play('steal-snap', { skip: true }), 20000);
       await s.wait(1000);
       p.dir = 1;
       s.set(p.pick('thinking'));
-      await s._(his);
+      await s._(snaps);
       await s._(p.act('tickle'));
     },
   },

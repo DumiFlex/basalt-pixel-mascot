@@ -119,6 +119,9 @@
   z-index: 2;
   pointer-events: none;
 }
+.pxm-layer .pxm-among {
+  z-index: 1;
+}
 .pxm-layer .pxm-front {
   z-index: 3;
 }

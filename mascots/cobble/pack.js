@@ -55,6 +55,11 @@ PIXEL_MASCOTS.cobble = {
     { id: 'disco', name: 'Disco ball', rarity: 'legendary', season: 'newyear' }, { id: 'quartz', name: 'Rose crystal', rarity: 'epic', season: 'valentine' }, { id: 'cactus', name: 'Cactus in bloom', rarity: 'epic', season: 'spring' }, { id: 'chick', name: 'Fresh from the egg', rarity: 'epic', season: 'easter' }, { id: 'beach', name: 'Beach ball', rarity: 'epic', season: 'summer' }, { id: 'acorn', name: 'Acorn', rarity: 'epic', season: 'autumn' }, { id: 'cauldron', name: 'Bubbling cauldron', rarity: 'legendary', season: 'halloween' }, { id: 'snow', name: 'Snowman', rarity: 'epic', season: 'winter' }, { id: 'pudding', name: 'Christmas pudding', rarity: 'epic', season: 'christmas' }, { id: 'postie', name: 'Star postie', rarity: 'legendary', reward: 'shared' },
   ],
   costume: 'clay',                                                                                       // what he wears among the heroes
+  /* what others take from him, exactly as it is in his own drawings. from: its bottom middle from his feet; grip: where you hold it */
+  props: {
+    sword: { ...picture(11, 20, l => blade(l, 5, 18)), from: [.5, 21], grip: [5, 5] },
+    glove: { ...picture(13, 15, l => { mitt(l, 6, 6); STONES.forEach((c, i) => put(l, ...onMitt(6, 6, i), c)); }), from: [23.5, 15] },
+  },
   mouth: [5, 15], bald: 'none', hot: true,                                                   // for the scenes with the others: where his mouth is, what he wears without a hat, and that water boils around him
   swim: { sinks: true, after: 'sneeze', say: 'Rocks do not float.' },                                // when the page is under water (player/water.js)
   crowd: { lava: 'scared', green: 'scared', rps: 'laugh', press: 'scared', moai: 'laugh', space: 'scared', dragon: 'scared', giant: 'scared', melt: 'scared', chase: 'laugh', party: 'dance', joke: 'laugh', broom: 'laugh', snowball: 'laugh' }, // how the others take his easter eggs

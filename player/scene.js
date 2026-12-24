@@ -268,15 +268,28 @@ export class Scene {
       }),
     );
   }
-  /* a still picture of the pack's: a pipe, a cookie on the ground. Returns { el, at(x, y), away() } with x, y its bottom middle */
-  prop(pic, x, y, cls = '') {
+  /* What belongs to a mascot is as far to the front as that mascot is: whoever passes in front of it passes in front of its things
+     too. Of several, the one furthest to the front. behind: under it instead of over it */
+  among(e, owner, behind) {
+    const roots = [owner].flat().map(p => p.root),
+      top = roots.reduce((a, b) => (a.compareDocumentPosition(b) & 4 ? b : a));
+    e.classList.add('pxm-among');
+    top[behind ? 'before' : 'after'](e);
+  }
+  /* a still picture of the pack's: a pipe, a cookie on the ground. Returns { el, at(x, y), away() } with x, y its bottom middle.
+     of: the mascot it belongs to, or several, see among(). cell: how large one of its pixels is, when that isn't the usual */
+  prop(pic, x, y, cls = '', { of, behind, cell } = {}) {
     const c = el('canvas', 'pxm-extra ' + cls, this.world.layer),
-      k = this.u;
+      k = cell || this.u;
     paint(c, pic.w, pic.h, pic.px);
+    if (of) this.among(c, of, behind);
     c.style.width = pic.w * k + 'px';
     this.parts.add(c);
-    const at = (a, b, low = 0) => {
-      c.style.transform = `translate(${crisp(a - (pic.w * k) / 2)}px,${crisp(b - pic.h * k + low)}px)`;
+    const at = (a, b, low = 0, turn = 0, size = 1) => {
+      c.style.transform =
+        `translate(${crisp(a - (pic.w * k) / 2)}px,${crisp(b - pic.h * k + low)}px)` +
+        (turn || size !== 1 ? ` rotate(${turn}rad) scale(${size})` : '');
+      c.style.transformOrigin = '50% 50%';
       c.style.clipPath = low ? `inset(0 0 ${low}px)` : '';
     };
     at(x, y);
@@ -308,10 +321,11 @@ export class Scene {
     };
   }
   /* a line between two points that move: a rope, a web, a tongue. ends() gives [x0, y0, x1, y1] */
-  line(color, thick, ends) {
+  line(color, thick, ends, of) {
     const e = el('div', 'pxm-extra', this.world.layer);
     e.style.cssText = `height:${thick}px;background:${color};transform-origin:0 50%`;
     this.parts.add(e);
+    if (of) this.among(e, of);
     const step = () => {
       const p = ends();
       if (!p) {

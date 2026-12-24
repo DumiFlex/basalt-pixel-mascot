@@ -30,6 +30,9 @@ Object.assign(own, {
     { id: 'peacock', name: 'Peacock', rarity: 'legendary', season: 'newyear' }, { id: 'berry', name: 'Dipped strawberry', rarity: 'epic', season: 'valentine' }, { id: 'daisy', name: 'Daisy', rarity: 'epic', season: 'spring' }, { id: 'hen', name: 'Mother hen', rarity: 'epic', season: 'easter' }, { id: 'flamingo', name: 'Flamingo', rarity: 'epic', season: 'summer' }, { id: 'fox', name: 'Fox in disguise', rarity: 'legendary', season: 'autumn' }, { id: 'ghost', name: 'Bed sheet ghost', rarity: 'epic', season: 'halloween' }, { id: 'penguin', name: 'Penguin', rarity: 'epic', season: 'winter' }, { id: 'tree', name: 'Christmas tree', rarity: 'legendary', season: 'christmas' }, { id: 'postie', name: 'Star postie', rarity: 'legendary', reward: 'shared' },
   ],
   colours: [{ id: 'white', name: 'White' }, { id: 'grey', name: 'Greylag', rarity: 'common' }, { id: 'brown', name: 'Brown', rarity: 'common' }, { id: 'blossom', name: 'Blossom', rarity: 'uncommon' }, { id: 'lilac', name: 'Lilac', rarity: 'rare' }, { id: 'night', name: 'Black swan', rarity: 'rare' }, { id: 'gold', name: 'Golden goose', rarity: 'epic' }].map(c => ({ swatch: FEATHERS[c.id][0][1], ...c })),
+  hands: { items: kit.ITEMS, rect: kit.rect, at: [-1, -8] }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
+  /* his mirror as it stands there, from: its bottom middle from his feet */
+  props: { mirror: (o = {}, f = 0) => ({ ...kit.crop(l => kit.mirror(l, f, o)), from: [-40.5, 0] }) },
   mouth: [21, 32],
   swim: { id: 'walk', deep: 9 },                                                                     // when the page is under water (player/water.js)
   crowd: { kong: 'scared', scream: 'scared', knife: 'scared', roll: 'dance', flappy: 'laugh', wall: 'laugh', sling: 'laugh', crate: 'scared', choir: 'dance' }, // how the others take his easter eggs

@@ -47,8 +47,9 @@ export class Animator {
     return this.holds();
   }
   /* cycles 0 goes on and on. skip: starts with the prop already in hand. on: ends with it still in hand, for what comes next.
+     stay [a, b]: once it is at frame b it goes round between the two, until go() lets it finish.
      The promise says whether it got to the end. */
-  play(id, { cycles = 1, rate = 1, skip = false, on = false, ...opts } = {}, now = performance.now()) {
+  play(id, { cycles = 1, rate = 1, skip = false, on = false, stay = null, ...opts } = {}, now = performance.now()) {
     this.settle(false);
     if (!this.pack.anims[id]) id = this.pack.states.idle[0];
     this.from = this.pic;
@@ -57,6 +58,7 @@ export class Animator {
       id,
       opts,
       on,
+      stay,
       rate,
       cycles: cycles || ON_AND_ON,
       f: -1,
@@ -66,6 +68,14 @@ export class Animator {
     return new Promise(ok => {
       this.done = ok;
     });
+  }
+  /* on with it: from where it is, or from frame f */
+  go(f, now = performance.now()) {
+    this.stay = null;
+    if (f === undefined) return;
+    this.f = f - 1;
+    this.t0 = now - (f / this.pack.fps(this.id) / this.rate) * 1000;
+    this.redraw = true;
   }
   /* it comes back from out of sight: nothing to ease out of */
   forget() {
@@ -93,6 +103,7 @@ export class Animator {
       loop = p.total(this.id) - p.intro(this.id) - out;
     if (f >= into && loop > 0) this.opts = { ...this.opts, cut: (f - p.intro(this.id)) % loop }; // a drawing may use this to put the prop away the way it is right now
     this.cycles = 1;
+    this.stay = null;
     this.f = this.length - Math.max(1, Math.round(out * k)) - 1;
     this.rate = Math.max(this.rate, rate);
     this.t0 = now - ((this.f + 1) / p.fps(this.id) / this.rate) * 1000;
@@ -100,7 +111,15 @@ export class Animator {
   }
   /* how many frames went by */
   step(now, look) {
-    const f = Math.floor(((now - this.t0) / 1000) * this.pack.fps(this.id) * this.rate);
+    const fps = this.pack.fps(this.id) * this.rate;
+    let f = Math.floor(((now - this.t0) / 1000) * fps);
+    if (this.stay && f >= this.stay[1]) {
+      const [a, b] = this.stay,
+        back = Math.ceil((f - b + 1) / (b - a)) * (b - a);
+      this.t0 += (back / fps) * 1000;
+      this.f -= back;
+      f -= back;
+    }
     if (f <= this.f && !this.redraw) return 0;
     this.redraw = false;
     const n = this.f < 0 ? 1 : Math.max(0, f - this.f),
