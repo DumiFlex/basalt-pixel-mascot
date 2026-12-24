@@ -1,13 +1,35 @@
-/* What Moby sounds like: long, round notes that answer themselves from far away, and a lot of water. */
+/* What Moby sounds like: long, round notes from a big, friendly mouth, and a lot of water. */
 {
   const again = (l, what) => Object.fromEntries(l.map(f => [f, what]));
-  const sing = (k, at, d, f, o = {}) =>
-    k.chip(at, d, f, {
-      w: k.table(t => Math.sin(6.2832 * t) + 0.28 * Math.sin(12.566 * t) + 0.12 * Math.sin(18.85 * t)),
-      env: k.SWELL,
-      vib: [5, 0.25],
-      ...o,
-    });
+  /* a round "oo" that opens into an "ah" on the way. What he says sits a little above the notes written here (sung: exactly
+     on them) */
+  const sing = (
+    k,
+    at,
+    d,
+    f,
+    {
+      env = [
+        [0, 0.1],
+        [0.25, 1],
+        [0.7, 0.85],
+        [1, 0],
+      ],
+      vib = [4, 0.12],
+      sung,
+    } = {},
+  ) => {
+    // prettier-ignore
+    const up = sung ? 1 : 1.3,
+      line = Array.isArray(f) ? f.map(([t, x]) => [t, x * up]) : f * up,
+      mid = Array.isArray(f) ? line[line.length >> 1][1] : line,
+      oo = k.throat(mid, [[380, 170, 1], [820, 160, 0.25]], 0.7), // prettier-ignore
+      ah = k.throat(mid, [[620, 200, 1], [1080, 220, 0.6]], 0.6); // prettier-ignore
+    return [
+      k.chip(at, d, line, { w: oo, vib, env }),
+      k.chip(at, d, line, { w: ah, vib, env: [[0, 0], [0.35, 0.1], [0.65, 0.9], [1, 0]], g: 0.7 }), // prettier-ignore
+    ];
+  };
   const drop = (k, at, f, g = 1) =>
     k.chip(
       at,
@@ -18,13 +40,13 @@
       ],
       { w: k.TRI, env: k.DOWN, g },
     );
-  const FAR = [0.24, 0.4];
+  const FAR = [0.24, 0.18];
   const meal = { 13: 'gulp', 26: 'munch', 38: 'munch' };
   PIXEL_MASCOTS.moby.sounds = {
     hello: 'song',
     little: 'calf',
     tone: 45,
-    sing: (k, n, d) => sing(k, 0, d, k.note(n), { vib: [5, 0.15], env: k.sung(d) }),
+    sing: (k, n, d) => sing(k, 0, d, k.note(n), { vib: [5, 0.15], env: k.sung(d), sung: true }),
     make: {
       calf: k =>
         k.mix(
