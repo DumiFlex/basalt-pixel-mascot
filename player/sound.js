@@ -276,6 +276,10 @@ const LATE = 1500, // a sound that couldn't start for this long is no longer abo
   IDLE = 60000,
   ROUNDS = 4, // what goes round and round is heard this often, and then only now and again
   VOICES = 4,
+  STEPS = [0.6, 0.4, 0.25, 0.12], // on its way by itself: it sets off, and then you don't hear it any more
+  TOLD = [1, 0.8, 0.6, 0.45, 0.35], // in a scene, or because you wanted to see it, the last one goes on
+  AGAIN = [1, 0.75, 0.55, 0.4], // whatever else goes round and round: how loud each round is
+  REST = 15000, // who stood still for this long sets off anew
   TUNE = 2.4, // seconds from which on a sound is a tune: there is one at a time, and it stops with what it belongs to
   FULL = 0.8;
 export const gainOf = volume => FULL * (clamp(volume, 0, MAX_VOLUME) / MAX_VOLUME) ** 1.6;
@@ -286,6 +290,11 @@ export const lean = v => {
   return a <= 0.6 ? v : Math.sign(v) * (0.6 + 0.37 * Math.tanh((a - 0.6) / 0.37));
 };
 const LEAN = Float32Array.from({ length: 8193 }, (_, i) => lean((i / 4096 - 1) * ROOM));
+const at = (l, i) => l[Math.min(i, l.length - 1)],
+  told = pet => !!(pet.scene || pet.cast || pet.part);
+/* does it get about like this, or walk up and down on the spot? */
+const getsAbout = (pack, id) =>
+  id === 'pace' || id === pack.hang?.walk?.id || Object.values(pack.moves || {}).some(m => m.id === id);
 /* The sounds of the frames from..to of an animation that just went by */
 export function cuesIn(pack, id, from, to, all = Infinity) {
   const loud = pack.sounds?.cues[id],
@@ -340,7 +349,17 @@ export class Sounds {
     world,
     { Context = globalThis.AudioContext || globalThis.webkitAudioContext, time = () => performance.now() } = {},
   ) {
-    Object.assign(this, { world, Context, time, ready: new Map(), last: new Map(), muted: new Set(), out: null, tune: null });
+    Object.assign(this, {
+      world,
+      Context,
+      time,
+      ready: new Map(),
+      last: new Map(),
+      muted: new Set(),
+      ways: new WeakMap(),
+      out: null,
+      tune: null,
+    });
     this.voices = [];
     this.pressed = -Infinity;
   }
@@ -376,8 +395,27 @@ export class Sounds {
     if (t?.pet === pet) t.seen = this.time();
     this.settle(pet);
     if (pet.jumps === player.id) return;
-    for (const name of cuesIn(pet.pack, player.id, Math.max(from, to - 4), to, player.on ? Infinity : player.length))
-      this.cue(pet, name);
+    const { pack } = pet,
+      len = pack.total(player.id) - pack.intro(player.id) - pack.outro(player.id),
+      round = pack.anims[player.id].once ? 0 : Math.max(0, Math.floor((to - pack.intro(player.id)) / len)),
+      way = getsAbout(pack, player.id) && this.under(pet);
+    for (const name of cuesIn(pack, player.id, Math.max(from, to - 4), to, player.on ? Infinity : player.length))
+      this.cue(pet, name, way || name === 'step' ? this.tread(pet) : pet.answers || told(pet) ? 1 : at(AGAIN, round));
+  }
+  /* on its way, since it last stood still for a while. n: how much of it you have heard */
+  under(pet) {
+    const t = this.time();
+    let w = this.ways.get(pet);
+    if (!w || t - w.t > REST) this.ways.set(pet, (w = { n: 0 }));
+    w.t = t;
+    return w;
+  }
+  /* Steps, wings and wheels go on for as long as the way is long, and nobody wants to hear that. Going about by itself it is
+     heard for a few steps, softer each time, and softer still when there are more of them. 0 is not at all */
+  tread(pet) {
+    const n = this.under(pet).n++,
+      crowd = pet.answers ? 1 : 1 + 0.25 * Math.max(0, this.world.pets.length - 1);
+    return (pet.answers || told(pet) ? at(TOLD, n) : STEPS[n] || 0) / crowd;
   }
   /* Nothing rings on without what made it. When a mascot goes on to something else, what still sounds from before dies
      away, unless it is as good as over; and so does whatever is long while things are being put away */
@@ -401,15 +439,15 @@ export class Sounds {
     for (const v of this.voices) if (v.scene === scene) this.leave(v, 0.2);
   }
   /* What you see is what you hear. Only standing about makes no noise, unless you asked to see it; the everyday things are
-     softer when they do them by themselves; and when a lot is going on already, what you did yourself still comes through. */
-  cue(pet, name) {
+     softer when they do them by themselves, and fade when they go on (ease); and when a lot is going on already, what you did yourself still comes through. */
+  cue(pet, name, ease = 1) {
     if (this.sings(pet) || !this.may || this.quiet(pet)) return;
     const { pack, player } = pet,
       { soft } = pack.sounds || {},
       asked = pet.answers,
       still = [...pack.states.idle, ...(pack.states.quiet || [])].includes(player.id);
     if (!asked && ((still && soft?.[player.id]) || this.voices.length >= VOICES - 1)) return;
-    this.play(pack, name, this.side(pet), { loud: soft?.[player.id] && !asked ? 0.65 : 1, pet });
+    this.play(pack, name, this.side(pet), { loud: soft?.[player.id] && !asked ? 0.65 : 1, ease, pet });
   }
   /* something that isn't a mascot makes a noise: a thing falls, the ground shakes. name: one of SHARED,
      or one that `by`, a mascot, has a voice of its own for */
@@ -627,12 +665,13 @@ export class Sounds {
     return !((p.length - p.f) / (pet.pack.fps(id) * p.rate) < 1);
   }
   /* gives how long it lasts, in seconds */
-  play(pack, name, side = 0, { pitch = 1, loud = 1, pet, scene } = {}) {
+  play(pack, name, side = 0, { pitch = 1, loud = 1, ease = 1, pet, scene } = {}) {
     const x = this.samples(pack, name),
-      c = x && this.wake();
+      tune = x?.duration > TUNE; // music is as loud at its end as it was at the start
+    if (!tune) loud *= ease;
+    const c = x && loud > 0 && this.wake();
     if (!c) return 0;
-    const tune = x.duration > TUNE,
-      now = this.tune;
+    const now = this.tune;
     if (tune && this.song) return 0; // not two songs at once
     if (tune && now && (now.pet === pet ? now.name === name : !pet?.answers)) return 0; // that one is still playing
     if (tune) this.end();

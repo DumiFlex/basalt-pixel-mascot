@@ -270,6 +270,47 @@ test('what you see is what you hear, and what you did comes through a crowd', ()
   assert.equal(heard.length, 4, 'you tapped it');
   end();
 });
+test('steps are few and soft, and fade out on the way', () => {
+  const { s, world, pet, wait, end } = stage(),
+    loud = [],
+    go = (p, f, id = 'walk') => {
+      loud.length = 0;
+      p.player = { id, t0: 0 };
+      for (let i = 0; i < f; i++) {
+        s.frames(p, i, i);
+        s.voices = [];
+        wait(60);
+      }
+      return [...loud];
+    };
+  s.play = (pack, name, side, o) => loud.push(o.loud * o.ease) && 0;
+  s.touch();
+  for (const { id } of packs) {
+    world.pets = [1];
+    const p = pet(id),
+      l = go(p, 480).filter(v => v > 0);
+    assert.ok(l.length > 1 && l.length <= 4, `${id} ${l.length}`);
+    assert.ok(l[0] < 0.5 && l.every((v, i) => !i || v < l[i - 1]), `${id} ${l}`);
+    assert.ok(!go(p, 100).some(v => v > 0), 'a short stop changes nothing');
+    wait(20000);
+    assert.ok(
+      go(p, 100).some(v => v > 0),
+      'it sets off anew',
+    );
+    world.pets = [1, 2, 3];
+    assert.ok(go(pet(id), 480)[0] < l[0], 'softer when there are more');
+    world.pets = [1];
+    for (const x of [{ scene: {} }, { cast: {} }, { answers: true }])
+      assert.ok(
+        go(pet(id, x), 480).every(v => v > 0.2),
+        'part of the story, or what you wanted to see',
+      );
+    if (p.pack.anims.fly) assert.ok(go(pet(id), 480, 'fly').filter(v => v > 0).length <= 4);
+  }
+  const typing = go(pet('gus'), gus.intro('work') + 480, 'work');
+  assert.ok(typing.at(-1) > 0 && typing.at(-1) < typing[0] * 0.5, 'typing gets softer, but goes on');
+  end();
+});
 test('the megaphone is silent before it is put away', () => {
   const at = gus.sounds.cues.loud,
     last = Math.max(...Object.keys(at)),
