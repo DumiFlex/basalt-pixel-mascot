@@ -9625,8 +9625,14 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
   color: var(--pxm-accent);
 }
 .pxm-ui button {
+  /* a button centres what is in it: words, a coin and a number stand on one middle line in every browser */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   font: inherit;
   font-weight: 500;
+  line-height: 1.3;
   color: inherit;
   cursor: pointer;
   border: 0;
@@ -9706,10 +9712,9 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
   font-variant-numeric: tabular-nums;
 }
 .pxm-price img {
+  display: block;
+  flex: none;
   image-rendering: pixelated;
-}
-.pxm-go .pxm-price {
-  margin-left: 6px;
 }
 .pxm-bar {
   height: 6px;
@@ -9983,28 +9988,44 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.4);
 }
+/* those without a price keep its line free, so faces and names stand level with their neighbours */
+.pxm-ui .pxm-grid:has(.pxm-shop) .pxm-item:not(.pxm-shop) {
+  padding-bottom: 29px;
+}
+.pxm-item .pxm-price {
+  height: 16px;
+}
 .pxm-offer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   padding: 10px 12px;
   border-radius: 4px;
   background: var(--pxm-tint);
 }
 .pxm-offer > span {
-  flex: 1;
+  flex: 1 1 90px;
   min-width: 0;
+  overflow-wrap: break-word;
 }
 .pxm-offer :is(b, small) {
   display: block;
 }
+/* the buttons stay side by side, under the text when there is no room beside it */
+.pxm-do {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+}
 .pxm-offer button {
-  flex: none;
+  font-weight: 600;
 }
 .pxm-offer.pxm-foot {
   flex: none;
   min-height: 58px;
-  padding: 9px 14px;
+  padding: 12px 14px;
   border-top: 1px solid var(--pxm-line);
   border-radius: 0;
   background: none;
@@ -10669,16 +10690,16 @@ e)").matches,[]);React.useEffect(()=>{if(still)return;let go=setInterval(()=>set
 dress(pack.wear[0].id,pack.colours[0]?.id);return cut2(pack,pack.draw(id2,f%pack.total(id2),{...dress,cycles:1e6}),pack.body.w+34,pack.body.h+27)},[pack,id2,f]);return h(Pic,{data,
 max:size2})}function Thing({pack,id:id2,max=36}){let data=React.useMemo(()=>pack.thing(id2,0),[pack,id2]);return h(Pic,{data,max})}let Coins=({n})=>h("span",{className:"pxm-price"},
 h("img",{src:coinIcon,alt:"",width:16,height:16}),n),Bar=({part:part2})=>h("div",{className:"pxm-bar"},h("i",{style:{width:`${part2*100}%`}})),rarity=thing=>t(`rarity_${rarityOf(thing)}`),
-Offer=({title,sub,foot,children})=>h("div",{className:`pxm-offer${foot?" pxm-foot":""}`},h("span",{role:"status"},title&&h("b",null,title),sub&&h("small",null,sub)),children);function Buy({
-n,name,onBuy,word:word2}){let s=useStore(),poor=n>s.coins;return h("button",{type:"button",className:"pxm-go",disabled:poor||!s.writable,"aria-label":n?t("buyFor",{name,n}):void 0,
-onClick:onBuy},n?poor?t("short",{n:n-s.coins}):h(React.Fragment,null,word2||t("buy"),h(Coins,{n})):word2)}let Kinds=({label,list:list2,now:now2,pick})=>h("div",{className:"pxm-row",
-role:"group","aria-label":label},list2.map(([id2,name])=>h("button",{key:id2,type:"button",className:"pxm-chip","aria-pressed":now2===id2,onClick:()=>pick(id2)},name))),Field=({label,
-help,tall,children})=>h("div",{className:`pxm-field${tall?" pxm-tall":""}`},h("span",null,label,help&&h("small",null,help)),children);return{Pic,Portrait,Alive,Thing,Coins,Bar,rarity,
-Offer,Buy,Kinds,Field,Switch:({label,help,on,off:off2,set})=>h("label",{className:"pxm-field"},h("span",null,label,help&&h("small",null,help)),h("input",{type:"checkbox",role:"swit\
-ch",className:"pxm-switch","aria-label":label,disabled:off2,checked:on,onChange:e2=>set(e2.target.checked)})),OneOf:({label,help,list:list2,now:now2,off:off2,set})=>h(Field,{label,
-help,tall:!0},h("div",{className:"pxm-seg",role:"group","aria-label":label},list2.map(([id2,name])=>h("button",{key:id2,type:"button",disabled:off2,"aria-pressed":now2===id2,onClick:()=>set(
-id2)},name)))),Slide:({label,help,max,now:now2,off:off2,set})=>h(Field,{label,help},h("input",{type:"range","aria-label":label,disabled:off2,min:0,max,value:now2,onChange:e2=>set(Number(
-e2.target.value))}),h("output",null,now2))}}var GUIDE="https://dumiflex.github.io/pixel-mascots/make.html";function createOwn({React,h,t,useStore,Portrait,Alive}){let Problems=({list:list2})=>h(React.Fragment,null,h("ul",{className:"\
+Offer=({title,sub,foot,children})=>h("div",{className:`pxm-offer${foot?" pxm-foot":""}`},h("span",{role:"status"},title&&h("b",null,title),sub&&h("small",null,sub)),children&&h("di\
+v",{className:"pxm-do"},children));function Buy({n,name,onBuy,word:word2}){let s=useStore(),poor=n>s.coins;return h("button",{type:"button",className:"pxm-go",disabled:poor||!s.writable,
+"aria-label":n?t("buyFor",{name,n}):void 0,onClick:onBuy},n?poor?t("short",{n:n-s.coins}):h(React.Fragment,null,word2||t("buy"),h(Coins,{n})):word2)}let Kinds=({label,list:list2,now:now2,
+pick})=>h("div",{className:"pxm-row",role:"group","aria-label":label},list2.map(([id2,name])=>h("button",{key:id2,type:"button",className:"pxm-chip","aria-pressed":now2===id2,onClick:()=>pick(
+id2)},name))),Field=({label,help,tall,children})=>h("div",{className:`pxm-field${tall?" pxm-tall":""}`},h("span",null,label,help&&h("small",null,help)),children);return{Pic,Portrait,
+Alive,Thing,Coins,Bar,rarity,Offer,Buy,Kinds,Field,Switch:({label,help,on,off:off2,set})=>h("label",{className:"pxm-field"},h("span",null,label,help&&h("small",null,help)),h("input",
+{type:"checkbox",role:"switch",className:"pxm-switch","aria-label":label,disabled:off2,checked:on,onChange:e2=>set(e2.target.checked)})),OneOf:({label,help,list:list2,now:now2,off:off2,
+set})=>h(Field,{label,help,tall:!0},h("div",{className:"pxm-seg",role:"group","aria-label":label},list2.map(([id2,name])=>h("button",{key:id2,type:"button",disabled:off2,"aria-pres\
+sed":now2===id2,onClick:()=>set(id2)},name)))),Slide:({label,help,max,now:now2,off:off2,set})=>h(Field,{label,help},h("input",{type:"range","aria-label":label,disabled:off2,min:0,max,
+value:now2,onChange:e2=>set(Number(e2.target.value))}),h("output",null,now2))}}var GUIDE="https://dumiflex.github.io/pixel-mascots/make.html";function createOwn({React,h,t,useStore,Portrait,Alive}){let Problems=({list:list2})=>h(React.Fragment,null,h("ul",{className:"\
 pxm-problems"},list2.slice(0,8).map((p,i)=>h("li",{key:i},p.at&&h("code",null,p.at),p.at&&" ",p.text))),list2.length>8&&h("p",null,t("ownMore",{n:list2.length-8}))),SHOW=["idle","w\
 alk","writing","waiting","done","failed","asleep","party"];function Own({off:off2}){let s=useStore(),shelf=s.shelf,[found,setFound]=React.useState(null),[busy,setBusy]=React.useState(
 !1),[why,setWhy]=React.useState(""),[anim,setAnim]=React.useState("idle"),[over3,setOver]=React.useState(!1),[ask,setAsk]=React.useState(null),input=React.useRef(null),add=React.useRef(

@@ -76,7 +76,7 @@ export function createPieces({ React, h, t, useStore }) {
       'div',
       { className: `pxm-offer${foot ? ' pxm-foot' : ''}` },
       h('span', { role: 'status' }, title && h('b', null, title), sub && h('small', null, sub)),
-      children,
+      children && h('div', { className: 'pxm-do' }, children),
     );
   /* buying: says what it costs, or how much is missing */
   function Buy({ n, name, onBuy, word }) {
