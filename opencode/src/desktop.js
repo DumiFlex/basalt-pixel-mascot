@@ -1,0 +1,297 @@
+/* The mascots in OpenCode's desktop app. A plugin there has no page: it says what is to be drawn, and the app draws it. They
+   live in the server's part of this plugin (server.js); here the pointer goes over, and what is to be seen comes back.
+
+   While there is a message box they live on it, in the slot right above it, so they move along with it. Everywhere else
+   they walk along the bottom of the window. */
+import { createSignals } from './signals.js';
+import { createShelf } from './shelf.js';
+import { createPanel } from './panel.js';
+
+const plugin = require('@opencode/plugin'),
+  ui = require('@opencode/ui');
+const ID = 'pixel-mascots',
+  TALL = 300, // how high over the message box they get
+  DPR = 2, // so many pixels for each point, so pictures are sharp on every screen
+  BEAT = 0.028, // seconds from one look at them to the next
+  REST = 0.07; // and while nothing moves, or somebody else has the screen
+
+module.exports = plugin.defineWindow(ctx => {
+  const service = n => ctx.GetService(n),
+    Composer = service('Composer'),
+    Server = service('Server'),
+    Sessions = service('Sessions'),
+    Audio = service('Audio'),
+    App = service('App'),
+    Store = service('Store');
+  const changed = ctx.CreateSignal(),
+    shelf = createShelf(service('Images')),
+    kept = { save: Store.Value('save', null), settings: Store.Value('settings', null) },
+    greeted = Store.Value('greeted', false),
+    me = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  let gone = false,
+    focused = true,
+    things = [],
+    hits = [],
+    box = { w: 0, h: TALL }, // where they are
+    window = { w: 1200, h: 800 },
+    seen = 0, // when the message box was last drawn
+    wide = {}, // how wide it is, as the pointer found it
+    draft = false,
+    held = null, // what the pointer has hold of
+    dark = true;
+
+  /* ---- what OpenCode is doing ---- */
+  let moments = [];
+  const signals = createSignals({
+    current: () => Sessions.Routed()?.id || null,
+    parentOf: id => Sessions.Get(id)?.parentId || null,
+    waiting: () =>
+      Sessions.List()
+        .filter(s => /^waiting/.test(s.status || ''))
+        .map(s => s.id),
+    onMoment: kind => moments.push(kind),
+  });
+  Server.OnEvent('session.').Connect(e => signals.hear(e.type, e.data));
+  ctx.FocusChanged?.Connect(on => {
+    focused = on;
+  });
+
+  /* ---- sounds, one at a time ---- */
+  const clips = new Map();
+  const play = ({ k, volume, wav, stop }) => {
+    if (stop) return Audio.Stop();
+    if (wav) clips.set(k, Uint8Array.fromBase64(wav));
+    const x = clips.get(k);
+    if (x) Audio.PlayBytesAsync(x, 'audio/wav', { volume }).catch(() => {});
+  };
+
+  /* ---- the panel ---- */
+  const asks = [],
+    panel = createPanel({
+      ui,
+      shelf,
+      ask: (...a) => asks.push(a),
+      onChange: () => changed.Fire(),
+    });
+
+  /* ---- a beat: what the pointer did goes over, and what is to be seen comes back ---- */
+  let events = [],
+    fresh = true,
+    lively = 0, // looks until it may go slower
+    told = '';
+  const onBox = () => Date.now() - seen < 400;
+  const size = () => {
+    const h = Math.min(TALL, window.h * 0.6);
+    /* as high as on the box, or they would fall down with a yelp whenever another page opens */
+    if (!onBox()) return { w: window.w, h };
+    const w = wide[draft] || Math.min(draft ? 880 : 724, window.w - 48);
+    return { w: Math.max(240, w), h };
+  };
+  /* another window kept something: these mascots hear of it */
+  const mine = {};
+  for (const k of ['save', 'settings'])
+    kept[k].Changed.Connect(v => {
+      if (JSON.stringify(v) !== mine[k]) asks.push(['receive', k, v]);
+    });
+  const beat = async () => {
+    const to = size(),
+      state = signals.read(),
+      s = JSON.stringify(state),
+      wants = panel.wants();
+    const input = {
+      window: me,
+      ...to,
+      dpr: DPR,
+      still: App.ReducedMotion(),
+      focused,
+      events: events.splice(0),
+      asks: asks.splice(0),
+      moments: moments.splice(0),
+      ...(s === told ? {} : { state }),
+      ...(panel.open ? { panel: panel.actor(), wants } : {}),
+      ...(fresh
+        ? { forget: true, state, kept: { save: kept.save.Get() || undefined, settings: kept.settings.Get() || undefined } }
+        : {}),
+    };
+    const r = await Server.RpcAsync(ID, 'beat', input, { server: 'local', timeout: 10 });
+    if (gone) return;
+    const x = r?.ok ? (r.json?.data ?? r.json?.output ?? r.json) : null;
+    if (!x || x.lost) {
+      fresh = true;
+      if (!x) {
+        things = hits = [];
+        changed.Fire();
+        await task.wait(3); // the server's part isn't there, or not yet
+      }
+      return;
+    }
+    if (fresh && !greeted.Get() && !kept.settings.Get()?.pets?.length) {
+      /* new here: the panel asks who moves in. Only once, and after that there is /mascots */
+      greeted.Set(true);
+      panel.toggle('care');
+    }
+    fresh = false;
+    told = s;
+    if (x.error) console.error(x.error);
+    if (x.fresh) shelf.forget();
+    if (x.pictures) shelf.take(x.pictures);
+    if (x.sound) play(x.sound);
+    for (const k in x.kept || {}) {
+      mine[k] = JSON.stringify(x.kept[k]);
+      kept[k].Set(x.kept[k]);
+    }
+    lively = x.things || input.events.length ? 12 : lively - 1;
+    if (x.things) things = x.things;
+    if (x.hits) hits = x.hits;
+    const moved = box.w !== to.w || box.h !== to.h;
+    box = to;
+    panel.hear(x);
+    if (x.things || x.hits || moved || x.menu || x.named || x.actor || x.open) changed.Fire();
+    shelf.tidy();
+  };
+  task.spawn(async () => {
+    while (!gone) {
+      const t0 = Date.now();
+      try {
+        await beat();
+      } catch (e) {
+        console.error(e?.stack || String(e));
+        await task.wait(2);
+      }
+      await task.wait(Math.max(0.004, (focused && lively > 0 ? BEAT : REST) - (Date.now() - t0) / 1000));
+    }
+  });
+  ctx.Disposing?.Connect(() => {
+    gone = true;
+    Server.RpcAsync(ID, 'leave', { window: me }, { server: 'local' }).catch(() => {});
+    shelf.clear();
+  });
+
+  /* ---- drawing them ---- */
+  const put = q => {
+    const [kind, ...v] = q;
+    if (kind === 'p') {
+      const [n, id, ...place] = v,
+        it = shelf.show(n, id, place);
+      if (!it) return null;
+      const [image, [left, top, w, h, opacity, cut]] = it;
+      return cut
+        ? ui.box({ pin: { left: left + cut[0], top: top + cut[1] }, w: cut[2] - cut[0], h: cut[3] - cut[1], clip: true }, [
+            ui.image({ image, w, h, fit: 'fill', opacity, pin: { left: -cut[0], top: -cut[1] } }),
+          ])
+        : ui.image({ image, w, h, fit: 'fill', opacity, pin: { left, top } });
+    }
+    if (kind === 'b') return ui.box({ pin: { left: v[0], top: v[1] }, w: v[2], h: v[3], fill: v[4], opacity: v[5] });
+    if (kind === 's')
+      return ui.box(
+        {
+          pin: { left: v[0], top: v[1] - 3 },
+          w: v[2],
+          h: v[3] + 6,
+          fill: '#fffaf0',
+          border: '#2a2145',
+          radius: 4,
+          opacity: v[6],
+        },
+        [
+          ui.col(
+            { w: 'full', h: 'full', align: 'center', justify: 'center' },
+            v[4].map(l =>
+              ui.text(l, { size: 12, lineHeight: 17, color: '#2a2145', weight: v[5] ? 'semibold' : 'medium', noWrap: true }),
+            ),
+          ),
+        ],
+      );
+    if (kind === 'w')
+      return ui.text(v[2], {
+        pin: { left: v[0], top: v[1] },
+        size: 13,
+        weight: 'semibold',
+        color: v[3],
+        opacity: v[4],
+        noWrap: true,
+      });
+    if (kind === 'd')
+      return ui.box({ pin: { left: v[0], top: v[1] }, w: v[2], h: v[2], fill: '#fffaf0', border: '#2a2145', radius: v[2] / 2 }, [
+        ui.row(
+          { w: 'full', h: 'full', align: 'center', justify: 'center', gap: 2 },
+          [0, 1, 2].map(i => ui.box({ key: `dot${i}`, w: 2, h: 2, fill: '#2a2145' })),
+        ),
+      ]);
+    return null;
+  };
+  /* What can be taken hold of. It stays where it was while it is held, so that the pointer keeps its bearings */
+  const grips = () => {
+    const l = held && !hits.some(q => q[0] === held[0]) ? [...hits, held] : hits;
+    return l.map(q => {
+      const r = held?.[0] === q[0] ? held : q,
+        [n, x, y, w, h] = r;
+      const to = type => e => {
+        if (type === 'down') held = r;
+        const last = events[events.length - 1],
+          it = [type, x + e.x, y + e.y, e.button === 'right' ? 2 : e.button === 'middle' ? 1 : 0];
+        if (type === 'move' && last?.[0] === 'move') events[events.length - 1] = it;
+        else events.push(it);
+        if (type === 'up') held = null;
+      };
+      const out = e => {
+        if (e.entered === false && !held) events.push(['out']);
+      };
+      return ui.box({ key: `grip ${n}`, pin: { left: x, top: y }, w, h, onHover: out }, [
+        ui.surface({ w, h, cursor: 'pointer', onPointerDown: to('down'), onPointerMove: to('move'), onPointerUp: to('up') }),
+      ]);
+    });
+  };
+  const all = () => [...things.map(put).filter(Boolean), ...grips()];
+
+  ctx.AddSlot({
+    id: 'over',
+    at: 'window.overlay',
+    render: (view, p) => {
+      changed.Version();
+      dark = view.dark;
+      window = { w: p.width || window.w, h: p.height || window.h };
+      const l = [];
+      if (!onBox() && box.w === window.w)
+        l.push(ui.box({ key: 'stage', pin: { left: 0, bottom: 0 }, w: box.w, h: box.h }, all()));
+      if (panel.open) l.push(panel.render({ dark, window }));
+      return l.length ? ui.box({ w: 'full', h: 'full' }, l) : null;
+    },
+  });
+  ctx.AddSlot({
+    id: 'box',
+    at: 'composer.before',
+    render: (view, p) => {
+      changed.Version();
+      draft = !!p.draft;
+      seen = Date.now();
+      /* the slot keeps a little distance to the box */
+      const gap = draft ? 12 : 4;
+      return ui.row({ w: 'full', h: 0, mb: -8, justify: 'center' }, [
+        /* nobody says how wide the box is, but this strip over it hears it from the pointer */
+        ui.surface({
+          key: 'ruler',
+          pin: { left: 0, right: 0, bottom: -gap },
+          h: 10,
+          onPointerMove: e => {
+            if (e.width > 200) wide[draft] = e.width;
+          },
+        }),
+        ui.box(
+          { w: 0, h: 0 },
+          onBox() && box.w !== window.w ? [ui.box({ pin: { left: -box.w / 2, bottom: -gap }, w: box.w, h: box.h }, all())] : [],
+        ),
+      ]);
+    },
+  });
+
+  /* ---- ways into the panel ---- */
+  ctx.AddCommand({
+    id: 'panel',
+    title: 'Pixel mascots',
+    description: 'Feed them, dress them up, and their settings',
+    keywords: 'mascot pet cobble rollo bruno gus moby brick nimbo',
+    slash: { name: 'mascots' },
+    run: () => panel.toggle(),
+  });
+});

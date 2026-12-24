@@ -1,11 +1,13 @@
-/* Builds the two files other projects load. Every folder in mascots/ with an art.js and a pack.js goes in.
+/* Builds the files other projects load. Every folder in mascots/ with an art.js and a pack.js goes in.
      dist/pixel-mascots.mjs   the player and all mascots, for any page: import { createMascots, packs, css } from '...'
      plugin/client.js         the DeepSeek Harness plugin
-   `node tools/build.mjs --check` fails when either is out of date. */
+     opencode/                the OpenCode plugin: opencode/build.mjs says which files
+   `node tools/build.mjs --check` fails when any is out of date. */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 import { schema, tables } from '../player/format.js';
 import { zip } from '../player/open.js';
+import { opencode } from '../opencode/build.mjs';
 import { STARTER } from './starter.mjs';
 
 const root = new URL('..', import.meta.url),
@@ -73,6 +75,7 @@ if (existsSync(at('plugin/src/entry.js')))
     'iife',
     '/* Built by tools/build.mjs from plugin/src, player/ and mascots/. Change those, not this file. */',
   );
+Object.assign(out, await opencode(ids));
 /* What people need to make a mascot of their own: the starter as one file, the format as a page and for editors */
 const line = s => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 out['site/mascot.schema.json'] = JSON.stringify(schema(), null, 1) + '\n';
@@ -109,7 +112,7 @@ for (const [file, text] of Object.entries(out)) {
       console.error(`${file} is out of date: run npm run build`);
     }
   } else {
-    mkdirSync(at('dist/'), { recursive: true });
+    mkdirSync(new URL('.', at(file)), { recursive: true });
     writeFileSync(at(file), text);
     console.log(`${file}: ${ids.join(', ')}, ${Math.round(text.length / 1024)} KB`);
   }

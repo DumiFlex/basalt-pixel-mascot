@@ -80,6 +80,10 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 
 [`plugin/`](plugin) puts them into DSH: they show what your chats are doing, bring you things, eat, grow, play and have secrets to find. They look at your pointer, each has a voice, and together they hold races with a referee, play in a band and get into each other's easter eggs. Your own mascots can join in. It works next to the Claude Code Style plugin. Add `dsh-pixel-mascots` on DSH's Plugins page, or run `dsh plugin add dsh-pixel-mascots`. More about it is in [its README](plugin/README.md).
 
+## In OpenCode
+
+[`opencode/`](opencode) puts them on the message box of [OpenCode](https://opencode.ai), in the desktop app and in the terminal, where they are drawn with block characters. It is new and not on npm yet; [its README](opencode/README.md) says how to try it.
+
 ## Use one on a page
 
 [`mascots/cobble/art.js`](mascots/cobble/art.js) is all you need.
@@ -105,16 +109,17 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 
 ## Folders
 
-| Folder                | What is in it                                                                                                                                                |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`mascots/`](mascots) | One folder per mascot: `art.js` (drawings), `pack.js` (what the player needs to know), `secrets.js`, `gifs/`, `emojis/`. [How to add one](mascots/README.md) |
-| [`player/`](player)   | What makes them live on a page: moving, reacting, levels, saving. No libraries                                                                               |
-| [`plugin/`](plugin)   | The DeepSeek Harness plugin                                                                                                                                  |
-| [`starter/`](starter) | A mascot made of pictures to start your own from, and every field of the format                                                                              |
-| [`dist/`](dist)       | The player and all mascots in one file, made by `npm run build`                                                                                              |
-| [`test/`](test)       | Tests, run with `npm test`                                                                                                                                   |
-| [`site/`](site)       | The live pages' script, styles and pictures; the `.html` pages stay in the root for GitHub Pages                                                             |
-| [`tools/`](tools)     | Builds the files above, checks an animation for jumps and clipping, draws contact sheets, makes the GIFs                                                     |
+| Folder                  | What is in it                                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`mascots/`](mascots)   | One folder per mascot: `art.js` (drawings), `pack.js` (what the player needs to know), `secrets.js`, `gifs/`, `emojis/`. [How to add one](mascots/README.md) |
+| [`player/`](player)     | What makes them live on a page: moving, reacting, levels, saving. No libraries                                                                               |
+| [`plugin/`](plugin)     | The DeepSeek Harness plugin                                                                                                                                  |
+| [`opencode/`](opencode) | The OpenCode plugin, for the desktop app and the terminal                                                                                                    |
+| [`starter/`](starter)   | A mascot made of pictures to start your own from, and every field of the format                                                                              |
+| [`dist/`](dist)         | The player and all mascots in one file, made by `npm run build`                                                                                              |
+| [`test/`](test)         | Tests, run with `npm test`                                                                                                                                   |
+| [`site/`](site)         | The live pages' script, styles and pictures; the `.html` pages stay in the root for GitHub Pages                                                             |
+| [`tools/`](tools)       | Builds the files above, checks an animation for jumps and clipping, draws contact sheets, makes the GIFs                                                     |
 
 To run the pages on your computer, serve the folder (`python -m http.server`) and open `index.html`, or `rollo.html`, `bruno.html`, `gus.html`, `moby.html`, `brick.html`, `nimbo.html`, `together.html` or `make.html`.
 
