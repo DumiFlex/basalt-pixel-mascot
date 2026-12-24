@@ -65,16 +65,24 @@ async function begin() {
     if (!e) return desk.aside(null);
     const b = layer.getBoundingClientRect(),
       r = e.getBoundingClientRect(),
-      at = { x0: r.left - b.left, x1: r.right - b.left, y0: r.top - b.top, y1: r.bottom - b.top };
+      gap = 16,
+      at = { x0: r.left - b.left - gap, x1: r.right - b.left + gap, y0: r.top - b.top, y1: r.bottom - b.top };
     /* from the panel on, everybody makes room for the next one */
-    let x = at.x0;
-    for (const p of [...(store.world?.pets || [])].sort((a, b) => b.x - a.x)) {
-      if (p.held || p.air || p.roof || Math.abs(p.y - at.y1) > 40 || p.x - p.half > at.x1) continue;
-      const to = Math.min(p.x, x - p.half);
-      x = to - p.half * 0.9;
-      if (to < p.x - 4 && !p.busy) p.go(() => p.walk(to, 'run'));
-    }
-    clear = setTimeout(() => desk.aside(at), 1800);
+    const run = all => {
+      let x = at.x0;
+      for (const p of [...(store.world?.pets || [])].sort((a, b) => b.x - a.x)) {
+        if (p.held || p.air || p.roof || Math.abs(p.y - at.y1) > 40 || p.x - p.half > at.x1) continue;
+        const to = Math.min(p.x, x - p.half);
+        x = to - p.half * 0.9;
+        if (to < p.x - 4 && (all || !p.busy)) p.go(() => p.walk(to, 'run'));
+      }
+    };
+    run(false);
+    /* and then whoever was still busy with something */
+    clear = setTimeout(() => {
+      run(true);
+      clear = setTimeout(() => desk.aside(at), 1800);
+    }, 1800);
   };
   const frame = () => {
     const is = !!document.querySelector('.pxm-panel');

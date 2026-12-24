@@ -42,11 +42,7 @@ const tell = async line => {
   return x;
 };
 const ask = async () => JSON.parse(await tell('ask'));
-const shot = async n => {
-  await tell(`shot ${path.join(out, `${n}.png`)}`);
-  const b = fs.readFileSync(path.join(out, `${n}.png.jpg`)).toString('base64');
-  for (let i = 0; i < b.length; i += 8000) console.log(`PIC ${n} ${b.slice(i, i + 8000)}`);
-};
+const shot = n => tell(`shot ${path.join(out, `${n}.png`)}`);
 /* the app */
 const launch = () =>
   spawn(exe, [`--remote-debugging-port=${PORT}`], {

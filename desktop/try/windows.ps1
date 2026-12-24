@@ -56,7 +56,7 @@ $timer.Add_Tick({
         $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
         $g = [System.Drawing.Graphics]::FromImage($i)
         $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-        $i.Save($c[1]); $i.Save($c[1] + '.jpg', [System.Drawing.Imaging.ImageFormat]::Jpeg); $g.Dispose(); $i.Dispose()
+        $i.Save($c[1]); $g.Dispose(); $i.Dispose()
       }
       'ask' {
         $fg = [Win]::GetForegroundWindow().ToInt64()
