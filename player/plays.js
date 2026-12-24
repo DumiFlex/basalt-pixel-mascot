@@ -9,6 +9,7 @@ import { crisp, ease, hill, lerp, now, row } from './util.js';
 import { paint } from './animator.js';
 import { BALL, BALL_SIZE } from './things.js';
 import { ROUND } from './band.js';
+import { cheater, referee, sulks } from './referee.js';
 import { carolFor } from './carol.js';
 import { carried } from './order.js';
 
@@ -975,11 +976,57 @@ export const PLAYS = {
       kid.rise();
       const ball = s.prop({ w: BALL_SIZE, h: BALL_SIZE, px: BALL }, spot, y, 'pxm-front');
       ball.el.style.transformOrigin = '50% 50%';
-      let goals = 0;
+      const bird = referee(s),
+        cheat = cheater(team.slice(0, 3), 0.35);
+      if (bird) await bird.come((right ? x1 : x0) - d * 15 * u, y - net.h * u);
+      let goals = 0,
+        plugged = false;
       for (const q of team.slice(0, 3)) {
         if (q !== p && !l.find(g => g.pet === q)?.here) continue;
         ball.at(spot, y);
-        const save = Math.random() < 0.42,
+        if (q === cheat && bird) {
+          /* nobody is looking, so the ball can lie a little nearer. Somebody is always looking */
+          const near = line - d * (keeper.half + 44 * u);
+          await tell(q, async x => {
+            await x.walk(spot - d * x.half * 0.8);
+            const a = x.x,
+              to = near - d * x.half * 0.8,
+              /* on tiptoe if it gets there in good time that way */
+              need = m => Math.abs(to - a) / u / (m.speed * x.pack.fps(m.id) * 2.4),
+              { sneak, walk } = x.pack.moves,
+              m = sneak && need(sneak) < 3 ? sneak : walk;
+            let over = false;
+            s.steps.add(() => {
+              if (x.x === a && ball.near === undefined) return true;
+              const b = clamp(x.x + d * x.half * 0.8, ...(right ? [spot, near] : [near, spot]));
+              ball.near = b;
+              ball.at(b, y, 0, (b - spot) / (6 * u));
+              if (!over && kid.alive && Math.abs(b - kid.x) < 20 * u) {
+                over = true;
+                kid.hop(34);
+              }
+              return !ball.stop;
+            });
+            await x.stride(to, { ...m, rate: Math.max(m.rate || 1, need(m)) });
+            x.loop(x.pick('quiet'));
+          });
+          ball.stop = true;
+          const red = await bird.foul(q, tell);
+          s.carry(500, t => ball.at(lerp(near, spot, t), y - 20 * u * hill(t), 0, -8 * t));
+          if (red) {
+            tell(q, async x => {
+              await x.walk(clamp(mid - d * 9999, ...x.range()));
+              x.dir = d;
+              x.loop(sulks(x));
+            });
+            await s.wait(700);
+            continue;
+          }
+          await tell(q, x => x.walk(clamp(places.get(x), ...x.range())));
+        }
+        /* He takes a megaphone to the one who runs up, and the ball ends up in it. With his next word it comes out again */
+        const plug = !plugged && keeper.pack.plugs && Math.random() < 0.3,
+          save = plug || Math.random() < 0.42,
           high = rnd(4, 26) * u,
           into = (right ? x1 : x0) - d * 12 * u,
           hands = line - d * keeper.half * 0.6;
@@ -990,6 +1037,43 @@ export const PLAYS = {
           await x.wait(400);
           await x.stride(spot - d * x.half * 0.95, x.pack.moves.run || x.pack.moves.walk);
         });
+        if (plug) {
+          plugged = true;
+          const { id, x: far, y: up, hits, out } = keeper.pack.plugs,
+            c = keeper.cell,
+            f = n => s._(until(keeper, () => keeper.player.id !== id || keeper.player.f >= n, 6000)),
+            mouth = () => [keeper.x - d * far * c, y - up * c + (ball.h || 0) / 2];
+          tell(keeper, async x => {
+            x.dir = -d;
+            await x.play(id);
+            x.loop(x.idle());
+          });
+          await s._(until(keeper, () => keeper.player.id === id, 3000));
+          await f(hits - 10);
+          tell(q, x => x.act('kick', { rate: 1.6 }));
+          await s.carry(330, t => {
+            const [a, b] = mouth();
+            ball.at(lerp(spot, a, t), lerp(y, b, t) - 14 * u * hill(t));
+          });
+          s.world.sounds.effect('thump', { x: keeper.x, loud: 0.6 });
+          s.burst(...mouth(), ['#ffffff', '#ffd45e'], 8, 24 * u, 2 * u);
+          let stuck = true;
+          s.steps.add(() => stuck && (ball.at(...mouth()), true));
+          await f(out);
+          stuck = false;
+          s.world.sounds.effect('boing', { x: keeper.x, loud: 0.8 });
+          const [a, b] = mouth();
+          await s.carry(800, t => ball.at(lerp(a, spot, t), lerp(b, y, t * t) - 40 * u * hill(t), 0, -d * 12 * t));
+          tell(q, x => x.act('failed', { rate: 1.6 }));
+          s.world.count(keeper, 'saves');
+          await s.wait(900);
+          tell(q, async x => {
+            await x.walk(clamp(places.get(x), ...x.range()));
+            x.dir = d;
+            x.loop(x.idle());
+          });
+          continue;
+        }
         tell(q, x => x.act('kick', { rate: 1.6 }));
         tell(keeper, async x => {
           await x.wait(120);
@@ -1037,7 +1121,7 @@ export const PLAYS = {
       const won = goals * 2 >= Math.min(3, team.length);
       if (kid.alive) kid.hop();
       await s.all(all.map(q => tell(q, x => x.act((q === keeper) !== won ? 'party' : 'failed'))));
-      await put(s, [goal], false);
+      await s.all([put(s, [goal], false), bird?.leave()]);
     },
   },
   /* everything he does, they do. He notices */

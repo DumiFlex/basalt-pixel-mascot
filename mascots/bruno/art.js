@@ -275,7 +275,7 @@ function figure(d, P, o = {}) {
   for (const k of ['dx', 'dy', 'hx', 'hy', 'by', 'sq']) P[k] = Math.round(P[k]);
   if (P.rot === 0 && P.dy === 0) P.hy = Math.min(P.hy, 12 - Math.max(0, P.by));    // his chin rests on the floor, never in it
   const suit = suitOf(o), on = wears(o), iron = on.includes('iron'), linen = on.includes('mummy'), own = COLOURS[o.colour] || COLOURS.brown, frog = on.includes('frog'), C = iron ? SUIT : frog ? [...FROG, own[2], own[3]] : linen ? [...LINEN, own[2], own[3]] : suit?.c ? [0, 1, 2, 3].map(i => suit.c[i] || own[i]) : own, [B, N, MZ, BIRD] = C, DK = suit?.c ? N[0] : frog ? FROG[1][0] : linen ? LINEN[1][0] : MZ[0], flying = P.free > .1 || P.up > 1, bird = () => {
-    if (P.nobird) return; const [x, y] = birdAt(P, o); birdie(d, x, y, BIRD, { a: P.ba * DEG + (P.free > .5 ? 0 : P.rot), f: P.bf, flap: P.flap, open: P.bo, eye: P.beye || (P.eye === 'shut' && !flying ? 'shut' : 'open'), outfit: o.outfit, air: flying, beat: o.f, shades: P.birdshades }); if (P.pipe) pipe(d, P, linen ? SHEET : BIRD, P.pipe); };
+    if (P.nobird || o.nobird) return; const [x, y] = birdAt(P, o); birdie(d, x, y, BIRD, { a: P.ba * DEG + (P.free > .5 ? 0 : P.rot), f: P.bf, flap: P.flap, open: P.bo, eye: P.beye || (P.eye === 'shut' && !flying ? 'shut' : 'open'), outfit: o.outfit, air: flying, beat: o.f, shades: P.birdshades }); if (P.pipe) pipe(d, P, linen ? SHEET : BIRD, P.pipe); };
   if (P.bz === 'under') bird();
   inAll(P, () => {
     foot(d, P, 33, 5, P.f3x, P.f3y, N, DK, iron); foot(d, P, 52, 5, P.f4x, P.f4y, N, DK, iron); o.behind?.(d);

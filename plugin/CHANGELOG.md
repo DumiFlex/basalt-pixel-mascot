@@ -2,6 +2,9 @@
 
 ## 1.2.0
 
+- Races and football have a referee: Bruno's little bird, in a striped shirt and with a whistle. It comes even when Bruno isn't there. Whoever cheats sees a yellow card, and with the second one a red card and a seat at the side. Anybody can be tempted, Gus a bit more than others, and Bruno gets his card with a kiss.
+- Gus sometimes takes a megaphone to whoever is about to shoot at his goal. The ball has an answer to that, and so has Gus.
+- Eight new scenes where somebody walks into Brick's and Nimbo's easter eggs, from a toll for the bridge to counting hydrants together.
 - The band really plays: a tune of its own and an instrument for each of them, from Cobble's guitar to a tiny trumpet for Bruno's bird. They wait for their turn, come in one after another, and Gus sings into a real microphone, a little late. Now and then he starts too soon.
 - Ten more jokes you can hear: a giggle behind the bush and a ta-da in hide and seek, a scratch and an entrance tune when somebody steals the show, sneaky music for the fish thief, Nimbo powering down and starting up again, squeaks when Cobble lands, a yawn that goes round to the smallest, a music box that runs down before the snoring starts, a showdown for the two rivals, and a tiny crowd at the football.
 - The panel has a new look. Your mascot stands on a little stage at the top, by day or by night and with the season behind it, and acts out what you do below: it eats, plays its moves and shows its secrets. Click it.

@@ -7,6 +7,7 @@ import { middle, outside, showOf, wide, shows } from './order.js';
 import { Scene } from './scene.js';
 import { borrow, holds, lies, mouth } from './hands.js';
 import { PRANKS, Ice, aside } from './pranks.js';
+import { cheater, referee, sulks } from './referee.js';
 import { PLAYS } from './plays.js';
 import { PESKY } from './pesky.js';
 import { TWISTS } from './twists.js';
@@ -173,19 +174,37 @@ export const GROUP = {
         }),
       ),
     );
-    const cheat = Math.random() < 0.4 && all.find(q => q.pack.cheats);
+    const bird = referee(s),
+      cheat = cheater(all, 0.4);
+    let out = null; // with a red card
+    if (bird) await bird.come(from + d * 34 * u, s.ground.y - all[0].high * 1.15 - 10 * u);
     for (const n of ['3', '2', '1']) {
-      if (n === '1' && cheat?.key === p0.key) {
+      if (n === '1' && cheat) {
         /* somebody couldn't wait. Everybody has seen it */
+        const start = q => from + lean(all.indexOf(q)) - d * nose.get(q);
         await tell(cheat, async q => {
           const m = runs(q);
-          await q.stride(from + lean(all.indexOf(q)) + d * 60 * u - d * nose.get(q), { ...m, rate: (m.rate || 1) * 2 });
+          await q.stride(start(q) + d * 80 * u, { ...m, rate: (m.rate || 1) * 2 });
+          if (bird) return q.loop(q.pick('quiet'));
           await q.wait(700);
           await q.act(q.has('shout') ? 'shout' : 'failed', { rate: 1.5 });
-          await q.stride(from + lean(all.indexOf(q)) - d * nose.get(q), { ...q.pack.moves.walk, rate: 2 });
-          q.dir = d;
-          q.loop(q.idle());
         });
+        /* off to the side with a red card, back to the line with a yellow one */
+        if (await bird?.foul(cheat, tell)) {
+          out = cheat;
+          tell(cheat, async q => {
+            const was = q.lane;
+            q.over(500, t => (q.lane = was * (1 - t)));
+            await q.walk(clamp(from - d * q.half * 2, ...q.range()));
+            q.dir = d;
+            q.loop(sulks(q));
+          });
+        } else
+          await tell(cheat, async q => {
+            await q.stride(start(q), { ...q.pack.moves.walk, rate: 2 });
+            q.dir = d;
+            q.loop(q.idle());
+          });
       }
       s.bit((x0 + x1) / 2, s.ground.y - p0.high * 1.4, {
         text: n,
@@ -202,36 +221,38 @@ export const GROUP = {
     let first = null,
       last = null,
       behind = 0;
-    const falls = Math.random() < 0.35 ? one(all.filter(q => q.has('slip'))) : null;
+    const falls = Math.random() < 0.35 ? one(all.filter(q => q !== out && q.has('slip'))) : null;
     await s.all(
-      all.map(p =>
-        tell(p, async q => {
-          const m = runs(q),
-            speed = m.speed * q.pack.fps(m.id) * (m.rate || 1),
-            /* everybody has a chance, however short the legs: a little is what it is like, most of it is the day it has */
-            pace = { ...m, rate: ((m.rate || 1) * (rnd(62, 82) + clamp((speed - 70) * 0.1, -5, 5))) / speed },
-            end = goal + lean(all.indexOf(q)) - d * nose.get(q);
-          if (q === falls) {
-            await q.stride(lerp(q.x, end, rnd(0.35, 0.65)), pace);
-            await q.act('slip', { rate: 1.7 });
-          }
-          await q.stride(end, pace);
-          if (!first) s.burst(goal, q.y - q.high, COLOURS, 22, 80, s.u * 2);
-          first ||= q;
-          /* who comes in later stops behind the others, not in them */
-          if (last) behind += (last.half + q.half) * 0.85;
-          last = q;
-          const mine = clamp((left ? x0 : x1) - d * (first.half + behind), ...q.range());
-          const was = q.lane;
-          q.over(500, t => (q.lane = was * (1 - t))); // off the track
-          await q.stride(mine, runs(q));
-          q.dir = -d;
-          q.loop(q === first ? q.pick('party') : q.idle());
-        }),
-      ),
+      all
+        .filter(q => q !== out)
+        .map(p =>
+          tell(p, async q => {
+            const m = runs(q),
+              speed = m.speed * q.pack.fps(m.id) * (m.rate || 1),
+              /* everybody has a chance, however short the legs: a little is what it is like, most of it is the day it has */
+              pace = { ...m, rate: ((m.rate || 1) * (rnd(62, 82) + clamp((speed - 70) * 0.1, -5, 5))) / speed },
+              end = goal + lean(all.indexOf(q)) - d * nose.get(q);
+            if (q === falls) {
+              await q.stride(lerp(q.x, end, rnd(0.35, 0.65)), pace);
+              await q.act('slip', { rate: 1.7 });
+            }
+            await q.stride(end, pace);
+            if (!first) s.burst(goal, q.y - q.high, COLOURS, 22, 80, s.u * 2);
+            first ||= q;
+            /* who comes in later stops behind the others, not in them */
+            if (last) behind += (last.half + q.half) * 0.85;
+            last = q;
+            const mine = clamp((left ? x0 : x1) - d * (first.half + behind), ...q.range());
+            const was = q.lane;
+            q.over(500, t => (q.lane = was * (1 - t))); // off the track
+            await q.stride(mine, runs(q));
+            q.dir = -d;
+            q.loop(q === first ? q.pick('party') : q.idle());
+          }),
+        ),
     );
     track.classList.add('pxm-gone');
-    await s.wait(1300);
+    await s.all([s.wait(1300), bird?.leave()]);
     if (first) s.world.count(first, 'won');
   },
   snow: async (s, l) => {
@@ -341,6 +362,7 @@ const pickBy = (l, weight) => {
 };
 
 export class Together {
+  book = new Map(); // yellow cards, by mascot
   constructor(world) {
     this.world = world;
     this.dangers = new Set();
