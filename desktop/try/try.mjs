@@ -53,6 +53,9 @@ const launch = () =>
     env: { ...process.env, PIXEL_MASCOTS_DATA: data, PIXEL_MASCOTS_LOG: '1', ELECTRON_ENABLE_LOGGING: '1' },
     stdio: 'inherit',
   });
+/* the machine has animations turned off, as servers do: this also tries the switch for that */
+fs.mkdirSync(path.join(data, 'mascots'), { recursive: true });
+fs.writeFileSync(path.join(data, 'mascots/app.json'), JSON.stringify({ move: true }));
 let app = null,
   page = null;
 async function connect() {
@@ -122,6 +125,7 @@ try {
   app = launch();
   page = await connect();
   check('it starts and knows the screen', !!(await until(() => page.run(() => !!window.pixelMascots?.store.world), 30000)));
+  check('they move, although animations are off in Windows', await page.run(() => !pixelMascots.store.world.still));
   await wait(1500);
   await shot('1-first-start');
   check('nobody lives here yet, so it asks', await page.run(() => !!document.querySelector('.pxm-first')));
@@ -209,14 +213,8 @@ try {
     );
   await shot('6-in-your-hand');
   await wait(300);
-  console.log(JSON.stringify(await page.run(() => [pixelMascots.desk.now, pixelMascots.store.pet('cobble').x])));
   await tell('up');
-  for (let i = 0; i < 12; i++) {
-    const c = (await where())[0];
-    console.log(JSON.stringify([c, (await page.run(() => pixelMascots.desk.now.edges)).map(e => [e.win, e.x0, e.x1, e.y])]));
-    await wait(120);
-  }
-  await wait(800);
+  await wait(2500);
   check('you can carry him to another window', (await where()).find(p => p.id === 'cobble').win === two.id, await where());
   await tell('mouse 5 5');
 

@@ -1,7 +1,19 @@
 /* The desktop app. One see-through window lies over all screens and lets every click pass, except on a mascot. This file
    keeps it in place and tells its page (../page) where the windows and the screens are, what the pointer does, and what
    else is going on. Places are worked out in places.js, Windows is asked in win.js. */
-import { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, powerMonitor, screen, shell, utilityProcess } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  Menu,
+  Tray,
+  ipcMain,
+  nativeImage,
+  powerMonitor,
+  screen,
+  shell,
+  systemPreferences,
+  utilityProcess,
+} from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { choose, cleanOwn, files, staysOff } from './files.js';
@@ -16,11 +28,13 @@ const icon = f => path.join(here, '../icons', f);
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (process.env.PIXEL_MASCOTS_DATA) app.setPath('userData', process.env.PIXEL_MASCOTS_DATA); // for tests
+const store = files(path.join(app.getPath('userData'), 'mascots'));
+/* With animations turned off in Windows they hold still. Whoever wants them to move all the same says so in the settings */
+if (cleanOwn(store.read('app')).move) app.commandLine.appendSwitch('force-prefers-no-reduced-motion');
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(start);
 
 function start() {
-  const store = files(path.join(app.getPath('userData'), 'mascots'));
   let own = cleanOwn(store.read('app')),
     overlay = null,
     hwnd = 0,
@@ -201,6 +215,7 @@ function start() {
   const about = () => ({
     ...own,
     startup: app.isPackaged ? app.getLoginItemSettings().openAtLogin : null,
+    still: systemPreferences.getAnimationSettings().prefersReducedMotion,
     version: app.getVersion(),
     monitors: monitors.map((m, i) => ({ id: m.id, n: i + 1, main: m.main, w: m.x1 - m.x0, h: m.y1 - m.y0 })),
   });
@@ -245,8 +260,14 @@ function start() {
     }),
   );
   const set = change => {
+    const { move } = own;
     own = cleanOwn({ ...own, ...change });
     store.write('app', own);
+    if (own.move !== move) {
+      app.relaunch(); // only known when it starts
+      app.quit();
+      return;
+    }
     overlay.setContentProtection(own.private);
     listen();
     said = '';

@@ -29,6 +29,8 @@ export const WORDS = {
   sumDesk: '{n} screens',
   sumDeskOne: '1 screen',
   startup: 'Start with Windows',
+  move: 'Move all the same',
+  moveHelp: 'Animations are turned off in Windows, so they hold still. Starts the app again',
   screens: 'Screens',
   screensHelp: 'In full screen, in a game or a film, they leave that screen by themselves.',
   screenN: 'Screen {n}, {w} × {h}',

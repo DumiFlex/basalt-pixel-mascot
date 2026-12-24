@@ -39,6 +39,7 @@ export const cleanOwn = raw => {
     power: yes('power', true),
     night: yes('night', true),
     private: yes('private', false),
+    move: yes('move', false), // even when Windows has its animations turned off
   };
 };
 /* Some programs are better left alone from the start. DeepSeek Harness has mascots of its own */

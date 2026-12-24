@@ -115,7 +115,7 @@ test('an edge keeps its name when the window moves or is covered in part', () =>
 
 test('the choice for a program, and DeepSeek Harness left alone until you say otherwise', () => {
   let own = cleanOwn({ off: ['a.exe', 3, 'a.exe'], music: 'yes', closed: null });
-  assert.deepEqual([own.off, own.music, own.closed], [['a.exe'], true, []]);
+  assert.deepEqual([own.off, own.music, own.closed, own.move], [['a.exe'], true, [], false]);
   assert.equal(staysOff(own, 'a.exe'), true);
   assert.equal(staysOff(own, 'deepseek harness.exe'), true);
   own = choose(choose(own, 'a.exe', false), 'deepseek harness.exe', false);

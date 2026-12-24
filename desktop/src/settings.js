@@ -79,6 +79,7 @@ export const extra =
           Group,
           { id: 'desk', title: t('sDesk'), sum: n === 1 ? t('sumDeskOne') : t('sumDesk', { n }) },
           o.startup !== null && tick('startup'),
+          (o.still || o.move) && tick('move', { help: 'moveHelp' }),
           tick('windows', { help: 'windowsHelp' }),
           h(ShowMe, { off }),
           tick('music', { help: 'musicHelp' }),

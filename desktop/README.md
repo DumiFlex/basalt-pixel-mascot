@@ -14,7 +14,7 @@ Clicks go through to your windows, except on a mascot itself. Click one to tickl
 
 **Settings › Programs** says for every program whether they may stand on its edges or stay off it. DeepSeek Harness is left alone from the start, because it can have mascots of its own. When you use it in a browser, the browser is the program.
 
-**Settings › Desktop** has the screens they may use, start with Windows, and hiding them from recordings.
+**Settings › Desktop** has the screens they may use, start with Windows, and hiding them from recordings. With animations turned off in Windows they hold still; then there is a switch to let them move all the same.
 
 ## What it knows about you
 
