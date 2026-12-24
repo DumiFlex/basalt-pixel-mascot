@@ -146,7 +146,13 @@ for (const p of [...packs, (await starter()).pack])
         const n = p.total(id);
         assert.ok(n > 0 && p.fps(id) > 0, id);
         const all = [0, n >> 2, n >> 1, n - 1].map(f => p.draw(id, f, o));
-        for (const px of all) assert.equal(px.length, p.W * p.H);
+        for (const px of all) {
+          assert.equal(px.length, p.W * p.H);
+          assert.ok(
+            px.every(c => !c || typeof c === 'string'),
+            `${id} has a dot that is no colour`,
+          );
+        }
         assert.ok(
           all.some(px => px.some(Boolean)),
           `${id} shows nothing`,
