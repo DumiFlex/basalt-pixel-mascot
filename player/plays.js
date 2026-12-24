@@ -8,6 +8,7 @@ import { clamp, one, pieces, putOn, isOn } from './rules.js';
 import { crisp, ease, hill, lerp, now, row } from './util.js';
 import { paint } from './animator.js';
 import { BALL, BALL_SIZE } from './things.js';
+import { carolFor } from './carol.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -1090,6 +1091,72 @@ export const PLAYS = {
       s.shade(0);
       for (const q of all) s.world.count(q, 'band');
       await s.all(all.map(q => tell(q, x => x.act('done'), 7000)));
+    },
+  },
+  /* A carol, each with a voice of its own (carol.js has the words and who sings when). It snows for
+     as long as they sing. Without sound it is just as pretty */
+  carol: {
+    lead: () => true,
+    several: true,
+    mood: 2,
+    play: async (s, l) => {
+      const all = everyone(s, l),
+        tell = teller(s, l),
+        u = s.u,
+        singing = new Map();
+      await s.gather(l);
+      const mid = (Math.min(...all.map(q => q.x)) + Math.max(...all.map(q => q.x))) / 2;
+      s.shade(0.45);
+      s.every(110, () => {
+        const y = s.ground.y;
+        s.bit(rnd(0, s.w), 0, {
+          color: one(['#ffffff', '#dbe8f4', '#f3f6ff']),
+          size: one([1, 2, 2, 3]) * u,
+          ms: rnd(4200, 6800),
+          to: [
+            [rnd(-20, 20) * u, y * 0.5, 0.9],
+            [rnd(-30, 30) * u, y, 0.7],
+          ],
+        });
+      });
+      for (const q of all)
+        tell(q, x => {
+          if (Math.abs(mid - x.x) > 4) face(x, mid);
+          x.loop(x.pick('quiet'));
+        });
+      await s.wait(1100);
+      const song = carolFor(all.map(q => q.pack.id)),
+        music = Promise.resolve(s.world.sounds.sing?.(all));
+      s.risks.push(() => music.then(m => m?.stop())); // when it is over, or somebody interrupts it
+      await s._(music);
+      const t0 = now();
+      let line = -1;
+      s.every(230, () => {
+        for (const [q, on] of singing) if (on && Math.random() < 0.28) note(s, q);
+      });
+      while (now() - t0 < song.length * 1000) {
+        const t = (now() - t0) / 1000,
+          i = song.words.findLastIndex(w => w[0] <= t);
+        if (i > line) {
+          line = i;
+          s.say(song.words[i][1], 1000 * ((song.words[i + 1]?.[0] ?? song.length) - song.words[i][0]) - 150);
+        }
+        for (const q of all) {
+          const on = (song.parts[q.pack.id] || []).some(([at, d]) => t >= at && t < at + d);
+          if (singing.get(q) === on) continue;
+          singing.set(q, on);
+          tell(q, x => x.loop(x.pick(on ? (has(x, 'sing') ? 'sing' : 'music') : 'quiet')));
+        }
+        await s.wait(50);
+      }
+      singing.clear();
+      await s.wait(500);
+      s.shade(0);
+      for (const q of all) {
+        s.burst(q.x, q.y - q.high, NOTES, 14, 50 * u, 2 * u);
+        s.world.count(q, 'carol');
+      }
+      await s.all(all.map(q => tell(q, x => x.act('party', { rate: 1.3 }), 7000)));
     },
   },
   /* a story by the fire. There is something behind him */

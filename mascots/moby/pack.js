@@ -14,7 +14,7 @@ Object.assign(own, {
     thinking: ['think', 'ponder', 'sink', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'sonar', 'dig'], subagents: ['sonar', 'song', 'work'], calling: ['horn'], thanks: ['proud'], compacting: ['gulp', 'load'],
     waiting: ['wave', 'horn', 'slap', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ruffle'], tickle: ['ruffle', 'squirt'],
     hungry: ['hungry', 'tummy', 'beg', 'wilt'], full: ['full'], kick: ['slap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'song', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['song'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['horn'], stomp: ['slap'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'],
+    music: ['song'], scared: ['scared'], slip: ['slip'], sing: ['sing'], faint: ['down'], revive: ['getup'], shout: ['horn'], stomp: ['slap'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'],
   },
   moves: Object.fromEntries([['walk'], ['run'], ['carry'], ['sneak'], ['roll', { level: 2 }], ['fly', { level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   lifts: { at: 9 },                                                               // his take-off: in the air from frame 9

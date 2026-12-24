@@ -62,7 +62,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `intro` | whole number from 0 to 60 | So many pictures at the start play only once, such as taking something out |
 | `outro` | whole number from 0 to 60 | So many at the end play only once, such as putting it away |
 | `speed` | number from 0.05 to 12 | For walking: drawn pixels it moves per picture, so the feet don’t slide |
-| `for` | list of: `idle` `quiet` `moment` `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` `asleep` `waking` `tap` `tickle` `drag` `shaken` `woozy` `air` `land` `kick` `hungry` `full` `growing` `hello` `meet` `give` `coin` `party` `scared` `faint` `revive` `leap` `hero` `slip` `shout` `snubbed` | Moments it is used for, on top of the one it is named after |
+| `for` | list of: `idle` `quiet` `moment` `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` `asleep` `waking` `tap` `tickle` `drag` `shaken` `woozy` `air` `land` `kick` `hungry` `full` `growing` `hello` `meet` `give` `coin` `party` `scared` `sing` `faint` `revive` `leap` `hero` `slip` `shout` `snubbed` | Moments it is used for, on top of the one it is named after |
 | `name` | text, up to 40 letters | What it is called in lists |
 | `head` | false, or list of: two numbers like [24, 45] | Where the head is in each picture, for hats. `false`: no hat here |
 | `neck` | false, or list of: two numbers like [24, 45] | The same for what goes round the neck |
@@ -508,6 +508,7 @@ An animation with one of these names, or with it in its `for`, plays then. All a
 | `coin` | Has found a coin |
 | `party` | Dances with the others |
 | `scared` | Gets a fright |
+| `sing` | Sings along with the others |
 | `faint` | Falls over and stays there |
 | `revive` | Gets up again |
 | `leap` | Crouches and jumps |

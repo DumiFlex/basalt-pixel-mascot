@@ -78,6 +78,7 @@ export const WORDS = {
   all_goal: 'Play football',
   all_copy: 'Copycat',
   all_band: 'Start a band',
+  all_carol: 'Sing a carol',
   all_story: 'Tell a scary story',
   all_photo: 'Take a group photo',
   all_yawn: 'Pass on a yawn',

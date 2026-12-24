@@ -5,7 +5,7 @@ import { packs, cleanSettings } from '../dist/pixel-mascots.mjs';
 import { KIT, SHARED, Sounds, cuesIn, gainOf, recipe } from '../player/sound.js';
 
 /* silent on purpose: standing still for quiet mode, hiding, and frozen stiff */
-const QUIET = ['quiet', 'egg-freeze'];
+const QUIET = ['quiet', 'egg-freeze', 'sing'];
 
 const gus = packs.find(p => p.id === 'gus');
 const sane = (name, x) => {

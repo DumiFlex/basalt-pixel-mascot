@@ -9,6 +9,7 @@
 - 28 secrets for each of them, with a switch for every one you have found, and drawn pictures for the achievements.
 - Add your own mascot from a file, a Codex pet or an Aseprite sheet.
 - Sounds like on an old handheld, for every animation, every secret and the little helpers. Off until you switch them on.
+- In December they gather and sing Silent Night together, in as many voices as there are mascots.
 - Pick one up and shake it.
 - Gus sometimes flies into the side of the window, like any bird that meets very clean glass. He is fine. He is not happy.
 - The panel opens as a tab in the right sidebar. New in the settings: start over, unlock everything, and one limit for the things they leave around.

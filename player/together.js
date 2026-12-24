@@ -1,7 +1,7 @@
 /* What they do with each other: scenes for everybody, running from something that rolls, and other people's things.
    Any number of mascots can take part; a pack only has states for it (scared, faint, revive, party, hero), nothing here
    knows who is who. */
-import { BOND, BORN, FRIENDS, RIVALS, bondOf, clamp, isWinter, one, pair } from './rules.js';
+import { BOND, BORN, FRIENDS, RIVALS, bondOf, clamp, isChristmas, isWinter, one, pair } from './rules.js';
 import { ease, hill, now, row } from './util.js';
 import { Scene } from './scene.js';
 import { PRANKS, Ice, aside } from './pranks.js';
@@ -372,6 +372,7 @@ export class Together {
       ...['hide', 'goal', 'copy', 'band', 'photo', 'yawn'].map(id => [id, 3]),
       ...['behind', 'shove'].map(id => [id, sour ? 6 : 2]),
       ['ice', 3],
+      ['carol', isChristmas(new Date()) && this.world.settings.season ? 9 : 0],
       ...[...this.brought].map(([id, x]) => [id, x.lead(lead) ? x.often * 2 : 0]),
     ].filter(([id, k]) => k > 0 && can(id));
     wish.push(['', 5], ...this.choices.map(id => [id, 2]));

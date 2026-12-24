@@ -53,6 +53,7 @@ export const STATES = {
   coin: 'Has found a coin',
   party: 'Dances with the others',
   scared: 'Gets a fright',
+  sing: 'Sings along with the others',
   faint: 'Falls over and stays there',
   revive: 'Gets up again',
   leap: 'Crouches and jumps',
