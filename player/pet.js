@@ -1306,6 +1306,11 @@ export class Pet {
         await stage._(one(l)(stage));
       });
   }
+  /* dressed for it: one of these outfits, or for snow any other of the cold months, a whole Christmas costume too */
+  suits(list) {
+    const cold = id => ['winter', 'christmas'].includes(this.pack.wear.find(x => x.id === id)?.season);
+    return has(this.wears, list) || (list.some(cold) && String(this.wears).split('+').some(cold));
+  }
   /* something only for the cold months */
   get wintry() {
     return !!this.pack.states.snowy && this.world.settings.season && isWinter(new Date());
@@ -1344,9 +1349,7 @@ export class Pet {
         x = clamp(home + (Math.random() - 0.5) * 2 * (b - a) * k, a, b);
       const odd = Object.keys(this.pack.moves).filter(m => {
         const q = this.pack.moves[m];
-        return (
-          !['walk', 'run', 'carry'].includes(m) && !q.hidden && allowed(q, this.level) && (!q.wear || has(this.wears, q.wear))
-        );
+        return !['walk', 'run', 'carry'].includes(m) && !q.hidden && allowed(q, this.level) && (!q.wear || this.suits(q.wear));
       });
       await this.walk(this.free(x), this.roof || !odd.length || Math.random() < 0.7 ? undefined : one(odd));
     });
@@ -1363,7 +1366,7 @@ export class Pet {
         !s.on &&
         !this.muted(s.id) &&
         allowed(s, this.level) &&
-        (!s.wear || has(this.wears, s.wear)) &&
+        (!s.wear || this.suits(s.wear)) &&
         (!s.needs || s.needs !== 'ceiling' || w.above(this.x)),
     );
   }
