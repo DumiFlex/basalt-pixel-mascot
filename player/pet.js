@@ -402,7 +402,8 @@ export class Pet {
     const p = this.pack,
       wide = this.world.layer.clientWidth,
       room = d => (d > 0 ? wide - this.x : this.x);
-    if (p.turn !== 'flip' || this.air || this.side || this.leaving || this.gone || this.item || id === p.states.takeoff?.[0]) return;
+    if (p.turn !== 'flip' || this.air || this.side || this.leaving || this.gone || this.item || id === p.states.takeoff?.[0])
+      return;
     if (room(this.dir) < this.spread[0] && room(-this.dir) > room(this.dir)) this.dir = -this.dir;
   }
   /* before something big it takes a few steps away from the edge of the page */
@@ -684,6 +685,7 @@ export class Pet {
     if (onto === false) onto = '';
     else onto ||= this.air ? this.hopped : this.on && !this.ground.hang ? this.on : '';
     this.hopped = onto;
+    this.jumps = ''; // what it says in the air it only says when it falls, not when it jumps
     this.air = true;
     this.side = 0;
     this.on = '';
@@ -734,6 +736,7 @@ export class Pet {
       this.y = s ? s.y : low;
       if (vy < 900 || bounced) return true;
       bounced = true;
+      w.sounds.effect('thump', { x: this.x, loud: 0.6 });
       vy *= -0.22;
       vx *= 0.4;
       if (this.pack.heavy) w.quake(this, this.pack.heavy, false, s?.key || 'floor');
@@ -839,6 +842,7 @@ export class Pet {
     this.hopped = '';
     this.stray = 0;
     this.heading = '';
+    this.jumps = '';
     this.air = false;
     this.side = 0;
     this.x = clamp(x, a, b);
@@ -866,7 +870,10 @@ export class Pet {
     }
     this.air = true;
     this.on = '';
-    this.loop(anim || (hang ? this.pack.hang.up : this.pick('air')));
+    const id = anim || (hang ? this.pack.hang.up : this.pick('air'));
+    this.jumps = anim ? '' : id;
+    this.loop(id);
+    if (!anim) this.world.sounds.cue(this, 'hop');
     const y1 = hang ? s.y + this.pack.body.h * this.cell : s.y,
       up = hang ? 10 : (high ?? Math.max(46, (y0 - y1) * 0.25 + 46));
     await this.over(1000 * clamp(Math.hypot(x - x0, y1 - y0) / 700, 0.42, 1), t => {

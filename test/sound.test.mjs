@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { packs, cleanSettings } from '../dist/pixel-mascots.mjs';
 import { castCarol, carolFor } from '../player/carol.js';
 import { tunesOf } from '../player/tunes.js';
-import { KIT, SHARED, Sounds, cuesIn, gainOf, recipe } from '../player/sound.js';
+import { KIT, SHARED, Sounds, cuesIn, gainOf, lean, recipe } from '../player/sound.js';
 
 /* silent on purpose: standing still for quiet mode, hiding, frozen stiff, and singing, which has its own music */
 const QUIET = ['quiet', 'egg-freeze', 'sing'];
@@ -19,6 +19,29 @@ const sane = (name, x) => {
   assert.ok(top > 0.05 && top <= 0.85, `${name} peaks at ${top}`);
   assert.ok(x.length < most * 44100, `${name} goes on for too long`);
   assert.ok(Math.abs(x[0]) < 0.1 && Math.abs(x.at(-1)) < 0.01, `${name} clicks`);
+  assert.ok(Math.abs(x.reduce((n, v) => n + v, 0) / x.length) < 0.01, `${name} pushes the speaker to one side`);
+  assert.ok(drone(x) < 0.9, `${name} buzzes on one note for ${drone(x).toFixed(1)} s`);
+};
+/* the longest time, in seconds, in which neither the loudness nor the height changes */
+const drone = x => {
+  const N = 1024;
+  let most = 0,
+    run = 0,
+    was = null;
+  for (let o = 0; o + N < x.length; o += N) {
+    let e = 0,
+      turns = 0;
+    for (let i = o + 1; i < o + N; i++) {
+      e += x[i] ** 2;
+      if (x[i] > 0 !== x[i - 1] > 0) turns++;
+    }
+    const now = [Math.sqrt(e / N), turns],
+      same = was && now[0] > 0.03 && Math.abs(now[0] / was[0] - 1) < 0.08 && Math.abs(now[1] - was[1]) <= 1;
+    run = same ? run + 1 : 0;
+    most = Math.max(most, run);
+    was = now;
+  }
+  return (most * N) / 44100;
 };
 
 test('what everybody shares can be made', () => {
@@ -46,6 +69,48 @@ for (const p of packs)
     assert.deepEqual(both, [], 'in cues and in soft');
     assert.deepEqual(none, [], 'these animations have no sound (or belong in QUIET)');
   });
+
+/* What the drawings themselves say: dust(d, f - 18, ...) and bang(d, f - 29, ...) begin the moment something hits something */
+const LATER = { 'rollo stuck-faint': 1, 'moby ruffle': 1 }; // a few drops that make no noise, and a puff after the fall
+for (const p of packs)
+  test(`${p.id}: a bang is heard when you see it`, () => {
+    const art = readFileSync(new URL(`../mascots/${p.id}/art.js`, import.meta.url), 'utf8').split('\n'),
+      late = [];
+    for (const id of Object.keys(p.anims)) {
+      const line = art.find(l => [`add('${id}',`, `  ${id}: {`, `  '${id}': {`].some(s => l.startsWith(s)));
+      if (!line || LATER[`${p.id} ${id}`]) continue;
+      const hits = [...line.matchAll(/\b(?:dust|bang|puff|splash)\(d, f - (\d+)/g)].map(m => +m[1]),
+        cues = Object.keys(p.sounds.cues[id] || p.sounds.soft[id] || {});
+      /* hits that follow each other within half a second share a sound */
+      for (const n of hits.filter((n, i) => !i || n - hits[i - 1] > 8))
+        if (!cues.some(f => Math.abs(f - n) <= 2)) late.push(`${id} at ${n}: ${cues}`);
+    }
+    assert.deepEqual(late, []);
+  });
+test('whoever runs, flees or chases is heard doing it', () => {
+  const quiet = ['step', 'rustle', 'page', 'key'];
+  for (const p of packs)
+    for (const id of ['run', 'flee', 'chase'].filter(id => p.anims[id]))
+      assert.ok(
+        Object.values(p.sounds.cues[id] || {}).some(n => !quiet.includes(n)),
+        `${p.id} ${id}`,
+      );
+});
+test('a jump is a jump: the scream belongs to a fall', () => {
+  const { s, heard, pet, end } = stage(),
+    p = pet('gus', { player: { id: 'fall', t0: 0 }, answers: true, jumps: 'fall' });
+  s.touch();
+  s.frames(p, 0, 5);
+  assert.equal(heard.length, 0);
+  p.jumps = '';
+  s.frames(p, 0, 5);
+  assert.equal(heard.length, 1);
+  end();
+});
+test('a crowd is never louder than the speakers can take', () => {
+  for (const v of [0, 0.3, -0.59]) assert.equal(lean(v), v);
+  for (let v = 0; v < 4; v += 0.01) assert.ok(lean(v + 0.01) >= lean(v) && lean(v) < 0.98 && lean(-v) === -lean(v));
+});
 
 test('a cue is heard when its frame goes by, and what goes round for long is heard less and less', () => {
   assert.deepEqual(cuesIn(gus, 'honk', 0, 7), []);
