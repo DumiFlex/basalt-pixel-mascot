@@ -6,14 +6,18 @@ Little pixel mascots that live in your window. They stand on the message box, sh
 - **Rollo**, a chameleon who can also hang from the title bar
 - **Bruno**, a capybara with a bird on his head that does all the work
 - **Gus**, a goose who takes things that are not his
+- **Moby**, a small whale who has swallowed most of what you lost
+- **Brick**, our take on Claude: a small block of clay, solid in every sense
+- **Nimbo**, our take on ChatGPT: a cloud with a face on a screen, and weather to match his mood
 
-Show one, or all of them at once.
+Start with one, end up with all of them at once.
 
 ## What they do
 
 - **Status.** They think, write and use tools along with the answer. Subagents show up as little helpers. When a chat needs you, a mascot says so, and clicking it opens that chat.
 - **Care.** Finished answers earn snacks. Feeding and playing gives experience. Nobody starves and nothing is ever lost.
 - **Play.** Throw them, tickle them, pass the ball. What they bring you does something when you click it.
+- **Together.** They throw parties, race, dress up as heroes, run from Cobble's boulder, steal each other's show and sometimes a fish.
 - **Coins and seasons.** Levels and days together bring coins for outfits, colours and snacks. Every season has clothes of its own, free once it is here.
 - **Finds.** Every mascot has its own secrets and achievements.
 - **Your own.** Under Settings you can add a mascot from a file, a Codex pet or an Aseprite sheet, or [make one](https://dumiflex.github.io/pixel-mascots/make.html) without programming.
@@ -34,4 +38,6 @@ It works on its own and next to the Claude Code Style plugin.
 
 It reads the state of your chats in this window (running, waiting, done), not what is written in them. Settings and progress are kept in your DSH profile and in this browser. It sends nothing anywhere. Mascots you add are kept in `pixel-mascots` in your DSH home, or in this browser.
 
-Cobble is fan art: the character belongs to the [Basalt](https://github.com/jesdga95/basalt) project, which this plugin is not part of.
+Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI.
+
+Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them.

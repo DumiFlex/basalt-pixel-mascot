@@ -1,0 +1,19 @@
+# What's new
+
+## 1.1.0
+
+- Three new mascots: **Moby**, a small whale, **Brick**, our take on Claude, and **Nimbo**, our take on ChatGPT. Brick and Nimbo were both here first, and they will argue about it. All three are fan-made and not affiliated with DeepSeek, Anthropic or OpenAI.
+- Pick your first mascot. The others move in as you level up, or earlier for coins. A switch opens everybody at once.
+- Coins, and clothes to spend them on: hats, things for the neck, staffs and whole costumes that can be mixed, from common to legendary. Every season has a costume and accessories of its own, free once it is here.
+- They live together now: parties, races, snowball fights, heroes, pranks and stolen fish. Whoever is around joins in or steals the show.
+- 28 secrets for each of them, with a switch for every one you have found, and drawn pictures for the achievements.
+- Add your own mascot from a file, a Codex pet or an Aseprite sheet.
+- Sounds like on an old handheld. Off until you switch them on.
+- Pick one up and shake it.
+- The panel opens as a tab in the right sidebar. New in the settings: start over, unlock everything, and one limit for the things they leave around.
+- They stand on more of DSH, move along when the sidebar opens, and jump or fly off an edge instead of vanishing.
+- Fixed: speech bubbles that stayed on the screen, mascots stuck in the air after changing the page or running on the spot, checkboxes that ticked themselves, things nobody could reach, and many drawings.
+
+## 1.0.0
+
+- Cobble, Rollo, Bruno and Gus move into DeepSeek Harness.
