@@ -764,7 +764,7 @@ const seal = d => {
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const total = (id, cycles = 1, inHand) => (A[id].item ? PULL * (A[id].back === 'gone' ? 1 : 2) - (inHand ? PULL : 0) : 0) + A[id].len * cycles;
 /* he has a neck for it: beak and all go where the pointer is, right round to his back. o: where, k: how much (player/gaze.js) */
-const GAZE = (P, { k, x, y }) => { const s = clamp(-x * 2.6, -1, 1), up = clamp(-y, 0, 1), low = clamp(y, 0, 1); P.face = lerp(P.face, s, k); P.ha = lerp(P.ha, s * Math.abs(s) * (26 * up - 24 * low), k); P.hx = lerp(P.hx, (s > 0 ? -3 * low - 1 : 4) * Math.abs(s), k); P.hy = lerp(P.hy, 5 * low - 2 * up, k); P.lx = P.ly = 0; P.hatx = -0.8 * s * up * k; P.haty = -2 * up * Math.abs(s) * k; if (k > .5 && P.eye === 'calm') P.eye = 'open'; };   // his hat tips up when he looks up, clear of his beak
+const GAZE = (P, { k, x, y }) => { const s = clamp(-x * 2.6, -1, 1), up = clamp(-y, 0, 1), low = clamp(y, 0, 1); P.face = lerp(P.face, s, k); P.ha = lerp(P.ha, s * Math.abs(s) * (26 * up - 24 * low), k); P.hx = lerp(P.hx, (s > 0 ? -3 * low - 1 : 4) * Math.abs(s), k); P.hy = lerp(P.hy, 5 * low - 2 * up, k); P.lx = P.ly = 0; P.hatx = -0.8 * s * up * k; P.haty = -1.4 * up * Math.abs(s) * k; if (k > .5 && P.eye === 'calm') P.eye = 'open'; };   // his hat tips up when he looks up, clear of his beak
 /* the pose at frame f of an animation: numbers from REST, plus a few words such as eye */
 function poseAt(id, f, o = {}) {
   const a = A[id], L = a.len, n = o.cycles || 1, P = { ...REST }; let phase = 'loop', g = f, it = null, k = 1;
