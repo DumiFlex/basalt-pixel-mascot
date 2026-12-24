@@ -1,39 +1,37 @@
 /* What Gus sounds like, on an old handheld. Frames are those of the animation itself, see player/sound.js. */
 {
-  /* He starts low and breaks into the high note, that is the whole trick. The wave is what a beak lets through, and a third
-     of the time it drops a little, which makes it rattle. */
+  /* He is there at once, breaks into the note right after, and is cut off before it gets pretty. The wave is what a beak lets
+     through, and a third of the time it drops a little, which makes it rattle. */
   const BEAK = [
-    [1150, 380, 1],
-    [2150, 500, 0.65],
-    [3400, 800, 0.3],
+    [1050, 290, 1],
+    [2025, 380, 0.775],
+    [3150, 650, 0.4],
   ];
   const say = (k, at, d, lo, hi, { rasp = 0.94 } = {}) => {
-    const up = [
-        [0, lo],
-        [0.16, lo * 1.05],
-        [0.2, hi],
-        [0.62, hi * 1.04],
-        [1, hi * 0.72],
+    const from = (lo + hi * 0.75) / 2,
+      up = [
+        [0, from],
+        [0.12, (from * 1.05 + hi) / 2],
+        [0.15, hi],
+        [0.62, hi * 1.015],
+        [1, hi * 0.76],
       ],
       env = [
-        [0, 0.55],
+        [0, 0.775],
         [0.2, 1],
-        [0.7, 0.85],
-        [1, 0.1],
+        [0.79, 0.775],
+        [1, 0.05],
+      ],
+      air = [
+        [0, 3400],
+        [0.2, 4700],
+        [1, 3600],
       ];
     return [
-      k.chip(at, d, up, { w: k.throat(hi, BEAK, 0.25), arp: [1, 1, rasp], env, g: 1.2 }),
-      k.chip(at, d, up, { duty: 0.125, env, g: 0.25 }),
-      k.chip(
-        at,
-        d,
-        [
-          [0, 2600],
-          [0.2, 5200],
-          [1, 3000],
-        ],
-        { w: 'noise', g: 0.12, env },
-      ),
+      k.chip(at, d, up, { w: k.throat(hi, BEAK, 0.175), arp: [1, 1, rasp - 0.01], env, g: 1.25 }),
+      k.chip(at, d, up, { duty: 0.125, arp: [1, 0.96], env, g: 0.3 }),
+      k.chip(at, 0.03, 2400, { w: 'noise', g: 0.24, env: k.DOWN }),
+      k.chip(at, d, air, { w: 'noise', g: 0.14, env }),
     ];
   };
   const again = (l, what) => Object.fromEntries(l.map(f => [f, what]));
@@ -177,7 +175,7 @@
           { loud: 0.75, echo: [S * 1.5, 0.12] },
         );
       },
-      honk: k => k.mix(say(k, 0, 0.36, 294, 494), { echo: [0.13, 0.22] }),
+      honk: k => k.mix(say(k, 0, 0.285, 312, 467), { echo: [0.1, 0.17] }),
       glad: k =>
         k.mix([say(k, 0, 0.15, 349, 554), say(k, 0.19, 0.15, 370, 587), say(k, 0.38, 0.27, 392, 698)], { echo: [0.11, 0.2] }),
       cross: k => k.mix([say(k, 0, 0.3, 262, 415, { rasp: 0.84 }), k.chip(0, 0.3, 3400, { w: 'noise', g: 0.3, env: k.DOWN })]),
