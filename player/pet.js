@@ -305,7 +305,7 @@ export class Pet {
   /* back to normal after whatever was interrupted */
   async recover() {
     this.size = this.flat = 1;
-    this.lane = this.tier = 0;
+    this.lane = this.row = 0;
     if (this.air && !this.world.water?.holds(this)) await this.fall();
     if (this.gone) {
       this.gone = false;
@@ -1944,7 +1944,7 @@ export class Pet {
       edge = side && (side > 0 ? this.ground.x1 : this.ground.x0),
       hide = this.gone || w.mode() === 'hidden';
     this.flip = flip;
-    const key = [crisp(this.x), crisp(this.y), c, this.high, hide, flip, off, roof, side, edge, flat, lane, this.tier].join();
+    const key = [crisp(this.x), crisp(this.y), c, this.high, hide, flip, off, roof, side, edge, flat, lane, this.row].join();
     if (key !== this.drawn) {
       this.drawn = key;
       const s = this.canvas.style,
@@ -1953,7 +1953,7 @@ export class Pet {
         bh = Math.max(0, this.high - off),
         top = roof ? this.y : this.y - bh;
       this.root.style.visibility = hide ? 'hidden' : '';
-      this.root.style.zIndex = this.tier || '';
+      this.root.style.zIndex = this.row || '';
       s.width = p.W * c + 'px';
       s.height = p.H * c + 'px';
       s.transform = `translate(${crisp(this.x - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off) + lane)}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}${flat === 1 ? '' : ` translate(${feet.x * c}px,${feet.y * c}px) scale(${1 + (1 - flat) * 0.45},${flat}) translate(${-feet.x * c}px,${-feet.y * c}px)`}`;

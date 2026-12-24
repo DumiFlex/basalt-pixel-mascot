@@ -253,6 +253,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
+  transform-origin: 50% 100%;
   background: repeating-conic-gradient(#fff 0 25%, #2b2530 0 50%) 0 0 / 8px 8px;
 }
 @keyframes pxm-track {

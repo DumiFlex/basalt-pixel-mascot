@@ -144,7 +144,9 @@ export const GROUP = {
       nose = new Map(all.map(q => [q, ((q.dir = d), q.front(runs(q).id, 0))])),
       tail = Math.max(...all.map(q => q.half + nose.get(q))),
       from = (left ? x1 : x0) + d * tail,
-      goal = (left ? x0 : x1) - d * Math.min((x1 - x0) * 0.16, 90 * u);
+      /* seen a little from the side: both lines lean by the same, so whoever runs further back shows behind the others */
+      lean = i => d * (n - 1 - i) * step * 0.9,
+      goal = (left ? x0 : x1) - d * Math.min((x1 - x0) * 0.3, 60 * u + step * n);
     const tell = (p, fn) => {
       const g = l.find(q => q.pet === p);
       return g ? g.do(fn, 15000) : s._(fn(p));
@@ -154,15 +156,16 @@ export const GROUP = {
     track.style.setProperty('--lane', step + 'px');
     for (const x of [from, goal]) {
       const e = track.appendChild(el('div', 'pxm-line'));
+      e.style.transform = `skewX(${-d * 42}deg)`; // 0.9 to the side for 1 up
       e.style.left = x - x0 - 1.5 * u + 'px';
       e.style.width = 3 * u + 'px';
     }
     await s.all(
       all.map((p, i) =>
         tell(p, async q => {
-          q.tier = i + 1;
+          q.row = i + 1;
           q.over(700, t => (q.lane = -step * (n - 1 - i) * t));
-          await q.walk(from - d * nose.get(q), 'run');
+          await q.walk(from + lean(i) - d * nose.get(q), 'run');
           q.dir = d;
           q.loop(q.idle());
         }),
@@ -174,10 +177,10 @@ export const GROUP = {
         /* somebody couldn't wait. Everybody has seen it */
         await tell(cheat, async q => {
           const m = runs(q);
-          await q.stride(from + d * 60 * u - d * nose.get(q), { ...m, rate: (m.rate || 1) * 2 });
+          await q.stride(from + lean(all.indexOf(q)) + d * 60 * u - d * nose.get(q), { ...m, rate: (m.rate || 1) * 2 });
           await q.wait(700);
           await q.act(q.has('shout') ? 'shout' : 'failed', { rate: 1.5 });
-          await q.stride(from - d * nose.get(q), { ...q.pack.moves.walk, rate: 2 });
+          await q.stride(from + lean(all.indexOf(q)) - d * nose.get(q), { ...q.pack.moves.walk, rate: 2 });
           q.dir = d;
           q.loop(q.idle());
         });
@@ -205,7 +208,7 @@ export const GROUP = {
             speed = m.speed * q.pack.fps(m.id) * (m.rate || 1),
             /* everybody has a chance, however short the legs: a little is what it is like, most of it is the day it has */
             pace = { ...m, rate: ((m.rate || 1) * (rnd(62, 82) + clamp((speed - 70) * 0.1, -5, 5))) / speed },
-            end = goal - d * nose.get(q);
+            end = goal + lean(all.indexOf(q)) - d * nose.get(q);
           if (q === falls) {
             await q.stride(lerp(q.x, end, rnd(0.35, 0.65)), pace);
             await q.act('slip', { rate: 1.7 });
