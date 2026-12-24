@@ -1,9 +1,9 @@
 /* The page for making a mascot of your own: it opens a file the way the plugin does, says what is wrong, and lets you try it. */
-import { tabs } from './tabs.js?v=86';
-import { sounds } from './sounds.js?v=86';
+import { tabs } from './tabs.js?v=87';
+import { sameLevel, sounds } from './sounds.js?v=87';
 import { STATES, createMascots, css, open, packs, tables } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=86';
-import { TOGETHER } from './friends.js?v=86';
+import { portrait } from './wardrobe.js?v=87';
+import { TOGETHER } from './friends.js?v=87';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -39,7 +39,7 @@ const built = packs.map(p => p.id),
   small = stage.clientWidth < 700;
 const mascots = createMascots({
   packs,
-  key: 'pixel-mascots-page-make',
+  key: sameLevel('pixel-mascots-page-make'),
   defaults: {
     pets: small ? ['rollo'] : ['rollo', 'bruno'],
     places: ['box'],

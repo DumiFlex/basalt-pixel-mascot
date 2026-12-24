@@ -1,9 +1,9 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint, putOn } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=86';
-import { tabs } from './tabs.js?v=86';
-import { sounds } from './sounds.js?v=86';
-import { TOGETHER } from './friends.js?v=86';
+import { portrait } from './wardrobe.js?v=87';
+import { tabs } from './tabs.js?v=87';
+import { sameLevel, sounds } from './sounds.js?v=87';
+import { TOGETHER } from './friends.js?v=87';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -40,7 +40,7 @@ const ids = packs.map(p => p.id),
   size = small ? 'small' : stage.clientWidth < 1200 ? 'medium' : 'large';
 const mascots = createMascots({
   packs,
-  key: 'pixel-mascots-page-together',
+  key: sameLevel('pixel-mascots-page-together'),
   defaults: {
     pets: small ? ids.slice(0, 3) : ids,
     places: ['box', 'ceiling'],
@@ -241,7 +241,7 @@ $('faces').append(
   make(
     'a',
     { href: 'make.html' },
-    make('img', { src: 'site/morel.svg?v=86', alt: '' }),
+    make('img', { src: 'site/morel.svg?v=87', alt: '' }),
     make('h3', { textContent: 'Yours' }),
     make('p', { textContent: 'Draw a few pictures, and it lives here with the others.' }),
   ),
