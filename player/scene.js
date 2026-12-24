@@ -74,7 +74,7 @@ export class Scene {
   }
   /* ---- what is heard ---- */
   sound(name, o) {
-    this.world.sounds.effect(name, { x: this.pet.x, asked: this.pet.answers, ...o });
+    this.world.sounds.effect(name, { x: this.pet.x, asked: this.pet.answers, scene: this, ...o });
   }
   /* somebody says something: a word shows up, and you hear whose it is */
   voice(p, o) {
@@ -498,6 +498,7 @@ export class Scene {
   close(cut = false) {
     if (!this.open) return;
     this.open = false;
+    if (cut) this.world.sounds.cut(this);
     if (this.sea?.open && !this.sea.ebbs) this.sea.drain(900);
     for (const t of this.timers) clearInterval(t);
     this.steps.clear();

@@ -254,7 +254,7 @@
       blare: k =>
         k.mix([say(k, 0, 0.22, 294, 466, { rasp: 0.79 }), say(k, 0.28, 0.62, 311, 523, { rasp: 0.79 })], {
           loud: 0.75,
-          echo: [0.17, 0.4],
+          echo: [0.13, 0.22],
         }),
       wail: k =>
         k.mix(
@@ -322,7 +322,7 @@
       honk: again([8, 26], 'honk'),
       party: { 6: 'glad', 24: 'honk', 37: 'mutter' },
       tantrum: again([1, 17, 33], 'cross'),
-      loud: { 22: 'blare', 56: 'blare', 74: 'blare' },
+      loud: { 22: 'blare', 56: 'blare' },
       snap: { 1: 'hiss', 8: 'snap', 18: 'snap', 28: 'snap' },
       knock: again([6, 12, 18], 'knock'),
       wave: { 4: 'mutter' },

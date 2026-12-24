@@ -359,10 +359,32 @@ export class Sounds {
     if (!this.on) return;
     const { player } = pet,
       t = this.tune;
-    if (t?.pet === pet && (t.id !== player.id || this.quiet(pet))) this.end();
+    if (t?.pet === pet && (t.id !== player.id || this.quiet(pet))) this.end(0.08);
     if (t?.pet === pet) t.seen = this.time();
+    this.settle(pet);
     if (pet.jumps === player.id) return;
     for (const name of cuesIn(pet.pack, player.id, Math.max(from, to - 4), to)) this.cue(pet, name);
+  }
+  /* Nothing rings on without what made it. When a mascot goes on to something else, what still sounds from before dies
+     away, unless it is as good as over; and so does whatever is long while things are being put away */
+  settle(pet) {
+    const { id, f } = pet.player,
+      { pack } = pet,
+      a = pack.anims[id],
+      packing = a?.once && f >= pack.total(id) - pack.outro(id);
+    for (const v of this.voices) if (v.pet === pet) this.leave(v, v.id !== id ? 0.35 : packing ? 0.8 : Infinity);
+    if (packing && this.tune?.pet === pet && this.tune.id === id) this.leave(this.tune, 0.8);
+  }
+  /* dies away, if there is more than this many seconds of it left */
+  leave(v, most) {
+    if (v.left || !(v.over - v.c.currentTime > most)) return;
+    v.left = true;
+    if (v === this.tune) this.tune = null;
+    this.fade(v, 0.12);
+  }
+  /* a scene was cut short, and what it sounded like goes with it */
+  cut(scene) {
+    for (const v of this.voices) if (v.scene === scene) this.leave(v, 0.2);
   }
   /* What you see is what you hear. Only standing about makes no noise, unless you asked to see it; the everyday things are
      softer when they do them by themselves; and when a lot is going on already, what you did yourself still comes through. */
@@ -377,13 +399,13 @@ export class Sounds {
   }
   /* something that isn't a mascot makes a noise: a thing falls, the ground shakes. name: one of SHARED,
      or one that `by`, a mascot, has a voice of its own for */
-  effect(name, { x, by, loud = 0.7, pitch, asked = by?.answers } = {}) {
+  effect(name, { x, by, loud = 0.7, pitch, asked = by?.answers, scene } = {}) {
     const t = this.time(),
       k = by ? `${by.pack.id} ${name}` : name;
     if (!this.on || !this.may || this.quiet({ answers: asked }) || t - (this.last.get(k) ?? -1e9) < 90) return;
     if (this.voices.length >= VOICES && !asked) return;
     this.last.set(k, t);
-    this.play(by?.pack || { id: '' }, name, by || x !== undefined ? this.side({ x: x ?? by.x }) : 0, { loud, pitch });
+    this.play(by?.pack || { id: '' }, name, by || x !== undefined ? this.side({ x: x ?? by.x }) : 0, { loud, pitch, scene });
   }
   /* somebody steals the show: a scratch, and then the tune he comes in with */
   enter(pet, asked) {
@@ -588,7 +610,7 @@ export class Sounds {
     return !((p.length - p.f) / (pet.pack.fps(id) * p.rate) < 1);
   }
   /* gives how long it lasts, in seconds */
-  play(pack, name, side = 0, { pitch = 1, loud = 1, pet } = {}) {
+  play(pack, name, side = 0, { pitch = 1, loud = 1, pet, scene } = {}) {
     const x = this.samples(pack, name),
       c = x && this.wake();
     if (!c) return 0;
@@ -611,13 +633,14 @@ export class Sounds {
     from.connect(gain);
     (pan ? gain.connect(pan) : gain).connect(this.desk(c));
     if (tune) this.tune = Object.assign(voice, { pet, name, id: pet?.player.id, seen: this.time() });
-    else this.voices.push(voice);
+    else this.voices.push(Object.assign(voice, { pet, id: pet?.player.id, scene }));
     from.onended = () => {
       const over = this.tune === voice;
       if (over) this.tune = null;
       this.voices = this.voices.filter(v => v !== voice);
       if (over && this.goes(voice)) this.cue(pet, name);
     };
+    voice.over = c.currentTime + x.duration / from.playbackRate.value;
     from.start(); // when the speakers are still waking up it begins as soon as they are there
     voice.late = c.state !== 'running' && setTimeout(() => c.state !== 'running' && this.lost(c), LATE);
     return x.duration / from.playbackRate.value;
@@ -668,14 +691,14 @@ export class Sounds {
     c.close?.().catch(() => {});
   }
   /* without a click */
-  fade({ from, gain, c, late }) {
+  fade({ from, gain, c, late }, soft = 0.02) {
     clearTimeout(late);
-    gain.gain.setTargetAtTime(0, c.currentTime, 0.02);
-    from.stop(c.currentTime + 0.12);
+    gain.gain.setTargetAtTime(0, c.currentTime, soft);
+    from.stop(c.currentTime + 6 * soft);
   }
-  end() {
+  end(soft) {
     if (this.tune?.quit) this.tune.quit();
-    else if (this.tune) this.fade(this.tune);
+    else if (this.tune) this.fade(this.tune, soft);
     this.tune = null;
   }
   hush() {

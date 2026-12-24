@@ -270,6 +270,39 @@ test('what you see is what you hear, and what you did comes through a crowd', ()
   assert.equal(heard.length, 4, 'you tapped it');
   end();
 });
+test('the megaphone is silent before it is put away', () => {
+  const at = gus.sounds.cues.loud,
+    last = Math.max(...Object.keys(at)),
+    x = recipe(gus, at[last])(KIT),
+    top = Math.max(...x.map(Math.abs));
+  let n = x.length;
+  while (Math.abs(x[n - 1]) < top * 0.05) n--;
+  assert.ok(last + (n / 44100) * 16 < 82, 'he lowers it while it still sounds');
+});
+test('no echo rings on without what made it', () => {
+  const { s, pet, end } = stage(),
+    faded = [];
+  s.fade = v => faded.push(v);
+  s.touch();
+  const gus = pet('gus', { player: { id: 'loud', f: 34 } });
+  s.cue(gus, 'blare');
+  s.settle(gus);
+  assert.equal(faded.length, 0, 'he is still at it');
+  gus.player = { id: 'idle', f: 0 };
+  s.settle(gus);
+  s.settle(gus);
+  assert.equal(faded.length, 1, 'he does something else by now');
+  s.cue(gus, 'step');
+  gus.player = { id: 'walk', f: 0 };
+  s.settle(gus);
+  assert.equal(faded.length, 1, 'as good as over');
+  const scene = {};
+  s.effect('crowd', { scene });
+  s.effect('groan', {});
+  s.cut(scene);
+  assert.equal(faded.length, 2, 'a scene that is cut short takes its own noise along');
+  end();
+});
 test('there is one tune at a time, and it ends with what it belongs to', () => {
   const { s, heard, pet, end } = stage(),
     a = pet('gus', { player: { id: 'roll', t0: 0 } }),

@@ -178,7 +178,7 @@
         return k.mix(
           [[98, 0.5], [196, 1], [247, 0.85], [294, 0.85]].map(([f, g]) => // prettier-ignore
             k.chip(0, 1.3, [[0, f * 0.86], [0.07, f], [0.88, f], [1, f * 0.84]], { w: k.throat(f, [[430, 230, 1], [880, 320, 0.75]], 0.35), vib: [5, 0.12], env: toot, g })), // prettier-ignore
-          { echo: [0.3, 0.3] },
+          { echo: [0.2, 0.2] },
         );
       },
       spout: k =>
@@ -444,7 +444,7 @@
         117: 'levelup',
       },
       kaiju: { 8: 'monster', 22: 'thump', 30: 'thump', 37: 'horn', 74: 'laser', 82: 'crumble', 90: 'crumble', 97: 'boom' },
-      fluent: { 15: 'hm', 40: 'calf', 60: 'calf', 76: 'song', 112: 'calf', 129: 'giggle' },
+      fluent: { 15: 'hm', 40: 'calf', 60: 'calf', 76: 'call', 112: 'calf', 129: 'giggle' },
       letter: { 15: 'boing', 31: 'squeak', 44: 'squeak', 58: 'squeak', 70: 'boing', 84: 'boing', 113: 'pop', 125: 'thump' },
       crane: { 14: 'dojo', 15: 'wind', 73: 'yelp', 80: 'whoosh', 84: 'slap', 122: 'thump' },
       busstop: { 14: 'bossa', 26: 'drip', 60: 'drip', 79: 'engine', 98: 'creak', 108: 'hm' },

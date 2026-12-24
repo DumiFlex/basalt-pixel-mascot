@@ -151,7 +151,7 @@ export class Referee {
     sound(red ? 'redcard' : 'yellowcard', { loud: 0.85 });
     await s.carry(140, t => (this.o = { fly: 1, card, up: Math.ceil(t * 5) / 5 }));
     if (p.pack.sounds?.make?.protest) setTimeout(() => s.open && s.world.sounds.cue(p, 'protest'), red ? 1100 : 550);
-    if (red) setTimeout(() => s.open && s.world.sounds.effect('boo', { loud: 0.5 }), 700);
+    if (red) setTimeout(() => s.open && s.world.sounds.effect('boo', { loud: 0.5, scene: s }), 700);
     /* it lives on Bruno, so he gets his card with a kiss */
     const kind = p.id === 'bruno';
     if (kind) s.burst(p.x, p.y - p.high, ['#ff7d9c', '#ffb3c4'], 10, 40 * s.u, 2 * s.u);
