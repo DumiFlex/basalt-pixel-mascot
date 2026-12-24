@@ -7,6 +7,7 @@ import { at, beside, face, holds, lend, near, over, quick, sulk } from './twists
 
 const says = async (s, p, text, ms = 1900) => {
   p.say(text, null, ms);
+  s.voice(p);
   await s.wait(ms);
 };
 const stands = x => x.loop(x.pick('quiet'));
@@ -65,6 +66,8 @@ export const RIVALS = {
             x.y = p.y - deck - 9 * s.u * hill(t);
           });
           s.shake(3);
+          s.sound('thump', { x: x.x, loud: 0.8 });
+          s.sound('creak', { x: p.x, loud: 0.5 });
         }
         await x.wait(700);
         await walks(p.x - d * end);
@@ -79,6 +82,7 @@ export const RIVALS = {
       await s.wait(3700);
       await show;
       face(p, q);
+      s.react('laugh');
       s.set(p.pick('unmoved'));
       await says(s, p, 'That is two coins.');
       await s._(
@@ -129,6 +133,7 @@ export const RIVALS = {
       });
       await show;
       await s._(falls);
+      s.react('ouch');
       face(p, q);
       s.set(p.pick('unmoved'));
       await says(s, p, 'I nearly had it. Since 1904.', 2300);
@@ -208,6 +213,7 @@ export const RIVALS = {
       await says(s, q, 'You are always wrong.');
       /* this one takes him a moment */
       await s.wait(1700);
+      s.react('laugh');
       p.player.go(117);
       await show;
       await s._(g.do(x => x.act('tickle')));
@@ -266,8 +272,10 @@ export const RIVALS = {
           x.loop(x.pack.moves.carry.id, { item: 'berry', stay: [0, 1] });
         }
         berry.away(0);
+        s.sound('pop', { x: x.x });
         await x.wait(500);
         x.say('And now there are none.', null, 2200);
+        s.voice(x);
         await x.wait(900);
         x.dir = d;
         await x.stride(d > 0 ? x.range()[1] : x.range()[0], { ...x.pack.moves.carry, rate: 3 });
@@ -280,6 +288,7 @@ export const RIVALS = {
       await s._(until(p, () => q.dir === d, 9000));
       p.player.go(207);
       await show;
+      s.react('laugh');
       s.set(p.pick('thinking'));
       await s.wait(1900);
       s.set(p.idle());
@@ -324,6 +333,7 @@ export const RIVALS = {
         });
         await s._(
           g.do(async x => {
+            s.sound('slide', { x: x.x });
             x.loop(x.pick('scared'));
             await x.over(520, t => {
               x.y = lerp(y, s.ground.y, t * t);
@@ -331,6 +341,7 @@ export const RIVALS = {
             x.land(s.ground, x.x);
           }),
         );
+        s.react('ouch');
         s.quake(0.5);
         const sits = g.do(async x => {
           await x.wait(700);
@@ -362,6 +373,7 @@ export const RIVALS = {
         const x0 = p.x;
         if (Math.abs(x1 - x0) < 4 * u) continue;
         p.dir = x1 < x0 ? -1 : 1;
+        s.sound('wind');
         await s.carry(Math.max(700, (Math.abs(x1 - x0) / (95 * u)) * 1000), t => {
           p.x = lerp(x0, x1, ease(t));
         });
@@ -452,6 +464,7 @@ export const RIVALS = {
         await s.wait(ms);
       }
       show({ page: 'wrong' });
+      s.sound('buzz', { x: x0 });
       s.shake(3);
       watch();
       await s.wait(900);
@@ -463,10 +476,13 @@ export const RIVALS = {
       watch();
       await s.wait(1300);
       stare();
+      s.sound('sting');
+      s.wait(900).then(() => s.sound('cricket'));
       await s.wait(1900); // nobody says anything
       await says(s, q, 'I am a brick.', 1500);
       await says(s, p, 'I am the weather.', 1600);
       show({ page: 'ok' });
+      s.sound('bell', { x: x0 });
       watch();
       await s.wait(1500);
       await s.carry(600, t => board.at(x0, s.ground.y, board.h * ease(t)));
@@ -502,6 +518,7 @@ export const RIVALS = {
         p.player.go(i ? 56 : undefined);
         if (q.pack.insulated) {
           await at(s, 87);
+          s.sound('crackle', { x: q.x });
           s.burst(q.x, q.y - q.high * 0.5, ['#ffe168', '#ffffff'], 16, 48 * u, 2 * u);
           g.do(x => x.loop(x.pick('unmoved')));
           await s.wait(700);
@@ -514,6 +531,7 @@ export const RIVALS = {
               x.loop(x.pick('leap'));
               x.air = true;
               x.on = '';
+              s.sound('hop', { x: x.x });
               await x.over(900, t => {
                 x.y = s.ground.y - 48 * u * Math.min(1, 1.5 * hill(t));
               });
@@ -526,6 +544,7 @@ export const RIVALS = {
         if (!i) await at(s, 104);
       }
       await show;
+      s.react('laugh');
       await s._(p.act('failed'));
       await s._(g.do(x => x.act('tickle')));
     },

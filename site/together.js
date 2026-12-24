@@ -1,9 +1,9 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint, putOn } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=98';
-import { tabs } from './tabs.js?v=98';
-import { sameLevel, sounds } from './sounds.js?v=98';
-import { TOGETHER } from './friends.js?v=98';
+import { portrait } from './wardrobe.js?v=99';
+import { tabs } from './tabs.js?v=99';
+import { sameLevel, sounds } from './sounds.js?v=99';
+import { TOGETHER } from './friends.js?v=99';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -88,6 +88,7 @@ const here = () => world.pets.filter(p => !p.gone),
         ['Share something', 'share'],
         ['Sing a lullaby', 'lullaby'],
         ['Pass on a yawn', 'yawn'],
+        ['Let the fish go', 'setfree'],
         ['Bring something', () => here().forEach((p, i) => setTimeout(() => p.fetch(), i * 400))],
       ],
     ],
@@ -113,7 +114,12 @@ const here = () => world.pets.filter(p => !p.gone),
         ['Steal a fish', 'fish'],
         ['Swap a hat', 'hat'],
         ['Snatch a snack', 'tongue'],
-        ['Get even with Gus', 'revenge'],
+        ['Get even', 'revenge'],
+        ['Set the bird on somebody', 'peck'],
+        ['Move into a hat', 'nest'],
+        ['Enchant a snack', 'spell'],
+        ['Juggle a hat', 'hatjet'],
+        ['Say good morning', 'morning'],
         ['Stand in the way', 'block'],
         ['Pull the plug', 'unplug'],
         ['Rain on somebody', 'soak'],
@@ -140,7 +146,12 @@ const LEADS = {
   flood: 'bruno',
   rival: 'brick',
   hat: 'gus',
-  revenge: 'gus',
+  peck: 'bruno',
+  nest: 'bruno',
+  spell: 'cobble',
+  setfree: 'moby',
+  morning: 'moby',
+  hatjet: 'moby',
   fountain: 'moby',
   bath: 'bruno',
   ride: 'bruno',
@@ -217,7 +228,11 @@ const WHO = {
     ['Bruno is a good place to sit', 'They climb up on him until it is a tower.', 'tower'],
     ['Cobble makes a fire', 'Everybody comes to sit around it.', 'campfire'],
     ['Nobody has a secret to themselves', 'Halfway through one, somebody else walks in and takes the bow.', 'steal'],
-    ['They remember', 'Who shares becomes a friend. Who steals hats gets a bucket of water, sooner or later.', 'revenge'],
+    [
+      'They remember',
+      'Who shares becomes a friend. Whoever played the last trick gets a bucket of water, sooner or later.',
+      'revenge',
+    ],
     ['Moby gives lifts', 'Up on his fountain, all but the one made of rock.', 'fountain'],
     ['Bruno runs the bath', 'Room for everybody, and it gets warmer when Cobble sits in it.', 'bath'],
     ['Gus likes your hat', 'It is his hat now.', 'hat'],
@@ -227,6 +242,16 @@ const WHO = {
     ['Brick stands in the way', 'There is no way round him, and no way over him either. Cobble does not ask.', 'block'],
     ['Nimbo rains on people', 'Most of them run. Brick goes soft, and the ones who love water spoil it.', 'soak'],
     ['Nimbo shakes hands', 'It is a shock, unless you are made of stone or clay.', 'shock'],
+    [
+      'The bird is not as patient as Bruno',
+      'It chases somebody ten times its size. Bruno finds out last, and says sorry.',
+      'peck',
+    ],
+    ['A hat is a good nest', 'The bird moves in, and Bruno has to talk it out of there.', 'nest'],
+    ['Cobble helps with the snacks', 'One wave of the staff. What comes out is never what anybody ordered.', 'spell'],
+    ['Moby lets the fish go', 'Somebody sat there all day for it. They get a shell instead.', 'setfree'],
+    ['Moby is up early', 'He has a foghorn, and he wishes everybody a good morning.', 'morning'],
+    ['Moby juggles hats', 'Up it goes on his fountain, with everybody watching but its owner.', 'hatjet'],
     ['The boulder is loose', 'They run, jump over it, or get knocked flat.', 'boulder', true],
   ];
 const movers = [];
@@ -241,7 +266,7 @@ $('faces').append(
   make(
     'a',
     { href: 'make.html' },
-    make('img', { src: 'site/morel.svg?v=98', alt: '' }),
+    make('img', { src: 'site/morel.svg?v=99', alt: '' }),
     make('h3', { textContent: 'Yours' }),
     make('p', { textContent: 'Draw a few pictures, and it lives here with the others.' }),
   ),

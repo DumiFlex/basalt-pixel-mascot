@@ -46,7 +46,7 @@ PIXEL_MASCOTS.cobble = {
   },
   glide: [32, 50],
   moves: { walk: { id: 'walk', speed: 1.5 }, run: { id: 'run', speed: 3 }, carry: { id: 'carry', speed: 3 }, roll: { id: 'roll', speed: A.roll.speed, level: 2 }, broom: { id: 'fly', speed: 3, level: 2 }, slide: { id: 'slide', speed: A.slide.speed || 3.5, wear: ['santa', 'frost', 'woolly'], ice: true }, boulder: { id: 'boulder', speed: 4.4, hidden: true }, flee: { id: 'flee', speed: 3, hidden: true } },
-  cuts: { play: 'steal-wire', bites: [28, 46, 64], at: [30, 40], word: 'FSSS', burns: true, side: 1, tell: 'relight' }, fishes: { first: ['fish-bite'], item: 'lavafish', at: -34 }, pranks: { campfire: 3, story: 3 }, insulated: true,      // what he starts with the others
+  cuts: { play: 'steal-wire', bites: [28, 46, 64], at: [30, 40], word: 'FSSS', burns: true, side: 1, tell: 'relight' }, fishes: { first: ['fish-bite'], item: 'lavafish', at: -34 }, spell: { play: 'cast', f: 15, at: [22, 40], side: -1 }, pranks: { campfire: 3, story: 3, spell: 5 }, insulated: true,      // what he starts with the others
   foods: [{ id: 'ember', name: 'Ember crystal', eat: 'eat' }, { id: 'frost', name: 'Frost crystal', eat: 'eat' }, { id: 'amethyst', name: 'Amethyst', eat: 'eat' }, { id: 'cake', name: 'Slice of cake', eat: 'cake', skip: true, rarity: 'common' }],
   things: THINGS, thing: id => picture(20, 18, l => ITEMS[id](l, 9, 16, 0)),
   wear: [{ id: 'plain', name: 'Orange hat' }, { id: 'woolly', name: 'Woolly hat', rarity: 'common', season: 'winter', auto: false }, { id: 'frost', name: 'Frost hat', rarity: 'common', season: 'winter', auto: false }, { id: 'santa', name: 'Santa hat', rarity: 'uncommon', season: 'christmas' }, { id: 'straw', name: 'Straw hat', rarity: 'uncommon' }, { id: 'party', name: 'Party hat', rarity: 'common' }, { id: 'blue', name: 'Apprentice hat', rarity: 'rare' }, { id: 'tophat', name: 'Top hat', rarity: 'common' }, { id: 'miner', name: 'Miner helmet', rarity: 'rare' }, { id: 'grey', name: 'Pilgrim hat', rarity: 'rare' }, { id: 'flowers', name: 'Flowers', rarity: 'rare' }, { id: 'crown', name: 'Crown', rarity: 'rare' }, { id: 'none', name: 'No hat', rarity: 'rare' },
@@ -65,9 +65,10 @@ PIXEL_MASCOTS.cobble = {
   hands: { items: ITEMS, rect, at: [0, -1] }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [5, 15], bald: 'none', hot: true,                                                   // for the scenes with the others: where his mouth is, what he wears without a hat, and that water boils around him
   swim: { sinks: true, after: 'sneeze', say: 'Rocks do not float.' },                                // when the page is under water (player/water.js)
+  watches: { notice: ['wave', '!'], warn: ['ask', '$?!'], ouch: ['hatslip'], blame: ['grumpy', 'Typical.'], gotcha: ['tap-foot', 'I knew it.'], laugh: ['giggle'] }, // what it does while others are on stage
   crowd: { lava: 'scared', green: 'scared', rps: 'laugh', press: 'scared', moai: 'laugh', space: 'scared', dragon: 'scared', giant: 'scared', melt: 'scared', chase: 'laugh', party: 'dance', joke: 'laugh', broom: 'laugh', snowball: 'laugh' }, // how the others take his easter eggs
   shake: { bits: ['#6d6a7a', '#8a8494', '#4a4756', L1], after: ['grumpy', 'relight'] }, // held and shaken: what flies off, and what he thinks of it afterwards
-  slots: SLOTS,
+  slots: SLOTS, brings: { santa: 'cane', frost: 'flake', woolly: 'crook' }, // the staff that comes with a hat, for when only the hat is taken
   colours: [{ id: 'lava', name: 'Lava', swatch: L1 }, { id: 'blue', name: 'Blue flame', swatch: turned(L1, LAVA.blue), rarity: 'common' }, { id: 'green', name: 'Green flame', swatch: turned(L1, LAVA.green), rarity: 'uncommon' }, { id: 'violet', name: 'Violet flame', swatch: turned(L1, LAVA.violet), rarity: 'rare' }],
   dress: (outfit, lava) => ({ outfit, lava }),
   secrets: [

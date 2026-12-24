@@ -121,6 +121,15 @@ const WIRE = '#8b97c9',
     '.ommlmmo.',
     '..ooooo..',
   );
+/* the big catch */
+const MINNOW = sketch(
+  { o: '#5a3a10', a: '#ffd23f', b: '#e8a02a', k: '#241822' },
+  '.oooo.oo',
+  'oaaaaoao',
+  'oakaabbo',
+  'obbbboao',
+  '.oooo.oo',
+);
 const PLATE = sketch(
   { o: '#241822', w: '#f4f1ea', d: '#c9c2b6', y: '#f2c14e', Y: '#d99a2b', r: '#d8483f' },
   '......rryyrr......',
@@ -159,6 +168,7 @@ export const TWISTS = {
         cone.at(light.x - W / 2, y - H);
         return true;
       });
+      s.sound('key', { loud: 0.9 });
       s.set(id);
       await s.wait(Math.min(3200, secs(p, id) * 450));
       const [d, to] = beside(p, q, near(p, q, 1.5));
@@ -202,6 +212,7 @@ export const TWISTS = {
         on = () => (p.x + q.x) / 2;
         p.dir = -e;
         await s.wait(300);
+        s.sound('tada');
         s.burst(light.x, y - H * 0.6, ['#ffd45e', '#ffffff', '#ff9ec4'], 24, 100, 2 * u);
         await s.all([s._(p.act('done')), g.do(x => x.act('done'))]);
         s.world.together.bond(p, q, 2);
@@ -266,6 +277,8 @@ export const TWISTS = {
             t0 = t;
             sword = s.prop(S, hx, hy, '', { of: [p, x], cell: p.cell });
             p.player.go(81);
+            s.react('notice');
+            s.sound('clang', { x: hx });
             s.burst(hx, grip[1], ['#ffe08a', '#ffffff', '#ffc53d'], 22, 90, 2 * u);
             if (x.pack.hands?.up) x.dir = -Math.sign(end - x0); // the hand on this side, or it goes right past its face
             if (mine) x.loop(x.pack.moves.carry.id, { item: 'nothing' }); // it holds out what it takes it with
@@ -305,6 +318,7 @@ export const TWISTS = {
         }
         await x.wait(500);
         /* look at that */
+        s.sound('tada', { x: x.x });
         await x.over(420, t => (x.y = s.ground.y - 10 * u * hill(t)));
         x.y = s.ground.y;
         await x.wait(900);
@@ -356,6 +370,7 @@ export const TWISTS = {
           x.size = 1 - 0.85 * ease(Math.max(0, t * 2 - 1));
         });
         x.gone = true;
+        s.sound('gulp', { x: hat });
       }, 14000);
       await s._(into);
       if (!q.gone) return;
@@ -379,11 +394,14 @@ export const TWISTS = {
         x.size = 1;
         await x.act('done');
       }, 12000);
+      s.react('notice');
+      s.sound('tada', { x: hat });
       s.burst(hat, lip - 10 * u, ['#ffd45e', '#ff9ec4', '#7fd46a', '#ffffff'], 30, 120, 2 * u);
       /* he waves his wand at it, the hat stays where it is until it is empty */
       await s._(until(p, () => !q.air && q.size === 1, 9000));
       await s.play(p.pick('scared'));
       await s._(out);
+      s.react('laugh');
       await s.play('stuck-shrug');
     },
   },
@@ -409,6 +427,7 @@ export const TWISTS = {
       await s.wait(420);
       p.dir = d;
       await s._(p.fall(0, -260));
+      s.react('ouch');
       s.quake(0.35);
       await s._(honk);
       if (has(p, 'unmoved')) await s.play(p.pick('unmoved'));
@@ -445,6 +464,7 @@ export const TWISTS = {
       /* round each other, as in the theatre */
       const c = (p.x + q.x) / 2,
         r = Math.abs(p.x - q.x) / 2;
+      s.sound('waltz');
       await s.carry(1800, t => {
         p.x = clamp(c - d * r * Math.cos(Math.PI * ease(t)), ...p.range());
         q.x = clamp(c + d * r * Math.cos(Math.PI * ease(t)), ...q.range());
@@ -460,10 +480,12 @@ export const TWISTS = {
         g.do(async x => {
           const back = Math.sign(x.x - p.x) || 1;
           await x.walk(clamp(p.x + back * near(p, q, 2), ...x.range()));
+          s.sound('whistle', { x: x.x });
           await hop(x, p.x, s.ground.y, 60 * u, 760);
           x.land(s.ground, x.x);
         }),
       );
+      s.react('ouch');
       s.quake(0.6);
       const up = s.play(p.pick(has(p, 'flat') ? 'flat' : 'faint'));
       await s._(
@@ -518,6 +540,7 @@ export const TWISTS = {
         x.dir = 1;
         x.loop(x.pick('quiet'));
       });
+      s.sound('twinkle', { x: mx });
       old.away(420);
       await s.wait(900);
       /* whatever he does, the one behind the glass does it too */
@@ -532,11 +555,13 @@ export const TWISTS = {
         g.do(x => x.loop(x.pick('thinking')));
         await s.wait(1100);
       }
+      s.react('laugh');
       const laughs = g.do(x => x.act('tickle'));
       await s.wait(500);
       await s.play(p.pick('scared'));
       await s._(p.fall(90, -300));
       await s._(laughs);
+      s.sound('slide', { x: mx });
       await s.carry(420, t => clear.at(mx, my - full.from[1] * p.cell, clear.h * ease(t)));
       clear.away(0);
       await s.play(p.pick(has(p, 'shout') ? 'shout' : 'failed'));
@@ -565,6 +590,8 @@ export const TWISTS = {
         }, 20000);
         await s._(until(p, () => q.player.id === 'spout', 9000));
         await s.wait(900);
+        s.sound('splash', { x: p.x });
+        s.react('notice');
         spray(
           s,
           () => [q.x - d * 2 * u, q.y - q.high * 1.1],
@@ -572,6 +599,7 @@ export const TWISTS = {
           1700,
         );
         await s.wait(700);
+        s.sound('fire', { x: p.x });
         steam(s, p, 30);
         await at(s, stay[0]);
         p.player.go(rest);
@@ -625,6 +653,7 @@ export const TWISTS = {
       await s._(until(p, () => ready && q.player.id === 'steal-saber' && q.player.f >= 31, 12000));
       await at(s, 38);
       await s.wait(300);
+      s.sound('saber');
       const x0 = p.x,
         x1 = q.x,
         HIT = [
@@ -637,9 +666,10 @@ export const TWISTS = {
         const k = i % 2 ? 1 : -1;
         p.player.go(HIT[i % 3][0]);
         q.player.go(HIT[i % 3][1]);
-        s.wait(90).then(() =>
-          s.burst((p.x + q.x) / 2, s.ground.y - rnd(18, 30) * u, ['#ffffff', '#8fe3ff', '#ff9ec4', '#ffe08a'], 9, 46, 1.5 * u),
-        );
+        s.wait(90).then(() => {
+          s.sound('clang', { x: (p.x + q.x) / 2, loud: 0.6, pitch: 1.1 + (i % 3) * 0.18 });
+          s.burst((p.x + q.x) / 2, s.ground.y - rnd(18, 30) * u, ['#ffffff', '#8fe3ff', '#ff9ec4', '#ffe08a'], 9, 46, 1.5 * u);
+        });
         await s.carry(260, t => {
           p.x = clamp(x0 + d * k * 5 * u * hill(t), ...p.range());
           q.x = clamp(x1 + d * k * 5 * u * hill(t), ...q.range());
@@ -647,6 +677,7 @@ export const TWISTS = {
         await s.wait(150);
       }
       /* enough, both put it away */
+      s.react('laugh');
       p.player.go(98);
       q.player.go(66);
       await s._(Promise.all([mine, his]));
@@ -669,6 +700,7 @@ export const TWISTS = {
         plate = s.prop(PLATE, mid, y, '', { of: [p, q] });
       s.set(p.idle());
       await s.carry(420, t => plate.at(mid, y, (1 - ease(t)) * plate.h));
+      s.sound('clink', { x: mid });
       await s.wait(500);
       await s.walk(clamp(mid - d * (p.half + 10 * u), ...p.range()));
       p.dir = d;
@@ -707,6 +739,7 @@ export const TWISTS = {
       const fond = s.world.together.mood(p, q) > -3 && Math.random() < 0.65;
       if (fond) {
         for (let i = 1; i <= 4; i++) {
+          s.sound('slurp', { x: mid, pitch: 1 + i * 0.12 });
           await s.carry(420, t => {
             const k = ((i - 1 + ease(t)) / 4) * meet;
             p.x = clamp(x0 + d * k, ...p.range());
@@ -715,6 +748,8 @@ export const TWISTS = {
           await s.wait(240);
         }
         whole = false;
+        s.react('laugh');
+        s.sound('twinkle', { x: mid });
         for (let i = 0; i < 7; i++)
           s.bit((p.x + q.x) / 2 + rnd(-10, 10) * u, s.ground.y - p.high * 0.8, {
             text: '♥',
@@ -734,12 +769,15 @@ export const TWISTS = {
         x.loop(x.pick('quiet'), { rate: 2 });
         await x.wait(520);
       });
+      s.sound('creak', { x: mid });
       s.set(p.pick('scared'));
       await s.carry(520, t => {
         p.x = clamp(x0 + d * meet * 1.7 * ease(t), ...p.range());
       });
       whole = false;
       await s._(pulls);
+      s.react('ouch');
+      s.sound('twang', { x: mid });
       s.burst((p.x + q.x) / 2, s.ground.y - p.high * 0.5, ['#ffffff', '#ffe08a'], 12, 60, 2 * u);
       const full = g.do(x => x.act(has(x, 'full') ? 'full' : 'done'));
       await s._(p.fall(-d * 160, -240));
@@ -775,18 +813,22 @@ export const TWISTS = {
       p.on = '';
       s.set(p.pick('scared'));
       const x0 = p.x;
+      s.sound('hop');
       await s.carry(560, t => {
         p.x = lerp(x0, q.x, ease(t));
         p.y = s.ground.y - high * ease(t) - 18 * u * hill(t);
       });
+      s.react('laugh');
       p.dir = d;
       s.set(p.pick('party'));
       const [a, b] = q.range(),
         rides = g.do(async x => {
           let e = d > 0 ? b : a;
           if (Math.abs(e - x.x) < 120 * u) e = e === b ? a : b;
+          s.sound('waves', { x: x.x });
           await x.stride(e, x.pack.moves.run || x.pack.moves.walk);
           x.dir *= -1;
+          s.sound('waves', { x: x.x });
           await x.stride(clamp((a + b) / 2, a, b), x.pack.moves.run || x.pack.moves.walk);
           x.loop(x.idle());
         }, 20000);
@@ -840,9 +882,113 @@ export const TWISTS = {
       }, 20000);
       /* it lies there until he has it */
       await s._(until(p, () => q.player.id === q.pack.states.snatch[0] && q.player.f >= 14, 9000));
+      s.react('warn', { most: 1 });
       await s.play(p.pick('robbed' in p.pack.states ? 'robbed' : 'scared'));
       await s.play(can(p, 'tantrum') ? 'tantrum' : p.pick('failed'));
+      s.react('laugh');
       await s._(eats);
+    },
+  },
+  /* and while he shows how big it was, a tongue comes from far away. He goes on showing the size of nothing */
+  lash: {
+    for: ['moby:caught'],
+    by: q => !!q.pack.tongue,
+    play: async (s, g, id) => {
+      const p = s.pet,
+        q = g.pet,
+        u = s.u,
+        T = q.pack.tongue,
+        [a, b] = p.range(),
+        far = 34 * p.cell,
+        need = far + 60 * u + q.half * 2,
+        d = p.x + need > b ? (p.x - need < a ? (b - p.x > p.x - a ? 1 : -1) : -1) : p.x - need < a ? 1 : p.dir;
+      p.dir = d;
+      s.play(id, { stay: [84, 108] });
+      const lurks = g.do(async x => {
+        await over(x, s, clamp(p.x + d * (far + 96 * u), ...x.range()), 'walk');
+        x.dir = -d;
+        x.loop(x.pick('quiet'));
+      });
+      await at(s, 84);
+      await s._(lurks);
+      const goal = [p.x + d * far, s.ground.y - 2 * p.cell],
+        from = () => [q.x + q.dir * T.at[0] * q.cell, q.y - T.at[1] * q.cell];
+      await s.wait(900);
+      g.do(x => x.loop(T.open));
+      await s.wait(420);
+      let out = 0;
+      s.line(
+        T.colour,
+        3 * u,
+        () => {
+          if (out < 0) return null;
+          const [x, y] = from();
+          return [x, y, lerp(x, goal[0], out), lerp(y, goal[1], out)];
+        },
+        q,
+      );
+      s.sound('whoosh', { x: q.x });
+      await s.carry(200, t => (out = t));
+      s.sound('splat', { x: goal[0], loud: 0.6 });
+      await s.wait(160);
+      /* stuck to it, and away */
+      s.react('notice');
+      s.sound('slurp', { x: q.x });
+      const bare = { bare: 1 };
+      p.player.opts = { ...p.player.opts, ...bare };
+      p.player.redraw = true;
+      const fish = s.prop(MINNOW, ...goal, '', { of: q });
+      if (d < 0) fish.el.style.scale = '-1 1';
+      await s.carry(420, t => {
+        out = 1 - ease(t);
+        const [x, y] = from();
+        fish.at(lerp(x, goal[0], out), lerp(y, goal[1], out) + 3 * u);
+      });
+      out = -1;
+      fish.away(0);
+      const enjoys = g.do(async x => {
+        await x.play(can(x, 'tap-blep') ? 'tap-blep' : x.pick('tap'));
+        x.loop(x.pick('quiet'));
+      });
+      /* he hasn't noticed: this big! */
+      await s.wait(900);
+      s.voice(p);
+      s.bit(p.x, p.y - p.high - 14 * u, {
+        text: 'THIS big!',
+        color: '#ffffff',
+        size: 14,
+        ms: 1500,
+        to: [
+          [0, -8, 1],
+          [0, -10, 1],
+          [0, -14, 0],
+        ],
+      });
+      await s._(enjoys);
+      await s.wait(1300);
+      s.bit(p.x, p.y - p.high - 14 * u, {
+        text: '…?',
+        color: '#ffffff',
+        size: 18,
+        ms: 1200,
+        to: [
+          [0, -8, 1],
+          [0, -10, 1],
+          [0, -14, 0],
+        ],
+      });
+      const hides = g.do(async x => {
+        await x.wait(300);
+        await x.act(has(x, 'hide') ? 'hide' : 'tickle');
+        x.loop(x.pick('quiet'));
+      }, 14000);
+      await s.play(p.pick('scared'));
+      p.dir = -d;
+      s.set(p.pick('quiet'));
+      await s.wait(600);
+      p.dir = d;
+      await s.play(can(p, 'tantrum') ? 'tantrum' : p.pick('failed'));
+      await s._(hides);
     },
   },
   /* the wrong hand */
@@ -886,7 +1032,9 @@ export const TWISTS = {
         },
         [p, q],
       );
+      s.sound('whoosh', { x: q.x });
       await s.carry(150, t => (k = t));
+      s.sound('splat', { x: glove[0], loud: 0.6 });
       const prize = s.prop(G, gx, gy, '', { of: [p, q], cell: p.cell }),
         low = (G.h / 2) * p.cell;
       s.set(p.pick('scared'));
@@ -906,11 +1054,12 @@ export const TWISTS = {
       p.dir = 1;
       s.set(p.pick('thinking'));
       await s._(snaps);
+      s.react('laugh');
       await s._(p.act('tickle'));
     },
   },
   /* Somebody cuts his wire. Each has a way of its own to do that (`cuts` in the pack), and whoever is `blamed` for everything gets
-     the blame, for once without having done anything */
+     the blame, for once without having done anything. Without him it is anybody else who is near, and when there is nobody: you */
   wire: {
     for: ['rollo:wire'],
     by: q => !!q.pack.cuts,
@@ -923,6 +1072,7 @@ export const TWISTS = {
         [reach, high] = how.at,
         arm = reach * q.cell,
         gap = p.half + (how.eats ? 22 : 12) * s.u, // from him to where the other end is tied
+        noise = (name, loud = 0.7, x = p.x) => s.world.sounds.effect(name, { x, loud }),
         [d, to] = how.side ? [how.side, clamp(p.x + how.side * (gap + arm), ...q.range())] : beside(p, q, gap + arm),
         x = clamp(to - d * (gap + arm), ...p.range()),
         hx = x + d * gap,
@@ -933,14 +1083,15 @@ export const TWISTS = {
       await s.wait(500);
       await s.duck();
       /* whoever gets the blame has to be seen */
-      let guest, gus;
+      let guest, fool;
       const finds = () => {
-        const him = s.world.pets.find(z => z.pack.blamed && z !== q && z.key === on.key && !z.gone && z.busy !== 'secret');
+        const about = s.world.pets.filter(z => z !== p && z !== q && z.key === on.key && !z.gone && z.busy !== 'secret'),
+          him = about.find(z => z.pack.blamed) || about.find(z => s.guests.some(o => o.pet === z)) || about[0];
         guest = him && (s.guests.find(z => z.pet === him) || s.invite(true, him)[0]); // busy or not
-        gus = guest?.pet;
-        if (!gus) return;
-        s.crowd.delete(gus);
-        s.apart = gus;
+        fool = guest?.pet;
+        if (!fool) return;
+        s.crowd.delete(fool);
+        s.apart = fool;
         guest.rest = null;
         guest.do(async z => {
           const k = Math.sign(z.x - x) || 1;
@@ -984,7 +1135,7 @@ export const TWISTS = {
         end[1] = lerp(roof, on.y, t * t) - 5 * s.u;
         if (tied) hook.at(hx, end[1] + 5 * s.u);
       });
-      s.world.sounds.effect('thump', { x: hx, loud: 0.4 });
+      noise('clink', 0.6, hx);
       await s.wait(150);
       /* and then he comes down */
       const low = on.y - 11 * c,
@@ -996,7 +1147,9 @@ export const TWISTS = {
       p.dir = -d;
       s.set('egg-wire');
       s.line(WIRE, s.u, () => (up === false ? null : [x + d * 5.5 * c, up ?? roof, x + d * 5.5 * c, p.y - 18 * c]), p, DARK);
+      s.react('notice', { most: 2 });
       await s.carry(800, t => (p.y = lerp(out, lerp(out, low, 0.6), ease(t))));
+      const crowd = () => s.guests.filter(z => z !== guest && z !== g);
       /* somebody finds the other end */
       const comes = g.do(async z => {
         await over(z, s, clamp(hx + d * arm, ...z.range()), 'walk');
@@ -1081,6 +1234,7 @@ export const TWISTS = {
         says(q, left ? how.word : `${how.word}!`, 620, [i + d * 16 * s.u, j - 16 * s.u], '#ffd23f', 14);
         for (let k = 0; k < 6; k++)
           s.bit(i, j, { color: one(chips), size: 1.5 * s.u, to: [[rnd(-11, 11) * s.u, rnd(-9, 9) * s.u, 0]], ms: 360 });
+        if (n < 2) s.react(n ? 'warn' : 'notice', { most: n ? 2 : 1, gap: 250 });
         if (!left) break;
         if (n) {
           /* now he feels it too */
@@ -1089,13 +1243,15 @@ export const TWISTS = {
         }
         /* a jerk down, or up to whoever eats at the other end */
         const from = hang;
+        noise('creak', 0.5);
         hang += (how.eats ? -9 : 3) * c;
         await s.carry(how.eats ? 320 : 130, t => (p.y = lerp(from, hang, t) + (how.eats ? 0 : hill(t) * 2 * c)));
       }
       /* It snaps: one end whips up and away, the other falls over */
       const cut = where(),
         [sx, sy] = cut;
-      s.world.sounds.effect('pop', { x: sx, loud: 0.8 });
+      noise('twang', 0.9, sx);
+      noise('whoosh', 0.5, sx);
       s.burst(sx, sy, chips, 12, 20 * s.u, 2 * s.u);
       p.player.play('egg-cut', { dir: p.dir, cycles: 0 });
       up = roof;
@@ -1140,15 +1296,20 @@ export const TWISTS = {
       const y0 = p.y;
       /* the cookie is out of his mouth, and rolls to whoever will be blamed */
       const [mx, my] = [p.x - d * 15 * c, y0 - 12 * c],
-        goal = gus ? gus.x + Math.sign(p.x - gus.x) * (gus.half + 5 * s.u) : p.x - d * (p.half + 9 * s.u),
-        loose = s.prop(p.pack.thing('cookie'), mx, my, '', { of: gus ? [p, gus] : p });
+        goal = fool ? fool.x + Math.sign(p.x - fool.x) * (fool.half + 5 * s.u) : p.x - d * (p.half + 9 * s.u),
+        loose = s.prop(p.pack.thing('cookie'), mx, my, '', { of: fool ? [p, fool] : p });
       await s.carry(clamp(((on.y - y0) / c) * 6.5, 160, 460), t => {
         p.y = lerp(y0, on.y, t * t);
         up = lerp(roof, on.y - 40 * c, t);
         loose.at(mx, lerp(my, on.y - 14 * c, t * t));
       });
+      noise('rolling', 0.6, goal);
+      let cx = mx,
+        rolling = true;
       const rolls = s.carry(clamp(Math.abs(goal - mx) * 3, 420, 1500), t => {
         const k = 1 - (1 - t) ** 2;
+        cx = lerp(mx, goal, k);
+        rolling = t < 1;
         loose.at(
           lerp(mx, goal, k),
           lerp(on.y - 14 * c, on.y, Math.min(1, t * 5)) - Math.abs(Math.sin(t * Math.PI * 3)) * (1 - t) * 14 * c,
@@ -1161,45 +1322,78 @@ export const TWISTS = {
       s.shake(4);
       const last = up;
       s.carry(260, t => (up = lerp(last, p.y - 18 * c, t))).then(() => (up = false));
+      s.react('ouch', { gap: 160 });
+      s.eyes = () => (rolling ? cx : p.x);
       await s.play('egg-cut-end', { skip: true, rate: 1.35 });
       await s._(rolls);
       await s._(cuts);
-      const crowd = s.guests.filter(z => z !== guest && z !== g),
-        look = async (at, most = 170) => {
-          for (const z of crowd) {
-            z.do(w => {
-              face(w, at);
-              w.loop(w.pick('quiet'));
-            });
-            await s.wait(most);
-          }
-        };
-      if (gus) {
+      /* everybody turns round, and somebody has an opinion */
+      const look = async (at, what) => {
+        s.eyes = () => at.x;
+        for (const z of crowd()) {
+          if (Math.abs(at.x - z.pet.x) > 4 && !z.doing) face(z.pet, at);
+          await s.wait(120);
+        }
+        s.react(what, { most: 3, who: at });
+      };
+      if (fool) {
         /* who else */
-        face(p, gus);
+        face(p, fool);
         s.set(p.pick('quiet'));
-        says(p, `${gus.name}!`);
+        s.voice(p);
+        says(p, `${fool.name}!`);
         const points = g.do(async z => {
-          face(z, gus);
+          face(z, fool);
           z.loop(z.pick('quiet'));
         });
-        await look(gus);
+        await look(fool, 'blame');
         await s._(points);
+        noise('sting', 0.9, fool.x);
         await s._(
           guest.do(async z => {
             face(z, p);
             z.loop(z.pick('quiet'));
-            await z.wait(900); // everybody looks at him
-            await shout(z);
+            await z.wait(700); // everybody looks at him
+            noise('cricket', 0.6, z.x);
+            await z.wait(1000);
+            if (z.pack.blamed) await shout(z);
+            else {
+              s.voice(z);
+              says(z, 'Me?!', 1100);
+              await z.act('scared');
+            }
             z.loop(z.pick('quiet'));
           }),
         );
         await s.wait(300);
       } else {
+        /* nobody here but the two of them, and you */
+        const stares = [
+          z => (can(z, 'stare') ? 'stare' : can(z, 'idle-front') ? 'idle-front' : z.pick('quiet')),
+          { stay: [20, 76] },
+        ];
         face(p, q);
         s.set(p.pick('quiet'));
-        await look(p);
+        s.voice(p);
+        says(p, '?!');
+        await s.wait(1000);
+        g.do(async z => z.loop(stares[0](z), stares[1]));
         await s.wait(500);
+        s.voice(q);
+        says(q, 'It was YOU!', 1500, [q.x, q.y - q.high * 1.35 - 14 * s.u]);
+        noise('knock', 0.7, q.x);
+        await s.wait(900);
+        s.set(stares[0](p), stares[1]);
+        await s.wait(500);
+        /* closer, both of them, right up to the glass */
+        noise('sting', 0.9);
+        const up = t => (p.size = q.size = 1 + 0.35 * t);
+        s.risks.push(() => up(0));
+        await s.carry(180, t => up(ease(t)));
+        await s.wait(900);
+        noise('cricket', 0.6);
+        await s.wait(1500);
+        await s.carry(320, t => up(1 - ease(t)));
       }
       /* and then it gives itself away */
       const tells = g.do(async z => {
@@ -1215,7 +1409,8 @@ export const TWISTS = {
         face(z, q);
         z.loop(z.pick('quiet'));
       });
-      await look(q, 260);
+      await look(q, 'gotcha');
+      s.voice(p);
       says(p, '?!');
       await s._(tells);
       const caught = g.do(async z => {
@@ -1225,17 +1420,20 @@ export const TWISTS = {
         z.loop(z.pick('quiet'));
       });
       await s.wait(500);
-      if (gus) {
+      if (fool) {
         /* he keeps the evidence */
+        s.wait(1300).then(() => ((s.eyes = () => fool.x), s.react('laugh')));
         const laughs = s.wait(900).then(() => s._(p.act('tickle')));
         await s._(
           guest.do(async z => {
             z.dir = goal < z.x ? -1 : 1;
-            z.play(can(z, 'snap') ? 'snap' : z.pick('quiet'));
+            z.loop(z.pick('quiet'));
+            if (z.pack.blamed) z.play('snap');
             await z.wait(260);
             const [i, j] = mouth(z);
             await z.over(140, t => loose.at(lerp(goal, i, t), lerp(on.y, j + 4 * c, hill(t / 2)), 0, 0, 1 - t / 2));
             loose.away(0);
+            noise('crack', 0.6, i);
             s.burst(i, j, ['#dba45c', '#5a3420'], 8, 14 * s.u, 1.5 * s.u);
             await z.wait(500);
             await z.act('thanks');

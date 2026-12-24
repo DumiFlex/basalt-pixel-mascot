@@ -14,6 +14,9 @@
 - What they do together is sorted into games, cosy evenings and pranks, or let Surprise me choose.
 - Secrets are a list now: what you have found comes first, with a hint for each of the others.
 - Quiet for now is a button at the top of the panel, beside the sound.
+- Gus isn't behind everything anymore. Bruno's bird chases people and moves into hats, Cobble enchants somebody's snack, and Moby sets fish free, juggles hats and wishes a good morning with his foghorn. The bucket of water is for whoever played the last trick.
+- Somebody cuts the spy's wire, and everybody looks at the wrong one.
+- Whoever stands by takes part: they look, warn, wince, point and laugh, each in their own way.
 
 ## 1.1.0
 

@@ -4,7 +4,7 @@ const { lerp } = kit, SNOWY = ['winter', 'santa'], LOOKS = own.SLOTS;
 /* pictures of their own, for the secrets: another bird, a little one, a yuzu, a little one that swims */
 const middle = fn => { const l = kit.layer(); fn(l); return l; };
 const SOLO = {
-  bird: (f, o = {}) => middle(l => kit.birdie(l, 36, 25, FURS[o.colour || 'sand'][3], { flap: o.fly ? .55 + .5 * Math.sin(f * Math.PI / 3) : 0, air: !!o.fly, eye: o.fly || f % 60 > 3 ? 'open' : 'shut' })), pup: (f, o = {}) => middle(l => kit.pup(l, 36, 27, f, { kind: o.look || 0, walk: true })),
+  bird: (f, o = {}) => middle(l => kit.birdie(l, 36, 25, FURS[o.colour || 'sand'][3], { flap: o.fly ? .55 + .5 * Math.sin(f * Math.PI / 3) : 0, air: !!o.fly, open: o.open, outfit: o.outfit, eye: o.eye || (o.fly || f % 60 > 3 ? 'open' : 'shut') })), pup: (f, o = {}) => middle(l => kit.pup(l, 36, 27, f, { kind: o.look || 0, walk: true })),
   swim: (f, o = {}) => middle(l => { kit.pup(l, 36, 27, f, { kind: o.look || 0, lie: true }); for (let i = (26 + own.OY) * own.W; i < l.length; i++) l[i] = null; }),
   yuzu: (f, o = {}) => middle(l => (o.gold ? kit.part(l, q => kit.ell(q, 36, 20, 4.4, 4.2), ['#c98a1b', '#ffe066', '#ffffff']) : kit.ITEMS.yuzu(l, 36, 23))),
 };
@@ -21,7 +21,7 @@ Object.assign(own, {
   },
   glide: [40, 60],
   moves: Object.fromEntries([['walk'], ['run'], ['flee', { hidden: true }], ['carry'], ['sneak', { holds: true }], ['crew', { level: 2 }], ['float', { hidden: true }], ['sled', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
-  cuts: { play: 'steal-wire', bites: [24, 40, 56], at: [52, 38], word: 'PECK', tell: 'chirp' }, pranks: { tower: 3, bath: 3, ride: 3 }, loves: ['rain'],                                                             // what he starts with the others
+  cuts: { play: 'steal-wire', bites: [24, 40, 56], at: [52, 38], word: 'PECK', tell: 'chirp' }, rider: { id: 'bird', without: 'nobird' }, pranks: { tower: 3, bath: 3, ride: 3, peck: 4, nest: 3 }, loves: ['rain'],                                                             // what he starts with the others
   foods: [{ id: 'melon', name: 'Slice of melon', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'yuzu', name: 'Yuzu', eat: 'eat-yuzu', rarity: 'common' }].map(f => ({ ...f, skip: true })),
   things: [
     { id: 'tea', name: 'Bowl of tea', use: 'drink', quick: true }, { id: 'bucket', name: 'Bucket for a bath', use: 'rinse', quick: true }, { id: 'song', name: 'Sheet of music', use: 'recital', quick: true, says: true }, { id: 'ball', name: 'Ball', use: 'ball', quick: true }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
@@ -36,6 +36,7 @@ Object.assign(own, {
   hands: { items: kit.ITEMS, rect: kit.rect, at: [1, -9] }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [22, 19],
   swim: { id: 'float', deep: 9 },                                                                    // when the page is under water (player/water.js)
+  watches: { notice: ['chirp'], warn: ['hey'], ouch: ['oops'], blame: ['stare', 'Hm.'], gotcha: ['butterfly', 'Oh.'], laugh: ['giggle'] }, // what it does while others are on stage
   crowd: { ripple: 'scared', boom: 'scared', fine: 'scared', duel: 'scared', flood: 'scared', wig: 'laugh', cub: 'laugh', space: 'scared' }, // how the others take his easter eggs
   slots: LOOKS,
   dress: (outfit, colour) => ({ outfit, colour }),

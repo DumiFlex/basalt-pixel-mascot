@@ -10,6 +10,7 @@ import { PRANKS, Ice, aside } from './pranks.js';
 import { cheater, referee, sulks } from './referee.js';
 import { PLAYS } from './plays.js';
 import { PESKY } from './pesky.js';
+import { MISCHIEF } from './mischief.js';
 import { TWISTS } from './twists.js';
 
 const COLOURS = ['#ff5f6d', '#ffd45e', '#5fd0c0', '#c39bff', '#7fd46a', '#6cc4ec'];
@@ -300,7 +301,7 @@ export const GROUP = {
 };
 
 /* everything somebody has in mind with somebody else */
-const SCENES = { ...PRANKS, ...PLAYS, ...PESKY };
+const SCENES = { ...PRANKS, ...PLAYS, ...PESKY, ...MISCHIEF };
 /* who a scene of a custom mascot can be with; anything else is the id of a mascot */
 const KIND = {
   anyone: () => true,
@@ -435,8 +436,23 @@ export class Together {
     const n = this.scene(id)?.mood ?? MOODS[id] ?? 0;
     for (const q of pets) {
       this.bond(lead, q, n);
-      if (n < 0) this.score.set(lead.id, (this.score.get(lead.id) || 0) + 1);
+      if (n < 0) this.tricked(lead);
     }
+  }
+  /* it has played a trick on somebody, and they won't forget */
+  tricked(p) {
+    this.score.set(p.id, (this.score.get(p.id) || 0) + 1);
+    this.last = p.id;
+  }
+  /* who gets the cold water: whoever played the last trick, or the one who would have */
+  culprit() {
+    const l = this.world.pets,
+      worst = p =>
+        (this.score.get(p.id) ? 1000 + (p.id === this.last ? 1000 : 0) : 0) +
+        (p.pack.pranks?.chase ? 100 : 0) +
+        l.length -
+        l.indexOf(p);
+    return l.reduce((a, b) => (worst(b) > worst(a) ? b : a), l[0]);
   }
   /* they got their own back */
   even(q) {
@@ -449,7 +465,7 @@ export class Together {
     const can = id => this.ready(id, lead),
       close = l.some(q => this.mood(lead, q) >= FRIENDS),
       sour = l.some(q => this.mood(lead, q) <= RIVALS),
-      fed = l.some(q => (this.score.get(q.id) || 0) >= 3);
+      fed = l.some(q => q === this.culprit() && (this.score.get(q.id) || 0) >= 2);
     const wish = [
       /* what it is like: the one who has something in mind mostly does that */
       ...Object.entries(lead.pack.pranks || {}).map(([id, k]) => [id, id === 'wake' ? 0 : k * 4]),
@@ -634,7 +650,7 @@ export class Together {
   /* Where it goes to be out of the middle of a scene it has no part in. Nothing when it is in nobody's way */
   inMiddle(q) {
     const s = this.show(q);
-    if (!s || showOf(q)) return undefined;
+    if (!s || s.passes || showOf(q)) return undefined;
     const pets = this.world.pets,
       [x0, x1] = q.range(),
       [a, b] = middle(s, pets),
@@ -744,7 +760,7 @@ export class Together {
   async twist(stage, { id, egg, by }) {
     const p = stage.pet,
       [g] = stage.invite(true, by);
-    if (!g) return;
+    if (!g) return false; // off again, just now
     p.cast = p;
     stage.thief = by;
     /* the others make room for the two of them, as far as there is any */
@@ -754,7 +770,11 @@ export class Together {
     if (wide > p.half) aside(stage, p.x - wide, p.x + wide);
     await stage._(Promise.race([TWISTS[id].play(stage, g, egg.play || egg.id), stage.wait(LONGEST)]));
     this.world.count(by, 'stage');
-    if (!TWISTS[id].nice) this.bond(p, by, -1);
+    if (!TWISTS[id].nice) {
+      this.bond(p, by, -1);
+      this.tricked(by);
+    }
+    return true;
   }
   /* for a button: somebody starts an easter egg, and somebody else walks into it. Not the same one twice in a row */
   steal(star, asked = true) {

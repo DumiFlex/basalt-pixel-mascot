@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Guest } from '../player/together.js';
+import { Guest, Together } from '../player/together.js';
 import { carried, order, outside, wanted } from '../player/order.js';
 
 /* somebody who does one thing at a time, like a real one: a new wish ends the old one */
@@ -126,4 +126,19 @@ test('what somebody carries is right in front of him, and moves over only when i
   assert.deepEqual([moves, e.style.zIndex], [1, 1]);
   carried(e, brick);
   assert.deepEqual([moves, e.style.zIndex], [2, 2]);
+});
+
+test('the bucket is for whoever played the last trick', () => {
+  const one = (id, pranks = {}) => ({ id, pack: { pranks } }),
+    [gus, rollo, moby] = [one('gus', { chase: 4 }), one('rollo'), one('moby')],
+    make = pets => Object.assign(Object.create(Together.prototype), { world: { pets }, score: new Map() });
+  const t = make([rollo, gus, moby]);
+  assert.equal(t.culprit(), gus, 'nobody did anything: the usual suspect');
+  t.tricked(moby);
+  assert.equal(t.culprit(), moby);
+  t.tricked(rollo);
+  assert.equal(t.culprit(), rollo, 'the last one');
+  t.even(rollo);
+  assert.equal(t.culprit(), moby, 'they are even now, but the other trick still counts');
+  assert.equal(make([rollo, moby]).culprit(), rollo, 'without Gus there is somebody too');
 });

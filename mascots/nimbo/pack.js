@@ -40,6 +40,7 @@ Object.assign(own, {
   costume: 'thunder', // what he wears among the heroes
   hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1], up: true, whole: kit.whole, cell: kit.cell }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [5, 14], swim: { id: 'walk', deep: 12, say: 'I made this.' },
+  watches: { notice: ['ping'], warn: ['wave', '$!'], ouch: ['scared', 'Need help?'], blame: ['ask', 'Really?'], gotcha: ['tick', 'Case closed.'], laugh: ['fluff'] }, // what it does while others are on stage
   crowd: { twister: 'scared', zeus: 'scared', thumbs: 'scared', bsod: 'laugh', sheep: 'laugh', clocktower: 'scared', hamster: 'laugh', strawberry: 'laugh', goblins: 'scared', chart: 'laugh' }, // how the others take his easter eggs
   shake: { bits: ['#8fd6ff', '#5b9bec', '#ffffff'], after: 'drizzle' },
   slots: LOOKS, slotNames: { neck: 'Face and front' },

@@ -186,7 +186,7 @@ const stand = (s, picture, x, cls) => {
   return p;
 };
 /* something somebody carries in front of him for as long as `by` says who. It ends where the ground ends, like he does */
-const held = (s, picture, first, lift = 0.38) => {
+export const held = (s, picture, first, lift = 0.38) => {
   const p = s.prop(picture, -999, -999),
     it = { by: first, away: () => ((it.by = null), p.away(0)), el: p.el, at: p.at, h: p.h, tilt: 0 };
   s.tick(() => {
@@ -206,13 +206,13 @@ const held = (s, picture, first, lift = 0.38) => {
   return it;
 };
 /* thrown from one point to another */
-const toss = (s, it, from, to, ms = 520, high = 60) => {
+export const toss = (s, it, from, to, ms = 520, high = 60) => {
   it.by = null;
   return s.carry(ms, t => {
     it.at(lerp(from[0], to[0], t), lerp(from[1], to[1], t) - high * s.u * hill(t));
   });
 };
-const splash = (s, x, y, n = 14, far = 40) => s.burst(x, y, ['#6cc4ec', '#c8ecff', '#4a8fe0'], n, far * s.u, 2 * s.u);
+export const splash = (s, x, y, n = 14, far = 40) => s.burst(x, y, ['#6cc4ec', '#c8ecff', '#4a8fe0'], n, far * s.u, 2 * s.u);
 const steam = (s, x, y) =>
   s.bit(x, y, {
     color: one(['#ffffffcc', '#dfe6f0cc']),
@@ -224,7 +224,7 @@ const steam = (s, x, y) =>
     ],
   });
 const NOTES = ['#ffd45e', '#6cc4ec', '#ff7f8f', '#8fe07a', '#c39bff'];
-const note = (s, p) =>
+export const note = (s, p) =>
   s.bit(p.x + rnd(-0.6, 0.6) * p.half, p.y - p.high - 4 * s.u, {
     text: one(['♪', '♫']),
     color: one(NOTES),
@@ -238,10 +238,14 @@ const note = (s, p) =>
 
 /* ---- hats ----
    What somebody has on his head as a thing of its own: what differs between a drawing with it and one without. */
-const headOf = p => pieces(p.wears).find(x => p.pack.slots?.head?.includes(x)) || (p.pack.bald ? p.pack.wear[0].id : null);
-const single = p => !p.pack.slots?.full?.includes(p.wears) || p.wears === p.pack.wear[0].id;
-const without = (p, wears) =>
-  p.pack.bald ? putOn(p.pack, wears, p.pack.bald) : putOn(p.pack, wears, headOf({ pack: p.pack, wears }));
+export const headOf = p => pieces(p.wears).find(x => p.pack.slots?.head?.includes(x)) || (p.pack.bald ? p.pack.wear[0].id : null);
+export const single = p => !p.pack.slots?.full?.includes(p.wears) || p.wears === p.pack.wear[0].id;
+export const without = (p, wears) => {
+  const hat = headOf({ pack: p.pack, wears }),
+    off = putOn(p.pack, wears, p.pack.bald || hat),
+    hand = p.pack.brings?.[hat]; // what it holds with that hat stays in its hand
+  return hand && !pieces(wears).some(x => p.pack.slots.hand?.includes(x)) ? putOn(p.pack, off, hand) : off;
+};
 /* the largest piece of what is marked. Whoever makes room for a hat, a bird for example, is not part of the hat */
 const biggest = (W, on) => {
   let best = [];
@@ -260,7 +264,7 @@ const biggest = (W, on) => {
   });
   return best;
 };
-const hatPic = (p, on, off) => {
+export const hatPic = (p, on, off) => {
   const P = p.pack,
     id = P.states.idle[0],
     a = P.draw(id, 0, { ...P.dress(on, p.colour), shadow: false }),
@@ -285,13 +289,53 @@ const hatPic = (p, on, off) => {
     dy: P.feet.y - y1 - 1,
   };
 };
-const facing = p => (p.pack.turn === 'flip' ? p.dir * p.pack.faces : 1);
+export const facing = p => (p.pack.turn === 'flip' ? p.dir * p.pack.faces : 1);
 /* where a hat sits on him: where one of his own does */
-const crown = p => {
+export const crown = p => {
   const id = p.pack.slots?.head?.find(x => x !== p.pack.bald && x !== p.pack.wear[0].id),
     bare = p.pack.bald || p.pack.wear[0].id,
     h = id && hatPic(p, id, bare);
   return h ? { x: h.dx, y: h.dy } : { x: 0, y: p.pack.body.h };
+};
+
+/* A column of water out of the top of somebody, `H` drawn pixels high at level 1. It stands on him wherever he is */
+export const jet = (s, p, H) => {
+  const u = s.u,
+    W = 18;
+  H = Math.round(H);
+  let frame = 0;
+  const water = () =>
+    pic(W, 80, (x, y) => {
+      const e = Math.min(x, W - 1 - x);
+      if (y < 5) return e >= 3 - y ? (y === 0 || e === 3 - y ? '#ffffff' : (x + frame) % 4 ? '#c8ecff' : '#ffffff') : null;
+      if (e < 4) return y < 9 && e > y - 6 ? '#8fd4f5' : null;
+      return e === 4 ? '#4a8fe0' : (y + frame * 3 + x * 2) % 9 < 3 ? '#c8ecff' : '#6cc4ec';
+    });
+  const col = s.prop(water(), p.x, p.y, 'pxm-front'),
+    foot = () => p.y - back(p) * 0.92,
+    it = { level: 0, foot, top: () => foot() - it.level * H * u, away: () => ((it.level = 0), col.away(0)) };
+  s.every(90, () => {
+    frame++;
+    paint(col.el, W, 80, water().px);
+  });
+  s.tick(() => {
+    col.at(p.x, foot(), 80 * u - it.level * H * u);
+    return true;
+  });
+  s.every(160, () => {
+    if (it.level < 0.05) return;
+    const d = one([-1, 1]);
+    s.bit(p.x + d * 7 * u, it.top() + 3 * u, {
+      color: one(['#6cc4ec', '#c8ecff']),
+      size: 2 * u,
+      ms: 620,
+      to: [
+        [d * 10 * u, -5 * u],
+        [d * 18 * u, (it.level * H + 14) * u, 0.2],
+      ],
+    });
+  });
+  return it;
 };
 
 /* ---- the scenes ---- */
@@ -310,42 +354,8 @@ export const PLAYS = {
         room = Math.min(110 * u, (b - a) / 2);
       await s.walk(clamp(p.x, a + room, b - room), 'run');
       await s.gather(l);
-      const H = Math.round(Math.min(62, (s.ground.y - p.high) / u - 44)),
-        W = 18;
-      let frame = 0;
-      const water = () =>
-        pic(W, 80, (x, y) => {
-          const e = Math.min(x, W - 1 - x);
-          if (y < 5) return e >= 3 - y ? (y === 0 || e === 3 - y ? '#ffffff' : (x + frame) % 4 ? '#c8ecff' : '#ffffff') : null;
-          if (e < 4) return y < 9 && e > y - 6 ? '#8fd4f5' : null;
-          return e === 4 ? '#4a8fe0' : (y + frame * 3 + x * 2) % 9 < 3 ? '#c8ecff' : '#6cc4ec';
-        });
-      const col = s.prop(water(), p.x, p.y, 'pxm-front');
-      let level = 0;
-      const foot = () => p.y - back(p) * 0.92,
-        top = () => foot() - level * H * u;
-      s.every(90, () => {
-        frame++;
-        paint(col.el, W, 80, water().px);
-      });
-      s.tick(() => {
-        const low = 80 * u - level * H * u;
-        col.at(p.x, foot(), low);
-        return true;
-      });
-      s.every(160, () => {
-        if (level < 0.05) return;
-        const d = one([-1, 1]);
-        s.bit(p.x + d * 7 * u, top() + 3 * u, {
-          color: one(['#6cc4ec', '#c8ecff']),
-          size: 2 * u,
-          ms: 620,
-          to: [
-            [d * 10 * u, -5 * u],
-            [d * 18 * u, (level * H + 14) * u, 0.2],
-          ],
-        });
-      });
+      const water = jet(s, p, Math.min(62, (s.ground.y - p.high) / u - 44)),
+        { top, foot } = water;
       for (const g of riders) {
         if (!g.here) continue;
         const q = g.pet;
@@ -362,8 +372,8 @@ export const PLAYS = {
           if (tough(x)) splash(s, p.x, foot(), 10);
           x.loop(x.pick('scared'));
           await x.every(() => {
-            x.x = p.x + Math.sin(now() / 260) * 3 * u * level;
-            x.y = top() + u + Math.sin(now() / 130) * 1.5 * u * level;
+            x.x = p.x + Math.sin(now() / 260) * 3 * u * water.level;
+            x.y = top() + u + Math.sin(now() / 130) * 1.5 * u * water.level;
             return off;
           });
           await x.fall(one([-1, 1]) * rnd(170, 260), -240);
@@ -377,26 +387,25 @@ export const PLAYS = {
         if (!g.here) continue;
         if (tough(q)) {
           /* it pushes and pushes, and all that comes is steam */
-          await s.carry(900, t => (level = 0.14 * Math.abs(Math.sin(t * 9))));
+          await s.carry(900, t => (water.level = 0.14 * Math.abs(Math.sin(t * 9))));
           p.loop(p.pick('scared'));
-          s.every(110, () => level && steam(s, p.x + rnd(-1, 1) * q.half, top()));
-          await s.carry(1500, t => (level = 0.1 + 0.05 * Math.sin(t * 40)));
+          s.every(110, () => water.level && steam(s, p.x + rnd(-1, 1) * q.half, top()));
+          await s.carry(1500, t => (water.level = 0.1 + 0.05 * Math.sin(t * 40)));
           s.burst(p.x, foot(), ['#ffffff', '#c8ecff', '#6cc4ec'], 26, 90 * u, 3 * u);
           off = true;
-          level = 0;
+          water.level = 0;
           p.loop(p.pick('tickle'));
         } else {
-          await s.carry(900, t => (level = ease(t)));
+          await s.carry(900, t => (water.level = ease(t)));
           q.loop(q.pick('party'));
           cheer('party');
           await s.wait(1900);
           off = true;
-          await s.carry(420, t => (level = 1 - ease(t)));
+          await s.carry(420, t => (water.level = 1 - ease(t)));
         }
         await s._(ride);
       }
-      level = 0;
-      col.away(0);
+      water.away();
       for (const g of l) g.do(x => x.act('tickle', { rate: 1.2 }));
       await s._(p.act('done'));
       for (const x of everyone(s, l)) s.world.count(x, 'fountain');
@@ -712,17 +721,17 @@ export const PLAYS = {
       s.world.count(p, 'tongue');
     },
   },
-  /* the others have had enough of him. One bucket of cold water, and they are even */
+  /* whoever played the last trick gets a bucket of cold water, and they are even */
   revenge: {
-    lead: p => !p.pack.pranks?.chase,
-    with: p => !!p.pack.pranks?.chase,
+    lead: p => !p.world || p !== p.world.together.culprit(),
+    with: p => !p.world || p === p.world.together.culprit(),
     several: true,
     mood: 1,
     play: async (s, l) => {
       const p = s.pet,
         u = s.u,
         T = s.world.together,
-        bad = l.find(g => g.pet.pack.pranks?.chase);
+        bad = l.find(g => g.pet === T.culprit());
       if (!bad) return;
       const q = bad.pet,
         rest = l.filter(g => g !== bad),
@@ -742,6 +751,26 @@ export const PLAYS = {
         x.loop(x.pick('asleep'));
         await until(x, () => wet, 40000);
         await x.fall(0, -620);
+        if (x.pack.loves?.includes('rain') && !x.pack.pranks?.chase) {
+          /* that was lovely. Once more? */
+          await x.act('done');
+          await x.act('party', { rate: 1.1 });
+          face(x, p.x);
+          await x.act('thanks');
+          done = true;
+          return;
+        }
+        if (tough(x)) {
+          /* it is gone before it has run down */
+          s.sound('fire', { x: x.x });
+          for (let i = 0; i < 26; i++) s.wait(i * 60).then(() => steam(s, x.x + rnd(-1, 1) * x.half, x.y - rnd(0.3, 1) * x.high));
+          done = true;
+          x.loop(x.pick('scared'));
+          await x.wait(1600);
+          face(x, p.x);
+          await x.act('failed');
+          return;
+        }
         for (let i = 0, d = -side; i < 2; i++, d = -d) {
           const [c, e] = x.range();
           await x.stride(d > 0 ? Math.min(e, x.x + 190 * u) : Math.max(c, x.x - 190 * u), runs(x));
@@ -787,7 +816,8 @@ export const PLAYS = {
         });
       await s.wait(330);
       wet = true;
-      splash(s, q.x, s.ground.y - q.high * 0.5, 26, 60);
+      s.sound('splash', { x: q.x, loud: 1 });
+      splash(s, q.x, s.ground.y - q.high * 0.5, 44, 60);
       s.every(140, () => {
         if (!done && !q.gone)
           s.bit(q.x + rnd(-1, 1) * q.half, q.y - rnd(0.2, 0.9) * q.high, {

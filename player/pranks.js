@@ -43,12 +43,16 @@ export const aside = (s, a, b) => {
     ends = { '-1': a, 1: b },
     left = a - x0 > 60 * s.u,
     right = x1 - b > 60 * s.u;
-  for (const g of s.invite(false).sort((p, q) => Math.abs(p.pet.x - (a + b) / 2) - Math.abs(q.pet.x - (a + b) / 2))) {
+  const all = s.invite(false),
+    wide = all.reduce((n, g) => n + g.pet.half * 2.1, 0),
+    /* a little air between them, where there is some to spare */
+    air = all.length ? clamp(((left ? a - x0 : 0) + (right ? x1 - b : 0) - wide) / all.length, 0, 16 * s.u) : 0;
+  for (const g of all.sort((p, q) => Math.abs(p.pet.x - (a + b) / 2) - Math.abs(q.pet.x - (a + b) / 2))) {
     s.crowd.add(g.pet);
     const p = g.pet,
       near = p.x < (a + b) / 2 ? -1 : 1,
       d = near < 0 ? (left ? -1 : right ? 1 : -1) : right ? 1 : left ? -1 : 1,
-      to = clamp(ends[d] + d * p.half, ...p.range());
+      to = clamp(ends[d] + d * (p.half + air), ...p.range());
     ends[d] = to + d * p.half * 1.05;
     g.do(async x => {
       await x.walk(to, 'run');
@@ -59,8 +63,11 @@ export const aside = (s, a, b) => {
     let since = 0;
     g.rest = async x => {
       const out = s.world.together.inMiddle(x);
-      if (out === undefined) since = 0;
-      else if (!since) since = now();
+      if (out === undefined) {
+        since = 0;
+        const to = s.eyes() - x.x; // its eyes follow what goes on
+        if (Math.abs(to) > x.half) x.dir = Math.sign(to);
+      } else if (!since) since = now();
       else if (now() - since > 500) {
         await x.walk(out);
         since = 0;

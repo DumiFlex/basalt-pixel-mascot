@@ -38,6 +38,7 @@ Object.assign(own, {
   props: { mirror: (o = {}, f = 0) => ({ ...kit.crop(l => kit.mirror(l, f, o)), from: [-40.5, 0] }) },
   mouth: [21, 32],
   swim: { id: 'walk', deep: 9 },                                                                     // when the page is under water (player/water.js)
+  watches: { notice: ['flap', '!'], warn: ['honk'], ouch: ['ruffle'], blame: ['stare', 'Not me!'], gotcha: ['proud', 'Ha!'], laugh: ['party'] }, // what it does while others are on stage
   crowd: { kong: 'scared', scream: 'scared', knife: 'scared', roll: 'dance', flappy: 'laugh', wall: 'laugh', sling: 'laugh', crate: 'scared', choir: 'dance' }, // how the others take his easter eggs
   recalls: { odds: .5, lines: ['Oh. Right. Wings.', 'I can FLY?', 'Meant to do that.', 'Nearly forgot.'] },    // thrown, he sometimes remembers what the wings are for
   pane: { odds: .05, hit: 'splat', slide: 13, after: ['dizzy', 'honk'], lines: ['Who put that there?', 'I meant to do that.', 'That air was hard.', 'HONK. Move it.', 'Nobody saw that.'] },   // flying, he sometimes finds the side of the window (player/pet.js)

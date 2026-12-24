@@ -320,6 +320,7 @@ const A = {
   // waiting
   'idle-calm': { group: 'idle', name: 'Calm', pose: f => ({ lx: f < 16 ? -1 : f < 26 ? 1 : -1, ly: f > 15 && f < 26 ? -1 : 0, curl: .15 * wave(f), track: true }) },
   'idle-sway': { group: 'idle', name: 'Swaying', pose: f => ({ hx: Math.round(1.4 * wave(f)), ty: Math.round(wave(f, 1, .25)), curl: .5 * wave(f, 1, .3), eye: f > 38 && f < 45 ? 'half' : undefined, lx: Math.round(-1.3 * wave(f)), track: true }) },
+  stare: { group: 'idle', name: 'Stares at you', pose: f => ({ front: true, eye: f % 48 > 43 ? 'shut' : 'open', lx: 0, ly: 0, l2: [0, 0], curl: .15 * wave(f) }) },
   'idle-front': { group: 'idle', name: 'Facing you', pose: f => ({ front: true, lx: f < 14 ? 1 : f < 28 ? -1 : 0, ly: f < 14 ? 0 : -1, l2: f < 20 ? [-1, 0] : f < 34 ? [1, 1] : [0, -1], curl: .2 * wave(f), track: true }) },
   // small moments while waiting
   look: { group: 'moment', name: 'Looks around', once: 1, pose: f => ({ hy: -Math.round(2 * ramp(f, 4, 9) * (1 - ramp(f, 38, 43))), lx: 1.6 * Math.cos(TAU * f / 24), ly: 1.6 * Math.sin(TAU * f / 24), eye: 'open' }) },

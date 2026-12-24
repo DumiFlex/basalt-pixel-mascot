@@ -637,6 +637,7 @@ const hollow = (d, fn) => { const t = layer(); fn(t); for (let v = 0; v < H; v++
 
 /* What can come out of the hat, or back from a walk. (x, y) is the middle of its bottom edge. */
 const ITEMS = {
+  lavafish: (d, x, y) => { part(d, t => art(t, x - 3, y - 4, ['..##...', '.#####.#', '########', '.#####.#', '..##....'], { '#': L2 })); put(d, x - 1, y - 3, INK); },   // the one from `fishing`
   book: (d, x, y) => part(d, t => { rect(t, x - 4, y - 9, 8, 10, '#8a3b22'); rect(t, x + 3, y - 8, 1, 8, PAPER); rect(t, x - 4, y - 9, 1, 10, '#c8683a'); put(t, x - 1, y - 6, L2); put(t, x, y - 5, L2); put(t, x + 1, y - 4, L2); put(t, x - 1, y - 4, L2); put(t, x + 1, y - 6, L2); }),
   glass: (d, x, y) => part(d, t => { line(t, [[x, y - 4], [x, y]], WOOD[1]); line(t, [[x + 1, y - 4], [x + 1, y]], WOOD[1]); ell(t, x + .5, y - 9, 4.5, 4.5, GEM[1]); ell(t, x + .5, y - 9, 3, 3, '#a8dcea'); put(t, x - 1, y - 11, WHITE); put(t, x - 1, y - 10, WHITE); }),
   scroll: (d, x, y) => part(d, t => { rect(t, x - 2, y - 9, 5, 10, PAPER); rect(t, x - 3, y - 9, 7, 2, '#c9ad7f'); rect(t, x - 3, y - 1, 7, 2, '#c9ad7f'); put(t, x, y - 5, L0); put(t, x + 1, y - 5, L0); }),

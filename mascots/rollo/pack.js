@@ -42,6 +42,7 @@ Object.assign(R, {
   gloved: [16.5, 13.5], // where the glove is on his hand at the start of `steal-snap`
   mouth: [15, 12], tongue: { open: 'egg-lick', at: [15, 12], colour: '#ff6f91' }, pranks: { tongue: 3 },
   swim: { id: 'drag-paddle', deep: 7 },                                                              // when the page is under water (player/water.js)
+  watches: { notice: ['look', '!'], warn: ['wait-hop'], ouch: ['hide'], blame: ['stuck-shrug', 'Again?'], gotcha: ['wait-sign'], laugh: ['tickle-giggle'] }, // what it does while others are on stage
   crowd: { ghost: 'scared', shark: 'scared', giant: 'scared', 'hat-tentacle': 'scared', 'hat-snake': 'scared', disco: 'dance', yarn: 'laugh', snowballs: 'laugh', lick: 'laugh', pipe: 'laugh', eyes: 'scared' }, // how the others take his easter eggs
   shake: { flicker: true, after: ['stuck-shrug'] }, // held and shaken: what flies off, and what he thinks of it afterwards
   slots: SLOTS, slotNames: { hand: 'Glasses' },

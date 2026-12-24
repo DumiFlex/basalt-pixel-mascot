@@ -1429,9 +1429,8 @@ export class Pet {
       stage.secret = s;
       turn ||= w.together.turn(this, s);
       if (!turn) w.together.onStage(this, stage);
-      if (turn) await stage._(w.together.twist(stage, turn));
-      else if (typeof s.play === 'function') await stage._(s.play(stage));
-      else await this.play(s.play || s.id);
+      const taken = turn && (await stage._(w.together.twist(stage, turn)));
+      if (!taken) await (typeof s.play === 'function' ? stage._(s.play(stage)) : this.play(s.play || s.id));
       clearTimeout(soon);
       if (!s.byHand) found();
     }, 'secret');

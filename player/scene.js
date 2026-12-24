@@ -9,6 +9,16 @@ import { Visitor } from './visitor.js';
 import { GROUP } from './together.js';
 import { Water } from './water.js';
 
+/* how anybody at all takes it: what it does (a state), and a word */
+export const WATCHES = {
+  notice: ['meet', '!'],
+  warn: ['hello', '$!'],
+  ouch: ['scared'],
+  blame: ['snubbed', 'Again?'],
+  gotcha: ['meet', 'Aha!'],
+  laugh: ['tickle'],
+};
+
 export class Scene {
   constructor(pet) {
     this.pet = pet;
@@ -20,6 +30,7 @@ export class Scene {
     this.guests = [];
     this.crowd = new Set(); // those of them who only make room
     this.thief = null; // who steals the show
+    this.eyes = () => pet.x; // where they look
     this.apart = null; // who is part of it, but from further off
     this.risks = [];
     this.steps = new Set();
@@ -64,6 +75,12 @@ export class Scene {
   /* ---- what is heard ---- */
   sound(name, o) {
     this.world.sounds.effect(name, { x: this.pet.x, asked: this.pet.answers, ...o });
+  }
+  /* somebody says something: a word shows up, and you hear whose it is */
+  voice(p, o) {
+    const has = p.pack.sounds?.make || {},
+      name = ['hm', 'mutter', 'coo', 'grunt'].find(n => has[n]);
+    if (name) this.sound(name, { by: p, x: p.x, loud: 0.6, ...o });
   }
   /* music under it, for as long as the scene lasts or until stop(), see score() in sound.js */
   music(name, o) {
@@ -177,6 +194,43 @@ export class Scene {
     this.guests.push(...l);
     for (const g of l) g.pet.part = this;
     return l;
+  }
+  /* Whoever only watches has something to say about it now and then, in a way of its own: `watches` in its pack, or else what
+     everybody can do. what: notice, warn, ouch, blame, gotcha or laugh. They take turns, one after another, and whoever is
+     still busy with the last thing keeps out of it. who: whose name it calls */
+  react(what, { most = 9, gap = 380, who = this.pet } = {}) {
+    this.guests
+      .filter(g => this.crowd.has(g.pet) && g.here && g.rest && !g.doing && !g.list.length)
+      .sort((a, b) => (a.reacted || 0) - (b.reacted || 0) || Math.random() - 0.5)
+      .slice(0, most)
+      .forEach((g, i) => {
+        g.reacted = now() + i;
+        g.do(async p => {
+          await p.wait(i * gap + Math.random() * 120);
+          if (!this.open) return;
+          const P = p.pack,
+            [id, text] = P.watches?.[what] || WATCHES[what] || [],
+            play = P.anims[id] ? id : p.pick(id),
+            d = Math.sign(this.eyes() - p.x);
+          if (d) p.dir = d;
+          if (text) {
+            this.bit(p.x, p.y - p.high - 12 * this.u, {
+              text: text.replace('$', who.name),
+              color: '#ffffff',
+              size: 13,
+              ms: 1500,
+              to: [
+                [0, -8, 1],
+                [0, -10, 1],
+                [0, -14, 0],
+              ],
+            });
+            this.voice(p, { loud: 0.35 });
+          }
+          await p.play(play, { rate: clamp(P.total(play) / P.fps(play) / 2.2, 1, 1.9) });
+          p.loop(p.pick('quiet'));
+        });
+      });
   }
   gather(guests, free) {
     return this._(this.world.together.gather(this, guests, free));

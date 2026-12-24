@@ -20,7 +20,7 @@ Object.assign(own, {
   glide: [20, 36],
   moves: Object.fromEntries([['walk'], ['run'], ['carry'], ['sneak'], ['roll', { level: 2 }], ['fly', { level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   lifts: { at: 9 },                                                               // his take-off: in the air from frame 9
-  heavy: .5, cuts: { play: 'steal-wire', bites: [16, 36, 56], at: [17, 11], word: 'SLURP', eats: true, tell: 'bubbles' }, pranks: { lullaby: 4, fountain: 3 }, loves: ['rain'],                                                // what he starts with the others
+  heavy: .5, cuts: { play: 'steal-wire', bites: [16, 36, 56], at: [17, 11], word: 'SLURP', eats: true, tell: 'bubbles' }, pranks: { lullaby: 4, fountain: 3, setfree: 3, morning: 3, hatjet: 3 }, loves: ['rain'],                                                // what he starts with the others
   foods: [{ id: 'shrimp', name: 'Shrimp', eat: 'eat' }, { id: 'krill', name: 'Bowl of krill', eat: 'eat-krill' }, { id: 'kelp', name: 'Kelp', eat: 'eat-kelp' }, { id: 'fish', name: 'Fish', eat: 'eat-fish' }, { id: 'sushi', name: 'Sushi', eat: 'eat-sushi', rarity: 'common' }, { id: 'cone', name: 'Ice cream', eat: 'eat-cone', rarity: 'uncommon' }].map(f => ({ ...f, skip: true })),
   things: [
     { id: 'shell', name: 'Seashell', use: 'listen', quick: true }, { id: 'bottle', name: 'Message in a bottle', use: 'message', quick: true, says: true }, { id: 'boat', name: 'Toy boat', use: 'boat', quick: true }, { id: 'duck', name: 'Rubber duck', use: 'duck', quick: true }, { id: 'ball', name: 'Beach ball', use: 'ball', quick: true },
@@ -33,6 +33,7 @@ Object.assign(own, {
   hands: { items: kit.ITEMS, rect: kit.rect, at: [1, -5] }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [19, 8],
   swim: { id: 'walk', deep: 9, say: 'Finally.' },                                                    // when the page is under water (player/water.js)
+  watches: { notice: ['wave', '!'], warn: ['slap', '$!'], ouch: ['scared'], blame: ['ponder'], gotcha: ['bubbles', 'Ohhh!'], laugh: ['spout'] }, // what it does while others are on stage
   crowd: { angry: 'scared', kaiju: 'scared', petunia: 'scared', probe: 'scared', orchestra: 'dance', rainbow: 'dance', fluent: 'laugh', balloon: 'laugh' }, // how the others take his easter eggs
   shake: { from: 'mouth', out: ['shell', 'bottle', 'boat', 'duck', 'starfish', 'anchor'] }, // held and shaken: what flies off, and what he thinks of it afterwards
   slots: LOOKS, slotNames: { neck: 'Face and tail' },

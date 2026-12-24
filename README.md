@@ -20,7 +20,7 @@ A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. He walks on whatev
 
 <p><img src="mascots/rollo/gifs/hello.gif" width="168" alt="Saying hello"> <img src="mascots/rollo/gifs/work-laptop.gif" width="210" alt="At a laptop"> <img src="mascots/rollo/gifs/hang-gum.gif" width="224" alt="Bubble gum, upside down"></p>
 
-There are 154 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
+There are 155 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
 
 ## Bruno
 

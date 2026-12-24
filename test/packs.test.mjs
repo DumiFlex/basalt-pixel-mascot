@@ -9,6 +9,8 @@ import { borrow, holds } from '../player/hands.js';
 import { PRANKS } from '../player/pranks.js';
 import { PLAYS } from '../player/plays.js';
 import { PESKY } from '../player/pesky.js';
+import { MISCHIEF } from '../player/mischief.js';
+import { WATCHES } from '../player/scene.js';
 import { TWISTS } from '../player/twists.js';
 
 const STATES = [
@@ -90,7 +92,11 @@ for (const p of [...packs, (await starter()).pack])
     });
     await t.test('what it starts with the others', () => {
       for (const id in p.pranks || {})
-        assert.ok((PRANKS[id] || PLAYS[id] || PESKY[id])?.lead({ pack: p }), `no scene called ${id}`);
+        assert.ok((PRANKS[id] || PLAYS[id] || PESKY[id] || MISCHIEF[id])?.lead({ pack: p }), `no scene called ${id}`);
+      for (const [what, [id]] of Object.entries(p.watches || {})) {
+        assert.ok(WATCHES[what], `nobody asks for ${what}`);
+        assert.ok(p.anims[id] || p.states[id], `no animation called ${id}`);
+      }
       if (p.fishes) {
         p.fishes.first.forEach(known);
         assert.ok(p.states.catch && p.states.robbed && p.fishes.item && p.fishes.at);

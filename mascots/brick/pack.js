@@ -52,6 +52,7 @@ Object.assign(own, {
   costume: 'hero', // what he wears among the heroes
   hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1], up: true, whole: kit.whole, cell: kit.cell }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [5, 11], swim: { id: 'walk', sinks: true, after: 'melt', say: 'I do not float.' },
+  watches: { notice: ['tall', '!'], warn: ['wave', '$!'], ouch: ['dent'], blame: ['click', 'Again?'], gotcha: ['stomp', 'Aha!'], laugh: ['ruffle'] }, // what it does while others are on stage
   crowd: { claw: 'scared', anvil: 'scared', jenga: 'laugh', shuffle: 'dance', rave: 'dance', golem: 'scared', rubik: 'laugh', dominos: 'laugh', right: 'laugh', tungsten: 'scared', bridge: 'laugh' }, // how the others take his easter eggs
   shake: { bits: ['#b4553a', '#d97757', '#f2a283'], after: 'stare' },
   slots: LOOKS, slotNames: { neck: 'Face and front' },

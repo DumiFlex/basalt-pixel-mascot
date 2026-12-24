@@ -5,7 +5,7 @@ import { RARITY, bought, byRarity, coloured, hungry, one, onShow, priceOf, rarit
 
 /* what they can do together, by what kind of evening it is; anything else is a prank */
 const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes', 'copy', 'fountain', 'ride'],
-  COSY = ['party', 'campfire', 'carol', 'band', 'bath', 'story', 'photo', 'sit', 'lullaby', 'share', 'yawn'];
+  COSY = ['party', 'campfire', 'carol', 'band', 'bath', 'story', 'photo', 'sit', 'lullaby', 'share', 'yawn', 'setfree'];
 
 export function createPages(kit) {
   const { React, h, t, useStore, Portrait, Thing, Coins, Bar, rarity, Offer, Buy, Kinds, trying, act, invite, picked } = kit;

@@ -12,6 +12,7 @@ import { KIT, SHARED, Sounds, cuesIn, gainOf, lean, recipe } from '../player/sou
 /* silent on purpose: standing still for quiet mode, hiding, frozen stiff, and singing, which has its own music */
 const QUIET = [
   'quiet',
+  'stare',
   'egg-freeze',
   'sing',
   ...['mic', 'guitar', 'marimba', 'trumpet', 'tuba', 'drums', 'keys'].map(i => `${i}-wait`),
