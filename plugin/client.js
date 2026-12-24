@@ -629,25 +629,26 @@ let e2=document.createElement(tag);return e2.className=cls,tag==="button"&&(e2.t
 l")+unitOf("medium"))/2;let dpr=density(),n=0;for(let k in SIZES)if(n=Math.max(n+1,Math.round(SIZES[k]*dpr)),k===size2)break;return n/dpr}var cellOf=(unit,scale=1)=>{let dpr=density();
 return scale===1?unit:Math.max(1,Math.round(unit*scale*dpr))/dpr};function cutAt({left,wide:wide2,side,edge:edge2,flip,low=0}){if(!side)return low?`inset(-40px -40px ${low}px)`:"";
 let out=Math.max(0,side>0?left+wide2-edge2:edge2-left),right=side>0!=!!flip;return`inset(-40px ${right?out:-40}px ${low}px ${right?-40:out}px)`}var inks=new Map,ink=c=>{let v=inks.get(c);if(v===void 0){let h=c.length<6?"#"+[...c.slice(1)].map(x=>x+x).join(""):c,at3=i=>parseInt(h.slice(i,i+2)||"ff",16);inks.set(c,v=(at3(7)<<
-24|at3(5)<<16|at3(3)<<8|at3(1))>>>0)}return v},drawn=new WeakMap;function paint(canvas,w,h,px){let n=drawn.get(canvas)?.n||1,W2=w*n;drawn.set(canvas,{w,h,px,n}),(canvas.width!==W2||
-canvas.height!==h*n)&&(canvas.width=W2,canvas.height=h*n);let x=canvas.getContext("2d"),img=x.createImageData(W2,h*n),q=new Uint32Array(img.data.buffer);if(n===1)for(let i=0;i<q.length;i++)
-q[i]=px[i]?ink(px[i]):0;else for(let b=0,i=0;b<h;b++){let from=b*W2*n;for(let a2=0;a2<w;a2++,i++)px[i]&&q.fill(ink(px[i]),from+a2*n,from+a2*n+n);for(let k=1;k<n;k++)q.copyWithin(from+
-k*W2,from,from+W2)}x.putImageData(img,0,0)}function sharp(canvas,cell){let d=drawn.get(canvas),size2=cell*density();if(!d||!(size2>0))return;let even=Math.abs(size2-Math.round(size2))<
-.01,n=even||size2<1?1:Math.abs(size2*2-Math.round(size2*2))<.02?Math.round(size2*2):Math.ceil(size2)*2;canvas.style.imageRendering=even?"":"auto",n!==d.n&&(d.n=n,paint(canvas,d.w,d.
-h,d.px))}function sharpen(layer){for(let c of layer.getElementsByTagName("canvas")){let d=drawn.get(c);d&&sharp(c,parseFloat(c.style.width)/d.w)}}var STEPS2=5,ON_AND_ON=1e6,Animator=class{constructor(pack,canvas,still=()=>!1){
-Object.assign(this,{pack,canvas,holds:still,dress:{},id:"",opts:{},cycles:0,rate:1,f:-1,t0:0,mix:1,pic:null,from:null,done:null})}get still(){return this.holds()}play(id2,{cycles=1,
-rate=1,skip=!1,on=!1,stay=null,at:at3=0,...opts}={},now2=performance.now()){return this.settle(!1),this.pack.anims[id2]||(id2=this.pack.states.idle[0]),this.from=this.pic,this.mix=
-this.pic&&!this.still?0:1,Object.assign(this,{id:id2,opts,on,stay,rate,cycles:cycles||ON_AND_ON,f:at3-1,t0:now2-(skip?this.pack.intro(id2):at3)/this.pack.fps(id2)/rate*1e3}),this.begun?.(),
-new Promise(ok=>{this.done=ok})}go(f,now2=performance.now()){this.stay=null,f!==void 0&&(this.f=f-1,this.t0=now2-f/this.pack.fps(this.id)/this.rate*1e3,this.redraw=!0)}forget(){this.
-pic=this.from=null,this.mix=1}settle(ok){let d=this.done;this.done=null,d?.(ok)}get length(){return this.pack.total(this.id,this.cycles)-(this.on?this.pack.outro(this.id):0)}finish(rate=2,now2=performance.
-now()){if(!this.id)return!1;let p=this.pack,out=this.on?0:p.outro(this.id),f=Math.max(0,this.f),end=this.length-out;if(!out||this.still||f>=end)return!1;let into=p.intro(this.id)||
-out,k=Math.min(1,f/into),loop2=p.total(this.id)-p.intro(this.id)-out;return f>=into&&loop2>0&&(this.opts={...this.opts,cut:(f-p.intro(this.id))%loop2}),this.cycles=1,this.stay=null,
-this.f=this.length-Math.max(1,Math.round(out*k))-1,this.rate=Math.max(this.rate,rate),this.t0=now2-(this.f+1)/p.fps(this.id)/this.rate*1e3,!0}step(now2,look){let fps=this.pack.fps(
-this.id)*this.rate,f=Math.floor((now2-this.t0)/1e3*fps);if(this.stay&&f>=this.stay[1]){let[a2,b]=this.stay,back2=Math.ceil((f-b+1)/(b-a2))*(b-a2);this.t0+=back2/fps*1e3,this.f-=back2,
-f-=back2}if(f<=this.f&&!this.redraw)return 0;this.redraw=!1;let n=this.f<0?1:Math.max(0,f-this.f),len=this.length;if(f>this.f&&this.heard?.(this.f+1,Math.min(f,len-1)),this.f=f,f>=
-len){let id2=this.id;if(this.settle(!0),this.id!==id2||this.f!==f)return 0}return this.draw(this.still?Math.min(len-1,this.pack.intro(this.id)+20):f<len?f:this.pack.anims[this.id].
-once||this.pack.outro(this.id)?len-1:f%len,look),n}draw(f,look){let o={...this.dress,...this.opts,...look,cycles:this.cycles};this.mix<1&&(this.mix=Math.min(1,this.mix+1/STEPS2),o.
-from=this.from,o.mix=this.mix),this.pic=this.pack.draw(this.id,f,o),paint(this.canvas,this.pack.W,this.pack.H,this.pic)}};var ROWS=["..kkkkk..",".khhhyyk.","khyyyyydk","khydydydk","khyyyyydk","kyydddydk","kyyyyyydk",".kyyyddk.","..kkkkk.."],INK={k:"#6d3f17",h:"#fff1a8",y:"#ffd34d",d:"#d99526"},N=ROWS.
+24|at3(5)<<16|at3(3)<<8|at3(1))>>>0)}return v},drawn=new WeakMap;function paint(canvas,w,h,px){if(canvas.show)return canvas.show(w,h,px);let n=drawn.get(canvas)?.n||1,W2=w*n;drawn.
+set(canvas,{w,h,px,n}),(canvas.width!==W2||canvas.height!==h*n)&&(canvas.width=W2,canvas.height=h*n);let x=canvas.getContext("2d"),img=x.createImageData(W2,h*n),q=new Uint32Array(img.
+data.buffer);if(n===1)for(let i=0;i<q.length;i++)q[i]=px[i]?ink(px[i]):0;else for(let b=0,i=0;b<h;b++){let from=b*W2*n;for(let a2=0;a2<w;a2++,i++)px[i]&&q.fill(ink(px[i]),from+a2*n,
+from+a2*n+n);for(let k=1;k<n;k++)q.copyWithin(from+k*W2,from,from+W2)}x.putImageData(img,0,0)}function sharp(canvas,cell){let d=drawn.get(canvas),size2=cell*density();if(!d||!(size2>
+0))return;let even=Math.abs(size2-Math.round(size2))<.01,n=even||size2<1?1:Math.abs(size2*2-Math.round(size2*2))<.02?Math.round(size2*2):Math.ceil(size2)*2;canvas.style.imageRendering=
+even?"":"auto",n!==d.n&&(d.n=n,paint(canvas,d.w,d.h,d.px))}function sharpen(layer){for(let c of layer.getElementsByTagName("canvas")){let d=drawn.get(c);d&&sharp(c,parseFloat(c.style.
+width)/d.w)}}var STEPS2=5,ON_AND_ON=1e6,Animator=class{constructor(pack,canvas,still=()=>!1){Object.assign(this,{pack,canvas,holds:still,dress:{},id:"",opts:{},cycles:0,rate:1,f:-1,
+t0:0,mix:1,pic:null,from:null,done:null})}get still(){return this.holds()}play(id2,{cycles=1,rate=1,skip=!1,on=!1,stay=null,at:at3=0,...opts}={},now2=performance.now()){return this.
+settle(!1),this.pack.anims[id2]||(id2=this.pack.states.idle[0]),this.from=this.pic,this.mix=this.pic&&!this.still?0:1,Object.assign(this,{id:id2,opts,on,stay,rate,cycles:cycles||ON_AND_ON,
+f:at3-1,t0:now2-(skip?this.pack.intro(id2):at3)/this.pack.fps(id2)/rate*1e3}),this.begun?.(),new Promise(ok=>{this.done=ok})}go(f,now2=performance.now()){this.stay=null,f!==void 0&&
+(this.f=f-1,this.t0=now2-f/this.pack.fps(this.id)/this.rate*1e3,this.redraw=!0)}forget(){this.pic=this.from=null,this.mix=1}settle(ok){let d=this.done;this.done=null,d?.(ok)}get length(){
+return this.pack.total(this.id,this.cycles)-(this.on?this.pack.outro(this.id):0)}finish(rate=2,now2=performance.now()){if(!this.id)return!1;let p=this.pack,out=this.on?0:p.outro(this.
+id),f=Math.max(0,this.f),end=this.length-out;if(!out||this.still||f>=end)return!1;let into=p.intro(this.id)||out,k=Math.min(1,f/into),loop2=p.total(this.id)-p.intro(this.id)-out;return f>=
+into&&loop2>0&&(this.opts={...this.opts,cut:(f-p.intro(this.id))%loop2}),this.cycles=1,this.stay=null,this.f=this.length-Math.max(1,Math.round(out*k))-1,this.rate=Math.max(this.rate,
+rate),this.t0=now2-(this.f+1)/p.fps(this.id)/this.rate*1e3,!0}step(now2,look){let fps=this.pack.fps(this.id)*this.rate,f=Math.floor((now2-this.t0)/1e3*fps);if(this.stay&&f>=this.stay[1]){
+let[a2,b]=this.stay,back2=Math.ceil((f-b+1)/(b-a2))*(b-a2);this.t0+=back2/fps*1e3,this.f-=back2,f-=back2}if(f<=this.f&&!this.redraw)return 0;this.redraw=!1;let n=this.f<0?1:Math.max(
+0,f-this.f),len=this.length;if(f>this.f&&this.heard?.(this.f+1,Math.min(f,len-1)),this.f=f,f>=len){let id2=this.id;if(this.settle(!0),this.id!==id2||this.f!==f)return 0}return this.
+draw(this.still?Math.min(len-1,this.pack.intro(this.id)+20):f<len?f:this.pack.anims[this.id].once||this.pack.outro(this.id)?len-1:f%len,look),n}draw(f,look){let o={...this.dress,...this.
+opts,...look,cycles:this.cycles};this.mix<1&&(this.mix=Math.min(1,this.mix+1/STEPS2),o.from=this.from,o.mix=this.mix),this.pic=this.pack.draw(this.id,f,o),paint(this.canvas,this.pack.
+W,this.pack.H,this.pic)}};var ROWS=["..kkkkk..",".khhhyyk.","khyyyyydk","khydydydk","khyyyyydk","kyydddydk","kyyyyyydk",".kyyyddk.","..kkkkk.."],INK={k:"#6d3f17",h:"#fff1a8",y:"#ffd34d",d:"#d99526"},N=ROWS.
 length,COIN={w:N,h:N,px:[...ROWS.join("")].map(c=>INK[c]||null)},coinIcon=`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" v\
 iewBox="-1 -1 ${N+2} ${N+2}" shape-rendering="crispEdges">${COIN.px.map((c,i)=>c?`<path fill="${c}" d="M${i%N} ${Math.floor(i/N)}h1v1h-1z"/>`:"").join("")}</svg>`)}`;var common=pack=>[{id:"first-secret",name:"First secret",how:"Find one secret",when:{secrets:1}},{id:"half-secrets",name:"Halfway there",how:"Find half of the secrets",when:{secrets:"\
 half"}},{id:"all-secrets",name:"Nothing left to hide",how:"Find every secret",when:{secrets:"all"}},{id:"fed-1",name:"First meal",how:"Give one snack",when:{count:"feed",of:1}},{id:"\

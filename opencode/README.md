@@ -1,0 +1,39 @@
+# Pixel mascots for OpenCode
+
+Seven small mascots that live on OpenCode's message box, in the desktop app and in the terminal. They show what your sessions are doing: thinking, writing, using a tool, sending out helpers, waiting for you, done or failed. In between they wander about, bring you things, eat, grow, play together and have secrets to find.
+
+<p><img src="docs/app.png" width="800" alt="The desktop app: four mascots on the message box, and the panel with Cobble on his stage"></p>
+<p><img src="docs/terminal.png" width="800" alt="The terminal: Rollo on the message box after an answer"></p>
+<p><img src="docs/terminal-panel.png" width="800" alt="The terminal: the panel with Rollo on his stage, snacks and things to do"></p>
+
+## Install
+
+It is not on npm yet. Until then, clone the repository and add the folder to `plugins` in your `opencode.json` (`~/.config/opencode/opencode.json` for every project), then start OpenCode anew:
+
+```json
+{ "plugins": ["/path/to/pixel-mascots/opencode"] }
+```
+
+It needs OpenCode 2.6 or newer. The desktop app asks once whether to enable the plugin, and again after every update.
+
+## Use
+
+- The first time, a window asks who moves in. The others follow for coins, which finished answers earn.
+- `/mascots` opens the panel, and so does "Pixel mascots" in the command palette. The three dots beside a mascot do the same.
+- Click them, stroke them, pick them up and put them down somewhere else.
+- In the terminal's panel, the arrows or Tab go from button to button, Enter presses, and 1 to 4 change the page.
+- Are they in the way? Settings has a quiet mode: sit still, only peek or hide.
+
+## In the terminal
+
+- They are drawn with block characters, so any terminal with 24-bit colour will do. Small is the usual size. Large is twice as big and shows every pixel, for a large window.
+- There is no sound.
+- The pointer needs a terminal that passes it on. Without one, `/mascots` still does everything.
+
+## Good to know
+
+- The app and the terminal keep their own mascots: levels, coins and clothes are not shared between them.
+- Nothing is sent anywhere. They only hear from OpenCode that something started or ended, never what you or the model write.
+- OpenCode's plugin interface for the desktop app is still marked experimental, so an update of OpenCode can break this until the plugin follows.
+
+The code is in `src/`. `npm run build` in the folder above makes `server.mjs`, `tui.mjs`, `gui/init.js` and `packs/` from it. Based on what, and what the license covers, is in [NOTICE.md](NOTICE.md).

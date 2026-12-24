@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(),
-  built = f => /^(dist\/|plugin\/client\.js$|player\/icon-data\.js$|starter\/FORMAT\.md$|site\/(mascot\.schema\.json|morel\.mascot|[a-z]+\.svg)$)/.test(f), // prettier-ignore
+  built = f => /^(dist\/|plugin\/client\.js$|opencode\/(packs\/|gui\/init\.js$|server\.mjs$|tui\.mjs$)|player\/icon-data\.js$|starter\/FORMAT\.md$|site\/(mascot\.schema\.json|morel\.mascot|[a-z]+\.svg)$)/.test(f), // prettier-ignore
   merging = () => {
     try {
       return !!git('rev-parse', '-q', '--verify', 'MERGE_HEAD');

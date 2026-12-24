@@ -1,0 +1,118 @@
+/* Built by opencode/build.mjs from opencode/src, player/ and mascots/. Change those, not this file. */
+import{BoxRenderable as BoxRenderable2}from "@opentui/core";import{Plugin}from "@opencode/plugin/tui";var QUARTERS=" ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█",far=(a,b)=>((a&255)-(b&255))**2+((a>>>8&255)-(b>>>8&255))**2+((a>>>16&255)-(b>>>16&255))**2;function quarters(l,behind){
+let all=[...new Set(l)];if(all.length===1)return l[0]?["█",l[0],0]:null;let best=null;for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){let off=0,bits=0,[a,b]=all[i]?[
+all[i],all[j]]:[all[j],all[i]];for(let q=0;q<4;q++){let at=(q>>1)*4+(q&1),[u,v]=[l[at]||behind,l[at+2]||behind],x=far(u,a)+far(v,a),y=far(u,b||behind)+far(v,b||behind);(x<y||x===y&&
+l[at]===a)&&(bits|=1<<q),off+=Math.min(x,y)}(!best||off<best.off)&&(best={off,bits,a,b})}return best.bits||best.b?[QUARTERS[best.bits],best.a,best.b]:null}function createSheet({straight,
+turned,ink}){let W=0,H=0,CW=1,CH=2,px=new Uint32Array(0),words=[],dot=(x,y,v,o=1)=>{x>=0&&y>=0&&x<W&&y<H&&(v>>>24)*o>=128&&(px[y*W+x]=(v|4278190080)>>>0)},picture=({m,e,w,h,cut,o})=>{
+if(!straight(m)){let p=turned(e,m);p?.px.forEach((v,i)=>v&&dot(Math.round(p.x+i%p.w*p.cell),Math.round(p.y+(i/p.w|0)*p.cell),v,o));return}let c=cut?.map((v,i)=>v/(i%2?h/e.height:w/
+e.width)),wide=Math.round(Math.abs(m[0])*e.width),tall=Math.round(Math.abs(m[3])*e.height),[x0,y0]=[Math.round(m[4]),Math.round(m[5])];for(let y=0;y<tall;y++)for(let x=0;x<wide;x++){
+let a=Math.floor((x+.5)*e.width/wide),b=Math.floor((y+.5)*e.height/tall),v=e.px[b*e.width+a];v&&(!c||a>=c[0]&&b>=c[1]&&a<c[2]&&b<c[3])&&dot(m[0]<0?x0-x-1:x0+x,m[3]<0?y0-y-1:y0+y,v,
+o)}},sheet={clear(w,h,small){[CW,CH]=small?[2,4]:[1,2],w*CW!==W||h*CH!==H?px=new Uint32Array((W=w*CW)*(H=h*CH)):px.fill(0),words=[]},stamp({w,px:l},x0,y0){l.forEach((v,i)=>v&&dot(x0+
+i%w,y0+(i/w|0),typeof v=="number"?v:ink(v)))},scene(list){for(let q of list)if(q.kind==="picture")picture(q);else if(q.kind==="box"){let v=ink(q.color),n=Math.max(1,Math.ceil(q.w)),
+k=Math.max(1,Math.round(q.h));for(let i=0;i<n;i++)for(let j=0;j<k;j++)dot(Math.round(q.m[4]+q.m[0]*i+q.m[2]*j),Math.round(q.m[5]+q.m[1]*i+q.m[3]*j),v,q.o)}else q.kind!=="shade"&&words.
+push(q)},show(cell,text,behind){if(CW>1)for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=2){let l=[];for(let i=0;i<8;i++)l.push(px[(y+(i>>1))*W+x+(i&1)]);let c=quarters(l,behind);c&&cell(x>>
+1,y>>2,...c)}else for(let y=0;y<H;y+=2)for(let x=0;x<W;x++){let a=px[y*W+x],b=px[(y+1)*W+x];a?cell(x,y>>1,"▀",a,b):b&&cell(x,y>>1,"▄",b,0)}for(let q of words){let y=Math.round(
+q.y/CH),x=Math.round(q.x/CW);if(q.kind==="say"){let wide=Math.max(...q.lines.map(l=>l.length));x=Math.max(0,Math.min(W/CW-wide-2,x)),q.lines.forEach((l,i)=>text(x,y+i,` ${l.padEnd(
+wide)} `,INK,PAPER,!!q.press))}else q.kind==="word"?text(x,y,q.text,ink(q.color),0,!0):text(...sheet.dots(q)," ⋯ ",INK,PAPER,!0)}},dots:({x,y,size})=>[Math.round((x+size/2)/CW-1.5),
+Math.floor((y+size-1)/CH)],sum(){let a=2166136261;for(let i=0;i<px.length;i++)px[i]&&(a=Math.imul(a^px[i]^Math.imul(i,2654435761),16777619));return`${a} ${words.map(q=>[Math.round(
+q.x/CW),Math.round(q.y/CH),q.lines||q.text||""])}`}},INK=ink("#2a2145"),PAPER=ink("#fffaf0");return sheet}import{readFileSync}from"node:fs";import{createRequire}from"node:module";import{fileURLToPath}from"node:url";import{compileFunction}from"node:vm";var need=createRequire(import.meta.
+url),load=name=>{let filename=fileURLToPath(new URL(`./packs/${name}`,import.meta.url)),module={exports:{}};return compileFunction(readFileSync(filename,"utf8"),["module","exports",
+"require"],{filename})(module,module.exports,x=>x.startsWith("./")?load(x.slice(2)):need(x)),module.exports},player=()=>load("stage.cjs");function createSignals({current,parentOf=()=>null,waiting=()=>[],onMoment=()=>{}}){let busy=new Map,packing=new Set,topOf=id=>{for(let n=0,up;n<8&&(up=parentOf(id));n++)id=up;return id},
+mine=id=>!current()||topOf(id)===topOf(current()),over=(id,how)=>{busy.delete(id),packing.delete(id),mine(id)&&!parentOf(id)&&onMoment(how)},HEARS={"execution.started":id=>busy.set(
+id,"thinking"),"step.started":id=>busy.set(id,"thinking"),"reasoning.started":id=>busy.set(id,"thinking"),"text.started":id=>busy.set(id,"writing"),"tool.input.started":id=>busy.set(
+id,"tool"),"tool.called":id=>busy.set(id,"tool"),"tool.success":id=>{mine(id)&&onMoment("tool")},"tool.failed":id=>{mine(id)&&onMoment("slip")},"compaction.started":id=>packing.add(
+id),"compaction.ended":id=>packing.delete(id),"compaction.failed":id=>packing.delete(id),"execution.succeeded":id=>over(id,"done"),"execution.failed":id=>over(id,"failed"),"executi\
+on.interrupted":id=>over(id,"stopped"),deleted:id=>{busy.delete(id),packing.delete(id)}};return{hear(type,data){let id=data?.sessionID;id&&type.startsWith("session.")&&HEARS[type.slice(
+8)]?.(id)},read(){let here=current(),waits=waiting().filter(mine),ids=[...busy.keys()].filter(mine),helpers=ids.filter(id=>parentOf(id)),top=ids.filter(id=>!parentOf(id));return{state:waits.
+length?"waiting":[...packing].some(mine)?"compacting":helpers.length?"subagents":top.length?here?busy.get(top[0]):"writing":"idle",helpers,waiting:waits[0]||null,here:!!waits.length&&
+waits[0]===here}}}}import{RGBA}from "@opentui/core";var colours=new Map,rgba=v=>(colours.has(v)||colours.set(v,RGBA.fromInts(v&255,v>>>8&255,v>>>16&255,v>>>24)),colours.get(v)),painter=(buf,x0,y0)=>[(x,y,char,over,under)=>x0+
+x>=0&&y0+y>=0&&buf.setCellWithAlphaBlending(x0+x,y0+y,char,rgba(over),rgba(under)),(x,y,text,over,under,bold)=>y0+y>=0&&buf.drawText(text,x0+x,y0+y,rgba(over),under?rgba(under):void 0,
+bold?1:0)];import{BoxRenderable,ScrollBoxRenderable,TextRenderable}from "@opentui/core";var PAGES=[["care","Care"],["looks","Outfits"],["finds","Finds"],["settings","Settings"]],RACKS=["head","neck","hand","full","colours"],KINDS=[["games","Games"],["cosy","Cosy"],["p\
+ranks","Pranks"],["yours","Your own"]],SAY={wander:{none:"Stay put",little:"A little",some:"Some",lots:"Everywhere"},side:{auto:"Automatic",left:"Left",middle:"Middle",right:"Right"},
+surprises:{never:"Never",rarely:"Rarely",sometimes:"Sometimes",often:"Often"},quiet:{off:"Off",calm:"Sit still",peek:"Only peek",hidden:"Hide"}},STAGE=40,LOW=9;function createPanel({
+ctx,player:player2,stage,large,setLarge}){let{renderer}=ctx,sheet=createSheet(player2),actor=player2.createActor(player2.packs.map(player2.reuse)),see={tab:"care",pet:"",rack:"head",
+kind:"",finds:"secrets",trying:null,cue:null,sure:!1,at:""},open=!1,root=null,body=null,canvas=null,menu=null,menuAt=0,drawn="",shown=null,items=[],land=null,p=null,ask=(...a)=>{player2.
+ask(stage.store,...a),menuAt=0},look=change=>Object.assign(see,change),act=(what,opts)=>look({cue:[(see.cue?.[0]||0)+1,what,opts||{}]}),theme=()=>ctx.theme.surface?.("dialog")||ctx.
+theme,box=(children,more)=>{let b=new BoxRenderable(renderer,{flexShrink:0,...more});for(let c of children)c&&b.add(c);return b},col=(children,more)=>box(children,{flexDirection:"c\
+olumn",...more}),row=(children,more)=>box(children,{flexDirection:"row",flexWrap:"wrap",columnGap:1,...more}),say=(content,{bold,dim,fg,...more}={})=>new TextRenderable(renderer,{content:String(
+content),fg:fg||(dim?theme().text.muted:theme().text.base),attributes:bold?1:0,wrapMode:"word",flexShrink:0,...more}),head=text=>say(text,{bold:!0}),section=(...children)=>col(children,
+{marginBottom:1}),press=(key,label,run,{on,dim,plain,main}={})=>{let{text,background}=theme(),base=main?background.action.primary.focused:plain?void 0:on?background.raised.max:background.
+raised.high,over=main?base:background.raised.max,word=say(label,{fg:main?text.action.primary.focused:on?text.action.primary.selected:dim?text.muted:text.base,bold:on||main,wrapMode:"\
+none"}),b=box([word],{paddingLeft:1,paddingRight:1,height:1,backgroundColor:see.at===key?over:base,onMouseOver:()=>b.backgroundColor=over,onMouseOut:()=>b.backgroundColor=see.at===
+key?over:base,onMouseUp(e){e.stopPropagation(),go(key,run)}});return items.push({key,run,b}),b},go=(key,run)=>{see.at="",run()},choice=(id,list,now,pick)=>row(list.map(([k,name])=>press(
+`${id}-${k}`,name,()=>pick(k),{on:k===now}))),bar=(part,wide2)=>{let n=Math.round(Math.min(1,part)*wide2);return row([say("━".repeat(n),{fg:theme().text.action.secondary.base}),say(
+"━".repeat(wide2-n),{fg:theme().text.faint})],{columnGap:0,flexWrap:"no-wrap"})},coins=n=>`${n} ${n===1?"coin":"coins"}`,trying=()=>p?.foods&&see.trying?.pet===p.id?p[see.trying.
+type].find(x=>x.id===see.trying.id&&x.price):null,tryOn=(type,x)=>look({trying:see.trying?.id===x.id?null:{pet:p.id,type,id:x.id}}),pages={care(){let kinds=KINDS.filter(([k])=>menu.
+scenes.some(s=>s[2]===k)),kind=kinds.some(([k])=>k===see.kind)?see.kind:kinds[0]?.[0];return[section(head("Snacks"),row(p.foods.map(f=>press(`food-${f.id}`,f.price?`${f.name}, ${coins(
+f.price)}`:`${f.name} ×${f.left}`,()=>{if(f.price)return tryOn("foods",f);f.left&&(ask("feed",p.id,f.id),act(...f.play))},{dim:f.price||!f.left,on:see.trying?.id===f.id}))),say("F\
+inished answers earn more.",{dim:!0})),section(head(`With ${p.name}`),row([press("ball",menu.ball?"Put the ball away":"Play ball",()=>(ask("ball",p.id),menu.ball||act("kick"))),press(
+"fetch","Bring me something",()=>ask("fetch",p.id)),press("trick","Show a trick",()=>(ask("trick",p.id),act("moment"))),...p.acts.map(([id,name,play])=>press(`act-${id}`,name,()=>(ask(
+"act",p.id,id),act(play))))]),say(p.mood,{dim:!0})),kinds.length>0&&section(head("All together"),choice("kind",kinds,kind,k=>look({kind:k})),row(menu.scenes.filter(s=>s[2]===kind).
+map(([id,name])=>press(`scene-${id}`,name,()=>ask("scene",id,p.id),{plain:!0}))))]},looks(){let racks=RACKS.filter(k=>k==="colours"?p.colours.length:p.wear.some(x=>x.rack===k)),rack=racks.
+includes(see.rack)?see.rack:racks[0],type=rack==="colours"?"colours":"wear",list=type==="colours"?p.colours:p.wear.filter(x=>x.rack===rack);return[section(choice("rack",racks.map(k=>[
+k,k==="colours"?"Colours":p.racks[k]]),rack,k=>look({rack:k,trying:null}))),section(row(list.map(x=>press(`${type}-${x.id}`,x.price?`${x.name}, ${coins(x.price)}`:x.name,()=>{if(x.
+price)return tryOn(type,x);ask(type==="wear"?"put":"colour",p.id,x.id),look({trying:null})},{dim:x.price,on:see.trying?see.trying.id===x.id:x.on})))),say("Pick something to try it \
+on. You pay only to keep it.",{dim:!0})]},finds(){let found=p.secrets.filter(x=>x.found).length,got=p.badges.filter(x=>x.got).length,kind=see.finds;return[section(choice("finds",[[
+"secrets",`Secrets ${found}/${p.secrets.length}`],["badges",`Achievements ${got}/${p.badges.length}`]],kind,k=>look({finds:k}))),...kind==="secrets"?[...p.secrets].sort((a,b)=>!!b.
+found-!!a.found||(a.level||0)-(b.level||0)).map(x=>x.found?section(row([say(x.name,{bold:!0}),!x.always&&press(`secret-${x.id}`,"Play",()=>(ask("secret",p.id,x.id),x.drawn&&act(x.id,
+{wear:x.wear}))),press(`mute-${x.id}`,x.off?"By itself: off":"By itself: on",()=>ask("mute",p.id,x.id,!x.off),{dim:!0,plain:!0})]),say(x.hint,{dim:!0})):say(`?  ${x.hint}${x.level?
+`, from level ${x.level}`:""}`,{dim:!0})):[...p.badges].sort((a,b)=>!!b.got-!!a.got||b.n/b.of-a.n/a.of).map(a=>say(`${a.got?"✓":"·"}  ${a.name}: ${a.how}${a.got||a.of<2?"":` (${a.
+n} of ${a.of})`}`,{dim:!a.got}))]},settings(){let v=menu.settings,set=(k,x)=>ask("set",{[k]:x}),pick=(k,name)=>section(say(name),choice(k,menu.choices[k].map(x=>[x,SAY[k][x]||x]),v[k],
+x=>set(k,x))),tick=(k,name)=>press(k,`${v[k]?"[x]":"[ ]"} ${name}`,()=>set(k,!v[k]),{plain:!0});return[section(head("Who is here"),row([...menu.pets.map(x=>press(`out-${x.id}`,x.name,
+()=>menu.pets.length>1&&set("pets",v.pets.filter(y=>y!==x.id)),{on:!0})),...menu.others.map(x=>{let free=x.met||v.unlocked;return press(`in-${x.id}`,free?x.name:`${x.name}, ${menu.
+roomPrice?coins(menu.roomPrice):"can move in"}`,()=>free?set("pets",[...v.pets,x.id]):ask("choose",x.id),{dim:!0})})])),section(say("Size"),choice("size",[["small","Small"],["large",
+"Large"]],large()?"large":"small",k=>setLarge(k==="large"))),pick("wander","How much they wander"),pick("side","Home side"),pick("surprises","Secrets happen"),pick("quiet","Quiet m\
+ode"),col([tick("bubbles","Speech bubbles"),tick("eyes","Look at the pointer"),tick("season","Dress for the season"),tick("snacks","Earn snacks"),tick("hunger","Get peckish now and\
+ then"),tick("unlocked","Open everything now")],{marginBottom:1}),section(row(see.sure?[say(`${p.name} forgets everything. Really?`),press("no","No",()=>look({sure:!1})),press("yes",
+"Start over",()=>(ask("restart",p.id),look({sure:!1,tab:"care"})),{main:!0})]:[press("home","Everybody back home",()=>ask("home")),press("over",`Start over with ${p.name}`,()=>look(
+{sure:!0}))])),say("Cobble is a fan-made mascot based on Basalt, Brick on Claude and Nimbo on ChatGPT. Not affiliated with any of them.",{dim:!0})]}},first=()=>[section(head("Who m\
+oves in first?"),say("The others follow later, once you know each other better.",{dim:!0})),...menu.others.map(x=>row([press(`in-${x.id}`,x.name.padEnd(7),()=>ask("choose",x.id),{on:see.
+pet===x.id}),say(x.about,{dim:!0,flexGrow:1,flexShrink:1,flexBasis:0})],{flexWrap:"no-wrap",marginBottom:1}))],offer=x=>row([say(`${x.name}. ${x.about}`,{bold:!0,flexShrink:1}),press(
+"not-now",see.trying.type==="foods"?"Not now":"Take off",()=>look({trying:null})),x.price>menu.coins?say(`${coins(x.price-menu.coins)} short`,{dim:!0}):press("buy",`Buy for ${coins(
+x.price)}`,()=>{let{type}=see.trying;ask("buy",p.id,type,x.id),type!=="foods"&&ask(type==="wear"?"put":"colour",p.id,x.id),look({trying:null}),type!=="foods"&&act("party")},{main:!0})],
+{marginTop:1}),high=()=>Math.max(12,Math.min(26,renderer.height-6)),wide=()=>renderer.width>=84,build=()=>{let top=body&&!body.isDestroyed?body.scrollTop:0,same=drawn&&see.page===`${see.
+tab} ${see.pet}`;see.page=`${see.tab} ${see.pet}`;for(let c of root.getChildren())c.destroyRecursively();items=[];let x=trying();canvas=wide()?new BoxRenderable(renderer,{width:STAGE,
+height:high(),flexShrink:0,renderAfter:buf=>paint(buf),onMouseUp(e){e.stopPropagation(),p&&(actor.tap(),ask("hello",p.id))}}):null,body=new ScrollBoxRenderable(renderer,{flexGrow:1,
+flexShrink:1,scrollY:!0,contentOptions:{flexDirection:"column",paddingRight:1}});let pagesBar=p&&[menu.pets.length>1&&choice("pet",menu.pets.map(q=>[q.id,q.name]),p.id,id=>look({pet:id,
+trying:null})),row(PAGES.map(([id,name],i)=>press(`tab-${id}`,`${i+1} ${name}`,()=>look({tab:id,trying:null,sure:!1}),{on:see.tab===id,plain:!0})),{marginTop:1,marginBottom:1})];for(let c of menu?
+p?p.foods?pages[see.tab]():[]:first():[say("One moment")])c&&body.add(c);root.add(row([canvas,col([!canvas&&p&&say(`${p.name}, level ${p.level||1}, ${coins(menu.coins)}`,{bold:!0}),
+...pagesBar||[],body,x&&offer(x)],{flexGrow:1,flexShrink:1,height:high()})],{flexWrap:"no-wrap",columnGap:2,height:high()})),same&&queueMicrotask(()=>body.isDestroyed||(body.scrollTop=
+top))},paint=buf=>{let w=STAGE,h=high(),dark=ctx.themeMode!=="light",way=`${h} ${dark}`;if(land?.way!==way&&(land={way,pic:player2.landscape(w,h*2,dark,new Date)}),sheet.clear(w,h),
+sheet.stamp(land.pic,0,0),shown){let{pack,px}=shown;sheet.stamp({w:pack.W,px},Math.round(w/2-pack.feet.x),h*2-LOW+5-pack.feet.y)}let[cell,text]=painter(buf,canvas.x,canvas.y);sheet.
+show(cell,text);let white=4294967295,ink=4281013015;if(p){text(1,1,` ${p.name} `,white,ink,!0),text(1,2,` Level ${p.level||1} ${"▰".repeat(Math.round((p.part||0)*6)).padEnd(6,"▱")}\
+ `,white,ink);let c=` ${coins(menu.coins)} `;text(w-c.length-1,1,c,4283285759,ink,!0)}},keys=k=>{if(!open||k.eventType==="release")return;let at=items.findIndex(x=>x.key===see.at),
+page=PAGES[+k.name-1];if(page&&p)look({tab:page[0],trying:null,sure:!1,at:""});else if(["down","right","tab","up","left"].includes(k.name)&&items.length){let back=k.name==="up"||k.
+name==="left"||k.name==="tab"&&k.shift,next=items[at<0?back?items.length-1:0:(at+(back?-1:1)+items.length)%items.length];see.at=next.key;let{b}=next;b.y<body.y&&b.parent&&inside(b)?
+body.scrollTop-=body.y-b.y:b.y>=body.y+body.height&&inside(b)&&(body.scrollTop+=b.y-body.y-body.height+1)}else if((k.name==="return"||k.name==="space")&&at>=0)items[at].run();else return;
+k.preventDefault()},inside=b=>{for(let up=b.parent;up;up=up.parent)if(up===body)return!0;return!1};return{show(tab,pet){tab&&look({tab:PAGES.some(([id])=>id===tab)?tab:"care"}),pet&&
+look({pet}),look({trying:null,sure:!1,at:""}),menuAt=0,drawn="",!open&&(open=!0,ctx.ui.dialog.show(()=>root=new BoxRenderable(renderer,{flexDirection:"column",paddingLeft:2,paddingRight:1,
+paddingBottom:1,height:high()+1}),()=>{open=!1,root=null,renderer.keyInput.off("keypress",keys)}),ctx.ui.dialog.set({size:"large",centered:!0}),renderer.keyInput.on("keypress",keys))},
+beat(){if(!open||!root||root.isDestroyed||!stage.store?.world)return!1;let t=performance.now();t-menuAt>400&&(menuAt=t,menu=player2.menuOf(stage.store,see.pet),p=menu.pets.find(x2=>x2.
+id===see.pet)||menu.pets[0]||null,p&&(see.pet=p.id));let{cue,page,...rest}=see,looks=JSON.stringify([menu,large(),rest,renderer.width,renderer.height,ctx.themeMode]);if(looks!==drawn&&
+(build(),drawn=looks),!canvas)return!1;let x=trying(),who=p||menu.others[0];actor.set({pet:who.id,wear:x&&see.trying.type==="wear"?x.worn:who.looks[0],colour:x&&see.trying.type==="\
+colours"?x.id:who.looks[1],...cue?{cue}:{}});let a=actor.step(t);return a&&a.px!==shown?.px&&(shown=a,canvas.requestRender()),!0}}}var TALL={small:16,large:28},BEAT=40,REST=120,terminal_default=Plugin.define({id:"pixel-mascots",setup(ctx){let player2=player(),{renderer}=ctx,sheet=createSheet(player2),[stored,store]=ctx.
+storage.store("mascots",{initial:{save:null,settings:null,greeted:!1,large:!1}}),copy=v=>v?JSON.parse(JSON.stringify(v)):void 0,hosts=[],saved=null,keptAt=0,focused=!0,last="",place=null,
+timer=null,gone=!1,CW=()=>stored.large?1:2,rows=()=>TALL[stored.large?"large":"small"],letters=()=>({w:CW(),h:2*CW(),most:30}),stage=player2.createStage({packs:player2.packs,key:"o\
+pencode-pixel-mascots",kept:{save:copy(stored.save),settings:copy(stored.settings)},letters:letters(),density:1,still:()=>!1,places:[{id:"box"}],defaults:{sound:!1,size:"small"},onKeep(kind,v){
+saved={...saved,[kind]:JSON.parse(v)}},onOpen(){},onPanel(id,tab){return panel.show(tab||"care",id),!0}}),panel=createPanel({ctx,player:player2,stage,large:()=>!!stored.large,setLarge:async v=>{
+await store(d=>void(d.large=v)),stage.letters(letters())}}),{session}=ctx.data,current=()=>{let r=ctx.ui.router.current();return r.type==="session"?r.sessionID:null},signals=createSignals(
+{current,parentOf:id=>session.get(id)?.parentID||null,waiting:()=>{let here=current();return(here?session.family(here):[]).filter(id=>session.permission.list(id)?.length||session.form.
+list(id)?.length)},onMoment:kind=>stage.moment(kind)}),ends=[ctx.data.listen(({details})=>signals.hear(details.type,details.data))],on=(name,fn)=>{renderer.on(name,fn),ends.push(()=>renderer.
+off(name,fn))};on("focus",()=>focused=!0),on("blur",()=>focused=!1);let behind=()=>{let[r,g,b]=ctx.theme.background.base.toInts();return(b<<16|g<<8|r|4278190080)>>>0},host=(id,find)=>()=>{
+let box=new BoxRenderable2(renderer,{id:`pixel-mascots-${id}`,position:"absolute",left:0,top:0,width:id==="top"?"100%":1,height:1,renderAfter(buf){box===hosts.at(-1)&&(place=find(box),
+place&&sheet.show(...painter(buf,place.x,place.y-rows()),behind()))}});if(box.grips=[],hosts.push(box),id!=="top")return box;let flat=new BoxRenderable2(renderer,{width:"100%",height:0});
+return flat.add(box),flat};ends.push(ctx.ui.slot({prepend:"session.composer.top",render:host("top",b=>({x:b.x,y:b.y,w:b.width}))}),ctx.ui.slot({prepend:"prompt.footer",render:input=>input.
+sessionID?null:host("home",b=>{let up=b.parent;for(;up&&up.y>=b.y-1;)up=up.parent;return up&&{x:up.x,y:up.y,w:up.width}})()}));let held=null,point=(type,e,button=0)=>place&&stage.point(
+type,(e.x-place.x+.5)*CW(),(e.y-place.y+rows()+.5)*2*CW(),button),grip=box=>{let g=new BoxRenderable2(renderer,{position:"absolute",left:0,top:0,width:1,height:1,onMouse(e){e.type!==
+"scroll"&&(e.type==="down"?(held=g,point("down",e,e.button)):e.type==="up"||e.type==="drag-end"?(held&&point("up",e,e.button),held=null):e.type==="out"?held||stage.point("out"):e.type!==
+"drop"&&point("move",e),e.preventDefault(),e.stopPropagation())}});return box.add(g),box.grips.push(g),g},lay=box=>{let l=player2.hits(),w=CW(),h=2*w;l.forEach((q,i)=>{let g=box.grips[i]||
+grip(box),[x,y]=q.dots?sheet.dots({x:q.x+4,y:q.y+4,size:q.w-8}):[Math.floor(q.x/w),Math.floor(q.y/h)];g.visible=!0,g.left=place.x-box.x+x,g.top=place.y-box.y-rows()+y,g.width=q.dots?
+3:Math.max(1,Math.ceil((q.x+q.w)/w)-x),g.height=q.dots?1:Math.max(1,Math.ceil((q.y+q.h)/h)-y)}),box.grips.slice(l.length).forEach(g=>g.visible=!1)},beat=()=>{let t0=performance.now();
+hosts=hosts.filter(b=>!b.isDestroyed);let box=hosts.at(-1),moves=!1;if(box&&!place&&box.requestRender(),box&&place?.w>10){stage.state(signals.read());let list=stage.beat({width:place.
+w*CW(),height:rows()*2*CW(),focused});sheet.clear(place.w,rows(),!stored.large),sheet.scene(list);let looks=`${sheet.sum()} ${place.x} ${place.y}`;moves=looks!==last,last=looks,lay(
+box),moves&&box.requestRender(),!stored.greeted&&stage.store&&!stored.settings?.pets?.length&&(store(d=>d.greeted=!0),panel.show("care"))}moves=panel.beat()||moves,saved&&t0-keptAt>
+1e3&&keep(),gone||(timer=setTimeout(turn,Math.max(5,(moves?BEAT:REST)-(performance.now()-t0))))},turn=()=>{try{beat()}catch(e){gone=!0,ctx.ui.toast.show({title:"Pixel mascots",message:`\
+They stopped: ${e?.message||e}`,variant:"warning"})}},keep=()=>{let now=saved;return saved=null,keptAt=performance.now(),store(d=>void Object.assign(d,now))};return timer=setTimeout(
+turn,BEAT),ctx.keymap.layer(()=>({mode:"global",commands:[{id:"pixel-mascots.panel",title:"Pixel mascots",description:"Feed them, dress them up, and their settings",group:"Pixel ma\
+scots",palette:!0,slash:{name:"mascots"},run:()=>panel.show()}]})),()=>{gone=!0,clearTimeout(timer),saved&&keep();for(let end of ends)end?.();for(let b of hosts)b.isDestroyed||b.destroy();
+stage.stop()}}});export{terminal_default as default};
