@@ -19,6 +19,7 @@ Object.assign(own, {
     music: ['keys'], ready: ['keys-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['thunder'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], pour: ['pour'], sing: ['sing'],
   },
   glide: [26, 38],
+  pace: { id: 'walk', speed: ANIM.walk.speed },                                     // slower than when it is going somewhere
   moves: Object.fromEntries([['walk', { rate: 1.7 }], ['run', { rate: 1.7 }], ['carry', { rate: 1.7 }], ['sneak'], ['roll', { level: 2 }], ['fly', { rate: 1.7, level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   cuts: { play: 'steal-wire', bites: [20, 36, 52], at: [52, 32], word: 'ZAP', sparks: true, tell: 'spark' }, heavy: 0, pranks: { soak: 5, shock: 4, fountain: 3, wake: 3 },                                                    // what he starts with the others
   foods: [{ id: 'cookie', name: 'Cookie', eat: 'eat' }, { id: 'battery', name: 'Battery', eat: 'eat-battery' }, { id: 'cable', name: 'Charging cable', eat: 'eat-cable' }, { id: 'drop', name: 'Big drop of water', eat: 'eat-drop' }, { id: 'donut', name: 'Doughnut', eat: 'eat-donut' }, { id: 'cone', name: 'A very small cloud', eat: 'eat-cone', rarity: 'common' }, { id: 'jar', name: 'Bottled lightning', eat: 'eat-jar', rarity: 'uncommon' }],
