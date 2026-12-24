@@ -182,7 +182,7 @@
       dance: { 1: 'data' },
       proud: { 3: 'fanfare', 30: 'fire', 50: 'fire' },
       heropose: { 3: 'wind', 26: 'thunder', 34: 'fanfare' },
-      keys: { 10: 'bossa', 100: 'bossa' },
+      keys: { 4: 'bossa' },
       tick: { 12: 'ping', 28: 'tick', 42: 'happy' },
       drizzle: { 20: 'rain', 40: 'rain', 62: 'rain', 80: 'hm' },
       rainon: { 14: 'rain', 28: 'rain', 44: 'rain', 58: 'happy' },

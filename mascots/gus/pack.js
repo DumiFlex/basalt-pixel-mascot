@@ -13,7 +13,7 @@ Object.assign(own, {
     thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'dig'], subagents: ['scribe', 'pace', 'loud'], calling: ['honk'], thanks: ['proud'], compacting: ['load', 'nest'],
     waiting: ['honk', 'loud', 'wave', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'sulk'], asleep: ['sleep', 'oneleg'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ruffle'], tickle: ['ruffle', 'snap'],
     hungry: ['hungry', 'tummy', 'wilt', 'beg'], full: ['full'], kick: ['flap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['honk', 'wave', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['croon'], mic: ['mic'], micdrop: ['micdrop'], scared: ['scared'], snatch: ['snatch'], gobble: ['gobble'], burn: ['burn'], slip: ['slip'], sing: ['sing'], faint: ['ko'], revive: ['getup'], shout: ['honk'], snubbed: ['sulk'], leap: ['leap'], party: ['cheer'], hero: ['hero'], takeoff: ['takeoff'], touchdown: ['touchdown'],
+    music: ['croon'], ready: ['mic-wait'], early: ['early'], mic: ['mic'], micdrop: ['micdrop'], scared: ['scared'], snatch: ['snatch'], gobble: ['gobble'], burn: ['burn'], slip: ['slip'], sing: ['sing'], faint: ['ko'], revive: ['getup'], shout: ['honk'], snubbed: ['sulk'], leap: ['leap'], party: ['cheer'], hero: ['hero'], takeoff: ['takeoff'], touchdown: ['touchdown'],
   },
   cheats: true,
   glide: [44, 60],

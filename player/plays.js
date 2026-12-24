@@ -1059,76 +1059,71 @@ export const PLAYS = {
       await s.all(l.map(g => g.do(x => x.act(has(x, 'revive') ? 'revive' : 'tap'))));
     },
   },
-  /* each with what it can. Somebody finds the microphone */
+  /* Everybody waits with an instrument until it is their turn, and plays from their first note on. Whoever sings comes last,
+     for a whole round. Once in a while he can't wait */
   band: {
     lead: p => has(p, 'music'),
     several: true,
     whole: true,
     mood: 2,
-    play: async (s, l) => {
+    play: async (s, l, { early = Math.random() < 0.25 } = {}) => {
       const p = s.pet,
         u = s.u,
         tell = teller(s, l),
         all = everyone(s, l),
-        bad = all.find(q => has(q, 'mic')),
-        first = p === bad ? mix(l)[0].pet : p;
+        singer = all.find(q => has(q, 'mic')),
+        others = mix(all).filter(q => q !== singer);
       /* the parts are made while they find their places */
       const tuning = Promise.resolve(s.world.sounds.jam?.(all));
       s.risks.push(() => tuning.then(m => m?.stop()));
       await s.gather(l);
-      const music = await s._(tuning);
-      s.star = bad; // the singer is in front, with his microphone
+      s.star = singer; // in front, with his microphone
+      const wait = q => {
+        if (q !== p) q.dir = p.x > q.x ? 1 : -1;
+        q.loop(q.pick(has(q, 'ready') ? 'ready' : 'quiet'));
+      };
+      for (const q of others) tell(q, wait);
       s.shade(0.45);
-      const playing = new Set();
+      const music = await s._(tuning);
+      if (singer) await tell(singer, async x => (await x.act('mic'), wait(x)));
+      else await s.wait(900);
+
+      const BAR = (ROUND * 1000) / 4,
+        playing = new Set(),
+        t0 = now() + 50,
+        /* until just before a bar, and then exactly on it */
+        bar = async (n, q) => {
+          await s.wait(Math.max(0, t0 + n * BAR - 90 - now()));
+          music?.join(q);
+          await s.wait(Math.max(0, t0 + n * BAR - now()));
+          playing.add(q);
+          return tell(q, x => x.loop(x.pick(has(x, 'music') ? 'music' : 'party')));
+        };
+      music?.again();
       s.every(380, () => {
         for (const q of playing) if (Math.random() < 0.7) note(s, q);
       });
-      const start = q => {
-        playing.add(q);
-        music?.join(q);
-        return tell(q, x => {
-          x.dir = q === p ? x.dir : p.x > x.x ? 1 : -1;
-          x.loop(x.pick(has(x, 'music') ? 'music' : 'party'));
-        });
-      };
-      music?.again();
-      start(first);
-      await s.wait(2000);
-      for (const q of mix(all))
-        if (q !== bad && q !== first) {
-          start(q);
-          await s.wait(1500);
-        }
-      if (bad) {
-        await s.wait(900);
-        const call = tell(bad, x => x.act('mic'));
-        await s.wait(3000);
-        /* everybody stops and looks at him */
-        const quiet = [...playing];
-        playing.clear();
-        for (const q of quiet) music?.rest(q);
-        s.sound('scratch', { x: bad.x });
-        for (const q of quiet) tell(q, x => (face(x, bad.x), x.loop(x.pick('quiet'))));
-        await s._(call);
-        /* once more from the beginning, and this time he sings */
-        music?.again();
-        for (const q of quiet) start(q);
-        start(bad);
+      /* a new one every bar */
+      for (let i = 0; i < others.length; i++) {
+        await bar(i, others[i]);
+        if (early && singer && i === Math.min(1, others.length - 1)) tell(singer, async x => (await x.act('early'), wait(x)));
       }
+      /* the song begins with the next round, but not before he is done being embarrassed */
+      let sung = Math.ceil((others.length + (early ? 1 : 0)) / 4) * 4;
+      if (early && sung < 8) sung = 8;
+      if (singer) await bar(sung, singer);
       s.every(520, () => s.burst(one(all).x + rnd(-30, 30) * u, s.ground.y - rnd(60, 110) * u, NOTES, 10, 40 * u, 2 * u));
-      await s.wait(bad ? ROUND * 1000 : 3600); // once round with him in it
+      await s.wait(t0 + (sung + 4) * BAR - now()); // once round with everybody in it
       playing.clear();
       music?.stop();
+      for (const q of others) tell(q, wait);
       /* he had the last word, and he knows it */
-      const drop = bad && tell(bad, x => x.act('micdrop'));
-      if (bad) {
-        for (const q of all) if (q !== bad) tell(q, x => (face(x, bad.x), x.loop(x.pick('quiet'))));
-        await s.wait(3000);
-      }
+      const drop = singer && tell(singer, x => x.act('micdrop'));
+      await s.wait(singer ? 3000 : 400);
       s.sound('tada');
       s.shade(0);
       for (const q of all) s.world.count(q, 'band');
-      await s.all(all.map(q => (q === bad ? drop : tell(q, x => x.act('done'), 7000))));
+      await s.all(all.map(q => (q === singer ? drop : tell(q, x => x.act('done'), 7000))));
     },
   },
   /* A carol, each with a voice of its own (carol.js has the words and who sings when). It snows for

@@ -180,6 +180,8 @@
       glad: k =>
         k.mix([say(k, 0, 0.15, 349, 554), say(k, 0.19, 0.15, 370, 587), say(k, 0.38, 0.27, 392, 698)], { echo: [0.11, 0.2] }),
       cross: k => k.mix([say(k, 0, 0.3, 262, 415, { rasp: 0.84 }), k.chip(0, 0.3, 3400, { w: 'noise', g: 0.3, env: k.DOWN })]),
+      /* a honk that would rather not have been one */
+      sorry: k => k.mix(say(k, 0, 0.2, 262, 349), { loud: 0.45 }),
       /* who, him? never */
       protest: k =>
         k.mix(
@@ -309,7 +311,8 @@
         ),
     },
     cues: {
-      mic: { 10: 'clink', 14: 'feedback', 44: 'honk' },
+      mic: { 10: 'clink', 14: 'feedback' },
+      early: { 0: 'honk', 8: 'honk', 16: 'honk', 57: 'sorry' },
       croon: { 0: 'croon' },
       micdrop: { 10: 'clink', 32: 'micdrop' },
       run: { 1: 'honk', 8: 'patter', 16: 'patter', 25: 'honk', 31: 'hiss', 40: 'patter' },

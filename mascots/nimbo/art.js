@@ -676,7 +676,8 @@ add('heropose', 'Together', 'Calls the lightning', { len: 88, once: 1, pose: f =
 
 /* what he plays in the band */
 const SYNTH = (d, f, k) => grow(d, k, 37, 56, l => { for (const s of [-1, 1]) line(l, 37 - 12 * s, 47, 37 + 12 * s, 56, '#5f6680', 1.6); part(l, q => rect(q, 15, 43, 44, 6), ['#23263c', '#3a3f5e', '#5a6088'], { tidy: false }); for (let i = 0; i < 14; i++) { const on = [2, 5, 7, 10, 4, 12, 8, 1][Math.floor(f / 6) % 8] === i; rect(l, 16 + i * 3, 45, 2, 4, on ? '#ffd84d' : WHITE); if (i % 7 !== 2 && i % 7 !== 6) rect(l, 18 + i * 3, 45, 1, 2, INK); } for (let i = 0; i < 5; i++) rect(l, 17 + i * 3, 43, 2, 1, (Math.floor(f / 6) + i) % 5 ? '#5a6088' : ['#ff5d73', '#5de08a', '#5bb8ff'][i % 3]); });
-add('keys', 'Small moments', 'Plays the synthesizer', { len: 192, pose: f => { const k = bump(f, 0, 10, 182, 191), n = Math.floor(f / 6), a = f % 6 < 2 ? 1 : 0, b = (f + 3) % 6 < 2 ? 1 : 0; return { ...mul({ ...H1(21 + n % 3 * 4, 40 + 2 * a), ...H2(54 - n % 4 * 3, 40 + 2 * b) }, k), z1: 1, z2: 1, lean: 3 * wave(f, 2) * k, dy: -1.5 * Math.abs(wave(f, 4)) * k, eye: f % 96 > 56 && f % 96 < 88 ? 'shut' : 'happy' }; }, fx: (d, f) => notes(d, f, 2, 18, 3), held: (d, f) => SYNTH(d, f, bump(f, 0, 9, 183, 191)) });
+add('keys', 'Small moments', 'Plays the synthesizer', { len: 128, keep: 1, pose: f => { const n = Math.floor((f + 2) / 8), a = f < 120 && f % 8 > 3 && f % 8 < 6 ? 1 : 0; return { ...H1(21 + n % 3 * 4, 40 + 2 * a), ...H2(54 - n % 4 * 3, 40 + 2 * a), z1: 1, z2: 1, lean: 3 * Math.sin(TAU * f / 32), dy: -1.5 * Math.abs(Math.sin(TAU * f / 16)), eye: f > 63 && f < 96 ? 'shut' : 'happy' }; }, fx: (d, f) => notes(d, f, 2, 18, 3), held: (d, f) => SYNTH(d, f, 1) });
+add('keys-wait', 'With the others', 'Waits at his synthesizer', { len: 96, keep: 1, pose: f => ({ ...H1(23, 40), ...H2(51, 40 + (f % 16 < 4 ? 1 : 0)), z1: 1, z2: 1, lean: 1.5 * wave(f, 1), lx: f > 20 && f < 48 ? 1.5 : f > 60 && f < 86 ? -1.5 : 0, eye: f % 48 > 44 ? 'shut' : 'open' }), held: d => SYNTH(d, -1, 1) });
 /* ---- easter eggs: what both of them use ---- */
 Object.assign(LETTERS, { "'": ['#', '#', '.', '.', '.'], Q: ['###', '#.#', '#.#', '###', '..#'], ',': ['.', '.', '.', '#', '#'], '+': ['...', '.#.', '###', '.#.', '...'], '/': ['..#', '..#', '.#.', '#..', '#..'], '=': ['...', '###', '...', '###', '...'], '(': ['.#', '#.', '#.', '#.', '.#'], ')': ['#.', '.#', '.#', '.#', '#.'] });
 const wide = t => [...t].reduce((a, k) => a + LETTERS[k][0].length + 1, -1);
@@ -831,7 +832,7 @@ function poseAt(id, f, o = {}) {
   if (phase === 'loop') for (let n = -ASIDE; n <= ASIDE; n++) { const h = a.once ? g + n : (g + n + L) % L, q = h >= 0 && h < L && a.pose(h, o); if (q && (q.show || q.bare)) P.clear = Math.max(P.clear, ease(1 - Math.max(0, Math.abs(n) - 1) / ASIDE)); }
   P._ = { id, g, f, phase, it, k, age: f - (a.item ? PULL : 0), left: total(id, n) - 1 - f }; return P;
 }
-const HANDED = ['call', 'teach', 'crew', 'thanks', 'carry', 'give', 'take'];             // what is there stays there from one of these to the next
+const HANDED = ['keys', 'keys-wait', 'call', 'teach', 'crew', 'thanks', 'carry', 'give', 'take'];             // what is there stays there from one of these to the next
 const sizeOf = (a, P, o) => o.coming !== undefined && !a.item && !o.item ? o.coming : a.item || o.steady || a.keep ? 1 : Math.min(1, (P._.left + 1) / 6, (P._.age + 1) / 6);
 /* what comes from further away than the picture is wide dissolves towards its edge instead of being cut off there */
 const GRAIN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], HAZE = 9;
