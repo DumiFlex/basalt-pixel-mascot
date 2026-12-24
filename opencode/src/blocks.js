@@ -58,7 +58,16 @@ export function createSheet({ straight, turned, ink }) {
   };
   const sheet = {
     /* w cells wide and h cells high, and empty */
-    clear(w, h, small) {
+    clear(w, h, small, cell) {
+      if (cell) {
+        [CW, CH] = cell;
+        const a = Math.floor(w * CW),
+          b = Math.floor(h * CH);
+        if (a !== W || b !== H) px = new Uint32Array((W = a) * (H = b));
+        else px.fill(0);
+        words = [];
+        return;
+      }
       [CW, CH] = small ? [2, 4] : [1, 2];
       if (w * CW !== W || h * CH !== H) px = new Uint32Array((W = w * CW) * (H = h * CH));
       else px.fill(0);
@@ -82,9 +91,53 @@ export function createSheet({ straight, turned, ink }) {
         } else if (q.kind !== 'shade') words.push(q);
       }
     },
+    /* what is painted, in pieces with room between them: x and y in cells from the lower left, rows, and the pixels k by k */
+    pieces(k, rows) {
+      const cols = Math.ceil(W / CW),
+        used = Array(cols).fill(0),
+        tops = Array(cols).fill(H),
+        out = [];
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++)
+          if (px[y * W + x]) {
+            const c = Math.min(cols - 1, Math.floor(x / CW));
+            used[c] = 1;
+            if (y < tops[c]) tops[c] = y;
+          }
+      for (let c = 0; c < cols; c++) {
+        if (!used[c]) continue;
+        let e = c,
+          top = H;
+        while (e < cols && used[e]) top = Math.min(top, tops[e++]);
+        const row = Math.max(0, rows - Math.ceil((H - top) / CH)),
+          wide = Math.round((e - c) * CW * k),
+          high = Math.round((rows - row) * CH * k),
+          x0 = c * CW * k,
+          y0 = H * k - high,
+          rgba = new Uint32Array(wide * high);
+        let sum = 2166136261;
+        for (let y = 0; y < high; y++) {
+          const sy = Math.floor((y0 + y) / k);
+          if (sy < 0) continue;
+          for (let x = 0; x < wide; x++) {
+            const sx = Math.floor((x0 + x) / k),
+              v = sx < W ? px[sy * W + sx] : 0;
+            if (v) {
+              rgba[y * wide + x] = v;
+              sum = Math.imul(sum ^ v ^ Math.imul(y * wide + x, 2654435761), 16777619);
+            }
+          }
+        }
+        out.push({ x: c, y: row, w: e - c, h: rows - row, wide, high, sum, rgba });
+        c = e;
+      }
+      return out;
+    },
+    words: (cell, text) => sheet.show(cell, text, 0, true),
     /* cell(x, y, char, colour, the one under it or 0), text(x, y, text, colour, the one under it or 0, bold) */
-    show(cell, text, behind) {
-      if (CW > 1)
+    show(cell, text, behind, only) {
+      if (only);
+      else if (CW > 1)
         for (let y = 0; y < H; y += 4)
           for (let x = 0; x < W; x += 2) {
             const l = [];

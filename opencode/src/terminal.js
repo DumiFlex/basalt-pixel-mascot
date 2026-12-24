@@ -2,7 +2,7 @@
 
    They live on the message box. A plugin can put something next to it (a slot), and from there the drawing finds out where
    the box is. It is drawn where that something stands in the row of things, so lists and windows that open lie over it. */
-import { BoxRenderable } from '@opentui/core';
+import { BoxRenderable, NativeImage } from '@opentui/core';
 import { Plugin } from '@opencode/plugin/tui';
 import { createSheet } from './blocks.js';
 import { player as load } from './load.js';
@@ -32,9 +32,17 @@ export default Plugin.define({
       gone = false;
 
     /* pixels in a cell, and how high the world is */
-    const CW = () => (stored.large ? 1 : 2),
+    const LOOK = process.env.MASCOTS_LOOK || '';
+    const cellPx = () => {
+      const r = renderer.resolution;
+      return r ? [r.width / renderer.terminalWidth, r.height / renderer.terminalHeight] : null;
+    };
+    const K = () => Math.max(2, Math.round(cellPx()[1] / (+process.env.MASCOTS_CELL || 5)));
+    const pictures = () => LOOK === 'picture' && !!cellPx();
+    const CW = () => (pictures() ? cellPx()[0] / K() : stored.large ? 1 : 2),
+      CH = () => (pictures() ? cellPx()[1] / K() : 2 * CW()),
       rows = () => TALL[stored.large ? 'large' : 'small'],
-      letters = () => ({ w: CW(), h: 2 * CW(), most: 30 });
+      letters = () => ({ w: CW(), h: CH(), most: 30 });
     const stage = player.createStage({
       packs: player.packs,
       key: 'opencode-pixel-mascots',
@@ -94,6 +102,8 @@ export default Plugin.define({
       return ((b << 16) | (g << 8) | r | 0xff000000) >>> 0;
     };
 
+    let images = new Map();
+    const trash = [];
     /* ---- next to the message box ---- */
     const host = (id, find) => () => {
       const box = new BoxRenderable(renderer, {
@@ -106,7 +116,22 @@ export default Plugin.define({
         renderAfter(buf) {
           if (box !== hosts.at(-1)) return;
           place = find(box);
-          if (place) sheet.show(...painter(buf, place.x, place.y - rows()), behind());
+          if (place && pictures()) {
+            const now = sheet.pieces(K(), rows());
+            globalThis.__pieces = now.map(({ rgba, ...q }) => q);
+            const old = images;
+            images = new Map();
+            for (const q of now) {
+              const key = `${q.wide} ${q.high} ${q.sum}`,
+                image = old.get(key) || NativeImage.fromRgba(new Uint8Array(q.rgba.buffer), q.wide, q.high);
+              old.delete(key);
+              images.set(key, image);
+              buf.drawImage(image, place.x + q.x, place.y - rows() + q.y, q.w, q.h, q.wide, q.high, 0, 0, q.wide, q.high, process.env.MASCOTS_PROTOCOL || 'auto');
+            }
+            for (const i of old.values()) trash.push(i);
+            while (trash.length > 12) trash.shift().dispose();
+            sheet.words(...painter(buf, place.x, place.y - rows()));
+          } else if (place) sheet.show(...painter(buf, place.x, place.y - rows()), behind());
         },
       });
       box.grips = [];
@@ -136,7 +161,7 @@ export default Plugin.define({
     /* ---- the pointer: something clear lies over each mascot and moves along ---- */
     let held = null;
     const point = (type, e, button = 0) =>
-      place && stage.point(type, (e.x - place.x + 0.5) * CW(), (e.y - place.y + rows() + 0.5) * 2 * CW(), button);
+      place && stage.point(type, (e.x - place.x + 0.5) * CW(), (e.y - place.y + rows() + 0.5) * CH(), button);
     const grip = box => {
       const g = new BoxRenderable(renderer, {
         position: 'absolute',
@@ -165,7 +190,7 @@ export default Plugin.define({
     const lay = box => {
       const l = player.hits(),
         w = CW(),
-        h = 2 * w;
+        h = CH();
       l.forEach((q, i) => {
         const g = box.grips[i] || grip(box),
           [x, y] = q.dots ? sheet.dots({ x: q.x + 4, y: q.y + 4, size: q.w - 8 }) : [Math.floor(q.x / w), Math.floor(q.y / h)];
@@ -186,8 +211,8 @@ export default Plugin.define({
       if (box && !place) box.requestRender();
       if (box && place?.w > 10) {
         stage.state(signals.read());
-        const list = stage.beat({ width: place.w * CW(), height: rows() * 2 * CW(), focused });
-        sheet.clear(place.w, rows(), !stored.large);
+        const list = stage.beat({ width: Math.floor(place.w * CW()), height: Math.floor(rows() * CH()), focused });
+        sheet.clear(place.w, rows(), !stored.large, pictures() ? [CW(), CH()] : null);
         sheet.scene(list);
         const looks = `${sheet.sum()} ${place.x} ${place.y}`;
         moves = looks !== last;
