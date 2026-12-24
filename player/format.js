@@ -180,7 +180,11 @@ export function closest(word, list) {
     return row[b.length];
   };
   const w = String(word).slice(0, 40),
-    [best, n] = list.map(x => [x, far(w, x)]).sort((a, b) => a[1] - b[1])[0] || [];
+    [best, n] =
+      list
+        .filter(x => typeof x === 'string')
+        .map(x => [x, far(w, x)])
+        .sort((a, b) => a[1] - b[1])[0] || [];
   return n <= Math.max(1, Math.floor(w.length / 3)) ? best : '';
 }
 const maybe = (word, list) => {

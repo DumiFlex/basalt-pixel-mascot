@@ -78,6 +78,19 @@ test('says what is wrong and where', () => {
   assert.deepEqual(at({ tricks: [{ id: 'a', name: 'A', steps: [{ do: 'walk', to: 'them' }] }] }), ['tricks[0].steps[0]']);
   for (const raw of [null, 3, [], 'x', {}, { format: 1, animations: [] }]) assert.ok(errors(check(raw)).length);
 });
+test('an outfit without a usable name does not stop the check when something asks for an outfit', () => {
+  for (const id of [undefined, null, 5, ''])
+    assert.ok(
+      errors(
+        check(
+          least({
+            outfits: [{ id, name: 'Hat', on: 'head', picture: 'star' }],
+            secrets: [{ id: 'a', name: 'A', hint: 'B', wear: 'hat', play: 'idle' }],
+          }),
+        ),
+      ).length,
+    );
+});
 test('lists that would never end are refused', () => {
   let steps = [{ do: 'wait', ms: 1 }];
   for (let i = 0; i < 4; i++) steps = [{ do: 'repeat', times: 20, steps }];
