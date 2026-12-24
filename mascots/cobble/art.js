@@ -126,23 +126,23 @@ Object.assign(STAFF, {
   heart: { wood: ['#7a3550', '#b05a7c', '#e39ab4'], gem: ['#a81f4b', '#e8456f', '#ff8fa8', '#fff0f3'], tip: [0, -6], whole: (pl, g) => {
     ['.11...11.', '1322.2221', '132222221', '122222221', '.1222221.', '..12220..', '...120...', '....0....'].forEach((row, j) => [...row].forEach((k, i) => { if (g[k]) pl(i - 4, j - 10, g[k]); }));
     for (const [u, v, c] of [[-2, -2, 1], [-3, -3, 2], [2, -2, 0], [3, -3, 1], [-1, -1, 1], [0, -1, 1], [1, -1, 0], [-1, 0, 1], [0, 0, 1], [1, 0, 0]]) pl(u, v, ['#a8721c', '#e0a52a', '#ffd45e'][c]); } },
-  lolly: { wood: ['#b98a4e', '#dcb377', '#f3d9a8'], gem: ['#d0456f', '#ff6f91', '#ffa3b8', '#ffe3ea'], tip: [0, -9], whole: (pl, g) => {
+  lolly: { solid: 1, wood: ['#b98a4e', '#dcb377', '#f3d9a8'], gem: ['#d0456f', '#ff6f91', '#ffa3b8', '#ffe3ea'], tip: [0, -9], whole: (pl, g) => {
     for (let v = -15; v < 0; v++) for (let u = -4; u < 5; u++) { if (v < -13 && Math.abs(u) > 2 || v < -14 && Math.abs(u) > 1 || v === -1 && Math.abs(u) > 3) continue; if (u > 1 && v < -12 || u > 2 && v < -10) continue;      // a bite is gone
       const c = v < -10 ? ['#c98a1c', '#ffc23d', '#ffe08a'] : v < -5 ? [g[0], g[1], g[2]] : ['#2f8fa8', '#4fc3d9', '#a3e8f2']; pl(u, v, u < -2 ? c[2] : u > 2 ? c[0] : u === 0 && v > -12 && v < -2 ? c[0] : c[1]); }
     pl(-2, -12, '#fff6dc'); pl(-2, -9, g[3]); pl(-2, -8, g[3]); } },
 });
-/* these three belong to a costume */
+/* these belong to a costume. solid: it isn't a light, so it doesn't go dim with him */
 Object.assign(STAFF, {
   lamp: { wood: ['#23262e', '#4a505e', '#8b93a5'], gem: ['#c98a1c', '#ffc23d', '#ffe08a', '#fffbe6'], tip: [0, -6], whole: (pl, g) => {      // a street lamp. Somebody will miss it
     ['....0....', '...010...', '..01110..', '.0111110.', '.0gGGGg0.', '.0gGWGg0.', '..0gGg0..', '..0ggg0..', '..00000..', '...010...'].forEach((row, j) => [...row].forEach((k, i) => { const c = { 0: '#23262e', 1: '#8b93a5', g: g[1], G: g[2], W: g[3] }[k]; if (c) pl(i - 4, j - 10, c); })); } },
-  blade: { wood: ['#1f5fd0', '#8fc8ff', '#ffffff'], gem: ['#2f8fff', '#7db8ff', '#c4e2ff', '#ffffff'], tip: [0, -3], hilt: .58, whole: (pl, g) => { for (const [u, v, k] of [[0, -4, 2], [-1, -3, 2], [0, -3, 3], [1, -3, 1], [-1, -2, 2], [0, -2, 3], [1, -2, 1], [-1, -1, 2], [0, -1, 3], [1, -1, 1]]) pl(u, v, g[k]); } },
+  blade: { solid: 1, wood: ['#1f5fd0', '#8fc8ff', '#ffffff'], gem: ['#2f8fff', '#7db8ff', '#c4e2ff', '#ffffff'], tip: [0, -3], hilt: .58, whole: (pl, g) => { for (const [u, v, k] of [[0, -4, 2], [-1, -3, 2], [0, -3, 3], [1, -3, 1], [-1, -2, 2], [0, -2, 3], [1, -2, 1], [-1, -1, 2], [0, -1, 3], [1, -1, 1]]) pl(u, v, g[k]); } },
 });
 Object.assign(STAFF, {
-  mic: { wood: ['#23262e', '#4a505e', '#8b93a5'], gem: ['#59607a', '#8f99b8', '#c9d3ee', '#ffffff'], tip: [0, -5], top: ['..222..', '.23212.', '2321212', '2212121', '1121210', '.12120.', '.wwwww.', '..www..'] },
-  egg: { wood: ['#7d4b8f', '#b07cc6', '#e0bdf0'], gem: ['#2f9e8f', '#5fd0c0', '#b9f2e6', '#ffffff'], tip: [0, -6], whole: (pl, g) => { ['..322..', '.32221.', '.pypyp.', '3222221', '2w2w2w1', '2222221', '.ypypy.', '.11110.', '..000..'].forEach((row, j) => [...row].forEach((k, i) => { const c = { p: '#ff7fa3', y: '#ffd45e', w: '#ffffff' }[k] || g[k]; if (c) pl(i - 3, j - 9, c); })); for (const [u, v] of [[-3, 1], [-2, 0], [2, 0], [3, 1], [-3, 0], [3, 0], [0, 0], [-1, 0], [1, 0]]) pl(u, v, '#ff7fa3'); } },
-  leaf: { wood: WOOD, gem: ['#a8341f', '#dc5a2e', '#ff9b4a', '#ffd67a'], tip: [0, -7], whole: (pl, g) => { ['.....3.....', '.2...2...1.', '.22.222.11.', '..2222211..', '32222222110', '.222232211.', '..2223221..', '.22.232.10.', '.....3.....', '.....w.....'].forEach((row, j) => [...row].forEach((k, i) => { const c = k === 'w' ? WOOD[1] : g[k]; if (c) pl(i - 5, j - 10, c); })); } },
-  broom: { wood: WOOD, gem: ['#a87a2c', '#d9a945', '#f0cb6e', '#fbe6a4'], tip: [0, -7], whole: (pl, g) => { ['.3..2..2.', '32.32.21.', '322322211', '322322211', '.3223221.', '.3222211.', '..rrrrr..', '..rrrrr..', '...www...'].forEach((row, j) => [...row].forEach((k, i) => { const c = k === 'r' ? RED[2] : k === 'w' ? WOOD[1] : g[k]; if (c) pl(i - 4, j - 9, c); })); } },
-  ladle: { wood: WOOD, gem: ['#2f8a2c', '#57c23a', '#9cf062', '#e4ffc2'], tip: [0, -4], whole: (pl, g) => { ['.3......', '...2..3.', '.223222.', 'w222221w', 'WwwwwwwD', 'WwwwwwDD', '.WwwwDD.', '..wwDD..'].forEach((row, j) => [...row].forEach((k, i) => { const c = { w: WOOD[1], W: WOOD[2], D: WOOD[0] }[k] || g[k]; if (c) pl(i - 4, j - 8, c); })); } },
+  mic: { solid: 1, wood: ['#23262e', '#4a505e', '#8b93a5'], gem: ['#59607a', '#8f99b8', '#c9d3ee', '#ffffff'], tip: [0, -5], top: ['..222..', '.23212.', '2321212', '2212121', '1121210', '.12120.', '.wwwww.', '..www..'] },
+  egg: { solid: 1, wood: ['#7d4b8f', '#b07cc6', '#e0bdf0'], gem: ['#2f9e8f', '#5fd0c0', '#b9f2e6', '#ffffff'], tip: [0, -6], whole: (pl, g) => { ['..322..', '.32221.', '.pypyp.', '3222221', '2w2w2w1', '2222221', '.ypypy.', '.11110.', '..000..'].forEach((row, j) => [...row].forEach((k, i) => { const c = { p: '#ff7fa3', y: '#ffd45e', w: '#ffffff' }[k] || g[k]; if (c) pl(i - 3, j - 9, c); })); for (const [u, v] of [[-3, 1], [-2, 0], [2, 0], [3, 1], [-3, 0], [3, 0], [0, 0], [-1, 0], [1, 0]]) pl(u, v, '#ff7fa3'); } },
+  leaf: { solid: 1, wood: WOOD, gem: ['#a8341f', '#dc5a2e', '#ff9b4a', '#ffd67a'], tip: [0, -7], whole: (pl, g) => { ['.....3.....', '.2...2...1.', '.22.222.11.', '..2222211..', '32222222110', '.222232211.', '..2223221..', '.22.232.10.', '.....3.....', '.....w.....'].forEach((row, j) => [...row].forEach((k, i) => { const c = k === 'w' ? WOOD[1] : g[k]; if (c) pl(i - 5, j - 10, c); })); } },
+  broom: { solid: 1, wood: WOOD, gem: ['#a87a2c', '#d9a945', '#f0cb6e', '#fbe6a4'], tip: [0, -7], whole: (pl, g) => { ['.3..2..2.', '32.32.21.', '322322211', '322322211', '.3223221.', '.3222211.', '..rrrrr..', '..rrrrr..', '...www...'].forEach((row, j) => [...row].forEach((k, i) => { const c = k === 'r' ? RED[2] : k === 'w' ? WOOD[1] : g[k]; if (c) pl(i - 4, j - 9, c); })); } },
+  ladle: { solid: 1, wood: WOOD, gem: ['#2f8a2c', '#57c23a', '#9cf062', '#e4ffc2'], tip: [0, -4], whole: (pl, g) => { ['.3......', '...2..3.', '.223222.', 'w222221w', 'WwwwwwwD', 'WwwwwwDD', '.WwwwDD.', '..wwDD..'].forEach((row, j) => [...row].forEach((k, i) => { const c = { w: WOOD[1], W: WOOD[2], D: WOOD[0] }[k] || g[k]; if (c) pl(i - 4, j - 8, c); })); } },
 });
 /* a whole costume: what is on his head and in his hand with it */
 const FULL = { moss: { head: 'moss', hand: 'sprout' }, hood: { head: 'hood', hand: 'blade' }, clay: { head: 'none', hand: 'lamp' },
@@ -192,7 +192,7 @@ const NEW_HATS = {
   },
   party(d, q, Q) {
     const cone = Q([[15, 23], [26, 2], [37, 23]], [0, .3, 0]);
-    part(d, t => { poly(t, cone, '#3fa7a0'); for (let y = 2; y < 24; y++) for (let x = 14; x < 39; x++) { const [u, v] = q([x, y], (23 - y) / 70).map(Math.round), i = (v + oy) * W + u + ox; if (t[i]) t[i] = ((x + y * 1.4 | 0) % 9 < 4) ? (x > 28 ? '#d9992e' : '#ffd45e') : (x > 28 ? '#8f3f9e' : '#c25fd0'); } }, cone);
+    part(d, t => { poly(t, cone, '#3fa7a0'); for (let y = 2; y < 24; y++) for (let x = 14; x < 39; x++) { const [u, v] = q([x, y], (23 - y) / 70).map(Math.round), i = (v + oy) * W + u + ox; if (t[i]) t[i] = ((x + y * 1.4 | 0) % 9 < 4) ? (x > 28 ? '#d9992e' : '#ffd45e') : (x > 28 ? '#8f3f9e' : '#c25fd0'); } for (let i = 1; i < t.length; i++) if (t[i] === '#3fa7a0') t[i] = t[i - W] || t[i - 1] || '#c25fd0'; }, cone);
     const [x, y] = q([26, 2], .3); part(d, t => { ell(t, x, y, 3.6, 3.2, '#fffaf2'); put(t, x + 2, y + 1, '#c6bfd0'); put(t, x - 1, y + 2, '#c6bfd0'); });
     part(d, t => { for (let i = 0; i < 6; i++) ell(t, ...q([15 + i * 4.4, 23 + (i % 2)]), 2.4, 2, i % 2 ? '#ff8fa3' : '#ff5f6d'); });
   },
@@ -224,7 +224,7 @@ NEW_HATS.pumpkin = (d, q, Q, P) => {
   for (const x of [15, 29]) poly(d, Q([[x, 16], [x + 4, 11], [x + 7, 16]]), lit);
   poly(d, Q([[13, 19], [17, 21], [35, 21], [39, 19], [36, 24], [16, 24]]), lit); for (const [x, y] of [[20, 21], [31, 21], [25, 23]]) rect(d, ...q([x, y]).map(Math.round), 3, 2, C[2]);
 };
-/* what is on his own hat in a season. back: behind it, front: on it */
+/* what is on his own hat in a season. back: behind it, front: on it, plain: no runes on the band under it */
 const TRIMS = {
   midnight: { front(d, q) {
     const [x, y] = q([26, 13], .05).map(Math.round);
@@ -232,11 +232,11 @@ const TRIMS = {
     part(d, t => { ell(t, x, y, 5, 5, GOLD[1]); line(t, [[x - 4, y - 2], [x - 2, y - 4]], GOLD[3]); ell(t, x, y, 3.6, 3.6, '#fff6e2'); for (const [u, v] of [[0, -3], [3, 0], [0, 3], [-3, 0]]) put(t, x + u, y + v, GOLD[0]); });
     line(d, [[x, y], [x, y - 2]], INK); line(d, [[x, y], [x - 1, y - 2]], INK); put(d, x, y, '#d62f3f');          // a minute to twelve
   } },
-  meadow: { front(d, q) {
+  meadow: { plain: 1, front(d, q) {
     for (const [x, c, m] of [[13, '#ffffff', '#ffd45e'], [20, '#ff8fa3', '#ffe08a'], [27, '#ffe08a', '#e0752a'], [34, '#ffffff', '#ffd45e'], [40, '#c9a3ff', '#ffe08a']]) { const [u, v] = q([x, 20]).map(Math.round); part(d, t => { rect(t, u - 1, v - 2, 3, 5, c); rect(t, u - 2, v - 1, 5, 3, c); rect(t, u, v, 1, 1, m); }); }
     const [x, y] = q([26, 10], .15).map(Math.round); part(d, t => { rect(t, x - 2, y - 1, 5, 3, '#e23b32'); rect(t, x - 1, y - 2, 3, 1, '#e23b32'); rect(t, x + 3, y - 1, 1, 3, INK); put(t, x - 1, y - 1, INK); put(t, x + 1, y - 1, '#ffb0a8'); put(t, x + 1, y + 1, INK); put(t, x - 2, y + 1, INK); });
   } },
-  bunny: { back(d, q, Q) {
+  bunny: { plain: 1, back(d, q, Q) {
     for (const [pts, inn] of [[[[14, 21], [10, 8], [9, -4], [12, -9], [16, -6], [19, 6], [20, 18]], [[14, 15], [12, 5], [12, -4], [14, -4], [16, 6], [17, 15]]], [[[33, 18], [38, 6], [41, -3], [46, -5], [48, 0], [45, 10], [40, 21]], [[37, 15], [41, 6], [44, -1], [45, 1], [43, 9], [39, 16]]]]) {
       const w = pts.map(p => (20 - p[1]) / 55); part(d, t => { poly(t, Q(pts, w), '#f6f0ea'); poly(t, Q(inn, inn.map(p => (20 - p[1]) / 55)), '#ffb3c4'); });
     } },
@@ -307,7 +307,7 @@ const PAINT = {
   snow: { dome: 1, on() {} },
   pudding: { dome: 1, on(d, P, T, g) { for (const [x, y, k] of [[14, 32, 0], [16, 38, 1], [20, 42, 0], [26, 41, 1], [32, 42, 0], [37, 37, 1], [39, 32, 0], [35, 40, 0], [23, 38, 0]]) { const v = y + (y > 33 ? g : T); rect(d, x, v, 2, 2, k ? '#d9992e' : '#2b1512'); put(d, x, v, k ? '#ffd98a' : '#8f5a44'); } } },
   acorn: { on(d, P, T, g, f, o) { for (const x of [15, 20, 33, 38]) line(d, [[x, 28 + T], [x + (x < 26 ? 1 : -1), 36 + g], [x + (x < 26 ? 4 : -4), 42 + g]], x > 26 ? '#9a5c2a' : '#e6ad6c'); if (!o.sit) part(d, t => poly(t, [[23, 43 + g], [29, 43 + g], [26, Math.min(46, 46 + g)]], '#6b3d1c')); } },
-  cauldron: { on(d, P, T, g) { for (const [x, s] of [[10, -1], [42, 1]]) part(d, t => { for (const [i, j] of [[0, -3], [s, -3], [2 * s, -2], [3 * s, -1], [3 * s, 0], [2 * s, 1], [s, 2], [0, 2]]) rect(t, x + i, 30 + j + T, 1, 2, '#8289a6'); }); line(d, [[13, 34 + g], [14, 39 + g], [17, 42 + g]], '#8289a6'); } },
+  cauldron: { on(d, P, T, g) { for (const [x, s] of [[10, -1], [42, 1]]) part(d, t => { for (const [i, j, h] of [[0, -3, 1], [s, -3, 1], [2 * s, -3, 1], [3 * s, -2, 4], [2 * s, 2, 1], [s, 2, 1], [0, 2, 1]]) rect(t, x + i, 30 + j + T, 1, h, i === 3 * s && s > 0 ? '#565b73' : '#8289a6'); }); line(d, [[13, 34 + g], [14, 39 + g], [17, 42 + g]], '#8289a6'); } },
 };
 /* a round top on his body, in the colours of his stone */
 function dome(d, T, R) {
@@ -317,7 +317,7 @@ function dome(d, T, R) {
 /* round the neck, for somebody who hasn't got one: g is how low he sits, c where his face turned */
 const NECK = {
   scarf(d, g, c, P, f) {
-    const C = ['#1f3a72', '#3559b5', '#5f86dc', '#f3e3cf'], w = wave(f, 48) - P.dx * .3, e = Math.min(48 + g / 2, P.sit ? 46 : 48);   // sitting down, its end lies on the ground
+    const C = ['#1f3a72', '#3559b5', '#5f86dc', '#f3e3cf'], w = wave(f, 48) - P.dx * .3, e = Math.min(47 + g / 2, P.sit ? 45 : 47);   // sitting down, its end lies on the ground
     part(d, t => { poly(t, [[31 + c, 41 + g], [36 + c, 41 + g], [38 + c + w, e], [33 + c + w, e]], C[1]); line(t, [[33 + c + w, e - 3], [37 + c + w, e - 3]], C[3]); line(t, [[33 + c + w, e], [38 + c + w, e]], C[3]); });
     const band = [[12, 37 + g], [18, 39 + g], [26, 40 + g], [34, 39 + g], [41, 36 + g], [41, 40 + g], [35, 43 + g], [26, 44 + g], [17, 43 + g], [12, 41 + g]];
     part(d, t => { poly(t, band, C[1]); line(t, [[13, 38 + g], [19, 40 + g], [26, 41 + g]], C[2]); line(t, [[17, 43 + g], [26, 44 + g], [35, 43 + g], [40, 40 + g]], C[0]); for (const x of [17, 23, 30, 36]) line(t, [[x + c, 39 + g], [x - 1 + c, 43 + g]], C[3]); }, band);
@@ -396,9 +396,9 @@ function slivers(hat, top) {
   for (const i of gone) for (const j of near(i)) if (hat[j] === INK && !near(j).some(k => cloth(k) && !top[k])) hat[j] = null;
 }
 /* Without a hat: a rough stone top instead of a flat cut, and a vent with a little flame where other people have hair. */
-function bareTop(d, T, R, lava, P, f) {
+function bareTop(d, T, R, lava, P, f, cover) {
   const g = Math.max(0, Math.min(1, P.glow)), high = 7 * g + .8 * Math.sin(f * TAU / 12) * g, lean = 1.4 * Math.sin(f * TAU / 16) - P.dx * .2;
-  if (g > .15) part(d, t => {
+  if (g > .15 && !cover) part(d, t => {
     const x = 27, y = 19 + T;
     poly(t, [[x - 4, y], [x - 4, y - high * .45], [x - 2 + lean, y - high * .75], [x + lean * 1.6, y - high - 1], [x + 2 + lean, y - high * .6], [x + 4, y - high * .5], [x + 3, y]], L0);
     poly(t, [[x - 2, y], [x - 2, y - high * .4], [x + lean, y - high * .65], [x + 2, y - high * .35], [x + 2, y]], L1);
@@ -417,7 +417,7 @@ function figure(d, P, o) {
   if (P.hy > 1.5 && !o.melt && ON_TOP.includes(P.hat || o.outfit)) P = { ...P, hy: 1.5 };
   ox = OX + Math.round(P.dx); oy = OY + Math.round(P.dy);
   const skin = SKIN[o.full], tone = i => mix(mix(mix(skin ? skin[0][i] : ROCK[i], HOT[i], P.heat), '#6a6a70', P.cold * .5), CLAY[i], P.clay), R = [0, 1, 2, 3, 4].map(tone);
-  const lava = skin ? skin[1] : P.glow <= 0 ? COLD : P.glow < 1 ? mix(COLD, L1, P.glow) : mix(L1, L2, P.glow - 1), core = skin ? R[4] : P.glow < 1 ? mix(COLD, L2, P.glow) : mix(L2, WHITE, P.glow - 1);
+  const cool = mix(COLD, CLAY[1], P.clay), lava = skin ? skin[1] : P.glow <= 0 ? cool : P.glow < 1 ? mix(cool, L1, P.glow) : mix(L1, L2, P.glow - 1), core = skin ? R[4] : P.glow < 1 ? mix(cool, L2, P.glow) : mix(L2, WHITE, P.glow - 1);
   const r = Math.round, by = r(P.by), br = r(P.br), tx = r(P.tx), T = by + br;            // T: how far the top of the body has dropped
   const crack = (...ls) => { for (const l of ls) line(d, l, lava); for (const l of ls) put(d, ...l[l.length >> 1], core); };
   const S = [[P.s0x, P.s0y], [P.s1x, P.s1y]], flat = Math.abs(P.s0x - P.s1x) > Math.abs(P.s0y - P.s1y), side = Math.sign(P.s0x - P.s1x) || 1;
@@ -425,7 +425,7 @@ function figure(d, P, o) {
   // staff
   const pole = () => {
     if (P.rod === 'none') return; if (P.rod === 'saber') { const [a, b, c, e] = [P.s0x, P.s0y, P.s1x, P.s1y], n = Math.hypot(a - c, b - e) || 1, u = (a - c) / n, v = (b - e) / n; if (P.power > 2) { const at = [...Array(Math.max(1, Math.round(n - 7))).keys()].map(i => [c + u * (7 + i), e + v * (7 + i)]); for (const [z, w, k] of [[1, 4, SABER[0]], [0, 2, SABER[1]]]) for (const [x, y] of at) rect(d, Math.round(x) - z, Math.round(y) - z, w, w, k); for (const [x, y] of at) put(d, x, y, WHITE); } part(d, t => { for (const i of [0, 1]) line(t, [[c + i * Math.abs(v), e + i * Math.abs(u)], [c + u * 7 + i * Math.abs(v), e + v * 7 + i * Math.abs(u)]], i ? '#7b8fa6' : '#cfdbe8'); }); return; }
-    const look = STAFF[P.staff] || STAFF.plain, g = look.gem.map(c => P.gem < 1 ? mix('#5b5560', c, P.gem) : mix(c, WHITE, (P.gem - 1) * .7)), down = P.s0y > P.s1y ? -1 : 1;
+    const look = STAFF[P.staff] || STAFF.plain, g = look.gem.map(c => P.gem < 1 ? look.solid ? c : mix('#5b5560', c, P.gem) : mix(c, WHITE, (P.gem - 1) * .7)), down = P.s0y > P.s1y ? -1 : 1;
     const pl = t => (u, v, c) => { if (flat) put(t, r(P.s0x) - side * v, r(P.s0y) + u, c); else put(t, r(P.s0x) + u, r(P.s0y) + down * v, c); };
     const stick = t => {
       const [[a, b], [c, e]] = S.map(p => p.map(r)); poly(t, flat ? [[a, b - 1], [a, b + 1], [c, e + 1], [c, e - 1]] : [[a - 1, b], [a + 1, b], [c + 1, e], [c - 1, e]], look.wood[1]);
@@ -460,7 +460,7 @@ function figure(d, P, o) {
   const c = r(P.tx / 3);
   if (!skin) crack([[41, 31 + T], [38 + c, 32 + T], [37 + c, 36 + g], [34 + c, 37 + g], [33 + c, 41 + g]], [[37 + c, 36 + g], [40, 38 + g]], [[11, 34 + g], [14 + c, 35 + g], [15 + c, 38 + g], [18 + c, 39 + g]], [[15 + c, 38 + g], [14, 40 + g]], [[26, 43 + g], [26, 41 + g], [24, 40 + g]]);
   if (skin && PAINT[o.full].dome) dome(d, T, R);
-  else if ((P.bare || !P.hat && (P.hy < -3 || OPEN_TOP.includes(o.outfit))) && !o.under && !P.band && !(P.crown > .05)) bareTop(d, T, R, lava, P, o.f || 0);
+  else if ((P.bare || !P.hat && (P.hy < -3 || OPEN_TOP.includes(o.outfit))) && !o.under && !P.band && !(P.crown > .05)) bareTop(d, T, R, lava, P, o.f || 0, o.outfit === 'crown' && P.hy >= -3);
   if (skin) PAINT[o.full].on(d, P, T, by, o.f || 0, o);
   if (o.sit) legs();
 
@@ -522,7 +522,7 @@ function figure(d, P, o) {
       line(t, Q([[15, 18], [18, 12], [23, 6], [28, 4]], [0, 0, .1, .3]), HAT_[3]); poly(t, Q([[13, 18], [39, 18], [40, 21], [12, 21]]), cold ? '#234a6b' : BAND_);
     }, cone);
     const base = cold ? '#234a6b' : BAND, lit = hat_ === 'grey' ? HAT_[1] : cold ? ICE[2] : RUNE, rune = P.glow < 1 ? mix(base, lit, Math.max(.25, P.glow)) : mix(lit, '#fff0c0', P.glow - 1);
-    [[16, 19], [17, 20], [20, 20], [21, 19], [24, 19], [25, 20], [28, 20], [29, 19], [32, 19], [33, 20]].forEach(p => put(d, ...q(p), rune));
+    [[16, 19], [17, 20], [20, 20], [21, 19], [24, 19], [25, 20], [28, 20], [29, 19], [32, 19], [33, 20]].forEach(p => TRIMS[hat_]?.plain || put(d, ...q(p), rune));
     if (hat_ === 'blue') { for (const [x, y, n] of [[21, 13, 1], [32, 16, 1], [27, 8, 1], [18, 16, 0], [36, 12, 0]]) star(d, ...q([x, y]).map(Math.round), n, '#ffe08a'); }
     TRIMS[hat_]?.front?.(d, q, Q);
     if (cold) {                                          // snow lies on whatever faces up
@@ -914,8 +914,8 @@ add('moonride', EGG, 'Phones home', { speed: 3, pose: (f, o) => ({ ...A.fly.pose
 // with the others
 const CREWED = 'With the others', CLAY = ['#7c3512', '#ad541d', '#dc7a2e', '#f09a4a', '#ffc27c'], drops = (d, f, x, y, s = 1) => { for (const o of [0, 8]) { const k = (f + o) % 16; if (k < 10) { put(d, x + s * k * .7, y - 3 + k * k * .12 - k * .5, '#8fd4ee'); put(d, x + s * k * .7, y - 4 + k * k * .12 - k * .5, '#d6f2fb'); } } };
 add('sing', CREWED, 'Sings along', { pose: f => ({ tilt: wave(f), hx: wave(f), dx: Math.round(wave(f)), mouth: f % 12 < 7 ? 'yawn' : 'dot', eye: 'happy', ax: 44, ay: 34 + 2 * wave(f, 2), br: f % 12 < 6 ? 1 : 0, ...staff(-1, f % 24 < 4 ? -2 : 0), glow: 1.4, gem: 1.5, blush: 2 }) });
-add('scared', CREWED, 'Sees what is coming', { pose: (f, o) => { const s = o.dir || 1, t = f % 4 < 2 ? 1 : 0; return { dx: t, by: 1, br: t, hy: -3 + t, tipy: -3, tilt: -s, lx: 1.5 * s, tx: 2 * s, eye: 'wide', mouth: f % 24 < 14 ? 'wavy' : 'o', ax: 40, ay: 34 + t, ...staff(0, -1, wave(f, 12) * .8), glow: .6 + .3 * t, gem: .7 }; }, fx: (d, f, P, o) => drops(d, f, 26 - (o.dir || 1) * 17, 20, -(o.dir || 1)) });
-add('flee', CREWED, 'Runs for his life', { speed: 3, pose: (f, o) => { const s = o.dir || 1, back = bump(f, 20, 24, 36, 40); return { ...gait(f, s, 3, 8, 5), ax: 47 + wave(f, 6), ay: 24 + 3 * wave(f, 6, .2), hy: -4 + 2 * wave(f, 6), tipx: -5 * s, tipy: -2, tx: lerp(4 * s, -3 * s, back), lx: lerp(1.5 * s, -1.5 * s, back), eye: 'wide', mouth: 'open', glow: 1.5 }; }, bg: (d, f, P, o) => { const s = o.dir || 1; for (const j of [0, 4, 8]) { const k = (f + j) % 12, z = 2.6 - k * .2; if (z > .5) ell(d, 26 - s * (12 + k * 2.4), 46 - k * .5, z, z * .8, k < 6 ? '#8a8494' : '#6b6675'); } }, fx: (d, f, P, o) => drops(d, f, 26 - (o.dir || 1) * 17, 19, -(o.dir || 1)) });
+add('scared', CREWED, 'Sees what is coming', { pose: (f, o) => { const s = o.dir || 1, t = f % 4 < 2 ? 1 : 0; return { dx: t, by: 1, br: t, hy: -3 + t, tipy: -3, tilt: -s, lx: 1.5 * s, tx: 2 * s, eye: 'wide', mouth: f % 24 < 14 ? 'wavy' : 'o', ax: 40, ay: 34 + t, ...staff(0, -1, wave(f, 12) * .8), glow: .6 + .3 * t, gem: .7 }; }, bg: (d, f, P, o) => drops(d, f, 26 - (o.dir || 1) * 23, 18, -(o.dir || 1)) });
+add('flee', CREWED, 'Runs for his life', { speed: 3, pose: (f, o) => { const s = o.dir || 1, back = bump(f, 20, 24, 36, 40); return { ...gait(f, s, 3, 8, 5), ax: 47 + wave(f, 6), ay: 24 + 3 * wave(f, 6, .2), hy: -4 + 2 * wave(f, 6), tipx: -5 * s, tipy: -2, tx: lerp(4 * s, -3 * s, back), lx: lerp(1.5 * s, -1.5 * s, back), eye: 'wide', mouth: 'open', glow: 1.5 }; }, bg: (d, f, P, o) => { const s = o.dir || 1; for (const j of [0, 4, 8]) { const k = (f + j) % 12, z = 2.6 - k * .2; if (z > .5) ell(d, 26 - s * (12 + k * 2.4), 46 - k * .5, z, z * .8, k < 6 ? '#8a8494' : '#6b6675'); } drops(d, f, 26 - s * 26, 17, -s); } });
 /* out cold: the fire goes out, and the hat comes down last */
 add('ko', CREWED, 'Gets bowled over', { len: 60, once: 1, hold: 1, pose: f => {
   const t = ramp(f, 2, 15), up = f > 1 && f < 15, k = ease(ramp(f, 12, 16)), b = arc(ramp(f, 17, 22)), h = ramp(f, 3, 24), out = ease(ramp(f, 20, 40));
