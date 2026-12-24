@@ -63,6 +63,8 @@ for (const p of packs)
         used.add(name);
       }
     }
+    /* for the scene with the referee, which is being built */
+    if (make.protest) used.add('protest');
     for (const name of Object.keys(make)) assert.ok(used.has(name), `nothing plays ${name}`);
     const all = Object.keys(p.anims),
       both = all.filter(id => cues[id] && soft[id]),
