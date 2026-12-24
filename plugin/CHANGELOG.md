@@ -2,6 +2,10 @@
 
 ## Next
 
+- They follow what the chat does. Thinking, using a tool, writing: they change over within a second or two, where they used to finish a whole round first and missed most of it. Tool calls that are over in a blink are seen too, somebody looks up when you send something, and winces when a tool fails.
+- Fixed: Gus, Moby, Brick and Nimbo walked on the spot while a chat was thinking. They really go up and down now.
+- Chats you are not in count as well. For each one that runs, one mascot works while the others are free, also on the page for a new chat. When it is done or needs you, they say which chat it is, and a click on that opens it.
+- Fixed: a chat that finished or failed while a mascot was in the air got no reaction.
 - Fixed: everybody froze when the browser no longer said how the screen is scaled, seen in Firefox. And a mistake in one mascot can't stop the others anymore: it leaves off what it was doing and carries on.
 
 ## 1.2.1

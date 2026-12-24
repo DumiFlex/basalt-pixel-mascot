@@ -1,30 +1,58 @@
 /* Pictures in a terminal. A cell is about twice as high as wide, so it holds two pixels: half a block in one colour on the
-   other colour. Small ones have a cell for 2 by 4 pixels, drawn as four quarters in the two colours that come closest.
+   other colour. Small ones have a cell for 2 by 4 pixels, drawn in the two colours that come closest: as four quarters, or as
+   all eight where the font has them (Unicode 16's octants). In a terminal that shows pictures (pixels.js) a cell has as many
+   as fit, and only the words are drawn here.
    Everything is painted on one sheet first. */
 const QUARTERS = ' ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█';
+/* one bit for each of the eight, row by row. The octants come in that order, without those that were there before */
+const OCTANTS = (() => {
+  const old = {
+    1: 0x1cea8,
+    2: 0x1ceab,
+    3: 0x1fb82,
+    20: 0x1fbe6,
+    40: 0x1fbe7,
+    63: 0x1fb85,
+    64: 0x1cea3,
+    128: 0x1cea0,
+    192: 0x2582,
+  };
+  old[252] = 0x2586;
+  [...QUARTERS].forEach((c, q) => {
+    let bits = 0;
+    for (let i = 0; i < 8; i++) if (q & (1 << ((i >> 2) * 2 + (i & 1)))) bits |= 1 << i;
+    old[bits] = c.codePointAt(0);
+  });
+  let next = 0x1cd00;
+  return Array.from({ length: 256 }, (_, i) => String.fromCodePoint(old[i] || next++));
+})();
 const far = (a, b) =>
   ((a & 255) - (b & 255)) ** 2 + (((a >>> 8) & 255) - ((b >>> 8) & 255)) ** 2 + (((a >>> 16) & 255) - ((b >>> 16) & 255)) ** 2;
-/* eight pixels, 0 being nothing, as [character, colour, the one under it]; `behind` is the colour nothing has */
-export function quarters(l, behind) {
+/* eight pixels, 0 being nothing, as [character, colour, the one under it]; `behind` is the colour nothing has.
+   fine: all eight by themselves instead of four quarters */
+export function quarters(l, behind, fine) {
   const all = [...new Set(l)];
   if (all.length === 1) return l[0] ? ['█', l[0], 0] : null;
+  const parts = fine ? l.map((_, i) => [i]) : [0, 1, 4, 5].map(i => [i, i + 2]);
   let best = null;
   for (let i = 0; i < all.length; i++)
     for (let j = i + 1; j < all.length; j++) {
       let off = 0,
         bits = 0;
       const [a, b] = all[i] ? [all[i], all[j]] : [all[j], all[i]];
-      for (let q = 0; q < 4; q++) {
-        const at = (q >> 1) * 4 + (q & 1),
-          [u, v] = [l[at] || behind, l[at + 2] || behind],
-          x = far(u, a) + far(v, a),
-          y = far(u, b || behind) + far(v, b || behind);
-        if (x < y || (x === y && l[at] === a)) bits |= 1 << q;
+      parts.forEach((part, q) => {
+        let x = 0,
+          y = 0;
+        for (const p of part) {
+          x += far(l[p] || behind, a);
+          y += far(l[p] || behind, b || behind);
+        }
+        if (x < y || (x === y && l[part[0]] === a)) bits |= 1 << q;
         off += Math.min(x, y);
-      }
+      });
       if (!best || off < best.off) best = { off, bits, a, b };
     }
-  return best.bits || best.b ? [QUARTERS[best.bits], best.a, best.b] : null;
+  return best.bits || best.b ? [(fine ? OCTANTS : QUARTERS)[best.bits], best.a, best.b] : null;
 }
 
 export function createSheet({ straight, turned, ink }) {
@@ -57,10 +85,11 @@ export function createSheet({ straight, turned, ink }) {
       }
   };
   const sheet = {
-    /* w cells wide and h cells high, and empty */
-    clear(w, h, small) {
-      [CW, CH] = small ? [2, 4] : [1, 2];
-      if (w * CW !== W || h * CH !== H) px = new Uint32Array((W = w * CW) * (H = h * CH));
+    /* w cells wide and h cells high, and empty. size: how many pixels a cell has across and down */
+    clear(w, h, size) {
+      [CW, CH] = size;
+      const [a, b] = [Math.floor(w * CW), Math.floor(h * CH)];
+      if (a !== W || b !== H) px = new Uint32Array((W = a) * (H = b));
       else px.fill(0);
       words = [];
     },
@@ -83,13 +112,13 @@ export function createSheet({ straight, turned, ink }) {
       }
     },
     /* cell(x, y, char, colour, the one under it or 0), text(x, y, text, colour, the one under it or 0, bold) */
-    show(cell, text, behind) {
+    show(cell, text, behind, fine) {
       if (CW > 1)
         for (let y = 0; y < H; y += 4)
           for (let x = 0; x < W; x += 2) {
             const l = [];
             for (let i = 0; i < 8; i++) l.push(px[(y + (i >> 1)) * W + x + (i & 1)]);
-            const c = quarters(l, behind);
+            const c = quarters(l, behind, fine);
             if (c) cell(x >> 1, y >> 2, ...c);
           }
       else
@@ -100,6 +129,9 @@ export function createSheet({ straight, turned, ink }) {
             if (a) cell(x, y >> 1, '▀', a, b);
             else if (b) cell(x, y >> 1, '▄', b, 0);
           }
+      sheet.words(text);
+    },
+    words(text) {
       for (const q of words) {
         const y = Math.round(q.y / CH);
         let x = Math.round(q.x / CW);
@@ -113,6 +145,9 @@ export function createSheet({ straight, turned, ink }) {
     },
     /* the three cells of the three dots, where their round button ends at the bottom */
     dots: ({ x, y, size }) => [Math.round((x + size / 2) / CW - 1.5), Math.floor((y + size - 1) / CH)],
+    get painted() {
+      return { w: W, h: H, px };
+    },
     /* to see whether anything changed */
     sum() {
       let a = 2166136261;

@@ -19,6 +19,7 @@ Object.assign(own, {
     music: ['tuba'], ready: ['tuba-wait'], scared: ['scared'], slip: ['slip'], sing: ['sing'], faint: ['down'], revive: ['getup'], shout: ['horn'], stomp: ['slap'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'],
   },
   glide: [20, 36],
+  pace: { id: 'pace', speed: ANIM.pace.speed },
   moves: Object.fromEntries([['walk'], ['run'], ['carry'], ['sneak'], ['roll', { level: 2 }], ['fly', { level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   lifts: { at: 9 },                                                               // his take-off: in the air from frame 9
   heavy: .5, fountain: 'shower', cuts: { play: 'steal-wire', bites: [16, 36, 56], at: [17, 11], word: 'SLURP', eats: true, tell: 'bubbles' }, pranks: { lullaby: 4, fountain: 3, setfree: 3, morning: 3, hatjet: 3 }, loves: ['rain'],                                                // what he starts with the others

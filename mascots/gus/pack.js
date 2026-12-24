@@ -18,6 +18,7 @@ Object.assign(own, {
   },
   cheats: true, plugs: { id: 'loud', x: 41, y: 14, hits: 30, out: 59 },
   glide: [44, 60],
+  pace: { id: 'pace', speed: ANIM.pace.speed },
   moves: Object.fromEntries([['walk'], ['run'], ['flee', { hidden: true }], ['chase', { hidden: true }], ['carry'], ['sneak'], ['fly', { level: 2 }], ['glide', { hidden: true }], ['mine', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   foods: [{ id: 'bread', name: 'Bread', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'fish', name: 'Fish', eat: 'eat-fish', rarity: 'common' }].map(f => ({ ...f, skip: true })),
   things: [

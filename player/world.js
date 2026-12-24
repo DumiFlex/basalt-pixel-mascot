@@ -204,13 +204,13 @@ export class World {
         const p = new Pet(this, pack);
         this.pets.push(p);
         p.x = p.free(p.homeX());
-        p.react(this.state.state);
         if (this.last - this.born > 5000) setTimeout(() => this.greet(p), 2600);
       }
     for (const p of this.pets) {
       p.dressUp();
       if (!s.bubbles && !p.asking) p.hush();
     }
+    this.share();
     this.things.trim(s.things);
     if (!this.sounds.on) this.sounds.close();
     this.sync();
@@ -453,19 +453,29 @@ export class World {
   /* ---- what the host says ---- */
   onState(s) {
     this.state = s;
-    for (const p of this.pets) p.react(s.state);
+    this.share();
     this.sync();
   }
-  onMoment(kind) {
+  /* crew: how many of them it takes, when it isn't for everybody */
+  share() {
+    const { state, crew = Infinity } = this.state;
+    this.pets.forEach((p, i) => p.react(i < crew ? state : 'idle'));
+  }
+  /* chat: { id, name } when it happened in another chat than the open one */
+  onMoment(kind, chat) {
     const p = this.pets[0];
     this.steps = kind === 'tool' || kind === 'slip' ? this.steps + 1 : 0;
     if (!p) return;
     if (kind === 'tool' && this.steps <= TOOLS) this.earn(p, 'tool');
-    if (kind === 'failed') for (const q of this.pets) q.moment('failed');
+    if (kind === 'slip') p.wince();
+    if (chat?.name && this.settings.bubbles && (kind === 'done' || kind === 'failed'))
+      this.news(p, this.t(kind === 'done' ? 'doneIn' : 'failedIn', { name: chat.name }), '', '', () => this.onOpen(chat.id));
+    const all = chat ? [p] : this.pets; // for another chat not everybody stops what they do
+    if (kind === 'failed') for (const q of all) q.moment('failed');
     if (kind === 'done') {
       const news = this.settings.snacks ? this.snack(p) : '';
       for (const q of this.pets) {
-        q.moment('done', q === p ? news : '');
+        if (all.includes(q)) q.moment('done', q === p && !chat?.name ? news : '');
         this.count(q, 'done');
         this.earn(q, 'done');
       }
@@ -478,12 +488,12 @@ export class World {
   /* The first mascot asks for you, once for every question: after you pressed it, or have the chat open in front of you, that is enough. */
   ask() {
     const p = this.pets[0],
-      { waiting: w, here } = this.state;
+      { waiting: w, here, name } = this.state;
     if (w !== this.answered) this.answered = null;
     const due = !!w && !this.answered;
     for (const q of this.pets) if (q.asking && (q !== p || !due || q.asking !== w)) q.hush();
     if (due && p && !p.asking && !p.silent && !p.air && !p.scene)
-      p.say(this.t('needsYou'), () => this.answer(), here ? 5000 : 0, w);
+      p.say(name && !here ? this.t('needsYouIn', { name }) : this.t('needsYou'), () => this.answer(), here ? 5000 : 0, w);
   }
   answer() {
     const w = this.state.waiting;
@@ -570,8 +580,8 @@ export class World {
     this.store();
   }
   /* news waits for its turn, so nothing talks over anything */
-  news(p, text, tab = 'finds', pic = '') {
-    (p.queue ??= []).push([text, tab, pic]);
+  news(p, text, tab = 'finds', pic = '', act = null) {
+    (p.queue ??= []).push([text, tab, pic, act]);
     if (p.telling) return;
     p.telling = true;
     const next = () => {
@@ -585,7 +595,7 @@ export class World {
         setTimeout(next, 400);
         return;
       }
-      if (!p.asking) p.say(s[0], () => this.onPanel(p.id, s[1]), 5000, null, s[2]);
+      if (!p.asking) p.say(s[0], s[3] || (() => this.onPanel(p.id, s[1])), 5000, null, s[2]);
       setTimeout(next, 5300);
     };
     setTimeout(next, 700);

@@ -3,8 +3,8 @@
 Seven small mascots that live on OpenCode's message box, in the desktop app and in the terminal. They show what your sessions are doing: thinking, writing, using a tool, sending out helpers, waiting for you, done or failed. In between they wander about, bring you things, eat, grow, play together and have secrets to find.
 
 <p><img src="docs/app.png" width="800" alt="The desktop app: four mascots on the message box, and the panel with Cobble on his stage"></p>
-<p><img src="docs/terminal.png" width="800" alt="The terminal: Rollo on the message box after an answer"></p>
-<p><img src="docs/terminal-panel.png" width="800" alt="The terminal: the panel with Rollo on his stage, snacks and things to do"></p>
+<p><img src="docs/terminal.png" width="800" alt="The terminal: four mascots on the message box after an answer"></p>
+<p><img src="docs/terminal-panel.png" width="800" alt="The terminal: the panel with Cobble on his stage, portraits, snacks and things to do"></p>
 
 ## Install
 
@@ -26,7 +26,10 @@ It needs OpenCode 2.6 or newer. The desktop app asks once whether to enable the 
 
 ## In the terminal
 
-- They are drawn with block characters, so any terminal with 24-bit colour will do. Small is the usual size. Large is twice as big and shows every pixel, for a large window.
+- Where the terminal can show pictures, they are pictures: every pixel, small and sharp, and the panel looks like the one of the app. That takes Kitty's or Sixel graphics, which Kitty, Ghostty, WezTerm, foot and Windows Terminal (1.22 or newer) have, for example.
+- Anywhere else, and inside tmux, they are drawn with block characters, so any terminal with 24-bit colour will do. Settings › Drawn as has finer ones, if your font knows them (Cascadia Code does since 2404.23).
+- Small is the usual size. Large is twice as big, for a large window.
+- In pictures, they step aside while one of OpenCode's own windows is open.
 - There is no sound.
 - The pointer needs a terminal that passes it on. Without one, `/mascots` still does everything.
 

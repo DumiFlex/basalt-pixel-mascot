@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { beat } from '../opencode/server.mjs';
 import { createSheet, quarters } from '../opencode/src/blocks.js';
+import { held, stamp } from '../opencode/src/cut.js';
 import { png } from '../opencode/src/png.js';
 import { createSignals } from '../opencode/src/signals.js';
 
@@ -20,11 +21,63 @@ test('a cell of quarters keeps the two colours that come closest', () => {
   const [char, over, under] = quarters([RED, BLUE, RED, BLUE, RED, BLUE, RED, BLUE], NIGHT);
   assert.deepEqual([char, over, under], ['▌', RED, BLUE]);
 });
+test('fine blocks show all eight pixels of a cell', () => {
+  const cell = bits =>
+      quarters(
+        [0, 1, 2, 3, 4, 5, 6, 7].map(i => (bits & (1 << i) ? RED : 0)),
+        NIGHT,
+        true,
+      ),
+    code = bits => cell(bits)[0].codePointAt(0);
+  assert.equal(cell(0), null);
+  assert.deepEqual(cell(255), ['█', RED, 0]);
+  /* the first and the last of the octants, and some that Unicode had before */
+  assert.deepEqual([4, 6, 7, 8, 254].map(code), [0x1cd00, 0x1cd01, 0x1cd02, 0x1cd03, 0x1cde5]);
+  assert.deepEqual(
+    [5, 15, 85, 192, 3].map(code),
+    ['▘', '▀', '▌', '▂', '🮂'].map(c => c.codePointAt(0)),
+  );
+  assert.equal(new Set(Array.from({ length: 254 }, (_, i) => code(i + 1))).size, 254);
+});
+test('a picture takes only the cells that hold something', () => {
+  /* a cell is 10 by 20, a pixel 5 by 5: 2 by 4 of them in a cell */
+  const w = 12,
+    px = new Uint32Array(w * 8),
+    at = (x, y) => (px[y * w + x] = RED);
+  at(0, 0);
+  at(0, 5);
+  at(9, 7);
+  assert.deepEqual(held({ w, h: 8, px }, 5, [10, 20]), [
+    [0, 0, 1, 2],
+    [4, 1, 1, 1],
+  ]);
+  assert.deepEqual(held({ w, h: 8, px }, 5, [10, 20], 15)[0], [0, 0, 1, 1], 'it starts further down');
+  at(2, 5);
+  at(6, 5);
+  assert.deepEqual(
+    held({ w, h: 8, px }, 5, [10, 20]).map(q => q[2]),
+    [1, 5],
+    'one free cell in between is taken along, and never one of the next row',
+  );
+});
+test('a picture is enlarged, and half steps are mixed', () => {
+  const on = { w: 4, h: 4, px: new Uint32Array(16).fill(NIGHT) };
+  stamp(on, { w: 1, h: 2, px: [RED, 0] }, 1, 1, 2);
+  assert.deepEqual(
+    [...on.px].map(v => +(v === RED)),
+    [0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0],
+  );
+  const half = { w: 3, h: 1, px: new Uint32Array(3).fill(NIGHT) };
+  stamp(half, { w: 2, h: 1, px: ['red', 0] }, 0, 0, 1.5, () => RED);
+  assert.equal(half.px[0], RED);
+  assert.equal(half.px[2], NIGHT);
+  assert.ok(half.px[1] !== RED && half.px[1] !== NIGHT);
+});
 test('a sheet in halves and in quarters', () => {
   for (const small of [false, true]) {
     const sheet = createSheet({ straight: () => true, turned: () => null, ink: () => RED }),
       cells = [];
-    sheet.clear(3, 2, small);
+    sheet.clear(3, 2, small ? [2, 4] : [1, 2]);
     const empty = sheet.sum();
     sheet.stamp({ w: small ? 2 : 1, px: Array(small ? 8 : 2).fill(BLUE) }, 0, 0);
     assert.notEqual(sheet.sum(), empty);

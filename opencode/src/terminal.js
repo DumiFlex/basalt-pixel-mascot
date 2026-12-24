@@ -1,4 +1,5 @@
-/* The mascots in OpenCode's terminal. The whole player runs here, in the terminal's own process, and is drawn in half blocks.
+/* The mascots in OpenCode's terminal. The whole player runs here, in the terminal's own process, and is drawn as real pictures (pixels.js), or in
+   blocks where the terminal can't show any (blocks.js).
 
    They live on the message box. A plugin can put something next to it (a slot), and from there the drawing finds out where
    the box is. It is drawn where that something stands in the row of things, so lists and windows that open lie over it. */
@@ -8,11 +9,13 @@ import { createSheet } from './blocks.js';
 import { player as load } from './load.js';
 import { createSignals } from './signals.js';
 import { painter } from './paint.js';
+import { createPixels } from './pixels.js';
 import { createPanel } from './terminal-panel.js';
 
 const TALL = { small: 16, large: 28 }, // rows over the message box
   BEAT = 40, // ms from one look at them to the next
-  REST = 120; // and while nothing moves
+  REST = 120, // and while nothing moves
+  FINE = /kitty|ghostty|foot/i; // these draw all eight parts of a cell themselves, whatever the font
 
 export default Plugin.define({
   id: 'pixel-mascots',
@@ -20,7 +23,10 @@ export default Plugin.define({
     const player = load(),
       { renderer } = ctx,
       sheet = createSheet(player),
-      [stored, store] = ctx.storage.store('mascots', { initial: { save: null, settings: null, greeted: false, large: false } }),
+      pixels = createPixels(ctx),
+      [stored, store] = ctx.storage.store('mascots', {
+        initial: { save: null, settings: null, greeted: false, large: false, blocks: 'auto' },
+      }),
       copy = v => (v ? JSON.parse(JSON.stringify(v)) : undefined);
     let hosts = [], // what stands next to the message box, the newest last
       saved = null,
@@ -28,13 +34,24 @@ export default Plugin.define({
       focused = true,
       last = '',
       place = null, // where the message box is: x, y, w in cells
+      pieces = [], // the pictures over it
       timer = null,
       gone = false;
 
-    /* pixels in a cell, and how high the world is */
-    const CW = () => (stored.large ? 1 : 2),
+    /* 'pictures', or blocks: 'fine' ones for eight pixels in a cell, 'plain' ones for four quarters */
+    const look = () => {
+      if (stored.blocks === 'fine' || stored.blocks === 'plain') return stored.blocks;
+      if (pixels.ready) return 'pictures';
+      return FINE.test(`${renderer.capabilities?.terminal?.name} ${process.env.TERM} ${process.env.TERM_PROGRAM}`)
+        ? 'fine'
+        : 'plain';
+    };
+    /* how large a drawn pixel is on the screen, in a picture */
+    const scale = () => Math.max(1, Math.round(pixels.cell()[1] / (stored.large ? 2.5 : 5)));
+    /* drawn pixels in a cell, across and down, and how high the world is */
+    const grain = () => (look() === 'pictures' ? pixels.cell().map(x => x / scale()) : stored.large ? [1, 2] : [2, 4]),
       rows = () => TALL[stored.large ? 'large' : 'small'],
-      letters = () => ({ w: CW(), h: 2 * CW(), most: 30 });
+      letters = () => ({ w: grain()[0], h: grain()[1], most: 30 });
     const stage = player.createStage({
       packs: player.packs,
       key: 'opencode-pixel-mascots',
@@ -57,11 +74,10 @@ export default Plugin.define({
       ctx,
       player,
       stage,
-      large: () => !!stored.large,
-      setLarge: async v => {
-        await store(d => void (d.large = v));
-        stage.letters(letters());
-      },
+      pixels,
+      look,
+      own: () => ({ large: !!stored.large, blocks: stored.blocks || 'auto' }),
+      setOwn: change => store(d => void Object.assign(d, change)),
     });
 
     /* ---- what OpenCode is doing ---- */
@@ -106,7 +122,12 @@ export default Plugin.define({
         renderAfter(buf) {
           if (box !== hosts.at(-1)) return;
           place = find(box);
-          if (place) sheet.show(...painter(buf, place.x, place.y - rows()), behind());
+          if (!place) return;
+          const [cell, text] = painter(buf, place.x, place.y - rows());
+          if (look() === 'pictures') {
+            pixels.show(buf, pieces, place.x, place.y - rows());
+            if (!covered()) sheet.words(text);
+          } else sheet.show(cell, text, behind(), look() === 'fine');
         },
       });
       box.grips = [];
@@ -136,7 +157,7 @@ export default Plugin.define({
     /* ---- the pointer: something clear lies over each mascot and moves along ---- */
     let held = null;
     const point = (type, e, button = 0) =>
-      place && stage.point(type, (e.x - place.x + 0.5) * CW(), (e.y - place.y + rows() + 0.5) * 2 * CW(), button);
+      place && stage.point(type, (e.x - place.x + 0.5) * grain()[0], (e.y - place.y + rows() + 0.5) * grain()[1], button);
     const grip = box => {
       const g = new BoxRenderable(renderer, {
         position: 'absolute',
@@ -164,8 +185,7 @@ export default Plugin.define({
     };
     const lay = box => {
       const l = player.hits(),
-        w = CW(),
-        h = 2 * w;
+        [w, h] = grain();
       l.forEach((q, i) => {
         const g = box.grips[i] || grip(box),
           [x, y] = q.dots ? sheet.dots({ x: q.x + 4, y: q.y + 4, size: q.w - 8 }) : [Math.floor(q.x / w), Math.floor(q.y / h)];
@@ -178,6 +198,16 @@ export default Plugin.define({
       box.grips.slice(l.length).forEach(g => (g.visible = false));
     };
 
+    /* A window of OpenCode's own darkens everything behind it, but not a picture, which leaves a hole. So they wait */
+    const covered = () => ctx.keymap.mode.current() === 'modal';
+    /* they stand on the lower edge, so what is left over is at the top */
+    const cut = () =>
+      pixels.cut(
+        sheet.painted,
+        scale(),
+        Math.round(rows() * pixels.cell()[1] - sheet.painted.h * scale()),
+        pixels.under(place.x, place.y - rows(), place.w, rows(), behind()),
+      );
     const beat = () => {
       const t0 = performance.now();
       hosts = hosts.filter(b => !b.isDestroyed);
@@ -186,10 +216,13 @@ export default Plugin.define({
       if (box && !place) box.requestRender();
       if (box && place?.w > 10) {
         stage.state(signals.read());
-        const list = stage.beat({ width: place.w * CW(), height: rows() * 2 * CW(), focused });
-        sheet.clear(place.w, rows(), !stored.large);
+        const size = grain();
+        stage.letters(letters());
+        const list = stage.beat({ width: Math.floor(place.w * size[0]), height: Math.floor(rows() * size[1]), focused });
+        sheet.clear(place.w, rows(), size);
         sheet.scene(list);
-        const looks = `${sheet.sum()} ${place.x} ${place.y}`;
+        pieces = look() === 'pictures' && !covered() ? cut() : [];
+        const looks = `${sheet.sum()} ${place.x} ${place.y} ${look()} ${pieces.map(q => [q.x, q.y, q.key])}`;
         moves = looks !== last;
         last = looks;
         lay(box);
@@ -242,6 +275,7 @@ export default Plugin.define({
       for (const end of ends) end?.();
       for (const b of hosts) b.isDestroyed || b.destroy();
       stage.stop();
+      pixels.stop();
     };
   },
 });

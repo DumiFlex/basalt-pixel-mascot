@@ -1165,6 +1165,9 @@ export class Pet {
     const was = this.status;
     if (status === was) return;
     this.status = status;
+    if (status === 'tool') this.tooled = true;
+    this.turned = now() + Math.random() * 450; // not all of them at the same instant
+    if (was === 'idle') this.alert = this === this.world.pets[0];
     if (this.held || ((this.busy === 'moment' || this.busy === 'secret') && status !== 'waiting')) return;
     if (status === 'idle') {
       if (this.busy === 'work')
@@ -1173,18 +1176,86 @@ export class Pet {
         });
       return;
     }
-    if (this.busy !== 'work' || status === 'waiting' || was === 'waiting') this.go(() => this.work(), 'work'); // otherwise the loop below picks it up after this round
+    if (this.busy === 'work' && status !== 'waiting' && was !== 'waiting') return; // see turnTo
+    if (this.busy === 'act' && was !== 'idle' && status !== 'waiting') return; // a step out of the way: it works on after that
+    this.go(() => this.work(), 'work');
+  }
+  /* what it should be seen doing. Many tool calls are over in a blink, and still each of them happened */
+  get doing() {
+    return this.tooled && ['thinking', 'writing'].includes(this.status) ? 'tool' : this.status;
+  }
+  /* The host is on to something else: this round ends early, when there was time to see what it is and what it has in its
+     hand is put away */
+  turnTo(t) {
+    const r = this.round;
+    if (this.busy !== 'work' || !r || r.state === this.doing || t < r.until || t < this.turned + 250) return;
+    this.round = null;
+    if (r.pacing) {
+      if (this.way) this.way.x = this.x;
+    } else if (!this.player.finish()) this.player.settle(true);
+  }
+  /* up and down, as far as there is room for it. False when there isn't */
+  async pace() {
+    const { world: w, ground: s, pack: P } = this,
+      [a, b] = this.range(s),
+      far = this.half * 3,
+      ends = [-1, 1].map(d => {
+        let x = this.x;
+        for (let q = x + d * 12; q >= a && q <= b && Math.abs(q - this.x) <= far; q += d * 12) {
+          if (w.covers(this, q, s) || w.crowded(this, q, s)) break;
+          x = q;
+        }
+        return x;
+      });
+    if (w.still || this.roof || ends[1] - ends[0] < this.half * 1.5) return false;
+    const round = this.round;
+    round.pacing = true;
+    this.seen('pace');
+    let i = ends[1] - this.x > this.x - ends[0] ? 1 : 0;
+    for (let n = 0; n < 3 && this.round === round; n++, i = 1 - i) {
+      await this.stride(clamp(ends[i], ...this.range()), P.pace);
+      if (this.round !== round) break;
+      this.loop(this.pick('quiet'));
+      await this.wait(350);
+    }
+    return true;
+  }
+  /* a short look, a start: what its `watches` say for it */
+  async glance(what) {
+    const id = this.pack.watches?.[what]?.[0];
+    if (id && this.pack.anims[id] && !this.roof)
+      await this.play(id, { rate: clamp(this.pack.total(id) / this.pack.fps(id) / 1.6, 1, 2.4) });
+  }
+  /* a tool said no */
+  wince() {
+    if (this.busy !== 'work' || this.air || now() < (this.winced || 0) || !this.pack.watches?.ouch) return;
+    this.winced = now() + 8000;
+    this.go(() => this.glance('ouch'));
   }
   async work() {
+    if (this.alert) {
+      this.alert = false;
+      if (this.status !== 'waiting') await this.glance('notice');
+    }
     for (let last = ''; this.status !== 'idle';) {
-      const now_ = this.status;
+      const now_ = this.doing;
+      if (now_ === 'tool') this.tooled = false;
       if (!this.has(now_)) await this.down();
       if (now_ === 'subagents' && last !== now_) await this.act('calling');
       last = now_;
-      const id = this.pick(now_),
-        P = this.pack,
+      const P = this.pack,
+        id = this.pick(now_),
         once = P.total(id) / P.fps(id),
         each = (P.total(id) - P.intro(id) - P.outro(id)) / P.fps(id);
+      this.round = { state: now_, until: now() + Math.max(1600, (P.intro(id) / P.fps(id)) * 1000 + 1200) };
+      if (id === 'pace' && P.pace) {
+        if (!(await this.pace()))
+          await this.play(
+            P.states[now_].find(x => x !== id),
+            { cycles: 2 },
+          );
+        continue;
+      }
       this.inwards(id);
       await this.play(id, { cycles: P.anims[id].once ? 1 : Math.max(1, Math.round((5 - once) / each) + 1) });
     }
@@ -1196,7 +1267,12 @@ export class Pet {
     }
   } // on with the work after a pause
   moment(kind, news) {
-    if (this.held || this.air || !this.pack.states[kind]) return;
+    if (!this.pack.states[kind]) return;
+    if (this.held || this.air) {
+      this.owed = { kind, news, till: now() + 8000 }; // in the middle of a jump: as soon as it stands
+      return;
+    }
+    this.owed = null;
     this.go(async () => {
       if (!this.has(kind)) await this.down();
       await this.act(kind);
@@ -1212,6 +1288,12 @@ export class Pet {
     const w = this.world,
       s = w.settings;
     if (this.held || this.air || w.water?.has(this)) return;
+    if (this.owed && !['drop', 'thrown'].includes(this.busy)) {
+      const { kind, news, till } = this.owed;
+      this.owed = null;
+      if (t < till) return this.moment(kind, news);
+    }
+    this.turnTo(t);
     /* What it stands on isn't there any more: another page, a panel that closed. A story ends for that as well, but only
        when it is really gone and not just being drawn again */
     const there = w.surface(this.on),
