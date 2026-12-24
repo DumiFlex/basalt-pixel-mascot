@@ -6,7 +6,7 @@
      { secrets: 3 | 'half' | 'all' } that many secrets found
      { secretsOf: ['a', 'b'] }       these secrets found
      { level: 5 | 'max' }  { days: 7 }  { wear: 'all' } */
-import { MAX_LEVEL, levelOf } from './rules.js';
+import { called, MAX_LEVEL, levelOf } from './rules.js';
 
 /* Every mascot has these; a pack adds its own. */
 const common = pack => [
@@ -81,13 +81,20 @@ export function collect(pack, own) {
   return fresh;
 }
 /* for a list on screen */
+const named = (pack, own, x) =>
+  Object.fromEntries(['name', 'hint', 'how'].filter(k => x[k]).map(k => [k, called(x[k], pack.name, own.name || pack.name)]));
 export const secretsOf = (pack, own) =>
-  pack.secrets.map(s => ({ ...s, found: own.secrets.includes(s.id), locked: (s.level || 1) > levelOf(own.xp) }));
+  pack.secrets.map(s => ({
+    ...s,
+    ...named(pack, own, s),
+    found: own.secrets.includes(s.id),
+    locked: (s.level || 1) > levelOf(own.xp),
+  }));
 export const achievementsOf = (pack, own) =>
   pack.achievements.map(a => {
     const [n, of] = reach(pack, own, a.when),
       got = own.badges.includes(a.id);
-    return { ...a, got, n: got ? of : n, of };
+    return { ...a, ...named(pack, own, a), got, n: got ? of : n, of };
   });
 /* the animations an achievement counts, so nothing else has to be written down */
 export const watched = pack =>

@@ -12,7 +12,9 @@ import { ROUND } from './band.js';
 import { cheater, referee, sulks } from './referee.js';
 import { sings } from './band.js';
 import { carolFor } from './carol.js';
-import { carried } from './order.js';
+import { holds } from './hands.js';
+import { PAIL, pail } from './pail.js';
+import { carried, wide } from './order.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -131,20 +133,6 @@ const SNOWY = pic(44, 23, (x, y) => {
   if (y < top) return null;
   return y < top + 1 ? '#7d9cc4' : y < top + 4 ? '#ffffff' : (x + y) % 9 === 0 ? '#c9dcf0' : y > 18 ? '#b9cfe8' : '#e8f1fb';
 });
-const BUCKET = sketch(
-  { k: INK, a: '#c3ccd8', b: '#8b97a8', c: '#667184', w: '#6cc4ec', l: '#c8ecff' },
-  '..kkkkkkkkk..',
-  '.k.........k.',
-  'k...........k',
-  'kkkkkkkkkkkkk',
-  'kwlwwwwwlwwwk',
-  'kaabbbbbbbcck',
-  'kaabbbbbbbcck',
-  '.kabbbbbbcck.',
-  '.kaabbbbbcck.',
-  '..kabbbbcck..',
-  '..kkkkkkkkk..',
-);
 const CAMERA = sketch(
   { k: INK, a: '#4a4560', b: '#6b6588', l: '#9fdcff', w: '#ffffff', r: '#ff5f6d', o: WOOD[1] },
   '....kkkkk......',
@@ -301,40 +289,87 @@ export const crown = p => {
   return h ? { x: h.dx, y: h.dy } : { x: 0, y: p.pack.body.h };
 };
 
-/* A column of water out of the top of somebody, `H` drawn pixels high at level 1. It stands on him wherever he is */
+/* A tall jet out of the blowhole, `blow` in the pack: water like in his own drawings, narrow where it leaves him behind the
+   edge of his back, wider and foaming where it tips over. level 0 to 1 is how much of its H pixels it reaches */
+/* what he does under it: his shower, without the small jet of his own */
+export const spouts = p => (p.pack.anims.shower ? p.loop('shower', { dry: 1 }) : p.loop(p.pick('party')));
+const WATER = { edge: '#2a63b8', dark: '#4aa8f0', mid: '#8fd6ff', light: '#ffffff' };
 export const jet = (s, p, H) => {
   const u = s.u,
-    W = 18;
+    W = 41,
+    M = W >> 1,
+    CAP = 6;
   H = Math.round(H);
-  let frame = 0;
-  const water = () =>
-    pic(W, 80, (x, y) => {
-      const e = Math.min(x, W - 1 - x);
-      if (y < 5) return e >= 3 - y ? (y === 0 || e === 3 - y ? '#ffffff' : (x + frame) % 4 ? '#c8ecff' : '#ffffff') : null;
-      if (e < 4) return y < 9 && e > y - 6 ? '#8fd4f5' : null;
-      return e === 4 ? '#4a8fe0' : (y + frame * 3 + x * 2) % 9 < 3 ? '#c8ecff' : '#6cc4ec';
+  const T = H + CAP + 12;
+  let frame = 0,
+    last = '';
+  const draw = h => {
+    const px = new Array(W * T).fill(null),
+      top = T - 1 - h,
+      set = (x, y, c) => {
+        if (x >= 0 && x < W && y >= 0 && y < T) px[y * W + x] = c;
+      },
+      /* it leans a little this way and that, more so further up */
+      mid = j => M + Math.sin(j * 0.11 - frame * 0.42) * 1.6 * Math.min(1, j / 24);
+    for (let j = 0; j <= h; j++) {
+      const c = mid(j),
+        r = 1.6 + 2 * (j / H) + 0.6 * Math.sin(j * 0.6 - frame * 1.5),
+        [a, b] = [Math.round(c - r), Math.round(c + r)],
+        run = (((j - frame * 2) % 11) + 11) % 11; // streaks that shoot up in it
+      for (let x = a; x <= b; x++)
+        set(x, T - 1 - j, x === b ? WATER.dark : x === Math.round(c) - 1 && run < 6 ? WATER.light : WATER.mid);
+    }
+    /* the head: it wells up in the middle and curls over on both sides, in lumps that never stay the same */
+    const k = Math.min(1, h / 14),
+      c = Math.round(mid(h)),
+      R = 13 * k;
+    if (k > 0.2)
+      for (let x = -Math.floor(R); x <= R; x++) {
+        const e = Math.abs(x) / R,
+          lump = Math.sin(x * 0.9 + frame * 0.8) * 0.8 + Math.sin(x * 0.45 - frame * 0.5) * 0.7,
+          a = Math.round(top + (e * e * 8 - CAP) * k - lump),
+          b = Math.round(top + (e < 0.35 ? 3 : 5 + 5 * Math.sin((e - 0.35) * 3.4) + Math.sin(x * 1.7 + frame) * 1.2) * k);
+        for (let y = a; y <= b; y++)
+          set(c + x, y, y < a + 2 + (lump > 0.5 ? 1 : 0) ? WATER.light : y >= b - 1 ? WATER.dark : WATER.mid);
+      }
+    /* and a dark line around all of it, as everything here has */
+    const out = px.slice();
+    px.forEach((v, i) => {
+      if (v) return;
+      const x = i % W;
+      if ((x && px[i - 1]) || (x < W - 1 && px[i + 1]) || px[i - W] || px[i + W]) out[i] = WATER.edge;
     });
-  const col = s.prop(water(), p.x, p.y, 'pxm-front'),
-    foot = () => p.y - back(p) * 0.92,
-    it = { level: 0, foot, top: () => foot() - it.level * H * u, away: () => ((it.level = 0), col.away(0)) };
-  s.every(90, () => {
-    frame++;
-    paint(col.el, W, 80, water().px);
-  });
+    return out;
+  };
+  const [bx, by] = p.pack.blow || [0, (back(p) * 0.92) / p.cell],
+    middle = () => p.x + p.dir * bx * p.cell,
+    foot = () => p.y - by * p.cell,
+    col = s.prop({ w: W, h: T, px: draw(0) }, p.x, p.y, '', { of: p, behind: true }),
+    it = { level: 0, middle, foot, top: () => foot() - it.level * H * u, away: () => ((it.level = 0), col.away(0)) };
+  s.every(80, () => frame++);
   s.tick(() => {
-    col.at(p.x, foot(), 80 * u - it.level * H * u);
+    const h = Math.round(it.level * H),
+      key = `${h} ${frame}`;
+    col.el.style.visibility = h < 2 ? 'hidden' : '';
+    if (key !== last && h > 1) paint(col.el, W, T, draw(h));
+    last = key;
+    col.at(middle(), foot());
     return true;
   });
-  s.every(160, () => {
+  /* what tips over comes down on both sides of him */
+  let d = 1;
+  s.every(70, () => {
     if (it.level < 0.05) return;
-    const d = one([-1, 1]);
-    s.bit(p.x + d * 7 * u, it.top() + 3 * u, {
-      color: one(['#6cc4ec', '#c8ecff']),
-      size: 2 * u,
-      ms: 620,
+    d = -d;
+    const y = it.top();
+    s.bit(middle() + d * rnd(7, 10) * u, y + rnd(0, 5) * u, {
+      color: one([WATER.dark, WATER.mid, WATER.light]),
+      size: one([1, 2, 2]) * u,
+      ms: 520 + it.level * 260,
       to: [
-        [d * 10 * u, -5 * u],
-        [d * 18 * u, (it.level * H + 14) * u, 0.2],
+        [d * rnd(3, 6) * u, rnd(2, 6) * u],
+        [d * rnd(6, 12) * u, (p.y - y) * 0.45],
+        [d * rnd(8, 17) * u, p.y - y - 4 * u, 0.4],
       ],
     });
   });
@@ -366,16 +401,16 @@ export const PLAYS = {
           for (const o of l) if (o !== g) o.do(x => (face(x, p.x), x.loop(x.pick(state))));
         };
         cheer('quiet');
-        p.loop(p.pack.anims.shower ? 'shower' : p.pick('party'));
+        spouts(p);
         let up = false,
           off = false;
         const ride = g.do(async x => {
-          await hop(x, p.x, () => top() + u, 46 * u);
+          await hop(x, water.middle(), () => top() + u, 46 * u);
           up = true;
           if (tough(x)) splash(s, p.x, foot(), 10);
           x.loop(x.pick('scared'));
           await x.every(() => {
-            x.x = p.x + Math.sin(now() / 260) * 3 * u * water.level;
+            x.x = water.middle() + Math.sin(now() / 260) * 3 * u * water.level;
             x.y = top() + u + Math.sin(now() / 130) * 1.5 * u * water.level;
             return off;
           });
@@ -660,9 +695,10 @@ export const PLAYS = {
       const [a, b] = p.range(),
         side = q.x - a > b - q.x ? -1 : 1, // where he will be, seen from the snack
         food = one(q.pack.foods),
-        picture = q.pack.thing(food.id);
+        picture = q.pack.thing(food.id),
+        own = !!q.pack.hands?.items[food.id] && !!q.pack.states.take;
       if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
-      const x0 = clamp(q.x + side * (q.half + (picture.w / 2 + 4) * u), a, b),
+      const x0 = own ? q.x + side * q.lays : clamp(q.x + side * (q.half + (picture.w / 2 + 4) * u), a, b),
         y0 = s.ground.y;
       const free = p.room(clamp(x0 + side * rnd(120, 190) * u, a, b)),
         from = (free - x0) * side > 80 * u ? free : clamp(x0 + side * 150 * u, a, b);
@@ -674,16 +710,29 @@ export const PLAYS = {
       p.dir = -side;
       const it = s.prop(picture, x0, y0 - 90 * u, 'pxm-front');
       await s.carry(420, t => it.at(x0, y0 - 90 * u * (1 - t * t)));
-      g.do(async x => {
-        await x.act('tap', { rate: 1.3 });
-        x.loop(x.pick('quiet'));
+      const enjoys = g.do(async x => {
+        if (!own) {
+          await x.act('tap', { rate: 1.3 });
+          x.loop(x.pick('quiet'));
+          return;
+        }
+        /* it picks it up itself, and is so happy with it */
+        it.el.style.visibility = 'hidden';
+        await x.act('take', { item: food.id, dir: side });
+        x.item = food.id;
+        x.loop(x.pack.moves.carry.id, { item: food.id, rate: 0.5 });
+        s.says(x, 'Yum!', 1300);
+        const y = x.y;
+        for (let i = 0; i < 2; i++) await x.over(300, t => (x.y = y - 9 * u * hill(t)));
+        x.y = y;
+        await x.wait(700);
       });
       p.loop(p.pick('quiet'));
-      await s.wait(1700);
+      await s._(enjoys);
       p.loop(T.open);
       await s.wait(420);
       const mouth = () => [p.x + p.dir * T.at[0] * p.cell, p.y - T.at[1] * p.cell],
-        goal = [x0, y0 - (picture.h / 2) * u];
+        goal = own ? holds(q) : [x0, y0 - (picture.h / 2) * u];
       let out = 0,
         full = false;
       s.line(
@@ -698,6 +747,9 @@ export const PLAYS = {
       );
       await s.carry(170, t => (out = t));
       full = true;
+      it.el.style.visibility = '';
+      q.item = null;
+      if (own) g.do(x => x.loop(x.pick('scared')));
       await s.carry(300, t => {
         out = 1 - t;
         const [mx, my] = mouth();
@@ -706,7 +758,8 @@ export const PLAYS = {
       out = -1;
       it.away(0);
       const wonders = g.do(async x => {
-        await x.act('scared', { rate: 1.4 });
+        if (!own) await x.act('scared', { rate: 1.4 });
+        s.says(x, '…?', 1300);
         for (const d of [-side, side, -side]) {
           x.dir = d;
           x.loop(x.pick('thinking'));
@@ -742,7 +795,9 @@ export const PLAYS = {
         side = p.x < q.x ? -1 : 1,
         /* room on both sides of him */
         x0 = clamp(q.x, a + 70 * u, Math.max(a + 70 * u, b - 70 * u));
-      const near = p.nearer < 0 ? -1 : 1, // where he will come from
+      /* where he will come from: the nearer side. Somebody with a stick in the other hand comes with the bucket in front */
+      const hand = dir => Math.sign(holds({ pack: p.pack, dir, x: 0, y: 0, cell: 1 })[0]),
+        near = p.pack.turn === 'dir' && hand(1) === hand(-1) ? -hand(1) : p.nearer < 0 ? -1 : 1,
         sits = row([q, ...rest.map(g => g.pet)], x0, -near, near < 0 ? b - x0 : x0 - a);
       let wet = false,
         lies = false,
@@ -794,29 +849,63 @@ export const PLAYS = {
       await s.walk(near < 0 ? a : b, 'run');
       await s.duck();
       await s.wait(600);
-      const it = held(s, BUCKET, p, 0.5);
+      /* it hangs from his mouth or his hand, in his own drawing. One a mascot of yours has is only in front of it */
+      const own = pail(p),
+        it = own ? null : held(s, PAIL, p, 0.5),
+        tip = (a, full) => p.loop(p.pack.moves.carry.id, { item: (p.item = pail(p, a, full)), rate: 0.01 });
+      p.item = own || null;
       await s._(until(p, () => lies || !bad.here, 8000));
       await s.rise();
-      const at = clamp(x0 + (p.x < x0 ? -1 : 1) * (q.half + p.half + 8 * u), a, b),
+      const at = clamp(
+          x0 + (p.x < x0 ? -1 : 1) * (own ? wide(q) + Math.abs(holds(p)[0] - p.x) + 10 * u : q.half + p.half + 8 * u),
+          a,
+          b,
+        ),
         d = Math.sign(x0 - at) || 1;
-      await s.walk(clamp(at - d * 40 * u, a, b));
-      await s._(p.stride(at, p.pack.moves.sneak || { ...p.pack.moves.walk, rate: 0.6 }));
+      const close = clamp(at - d * 40 * u, a, b);
+      await (own ? s._(p.stride(close, p.pack.moves.carry)) : s.walk(close));
+      await s._(
+        p.stride(at, own ? { ...p.pack.moves.carry, rate: 0.5 } : p.pack.moves.sneak || { ...p.pack.moves.walk, rate: 0.6 }),
+      );
       p.dir = d;
-      p.loop(p.idle());
+      if (own) tip(0, true);
+      else p.loop(p.idle());
       await s.wait(900);
-      it.dy = z => z.high * 0.9 + it.h * 0.4;
-      await s.carry(260, t => {
-        it.tilt = d * 1.9 * ease(t);
-      });
-      const [bx, by] = [p.x + d * p.reach * 0.9, p.y - p.high];
-      for (let i = 0; i < 34; i++)
+      if (own) {
+        /* it swings back, and then all of it goes over the one asleep */
+        s.sound('creak', { x: p.x, loud: 0.5 });
+        for (const a of [-0.3, -0.6, -0.8]) {
+          tip(a, true);
+          await s.wait(110);
+        }
+        await s.wait(260);
+        s.sound('whoosh', { x: p.x });
+        for (const a of [-0.2, 0.5]) {
+          tip(a, true);
+          await s.wait(50);
+        }
+        tip(1.2, true);
+      } else {
+        it.dy = z => z.high * 0.9 + it.h * 0.4;
+        await s.carry(260, t => {
+          it.tilt = d * 1.9 * ease(t);
+        });
+      }
+      const [hx, hy] = own ? holds(p) : [p.x + d * p.reach * 0.9, p.y - p.high],
+        [bx, by] = own ? [hx + d * 7 * p.cell, hy + 6 * p.cell] : [hx, hy],
+        over = own ? Math.min(-10 * u, s.ground.y - q.high - 14 * u - by) : 0; // in a bow, so it comes down on top
+      for (let i = 0; i < 60; i++)
         s.bit(bx + rnd(-3, 3) * u, by, {
           color: one(['#6cc4ec', '#c8ecff', '#4a8fe0']),
           size: rnd(2, 4) * u,
-          delay: i * 8,
+          delay: i * 5,
           ms: 460,
-          to: [[q.x - bx + rnd(-16, 16) * u, s.ground.y - by - rnd(0, 24) * u, 0.8]],
+          to: [
+            ...(own ? [[(q.x - bx) * rnd(0.45, 0.6), over + rnd(-4, 9) * u, 1]] : []),
+            [q.x - bx + rnd(-16, 16) * u, s.ground.y - by - rnd(0, 24) * u, 0.8],
+          ],
         });
+      if (own) s.wait(130).then(() => tip(1.9, false));
       await s.wait(330);
       wet = true;
       s.sound('splash', { x: q.x, loud: 1 });
@@ -832,12 +921,33 @@ export const PLAYS = {
       });
       for (const g of rest) g.do(x => x.act('tickle').then(() => x.loop(x.pick('party'))));
       await s.wait(500);
-      await s.carry(240, t => (it.tilt = d * 1.9 * (1 - ease(t))));
-      it.dy = null;
+      let left = null;
+      if (own) {
+        for (const a of [1.2, 0.5, 0]) {
+          tip(a, false);
+          await s.wait(70);
+        }
+        /* down with it, his mouth is needed for laughing */
+        const empty = p.item;
+        p.item = null;
+        await s.play(p.pick('give'), { item: empty, dir: d, had: true, steady: true });
+        left = s.prop(PAIL, p.x + d * p.lays, s.ground.y);
+      } else {
+        await s.carry(240, t => (it.tilt = d * 1.9 * (1 - ease(t))));
+        it.dy = null;
+      }
       p.loop(p.pick('party'));
-      await s.wait(2600);
-      it.away();
-      s.burst(p.x + p.dir * p.reach * 0.75, p.y - p.high * 0.4, ['#ffffff', '#cfc8d4'], 8, 24 * u, 3 * u);
+      await s.wait(own ? 1500 : 2600);
+      if (own) left.away(0);
+      else it.away();
+      s.burst(
+        p.x + d * (own ? p.lays : p.reach * 0.75),
+        own ? s.ground.y - 6 * u : p.y - p.high * 0.4,
+        ['#ffffff', '#cfc8d4'],
+        8,
+        24 * u,
+        3 * u,
+      );
       await s._(victim);
       T.even(q);
       for (const x of [p, ...rest.map(g => g.pet)]) s.world.count(x, 'revenge');
@@ -897,16 +1007,7 @@ export const PLAYS = {
       for (const g of l) if (!hiders.includes(g)) g.do(x => (face(x, p.x), x.loop(x.pick('quiet'))));
       /* it counts to ten, and on for as long as somebody is still on the way */
       for (let i = 1; i <= 10 || (i <= 30 && hiders.some(g => g.here && !hidden.has(g))); i++) {
-        s.bit(p.x, p.y - p.high - 6 * u, {
-          text: String(i),
-          color: '#ffd45e',
-          size: 26,
-          ms: 800,
-          to: [
-            [0, -8 * u, 1],
-            [0, -18 * u, 0],
-          ],
-        });
+        p.say(String(i), null, 690);
         s.world.sounds.effect('tick', { x: p.x, pitch: 0.8 + Math.min(i, 10) * 0.06 }); // higher the closer it gets to ten
         await s.wait(700);
       }
@@ -1401,16 +1502,7 @@ export const PLAYS = {
       for (const e of eyes) e.el.style.opacity = 1;
       for (const g of l) g.do(x => x.loop(x.pick('scared')));
       await s.wait(1100);
-      s.bit(p.x, y - P.body.h * u * 1.9, {
-        text: 'BOO!',
-        color: '#ff6b3d',
-        size: 44,
-        ms: 1200,
-        to: [
-          [0, -10, 1],
-          [0, -20, 0],
-        ],
-      });
+      s.says({ x: p.x, y: y - P.body.h * u * 1.7 }, 'BOO!', 1300);
       /* into the arms of the one who never minds, or of the biggest */
       const brave = l.find(g => has(g.pet, 'unmoved')) || l.reduce((m, g) => (size(g.pet) > size(m.pet) ? g : m)),
         rest = l.filter(g => g !== brave);

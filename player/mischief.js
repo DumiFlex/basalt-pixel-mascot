@@ -7,7 +7,7 @@ import { paint } from './animator.js';
 import { borrow, mouth } from './hands.js';
 import { carried } from './order.js';
 import { aside } from './pranks.js';
-import { come, crown, facing, hatPic, headOf, jet, note, single, sketch, splash, until, without } from './plays.js';
+import { come, crown, facing, hatPic, headOf, jet, note, single, sketch, splash, spouts, until, without } from './plays.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -871,9 +871,9 @@ export const MISCHIEF = {
       await s._(comes);
       /* a deep breath, and over it goes: right at the hat */
       const water = jet(s, p, Math.min(50, (s.ground.y - p.high) / u - 34 - hat.h));
-      const hits = s.play('spout');
+      s.play('spout');
       await s.wait(((15 / p.pack.fps('spout')) * 1000) | 0);
-      const from = [p.x, water.foot() - 6 * u],
+      const from = [water.middle(), water.foot() - 10 * u],
         to = headAt(q, hat);
       s.world.sounds.effect('splash', { x: p.x });
       for (let i = 0; i < 46; i++)
@@ -900,9 +900,10 @@ export const MISCHIEF = {
       s.eyes = () => it.x;
       s.react('ouch');
       it.by = p;
-      s.carry(900, t => (water.level = ease(t)));
+      spouts(p); // the small one turns into the big one
+      s.carry(900, t => (water.level = Math.max(0.3, ease(t))));
       const t0 = now(),
-        lands = () => [p.x + Math.sin((now() - t0) / 240) * 4 * u, water.top() + 3 * u];
+        lands = () => [water.middle() + Math.sin((now() - t0) / 300) * 2 * u, water.top() - 2 * u];
       await s.carry(900, t => {
         const [x, y] = lands();
         it.x = lerp(to[0], x, ease(t));
@@ -913,11 +914,9 @@ export const MISCHIEF = {
       it.follow = () => {
         const k = (now() - t0) / 1000;
         [it.x, it.y] = lands();
-        it.y -= Math.abs(Math.sin(k * 7)) * 7 * u;
-        it.turn = Math.sin(k * 5) * 0.45;
+        it.y -= Math.abs(Math.sin(k * 5)) * 5 * u;
+        it.turn = Math.sin(k * 5) * 0.3;
       };
-      await s._(hits);
-      p.loop(p.pack.anims.shower ? 'shower' : p.pick('party'));
       s.every(420, () => water.level > 0.5 && note(s, p));
       await s.wait(1300);
       s.react('laugh');

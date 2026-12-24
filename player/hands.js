@@ -52,6 +52,19 @@ export const mouth = p => {
    line to carry, each dot of another colour, and one of those is looked up in the picture. A single one could be behind a beak */
 const DOTS = [0, 1, -1, 2, -2, 3, -3, 4, -4].map(y => [y, '#01020' + (y + 5)]),
   grips = new WeakMap();
+/* The row of the ground in its own drawings, for what hangs so low that it would go into it: where it puts things down */
+const floors = new WeakMap();
+export const floorOf = pack => {
+  const h = pack.hands,
+    id = pack.states.give?.[0];
+  if (!floors.has(pack) && id) {
+    let row = Infinity;
+    h.items.floor = (d, x, y) => (row = Math.round(y));
+    pack.draw(id, pack.total(id) - 1, { item: 'floor', had: true, steady: true, dir: pack.turn === 'dir' ? 1 : pack.faces });
+    floors.set(pack, row);
+  }
+  return floors.get(pack) ?? Infinity;
+};
 export const holds = q => {
   const { pack } = q,
     h = pack.hands;

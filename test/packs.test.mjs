@@ -6,6 +6,7 @@ import { hasIcon, icon, packs } from '../dist/pixel-mascots.mjs';
 import { starter } from '../tools/starter.mjs';
 import { reach } from '../player/book.js';
 import { borrow, holds } from '../player/hands.js';
+import { pail } from '../player/pail.js';
 import { PRANKS } from '../player/pranks.js';
 import { PLAYS } from '../player/plays.js';
 import { PESKY } from '../player/pesky.js';
@@ -326,4 +327,24 @@ test('an easter egg goes round until somebody is there, and then it ends', async
   for (let i = 402; i < 480; i++) a.step((i / fps) * 1000);
   await null;
   assert.ok(over);
+});
+
+test('the bucket hangs from everybody who can carry it, and never goes into the ground', () => {
+  for (const p of packs.filter(p => p.hands))
+    for (const dir of p.turn === 'dir' ? [1, -1] : [p.faces]) {
+      const pet = { pack: p, x: 0, y: 0, cell: 1, dir },
+        look = { ...p.dress(p.wear[0].id, p.colours[0]?.id), dir, had: true, steady: true, cycles: 1e6 },
+        without = p.draw(p.moves.carry.id, 0, { ...look, item: 'nothing' }),
+        px = p.draw(p.moves.carry.id, 0, { ...look, item: pail(pet) }),
+        rows = [...px.keys()].filter(i => px[i] !== without[i]).map(i => Math.floor(i / p.W));
+      assert.ok(rows.length > 60, `${p.id}: no bucket`);
+      assert.ok(Math.max(...rows) <= p.feet.y + 1, `${p.id}: in the ground`);
+      /* some of it lies against the mascot itself */
+      assert.ok(
+        [...px.keys()].some(
+          i => px[i] !== without[i] && [1, -1, p.W, -p.W].some(d => without[i + d] && px[i + d] === without[i + d]),
+        ),
+        `${p.id}: it floats`,
+      );
+    }
 });

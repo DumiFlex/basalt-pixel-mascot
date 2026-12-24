@@ -199,6 +199,7 @@
   padding: 6px 11px;
   border-radius: 12px;
   white-space: normal;
+  overflow-wrap: anywhere;
   text-align: left;
   background: var(--pxm-bg, #fff);
   color: var(--pxm-text, #222);

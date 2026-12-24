@@ -7,10 +7,10 @@
    A thing in a scene looks the same from start to end: it is drawn by the easter egg it comes from (`props` in the pack), whoever
    holds it draws that very picture (lend), and it lies as far to the front as whoever it belongs to (`of`). The easter egg itself
    goes on until the other one is there (`stay`, then player.go()), so nothing vanishes and nothing starts over. */
-import { holds, mouth } from './hands.js';
+import { floorOf, holds, mouth } from './hands.js';
 import { clamp, one } from './rules.js';
 import { ease, hill, lerp, now } from './util.js';
-import { hop, sketch, until } from './plays.js';
+import { hop, sketch, splash, until } from './plays.js';
 import { RIVALS } from './rivals.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
@@ -45,7 +45,8 @@ const lend = (q, id, pic) => {
   if (!h) return false;
   h.items[id] ??= (d, x, y) => {
     const a = Math.round(x + h.at[0]) - pic.grip[0],
-      b = Math.round(y + h.at[1]) - pic.grip[1],
+      /* in its hand by the grip, and on the ground once it is put down */
+      b = Math.round(y) >= floorOf(q.pack) ? Math.round(y) - pic.h + 1 : Math.round(y + h.at[1]) - pic.grip[1],
       draw = () => {
         const fingers = (i, j) => h.cell && Math.abs(j - pic.grip[1]) < 3 && h.cell(d, a + i, b + j); // they close round it
         const l = pic.px.map((c, n) => c && !fingers(n % pic.w, Math.floor(n / pic.w)) && c);
@@ -70,6 +71,24 @@ const over = async (x, s, to, kind = 'run') => {
   if (x.key !== s.pet.key) return x.jump(s.ground, to);
   if (Math.sign(to - s.pet.x) !== Math.sign(x.x - s.pet.x)) return x.jump(s.ground, to, { high: s.pet.high + 14 * s.u });
   return x.walk(to, kind);
+};
+/* The fish has jumped out of the pond: he picks it up himself, and is as proud as can be. Now it is his, for everybody to see */
+const landed = async (s, id) => {
+  const p = s.pet;
+  await at(s, 80);
+  splash(s, p.x + p.dir * 36 * p.cell, s.ground.y - 2 * s.u, 14, 18); // that was the last of the pond
+  lend(p, 'minnow', { ...MINNOW, grip: [4, 2] });
+  await s.play(p.pick('take'), { item: 'minnow', dir: p.dir });
+  p.loop(p.pack.moves.carry.id, { item: 'minnow', rate: 0.6 });
+  s.says(p, 'Got it!', 1500);
+  for (let i = 0; i < 2; i++) {
+    const y = p.y;
+    s.sound('hop');
+    await s._(p.over(330, t => (p.y = y - 12 * s.u * hill(t))));
+    p.y = y;
+  }
+  await s.wait(700);
+  return o => s.play(id, { at: 80, stay: [84, 108], had: true, steady: true, dry: true, ...o });
 };
 /* a steady stream of drops from one to the other */
 const spray = (s, from, to, ms, colours = ['#8fd8ff', '#5bb6f2', '#d8f3ff']) => {
@@ -862,14 +881,18 @@ export const TWISTS = {
       const [a, b] = p.range(),
         d = p.x + reach + q.half * 2 > b ? -1 : p.x - reach - q.half * 2 < a ? 1 : p.dir;
       p.dir = d;
-      s.play(id, { stay: [84, 108] });
+      s.play(id);
       const lurks = g.do(async x => {
         await over(x, s, clamp(p.x + d * (reach + x.half * 2.2), ...x.range()), 'walk');
         x.dir = -d;
         x.loop(x.pick('quiet'));
       });
-      await at(s, 84);
+      const big = await landed(s, id);
       await s._(lurks);
+      /* down it goes, so his fins are free to show how big it was */
+      await s.play(p.pick('give'), { item: 'minnow', dir: p.dir });
+      big();
+      await s.wait(700);
       const eats = g.do(async x => {
         await x.walk(clamp(p.x + d * (reach + x.reach * 0.6), ...x.range()), 'sneak');
         x.dir = -d;
@@ -889,7 +912,7 @@ export const TWISTS = {
       await s._(eats);
     },
   },
-  /* and while he shows how big it was, a tongue comes from far away. He goes on showing the size of nothing */
+  /* he has it, he is so proud of it, and a tongue comes from far away. Then he shows the size of nothing */
   lash: {
     for: ['moby:caught'],
     by: q => !!q.pack.tongue,
@@ -903,17 +926,16 @@ export const TWISTS = {
         need = far + 60 * u + q.half * 2,
         d = p.x + need > b ? (p.x - need < a ? (b - p.x > p.x - a ? 1 : -1) : -1) : p.x - need < a ? 1 : p.dir;
       p.dir = d;
-      s.play(id, { stay: [84, 108] });
+      s.play(id);
       const lurks = g.do(async x => {
         await over(x, s, clamp(p.x + d * (far + 96 * u), ...x.range()), 'walk');
         x.dir = -d;
         x.loop(x.pick('quiet'));
       });
-      await at(s, 84);
+      const big = await landed(s, id);
       await s._(lurks);
-      const goal = [p.x + d * far, s.ground.y - 2 * p.cell],
+      const goal = holds(p),
         from = () => [q.x + q.dir * T.at[0] * q.cell, q.y - T.at[1] * q.cell];
-      await s.wait(900);
       g.do(x => x.loop(T.open));
       await s.wait(420);
       let out = 0;
@@ -934,9 +956,7 @@ export const TWISTS = {
       /* stuck to it, and away */
       s.react('notice');
       s.sound('slurp', { x: q.x });
-      const bare = { bare: 1 };
-      p.player.opts = { ...p.player.opts, ...bare };
-      p.player.redraw = true;
+      s.set(p.pick('scared'));
       const fish = s.prop(MINNOW, ...goal, '', { of: q });
       if (d < 0) fish.el.style.scale = '-1 1';
       await s.carry(420, t => {
@@ -950,18 +970,18 @@ export const TWISTS = {
         await x.play(can(x, 'tap-blep') ? 'tap-blep' : x.pick('tap'));
         x.loop(x.pick('quiet'));
       });
-      /* he hasn't noticed: this big! */
-      await s.wait(900);
-      s.says(p, 'THIS big!', 1500);
+      /* and nobody will believe him now */
+      s.says(p, '…?!', 1100);
+      await s.wait(1200);
+      big({ bare: 1 });
+      s.says(p, 'It was THIS big!', 1700);
       await s._(enjoys);
-      await s.wait(1300);
-      s.says(p, '…?', 1200);
+      await s.wait(1500);
       const hides = g.do(async x => {
         await x.wait(300);
         await x.act(has(x, 'hide') ? 'hide' : 'tickle');
         x.loop(x.pick('quiet'));
       }, 14000);
-      await s.play(p.pick('scared'));
       p.dir = -d;
       s.set(p.pick('quiet'));
       await s.wait(600);

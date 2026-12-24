@@ -139,7 +139,7 @@ export class Scene {
     return this._(this.pet.down());
   } // off the ceiling first, if that is where it is
   say(text, ms) {
-    this.pet.say(text, null, ms);
+    this.pet.say(this.pet.called(text), null, ms);
   }
   /* What somebody in the scene says, in a bubble. Loose letters (bit) are for noises. who can be anything with x and y, its
      top in the middle, that isn't a mascot itself */

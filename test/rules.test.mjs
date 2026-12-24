@@ -6,6 +6,7 @@ import {
   KINDS,
   SEASONS,
   along,
+  called,
   coinsOf,
   coloured,
   easter,
@@ -501,4 +502,13 @@ test('two of them start as rivals, and can still make up', () => {
   assert.ok(bondOf({ bonds: {} }, 'brick|nimbo') <= RIVALS);
   assert.equal(bondOf({ bonds: { 'brick|nimbo': 6 } }, 'brick|nimbo'), 6);
   assert.equal(bondOf({ bonds: {} }, 'bruno|gus'), 0);
+});
+
+test('words with a name in them use the one you gave', () => {
+  assert.equal(called('Dear Brick, please get off my foot.', 'Brick', 'Max'), 'Dear Max, please get off my foot.');
+  assert.equal(called('GUS!', 'Gus', 'Al'), 'AL!');
+  assert.equal(called('Also Gus', 'Gus', 'Al'), 'Also Al'); // the name is in another word too
+  assert.equal(called('Gustav!', 'Gus', 'Gustav'), 'Gustav!'); // said already
+  assert.equal(called('Hi Gus', 'Gus', '$& <b>'), 'Hi $& <b>');
+  assert.equal(called('', 'Gus', 'Al'), '');
 });

@@ -37,19 +37,6 @@ const innocent = async (s, p, away, ms) => {
     await s.wait(Math.min(380, ms - t));
   }
 };
-/* a mark over somebody's head */
-const mark = (s, p, text, color = '#ffd45e') =>
-  s.bit(p.x, p.y - p.high - 6 * s.u, {
-    text,
-    color,
-    size: 16 + 6 * s.u,
-    ms: 900,
-    to: [
-      [0, -8 * s.u, 1],
-      [0, -10 * s.u, 1],
-      [0, -14 * s.u, 0],
-    ],
-  });
 /* the side of q with more room */
 const roomy = (q, [a, b]) => (q.x - a > b - q.x ? -1 : 1);
 
@@ -510,7 +497,7 @@ export const PESKY = {
           z.loop(z.idle());
           await z.wait(330);
           z.dir = back; // nobody there
-          mark(s, z, '?');
+          s.says(z, '?', 1000);
           z.loop(z.pick('thinking'));
         });
         await s.jump(s.ground, clamp(mid - side * gap, a, b), { high: q.high + 14 * u });
@@ -519,7 +506,7 @@ export const PESKY = {
       }
       if (!g.here) return;
       p.dir = -side;
-      mark(s, p, '!', '#ff7f8f');
+      s.says(p, '!', 1000);
       await s._(p.act('scared', { rate: 1.3 }));
       g.do(async x => {
         await x.act(has(x, 'shout') ? 'shout' : 'kick', { rate: 1.3 });
@@ -592,7 +579,7 @@ export const PESKY = {
         g.do(async x => {
           await x.wait(250);
           x.dir = -d;
-          if (i) mark(s, x, '?');
+          if (i) s.says(x, '?', 1000);
           x.loop(x.pick('quiet'));
           await x.wait(1000);
           x.dir = d;

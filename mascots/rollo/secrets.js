@@ -46,7 +46,7 @@ const SCENES = {
   ghost: async s => {
     const p = s.pet, z = s.u / 2, on = s.ground, k = s.side(130), x = s.inside(p.x + k * 92), y = on.y - DOWN * z, from = x + k * 170; p.dir = -k; s.set('idle-calm', { lx: -1, ly: 0 });
     const creep = t => { const q = t * 3, i = Math.min(2, Math.floor(q)); return (i + smooth(Math.min(1, (q - i) * 1.6))) / 3; }; await s.actor('egg-ghost', 3000, t => ({ x: lerp(from, x, creep(t)), y: y - 3 * Math.abs(Math.sin(t * 14)), fade: Math.min(.9, t * 4), flip: k < 0 }), {}, .5);
-    s.bit(x + k * 10, y - 96, { text: 'BOO!', color: '#fff', size: 34, to: [[0, -4, 1], [0, -6, 1], [0, -22, 0]], ms: 1500 }); s.actor('egg-ghost', 1250, t => { const g = t < .12 ? t / .12 : t < .75 ? 1 : 1 - (t - .75) / .25; return { x, y: y - DOWN * z * g, size: 1 + g, flip: k < 0 }; }, {}, .5);
+    s.says({ x: x + k * 10, y: y - 76 }, 'BOO!', 1400); s.actor('egg-ghost', 1250, t => { const g = t < .12 ? t / .12 : t < .75 ? 1 : 1 - (t - .75) / .25; return { x, y: y - DOWN * z * g, size: 1 + g, flip: k < 0 }; }, {}, .5);
     const roof = p.pack.hang && s.over(); if (roof && roof.y < on.y - 60 * s.u) { await s.jump(roof, p.x, { anim: 'fright' }); s.set('hang-shiver'); await s.wait(900); } else await s.play('fright');
     const l = s.little({ look: rnd(5) | 0, x, sink: 0, surface: on.key }); l.dir = -k; s.actor('egg-ghost', 900, t => ({ x: x + 40 * k * t, y: y - 70 * t, turn: t * .6, fade: 1 - t }), {}, .5); l.play('tickle-giggle', 2); await s.wait(900); if (p.roof) await s.jump(on, x - k * 70); p.dir = k; await s.play('tap-nuzzle');
   },

@@ -50,7 +50,7 @@ Object.assign(own, {
   ],
   colours: [{ id: 'clay', name: 'Clay' }, { id: 'sand', name: 'Sandstone', rarity: 'common' }, { id: 'slate', name: 'Slate', rarity: 'common' }, { id: 'moss', name: 'Moss', rarity: 'uncommon' }, { id: 'berry', name: 'Berry', rarity: 'uncommon' }, { id: 'china', name: 'Blue china', rarity: 'rare' }, { id: 'coal', name: 'Glowing coal', rarity: 'epic' }].map(c => ({ swatch: SKINS[c.id].skin[1], ...c })),
   costume: 'hero', // what he wears among the heroes
-  hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1], up: true, whole: kit.whole, cell: kit.cell }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
+  hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1], hook: [0, 2], up: true, whole: kit.whole, cell: kit.cell }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [5, 11], swim: { id: 'walk', sinks: true, after: 'melt', say: 'I do not float.' },
   watches: { notice: ['tall', '!'], warn: ['wave', '$!'], ouch: ['dent'], blame: ['click', 'Again?'], gotcha: ['stomp', 'Aha!'], laugh: ['ruffle'] }, // what it does while others are on stage
   crowd: { claw: 'scared', anvil: 'scared', jenga: 'laugh', shuffle: 'dance', rave: 'dance', golem: 'scared', rubik: 'laugh', dominos: 'laugh', right: 'laugh', tungsten: 'scared', bridge: 'laugh' }, // how the others take his easter eggs

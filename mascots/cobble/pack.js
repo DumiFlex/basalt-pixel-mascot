@@ -62,7 +62,7 @@ PIXEL_MASCOTS.cobble = {
     sword: { ...picture(11, 20, l => blade(l, 5, 18)), from: [1.5, 26], grip: [5, 5] },
     glove: { ...picture(13, 15, l => { mitt(l, 6, 6); STONES.forEach((c, i) => put(l, ...onMitt(6, 6, i), c)); }), from: [23.5, 15] },
   },
-  hands: { items: ITEMS, rect, at: [0, -1] }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
+  hands: { items: ITEMS, rect, at: [0, -1], hook: [1, 5] }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [5, 15], bald: 'none', hot: true,                                                   // for the scenes with the others: where his mouth is, what he wears without a hat, and that water boils around him
   swim: { sinks: true, after: 'sneeze', say: 'Rocks do not float.' },                                // when the page is under water (player/water.js)
   watches: { notice: ['tap-foot', '!'], warn: ['wave', '$?!'], ouch: ['hatslip'], blame: ['grumpy', 'Typical.'], gotcha: ['tap-foot', 'I knew it.'], laugh: ['giggle'] }, // what it does while others are on stage

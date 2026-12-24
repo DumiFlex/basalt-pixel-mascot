@@ -481,7 +481,7 @@ export class World {
     if (p.own.secrets.includes(s.id)) return;
     p.own.secrets.push(s.id);
     this.earn(p, 'secret');
-    this.news(p, this.t('found', { name: s.name }));
+    this.news(p, this.t('found', { name: p.called(s.name) }));
     this.check(p);
   }
   /* A scene of the page's own, played by whoever is free, or by `lead`. play gets the stage, like a secret's does. With a
@@ -504,7 +504,7 @@ export class World {
     const l = collect(p.pack, p.own);
     for (const a of l) {
       this.earn(p, 'badge');
-      this.news(p, this.t('badge', { name: a.name }), 'finds', icon(p.id, a.id));
+      this.news(p, this.t('badge', { name: p.called(a.name) }), 'finds', icon(p.id, a.id));
     }
     this.store();
   }

@@ -210,16 +210,19 @@ export const GROUP = {
             q.loop(q.idle());
           });
       }
-      s.bit((x0 + x1) / 2, s.ground.y - p0.high * 1.4, {
-        text: n,
-        color: '#ffd45e',
-        size: 34,
-        to: [
-          [0, -8, 1],
-          [0, -26, 0],
-        ],
-        ms: 700,
-      });
+      /* the referee counts them down. Without one it is a sign over the course */
+      if (bird) s.says({ x: bird.x, y: bird.y - 12 * u }, n, 540);
+      else
+        s.bit((x0 + x1) / 2, s.ground.y - p0.high * 1.4, {
+          text: n,
+          color: '#ffd45e',
+          size: 34,
+          to: [
+            [0, -8, 1],
+            [0, -26, 0],
+          ],
+          ms: 700,
+        });
       await s.wait(600);
     }
     let first = null,

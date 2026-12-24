@@ -1,7 +1,7 @@
 /* One mascot: where it is, what it is doing, and what it does when you touch it. */
 import { NEVER, crisp, cutAt, ease, el, hill, lerp, now } from './util.js';
 import { coinIcon } from './coin.js';
-import { HUNGRY, allowed, MAX_SNACKS, clamp, coloured, has, hungry, isWinter, levelOf, one, wearing } from './rules.js';
+import { HUNGRY, allowed, called, MAX_SNACKS, clamp, coloured, has, hungry, isWinter, levelOf, one, wearing } from './rules.js';
 import { Animator } from './animator.js';
 import { Scene } from './scene.js';
 import { HUNGER, ROAM, SMALL, pauseOf } from './odds.js';
@@ -67,6 +67,10 @@ export class Pet {
   get name() {
     return this.own.name || this.pack.name;
   }
+  /* words of its pack that have its name in them, with the name you gave it */
+  called(text) {
+    return called(text, this.pack.name, this.name);
+  }
   get peckish() {
     return hungry(this.own, this.world.settings);
   }
@@ -98,6 +102,20 @@ export class Pet {
       this.crested = { dress, rows: p.feet.y - top + 1 };
     }
     return this.crested.rows * this.cell;
+  }
+  /* how far the middle of it, its head and its hat, is over its usual height at this moment: in a hop, or in a tall costume */
+  get peak() {
+    const { W, feet, body } = this.pack,
+      px = this.player.pic,
+      [a, z] = [Math.max(0, Math.round(feet.x - body.w / 4)), Math.min(W - 1, Math.round(feet.x + body.w / 4))],
+      usual = Math.round(feet.y - this.high / this.cell);
+    if (!px) return 0;
+    for (let y = Math.max(0, usual - 12); y < usual; y++) {
+      let n = 0; // a spark or a drop doesn't count
+      for (let x = a; x <= z; x++) if (px[y * W + x]) n++;
+      if (n > 5) return (usual - y) * this.cell;
+    }
+    return 0;
   }
   /* from its feet to the foremost pixel of a drawing */
   front(id, f) {
@@ -1583,7 +1601,7 @@ export class Pet {
       }
       this.holding = null;
       if (k.gives === 'snack') this.say(w.snack(this));
-      else if (k.says) this.say(one(this.pack.sayings), null, 6000);
+      else if (k.says) this.say(this.called(one(this.pack.sayings)), null, 6000);
     });
   }
   /* does it look the same to this one as to whoever brought it? */
@@ -1766,8 +1784,12 @@ export class Pet {
   placeBubble() {
     const b = this.bubble,
       p = this.bubbleAt(this.x, this.roof ? this.ground : null),
-      [w, h] = [b.offsetWidth, b.offsetHeight],
-      from = p.y,
+      [w, h] = [b.offsetWidth, b.offsetHeight];
+    if (!this.asking && !this.ground.hang && !this.sink) {
+      b.up = Math.max(b.up || 0, this.peak); // it hops while it talks, and the bubble stays over the highest of it
+      p.y = Math.max(6, p.y - b.up);
+    }
+    const from = p.y,
       l = this.inTheWay(b),
       hits = (x, y) => l.some(o => x < o.x1 && x + w > o.x0 && y < o.y1 && y + h > o.y0);
     b.since ??= now();

@@ -478,3 +478,9 @@ export function mergeSaves(a, b, packs) {
   for (const p of packs) rewards(p, out.pets[p.id], out.awards);
   return out;
 }
+
+/* words with a mascot's own name in them, with the name somebody gave it */
+export const called = (text, was, name) =>
+  !text || !was || name === was || (name.includes(was) && text.includes(name))
+    ? text
+    : text.replaceAll(was, () => name).replaceAll(was.toUpperCase(), () => name.toUpperCase());

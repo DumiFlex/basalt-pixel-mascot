@@ -28,6 +28,15 @@ export class Visitor {
     this.loop(pack.states.idle[0]);
     world.littles.add(this);
   }
+  get name() {
+    return this.world.save.pets[this.pack.id]?.name || this.pack.name;
+  }
+  get high() {
+    return this.pack.body.h * this.cell;
+  }
+  get y() {
+    return this.ground.y - this.lift;
+  }
   get cell() {
     return this.world.unit;
   }

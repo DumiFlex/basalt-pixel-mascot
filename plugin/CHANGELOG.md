@@ -20,6 +20,9 @@
 - Secrets are a list now: what you have found comes first, with a hint for each of the others.
 - Quiet for now is a button at the top of the panel, beside the sound.
 - Gus isn't behind everything anymore. Bruno's bird chases people and moves into hats, Cobble enchants somebody's snack, and Moby sets fish free, juggles hats and wishes a good morning with his foghorn. The bucket of water is for whoever played the last trick.
+- What they say to each other is always in a speech bubble now, and bubbles keep off faces and off each other. Only noises are loose letters.
+- They call each other by the names you gave them, in every scene, secret and achievement.
+- Whoever loses something has it first: Moby lands the fish before anybody takes it. The bucket hangs by its handle, and Moby's fountain comes out of the right place.
 - Somebody cuts the spy's wire, and everybody looks at the wrong one.
 - Whoever stands by takes part: they look, warn, wince, point and laugh, each in their own way.
 - Mascots of your own can do what ours do: ten ready-made voices to choose from, higher or faster if you like, sounds that find their place on your pictures, an instrument and a part in the band and the carol, a costume when they are heroes, and endings of their own when somebody steals the show in their easter eggs.

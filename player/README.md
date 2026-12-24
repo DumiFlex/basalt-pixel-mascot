@@ -69,6 +69,7 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `water.js`              | Water over the page                                      |
 | `together.js`           | What they do with each other                             |
 | `mischief.js`           | Tricks that are meant well                               |
+| `pail.js`               | The bucket of water, hanging from whoever carries it     |
 | `pesky.js`              | What they do to annoy each other                         |
 | `pranks.js`             | What they do to each other because of what they are like |
 | `visitor.js`            | Another mascot who comes by for a scene                  |
