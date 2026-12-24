@@ -90,7 +90,7 @@ window.__ModuleLoader__.load({
           signals = createSignals(
             ctx,
             x => w.onState(x),
-            k => w.onMoment(k),
+            (k, id) => w.onMoment(k, id && { id, name: signals?.nameOf(id) }),
           );
           return () => {
             away();

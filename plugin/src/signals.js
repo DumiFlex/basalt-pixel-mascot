@@ -2,7 +2,7 @@
    optional: a host that lacks a service just gives a calmer mascot. */
 const snap = s => (typeof s?.getSnapshot === 'function' ? (s.getSnapshot() ?? null) : null);
 const isSide = o => o === 'subagent' || o === 'side';
-/* The status of one chat, or of everything while no chat is open. Pure, so it can be tested. */
+/* The status of the open chat, or of the others while nothing goes on in it. Pure, so it can be tested. */
 export function readStatus({ session, status, list, phase, compacting }) {
   const st = id => status?.get?.(id),
     running = id => (st(id)?.running ?? list?.byId?.[id]?.running) === true,
@@ -14,20 +14,28 @@ export function readStatus({ session, status, list, phase, compacting }) {
     return Array.isArray(c) ? c : [];
   };
   const waiting = [session, ...ids].find(id => id && (waits(id) || kids(id).some(k => waits(k.id)))) || null;
-  for (const id of session ? [session] : ids) for (const k of kids(id)) if (running(k.id)) helpers.push(k.id);
-  const busy = session ? running(session) || phase !== null : ids.some(id => running(id));
+  /* what goes on in the open chat comes first; while that rests they work for the others, one of them for each */
+  const at = !!session && (running(session) || phase !== null || compacting || kids(session).some(k => running(k.id))),
+    others = at ? [] : ids.filter(id => id !== session && running(id));
+  for (const id of at ? [session] : ids) for (const k of kids(id)) if (running(k.id)) helpers.push(k.id);
   const state = waiting
     ? 'waiting'
     : compacting
       ? 'compacting'
       : helpers.length
         ? 'subagents'
-        : !busy
-          ? 'idle'
-          : session
-            ? phase || 'thinking'
-            : 'writing';
-  return { state, waiting, here: !!waiting && waiting === session, helpers };
+        : at
+          ? phase || 'thinking'
+          : others.length
+            ? 'writing'
+            : 'idle';
+  return {
+    state,
+    waiting,
+    here: !!waiting && waiting === session,
+    helpers,
+    ...(!at && !waiting && state !== 'idle' && { crew: Math.max(1, others.length) }),
+  };
 }
 /* thinking, writing or tool, from the newest open turn of the chat; null when nothing is open */
 export function phaseOf(chat) {
@@ -147,6 +155,10 @@ export function createSignals(ctx, onChange, onMoment) {
       }),
     );
   };
+  const nameOf = id => {
+    const s = (id && snap(listSource)?.byId?.[id]?.title) || '';
+    return typeof s === 'string' ? (s.length > 32 ? `${s.slice(0, 31).trim()}…` : s) : '';
+  };
   function update() {
     bind();
     const session = current();
@@ -167,13 +179,14 @@ export function createSignals(ctx, onChange, onMoment) {
     const key = JSON.stringify([r, session]);
     if (key !== last) {
       last = key;
-      onChange({ ...r, session });
+      onChange({ ...r, session, name: nameOf(r.waiting) });
     }
   }
   const slow = setInterval(update, 1000);
   update();
   return {
     update,
+    nameOf,
     open: id => {
       try {
         get('uiWorkspace')?.openSession?.(id);

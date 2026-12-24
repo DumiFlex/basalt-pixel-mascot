@@ -50,3 +50,19 @@ test('thinking, writing or a tool', () => {
   assert.equal(phaseOf(chat('text', 'closed')), null);
   assert.equal(phaseOf(null), null);
 });
+test('chats that run while you are in none of them, or in one that rests', () => {
+  const two = {
+    ...base,
+    list: { ids: ['a', 'b', 'c'], byId: {} },
+    status: new Map([
+      ['b', { running: true }],
+      ['c', { running: true }],
+    ]),
+  };
+  for (const session of [null, 'a']) {
+    const r = readStatus({ ...two, session });
+    assert.deepEqual([r.state, r.crew], ['writing', 2]);
+  }
+  const r = readStatus({ ...two, phase: 'tool' }); // the open one comes first, and is for everybody
+  assert.deepEqual([r.state, r.crew], ['tool', undefined]);
+});
