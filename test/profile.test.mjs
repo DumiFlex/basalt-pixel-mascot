@@ -68,3 +68,26 @@ test('a write that was refused is tried once more', async () => {
   assert.equal(form.disk.settings, 1);
   assert.deepEqual([...new Set(s.got)], [1]);
 });
+
+test('many changes at once: the last one of each kind is what stays', async () => {
+  let open = 0;
+  const form = dsh({ settings: 0 }),
+    set = form.set,
+    s = shop();
+  form.set = async (k, v) => {
+    if (open) return false; // only one at a time
+    open++;
+    try {
+      return await set(k, v);
+    } finally {
+      open--;
+    }
+  };
+  profile(form, s);
+  for (let v = 1; v < 15; v++) {
+    s.remote.write('settings', v);
+    s.remote.write('save', `s${v}`);
+  }
+  await new Promise(r => setTimeout(r, 80));
+  assert.deepEqual([form.disk.settings, form.disk.save], [14, 's14']);
+});

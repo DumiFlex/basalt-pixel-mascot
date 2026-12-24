@@ -5,6 +5,8 @@
 - A new size between the two smallest, because the step from one to the other was the largest of all. It is called Small now, and what was Small is called Tiny. Whatever you picked looks the same as before.
 - Sound is on from the start, at half volume, and a mascot says hello in its own voice when you pick it. The loudspeaker at the top of the panel turns it off, and it stays off. If you used 1.1.0 it may still be off: press the loudspeaker once.
 - The button with the three dots sits on their back now, clear of faces, hats and tails, and is a little smaller on a small mascot.
+- Everything happens at a calmer pace. Easter eggs, games and stolen shows each wait their turn, and rare gags stay rare. The time counts only while you can see them.
+- They look at the pointer when it comes near, with their eyes or their whole head. The setting for it is still there.
 - Starting over takes their clothes off too, also the ones for the season. Those come back by themselves next season, or when you pick them.
 - Tails and tall hats are no longer cut off in the wardrobe and in the list of mascots.
 - Races and football have a referee: Bruno's little bird, in a striped shirt and with a whistle. It comes even when Bruno isn't there. Whoever cheats sees a yellow card, and with the second one a red card and a seat at the side. Anybody can be tempted, Gus a bit more than others, and Bruno gets his card with a kiss.
@@ -26,6 +28,7 @@
 - Whoever loses something has it first: Moby lands the fish before anybody takes it. The bucket hangs by its handle, and whatever Moby juggles sits on the same fountain he blows by himself.
 - Somebody cuts the spy's wire, and everybody looks at the wrong one.
 - Whoever stands by takes part: they look, warn, wince, point and laugh, each in their own way.
+- Fixed: when many things changed at once, DSH could forget the last of them.
 - Mascots of your own can do what ours do: ten ready-made voices to choose from, higher or faster if you like, sounds that find their place on your pictures, an instrument and a part in the band and the carol, a costume when they are heroes, and endings of their own when somebody steals the show in their easter eggs.
 
 ## 1.1.0

@@ -5,27 +5,34 @@ export function profile(form, store) {
     store.known = true;
     return () => {};
   }
-  let waiting = 0,
+  /* One at a time: DSH refuses some when many come at once. Of each kind only the newest waits */
+  const next = new Map();
+  let busy = false,
     over = false;
-  const last = {};
-  const write = async (kind, value, again = true) => {
-    const mine = (last[kind] = {});
-    waiting++;
-    let ok = false;
-    try {
-      ok = (await form.set(kind, value)) !== false;
-    } catch {
-      /* this browser still has it */
+  const write = async (kind, value) => {
+    next.set(kind, value);
+    if (busy) return;
+    busy = true;
+    for (let tries = 0; next.size;) {
+      const [k, v] = next.entries().next().value;
+      next.delete(k);
+      let ok = false;
+      try {
+        ok = (await form.set(k, v)) !== false;
+      } catch {
+        /* this browser still has it */
+      }
+      /* another window was faster: again, unless there is something newer by now */
+      if (ok) tries = 0;
+      else if (++tries < 4) next.has(k) || next.set(k, v);
+      else tries = 0;
     }
-    waiting--;
-    if (over) return;
-    /* another window was faster: once more, unless there is something newer by now */
-    if (!ok && again && last[kind] === mine) await write(kind, value, false);
-    else read();
+    busy = false;
+    if (!over) read();
   };
   const read = () => {
     const f = form.getSnapshot();
-    if (f?.status !== 'ready' || waiting) return;
+    if (f?.status !== 'ready' || busy) return;
     store.known = true;
     store.writable = f.writable !== false;
     store.link(store.writable ? { write } : null);

@@ -1,9 +1,9 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint, putOn } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=115';
-import { tabs } from './tabs.js?v=115';
-import { sameLevel, sounds } from './sounds.js?v=115';
-import { TOGETHER } from './friends.js?v=115';
+import { portrait } from './wardrobe.js?v=116';
+import { tabs } from './tabs.js?v=116';
+import { sameLevel, sounds } from './sounds.js?v=116';
+import { TOGETHER } from './friends.js?v=116';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -267,7 +267,7 @@ $('faces').append(
   make(
     'a',
     { href: 'make.html' },
-    make('img', { src: 'site/morel.svg?v=115', alt: '' }),
+    make('img', { src: 'site/morel.svg?v=116', alt: '' }),
     make('h3', { textContent: 'Yours' }),
     make('p', { textContent: 'Draw a few pictures, and it lives here with the others.' }),
   ),
