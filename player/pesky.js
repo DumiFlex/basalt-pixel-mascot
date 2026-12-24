@@ -67,7 +67,7 @@ export const PESKY = {
         room = Math.min((b - a) / 2, 130 * u),
         x0 = clamp(p.x, a + room, b - room),
         start = x0 - d * room,
-        gap = q.half + 38 * u; // as far as its arms reach
+        gap = q.half + 30 * u; // as far as its arms reach
       aside(s, Math.min(start - d * q.half, x0 + d * room), Math.max(start - d * q.half, x0 + d * room));
       const ready = g.do(x => come(x, s, start));
       await s.walk(x0, 'run');
@@ -159,7 +159,7 @@ export const PESKY = {
       if (!g) return;
       const d = roomy(q, [a, b]),
         bank = C.at * q.cell,
-        spot = bank + 38 * u, // from here the pincers reach the cable
+        spot = bank + 30 * u, // from here the pincers reach the cable
         lurk = spot + 40 * u,
         x0 = clamp(q.x, d > 0 ? a : Math.min(b, a + lurk), d > 0 ? Math.max(a, b - lurk) : b);
       aside(s, Math.min(x0 - d * q.half, x0 + d * lurk), Math.max(x0 - d * q.half, x0 + d * lurk));
@@ -398,7 +398,7 @@ export const PESKY = {
       if (!g) return;
       if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
       const near = p.x < q.x ? -1 : 1,
-        reach = q.half * 0.6 + 50 * u,
+        reach = q.half * 0.6 + 40 * u,
         side = q.x + near * reach < a || q.x + near * reach > b ? -near : near,
         spot = clamp(q.x + side * reach, a, b);
       aside(s, Math.min(q.x - side * q.half, spot + side * 60 * u), Math.max(q.x - side * q.half, spot + side * 60 * u));
