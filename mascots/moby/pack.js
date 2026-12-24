@@ -9,8 +9,9 @@ const KIDS = ['blue', 'orca', 'narwhal', 'beluga', 'pink'];
 Object.assign(own, {
   about: 'A small whale. Everything you lose is probably in him', basedOn: { what: 'the DeepSeek whale', owner: 'DeepSeek' }, inspiredBy: 'Docker\'s whale', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 42, h: 30, over: 8, reach: 33 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
+  peeks: .05, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
-    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], moment: ['spout', 'yawn', 'banana', 'bubbles', 'song', 'itch', 'crab', 'sneeze', 'shower', 'ball', 'duck'],
+    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], moment: ['jump', 'drink', 'spout', 'yawn', 'banana', 'bubbles', 'song', 'itch', 'crab', 'sneeze', 'shower', 'ball', 'duck'],
     thinking: ['think', 'ponder', 'sink', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'sonar', 'dig'], subagents: ['sonar', 'song', 'work'], calling: ['horn'], thanks: ['proud'], compacting: ['gulp', 'load'],
     waiting: ['wave', 'horn', 'slap', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ruffle'], tickle: ['ruffle', 'squirt'],
     hungry: ['hungry', 'tummy', 'beg', 'wilt'], full: ['full'], kick: ['slap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'song', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],

@@ -1,12 +1,13 @@
 /* One mascot: where it is, what it is doing, and what it does when you touch it. */
 import { NEVER, crisp, cutAt, ease, el, hill, lerp, now } from './util.js';
 import { coinIcon } from './coin.js';
-import { HUNGRY, allowed, MAX_SNACKS, clamp, coloured, has, hungry, levelOf, one, wearing } from './rules.js';
+import { HUNGRY, allowed, MAX_SNACKS, clamp, coloured, has, hungry, isWinter, levelOf, one, wearing } from './rules.js';
 import { Animator } from './animator.js';
 import { Scene } from './scene.js';
 import { Shake, hold } from './shake.js';
 import { hatch, pocket, unpack } from './unpack.js';
 
+const PEEKS = 0.35; // how often it looks round the corner before it comes back in
 /* how fast the take-off is played */
 const RUNUP = 1.4;
 const GRAVITY = 2600,
@@ -196,8 +197,18 @@ export class Pet {
     this.heading = '';
     this.x = this.free(this.homeX(s), s);
     this.y = s.y;
+    const w = this.world,
+      sly =
+        this.aside && !this.ledge(this.nearer) && (w.settings.pets.length === 1 || w.last - w.born > 5000) && Math.random() < 0.5;
     this.go(async () => {
-      if (!this.world.still) {
+      if (sly) {
+        const { x } = this,
+          side = this.nearer;
+        this.x = this.past(side);
+        await this.peep(side);
+        await this.stride(x, (Math.abs(x - this.x) > 260 && this.pack.moves.run) || this.pack.moves.walk);
+        this.side = 0;
+      } else if (!this.world.still) {
         this.y = s.y - 120;
         this.air = true;
         await this.fall(0, 0, s.key);
@@ -227,6 +238,7 @@ export class Pet {
   /* ---- one thing at a time: a new wish ends the old one ----
      An interrupted story is never resumed; what it waits for simply never happens. */
   async go(fn, busy = 'act') {
+    if (this.parting && busy !== 'leave') return this.remove(); // it was about to go anyway
     this.heading = ''; // the place it is jumping to
     const r = ++this.run,
       dozing = this.asleep;
@@ -384,6 +396,9 @@ export class Pet {
   act(state, o) {
     const mine = this.pack.reacts && !this.scene && !this.cast && !this.roof && this.reaction(state);
     if (mine) return this._(this.respond(mine));
+    /* the nightcap it sleeps in is still on its head */
+    const next = state === 'waking' && this.pack.wakes?.[this.player.id];
+    if (next) return this.play(next, { skip: true, ...o });
     const id = this.pick(state);
     /* with others waiting for it nobody takes a bow for seven seconds */
     if (this.cast && BRIEF.includes(state)) o = { rate: clamp(this.pack.total(id) / this.pack.fps(id) / 3.2, 1, 1.8), ...o };
@@ -511,7 +526,10 @@ export class Pet {
       return;
     }
     this.side = side;
-    await this.stride(this.past(side), (this.item && m.carry) || (Math.abs(this.past(side) - this.x) > 260 && m.run) || m.walk);
+    await this.stride(
+      this.past(side),
+      (this.item && m.carry) || (this.parting && m.leave) || (Math.abs(this.past(side) - this.x) > 260 && m.run) || m.walk,
+    );
     this.gone = true;
     this.sink = 1;
     this.side = 0;
@@ -648,6 +666,7 @@ export class Pet {
     if (!side) {
       side = this.nearer;
       this.x = this.past(side);
+      if (!this.item && !this.scene && !this.asked && this.status === 'idle' && Math.random() < PEEKS) await this.peep(side);
     }
     this.side = side;
     this.sink = 0;
@@ -656,6 +675,52 @@ export class Pet {
     await this.stride(side > 0 ? Math.max(to, b - far) : Math.min(to, a + far), this.item ? m.carry : m.walk);
     this.side = 0;
     if (!this.item) this.loop(this.idle());
+  }
+  /* Out of sight behind that end: it comes just far enough to look round the corner, with the rest of it still hidden */
+  async peep(side) {
+    const s = this.ground,
+      m = this.pack.moves;
+    this.side = side;
+    this.sink = 0;
+    this.gone = false;
+    await this.stride(
+      (side > 0 ? s.x1 : s.x0) + side * (this.pack.peeks ?? 0.1) * this.pack.body.w * this.cell,
+      m.sneak && !m.sneak.holds ? m.sneak : m.walk,
+    );
+    this.dir = -side;
+    await this.play(this.pick('peek'));
+  }
+  /* where it can look round the corner: here, or on something else it gets to that ends at the edge of the page */
+  corner() {
+    const open = s => {
+      const wide = this.world.layer.clientWidth;
+      return s.key === 'floor' || s.x0 <= 12 || s.x1 >= wide - 12;
+    };
+    return this.aside ? [this.ground, ...this.world.reach(this).filter(s => !s.hang && !s.high)].find(open) : null;
+  }
+  /* it walks out of the page, waits a moment, looks round the corner, and comes back in */
+  lurk(s) {
+    this.go(async () => {
+      if (s.key !== this.on) await this.jump(s, clamp(this.x, s.x0, s.x1));
+      const side = this.ledge(this.nearer) ? -this.nearer : this.nearer,
+        back = this.x;
+      if (this.ledge(side)) return;
+      const m = this.pack.moves;
+      this.side = side;
+      await this.stride(this.past(side), (Math.abs(this.past(side) - this.x) > 260 && m.run) || m.walk);
+      await this.wait(500 + Math.random() * 900);
+      await this.peep(side);
+      if (Math.random() < 0.35) {
+        /* not yet: away again, and one more look */
+        await this.stride(this.past(side), m.walk);
+        await this.wait(400 + Math.random() * 600);
+        await this.peep(side);
+      }
+      const far = this.half + 60 + Math.random() * 160,
+        [a, b] = this.range(s);
+      await this.stride(side > 0 ? Math.max(a, Math.min(back, b - far)) : Math.min(b, Math.max(back, a + far)), m.walk);
+      this.side = 0;
+    });
   }
   duck() {
     if (this.aside && !this.sink) return this.exit();
@@ -1004,7 +1069,8 @@ export class Pet {
       this.use(due);
       return;
     }
-    let p = Math.random();
+    let p = Math.random(),
+      corner = null;
     const may = (chance, ok = true) => {
       if (!ok) return false;
       p -= chance;
@@ -1015,6 +1081,7 @@ export class Pet {
     else if (may(0.2, w.things.size < s.things)) this.fetch();
     else if (may(0.12, w.pets.length > 1 && roam > 0)) w.together.any(this);
     else if (may(0.14, !!old)) this.use(old);
+    else if (may(0.07, roam > 0 && !!(corner = this.corner()))) this.lurk(corner);
     else if (may(0.3, roam > 0)) this.stroll(roam);
     else this.idly();
   }
@@ -1074,18 +1141,26 @@ export class Pet {
     const mine = !this.roof && this.reaction('idle');
     if (mine) return void this.go(() => this.respond(mine));
     const l = Object.values(this.pack.moments || {});
-    if (!l.length || this.roof || Math.random() < 0.85) this.go(() => this.act('moment'));
+    if (!l.length || this.roof || Math.random() < 0.85)
+      this.go(() => this.act(!this.roof && this.wintry && Math.random() < 0.2 ? 'snowy' : 'moment'));
     else
       this.go(async () => {
         const stage = (this.scene = new Scene(this));
         await stage._(one(l)(stage));
       });
   }
+  /* something only for the cold months */
+  get wintry() {
+    return !!this.pack.states.snowy && this.world.settings.season && isWinter(new Date());
+  }
   sleep() {
     this.go(async () => {
+      /* now and then you see it go to bed; that ends in the pose the first of its ways to sleep begins with */
+      const bed = !this.roof && this.has('bedtime') && Math.random() < 0.5;
+      if (bed) await this.act('bedtime');
       this.asleep = true;
       this.root.classList.add('pxm-asleep');
-      this.loop(this.pick('asleep'));
+      this.loop(bed ? this.pack.states.asleep[0] : this.pick('asleep'));
       await NEVER;
     }, 'sleep');
   }
@@ -1721,7 +1796,22 @@ export class Pet {
     if (this.bubble && this.silent) this.hush();
     else if (this.bubble) this.placeBubble();
   }
+  /* switched off: it leaves by the side, or the way only it can. Nobody just vanishes while you look */
+  leave() {
+    if (this.world.still || this.world.mode() !== 'off' || this.gone || this.dead || document.hidden) return this.remove();
+    this.hush();
+    this.status = 'idle';
+    this.parting = true;
+    this.hit.style.pointerEvents = 'none';
+    this.go(async () => {
+      await this.down();
+      if (this.has('goodbye') && Math.random() < 0.5) await this.act('goodbye');
+      else await this.exit();
+      this.remove();
+    }, 'leave');
+  }
   remove() {
+    this.world.parting.delete(this);
     this.dead = true;
     this.run++;
     this.moves = [];

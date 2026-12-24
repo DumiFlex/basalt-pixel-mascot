@@ -54,6 +54,7 @@ export class World {
       homeSide,
       quakes,
       pets: [],
+      parting: new Set(), // switched off, and on their way out
       littles: new Set(),
       toy: null,
       gone: false,
@@ -167,7 +168,8 @@ export class World {
     for (const p of [...this.pets])
       if (!s.pets.includes(p.id)) {
         this.things.set.forEach(t => t.by === p && this.together.put(t));
-        p.remove();
+        this.parting.add(p);
+        p.leave();
         this.pets.splice(this.pets.indexOf(p), 1);
         this.things.set.forEach(t => {
           if (t.pet === p) this.things.lift(t, true);
@@ -175,6 +177,7 @@ export class World {
       }
     for (const pack of this.packs)
       if (s.pets.includes(pack.id) && !this.pets.some(p => p.id === pack.id)) {
+        for (const q of [...this.parting]) if (q.id === pack.id) q.remove(); // it changed its mind
         const p = new Pet(this, pack);
         this.pets.push(p);
         p.x = p.free(p.homeX());
@@ -611,7 +614,7 @@ export class World {
     if (document.hidden) return;
     const look = this.settings.eyes && t - this.touched < 4000 ? this.look : null;
     this.slide();
-    for (const p of [...this.pets]) p.step(t, dt, look);
+    for (const p of [...this.pets, ...this.parting]) p.step(t, dt, look);
     this.crew.step(t);
     this.together.step(t);
     for (const l of [...this.littles]) l.step(t);
@@ -636,7 +639,7 @@ export class World {
     this.gone = true;
     cancelAnimationFrame(this.raf);
     for (const f of this.offs) f();
-    for (const p of this.pets) p.remove();
+    for (const p of [...this.pets, ...this.parting]) p.remove();
     this.layer.replaceChildren();
   }
 }

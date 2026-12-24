@@ -1,7 +1,7 @@
 /* Every mascot has all the player asks for, and every picture in it can be drawn. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { hasIcon, icon, packs } from '../dist/pixel-mascots.mjs';
 import { starter } from '../tools/starter.mjs';
 import { reach } from '../player/book.js';
@@ -49,6 +49,13 @@ const drawn = (px, w, h) => {
   assert.equal(px.length, w * h);
   assert.ok(px.some(Boolean), 'empty picture');
 };
+/* the versions with helpers drawn in are for pictures: on a page the real little ones come */
+const PICTURES = ['call', 'crew', 'teach', 'thanks'];
+const read = f => (existsSync(f) ? readFileSync(f, 'utf8') : '');
+const PLAYER = readdirSync('player')
+  .filter(f => f.endsWith('.js') && !/icon|format|custom|open/.test(f))
+  .map(f => read(`player/${f}`))
+  .join('\n');
 const unique = l => assert.equal(new Set(l).size, l.length, `twice in: ${l}`);
 
 /* the starter goes through the same: whatever people make gets everything the others have */
@@ -66,6 +73,14 @@ for (const p of [...packs, (await starter()).pack])
         known(m.id);
         assert.ok(m.speed > 0);
       }
+    });
+    await t.test('every animation happens somewhere, not only in the gallery', () => {
+      if (!existsSync(`mascots/${p.id}/pack.js`)) return;
+      const own = ['pack', 'acts', 'secrets'].map(f => read(`mascots/${p.id}/${f}.js`)).join('\n');
+      const never = Object.keys(p.anims).filter(
+        id => !PICTURES.includes(id) && !new RegExp(`['"\`]${id}['"\`]|\\b${id}: *\\{`).test(own + PLAYER),
+      );
+      assert.deepEqual(never, []);
     });
     await t.test('what it starts with the others', () => {
       for (const id in p.pranks || {})
