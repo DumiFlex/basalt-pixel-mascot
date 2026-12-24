@@ -6,6 +6,7 @@ import {
   KINDS,
   SEASONS,
   along,
+  carriedAlong,
   called,
   coinsOf,
   coloured,
@@ -30,6 +31,7 @@ import {
 } from '../player/rules.js';
 import { achievementsFor, collect } from '../player/book.js';
 import { cellOf, unitOf } from '../player/util.js';
+import { World } from '../player/world.js';
 
 const here = { ids: ['cobble', 'rollo'], places: ['box', 'floor'] };
 const fresh = () => cleanSave(null, packs);
@@ -511,4 +513,31 @@ test('words with a name in them use the one you gave', () => {
   assert.equal(called('Gustav!', 'Gus', 'Gustav'), 'Gustav!'); // said already
   assert.equal(called('Hi Gus', 'Gus', '$& <b>'), 'Hi $& <b>');
   assert.equal(called('', 'Gus', 'Al'), '');
+});
+
+test('a card that rises under the pointer moves nobody on the row', () => {
+  const card = (i, y = 200, wide = 0) => {
+      const p = { key: `card#${i}`, x0: i * 300 - wide, x1: i * 300 + 280 + wide, y };
+      return { ...p, place: 'card', parts: [p] };
+    },
+    row = (...l) => (World.prototype.join(l), l),
+    [was, ...others] = row(card(0), card(1), card(2), card(3));
+  assert.equal(others.length, 0);
+  for (const up of [0, 1, 2, 3]) {
+    const l = row(...[0, 1, 2, 3].map(i => (i === up ? card(i, 197, 3) : card(i))));
+    assert.equal(l.length, 1);
+    assert.deepEqual([l[0].key, l[0].y], ['card#0', 200]);
+    for (const x of [100, 450, 600, 1100]) assert.ok(Math.abs(carriedAlong(x, was, l[0], 40) - x) <= 3);
+  }
+  /* one leaves the row for good: the rest stay where they are, and nobody hangs over the end */
+  const [less] = row(card(0), card(1), card(2), card(3, 260));
+  assert.equal(carriedAlong(450, was, less, 40), 450);
+  assert.equal(carriedAlong(1100, was, less, 40), 840);
+  /* a sidebar opens: everybody goes with the card they stand on */
+  const moved = [0, 1, 2, 3].map(i => {
+      const p = { key: `card#${i}`, x0: 100 + i * 200, x1: 280 + i * 200, y: 200 };
+      return { ...p, place: 'card', parts: [p] };
+    }),
+    [is] = row(...moved);
+  assert.equal(carriedAlong(740, was, is, 40), 590);
 });

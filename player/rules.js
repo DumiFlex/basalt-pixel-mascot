@@ -105,6 +105,17 @@ export function along(x, was, is, half = 0) {
   return b2 > a2 ? a2 + ((x - a) / (b - a)) * (b2 - a2) : (a2 + b2) / 2;
 }
 
+/* The same on a ledge made of several cards: whoever stands on one goes where that card goes. What happens to the others
+   doesn't move it, and when its own card is gone it only makes sure it isn't past the end */
+export function carriedAlong(x, was, is, half = 0) {
+  const off = p => Math.max(p.x0 - x, x - p.x1, 0),
+    from = was.parts.reduce((p, q) => (off(q) < off(p) ? q : p)),
+    to = is.parts.find(p => p.key === from.key);
+  if (to) return along(x, from, to, half);
+  const [a, b] = [is.x0 + half, is.x1 - half];
+  return b > a ? Math.min(b, Math.max(a, x)) : (a + b) / 2;
+}
+
 /* ---- levels ---- */
 /* the first TOOLS steps of an answer count, so hundreds of them don't make a grown-up overnight */
 export const TOOLS = 4;

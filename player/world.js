@@ -2,7 +2,7 @@
    It knows nothing about the page it is on, and nothing about any one mascot. */
 import { sharpen } from './animator.js';
 import { el, now, unitOf } from './util.js';
-import { LUCKY, MAX_SNACKS, TOOLS, XP, along, bought, levelCoins, levelOf, one, quietMode } from './rules.js';
+import { LUCKY, MAX_SNACKS, TOOLS, XP, bought, carriedAlong, levelCoins, levelOf, one, quietMode } from './rules.js';
 import { coinIcon } from './coin.js';
 import { collect, watched } from './book.js';
 import { icon } from './icons.js';
@@ -15,7 +15,16 @@ import { Sounds } from './sound.js';
 import { Odds } from './odds.js';
 import { order } from './order.js';
 
-const STEP = 28; // px between two cards they just step over
+const STEP = 28, // px between two cards they just step over
+  LIFT = 6; // px a card may rise or grow under the pointer
+
+/* did the ledge, or one of the cards it is made of, move to the side? */
+const shifted = (was, is) =>
+  was.parts.length !== is.parts.length ||
+  is.parts.some((p, i) => {
+    const q = was.parts[i];
+    return p.key !== q.key || Math.abs(p.x0 - q.x0) >= 0.1 || Math.abs(p.x1 - q.x1) >= 0.1;
+  });
 
 /* what a mascot must never stand in front of for long */
 const CONTROLS =
@@ -224,7 +233,7 @@ export class World {
     const b = this.layer.getBoundingClientRect(),
       out = [],
       add = (place, key, x0, x1, y, { hang, high } = {}, e = null) =>
-        out.push({ place, key, x0, x1, y, hang: !!hang, high: !!high, el: e });
+        out.push({ place, key, x0, x1, y, hang: !!hang, high: !!high, el: e, parts: [{ key, x0, x1, y }] });
     for (const p of this.places)
       for (const e of p.elements?.() || []) {
         const r = e.isConnected && this.shown(e) ? e.getBoundingClientRect() : null;
@@ -240,7 +249,8 @@ export class World {
     if (!out.some(s => s.place === 'ceiling')) add('ceiling', 'ceiling', 0, b.width, 0, { hang: true });
     return (this.all = out);
   }
-  /* A row of cards is one ledge, not four with a gap to jump: the leftmost keeps its name for all of them */
+  /* A row of cards is one ledge, not four with a gap to jump: the leftmost keeps its name for all of them. A card that rises
+     or grows a little under the pointer is still part of the row, and the row stays where the others are */
   join(l) {
     const row = [...l].filter(s => !s.hang && !s.high).sort((p, q) => p.x0 - q.x0);
     for (const s of row) {
@@ -249,13 +259,15 @@ export class World {
           q !== s &&
           !q.gone &&
           q.place === s.place &&
-          Math.abs(q.y - s.y) < 2 &&
+          Math.abs(q.parts[0].y - s.y) < LIFT &&
           q.x0 <= s.x0 &&
           s.x0 - q.x1 <= STEP &&
-          s.x0 - q.x1 > -2,
+          s.x0 - q.x1 > -LIFT,
       );
       if (!to) continue;
       to.x1 = Math.max(to.x1, s.x1);
+      to.y = Math.max(to.y, s.y);
+      to.parts.push(...s.parts);
       s.gone = true;
       l.splice(l.indexOf(s), 1);
     }
@@ -266,8 +278,8 @@ export class World {
     for (const s of this.surfaces()) {
       const was = this.ends.get(s.key);
       this.ends.set(s.key, s);
-      if (!was || (Math.abs(was.x0 - s.x0) < 0.1 && Math.abs(was.x1 - s.x1) < 0.1)) continue;
-      const to = (x, half) => along(x, was, s, half);
+      if (!was || !shifted(was, s)) continue;
+      const to = (x, half) => carriedAlong(x, was, s, half);
       for (const p of this.pets) p.slide(s.key, to);
       for (const l of this.littles)
         if (l.surface === s.key) {
