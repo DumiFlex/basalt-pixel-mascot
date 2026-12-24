@@ -9,7 +9,7 @@
 - 28 secrets for each of them, with a switch for every one you have found, and drawn pictures for the achievements.
 - Add your own mascot from a file, a Codex pet or an Aseprite sheet.
 - Sounds like on an old handheld, for every animation and the little helpers, tunes of their own for the secrets, and a carol they sing together in parts. Off until you switch them on.
-- In December they gather and sing Silent Night together, in as many voices as there are mascots.
+- In December they gather and sing Silent Night together, in as many voices as there are mascots. Nobody sleeps through it, and it doesn't begin in the middle of a chase.
 - Hide and seek: whoever seeks counts to ten, and on until the slowest one has hidden.
 - Pick one up and shake it.
 - Gus sometimes flies into the side of the window, like any bird that meets very clean glass. He is fine. He is not happy.

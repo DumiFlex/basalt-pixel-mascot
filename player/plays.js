@@ -1104,6 +1104,7 @@ export const PLAYS = {
   carol: {
     lead: () => true,
     several: true,
+    whole: true,
     mood: 2,
     play: async (s, l) => {
       const all = everyone(s, l),

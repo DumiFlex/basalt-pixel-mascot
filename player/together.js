@@ -405,6 +405,8 @@ export class Together {
   ready(id, lead, asked = false) {
     if (id === 'steal') return this.world.pets.length > 1;
     const make = this.scene(id);
+    /* a scene for everybody doesn't begin while one of them is in the middle of something */
+    if (make?.whole && !asked && this.world.pets.some(p => p.air || BUSY.includes(p.busy))) return false;
     if (!make) return !!GROUP[id] && !!lead && this.others(lead, asked).length > 0;
     const l = lead ? [lead] : this.world.pets;
     return l.some(p => !p.held && make.lead(p) && this.partners(id, p, asked).length > 0);
@@ -461,8 +463,14 @@ export class Together {
     }, 'group');
   }
   async act(id, s, asked) {
-    const make = this.scene(id),
-      l = this.partners(id, s.pet, asked);
+    const make = this.scene(id);
+    if (make.whole) {
+      /* everybody is in it: whoever sleeps or stands somewhere else is called over, and who is in the air lands first */
+      asked = true;
+      this.hush = s;
+      for (let i = 0; i < 30 && this.world.pets.some(p => p !== s.pet && p.air); i++) await s.wait(100);
+    }
+    const l = this.partners(id, s.pet, asked);
     if (!l.length) return;
     /* friends for the nice ones, rivals for the others */
     const n = make.mood ?? MOODS[id] ?? 0,

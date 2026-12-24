@@ -341,7 +341,7 @@ export class Pet {
     return one((this.roof && this.pack.hang?.states[state]) || this.pack.states[state] || this.pack.states.idle);
   }
   idle() {
-    return this.pick(this.world.calm() ? 'quiet' : 'idle');
+    return this.pick(this.world.calm() || this.world.together?.hush?.open ? 'quiet' : 'idle');
   }
   rest() {
     if (!this.world.gone) this.loop(this.idle());
@@ -945,12 +945,12 @@ export class Pet {
       return;
     }
     if (s.sleep && t - w.touched > s.sleep * 60000) {
-      if (!w.calm() && !w.still && w.together.rouse(this)) return;
+      if (!w.calm() && !w.still && !w.together.hush?.open && w.together.rouse(this)) return;
       this.sleep();
       return;
     }
     this.nextAt = t + 2000;
-    if (w.calm() || w.still) return;
+    if (w.calm() || w.still || w.together.hush?.open) return; // hush: the others sing
     const roam = ROAM[s.wander],
       lost = this.stray && t > this.stray,
       old = one([...w.things.set].filter(q => !q.by && q.surface === this.key && t - q.born > 15000)); // whoever brought it
