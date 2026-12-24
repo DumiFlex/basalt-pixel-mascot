@@ -5,7 +5,10 @@
   "scripts": {
     "build": "node tools/build.mjs && node tools/icons.mjs",
     "test": "node tools/build.mjs --check && node --test test/*.test.mjs",
-    "check": "node tools/check.js"
+    "lint": "prettier --check player plugin/src test tools/*.mjs \"*.md\" \"plugin/*.md\" mascots/README.md",
+    "check": "node tools/check.js",
+    "sync": "node tools/sync.mjs",
+    "release": "node tools/release.mjs"
   },
   "devDependencies": {
     "@fontsource/jersey-10": "^5.3.1",

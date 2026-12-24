@@ -1,0 +1,14 @@
+# Updates go into dev like everything else. The npm packages here only build and
+# test, and a new esbuild changes the built files, so those are raised by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
