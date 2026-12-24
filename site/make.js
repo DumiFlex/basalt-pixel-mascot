@@ -1,10 +1,11 @@
 /* The page for making a mascot of your own: it opens a file the way the plugin does, says what is wrong, and lets you try it. */
-import { tabs } from './tabs.js?v=111';
-import { sameLevel, sounds } from './sounds.js?v=111';
+import { tabs } from './tabs.js?v=112';
+import { sameLevel, sounds } from './sounds.js?v=112';
 import { STATES, createMascots, css, edit, open, packs, tables, written } from '../dist/pixel-mascots.mjs';
-import { soundLab } from './sound-lab.js?v=111';
-import { portrait } from './wardrobe.js?v=111';
-import { TOGETHER } from './friends.js?v=111';
+import { soundLab } from './sound-lab.js?v=112';
+import { lookLab } from './look-lab.js?v=112';
+import { portrait } from './wardrobe.js?v=112';
+import { TOGETHER } from './friends.js?v=112';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -324,7 +325,7 @@ function buttons() {
         })),
       ),
     ];
-  list.push({ name: 'Sounds', body: lab.build(now) });
+  list.push({ name: 'Looking', body: looking.build(now) }, { name: 'Sounds', body: lab.build(now) });
   panels = tabs($('try'), list, last);
 }
 /* Writes something in its file, and the one on the stage changes on the spot */
@@ -338,6 +339,7 @@ const change = fn =>
     $('save').hidden = false;
     return now;
   }));
+const looking = lookLab({ make, text, change, own });
 const lab = soundLab({ mascots, make, text, change, see, shown: s => shown(s) });
 /* how much they like each other, see tie() in player/rules.js */
 const TIES = { friends: 6, rivals: -6 };

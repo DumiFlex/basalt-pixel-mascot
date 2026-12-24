@@ -37,5 +37,6 @@ export { LIMITS, FORMAT, GROUPS, NOISES, STATES, TUNES, check, schema, tables } 
 export { VOICES, WORDS } from './voices.js';
 export { INSTRUMENTS } from './band.js';
 export { custom } from './custom.js';
+export { Gaze } from './gaze.js';
 export { edit, open, written } from './open.js';
 export { createShelf } from './shelf.js';

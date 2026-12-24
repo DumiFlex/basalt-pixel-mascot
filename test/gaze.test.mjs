@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Gaze, NEAR } from '../player/gaze.js';
 import { starter } from '../tools/starter.mjs';
+import { eyeAt } from '../site/eyes.mjs';
 import { packs } from '../dist/pixel-mascots.mjs';
 
 const run = (g, seconds, at, dir = 1) => {
@@ -83,4 +84,30 @@ test('an own mascot leans over and moves its eyes without losing any of its outl
     assert.notDeepEqual(px, still);
     assert.ok(Math.abs(dark(px) - dark(still)) <= 6, `${x} ${y}: ${dark(px)} and ${dark(still)}`);
   }
+});
+
+/* a face of 24 by 16: s skin, w white, d dark */
+const face = (...dots) => {
+  const px = Array.from({ length: 24 * 16 }, () => '#e0b080');
+  for (const [x, y, w, h, c] of dots) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px[(y + j) * 24 + x + i] = c;
+  return { w: 24, h: 16, px };
+};
+test('a click finds the place an eye can move in', async () => {
+  const dot = face([6, 5, 2, 3, '#201820']);
+  assert.deepEqual(eyeAt(dot, 6, 6), [5, 4, 4, 5], 'a rim round a dot');
+  assert.deepEqual(eyeAt(dot, 9, 6), [5, 4, 4, 5], 'also from a little beside it');
+  const white = face([10, 4, 5, 6, '#ffffff'], [12, 6, 2, 2, '#201820']);
+  for (const at of [
+    [12, 6],
+    [10, 4],
+  ])
+    assert.deepEqual(eyeAt(white, ...at), [10, 4, 5, 6], 'the white of the eye');
+  const glint = face([6, 5, 3, 4, '#201820'], [6, 5, 1, 1, '#ffffff']);
+  assert.deepEqual(eyeAt(glint, 7, 7), [5, 4, 5, 6], 'a dot with a glint');
+  assert.deepEqual(eyeAt(face(), 12, 8).slice(2), [3, 3], 'and a place to start with where nothing is');
+  const [x, y, w, h] = eyeAt(face([0, 0, 2, 2, '#201820']), 0, 0);
+  assert.ok(x >= 0 && y >= 0 && w <= 4 && h <= 4, 'inside the picture');
+  /* the starter's own eyes, as its file has them */
+  const { pack, mascot } = await starter();
+  for (const [l, t, wide, high] of mascot.looks.eyes) assert.deepEqual(eyeAt(pack.standing, l + 1, t + 1), [l, t, wide, high]);
 });

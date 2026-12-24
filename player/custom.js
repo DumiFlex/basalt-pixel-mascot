@@ -959,6 +959,7 @@ export function custom(m, images, tags = null) {
     body: { w: bw, h: bh, over: 2, reach: Math.max(bw * 0.5 + 4, Math.abs(points.hand[0] - feet[0])) },
     turn: 'flip',
     faces,
+    standing: { ...still, by: k }, // its first standing picture, `by` pixels of the sheet for one of these
     gaze: m.looks?.off ? false : m.looks?.quick ? { speed: [0, 2, 3, 5, 7, 9][m.looks.quick] } : {},
     anims,
     states,
