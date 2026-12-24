@@ -150,51 +150,15 @@
           ),
           { loud: 0.5, echo: [0.15, 0.25] },
         ),
-      horn: k =>
-        k.mix(
-          [
-            k.chip(
-              0,
-              1.05,
-              [
-                [0, 87],
-                [0.08, 98],
-                [0.9, 98],
-                [1, 87],
-              ],
-              {
-                duty: 0.25,
-                env: [
-                  [0, 0.3],
-                  [0.08, 1],
-                  [0.85, 0.9],
-                  [1, 0],
-                ],
-              },
-            ),
-            k.chip(
-              0,
-              1.05,
-              [
-                [0, 131],
-                [0.08, 147],
-                [0.9, 147],
-                [1, 131],
-              ],
-              {
-                duty: 0.5,
-                g: 0.6,
-                env: [
-                  [0, 0.3],
-                  [0.08, 1],
-                  [0.85, 0.9],
-                  [1, 0],
-                ],
-              },
-            ),
-          ],
-          { echo: [0.3, 0.35] },
-        ),
+      /* a ship that means well: three pipes at once, high enough for a small speaker, and one low one under them */
+      horn: k => {
+        const toot = [[0, 0.35], [0.06, 1], [0.85, 0.9], [1, 0]]; // prettier-ignore
+        return k.mix(
+          [[98, 0.5], [196, 1], [247, 0.85], [294, 0.85]].map(([f, g]) => // prettier-ignore
+            k.chip(0, 1.3, [[0, f * 0.86], [0.07, f], [0.88, f], [1, f * 0.84]], { w: k.throat(f, [[430, 230, 1], [880, 320, 0.75]], 0.35), vib: [5, 0.12], env: toot, g })), // prettier-ignore
+          { echo: [0.3, 0.3] },
+        );
+      },
       spout: k =>
         k.mix(
           [
