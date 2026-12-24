@@ -160,6 +160,8 @@
     },
     cues: {
       flee: { 2: 'yelp', 14: 'whoosh', 26: 'yelp', 38: 'whoosh' },
+      story: { 6: 'page', 25: 'page', 49: 'page', 60: 'happy', 73: 'page' },
+      recall: { 20: 'zap', 34: 'arcade', 60: 'ping', 84: 'ping', 108: 'happy' },
       strawberry: { 28: 'pop', 71: 'happy', 114: 'ping', 130: 'ping', 146: 'ping', 177: 'happy' },
       goblins: { 13: 'hm', 47: 'boing', 89: 'boing', 130: 'boing', 145: 'hm', 181: 'yelp' },
       chart: { 35: 'pop', 45: 'pop', 55: 'pop', 89: 'fanfare', 130: 'slide' },

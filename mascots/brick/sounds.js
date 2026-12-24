@@ -147,6 +147,8 @@
     },
     cues: {
       flee: { 2: 'yelp', 14: 'knock', 26: 'yelp', 38: 'knock' },
+      story: { 6: 'page', 25: 'page', 49: 'page', 60: 'happy', 73: 'page' },
+      memo: { 16: 'clink', 27: 'rustle', 50: 'hm', 72: 'happy', 92: 'rustle', 104: 'clink' },
       right: { 10: 'pop', 54: 'happy', 92: 'pop', 124: 'happy' },
       tungsten: { 58: 'thump', 79: 'click', 100: 'click', 132: 'rubble', 153: 'sad' },
       bridge: { 30: 'squish', 105: 'happy' },

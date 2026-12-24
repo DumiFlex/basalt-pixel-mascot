@@ -98,7 +98,10 @@ const dust = (d, k, x, w = 12, y = FLOOR) => { if (k >= 0 && k < 8) for (const s
 const smoke = (d, f, x, y, a = -1e9, b = 1e9, c = ['#5d5967', '#3a3742']) => { for (let i = 0; i < 3; i++) { const p = (f + i * 8) % 24, k = p / 24; if (f - p < a || f - p > b) continue; const z = 1 + k * 1.8; ell(d, x + Math.sin(k * 4 + i) * 2, y - k * 14, z, z, k > .6 ? c[1] : c[0]); } };
 const steam = (d, f, x, y, n = 3, w = 5) => { for (let i = 0; i < n; i++) { const p = (f + i * 48 / n) % 48, k = p / 48; for (let j = 0; j < 4; j++) if (k > .05 && k < .9) raw(d, x + (i - (n - 1) / 2) * w + Math.sin((y - k * 16 - j) * .7 + i) * 1.4, y - k * 16 - j, k > .65 ? '#8f8bab88' : '#dcd8f0'); } };
 const confetti = (d, f, x, y, k0) => { const k = f - k0; if (k < 0 || k > 20) return; for (let i = 0; i < 14; i++) { const a = i * TAU / 14 + .2, z = Math.sqrt(k) * 4.2; raw(d, x + Math.cos(a) * z, y + Math.sin(a) * z * .85 + k * k * .03, ['#ff6b7d', '#ffd166', '#4fd18b', '#6cc4ec', '#b496f5'][i % 5]); if (k < 15) raw(d, x + Math.cos(a + .2) * z * .6, y + Math.sin(a + .2) * z * .5 + k * k * .02, ['#ffd166', '#b496f5', '#ff6b7d'][i % 3]); } if (k < 2) star(d, x, y, 2); };
-const bubble = (d, x, y, w, h, draw, k = 1, tail = 1) => grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, d => still(() => { part(d, t => { rect(t, x + 1, y, w - 2, h, PAPER); rect(t, x, y + 1, w, h - 2, PAPER); rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER); put(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER); }, [PAPER], { tidy: false }); if (k >= 1) draw?.(x, y, d); }));
+let ROOM = null;                                         // how far the page goes to each side of his feet and up, in pixels of the drawing
+/* where something w x h with letters has to go so that the edge of the page doesn't cut it off */
+const onPage = (x, y, w, h) => { if (!ROOM) return [x, y]; const lo = 38 - ROOM[0] + 2, hi = 38 + ROOM[1] - w - 2; return [Math.max(lo, Math.min(x, Math.max(lo, hi))), Math.max(y, FLOOR - ROOM[2] + 2)]; };
+const bubble = (d, x0, y0, w, h, draw, k = 1, tail = 1) => { const [x, y] = onPage(x0, y0, w, h + 2); return grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, d => still(() => { part(d, t => { rect(t, x + 1, y, w - 2, h, PAPER); rect(t, x, y + 1, w, h - 2, PAPER); rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER); put(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER); }, [PAPER], { tidy: false }); if (k >= 1) draw?.(x, y, d); })); };
 const LETTERS = { H: ['#.#', '#.#', '###', '#.#', '#.#'], O: ['###', '#.#', '#.#', '#.#', '###'], N: ['#..#', '##.#', '#.##', '#..#', '#..#'], K: ['#.#', '#.#', '##.', '#.#', '#.#'], '!': ['#', '#', '#', '.', '#'], '?': ['##.', '..#', '.#.', '...', '.#.'], Z: ['###', '..#', '.#.', '#..', '###'], F: ['###', '#..', '##.', '#..', '#..'], I: ['#', '#', '#', '#', '#'], E: ['###', '#..', '##.', '#..', '###'], '.': ['.', '.', '.', '.', '#'], Y: ['#.#', '#.#', '.#.', '.#.', '.#.'], B: ['##.', '#.#', '##.', '#.#', '##.'], A: ['.#.', '#.#', '###', '#.#', '#.#'], G: ['.##', '#..', '#.#', '#.#', '.##'], ' ': ['..'] };
 let MIRROR = false;                                      // the page shows this drawing the other way round, so words are written backwards
 const word = (d, x, y, t, c = INK) => { for (const k of MIRROR ? [...t].reverse() : t) { still(() => art(d, x, y, LETTERS[k], { '#': c }, MIRROR)); x += LETTERS[k][0].length + 1; } };
@@ -476,7 +479,7 @@ const ring = (d, x, y, r, c = '#a9e0ff') => { const n = Math.max(8, r * 7 | 0); 
 const airy = (d, x, y, r) => { if (r < .7) return raw(d, x, y, FOAM); ring(d, x, y, r, '#a9e0ff'); if (r > 1.8) { raw(d, x - r * .4, y - r * .5, WHITE); raw(d, x - r * .5, y - r * .2, WHITE); } };
 const notes = (d, f, x, y, n = 3, dir = -1) => { for (let i = 0; i < n; i++) { const k = (f + i * 48 / n) % 48; if (k < 40) art(d, x + dir * k * .45 + Math.sin(k / 5) * 2, y - k * .5, i % 2 ? ['.##', '.#.', '.#.', '##.', '##.'] : ['.####', '.#..#', '.#..#', '##.##', '##.##'], { '#': ['#ffd166', '#a9e0ff', '#ff9db0'][i % 3] }); } };
 const lines = (d, P, f) => { const [x, y] = tip(P), n = f % 6 < 3 ? 0 : 1; for (const [i, j, r] of [[-4, -8, ['.#', '#.']], [-8, -4, ['##.', '..#']], [-10, 1, ['##']], [-7, 6, ['..#', '##.']]]) art(d, x + i - n, y + j, r, { '#': '#cfc8ff' }); };
-const shout = (d, x, y, t, k, c = '#a9e0ff') => grow(d, k, x + 9, y + 5, l => part(l, m => word(m, x, y, t, 1), [c, c, c], { tidy: false }));
+const shout = (d, x0, y0, t, k, c = '#a9e0ff') => { const [x, y] = onPage(x0, y0, [...t].reduce((n, q) => n + LETTERS[q][0].length + 1, -1), 5); return grow(d, k, x + 9, y + 5, l => part(l, m => word(m, x, y, t, 1), [c, c, c], { tidy: false })); };
 LETTERS.T = ['###', '.#.', '.#.', '.#.', '.#.']; LETTERS.U = ['#.#', '#.#', '#.#', '#.#', '###']; LETTERS.S = ['###', '#..', '###', '..#', '###']; LETTERS.P = ['###', '#.#', '###', '#..', '#..'];
 /* a baby, facing left; (x, y) is under its middle. Every one is another kind of whale */
 const BABIES = [[['#3546c4', '#4f6bff', '#8ea4ff'], '#f7f9ff', INK], [['#1d2030', '#33384c', '#5a6180'], WHITE, WHITE], [['#6b7aa6', '#9fb0d9', '#d6e0f7'], '#eef3ff', INK], [['#b3bfd6', '#eaf0fa', '#ffffff'], WHITE, INK], [['#c95574', '#f58ba0', '#ffc0c9'], '#fff4ef', INK]];
@@ -891,13 +894,13 @@ class Mascot {
 /* ---- for the pack next to this file ---- */
 /* One frame, easing out of the drawing before it: the pose glides, and what was around him shrinks away. */
 const frame = (id, f, o = {}) => {
-  const was = o.from, k = was?.P ? o.mix : 1; MIRROR = o.flip ?? o.dir > 0;
+  const was = o.from, k = was?.P ? o.mix : 1; MIRROR = o.flip ?? o.dir > 0; ROOM = o.room;
   try {
     const P = poseAt(id, f, o); if (k < 1) { const e = ease(k); for (const key in REST) { let v = was.P[key]; if (key === 'rot') v -= Math.round((v - P[key]) / TAU) * TAU; P[key] = lerp(v, P[key], e); } }
     if (k < 1) { if (was.P.shades && !P.shades) P.shades = was.P.shades * (1 - k); if (was.P.birdshades && k < .6) P.birdshades = 1; const w = was.P.wig; if (w && !P.wig) P.wig = (d, X, front) => { const [u, v] = at(X(26), 20); grow(d, 1 - k, u, v, l => w(l, X, front)); }; }
     const last = was?.P?._.id, d = render(P, k < 1 && last !== id && !(HANDED.includes(last) && HANDED.includes(id)) ? { ...o, coming: k } : o); if (k < 1 && was.P._.left > 5 && was.P._.id !== id) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); }
     d.P = P; d.o = o; return d;
-  } finally { MIRROR = false; }
+  } finally { MIRROR = false; ROOM = null; }
 };
 /* only the drawn part of what fn draws, or a picture of w x h whose bottom middle is (0, 0) */
 const crop = fn => { const l = layer(); fn(l); let x0 = W, y0 = H, x1 = 0, y1 = 0; l.forEach((c, i) => { if (!c) return; const x = i % W, y = i / W | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); const px = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) px.push(l[y * W + x]); return { w: x1 - x0 + 1, h: y1 - y0 + 1, px }; };

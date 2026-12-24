@@ -387,7 +387,33 @@ export class Pet {
     const id = this.pick(state);
     /* with others waiting for it nobody takes a bow for seven seconds */
     if (this.cast && BRIEF.includes(state)) o = { rate: clamp(this.pack.total(id) / this.pack.fps(id) / 3.2, 1, 1.8), ...o };
+    if (!this.scene && !this.cast) this.inwards(id);
     return this.play(id, o);
+  }
+  /* how far its drawings go in front of it and behind it, in px */
+  get spread() {
+    const p = this.pack,
+      l = p.feet.x * this.cell,
+      r = (p.W - p.feet.x) * this.cell;
+    return p.faces < 0 ? [l, r] : [r, l];
+  }
+  /* close to the edge of the page it faces the other way, or half of what it does would be cut off */
+  inwards(id) {
+    const p = this.pack,
+      wide = this.world.layer.clientWidth,
+      room = d => (d > 0 ? wide - this.x : this.x);
+    if (p.turn !== 'flip' || this.air || this.side || this.leaving || this.gone || this.item || id === p.states.takeoff?.[0]) return;
+    if (room(this.dir) < this.spread[0] && room(-this.dir) > room(this.dir)) this.dir = -this.dir;
+  }
+  /* before something big it takes a few steps away from the edge of the page */
+  async stage(x = this.x) {
+    if (this.roof || this.air) return;
+    const [front, back] = this.spread,
+      [l, r] = this.pack.turn === 'flip' ? [front, front] : this.pack.faces < 0 ? [front, back] : [back, front],
+      wide = this.world.layer.clientWidth,
+      at = l < wide - r ? clamp(x, l, wide - r) : wide / 2;
+    if (Math.abs(at - this.x) > 5) await this.walk(at === x ? at : this.free(at));
+    this.inwards();
   }
   seen(id) {
     if (this.world.watched[this.id].has(id)) this.world.count(this, 'anim:' + id);
@@ -883,6 +909,7 @@ export class Pet {
         P = this.pack,
         once = P.total(id) / P.fps(id),
         each = (P.total(id) - P.intro(id) - P.outro(id)) / P.fps(id);
+      this.inwards(id);
       await this.play(id, { cycles: P.anims[id].once ? 1 : Math.max(1, Math.round((5 - once) / each) + 1) });
     }
   }
@@ -1111,7 +1138,7 @@ export class Pet {
     this.go(async () => {
       if (this.roof && !s.anywhere) await this.down();
       /* not right in front of somebody: it needs the room */
-      if (!s.byHand && !this.roof && w.crowded(this, this.x, this.ground)) await this.walk(this.free(this.x));
+      if (!s.byHand) await this.stage(w.crowded(this, this.x, this.ground) ? this.free(this.x) : this.x);
       const stage = (this.scene = new Scene(this)),
         found = () => {
           if (stage.open) this.world.found(this, s);
@@ -1135,6 +1162,7 @@ export class Pet {
     if (!a) return;
     this.go(async () => {
       await this.down();
+      await this.stage();
       const stage = (this.scene = new Scene(this));
       if (typeof a.play === 'function') await stage._(a.play(stage));
       else await this.play(a.play);
@@ -1579,7 +1607,7 @@ export class Pet {
     /* whatever went wrong: nobody stays behind in a scene that is over */
     if (!this.part || this.part.open || this.busy !== 'group') this.late = 0;
     else if (t - (this.late ||= t) > 9000) this.go(() => this.back());
-    const n = this.player.step(t, { ...gaze, flip });
+    const n = this.player.step(t, { ...gaze, flip, room: this.margins });
     if (this.moves.length) {
       const l = this.moves,
         r = this.run;
@@ -1622,6 +1650,14 @@ export class Pet {
     this.shake?.step();
     this.scene?.step(t);
     this.put(dt);
+  }
+  /* how far the page goes to the left, to the right and above its feet, in pixels of the drawing: words stay inside that */
+  get margins() {
+    if (this.roof) return undefined;
+    const c = this.cell,
+      l = Math.max(this.x, this.half) / c,
+      r = Math.max(this.world.layer.clientWidth - this.x, this.half) / c;
+    return [...(this.mirrored ? [r, l] : [l, r]), this.y / c].map(Math.floor);
   }
   /* is the canvas the mirror image of what is drawn? */
   get mirrored() {

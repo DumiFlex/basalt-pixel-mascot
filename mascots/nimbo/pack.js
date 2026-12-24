@@ -6,7 +6,7 @@ const SOLO = Object.fromEntries([['#3f7fe0', '#ffd84d'], ['#d62f5f', '#5de08a'],
 const hats = LOOKS.head.filter(c => !['luckypig', 'arrow', 'frog', 'chicks', 'flamingo', 'owl', 'ghost', 'antlers'].includes(c));
 Object.assign(own, {
   about: 'Our take on ChatGPT: a small cloud with a screen for a face', basedOn: { what: 'ChatGPT, and on the companion in the Codex app', owner: 'OpenAI' }, feet: { x: 37 + LEFT, y: GROUND + 1 + TOP }, body: { w: 40, h: 38, over: 8, reach: 24 }, turn: 'flip', faces: -1,
-  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id]() : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, fps: id => ANIM[id]?.fps || RATE,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id]() : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && (37 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare', 'hover'], quiet: ['quiet', 'roof'], moment: ['drizzle', 'spark', 'emoji', 'signal', 'lowbatt', 'fluff', 'bow', 'yawn', 'sneeze', 'ball'],
     thinking: ['think', 'ponder', 'storm', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['search', 'cables', 'read'], subagents: ['cables', 'signal', 'work'], calling: ['thunder'], thanks: ['bow'], compacting: ['zip', 'load'],
@@ -18,8 +18,8 @@ Object.assign(own, {
   heavy: 0, pranks: { soak: 5, shock: 4, fountain: 3, wake: 3 },                                                    // what he starts with the others
   foods: [{ id: 'cookie', name: 'Cookie', eat: 'eat' }, { id: 'battery', name: 'Battery', eat: 'eat-battery' }, { id: 'cable', name: 'Charging cable', eat: 'eat-cable' }, { id: 'drop', name: 'Big drop of water', eat: 'eat-drop' }, { id: 'donut', name: 'Doughnut', eat: 'eat-donut' }, { id: 'cone', name: 'A very small cloud', eat: 'eat-cone', rarity: 'common' }, { id: 'jar', name: 'Bottled lightning', eat: 'eat-jar', rarity: 'uncommon' }],
   things: [
-    { id: 'ball', name: 'Ball', use: 'ball' }, { id: 'pad', name: 'Game pad', use: 'game' }, { id: 'plug', name: 'Power bank', use: 'charge' }, { id: 'pinwheel', name: 'Pinwheel', use: 'breeze' }, { id: 'plant', name: 'Thirsty plant', use: 'garden' }, { id: 'camera', name: 'Camera', use: 'photo' },
-    { id: 'umbrella', name: 'Umbrella', use: 'shelter' }, { id: 'paperplane', name: 'Paper plane', use: 'throw' }, { id: 'chip', name: 'Old chip', use: 'stare', says: true }, { id: 'usb', name: 'Lost USB stick', use: 'spark', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' }, { id: 'book', name: 'Book', use: 'read' },
+    { id: 'ball', name: 'Ball', use: 'ball', quick: true }, { id: 'pad', name: 'Game pad', use: 'game', quick: true }, { id: 'plug', name: 'Power bank', use: 'charge', quick: true }, { id: 'pinwheel', name: 'Pinwheel', use: 'breeze', quick: true }, { id: 'plant', name: 'Thirsty plant', use: 'garden', quick: true }, { id: 'camera', name: 'Camera', use: 'photo', quick: true },
+    { id: 'umbrella', name: 'Umbrella', use: 'shelter', quick: true }, { id: 'paperplane', name: 'Paper plane', use: 'throw', quick: true }, { id: 'chip', name: 'Old chip', use: 'recall', quick: true, says: true }, { id: 'usb', name: 'Lost USB stick', use: 'spark', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' }, { id: 'book', name: 'Book', use: 'story', quick: true },
   ],
   charges: { play: 'charge', cut: 'cutoff', item: 'bank', at: 41, from: 55, to: 104 }, chains: { charge: ['cutoff'] },      // somebody may pull the plug: what plays then, what is left on the ground and how far in front of him
   thing: id => kit.crop(l => kit.ITEMS[{ cable: 'coil', plug: 'bank' }[id] || id](l, 30, 50)),

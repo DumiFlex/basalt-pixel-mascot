@@ -6,7 +6,7 @@ const SOLO = Object.fromEntries([['#b4553a', '#d97757', '#f2a283'], ['#b98f55', 
 const hats = LOOKS.head.filter(c => !['rocket', 'hearts', 'nest', 'chocbunny', 'dropped', 'squirrel', 'candle'].includes(c));
 Object.assign(own, {
   about: 'Our take on Claude: a small block of clay, solid in every sense', basedOn: { what: 'Claude, and on Clawd, the mascot of Claude Code', owner: 'Anthropic' }, feet: { x: 36 + LEFT, y: GROUND + 1 + TOP }, body: { w: 34, h: 28, over: 8, reach: 24 }, turn: 'flip', faces: -1,
-  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id]() : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, fps: id => ANIM[id]?.fps || RATE,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id]() : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && (36 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], moment: ['click', 'bits', 'dent', 'tall', 'measure', 'groove', 'pebble', 'yawn', 'sneeze', 'ball', 'yoyo'],
     thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['hammer', 'drill', 'read'], subagents: ['hammer', 'measure', 'work'], calling: ['clang'], thanks: ['party'], compacting: ['press', 'load'],
@@ -18,8 +18,8 @@ Object.assign(own, {
   heavy: .7, insulated: true, pranks: { unplug: 5, block: 4, tower: 3, campfire: 2 },                                                  // what he starts with the others
   foods: [{ id: 'bread', name: 'Loaf of bread', eat: 'eat' }, { id: 'water', name: 'Glass of water', eat: 'drink' }, { id: 'cheese', name: 'Cheese', eat: 'eat-cheese' }, { id: 'waffle', name: 'Waffle', eat: 'eat-waffle' }, { id: 'soup', name: 'Hot soup', eat: 'eat-soup' }, { id: 'cake', name: 'Slice of cake', eat: 'eat-cake', rarity: 'common' }, { id: 'lump', name: 'Lump of clay', eat: 'eat-lump', rarity: 'uncommon' }],
   things: [
-    { id: 'bricks', name: 'Small bricks', use: 'bricks' }, { id: 'weight', name: 'Dumbbell', use: 'lift' }, { id: 'paint', name: 'Pot of paint', use: 'paint' }, { id: 'level', name: 'Spirit level', use: 'measure' }, { id: 'cup', name: 'Cup of tea', use: 'tea' }, { id: 'yoyo', name: 'Yo-yo', use: 'yoyo' },
-    { id: 'cactus', name: 'Cactus', use: 'hug' }, { id: 'ball', name: 'Ball', use: 'ball' }, { id: 'jar', name: 'Jar of notes', use: 'stare', says: true }, { id: 'bowl', name: 'Crooked bowl', use: 'potter', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' }, { id: 'book', name: 'Book', use: 'read' },
+    { id: 'bricks', name: 'Small bricks', use: 'bricks', quick: true }, { id: 'weight', name: 'Dumbbell', use: 'lift', quick: true }, { id: 'paint', name: 'Pot of paint', use: 'paint', quick: true }, { id: 'level', name: 'Spirit level', use: 'measure', quick: true }, { id: 'cup', name: 'Cup of tea', use: 'tea', quick: true }, { id: 'yoyo', name: 'Yo-yo', use: 'yoyo', quick: true },
+    { id: 'cactus', name: 'Cactus', use: 'hug', quick: true }, { id: 'ball', name: 'Ball', use: 'ball', quick: true }, { id: 'jar', name: 'Jar of notes', use: 'memo', quick: true, says: true }, { id: 'bowl', name: 'Crooked bowl', use: 'potter', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' }, { id: 'book', name: 'Book', use: 'story', quick: true },
   ],
   thing: id => kit.crop(l => kit.ITEMS[id](l, 30, 50)),
   wear: [

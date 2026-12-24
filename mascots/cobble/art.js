@@ -603,8 +603,11 @@ const smoke = (d, f, x, y, n = 3, a = -1e9, b = 1e9) => { for (let i = 0; i < n;
 const flare = (d, P, f, n = 1) => { const [x, y] = gemAt(P); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + .5, k = 6 + (f + i * 2) % 6 * n; put(d, x + Math.cos(a) * k, y + Math.sin(a) * k, i % 2 ? L2 : GEM[2]); } };
 const zz = (d, f, x, y) => { for (const o of [0, 24]) { const k = (f + o) % 48; if (k < 42) art(d, x + k / 7 + Math.sin(k / 6) * 1.5, y - k / 4, k > 20 ? ['####', '..#.', '.#..', '####'] : ['###', '.#.', '###'], { '#': k > 32 ? '#7a5a4a' : '#ffd9a0' }); } };
 const dust = (d, k, x, y = FLOOR) => { if (k >= 0 && k < 6) for (const s of [-1, 1]) { put(d, x + s * (8 + k * 2), y - k / 2, '#8a8494'); put(d, x + s * (6 + k * 2), y - 1 - k / 3, '#6b6675'); } };
-const bubble = (d, x, y, w, h, draw, k = 1) => grow(d, k, x + 2, y + h + 2, d => { part(d, t => { rect(t, x + 1, y, w - 2, h, PAPER); rect(t, x, y + 1, w, h - 2, PAPER); rect(t, x + 2, y + h, 3, 1, PAPER); put(t, x + 2, y + h + 1, PAPER); }); draw?.(x, y, d); });
-const bubbleR = (d, x, y, w, h, draw, k = 1) => grow(d, k, x + w - 3, y + h + 2, d => { part(d, t => { rect(t, x + 1, y, w - 2, h, PAPER); rect(t, x, y + 1, w, h - 2, PAPER); rect(t, x + w - 5, y + h, 3, 1, PAPER); put(t, x + w - 3, y + h + 1, PAPER); }); draw?.(x, y, d); });
+let ROOM = null;                                         // how far the page goes to each side of his feet and up, in pixels of the drawing
+/* where a bubble w x h has to go so that the edge of the page doesn't cut it off */
+const onPage = (x, y, w, h) => { if (!ROOM) return [x, y]; const lo = 26 - ROOM[0] + 2, hi = 26 + ROOM[1] - w - 2; return [Math.max(lo, Math.min(x, Math.max(lo, hi))), Math.max(y, FLOOR - ROOM[2] + 2)]; };
+const bubble = (d, x0, y0, w, h, draw, k = 1) => { const [x, y] = onPage(x0, y0, w, h + 2); return grow(d, k, x + 2, y + h + 2, d => { part(d, t => { rect(t, x + 1, y, w - 2, h, PAPER); rect(t, x, y + 1, w, h - 2, PAPER); rect(t, x + 2, y + h, 3, 1, PAPER); put(t, x + 2, y + h + 1, PAPER); }); draw?.(x, y, d); }); };
+const bubbleR = (d, x0, y0, w, h, draw, k = 1) => { const [x, y] = onPage(x0, y0, w, h + 2); return grow(d, k, x + w - 3, y + h + 2, d => { part(d, t => { rect(t, x + 1, y, w - 2, h, PAPER); rect(t, x, y + 1, w, h - 2, PAPER); rect(t, x + w - 5, y + h, 3, 1, PAPER); put(t, x + w - 3, y + h + 1, PAPER); }); draw?.(x, y, d); }); };
 const confetti = (d, f, x, y, k0, c) => { const k = f - k0; if (k < 0 || k > 16) return; for (let i = 0; i < 12; i++) { const a = i * TAU / 12, z = Math.sqrt(k) * 3.4; put(d, x + Math.cos(a) * z, y + Math.sin(a) * z * .85 + k * k * .025, k > 12 ? L0 : i % 2 ? c : GEM[2]); if (k < 12) put(d, x + Math.cos(a) * z * .6, y + Math.sin(a) * z * .5, k < 6 ? GEM[3] : c); } if (k < 2) star(d, x, y, 2); };
 const hexRock = (d, x, y, w = 3, top = ROCK[3], h = 5, hot = 0) => part(d, t => { rect(t, x - w, y - h, w * 2 + 1, h + 1, ROCK[1]); rect(t, x - w, y - h, w, h + 1, ROCK[2]); rect(t, x - w + 1, y - h - 1, w * 2 - 1, 2, top); if (hot) for (let j = 1; j < h; j += 2) put(t, x + (j % 4 > 1 ? 1 : 0), y - j, L1); });
 
@@ -1111,6 +1114,7 @@ function poseAt(id, f, o = {}) {
 const CURL = 4, curl = (P, k) => { P.ball = null; P.sit = k > .4; P.by += 1 + 3 * k; P.br += 1 + 2 * k; P.hy = lerp(0, P.hy, k); P.eye = 'shut'; };
 const fire = (id, f, o) => ramp(f, 8, 20) * (1 - ramp(f, total(id, o.cycles) - 10, total(id, o.cycles)));   // a fire is lit, and burns down
 function render(P, o = {}) {
+  ROOM = o.room;
   if (!o.outfit && o.santa) o = { ...o, outfit: 'santa' };
   const d = layer(), { id, g, f, phase, it, k } = P._, a = A[id]; ox = OX; oy = OY; const on = clothes(o), egg = P.hat || P.rod || P.moai; o = { ...o, outfit: on.head, neck: egg ? '' : on.neck }; P.staff = egg ? 'plain' : on.hand || on.head;
   const hero = id === 'hero' && on.full === 'clay'; o.full = hero || !egg ? on.full : null; if (hero) { P.hat = P.bare = undefined; P.rod = 'none'; P.hold = 0; P.big = true; } if (o.full === 'clay') P.clay = 1; else if (egg && on.full) o.outfit = 'plain';
