@@ -1,0 +1,19 @@
+id = "pixel-mascots"
+name = "Pixel mascots"
+version = "0.1.0"
+contract = "1.22"
+entry = "init.js"
+description = "Small pixel mascots that live on your message box and react to what OpenCode does"
+capabilities = ["server-rpc"]
+
+[[stores]]
+name = "save"
+scope = "global"
+
+[[stores]]
+name = "settings"
+scope = "global"
+
+[[stores]]
+name = "greeted"
+scope = "global"

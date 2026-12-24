@@ -10,7 +10,7 @@ Nobody pushes to either of them, and neither is ever deleted.
 ## A change
 
 1. Branch off `dev`: `feat/…`, `fix/…`, `docs/…`, `refactor/…`, `test/…` or `chore/…`.
-2. Change the sources, then `npm run build` and commit the built files too (`dist/`, `plugin/client.js` and the others it writes).
+2. Change the sources, then `npm run build` and commit the built files too (`dist/`, `plugin/client.js`, those in `opencode/` and the others it writes).
 3. If people who use the plugin will notice it, say so in their words under `## Next` at the top of [plugin/CHANGELOG.md](plugin/CHANGELOG.md). Add that heading if it isn't there.
 4. `npm run lint && npm test`, then a pull request into `dev`. Its title is a [Conventional Commit](https://www.conventionalcommits.org) (`feat: …`, `fix: …`), because it becomes the commit.
 5. When `check` and `pr-title` are green, squash-merge it.

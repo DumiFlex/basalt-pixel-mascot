@@ -1,0 +1,44 @@
+{
+  "name": "opencode-pixel-mascots",
+  "version": "0.1.0",
+  "description": "Pixel mascots that live on OpenCode's message box, in the desktop app and in the terminal. They show what your sessions are doing, bring you things, eat, grow and play.",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "mascot",
+    "pixel-art",
+    "desktop-pet",
+    "tui"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DumiFlex/pixel-mascots.git",
+    "directory": "opencode"
+  },
+  "homepage": "https://dumiflex.github.io/pixel-mascots/",
+  "bugs": {
+    "url": "https://github.com/DumiFlex/pixel-mascots/issues"
+  },
+  "exports": {
+    ".": "./server.mjs",
+    "./tui": "./tui.mjs",
+    "./gui-experimental": "./gui/plugin.toml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "server.mjs",
+    "tui.mjs",
+    "gui",
+    "packs",
+    "NOTICE.md",
+    "FONT-LICENSE.txt"
+  ],
+  "engines": {
+    "opencode": ">=2.6.0"
+  },
+  "author": "DumiFlex (https://github.com/DumiFlex)",
+  "publishConfig": {
+    "access": "public"
+  }
+}
