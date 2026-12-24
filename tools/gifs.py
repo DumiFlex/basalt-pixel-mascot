@@ -88,6 +88,11 @@ def biggest(mask):
     return np.array(best).reshape(-1, 2)
 
 
+def firm(frame, w):
+    """Everything that is drawn except the shadow."""
+    return np.array([bool(c) and len(c) == 7 for c in frame]).reshape(-1, w)
+
+
 class Body:
     """What a mascot looks like at rest, to find him again in any picture."""
 
@@ -101,6 +106,7 @@ class Body:
         self.least = self.mask(d['frames'][0], d['W']).sum() * .3
         self.w, self.h = x1 - x0 + 2, y1 - y0 + 2                # his ink line goes around his colours
         self.side = round((self.w * self.h) ** .5 * CLOSE)       # a long one shows his face and loses the tip of his tail
+        self.front = held(firm(d['frames'][0], d['W']), x0, y0, x1, y1, False, round(self.side * .3))   # a flipper, not a present
         self.shape = self.outline(d['frames'][0], d['W'], (x0, y0, x1, y1))
 
     def mask(self, frame, w):
@@ -108,7 +114,7 @@ class Body:
 
     def box(self, frame, w):
         """Where he is in a picture, or None: by his colours, or in a costume by what is as big as he is."""
-        for mask in self.mask(frame, w), np.array([bool(c) and len(c) == 7 for c in frame]).reshape(-1, w):
+        for mask in self.mask(frame, w), firm(frame, w):
             at = biggest(mask)
             if len(at) < self.least:                             # hidden, or that is something else
                 continue
@@ -135,6 +141,16 @@ def hat_top(solid, x0, y0, x1, y1):
     return y
 
 
+def held(solid, x0, y0, x1, y1, right, reach):
+    """How far the thing in front of his face sticks out; 0 when it goes on for longer than reach, like a floor."""
+    rows = solid[max(0, y0 - 4):y1 + 2]
+    ahead = rows[:, x1:x1 + reach] if right else rows[:, max(0, x0 - reach):x0][:, ::-1]
+    lines = np.flatnonzero(ahead.sum(0) > 2)
+    if len(lines) < 3 or ahead.sum() < 20 or lines[-1] >= reach - 1:
+        return 0
+    return lines[-1] + 1
+
+
 def follow(low, high, wish):
     """Where the camera is in every picture: at wish, moved as little as it takes to stay between low and high."""
     at = np.clip(wish, low, high).astype(float)
@@ -155,8 +171,14 @@ def close_up(d, pics, body):
     right = np.array([bool(boxes[i]) and body.turned(d['frames'][i], w, boxes[i]) for i in range(n)])
     left, top, end, low = a.T
     left, top, end, low = left - 1, top - 1, end + 1, low + 1
-    hat = np.array([top[i] - hat_top(p != CLEAR, *a[i].astype(int)) for i, p in enumerate(pics)])
+    solid = [firm(f, w) for f in d['frames']]
+    hat = np.array([top[i] - hat_top(p, *a[i].astype(int)) for i, p in enumerate(solid)])
     top -= np.minimum(hat, np.maximum(side - (low - top), side * .15))   # a hat stays on the picture before his feet do
+    reach = round(side * .3)
+    front = [held(p, *a[i].astype(int), right[i], reach) for i, p in enumerate(solid)]
+    front = np.quantile(front, .75)
+    front = front if front > body.front + 2 else 0   # the same for all pictures, so the camera stays calm
+    left, end = left - np.where(right, 0, front), end + np.where(right, front, 0)
     wide, tall = np.minimum(end - left, side), np.minimum(low - top, side)
     face = np.where(right, end - wide, left)                     # the part of him that has to be in it
     full = np.zeros(pics[0].shape)
