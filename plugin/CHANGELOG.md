@@ -1,5 +1,13 @@
 # What's new
 
+## 1.2.1
+
+- Footsteps are much quieter. A mascot that walks, flies or rolls about by itself is heard for a few soft steps at the start, and then not any more. With several mascots out it is softer still. Typing and other sounds that go on fade too.
+- Fixed: mascots on a row of cards jumped to another spot when a card rose under the pointer.
+- Fixed: hats that got in the way while a mascot looks at the pointer. Gus's covered the base of his beak, Cobble's brim his eyes, and Bruno's bird stood in the brim of his hat.
+- Fixed: an error when a mascot of your own was removed while it was in the air.
+- Gus's penguin costume is plain black and white, with an orange beak.
+
 ## 1.2.0
 
 - A new size between the two smallest, because the step from one to the other was the largest of all. It is called Small now, and what was Small is called Tiny. Whatever you picked looks the same as before.
