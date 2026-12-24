@@ -93,14 +93,15 @@ export class Things {
     b.title = b.ariaLabel = w.t('coin');
     b.onclick = () => {
       w.touched = now();
-      this.pick(t);
+      this.pick(t, true);
     };
     this.coins.add(t);
     this.place(t);
     return t;
   }
-  pick(t) {
+  pick(t, asked) {
     if (!t.live) return;
+    this.world.sounds.effect('coin', { x: t.x, asked });
     t.live = false;
     this.coins.delete(t);
     t.el.classList.add('pxm-picked');
@@ -204,6 +205,8 @@ export class Things {
         t.alt -= t.v * dt;
         if (t.alt <= 0) {
           const hard = t.v > 300;
+          if (t.v > 160)
+            this.world.sounds.effect(this.coins.has(t) ? 'clink' : 'knock', { x: t.x, loud: Math.min(1, t.v / 900) });
           t.alt = hard ? 1 : 0;
           t.v = hard ? -t.v * 0.3 : 0;
         }
@@ -289,12 +292,14 @@ export class Ball {
       this.turn += (this.vx * dt) / r;
       if (this.y > s.y) {
         this.y = s.y;
+        if (this.vy > 90) w.sounds.effect('boing', { x: this.x, loud: Math.min(1, this.vy / 900), pitch: 1.3 });
         this.vy = Math.abs(this.vy) > 90 ? -this.vy * 0.62 : 0;
         this.vx *= 0.86;
       }
       if (this.x < s.x0 + r || this.x > s.x1 - r) {
         this.x = clamp(this.x, s.x0 + r, Math.max(s.x0 + r, s.x1 - r));
         this.vx *= -0.7;
+        if (Math.abs(this.vx) > 60) w.sounds.effect('knock', { x: this.x, loud: 0.5 });
       }
       if (t > this.until) {
         w.ball();
@@ -324,6 +329,7 @@ export class Ball {
     const other = free.find(p => p !== pet),
       dir = other ? Math.sign(other.x - pet.x) || 1 : pet.x > (s.x0 + s.x1) / 2 ? -1 : 1;
     this.kicked = t;
+    w.sounds.effect('thump', { x: this.x, pitch: 1.5 });
     this.vx = dir * (180 + Math.random() * 260);
     this.vy = -480 - Math.random() * 160;
     pet.dir = dir;

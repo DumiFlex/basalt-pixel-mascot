@@ -410,7 +410,6 @@ export class Together {
     return this.world.pets.filter(p => p !== lead && p.asleep && !p.roof && !p.held && p.key === lead.key);
   }
   play(id, lead, asked = false) {
-    if (asked) this.world.sounds.next();
     if (id === 'steal') return this.steal(lead, asked);
     if (this.scene(id)) return this.prank(id, lead, asked);
     if (!GROUP[id] || this.world.still || !lead) return;

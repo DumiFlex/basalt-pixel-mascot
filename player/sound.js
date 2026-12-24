@@ -3,9 +3,12 @@
    A pack may bring `sounds`:
      hello   the one you hear when you switch sounds on
      little  what the little ones say when they are happy or done
+     sing    (k, half tone, seconds) => [parts]: one note of the carol. Without it a mascot hums
      cues    { animation: { frame: sound } }, frames counted without taking a prop out
-     soft    the same for what they do all day (walk, think, sleep): only heard when you asked for that animation
+     soft    the same for what they do all day (walk, think, type, sleep): softer, unless you asked for that animation
      make    { sound: k => k.mix([...]) }, k being KIT below. What isn't in there is looked for in SHARED. */
+import { castCarol, hum } from './carol.js';
+import { tunesOf } from './tunes.js';
 import { MAX_VOLUME, clamp, one } from './rules.js';
 
 const RATE = 44100,
@@ -150,10 +153,13 @@ function mix(parts, { loud = 1, echo } = {}) {
   for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * k * 1.1) * 0.82 * edge(i, out.length, 0, 0.01);
   return out;
 }
-export const KIT = { chip, tune, mix, throat, table, note, TRI, DOWN, FADE, SWELL };
+/* one sung note of d seconds: it swells a little and stays */
+const sung = d => [[0, 0.25], [Math.min(0.3, 0.06 / d), 1], [Math.max(0.5, 1 - 0.12 / d), 0.8], [1, 0]]; // prettier-ignore
+export const KIT = { sung, chip, tune, mix, throat, table, note, TRI, DOWN, FADE, SWELL };
 
 /* what sounds the same whoever does it */
 export const SHARED = {
+  ...tunesOf(KIT),
   coin: () => mix([tune(0, [[81, 5], [88, 18]], { env: FADE, duty: 0.5 })], { loud: 0.7 }), // prettier-ignore
   hop: () => mix([chip(0, 0.17, [[0, 210], [0.3, 260], [1, 620]], { duty: 0.25, env: DOWN })], { loud: 0.65 }), // prettier-ignore
   thump: () => mix([chip(0, 0.17, [[0, 190], [1, 45]], { w: TRI, g: 1.6, env: DOWN }), chip(0, 0.1, [[0, 2400], [1, 500]], { w: 'noise', env: FADE })], { loud: 0.85 }), // prettier-ignore
@@ -226,34 +232,37 @@ export const SHARED = {
 };
 
 /* ---- playing them ---- */
-const GAP = 2500, // quiet after a sound they made by themselves
-  REST = 15000, // and before the same animation is heard again
-  LATE = 1500, // a sound that couldn't start for this long is no longer about anything
+const LATE = 1500, // a sound that couldn't start for this long is no longer about anything
   IDLE = 60000,
-  ROUNDS = 3, // how often you hear what goes round and round, when you asked for it
-  VOICES = 3,
+  ROUNDS = 4, // what goes round and round is heard this often, and then only now and again
+  VOICES = 4,
+  TUNE = 2.4, // seconds from which on a sound is a tune: there is one at a time, and it stops with what it belongs to
   FULL = 0.8;
 export const gainOf = volume => FULL * (clamp(volume, 0, MAX_VOLUME) / MAX_VOLUME) ** 1.6;
-/* The sounds of the frames from..to of an animation that just went by. One that goes round and round is heard once, or as
-   many rounds as you say. asked: with the ones that are only there when you asked for this animation */
-export function cuesIn(pack, id, from, to, { rounds = 1, asked = false } = {}) {
-  const cues = pack.sounds?.cues[id] || (asked && pack.sounds?.soft?.[id]);
+/* The sounds of the frames from..to of an animation that just went by */
+export function cuesIn(pack, id, from, to) {
+  const cues = pack.sounds?.cues[id] || pack.sounds?.soft?.[id];
   if (!cues) return [];
   const a = pack.intro(id),
     len = pack.total(id) - a - pack.outro(id),
-    end = a + len * (pack.anims[id].once ? 1 : rounds),
     out = [];
-  for (let f = Math.max(a, from); f <= to && f < end; f++) if (cues[(f - a) % len]) out.push(cues[(f - a) % len]);
+  for (let f = Math.max(a, from); f <= to; f++) {
+    const round = Math.floor((f - a) / len),
+      name = cues[(f - a) % len];
+    if (name && (pack.anims[id].once ? !round : round < ROUNDS || round % ROUNDS === 0)) out.push(name);
+  }
   return out;
 }
 export const recipe = (pack, name) => pack.sounds?.make?.[name] || SHARED[name];
+
+const pause = (ms = 0) => new Promise(done => setTimeout(done, ms));
 
 export class Sounds {
   constructor(
     world,
     { Context = globalThis.AudioContext || globalThis.webkitAudioContext, time = () => performance.now() } = {},
   ) {
-    Object.assign(this, { world, Context, time, ready: new Map(), rests: new Map(), free: 0, turn: null, out: null });
+    Object.assign(this, { world, Context, time, ready: new Map(), last: new Map(), out: null, tune: null });
     this.voices = [];
     this.pressed = -Infinity;
   }
@@ -264,11 +273,6 @@ export class Sounds {
      is saved up for later. */
   get may() {
     return this.touched || !!globalThis.navigator?.userActivation?.hasBeenActive;
-  }
-  /* you asked for a scene: it needn't wait for its turn */
-  next() {
-    this.free = 0;
-    this.rests.clear();
   }
   touch(e) {
     if (e?.isTrusted === false) return;
@@ -289,35 +293,35 @@ export class Sounds {
   frames(pet, from, to) {
     if (!this.on) return;
     const { player } = pet,
-      asked = !!pet.wanted,
-      rounds = asked ? Math.min(ROUNDS, player.cycles || 1) : 1;
-    for (const name of cuesIn(pet.pack, player.id, Math.max(from, to - 4), to, { rounds, asked })) this.cue(pet, name);
+      t = this.tune;
+    if (t?.pet === pet && (t.id !== player.id || this.quiet(pet))) this.end();
+    for (const name of cuesIn(pet.pack, player.id, Math.max(from, to - 4), to)) this.cue(pet, name);
   }
-  /* What somebody has begun, a whole story with all its animations, it may finish; everything else they do by themselves
-     waits until it has been quiet for a while. What you did to one of them it answers at once. */
+  /* What you see is what you hear. Only standing about makes no noise, unless you asked to see it; the everyday things are
+     softer when they do them by themselves; and when a lot is going on already, what you did yourself still comes through. */
   cue(pet, name) {
-    if (!this.may || this.quiet(pet)) return;
-    const t = this.time(),
-      { player } = pet,
-      lead = pet.cast || pet,
-      story = lead.busy === 'secret' || lead.busy === 'group',
-      turn = story ? `${lead.id} story ${lead.run}` : `${pet.id} ${player.t0}`,
-      what = `${pet.id} ${player.id}`;
-    if (this.turn !== turn) {
-      if (!pet.answers && (t < this.free || t < (this.rests.get(what) || 0))) return;
-      if (!pet.answers) this.hush(); // the one before has had its time
-      this.turn = turn;
-      this.rests.set(what, t + REST);
-    }
-    const s = this.play(pet.pack, name, this.side(pet));
-    if (s) this.free = Math.max(this.free, t + s * 1000 + GAP);
+    if (this.song || !this.may || this.quiet(pet)) return;
+    const { pack, player } = pet,
+      { soft } = pack.sounds,
+      asked = pet.answers,
+      still = [...pack.states.idle, ...(pack.states.quiet || [])].includes(player.id);
+    if (!asked && ((still && soft?.[player.id]) || this.voices.length >= VOICES - 1)) return;
+    this.play(pack, name, this.side(pet), { loud: soft?.[player.id] && !asked ? 0.5 : 1, pet });
+  }
+  /* something that isn't a mascot makes a noise: a thing falls, the ground shakes. name: one of SHARED */
+  effect(name, { x, loud = 0.7, pitch, asked } = {}) {
+    const t = this.time();
+    if (this.song || !this.on || !this.may || this.quiet({ answers: asked }) || t - (this.last.get(name) ?? -1e9) < 90) return;
+    if (this.voices.length >= VOICES && !asked) return;
+    this.last.set(name, t);
+    this.play({ id: '' }, name, x === undefined ? 0 : this.side({ x }), { loud, pitch });
   }
   /* a little one opens its mouth: each has a pitch of its own, and when several do they answer one after another */
   small(l) {
     const t = this.time(),
       { pack } = l.pet,
       name = pack.sounds?.little;
-    if (!name || !this.on || !this.may || this.quiet(l.pet)) return;
+    if (!name || this.song || !this.on || !this.may || this.quiet(l.pet)) return;
     const at = Math.max(t, this.chatter || 0);
     if (at - t > 600) return; // that is a choir already
     this.chatter = at + 150;
@@ -326,28 +330,100 @@ export class Sounds {
     if (at > t) setTimeout(say, at - t);
     else say();
   }
+  /* Everybody given sings the carol, each a part of it, all on one clock. It begins when this is done, which takes a moment
+     while the speakers wake; without sound it is done at once. stop() lets them fade. */
+  async sing(pets) {
+    const none = { stop() {} };
+    this.song?.stop();
+    if (!this.on || !this.may || !pets.length) return none;
+    const cast = castCarol(pets.map(p => p.pack.id)),
+      song = { stop() {} };
+    this.song = song;
+    this.hush();
+    const c = this.wake(),
+      notes = [];
+    for (const p of pets) {
+      const { notes: l, loud } = cast.get(p.pack.id) || { notes: [] },
+        voice = p.pack.sounds?.sing || hum;
+      for (const { at, d, n } of l) {
+        const k = `${p.pack.id} sings ${n} ${d.toFixed(3)}`;
+        if (c && !this.ready.has(k)) {
+          this.ready.set(k, this.buffer(c, mix(voice(KIT, n, d), { loud: 0.8 })));
+          await pause(); // a few at a time, so nothing on the page stands still
+        }
+        notes.push({ at, k, loud, side: this.side(p) });
+      }
+    }
+    for (let i = 0; c && c.state !== 'running' && i < 20; i++) await pause(50);
+    if (this.song !== song) return none;
+    if (!c || c !== this.out || this.world.gone) {
+      this.song = null;
+      return none;
+    }
+    const all = c.createGain(),
+      from = c.currentTime + 0.05,
+      vol = () =>
+        this.on && !this.quiet({ answers: true }) ? gainOf(this.world.settings.volume) / (1 + 0.16 * (cast.size - 1)) : 0,
+      length = Math.max(...notes.map(n => n.at + this.ready.get(n.k).duration));
+    all.gain.value = vol();
+    all.connect(c.destination);
+    const singing = notes.map(({ at, k, loud, side }) => {
+      const s = c.createBufferSource(),
+        g = c.createGain(),
+        pan = c.createStereoPanner?.();
+      s.buffer = this.ready.get(k);
+      g.gain.value = loud;
+      if (pan) pan.pan.value = side;
+      s.connect(g);
+      (pan ? g.connect(pan) : g).connect(all);
+      s.start(from + at);
+      return s;
+    });
+    clearTimeout(this.nap);
+    /* you start to type, or turn it down: they go on, but you don't hear it */
+    const watch = setInterval(() => all.gain.setTargetAtTime(vol(), c.currentTime, 0.08), 200),
+      done = setTimeout(() => song.stop(), length * 1000 + 200);
+    song.stop = () => {
+      if (this.song !== song) return;
+      this.song = null;
+      clearInterval(watch);
+      clearTimeout(done);
+      all.gain.setTargetAtTime(0, c.currentTime, 0.1);
+      for (const s of singing) s.stop(c.currentTime + 0.6);
+      if (c === this.out) this.wake(); // and from here on they may sleep again
+    };
+    return song;
+  }
   side(pet) {
     const w = this.world.layer?.clientWidth;
     return w ? clamp((pet.x / w) * 2 - 1, -1, 1) * 0.5 : 0;
   }
   /* gives how long it lasts, in seconds */
-  play(pack, name, side = 0, { pitch = 1, loud = 1 } = {}) {
+  play(pack, name, side = 0, { pitch = 1, loud = 1, pet } = {}) {
     const x = this.samples(pack, name),
       c = x && this.wake();
     if (!c) return 0;
-    while (this.voices.length >= VOICES) this.fade(this.voices.shift());
+    const tune = x.duration > TUNE,
+      now = this.tune;
+    if (tune && now && (now.pet === pet ? now.name === name : !pet?.answers)) return 0; // that one is still playing
+    if (tune) this.end();
+    else while (this.voices.length >= VOICES) this.fade(this.voices.shift());
     const from = c.createBufferSource(),
       gain = c.createGain(),
       pan = c.createStereoPanner?.(),
       voice = { from, gain, c };
     from.buffer = x;
-    from.playbackRate.value = pitch * (0.96 + Math.random() * 0.08); // never twice exactly the same
-    gain.gain.value = (loud * gainOf(this.world.settings.volume)) / (1 + this.voices.length * 0.5);
+    from.playbackRate.value = pitch * (tune ? 1 : 0.96 + Math.random() * 0.08); // never twice exactly the same
+    gain.gain.value = (loud * gainOf(this.world.settings.volume)) / (1 + this.voices.length * 0.3);
     if (pan) pan.pan.value = side;
     from.connect(gain);
     (pan ? gain.connect(pan) : gain).connect(c.destination);
-    this.voices.push(voice);
-    from.onended = () => (this.voices = this.voices.filter(v => v !== voice));
+    if (tune) this.tune = Object.assign(voice, { pet, name, id: pet?.player.id });
+    else this.voices.push(voice);
+    from.onended = () => {
+      if (this.tune === voice) this.tune = null;
+      this.voices = this.voices.filter(v => v !== voice);
+    };
     from.start(); // when the speakers are still waking up it begins as soon as they are there
     voice.late = c.state !== 'running' && setTimeout(() => c.state !== 'running' && this.lost(c), LATE);
     return x.duration / from.playbackRate.value;
@@ -393,7 +469,7 @@ export class Sounds {
     if (c !== this.out) return;
     clearTimeout(this.nap);
     this.voices = [];
-    this.out = this.seen = null;
+    this.tune = this.out = this.seen = null;
     this.napping = false;
     c.close?.().catch(() => {});
   }
@@ -403,8 +479,18 @@ export class Sounds {
     gain.gain.setTargetAtTime(0, c.currentTime, 0.02);
     from.stop(c.currentTime + 0.12);
   }
+  end() {
+    if (this.tune) this.fade(this.tune);
+    this.tune = null;
+  }
   hush() {
+    this.end();
     for (const v of this.voices.splice(0)) this.fade(v);
+  }
+  buffer(c, x) {
+    const b = c.createBuffer(1, x.length, RATE);
+    b.copyToChannel(x, 0);
+    return b;
   }
   samples(pack, name) {
     const k = `${pack.id} ${name}`,
@@ -413,8 +499,7 @@ export class Sounds {
       const c = this.wake();
       if (!c) return null;
       const x = make(KIT),
-        b = c.createBuffer(1, x.length, RATE);
-      b.copyToChannel(x, 0);
+        b = this.buffer(c, x);
       this.ready.set(k, b);
     }
     return this.ready.get(k);
@@ -423,7 +508,7 @@ export class Sounds {
   prepare(pet, id) {
     const { pack } = pet;
     if (!this.on || !this.may || this.quiet(pet)) return;
-    const cues = pack.sounds?.cues[id] || (pet.wanted && pack.sounds?.soft?.[id]);
+    const cues = pack.sounds?.cues[id] || pack.sounds?.soft?.[id];
     if (!cues) return;
     this.wake();
     const l = [...new Set(Object.values(cues))].filter(n => !this.ready.has(`${pack.id} ${n}`));
@@ -451,9 +536,10 @@ export class Sounds {
   }
   /* switched off: nothing of it stays behind */
   close() {
+    this.song?.stop();
     clearTimeout(this.nap);
     clearTimeout(this.soon);
-    for (const v of this.voices) clearTimeout(v.late);
+    for (const v of [...this.voices, ...(this.tune ? [this.tune] : [])]) clearTimeout(v.late);
     this.hush();
     this.out?.close?.().catch(() => {});
     this.out = this.seen = null;

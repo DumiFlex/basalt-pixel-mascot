@@ -185,6 +185,7 @@ export class Little {
       b = this.lift;
     if (Math.abs(x - a) > 4) this.dir = x > a ? 1 : -1;
     this.set('jumping');
+    this.world.sounds.effect('hop', { x: a, loud: 0.35, pitch: 1.5 });
     this.way = [a, x];
     await this.over(420, t => {
       this.x = lerp(...this.way, t);

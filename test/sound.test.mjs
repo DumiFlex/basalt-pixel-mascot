@@ -2,14 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packs, cleanSettings } from '../dist/pixel-mascots.mjs';
+import { castCarol, carolFor } from '../player/carol.js';
+import { tunesOf } from '../player/tunes.js';
 import { KIT, SHARED, Sounds, cuesIn, gainOf, recipe } from '../player/sound.js';
 
-/* silent on purpose: standing still for quiet mode, hiding, and frozen stiff */
+/* silent on purpose: standing still for quiet mode, hiding, frozen stiff, and singing, which has its own music */
 const QUIET = ['quiet', 'egg-freeze', 'sing'];
 
+const tunes = tunesOf(KIT);
 const gus = packs.find(p => p.id === 'gus');
 const sane = (name, x) => {
-  const most = name === 'dancepop' ? 6 : 3; // seconds
+  const most = name === 'dancepop' || tunes[name] ? 9 : 3; // seconds
   const top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   assert.ok(x.every(Number.isFinite), `${name} is broken`);
   assert.ok(top > 0.05 && top <= 0.85, `${name} peaks at ${top}`);
@@ -43,14 +46,15 @@ for (const p of packs)
     assert.deepEqual(none, [], 'these animations have no sound (or belong in QUIET)');
   });
 
-test('a cue is heard when its frame goes by, and once however often it goes round', () => {
+test('a cue is heard when its frame goes by, and what goes round for long is heard less and less', () => {
   assert.deepEqual(cuesIn(gus, 'honk', 0, 7), []);
   assert.deepEqual(cuesIn(gus, 'honk', 8, 8), ['honk']);
   assert.deepEqual(cuesIn(gus, 'honk', 5, 30), ['honk', 'honk']);
-  assert.deepEqual(cuesIn(gus, 'honk', 56, 100), []);
+  assert.deepEqual(cuesIn(gus, 'selfie', gus.total('selfie'), 400), [], 'once is once');
+  const n = gus.total('work') - gus.intro('work') - gus.outro('work'),
+    round = i => cuesIn(gus, 'work', gus.intro('work') + i * n, gus.intro('work') + i * n + n - 1).length;
+  assert.ok(round(0) > 3 && round(3) === round(0) && !round(5) && round(8));
   assert.deepEqual(cuesIn(gus, 'eat', 0, gus.intro('eat') + 8), ['munch'], 'taking it out first counts for nothing');
-  assert.deepEqual(cuesIn(gus, 'think', 0, 30), [], 'what he does all day is silent');
-  assert.deepEqual(cuesIn(gus, 'think', 0, 30, { rounds: 1, asked: true }), ['mutter'], 'unless you asked');
   assert.deepEqual(cuesIn({ ...gus, sounds: undefined }, 'honk', 0, 60), []);
 });
 
@@ -124,26 +128,70 @@ test('nothing is heard before you touched the page, while it is quiet, or in ano
   assert.equal(heard.length, 1);
   end();
 });
-test('they take turns, but what you do is answered at once', () => {
-  const { s, heard, pet, wait, end } = stage(),
-    gus = pet('gus');
+test('what you see is what you hear, and what you did comes through a crowd', () => {
+  const { s, heard, pet, end } = stage(),
+    play = (id, anim, f, x) => s.frames(pet(id, { player: { id: anim, t0: 0 }, ...x }), f, f);
   s.touch();
-  s.frames(gus, 8, 8);
-  s.frames(gus, 26, 26);
-  assert.equal(heard.length, 2, 'it finishes what it began');
-  s.frames(pet('moby', { player: { id: 'horn', t0: 0 } }), 9, 9);
-  assert.equal(heard.length, 2, 'the others wait');
-  s.frames(pet('rollo', { player: { id: 'tap-blep', t0: 0 }, answers: true }), 0, 0);
-  assert.equal(heard.length, 3, 'you tapped it');
-  wait(8000);
-  s.frames(pet('gus', { player: { id: 'honk', t0: 8000 } }), 8, 8);
-  assert.equal(heard.length, 3, 'the same again so soon is too much');
-  s.frames(pet('moby', { player: { id: 'horn', t0: 8000 } }), 9, 9);
-  assert.equal(heard.length, 4);
-  wait(40000);
-  s.frames(pet('gus', { player: { id: 'honk', t0: 48000 } }), 8, 8);
-  assert.equal(heard.length, 5);
+  play('gus', 'work', 12);
+  assert.equal(heard.length, 1, 'typing by himself');
+  play('gus', 'idle', 13);
+  assert.equal(heard.length, 1, 'just standing there');
+  play('gus', 'idle', 13, { answers: true });
+  assert.equal(heard.length, 2, 'you wanted to see that');
+  play('gus', 'honk', 8);
+  play('moby', 'horn', 9);
+  assert.equal(heard.length, 3, 'one more, and then there is enough going on');
+  play('rollo', 'tap-blep', 0, { answers: true });
+  assert.equal(heard.length, 4, 'you tapped it');
   end();
+});
+test('there is one tune at a time, and it ends with what it belongs to', () => {
+  const { s, heard, pet, end } = stage(),
+    a = pet('gus', { player: { id: 'roll', t0: 0 } }),
+    b = pet('moby', { player: { id: 'banana', t0: 0 } });
+  s.touch();
+  s.frames(a, 14, 14);
+  s.frames(b, 4, 4);
+  assert.equal(heard.length, 1);
+  a.player = { id: 'honk', t0: 1 };
+  s.frames(a, 1, 1);
+  s.frames(b, 4, 4);
+  assert.equal(heard.length, 2);
+  assert.equal(s.tune.pet, b);
+  end();
+});
+test('the carol has a part for everybody, and somebody always has the tune', () => {
+  const ids = packs.map(p => p.id),
+    long = carolFor(ids).length;
+  for (let n = 1; n <= ids.length; n++)
+    for (let i = 0; i < ids.length; i++) {
+      const some = [...ids, ...ids].slice(i, i + n),
+        cast = castCarol([...some, 'morel']),
+        { parts, words } = carolFor(some);
+      assert.equal(cast.size, n + 1);
+      assert.equal([...cast.values()].filter(c => c.part === 'melody').length, n + 1 > 7 ? 2 : 1);
+      assert.deepEqual(Object.keys(parts).sort(), some.slice().sort());
+      for (const l of Object.values(parts)) assert.ok(l.every(([at, d]) => at >= 0 && at + d <= long + 0.01));
+      assert.ok(words.every(([at, text]) => at < long && text));
+    }
+});
+test('they sing on one clock, nothing talks over it, and it can be stopped', async () => {
+  const { s, world, heard, pet, end } = stage(),
+    all = ['gus', 'moby'].map(id => pet(id));
+  s.touch();
+  const song = await s.sing(all),
+    notes = heard.length;
+  assert.equal(notes, 46 + 47);
+  s.frames(all[0], 8, 8);
+  assert.equal(heard.length, notes);
+  song.stop();
+  song.stop();
+  s.frames(all[0], 8, 8);
+  assert.equal(heard.length, notes + 1);
+  end();
+  world.settings.sound = false;
+  (await s.sing(all)).stop();
+  assert.equal(heard.length, notes + 1);
 });
 test('speakers that take long to wake, or have died, lose no sound', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });

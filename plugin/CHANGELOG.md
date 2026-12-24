@@ -8,7 +8,7 @@
 - They live together now: parties, races, snowball fights, heroes, pranks and stolen fish. Whoever is around joins in or steals the show.
 - 28 secrets for each of them, with a switch for every one you have found, and drawn pictures for the achievements.
 - Add your own mascot from a file, a Codex pet or an Aseprite sheet.
-- Sounds like on an old handheld, for every animation, every secret and the little helpers. Off until you switch them on.
+- Sounds like on an old handheld, for every animation and the little helpers, tunes of their own for the secrets, and a carol they sing together in parts. Off until you switch them on.
 - In December they gather and sing Silent Night together, in as many voices as there are mascots.
 - Hide and seek: whoever seeks counts to ten, and on until the slowest one has hidden.
 - Pick one up and shake it.

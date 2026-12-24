@@ -838,6 +838,7 @@ export const PLAYS = {
             [0, -18 * u, 0],
           ],
         });
+        s.world.sounds.effect('tick', { x: p.x, pitch: 0.8 + Math.min(i, 10) * 0.06 }); // higher the closer it gets to ten
         await s.wait(700);
       }
       p.dir = d;

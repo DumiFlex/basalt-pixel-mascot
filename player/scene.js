@@ -88,6 +88,7 @@ export class Scene {
     return this._(this.pet.pane());
   }
   quake(force = 1) {
+    this.world.sounds.effect('boom', { x: this.pet.x });
     this.world.quake(this.pet, force, true);
   }
   stand() {
@@ -347,6 +348,7 @@ export class Scene {
     }).onfinish = () => this.drop(e, 0);
   }
   burst(x, y, colors, n = 20, far = 90, size = 6) {
+    this.world.sounds.effect('pop', { x, loud: Math.min(1, 0.4 + n / 50) });
     for (let i = 0; i < n; i++) {
       const a = Math.random() * 7,
         v = far * (0.4 + Math.random() * 0.6);
@@ -370,6 +372,7 @@ export class Scene {
     this.dark.style.opacity = k;
   }
   shake(px = 5) {
+    this.world.sounds.effect(px > 6 ? 'boom' : 'thump', { loud: 0.8 });
     if (!this.still)
       this.world.layer.animate(
         [0, px, -px / 2, px / 3, 0].map(y => ({ transform: `translateY(${y}px)` })),
