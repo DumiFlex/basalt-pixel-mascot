@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8"><title>Make your own pixel mascot</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Draw a few pictures, write down what it can do, and it lives with the others. No programming.">
-<link rel="icon" href="site/logo.png?v=52"><meta property="og:title" content="Make your own pixel mascot"><meta property="og:description" content="Draw a few pictures, write down what it can do, and it lives with the others. No programming."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-together.png">
+<link rel="icon" href="site/logo.png?v=53"><meta property="og:title" content="Make your own pixel mascot"><meta property="og:description" content="Draw a few pictures, write down what it can do, and it lives with the others. No programming."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-together.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site/style.css?v=52"><link rel="stylesheet" href="site/friend.css?v=52"><link rel="stylesheet" href="site/make.css?v=52"></head>
+<link rel="stylesheet" href="site/style.css?v=53"><link rel="stylesheet" href="site/friend.css?v=53"><link rel="stylesheet" href="site/make.css?v=53"></head>
 <body class="friend" data-mascot="make">
-<nav class="who" aria-label="Mascots"><div class="in"><a href="./"><img src="site/cobble.svg?v=52" alt="" width="32" height="32">Cobble</a><a href="rollo.html"><img src="site/rollo.svg?v=52" alt="" width="32" height="32">Rollo</a><a href="bruno.html"><img src="site/bruno.svg?v=52" alt="" width="32" height="32">Bruno</a><a href="gus.html"><img src="site/gus.svg?v=52" alt="" width="32" height="32">Gus</a><a href="moby.html"><img src="site/moby.svg?v=52" alt="" width="32" height="32">Moby</a><a href="brick.html"><img src="site/brick.svg?v=52" alt="" width="32" height="32">Brick</a><a href="nimbo.html"><img src="site/nimbo.svg?v=52" alt="" width="32" height="32">Nimbo</a><a href="together.html"><img src="site/logo.png?v=52" alt="" width="32" height="32">Everybody</a><a href="make.html" aria-current="page"><img src="site/morel.svg?v=52" alt="" width="32" height="32">Your own</a></div></nav>
-<header><div class="in"><div><h1>Make your own</h1><p>Draw a few pictures and write down what it can do. It walks, sleeps, eats and follows your chats like the others, and plays with them. No programming.</p></div><p><a href="#how">How it works</a> &nbsp; <a href="#format">Every field</a></p></div></header>
+<nav class="who" aria-label="Mascots"><div class="in"><a href="./"><img src="site/cobble.svg?v=53" alt="" width="32" height="32">Cobble</a><a href="rollo.html"><img src="site/rollo.svg?v=53" alt="" width="32" height="32">Rollo</a><a href="bruno.html"><img src="site/bruno.svg?v=53" alt="" width="32" height="32">Bruno</a><a href="gus.html"><img src="site/gus.svg?v=53" alt="" width="32" height="32">Gus</a><a href="moby.html"><img src="site/moby.svg?v=53" alt="" width="32" height="32">Moby</a><a href="brick.html"><img src="site/brick.svg?v=53" alt="" width="32" height="32">Brick</a><a href="nimbo.html"><img src="site/nimbo.svg?v=53" alt="" width="32" height="32">Nimbo</a><a class="more" href="together.html"><img src="site/logo.png?v=53" alt="" width="32" height="32">Everybody</a><a href="make.html" aria-current="page"><img src="site/morel.svg?v=53" alt="" width="32" height="32">Your own</a></div></nav>
+<header><div class="in"><div><h1>Make your own</h1><p>Draw a few pictures and write down what it can do. It walks, sleeps, eats and follows your chats like the others, and plays with them. No programming.</p></div><nav class="jump" aria-label="On this page"><a href="#how">How it works</a><a href="#format">Every field</a></nav></div></header>
 <main>
 <div class="stage" id="stage"><canvas id="scene" aria-hidden="true"></canvas>
 <div class="box" id="box"></div><div id="layer"></div><div id="drop" hidden>Let go to try it</div></div>
@@ -15,8 +15,8 @@
 <div class="do"><button class="main" id="open" type="button">Try your file</button><a class="main second" href="site/morel.mascot" download>Get the starter file</a><button id="save" type="button" hidden>Save as .mascot</button><input type="file" id="file" hidden multiple accept=".mascot,.zip,.json,.png,.webp"></div>
 <p class="note">Or drop it anywhere on this page: a .mascot, a mascot.json with its pictures, a Codex pet, or a sheet from Aseprite with its JSON. It stays in your browser.</p>
 <div id="report" role="status"></div>
-<div id="try"></div>
-<fieldset id="who"><legend>With</legend></fieldset>
+<fieldset class="cast" id="who"><legend>Together with</legend></fieldset>
+<div class="deck" id="try"></div>
 </div>
 <section class="band alt" id="how"><div class="in"><h2>How it works</h2>
 <div class="row"><h3>1. Draw it</h3><div><p>One picture with all animations: a row for each, the pictures of it side by side, all in cells of the same size. PNG or WebP with a clear background, looking to the right. 48 by 48 is a good size, up to 128 works.</p><p>Only <b>idle</b> and <b>walk</b> are needed. Everything else is played with those until you draw it: it hops when an answer is done, sinks when something fails, lies down when it faints.</p><canvas id="sheet" aria-label="The sheet of the starter mascot: standing, walking, puffing and sleeping, a row each"></canvas></div></div>
@@ -71,4 +71,4 @@ It should be: ...</pre><button class="main" id="copy" type="button">Copy</button
 <section class="band alt" id="format"><div class="in"><h2>Every field</h2><p>For completion while you type, put <code>"$schema": "https://dumiflex.github.io/pixel-mascots/site/mascot.schema.json"</code> at the top of the file. Also <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/starter/FORMAT.md">as one page</a>.</p><div id="tables"></div></div></section>
 </main>
 <footer><div class="in"><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. Draw your own characters, or ask the people they belong to before you share them. <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md">All credits</a></p></div></footer>
-<script type="module" src="site/make.js?v=52"></script></body></html>
+<script type="module" src="site/make.js?v=53"></script></body></html>

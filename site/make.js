@@ -1,8 +1,9 @@
 /* The page for making a mascot of your own: it opens a file the way the plugin does, says what is wrong, and lets you try it. */
-import { sounds } from './sounds.js?v=52';
+import { tabs } from './tabs.js?v=53';
+import { sounds } from './sounds.js?v=53';
 import { STATES, createMascots, css, open, packs, tables } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=52';
-import { TOGETHER } from './friends.js?v=52';
+import { portrait } from './wardrobe.js?v=53';
+import { TOGETHER } from './friends.js?v=53';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -58,6 +59,7 @@ const mascots = createMascots({
 mascots.mount($('layer'));
 sounds($('stage'), mascots);
 const world = mascots.world;
+let panels = null;
 let now = null; // what open() gave for the one on the stage
 
 const button = (label, onclick, more = {}) => {
@@ -74,13 +76,15 @@ const own = () => mascots.pet(now.pack.id);
 const group = (title, about, ...l) =>
   l.length
     ? [
-        make(
-          'section',
-          {},
-          make('h3', { textContent: title }),
-          about && make('p', {}, ...text(about)),
-          make('div', { className: 'chips' }, ...l),
-        ),
+        {
+          name: title,
+          body: make(
+            'div',
+            {},
+            make('div', { className: 'do' }, ...l),
+            ...(about ? [make('p', { className: 'note' }, ...text(about))] : []),
+          ),
+        },
       ]
     : [];
 const shown = state => {
@@ -97,38 +101,40 @@ function buttons() {
       const lead = pack.scenes.find(x => x.id === k).starts === 'them' ? null : own();
       world.together.play(`${pack.id}:${k}`, lead, true);
     };
-  $('try').replaceChildren(
-    ...group(
-      'Moments',
-      'Full buttons play a drawing of yours, the others are stood in for.',
-      ...Object.keys(STATES)
-        .filter(s => pack.states[s])
-        .map(s => button(s, () => shown(s), { title: STATES[s], className: pack.missing.includes(s) ? 'rest' : '' })),
-    ),
-    ...group('Special moves', '', ...pack.acts.map(x => button(x.name, () => own()?.special(x.id)))),
-    ...group('Easter eggs', '', ...pack.secrets.map(x => button(x.name, () => own()?.secret(x.id)))),
-    ...group(
-      'With the others',
-      '',
-      ...pack.scenes.map(x => button(x.name, with_(x.id))),
-      button('Party', () => world.together.play('party', own(), true)),
-      button('Race', () => world.together.play('race', own(), true)),
-    ),
-    ...group(
-      'Things and food',
-      '',
-      ...pack.things.map(x => button(x.name, () => own()?.fetch(x.id))),
-      ...pack.foods.map(x => button(x.name, () => feed(x.id))),
-    ),
-    ...group(
-      'Looks',
-      '',
-      ...pack.wear.map(x =>
-        button(x.name, () => (x.id === 'plain' ? mascots.wear(pack.id, 'plain') : mascots.putOn(pack.id, x.id))),
+  const last = panels?.now(),
+    list = [
+      ...group(
+        'Moments',
+        'Full buttons play a drawing of yours, the others are stood in for.',
+        ...Object.keys(STATES)
+          .filter(s => pack.states[s])
+          .map(s => button(s, () => shown(s), { title: STATES[s], className: pack.missing.includes(s) ? 'rest' : '' })),
       ),
-      ...(pack.colours.length > 1 ? pack.colours.map(x => button(x.name, () => mascots.colour(pack.id, x.id))) : []),
-    ),
-  );
+      ...group('Special moves', '', ...pack.acts.map(x => button(x.name, () => own()?.special(x.id)))),
+      ...group('Easter eggs', '', ...pack.secrets.map(x => button(x.name, () => own()?.secret(x.id)))),
+      ...group(
+        'With the others',
+        '',
+        ...pack.scenes.map(x => button(x.name, with_(x.id))),
+        button('Party', () => world.together.play('party', own(), true)),
+        button('Race', () => world.together.play('race', own(), true)),
+      ),
+      ...group(
+        'Things and food',
+        '',
+        ...pack.things.map(x => button(x.name, () => own()?.fetch(x.id))),
+        ...pack.foods.map(x => button(x.name, () => feed(x.id))),
+      ),
+      ...group(
+        'Looks',
+        '',
+        ...pack.wear.map(x =>
+          button(x.name, () => (x.id === 'plain' ? mascots.wear(pack.id, 'plain') : mascots.putOn(pack.id, x.id))),
+        ),
+        ...(pack.colours.length > 1 ? pack.colours.map(x => button(x.name, () => mascots.colour(pack.id, x.id))) : []),
+      ),
+    ];
+  panels = tabs($('try'), list, last);
 }
 const feed = id => {
   mascots.save.pets[now.pack.id].snacks[id] = 5;

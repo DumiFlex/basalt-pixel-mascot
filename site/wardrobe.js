@@ -32,8 +32,15 @@ export function tier(thing, name = rarityOf(thing)) {
   Object.assign(e.style, { background: RARITY[name].colour, color: RARITY[name].ink });
   return e;
 }
-export function wardrobe(box, pack, { button, isOn, putOn, legend = 'Outfit' }) {
-  const slotted = Object.values(pack.slots || {}).flat(),
+/* One kind at a time, on a button each: Head, Neck, Hand, Costumes, Colour. */
+export function wardrobe(box, pack, { button, isOn, putOn, colour, paintIt }) {
+  const make = (tag, className, ...kids) => {
+      const e = document.createElement(tag);
+      e.className = className;
+      e.append(...kids);
+      return e;
+    },
+    slotted = Object.values(pack.slots || {}).flat(),
     groups = pack.slots
       ? Object.keys(NAMES)
           .map(k => [
@@ -42,31 +49,56 @@ export function wardrobe(box, pack, { button, isOn, putOn, legend = 'Outfit' }) 
             k,
           ])
           .filter(([, l]) => l.length)
-      : [[legend, pack.wear, 'full']],
-    all = [];
-  const mark = () => all.forEach(([b, id]) => (b.ariaPressed = String(isOn(id))));
-  for (const [name, list] of groups) {
-    const f = document.createElement('div'),
-      l = document.createElement('span'),
-      row = document.createElement('div');
-    f.className = 'slot';
-    f.role = 'group';
-    f.ariaLabel = l.textContent = name;
-    row.append(
-      ...byRarity(list.filter(w => !w.reward)).map(w => {
-        const b = button(w.name, () => {
-          putOn(w.id);
+      : [['Outfit', pack.wear, 'full']],
+    all = [],
+    kinds = [];
+  const mark = () => all.forEach(([b, on]) => (b.ariaPressed = String(on())));
+  const add = (name, things) => {
+    const grid = make('div', 'outfits', ...things),
+      b = button(name, () => open(name));
+    grid.role = 'group';
+    grid.ariaLabel = name;
+    b.append(Object.assign(document.createElement('small'), { textContent: things.length }));
+    kinds.push({ name, grid, b });
+  };
+  const open = name => {
+    for (const k of kinds) {
+      k.grid.hidden = k.name !== name;
+      k.b.ariaPressed = String(k.name === name);
+    }
+  };
+  const tiles = (list, on, press, picture) =>
+    byRarity(list).map(w => {
+      const b = button(w.name, () => {
+          press(w.id);
           mark();
-        });
-        b.prepend(portrait(pack, w.id));
-        b.append(tier(w));
-        all.push([b, w.id]);
-        return b;
-      }),
+        }),
+        rare = rarityOf(w);
+      b.prepend(picture(w.id));
+      b.style.setProperty('--rare', RARITY[rare].colour);
+      b.title = `${w.name}, ${rare}`;
+      all.push([b, () => on(w.id)]);
+      return b;
+    });
+  for (const [name, list] of groups)
+    add(
+      name,
+      tiles(
+        list.filter(w => !w.reward),
+        isOn,
+        putOn,
+        id => portrait(pack, id),
+      ),
     );
-    f.append(l, row);
-    box.append(f);
-  }
+  add(
+    'Colour',
+    tiles(
+      pack.colours,
+      id => colour() === id,
+      paintIt,
+      id => portrait(pack, pack.wear[0].id, id),
+    ),
+  );
   /* something from every group, or now and then a whole costume */
   const parts = groups.filter(([, , k]) => k !== 'full'),
     whole = groups.find(([, , k]) => k === 'full');
@@ -76,14 +108,18 @@ export function wardrobe(box, pack, { button, isOn, putOn, legend = 'Outfit' }) 
     mark();
   });
   mix.className = 'mix';
-  const legendOf = document.createElement('p');
-  legendOf.className = 'tiers';
-  legendOf.append(
-    'In the plugin you buy these with coins: ',
-    ...Object.entries(RARITY).flatMap(([k, r]) => [tier(null, k), ` ${r.price} `]),
+  const chips = make('div', 'chips', ...kinds.map(k => k.b));
+  box.append(
+    make('div', 'pick', chips, mix),
+    ...kinds.map(k => k.grid),
+    make(
+      'p',
+      'tiers',
+      'In the plugin you buy these with coins: ',
+      ...Object.entries(RARITY).flatMap(([k, r]) => [make('span', '', tier(null, k), ` ${r.price}`), ' ']),
+    ),
   );
-  box.append(legendOf);
-  box.prepend(mix);
+  open(kinds[0].name);
   mark();
   return mark;
 }

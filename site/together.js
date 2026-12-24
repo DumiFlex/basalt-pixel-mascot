@@ -1,8 +1,9 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=52';
-import { sounds } from './sounds.js?v=52';
-import { TOGETHER } from './friends.js?v=52';
+import { portrait } from './wardrobe.js?v=53';
+import { tabs } from './tabs.js?v=53';
+import { sounds } from './sounds.js?v=53';
+import { TOGETHER } from './friends.js?v=53';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -67,7 +68,7 @@ const world = mascots.world;
 const here = () => world.pets.filter(p => !p.gone),
   scenes = [
     [
-      'Something nice',
+      'Be nice',
       [
         ['Party', 'party'],
         ['Group photo', 'photo'],
@@ -81,11 +82,13 @@ const here = () => world.pets.filter(p => !p.gone),
         ['Share something', 'share'],
         ['Sing a lullaby', 'lullaby'],
         ['Pass on a yawn', 'yawn'],
+        ['Bring something', () => here().forEach((p, i) => setTimeout(() => p.fetch(), i * 400))],
       ],
     ],
     [
-      'A game',
+      'Play a game',
       [
+        ['Throw them a ball', () => world.ball(one(here()))],
         ['Assemble', 'heroes'],
         ['Race', 'race'],
         ['Snowball fight', 'snow'],
@@ -96,7 +99,7 @@ const here = () => world.pets.filter(p => !p.gone),
       ],
     ],
     [
-      'Trouble',
+      'Make trouble',
       [
         ['Steal the show', 'steal'],
         ['Chase somebody', 'chase'],
@@ -148,7 +151,8 @@ async function start(id, secret) {
   if (lead && !l.includes(lead)) mascots.set({ pets: ids.filter(x => l.includes(x) || x === lead) });
   for (let i = 0; lead && i < 20 && !(mascots.pet(lead) && !mascots.pet(lead).gone && !mascots.pet(lead).busy); i++)
     await new Promise(ok => setTimeout(ok, 250));
-  if (['rival', 'unplug'].includes(id) && !mascots.settings.pets.includes('nimbo')) mascots.set({ pets: ids.filter(x => mascots.settings.pets.includes(x) || x === 'nimbo') });
+  if (['rival', 'unplug'].includes(id) && !mascots.settings.pets.includes('nimbo'))
+    mascots.set({ pets: ids.filter(x => mascots.settings.pets.includes(x) || x === 'nimbo') });
   if (secret) mascots.pet(lead)?.secret(id);
   else world.together.play(id, ['party', 'heroes', 'race', 'snow'].includes(id) ? one(here().filter(p => !p.held)) : null, true);
 }
@@ -160,27 +164,18 @@ const button = (text, onclick) => {
   };
   return b;
 };
-$('do').append(
-  ...scenes.map(([title, l]) =>
-    make(
-      'section',
-      {},
-      make('h2', { textContent: title }),
-      make('div', {}, ...l.map(([name, id, secret]) => button(name, () => start(id, secret)))),
-    ),
-  ),
-  make(
-    'section',
-    {},
-    make('h2', { textContent: 'Or just' }),
-    make(
+const year = make('div', { className: 'year' });
+tabs($('deck'), [
+  ...scenes.map(([name, l]) => ({
+    name,
+    body: make(
       'div',
-      {},
-      button('Throw them a ball', () => world.ball(one(here()))),
-      button('Everybody bring something', () => here().forEach((p, i) => setTimeout(() => p.fetch(), i * 400))),
+      { className: 'do' },
+      ...l.map(([text, id, secret]) => button(text, id.call ? id : () => start(id, secret))),
     ),
-  ),
-);
+  })),
+  { name: 'Dress up', body: year },
+]);
 
 sounds(stage, mascots);
 
@@ -237,6 +232,13 @@ $('faces').append(
       movers.push({ c, p });
       return make('a', { href: WHO[p.id][0] }, c, make('h3', { textContent: p.name }), make('p', { textContent: WHO[p.id][1] }));
     }),
+  make(
+    'a',
+    { href: 'make.html' },
+    make('img', { src: 'site/morel.svg?v=53', alt: '' }),
+    make('h3', { textContent: 'Yours' }),
+    make('p', { textContent: 'Draw a few pictures, and it lives here with the others.' }),
+  ),
 );
 /* they breathe, and look alive when you point at them */
 const pose = (m, t) => {
@@ -296,11 +298,18 @@ const seasons = YEAR.map(([k, name]) => {
     dressed = dressed === k ? null : k;
     for (const p of packs) mascots.wear(p.id, dressed ? bring(p, k)?.id || '' : '');
     seasons.forEach((x, i) => (x.ariaPressed = String(YEAR[i][0] === dressed)));
-    stage.scrollIntoView({ block: 'center' });
+    /* on a small screen the stage is out of sight from down here */
+    if (stage.getBoundingClientRect().bottom < 260) stage.scrollIntoView({ block: 'center' });
   };
   return b;
 });
-$('seasons').append(...seasons);
+year.append(
+  make('p', {
+    textContent:
+      'When a season comes round it brings everybody something new, and on the festive days they put it on by themselves.',
+  }),
+  ...seasons,
+);
 const refresh = () => {
   const l = mascots.settings.pets;
   for (const b of faces) b.ariaPressed = String(l.includes(b.pet));
@@ -308,7 +317,7 @@ const refresh = () => {
 mascots.subscribe(refresh);
 refresh();
 if (still)
-  $('do').after(make('p', { className: 'note', textContent: 'Your system asks for less motion, so they keep still here.' }));
+  $('deck').after(make('p', { className: 'note', textContent: 'Your system asks for less motion, so they keep still here.' }));
 
 $('copy').onclick = async () => {
   try {

@@ -35,7 +35,16 @@ export function gallery(box) {
     b.group = g;
     return b;
   };
-  const chips = make('div', { className: 'chips' }, chip('All', null), ...groups.map(g => chip(g.name, g)));
+  const chips = make('div', { className: 'chips' }, chip('All', null), ...groups.map(g => chip(g.name, g))),
+    /* the same choice on a phone, where that many buttons would be a page of their own */
+    list = make(
+      'select',
+      { ariaLabel: 'Kind of animation' },
+      ...['All', ...groups.map(g => g.name)].map((name, i) =>
+        make('option', { value: i, textContent: `${name} (${(groups[i - 1] || { tiles }).tiles.length})` }),
+      ),
+    );
+  list.onchange = () => chips.children[list.value].click();
   function show() {
     const word = find.value.trim().toLowerCase(),
       hits = tiles.filter(t =>
@@ -45,6 +54,7 @@ export function gallery(box) {
       on = new Set(hits.slice(0, cut));
     for (const t of tiles) t.el.hidden = !on.has(t);
     for (const b of chips.children) b.ariaPressed = String(!word && b.group === group);
+    list.value = word || !group ? 0 : groups.indexOf(group) + 1;
     about.textContent = word ? (hits.length ? `${hits.length} found` : 'Nothing by that name') : group ? group.about : '';
     about.hidden = !about.textContent;
     more.hidden = hits.length <= cut;
@@ -56,6 +66,7 @@ export function gallery(box) {
     tiles[FIRST]?.el.querySelector('button').focus({ preventScroll: true });
   };
   grid.append(...tiles.map(t => t.el));
-  box.replaceChildren(make('div', { className: 'tools' }, find, chips), about, grid, more);
+  box.className = 'gallery';
+  box.replaceChildren(make('div', { className: 'tools' }, find, list, chips), make('div', {}, about, grid, more));
   show();
 }

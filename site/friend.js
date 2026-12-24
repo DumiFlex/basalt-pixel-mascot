@@ -1,12 +1,13 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, icon as badge, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { FRIENDS } from './friends.js?v=52';
-import { emojis } from './emojis.js?v=52';
-import { gallery } from './gallery.js?v=52';
-import { sounds } from './sounds.js?v=52';
-import { SMALL } from './small.js?v=52';
-import { wardrobe } from './wardrobe.js?v=52';
+import { FRIENDS } from './friends.js?v=53';
+import { emojis } from './emojis.js?v=53';
+import { gallery } from './gallery.js?v=53';
+import { sounds } from './sounds.js?v=53';
+import { SMALL } from './small.js?v=53';
+import { tabs } from './tabs.js?v=53';
+import { wardrobe } from './wardrobe.js?v=53';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;
@@ -58,21 +59,23 @@ const button = (text, onclick, ...before) => { const b = make('button', { type: 
 let deck = [];
 const secret = key => { const s = pack.secrets.find(x => x.id === key); if (s.wear && !s.wear.some(x => me().wears.split('+').includes(x))) mascots.wear(id, s.wear[0]); me().secret(s.id); };
 const reveal = () => { if (!deck.length) deck = pack.secrets.filter(s => !s.on && !s.byHand).sort(() => Math.random() - 0.5); secret(deck.pop().id); };
-$('do').before(surprise(() => { world.touched = performance.now(); reveal(); }, still, id));
+$('play').prepend(surprise(() => { world.touched = performance.now(); reveal(); }, still, id));
 $('do').append(
   button('Bring me something', () => me().fetch()), button('Play ball', () => world.ball(me())), ...(pack.acts || []).map(a => button(a.name, () => me().special(a.id))), button('Little helpers', () => ask('Can you all help me with this?')), button('Make it go wrong', () => ask('Can you do the impossible?', true)), button('Sleep', () => me().sleep()));
 sounds(stage, mascots);
 const icon = pic => { const c = make('canvas'); paint(c, pic.w, pic.h, pic.px); return c; };
 $('food').append(...pack.foods.map(f => button(f.name, () => { own().snacks[f.id] = 99; me().feed(f.id); }, icon(pack.thing(f.id)))));
-const choice = (box, list, now, set) => { for (const x of list) { const b = button(x.name, () => { set(x.id); mark(); }, ...(x.swatch ? [make('span', { className: 'dot', style: `background:${x.swatch}` })] : [])); b.dataset.id = x.id; box.append(b); } const mark = () => box.querySelectorAll('button').forEach(b => { b.ariaPressed = String(now().split('+').includes(b.dataset.id)); }); mark(); return mark; };
-const marks = [wardrobe($('wear'), pack, { button, isOn: x => mascots.isOn(id, x), putOn: x => mascots.putOn(id, x) }), choice($('colour'), pack.colours, () => me().colour, x => mascots.colour(id, x))];
+const marks = [wardrobe($('wear'), pack, { button, isOn: x => mascots.isOn(id, x), putOn: x => mascots.putOn(id, x), colour: () => me().colour, paintIt: x => mascots.colour(id, x) })];
+
+/* ---- the tabs under the stage ---- */
+const panels = tabs($('deck'), [{ name: 'Play', body: $('play') }, { name: 'Outfits', body: $('wear') }, { name: 'Secrets', body: $('hints') }, { name: 'Achievements', body: $('badges') }]);
 
 /* ---- what has been found ---- */
 function finds() {
   const s = secretsOf(pack, own()), a = achievementsOf(pack, own()).filter(x => x.id !== 'grown' && x.id !== 'days-7'), row = (got, name, more) => make('li', { className: got ? 'got' : '' }, ...(name ? [make('b', { textContent: name }), ' '] : []), more);
-  $('found').textContent = `Secrets: ${s.filter(x => x.found).length} of ${s.length} found`;
+  panels.count('Secrets', `${s.filter(x => x.found).length}/${s.length}`);
   $('hints').replaceChildren(...s.map(x => row(x.found, x.found ? x.name : '', x.hint)));
-  $('earned').textContent = `Achievements: ${a.filter(x => x.got).length} of ${a.length}`;
+  panels.count('Achievements', `${a.filter(x => x.got).length}/${a.length}`);
   $('badges').replaceChildren(...a.map(x => { const li = row(x.got, x.name, x.how + (x.got || x.of === 1 ? '' : ` (${x.n} of ${x.of})`)); li.prepend(Object.assign(make('img'), { src: badge(id, x.id, x.got), alt: '', width: 48, height: 48 })); return li; }));
 }
 let drawn = '';
@@ -88,8 +91,17 @@ const gif = (file, textContent) => make('a', { href: `mascots/${id}/gifs/${file}
 const put = (c, f) => { const x = c.getContext('2d'); x.clearRect(0, 0, pack.W, pack.H); x.drawImage(picture(c.k, f), 0, 0); };
 document.body.style.setProperty('--shape', `${pack.W}/${pack.H}`);
 $('count').textContent = ids.length;
-$('rows').append(...groups.map(g => { const [title, what] = TITLES[g] || [g, about.says?.[g] || '']; return make('div', { className: 'row' }, make('div', {}, make('h3', { textContent: title }), make('p', { textContent: what })), make('div', { className: 'g' }, ...ids.filter(k => pack.anims[k].group === g).map(k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, () => { show(); perform(k); }, c), make('p', {}, gif(k, 'GIF'), ...(SMALL[id]?.includes(k) ? [gif(`small/${k}`, 'Emoji')] : []))); }))); }));
+$('rows').append(...groups.map(g => { const [title, what] = TITLES[g] || [g, about.says?.[g] || '']; return make('div', { className: 'row' }, make('div', {}, make('h3', { textContent: title }), make('p', { textContent: what })), make('div', { className: 'g' }, ...ids.filter(k => pack.anims[k].group === g).map(k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, b => { show(); perform(k); wayBack(b); }, c), make('p', {}, gif(k, 'GIF'), ...(SMALL[id]?.includes(k) ? [gif(`small/${k}`, 'Emoji')] : []))); }))); }));
 gallery($('rows'));
+/* after a click down there you are up at the stage: this leads back to where you were */
+let back = null;
+function wayBack(from) {
+  back?.remove();
+  back = button('Back to the list', () => { back.remove(); from.scrollIntoView({ block: 'center' }); from.focus({ preventScroll: true }); });
+  back.className = 'back';
+  stage.append(back);
+}
+new IntersectionObserver(l => { if (l.at(-1).isIntersecting) back?.remove(); }).observe($('rows'));
 emojis($('faces'), id);
 /* The real thing, not just its picture: a part of a secret plays the secret it is from, a snack gets eaten, a move moves,
    what belongs on the branch goes there, and everything else plays where he is. */
