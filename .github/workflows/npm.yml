@@ -1,22 +1,59 @@
 name: npm
 
-# A tag vX.Y.Z puts plugin/ on npm as dsh-pixel-mascots X.Y.Z, waiting for a
-# maintainer to approve it (Staged Packages on npmjs.com, or `npm stage
-# approve`). npm trusts this workflow file, so there is no token to keep: it is
-# set up once on npmjs.com, package settings > Trusted publisher.
+# A new version in plugin/package.json on main is a release. This workflow tests
+# it, puts plugin/ on npm as dsh-pixel-mascots X.Y.Z, waiting for a maintainer to
+# approve it (Staged Packages on npmjs.com, or `npm stage approve`), and makes
+# the tag vX.Y.Z and the GitHub release with that part of plugin/CHANGELOG.md.
+# A push whose version already has its tag does nothing.
 #
-# To release: set the version in plugin/package.json, commit, then
-#   git tag vX.Y.Z && git push origin vX.Y.Z
+# So the version is raised last, when everything else is in and tried out.
+#
+# npm trusts this workflow by its file name, so there is no token to keep: it is
+# set up once on npmjs.com, package settings > Trusted publisher. Don't rename
+# the file. If a step fails, "Re-run failed jobs" carries on from there.
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [plugin/package.json, .github/workflows/npm.yml]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: npm
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.look.outputs.version }}
+      new: ${{ steps.look.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: look
+        name: Is this version new, and does the changelog know it?
+        run: |
+          version=$(node -p "require('./plugin/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          tag=$(git ls-remote --tags origin "refs/tags/v$version")
+          if [ -n "$tag" ]; then
+            echo "v$version is out already, nothing to do" >> "$GITHUB_STEP_SUMMARY"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          grep -qxF "## $version" plugin/CHANGELOG.md || {
+            echo "::error::plugin/CHANGELOG.md has no part for $version"
+            exit 1
+          }
+          echo "new=true" >> "$GITHUB_OUTPUT"
+
   stage:
+    needs: version
+    if: needs.version.outputs.new == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -29,10 +66,24 @@ jobs:
           node-version: 24
       # Staged publishing needs npm 11.15.0 or newer.
       - run: npm install -g npm@^11.15.0
-      - name: The tag and the version agree
-        run: test "v$(node -p "require('./plugin/package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm ci
       # Also fails when plugin/client.js was not rebuilt.
       - run: npm test
       - run: npm stage publish --access public
         working-directory: plugin
+
+  release:
+    needs: [version, stage]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          awk -v h="## $VERSION" '$0 == h { on = 1; next } /^## / { on = 0 } on' plugin/CHANGELOG.md > /tmp/notes.md
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "DSH plugin $VERSION" --notes-file /tmp/notes.md
