@@ -40,6 +40,30 @@ const teller = (s, l) => {
     p === s.pet ? (line = line.then(() => s._(fn(p)))) : (l.find(g => g.pet === p)?.do(fn, most) ?? Promise.resolve());
 };
 const everyone = (s, l) => [s.pet, ...l.map(g => g.pet)];
+/* What their instruments need in front of them and behind them, in drawn pixels */
+const STAND = { gus: [16, 0], moby: [24, 0], rollo: [10, 0], cobble: [9, 0], brick: [6, 16], bruno: [2, 0] };
+/* Where the band stands: whoever sings in the middle, the others in the order they are in, everybody turned to the middle
+   and with room for what they play. Closer together where there is little room */
+const lineUp = (all, singer, { x0, x1 }, u) => {
+  const row = all.filter(q => q !== singer).sort((a, b) => a.x - b.x),
+    mid = row.length >> 1;
+  if (singer) row.splice(mid, 0, singer);
+  const dirs = new Map(row.map((q, i) => [q, i < mid || (q === singer && row.length > 1) ? 1 : -1])),
+    parts = row.map(q => {
+      const [front, back] = STAND[q.pack.id] || [0, 0],
+        [a, b] = dirs.get(q) > 0 ? [back, front] : [front, back];
+      return [q, q.half * 1.15 + a * u, q.half * 1.15 + b * u];
+    }),
+    wide = parts.reduce((n, [, a, b]) => n + a + b, 0),
+    k = Math.min(1, (x1 - x0) / wide),
+    spots = new Map();
+  let x = (x0 + x1 - wide * k) / 2;
+  for (const [q, a, b] of parts) {
+    spots.set(q, x + a * k);
+    x += (a + b) * k;
+  }
+  return { spots, dirs };
+};
 export const come = async (x, s, to, kind = 'run') => {
   if (x.key !== s.pet.key) await x.jump(s.ground, to);
   else await x.walk(to, kind);
@@ -1078,13 +1102,16 @@ export const PLAYS = {
       s.risks.push(() => tuning.then(m => m?.stop()));
       await s.gather(l);
       s.star = singer; // in front, with his microphone
-      const wait = q => {
-        if (q !== p) q.dir = p.x > q.x ? 1 : -1;
-        q.loop(q.pick(has(q, 'ready') ? 'ready' : 'quiet'));
-      };
-      for (const q of others) tell(q, wait);
+      const { spots, dirs } = lineUp(all, singer, s.ground, u),
+        wait = async q => {
+          await come(q, s, clamp(spots.get(q), ...q.range()), 'walk');
+          q.dir = dirs.get(q);
+          q.loop(q.pick(has(q, 'ready') ? 'ready' : 'quiet'));
+        };
+      const ready = s.all(all.map(q => tell(q, wait)));
       s.shade(0.45);
       const music = await s._(tuning);
+      await ready;
       if (singer) await tell(singer, async x => (await x.act('mic'), wait(x)));
       else await s.wait(900);
 

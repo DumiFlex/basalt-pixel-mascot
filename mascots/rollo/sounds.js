@@ -168,6 +168,7 @@
         ),
     },
     cues: {
+      marimba: { 0: 'part' },
       'tap-blep': { 0: 'tongue', 20: 'giggle' },
       'tap-hearts': { 1: 'coo', 16: 'coo', 30: 'coo' },
       'tap-nuzzle': { 3: 'coo', 20: 'coo' },

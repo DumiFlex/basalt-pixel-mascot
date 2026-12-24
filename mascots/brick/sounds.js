@@ -178,11 +178,7 @@
       party: { 4: 'hop', 10: 'happy', 17: 'thump', 26: 'hop', 39: 'thump', 50: 'happy' },
       proud: { 12: 'fanfare', 36: 'twinkle', 58: 'twinkle' },
       heropose: { 2: 'hop', 14: 'thump', 36: 'fanfare', 47: 'twinkle' },
-      drums: {
-        ...again([0, 16, 32, 48, 64, 80, 96, 112], 'thump'),
-        ...again([8, 24, 40, 56, 72, 88, 104], 'knock'),
-        118: 'clang',
-      },
+      drums: { 0: 'part' },
       hug: { 8: 'accordion', 55: 'yelp', 72: 'sad', 92: 'happy' },
       lift: { 28: 'montage', 40: 'thump', 54: 'creak', 72: 'creak', 95: 'clang' },
       tantrum: { 1: 'sad' },

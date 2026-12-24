@@ -313,7 +313,7 @@
     cues: {
       mic: { 10: 'clink', 14: 'feedback' },
       early: { 0: 'honk', 8: 'honk', 16: 'honk', 57: 'sorry' },
-      croon: { 0: 'croon' },
+      croon: { 0: 'part' },
       micdrop: { 10: 'clink', 32: 'micdrop' },
       run: { 1: 'honk', 8: 'patter', 16: 'patter', 25: 'honk', 31: 'hiss', 40: 'patter' },
       load: { 0: 'flap', 12: 'flap', 24: 'flap', 36: 'flap' },

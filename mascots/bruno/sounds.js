@@ -218,6 +218,7 @@
         ),
     },
     cues: {
+      flute: { 0: 'part' },
       run: { 1: 'gallop', 13: 'gallop', 20: 'tweet', 25: 'gallop', 37: 'gallop' },
       load: { 2: 'patter', 8: 'tweet', 20: 'patter', 32: 'tweet', 40: 'patter' },
       flee: { 5: 'alarm', 17: 'step', 29: 'tweet', 41: 'step' },

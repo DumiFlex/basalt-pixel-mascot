@@ -173,7 +173,6 @@ export const SHARED = {
   scratch: () => mix([chip(0, 0.14, [[0, 900], [1, 4200]], { w: 'metal', env: SWELL }), chip(0.13, 0.2, [[0, 3800], [1, 420]], { w: 'metal', env: SWELL, g: 1.2 }), chip(0.05, 0.28, [[0, 240], [0.3, 760], [1, 90]], { duty: 0.25, env: DOWN, g: 0.6 })], { loud: 0.7 }), // prettier-ignore
   /* short, round and soft: a microphone that hears itself for a moment */
   feedback: () => mix([chip(0, 0.32, [[0, 1250], [0.7, 1720], [1, 1650]], { w: TRI, vib: [9, 0.3], env: [[0, 0], [0.45, 1], [0.7, 0.8], [1, 0]] })], { loud: 0.4 }), // prettier-ignore
-  croon: () => mix(partOf(KIT, 'gus'), { loud: 0.7, echo: [0.19, 0.15] }), // his part of the band, alone
   micdrop: () => mix([chip(0, 0.13, [[0, 260], [1, 60]], { w: TRI, env: DOWN, g: 1.8 }), chip(0, 0.06, 2600, { w: 'noise', env: DOWN, g: 0.7 }), chip(0.5, 0.08, [[0, 230], [1, 80]], { w: TRI, env: DOWN, g: 0.9 }), chip(0.81, 0.06, [[0, 210], [1, 90]], { w: TRI, env: DOWN, g: 0.5 })], { loud: 0.8, echo: [0.13, 0.2] }), // prettier-ignore
   /* the referee is a very small bird with a very small whistle */
   referee: () => mix([[0, 0.09], [0.13, 0.34]].map(([t, d]) => [chip(t, d, [[0, 2450], [0.15, 2900], [1, 2800]], { w: TRI, vib: [27, 1.1], env: [[0, 0.3], [0.1, 1], [0.85, 0.8], [1, 0]] }), chip(t, d, 6200, { w: 'noise', env: SWELL, g: 0.14 })]), { loud: 0.62, echo: [0.09, 0.15] }), // prettier-ignore
@@ -302,7 +301,17 @@ const SAYS = {
 const said = ({ sing = hum, tone = 60 } = {}, name) =>
   SAYS[name] &&
   (k => k.mix(SAYS[name].flatMap(([at, d, n]) => [sing(k, tone + n, d)].flat(3).map(c => ({ ...c, at: c.at + at })))));
-export const recipe = (pack, name) => pack.sounds?.make?.[name] || (pack.id && said(pack.sounds, name)) || SHARED[name];
+/* what it plays in the band, alone */
+const parts = new Map(),
+  partFor = ({ id, sounds }) => {
+    if (!parts.has(id)) parts.set(id, () => loop(mix(partOf(KIT, id, false, sounds?.sing || hum), { loud: 0.7 }), RATE));
+    return parts.get(id);
+  };
+export const recipe = (pack, name) =>
+  (name === 'part' && pack.id ? partFor(pack) : 0) ||
+  pack.sounds?.make?.[name] ||
+  (pack.id && said(pack.sounds, name)) ||
+  SHARED[name];
 
 const pause = (ms = 0) => new Promise(done => setTimeout(done, ms));
 

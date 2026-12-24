@@ -362,6 +362,7 @@
         ),
     },
     cues: {
+      tuba: { 0: 'part' },
       run: { 2: 'waves', 14: 'splash', 26: 'call', 31: 'waves' },
       roll: { 2: 'thump', 25: 'thump' },
       fly: { 9: 'whoosh', 33: 'whoosh' },

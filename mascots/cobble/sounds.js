@@ -295,7 +295,7 @@
       plate: { 8: 'clink', 32: 'sad' },
       tempted: { 27: 'gem', 40: 'grunt', 60: 'munch', 66: 'wah' },
       cairn: { 6: 'knock', 20: 'knock', 42: 'knock', 67: 'crumble', 90: 'sad' },
-      guitar: again([0, 32, 64, 96], 'strum'),
+      guitar: { 0: 'part' },
       solo: { 8: 'riff', 40: 'thump' },
       melt: { 24: 'bubbles', 42: 'bubbles', 59: 'bubbles', 74: 'bubbles', 91: 'chip' },
       scarves: { 8: 'magicshow', 10: 'rustle', 40: 'rustle', 80: 'pop', 87: 'laugh' },

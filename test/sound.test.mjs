@@ -9,12 +9,17 @@ import { tunesOf } from '../player/tunes.js';
 import { KIT, SHARED, Sounds, cuesIn, gainOf, lean, recipe } from '../player/sound.js';
 
 /* silent on purpose: standing still for quiet mode, hiding, frozen stiff, and singing, which has its own music */
-const QUIET = ['quiet', 'egg-freeze', 'sing'];
+const QUIET = [
+  'quiet',
+  'egg-freeze',
+  'sing',
+  ...['mic', 'guitar', 'marimba', 'flute', 'tuba', 'drums', 'keys'].map(i => `${i}-wait`),
+];
 
 const tunes = tunesOf(KIT);
 const gus = packs.find(p => p.id === 'gus');
 const sane = (name, x) => {
-  const most = ['dancepop', 'croon'].includes(name) || tunes[name] ? 9 : 3; // seconds
+  const most = name === 'dancepop' || tunes[name] ? 9 : 3; // seconds
   const top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   assert.ok(x.every(Number.isFinite), `${name} is broken`);
   assert.ok(top > 0.05 && top <= 0.85, `${name} peaks at ${top}`);
