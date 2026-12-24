@@ -236,7 +236,7 @@
       'fish-boot': { 18: 'splash', 37: 'sad' },
       'fish-huff': { 12: 'toot', 24: 'toot', 36: 'fire' },
       'play-ball': { 3: 'knock', 24: 'knock', 37: 'glad' },
-      take: { 11: 'coo', 27: 'rustle' },
+      take: { 5: 'rustle', 12: 'coo' },
       groove: { 1: 'disco' },
       snowman: { 1: 'snowtune', 13: 'snow', 30: 'snow', 37: 'glad' },
       'hat-on': { 25: 'rustle', 40: 'coo' },
