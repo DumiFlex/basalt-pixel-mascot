@@ -51,7 +51,7 @@ Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/j
 
 Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. Many easter eggs and costumes are a nod to films, games and memes, all in our own drawings: see the [credits](https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md).
 
-The MIT license covers everything except Cobble's drawings, see NOTICE.md.
+The code and the drawings are under the MIT license. NOTICE.md says what the mascots are based on.
 
 ## Install
 

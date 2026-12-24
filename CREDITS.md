@@ -1,6 +1,6 @@
 # Credits
 
-The mascots love films, games, old stories and memes, and it shows. Every drawing here is our own: no pictures, logos, sounds or code were taken from anybody. We are not affiliated with any of the people and works below, and none of them has approved this.
+The mascots love films, games, old stories and memes, and it shows. Every drawing here is our own: no pictures, logos, sounds or code were taken from anybody. We are not affiliated with any of the people and works below, and none of them has approved this, except the author of Basalt, who kindly said yes to Cobble.
 
 **Careful: this list gives away the easter eggs.**
 
