@@ -1103,12 +1103,13 @@ export const PLAYS = {
       await s.gather(l);
       s.star = singer; // in front, with his microphone
       const { spots, dirs } = lineUp(all, singer, s.ground, u),
-        wait = async q => {
-          await come(q, s, clamp(spots.get(q), ...q.range()), 'walk');
+        wait = q => {
           q.dir = dirs.get(q);
           q.loop(q.pick(has(q, 'ready') ? 'ready' : 'quiet'));
         };
-      const ready = s.all(all.map(q => tell(q, wait)));
+      const ready = s.all(
+        all.map(q => tell(q, async x => (await come(x, s, clamp(spots.get(x), ...x.range()), 'walk'), wait(x)))),
+      );
       s.shade(0.45);
       const music = await s._(tuning);
       await ready;
@@ -1142,10 +1143,10 @@ export const PLAYS = {
       s.every(520, () => s.burst(one(all).x + rnd(-30, 30) * u, s.ground.y - rnd(60, 110) * u, NOTES, 10, 40 * u, 2 * u));
       await s.wait(t0 + (sung + 4) * BAR - now()); // once round with everybody in it
       playing.clear();
-      music?.stop();
       for (const q of others) tell(q, wait);
       /* he had the last word, and he knows it */
       const drop = singer && tell(singer, x => x.act('micdrop'));
+      music?.stop(); // only now, or they would play on alone
       await s.wait(singer ? 3000 : 400);
       s.sound('tada');
       s.shade(0);
