@@ -54,11 +54,11 @@ Draw at least two animations, write down what it can do, and it lives with the o
 
 ## Emojis
 
-The GIFs of Rollo, Bruno, Gus and Moby are cut close around what happens in them, so they work as emojis on Discord. One that is over Discord's 256 KB has a lighter copy in `gifs/small/`.
+The GIFs are cut close around what happens in them, so they work as emojis on Discord. One that is over Discord's 256 KB has a lighter copy in `gifs/small/`.
 
-There are also stickers, 128 x 128 pixels, 22 for each of Rollo, Bruno, Gus and Moby. The pages have them one by one or as a zip.
+There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have them one by one or as a zip.
 
-<p><img src="mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo amazed"> <img src="mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in rainbow colours, laughing"> <img src="mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno thinking"> <img src="mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno with a yuzu on his head"> <img src="mascots/gus/emojis/gus_knife.png" width="64" alt="Gus with a knife"> <img src="mascots/gus/emojis/gus_honk.png" width="64" alt="Gus honking"> <img src="mascots/moby/emojis/moby_cry.png" width="64" alt="Moby crying"> <img src="mascots/moby/emojis/moby_fine.png" width="64" alt="Moby with a mug, surrounded by fire"></p>
+<p><img src="mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble with his staff, letting nobody pass"> <img src="mascots/cobble/emojis/cobble_moai.png" width="64" alt="Cobble as a stone head"> <img src="mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo amazed"> <img src="mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in rainbow colours, laughing"> <img src="mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno thinking"> <img src="mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno with a yuzu on his head"> <img src="mascots/gus/emojis/gus_knife.png" width="64" alt="Gus with a knife"> <img src="mascots/gus/emojis/gus_honk.png" width="64" alt="Gus honking"> <img src="mascots/moby/emojis/moby_cry.png" width="64" alt="Moby crying"> <img src="mascots/moby/emojis/moby_fine.png" width="64" alt="Moby with a mug, surrounded by fire"></p>
 
 ## In DeepSeek Harness
 

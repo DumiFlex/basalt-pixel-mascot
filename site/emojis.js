@@ -22,6 +22,7 @@ const MOODS = {
   fine: 'This is fine',
 };
 const OWN = {
+  cobble: { moai: 'Stone face', nope: 'You shall not pass' },
   rollo: { hide: 'Not here', vibe: 'Vibing' },
   bruno: { yuzu: 'Unbothered', spa: 'Hot spring' },
   gus: { honk: 'Honk', knife: 'Knife' },

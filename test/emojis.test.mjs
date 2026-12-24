@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { packs } from '../dist/pixel-mascots.mjs';
 
 const site = f =>
   import(`data:text/javascript,${encodeURIComponent(readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8'))}`);
@@ -25,6 +26,10 @@ for (const id of MASCOTS) {
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [128, 128], f);
       assert.ok(png.length <= LIMIT, f);
     }
+  });
+  test(`${id}: every animation has a GIF`, () => {
+    const files = readdirSync(new URL('gifs/', folder(id))).filter(f => f.endsWith('.gif'));
+    assert.deepEqual(files.map(f => f.slice(0, -4)).sort(), Object.keys(packs.find(p => p.id === id).anims).sort());
   });
   test(`${id}: every GIF is square and light enough, or has a lighter copy`, () => {
     for (const f of readdirSync(new URL('gifs/', folder(id))).filter(f => f.endsWith('.gif'))) {
