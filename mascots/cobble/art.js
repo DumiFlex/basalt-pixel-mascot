@@ -1117,7 +1117,7 @@ const ANIMS = Object.keys(A), total = (id, cycles = 1, inHand) => (A[id].item ? 
 
 const JOIN = { call: ['crew', 'conduct'], crew: ['crew', 'thanks'], carry: ['give'], run: ['walk', 'carry'], walk: ['run'], take: ['eat', 'toss', 'unwrap'], fly: ['moonride'] };   // the second goes on with what is around the first
 /* what is under the hat turns, and the hat tips after it. k: how much, x and y where (player/gaze.js) */
-const GAZE = (P, { k, x, y }) => { P.tx = lerp(P.tx, 3 * x, k); P.lx = 1.8 * x * k; P.ly = 1.3 * y * k; P.tilt += 1.8 * x * k; P.hx += x * k; P.hy += (y < 0 ? 1.4 * y : .8 * y) * k; P.tipx += (y < 0 ? -1.6 * x : 1.2 * x) * k; };
+const GAZE = (P, { k, x, y }) => { P.tx = lerp(P.tx, 3 * x, k); P.lx = 1.8 * x * k; P.ly = 1.3 * y * k; P.tilt += (x < 0 ? 1.2 : 1.6) * x * k; P.hx += (x < 0 ? .3 : 1) * x * k; P.hy += (y < 0 ? 1.4 * y : -.6 * y) * k - .5 * Math.abs(x) * k; P.tipx += (y < 0 ? -1.6 * x : 1.2 * x) * k; };
 /* ---- one frame ----
    Returns the pose (numbers and words) at frame f of an animation. */
 function poseAt(id, f, o = {}) {

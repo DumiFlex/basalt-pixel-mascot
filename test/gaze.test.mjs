@@ -111,3 +111,29 @@ test('a click finds the place an eye can move in', async () => {
   const { pack, mascot } = await starter();
   for (const [l, t, wide, high] of mascot.looks.eyes) assert.deepEqual(eyeAt(pack.standing, l + 1, t + 1), [l, t, wide, high]);
 });
+/* what it wears on its head goes along: it never slides over the beak or the eyes */
+test('a hat stays where it belongs while its wearer looks round', () => {
+  const by = id => packs.find(p => p.id === id),
+    at = (p, wear, x, y) =>
+      p.draw('idle', 10, {
+        ...p.dress(wear, p.colours[0].id),
+        dir: p.turn === 'dir' ? 1 : -1,
+        steady: true,
+        gaze: { k: 1, x, y, qk: 1, qx: x, qy: y },
+      }),
+    count = (px, colours) => px.filter(c => colours.includes(c)).length,
+    [gus, cobble] = [by('gus'), by('cobble')],
+    beak = ['#d2601f', '#f78f35', '#ffb766'],
+    dots = [];
+  for (const x of [-1, -0.6, 0.6, 1])
+    for (const y of [-1, 0, 1]) {
+      for (const hat of ['tophat', 'santa', 'crown', 'shell', 'cap']) {
+        const bare = at(gus, 'plain', x, y);
+        dots.push(count(bare, beak));
+        assert.ok(count(at(gus, hat, x, y), beak) >= count(bare, beak), `Gus, ${hat}, ${x} ${y}`);
+      }
+      const eyes = px => px.filter((c, i) => c === '#ffffff' && i > 48 * cobble.W && i < 64 * cobble.W).length;
+      if (y > 0) assert.ok(eyes(at(cobble, 'tophat', x, y)) >= eyes(at(cobble, 'none', x, y)), `Cobble, ${x} ${y}`);
+    }
+  assert.ok(Math.min(...dots) > 5, 'his beak is there');
+});

@@ -345,7 +345,7 @@ function head(d, P, o, ORANGE) {
     if (P.nohat) return o.onHead?.(d, X); const on = wears(o), hat = on.find(k => HATS[k]);
     if (on.includes('bat')) { const N = side ? [[17.8, 27], [19, 22.6], [24, 21.4], [29, 23], [29.4, 30], [25, 31.4], [22.6, 27.6]] : [[18.4, 28], [19.4, 22.8], [24, 21.6], [28.6, 22.8], [29.6, 28], [27, 27], [24, 26], [21, 27]]; const Z = side ? X : x => x; part(d, l => { blob(l, N.map(([x, y]) => [Z(x), y])); for (const k of side ? [22, 26.4] : [20.4, 27.6]) poly(l, [[Z(k - 1.8), 23.4], [Z(k + (side ? .8 : k < 24 ? -.8 : .8)), 17.4], [Z(k + 1.8), 23.4]]); }, NAVY, { n: 1 }); for (const k of side ? [21] : [20.6, 25.6]) { const [u, v] = at(Z(k + 1), 25); still(() => { rect(d, Math.round(u) - 1, v, 3, e === 'shut' || e === 'happy' ? 1 : 2, e === 'shut' ? mix(NAVY[2], WHITE, .3) : WHITE); }); } }
     if (hat === 'glitter') Object.assign(HATS.glitter[2], SEQUIN[Math.floor((o.f || 0) / 8) % 4]);
-    if (hat) { if (M[0] < .85) hatArt(d, hat, 24, 22, fc < 0); else { const k = clamp(P.tuck), [u, v] = at(24, 21.6), [m, n] = at(24, 27); still(() => hatArt(d, hat, Math.round(lerp(u, m, k)), Math.round(lerp(v, n - 4.6, k)), fc < 0)); } /* asleep it sits over his head, not over the top of his tilted one */ }
+    if (hat) { if (M[0] < .85) hatArt(d, hat, 24, 22, fc < 0); else { const k = clamp(P.tuck), [u, v] = at(24, 21.6), [m, n] = at(24, 27); still(() => hatArt(d, hat, Math.round(lerp(u, m, k) + (P.hatx || 0)), Math.round(lerp(v, n - 4.6, k) + (P.haty || 0)), fc < 0)); } /* asleep it sits over his head, not over the top of his tilted one */ }
     o.onHead?.(d, X);
   });
 }
@@ -764,7 +764,7 @@ const seal = d => {
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const total = (id, cycles = 1, inHand) => (A[id].item ? PULL * (A[id].back === 'gone' ? 1 : 2) - (inHand ? PULL : 0) : 0) + A[id].len * cycles;
 /* he has a neck for it: beak and all go where the pointer is, right round to his back. o: where, k: how much (player/gaze.js) */
-const GAZE = (P, { k, x, y }) => { const s = clamp(-x * 2.6, -1, 1), up = clamp(-y, 0, 1), low = clamp(y, 0, 1); P.face = lerp(P.face, s, k); P.ha = lerp(P.ha, s * (34 * up - 24 * low), k); P.hx = lerp(P.hx, (s > 0 ? -3 * low - 1 : 4) * Math.abs(s), k); P.hy = lerp(P.hy, 5 * low - 2 * up, k); P.lx = P.ly = 0; if (k > .5 && P.eye === 'calm') P.eye = 'open'; };
+const GAZE = (P, { k, x, y }) => { const s = clamp(-x * 2.6, -1, 1), up = clamp(-y, 0, 1), low = clamp(y, 0, 1); P.face = lerp(P.face, s, k); P.ha = lerp(P.ha, s * Math.abs(s) * (30 * up - 24 * low), k); P.hx = lerp(P.hx, (s > 0 ? -3 * low - 1 : 4) * Math.abs(s), k); P.hy = lerp(P.hy, 5 * low - 2 * up, k); P.lx = P.ly = 0; P.hatx = 1.1 * s * up * k; P.haty = -1.4 * up * Math.abs(s) * k; if (k > .5 && P.eye === 'calm') P.eye = 'open'; };   // his hat slides back when he looks up, off his beak
 /* the pose at frame f of an animation: numbers from REST, plus a few words such as eye */
 function poseAt(id, f, o = {}) {
   const a = A[id], L = a.len, n = o.cycles || 1, P = { ...REST }; let phase = 'loop', g = f, it = null, k = 1;
