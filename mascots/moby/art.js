@@ -504,7 +504,7 @@ const baby = (d, x, y, f = 0, o = {}) => {
 const A = {}, add = (id, group, name, def) => { A[id] = { group, name, len: LOOP, ...def }; }, EGG = 'Easter eggs';
 const pose = (a, k) => Object.fromEntries(Object.entries(a).map(([n, v]) => [n, (REST[n] || 0) + (v - (REST[n] || 0)) * k]));
 const breathe = f => ({ sq: wave(f, 1) > .3 ? .036 : 0, tail: 5 * wave(f, 1, .1) });
-const onHat = o => (hatOf(o) ? { party: 9, crown: 5, octopus: 8, tophat: 7, rocket: 21, tulip: 22, bunny: 21, sunhat: 17, umbrella: 20, witch: 23, chick: 13, island: 24, toadstool: 19, postie: 8 }[hatOf(o)] ?? 6 : wears(o).includes('ginger') ? 5 : 0);   // what he balances sits on top of a hat
+const TALL = { sailor: 8, winter: 13, santa: 9, party: 13, pirate: 9, crown: 9, tophat: 12, octopus: 13, viking: 8, rocket: 20, firework: 20, tulip: 20, bunny: 17, sunhat: 12, umbrella: 18, witch: 16, egg: 9, island: 20, toadstool: 12, ginger: 4, postie: 5 }, onHat = o => Math.max(0, ...[hatOf(o), ...wears(o)].map(k => TALL[k] || 0));   // what he balances sits on top of a hat
 const NEAR = { n1x: 2, n1y: -15 }, WIDEUP = { n1x: 2, n1y: -15, n2x: -7, n2y: -13 };
 /* on his fins: v is how far he gets per frame, n how long one stroke takes */
 const crawl = (f, v, n, lift) => { const fn = k => { k = ((k % n) + n) % n; const h = n / 2; return k < h ? [v * (k - h / 2), 0] : [v * (h / 2 - (k - h)), -lift * arc((k - h) / h)]; }, [a, b] = fn(f), [c, e] = fn(f + n / 2); return { n1x: a - 3, n1y: b, n2x: c - 1, n2y: e }; };

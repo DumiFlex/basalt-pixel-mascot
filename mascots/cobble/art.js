@@ -327,6 +327,12 @@ function dome(d, T, R) {
   part(d, t => { const o = [[12, 29 + T], [13, 24 + T], [16, 20 + T], [21, 17 + T], [31, 17 + T], [36, 20 + T], [39, 24 + T], [40, 29 + T]]; poly(t, o, R[2]); poly(t, [[12, 29 + T], [13, 24 + T], [16, 20 + T], [21, 17 + T], [24, 17 + T], [18, 22 + T], [16, 29 + T]], R[3]); poly(t, [[34, 19 + T], [36, 20 + T], [39, 24 + T], [40, 29 + T], [37, 29 + T], [36, 23 + T]], R[1]); });
   rect(d, 13, 27 + T, 27, 4, R[2]); rect(d, 12, 27 + T, 4, 4, R[3]); rect(d, 37, 27 + T, 4, 4, R[1]);
 }
+/* the round top of a costume while he melts: it goes down with him, flatter and wider, and what sits on it with it */
+function sunk(d, g, R) {
+  const k = g.k, y = Math.round(g.top) + 4, h = 11, w = lerp(14, 11, k), m = i => mix(R[i], i > 1 ? L2 : L1, .95 * g.soft(0));
+  part(d, t => { for (let j = 0; j <= h; j++) { const n = w * Math.sqrt(Math.max(0, 1 - (j / (h + .6)) ** 2.4)); for (let x = Math.round(26 - n); x <= Math.round(26 + n); x++) put(t, x, y - j, m(x < 26 - n * .55 ? 3 : x > 26 + n * .7 ? 1 : 2)); } });
+  for (let x = Math.round(26 - w); x <= Math.round(26 + w); x++) for (const j of [1, 2]) put(d, x, y + j, m(x < 26 - w * .55 ? 3 : x > 26 + w * .7 ? 1 : 2));
+}
 /* round the neck, for somebody who hasn't got one: g is how low he sits, c where his face turned */
 const NECK = {
   scarf(d, g, c, P, f) {
@@ -464,7 +470,7 @@ function figure(d, P, o) {
   if ((P.hat || o.outfit) === 'hood' && !o.ball && !o.melt && P.hy < -1) { const u = T + r(P.hy); poly(d, [[14, 32 + T], [14, 29 + u], [18, 24 + u], [34, 24 + u], [39, 29 + u], [39, 32 + T]], ROBE[3]); }
 
   // body
-  if (P.moai) moai(d, P.look, o); else if (o.melt) { molten(d, P, R, lava, core, o.f || 0); const g = sag(P, o.f || 0), low = P.melt, n = low > .66 || o.eye === 'shut'; for (const [x, s] of [[21, 0], [32, 1]]) { const [u, v] = g.at(x, 31), y = lerp(v, 43, low); if (n) { rect(d, u - 1, y, 3, 1, INK); put(d, u - 2, y + 1, INK); put(d, u + 2, y + 1, INK); } else eye(d, r(u) - 3, r(y) - 3, low > .36 ? 'half' : o.eye, P.lx, P.ly, !!s, R[2]); } const [u, v] = g.at(27, 36); if (n) rect(d, u - 1, lerp(v + 1, 45, low), 3, 1, INK); else { const [mx, my, m] = MOUTH[o.mouth]; art(d, r(u) - 2 + mx, r(v) - 1 + my, m, { k: INK, w: WHITE, r: L0 }); } } else if (o.ball) boulder(d, o.ball[0], R, lava, core, o.full); else {
+  if (P.moai) moai(d, P.look, o); else if (o.melt) { molten(d, P, R, lava, core, o.f || 0); const g = sag(P, o.f || 0), low = P.melt; if (skin && PAINT[o.full].dome) sunk(d, g, R); const n = low > .66 || o.eye === 'shut'; for (const [x, s] of [[21, 0], [32, 1]]) { const [u, v] = g.at(x, 31), y = lerp(v, 43, low); if (n) { rect(d, u - 1, y, 3, 1, INK); put(d, u - 2, y + 1, INK); put(d, u + 2, y + 1, INK); } else eye(d, r(u) - 3, r(y) - 3, low > .36 ? 'half' : o.eye, P.lx, P.ly, !!s, R[2]); } const [u, v] = g.at(27, 36); if (n) rect(d, u - 1, lerp(v + 1, 45, low), 3, 1, INK); else { const [mx, my, m] = MOUTH[o.mouth]; art(d, r(u) - 2 + mx, r(v) - 1 + my, m, { k: INK, w: WHITE, r: L0 }); } } else if (o.ball) boulder(d, o.ball[0], R, lava, core, o.full); else {
   const g = by, body = [[15, 24 + T], [37, 24 + T], [41, 30 + T], [41, 36 + g], [36, 42 + g], [28, 44 + g], [19, 43 + g], [12, 38 + g], [11, 30 + T]];
   part(d, t => {
     poly(t, body, R[2]); poly(t, [[12, 28 + T], [16, 27 + T], [15, 36 + g], [18, 43 + g], [12, 38 + g], [11, 31 + T]], R[3]);

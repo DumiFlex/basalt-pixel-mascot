@@ -701,8 +701,10 @@ function paintRollo(id, frame, o) {
   if (A[id].flip) { const u = draw(A[id].flip, frame, { ...o, shadow: false, up: true }), z = layer(); z.P = u.P; z.src = { ...u.src, id }; for (let y = 3; y < H; y++) for (let x = 0; x < W; x++) z[y * W + x] = u[(54 - y) * W + x]; return z; }
   const a = A[id], N = a.len || LOOP, f = ((Math.floor(frame) % N) + N) % N, d = layer(), rest = o.from && o.mix < 1 ? o.mix : 1, body = layer(), t = o.t ?? 1, blinking = f === 30 || f === 31 || f === 36;
   let P = { lx: 0, ly: 0, mouth: 'smile' }; for (const [k, v] of Object.entries(poseOf(a, f))) if (v !== undefined) P[k] = v;
+  // the colour he changes to shines through his costume; where nothing changes on him, nothing changes on it
+  const through = q => (q && SUIT && q.fill && !OWN_SUIT.has(id) ? { ...q, fill: (x, y) => { const c = SKIN(x, y), his = GREEN; GREEN = c; const n = q.fill(x, y); GREEN = his; return n === c || c === his ? n : mix(c, n, .65); } } : q); P = through(P);
   if (P.ball === undefined && !P.fade) { // no hard cuts inside an animation either: he eases into the next pose over four frames
-    const near = [-2, -1, 1].map(i => a.once || f + i >= 0 && f + i < N ? poseOf(a, Math.max(0, Math.min(N - 1, f + i))) : poseOf(a, (f + i + N) % N)).filter(q => q.ball === undefined && !q.front === !P.front);
+    const near = [-2, -1, 1].map(i => a.once || f + i >= 0 && f + i < N ? poseOf(a, Math.max(0, Math.min(N - 1, f + i))) : poseOf(a, (f + i + N) % N)).filter(q => q.ball === undefined && !q.front === !P.front).map(through);
     for (const k of ['hx', 'hy', 'low', 'ty', 'fat', 'curl', 'uncurl']) if (P[k] || near.some(q => q[k])) { const v = near.reduce((n, q) => n + (q[k] || 0), P[k] || 0) / (near.length + 1); P[k] = /^(low|curl|uncurl)$/.test(k) ? v : Math.round(v); }
     if (!a.stash && [P, ...near].some(q => q.paw) && [P, ...near].some(q => !q.paw)) { const all = [P, ...near].map(q => q.paw || REST); P.paw = [0, 1].map(j => all.reduce((n, q) => n + q[j], 0) / all.length); }
     const m = near.filter(q => q.fill).length + (P.fill ? 1 : 0), one = P.fill || near.find(q => q.fill)?.fill; if (m && m <= near.length) P.fill = (x, y) => mix(SKIN(x, y), one(x, y), m / (near.length + 1));
@@ -711,7 +713,6 @@ function paintRollo(id, frame, o) {
     const g = a.once ? f + s * n : (f + s * n + N) % N, q = g >= 0 && g < N && a.pose(g); if (q && q.ball !== undefined) { P.roll = 1 - n / 4; P.rollTo = q.ball; }
   }
   if (o.cap && P.ball === undefined) P.cap = true;
-  if (SUIT && !OWN_SUIT.has(id)) P.fill = undefined; // his skin changes colour, his costume doesn't
   P.eye ??= blinking ? 'shut' : 'open'; P.br ??= P.walk === undefined && !P.air && !P.low && wave(f, 2) > 0 ? 1 : 0;
   if (o.lx !== undefined && (P.track || FOLLOW.has(id) || (GLANCE.has(id) && f > 30 && f < 46))) { P.lx = o.lx; P.ly = o.ly; if (P.track !== 2) P.l2 = undefined; } // hiding, one eye follows and the other looks out for itself
   if (P.fade && a.pop) { P.fade = ease(ramp(t, .35, 1)); if (t < .35 && f < 24) P.eye = 'wide'; }
