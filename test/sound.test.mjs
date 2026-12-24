@@ -151,7 +151,11 @@ function stage(settings = {}, slow = false) {
     destination = {};
     createGain = node;
     createBuffer = (_, n, rate) => ({ duration: n / rate, copyToChannel() {} });
-    createBufferSource = () => ({ ...node(), start: () => heard.push(t), stop() {} });
+    createBufferSource = () => {
+      const from = { ...node(), start: () => heard.push(t), stop() {} };
+      made.last = from;
+      return from;
+    };
     resume = async () => {
       if (slow) await new Promise(() => {});
     };
@@ -171,6 +175,30 @@ function stage(settings = {}, slow = false) {
   const pet = (id, x = {}) => ({ id, pack: packs.find(p => p.id === id), x: 100, player: { id: 'honk', t0: t }, ...x });
   return { s, world, heard, made, pet, wait: ms => (t += ms), end: () => s.close() };
 }
+test('a tune goes on for as long as the picture does, and no longer', () => {
+  const { s, heard, made, pet, wait, end } = stage(),
+    brick = pet('brick', { player: { id: 'groove', rate: 1, length: 192, f: 4 } });
+  s.touch();
+  s.frames(brick, 4, 4);
+  assert.equal(heard.length, 1);
+  const over = f => {
+    wait(6000);
+    brick.player.f = f;
+    s.frames(brick, f, f);
+    made.last.onended();
+  };
+  over(100);
+  assert.equal(heard.length, 2, 'once more, he is still at it');
+  over(185);
+  assert.equal(heard.length, 2, 'not for the last moment');
+  brick.player.f = 4;
+  s.frames(brick, 4, 4);
+  assert.equal(heard.length, 3);
+  wait(6000);
+  made.last.onended();
+  assert.equal(heard.length, 3, 'the page stands still');
+  end();
+});
 test('nothing is heard before you touched the page, while it is quiet, or in another window', () => {
   const { s, world, heard, pet, end } = stage(),
     gus = pet('gus');

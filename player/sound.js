@@ -314,6 +314,7 @@ export class Sounds {
     const { player } = pet,
       t = this.tune;
     if (t?.pet === pet && (t.id !== player.id || this.quiet(pet))) this.end();
+    if (t?.pet === pet) t.seen = this.time();
     if (pet.jumps === player.id) return;
     for (const name of cuesIn(pet.pack, player.id, Math.max(from, to - 4), to)) this.cue(pet, name);
   }
@@ -436,6 +437,13 @@ export class Sounds {
     const w = this.world.layer?.clientWidth;
     return w ? clamp((pet.x / w) * 2 - 1, -1, 1) * 0.5 : 0;
   }
+  /* A tune is over and what it belongs to goes round once more: then so does the tune. Not when the page stands still, and not
+     for the last second */
+  goes({ pet, id, seen }) {
+    const p = pet?.player;
+    if (!p || p.id !== id || pet.gone || pet.pack.anims[id].once || this.time() - seen > 500) return false;
+    return !((p.length - p.f) / (pet.pack.fps(id) * p.rate) < 1);
+  }
   /* gives how long it lasts, in seconds */
   play(pack, name, side = 0, { pitch = 1, loud = 1, pet } = {}) {
     const x = this.samples(pack, name),
@@ -459,11 +467,13 @@ export class Sounds {
     if (pan) pan.pan.value = side;
     from.connect(gain);
     (pan ? gain.connect(pan) : gain).connect(this.desk(c));
-    if (tune) this.tune = Object.assign(voice, { pet, name, id: pet?.player.id });
+    if (tune) this.tune = Object.assign(voice, { pet, name, id: pet?.player.id, seen: this.time() });
     else this.voices.push(voice);
     from.onended = () => {
-      if (this.tune === voice) this.tune = null;
+      const over = this.tune === voice;
+      if (over) this.tune = null;
       this.voices = this.voices.filter(v => v !== voice);
+      if (over && this.goes(voice)) this.cue(pet, name);
     };
     from.start(); // when the speakers are still waking up it begins as soon as they are there
     voice.late = c.state !== 'running' && setTimeout(() => c.state !== 'running' && this.lost(c), LATE);
