@@ -84,7 +84,7 @@ function santa(d, cx, y, w, o = {}) {
   const brim = layer(); rect(brim, Math.round(cx - w / 2), Math.round(y - 1), Math.round(w) + 1, 2, '#ffffff'); rect(brim, Math.round(cx - w / 2), Math.round(y + 1), Math.round(w) + 1, 1, '#c9cbe6'); stamp(d, brim, { shade: false });
 }
 
-let GREEN = '#34d399', SUIT = null; const GREY = '#a7a3b8', PAPER = '#fffaf0', FLOOR = 48;
+let GREEN = '#7ed957', SUIT = null; const GREY = '#a7a3b8', PAPER = '#fffaf0', FLOOR = 48;
 /* The marimba stands in front of him. i is the stroke, k how far he is to the next one; every other one is his tongue */
 const BAR = [14, 5, 20, 9, 11, 6, 17, 12, 22, 4];
 const marimba = (d, P, i, k) => { const X = 2, hit = k < .3, on = Math.floor((BAR[i] - 5 - X) / 4), L = (a, b, t) => a + (b - a) * t;

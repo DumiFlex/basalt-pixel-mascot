@@ -1,7 +1,7 @@
 /* Rollo, a chameleon. His eyes stand on turrets and go where they like. */
 const { path, oval, solid, only, NONE, mix, eye, sticker } = require('./kit');
 const { face, posed, look } = require('./moods');
-const SKIN = ['#1f9c86', '#34d399', '#a4f0d2'];
+const SKIN = ['#4c9c48', '#7ed957', '#c3f2a6'];
 const HEAD = 'M22 68 C22 44 36 38 42 30 C48 14 60 2 78 0 C84 8 90 14 92 24 C98 30 106 36 110 44 C122 58 122 88 106 108 C94 126 42 126 26 110 C12 94 14 76 22 68Z';
 const m = module.exports = {
   ink: '#2b2160', turrets: true, blush: '#ff8fb1', cheek: [0, 1], heat: .85,

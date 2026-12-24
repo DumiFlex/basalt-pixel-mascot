@@ -12,7 +12,7 @@ A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95
 
 <p><img src="mascots/cobble/gifs/hello.gif" width="212" alt="Waving hello"> <img src="mascots/cobble/gifs/crew.gif" width="277" alt="Running the pebble crew"> <img src="mascots/cobble/gifs/slam.gif" width="290" alt="Shaking the ground"></p>
 
-There are 125 animations: waiting, getting peckish, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, 28 easter eggs and more. Each one is also a GIF in [`mascots/cobble/gifs/`](mascots/cobble/gifs).
+There are 125 animations: waiting, getting peckish, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, 28 easter eggs (every mascot has that many) and more. Each one is also a GIF in [`mascots/cobble/gifs/`](mascots/cobble/gifs).
 
 ## Rollo
 
@@ -74,11 +74,11 @@ Every animation is there as a GIF in `gifs/`, and once more in `gifs/emoji/` for
 
 There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have them one by one or as a zip.
 
-<p><img src="mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble with his staff, letting nobody pass"> <img src="mascots/cobble/emojis/cobble_moai.png" width="64" alt="Cobble as a stone head"> <img src="mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo amazed"> <img src="mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in rainbow colours, laughing"> <img src="mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno thinking"> <img src="mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno with a yuzu on his head"> <img src="mascots/gus/emojis/gus_knife.png" width="64" alt="Gus with a knife"> <img src="mascots/gus/emojis/gus_honk.png" width="64" alt="Gus honking"> <img src="mascots/moby/emojis/moby_cry.png" width="64" alt="Moby crying"> <img src="mascots/moby/emojis/moby_fine.png" width="64" alt="Moby with a mug, surrounded by fire"></p>
+<p><img src="mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble with his staff, letting nobody pass"> <img src="mascots/cobble/emojis/cobble_moai.png" width="64" alt="Cobble as a stone head"> <img src="mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo amazed"> <img src="mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in rainbow colours, laughing"> <img src="mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno thinking"> <img src="mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno with a yuzu on his head"> <img src="mascots/gus/emojis/gus_knife.png" width="64" alt="Gus with a knife"> <img src="mascots/gus/emojis/gus_honk.png" width="64" alt="Gus honking"> <img src="mascots/moby/emojis/moby_cry.png" width="64" alt="Moby crying"> <img src="mascots/moby/emojis/moby_fine.png" width="64" alt="Moby with a mug, surrounded by fire"> <img src="mascots/brick/emojis/brick_snap.png" width="64" alt="Brick snapping his pincers"> <img src="mascots/brick/emojis/brick_wall.png" width="64" alt="Brick in front of a brick wall"> <img src="mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="Nimbo raining"> <img src="mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="Nimbo with a crashed screen"></p>
 
 ## In DeepSeek Harness
 
-[`plugin/`](plugin) puts them into DSH: they show what your chats are doing, bring you things, eat, grow, play and have secrets to find. It works next to the Claude Code Style plugin. Add `dsh-pixel-mascots` on DSH's Plugins page, or run `dsh plugin add dsh-pixel-mascots`. More about it is in [its README](plugin/README.md).
+[`plugin/`](plugin) puts them into DSH: they show what your chats are doing, bring you things, eat, grow, play and have secrets to find. They look at your pointer, each has a voice, and together they hold races with a referee, play in a band and get into each other's easter eggs. Your own mascots can join in. It works next to the Claude Code Style plugin. Add `dsh-pixel-mascots` on DSH's Plugins page, or run `dsh plugin add dsh-pixel-mascots`. More about it is in [its README](plugin/README.md).
 
 ## Use one on a page
 
@@ -116,7 +116,7 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 | [`site/`](site)       | The live pages' script, styles and pictures; the `.html` pages stay in the root for GitHub Pages                                                             |
 | [`tools/`](tools)     | Builds the files above, checks an animation for jumps and clipping, draws contact sheets, makes the GIFs                                                     |
 
-To run the pages on your computer, serve the folder (`python -m http.server`) and open `index.html`, or `rollo.html`, `bruno.html`, `gus.html`, `moby.html` or `together.html`.
+To run the pages on your computer, serve the folder (`python -m http.server`) and open `index.html`, or `rollo.html`, `bruno.html`, `gus.html`, `moby.html`, `brick.html`, `nimbo.html`, `together.html` or `make.html`.
 
 ## Tools
 
