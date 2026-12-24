@@ -6,6 +6,7 @@ import { packs, cleanSettings } from '../dist/pixel-mascots.mjs';
 import { ROUND, SUNG, leadOf, loop, partOf } from '../player/band.js';
 import { castCarol, carolFor, hum } from '../player/carol.js';
 import { tunesOf } from '../player/tunes.js';
+import { VOICES, WORDS } from '../player/voices.js';
 import { KIT, SHARED, Sounds, cuesIn, gainOf, lean, recipe } from '../player/sound.js';
 
 /* silent on purpose: standing still for quiet mode, hiding, frozen stiff, and singing, which has its own music */
@@ -435,3 +436,23 @@ test('a mascot from a file, which has no sounds of its own, jumps without an err
   Sounds.prototype.cue.call(s, { pack, player: { id: 'leap' }, answers: false }, 'hop');
   assert.deepEqual(played, ['hop']);
 });
+
+/* higher and faster, the way a mascot's settings do it */
+const faster = {
+  ...KIT,
+  chip: (at, d, f, o) => KIT.chip(at / 1.6, d / 1.6, Array.isArray(f) ? f.map(([t, x]) => [t, x * 1.5]) : f * 1.5, o),
+};
+for (const [id, v] of Object.entries(VOICES))
+  test(`the ready-made voice ${id} can say everything`, () => {
+    assert.ok(v.name && v.about, 'nobody knows what it is');
+    assert.deepEqual(Object.keys(v.make), WORDS);
+    for (const k of [KIT, faster])
+      for (const w of WORDS) {
+        const x = v.make[w](k);
+        sane(`${id} ${w}`, x);
+        assert.ok(x.length < 1.8 * 44100, `${id} ${w} takes too long`);
+      }
+    assert.ok(v.make.hello(faster).length < v.make.hello(KIT).length * 0.85, 'it has a speed of its own');
+    for (const name of ['giggle', 'squeak']) sane(`${id} ${name}`, recipe({ id, sounds: v }, name)(KIT));
+    for (const [n, d] of [[v.tone, 0.25], [60, 0.7], [72, 0.7]]) sane(`${id} sings`, KIT.mix(v.sing(KIT, n, d), { loud: 0.8 })); // prettier-ignore
+  });
