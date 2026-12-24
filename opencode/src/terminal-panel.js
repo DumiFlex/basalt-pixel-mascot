@@ -1,7 +1,9 @@
-/* The panel in the terminal: a window of OpenCode's own with the mascot on its stage, and care, outfits, finds and settings
-   beside it. For the mouse as well as for the keys: arrows or Tab, Enter, and 1 to 4 for the pages. */
+/* The panel in the terminal: a window of OpenCode's own with the mascot on its stage, and care, outfits, finds and settings.
+   With real pictures (pixels.js) it looks like the one of the app: a wide stage, portraits, headings in pixel letters, and
+   cards that show what is on them. In blocks, or in a small window, the stage stands beside words. For the mouse as well as for the keys: arrows or Tab, Enter, and 1 to 4 for the pages. */
 import { BoxRenderable, ScrollBoxRenderable, TextRenderable } from '@opentui/core';
 import { createSheet } from './blocks.js';
+import { stamp } from './cut.js';
 import { painter } from './paint.js';
 
 const PAGES = [
@@ -23,10 +25,19 @@ const PAGES = [
     surprises: { never: 'Never', rarely: 'Rarely', sometimes: 'Sometimes', often: 'Often' },
     quiet: { off: 'Off', calm: 'Sit still', peek: 'Only peek', hidden: 'Hide' },
   },
-  STAGE = 40, // how wide the stage is
-  LOW = 9; // how high its ground is, as in land.js
+  BLOCKS = [
+    ['auto', 'Automatic'],
+    ['fine', 'Fine blocks'],
+    ['plain', 'Plain blocks'],
+  ],
+  WHAT = { pictures: 'real pictures', fine: 'fine blocks', plain: 'plain blocks' },
+  STAGE = 40, // how wide the stage is beside words
+  LOW = 9, // how high its ground is, as in land.js
+  WHITE = 0xffffffff,
+  INK = 0xff2b1317,
+  GOLD = 0xff4dc0ff;
 
-export function createPanel({ ctx, player, stage, large, setLarge }) {
+export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, setOwn }) {
   const { renderer } = ctx,
     sheet = createSheet(player),
     actor = player.createActor(player.packs.map(player.reuse)),
@@ -41,7 +52,9 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
     shown = null, // the picture on the stage
     items = [], // what can be pressed, from the top to the bottom
     land = null,
-    p = null;
+    p = null,
+    rich = false; // whether this window has pictures
+  const made = new Map(); // the pictures in it, cut for the screen
 
   const ask = (...a) => {
       player.ask(stage.store, ...a);
@@ -68,21 +81,100 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
         flexShrink: 0,
         ...more,
       }),
-    head = text => say(text, { bold: true }),
+    head = text => (rich ? pixelWords(text) : say(text, { bold: true })),
     section = (...children) => col(children, { marginBottom: 1 });
-  const press = (key, label, run, { on, dim, plain, main } = {}) => {
+  /* ---- pictures ---- */
+  const dark = () => ctx.themeMode !== 'light',
+    int = c => {
+      const [r, g, b] = c.toInts();
+      return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+    },
+    /* one drawn pixel of the design, which was made for cells 20 high */
+    unit = () => pixels.cell()[1] / 20,
+    half = n => Math.max(1, Math.round(n * 2) / 2),
+    /* the colour something lies on */
+    ground = b => {
+      for (let up = b.parent; up; up = up.parent) if (up.backgroundColor?.toInts?.()[3] > 250) return int(up.backgroundColor);
+      return int(theme().background.base);
+    };
+  const sheetOf = (w, h, colour) => {
+    const [cw, ch] = pixels.cell(),
+      on = { w: Math.round(w * cw), h: Math.round(h * ch) };
+    on.px = new Uint32Array(on.w * on.h).fill(colour);
+    return on;
+  };
+  const fill = (on, colour, x, y, w, h) => {
+    [x, y, w, h] = [x, y, w, h].map(Math.round);
+    for (let j = Math.max(0, y); j < Math.min(on.h, y + h); j++)
+      on.px.fill(colour, j * on.w + x, j * on.w + Math.min(on.w, x + w));
+  };
+  /* w by h cells that show what paint(sheet) paints; key: what it is */
+  const shows = (key, w, h, paint, more) => {
+    const b = new BoxRenderable(renderer, {
+      width: w,
+      height: h,
+      flexShrink: 0,
+      renderAfter(buf) {
+        const under = ground(b),
+          id = `${key} ${w} ${h} ${under} ${pixels.cell()}`;
+        if (!made.has(id)) {
+          if (made.size > 300) made.clear();
+          const on = sheetOf(w, h, under);
+          paint(on);
+          made.set(id, pixels.tiles(on.px, w, h));
+        }
+        pixels.show(buf, made.get(id), b.x, b.y);
+      },
+      ...more,
+    });
+    return b;
+  };
+  /* a still picture (pictures.js) in the middle of w by h cells; feet: it stands on their lower edge */
+  const pic = (name, w, h, feet = true) =>
+    shows(name, w, h, on => {
+      const q = player.picture(player.packs, name);
+      if (!q) return;
+      const fit = Math.min(on.w / q.w, on.h / q.h, 3 * unit()),
+        k = fit < 1 ? fit : Math.floor(fit * 2) / 2;
+      stamp(on, q, (on.w - q.w * k) / 2, (on.h - q.h * k) / (feet ? 1 : 2), k, player.ink);
+    });
+  /* words in pixel letters, two rows high */
+  const pixelWords = (text, colour = dark() ? '#f2f2f2' : '#1c1c1c', line = 0) => {
+    const q = player.picture(player.packs, `text ${colour} - ${text}`),
+      k = half(2 * unit());
+    return shows(`words ${text} ${colour} ${line}`, Math.ceil((q.w * k) / pixels.cell()[0]), 2, on => {
+      stamp(on, q, 0, 0, k, player.ink);
+      if (line) fill(on, line, 0, on.h - 4 * unit(), q.w * k, 3 * unit());
+    });
+  };
+  const looksOf = x => `wear ${x.id} ${x.looks[0]} ${x.looks[1]}`;
+  /* a card: a picture, and beside it what it is */
+  const card = (key, name, run, { image, w = 20, h = 4, wide = 9, feet, note, ...more }) =>
+    press(key, name, run, {
+      ...more,
+      w,
+      h,
+      children: word => [
+        pic(image, wide, h, feet),
+        col([word, note && say(note, { dim: true })], { flexGrow: 1, flexShrink: 1, flexBasis: 0, justifyContent: 'center' }),
+      ],
+    });
+  const press = (key, label, run, { on, dim, plain, main, children, w, h = 1 } = {}) => {
     const { text, background } = theme(),
       base = main ? background.action.primary.focused : plain ? undefined : on ? background.raised.max : background.raised.high,
       over = main ? base : background.raised.max,
       word = say(label, {
         fg: main ? text.action.primary.focused : on ? text.action.primary.selected : dim ? text.muted : text.base,
         bold: on || main,
-        wrapMode: 'none',
+        wrapMode: children ? 'word' : 'none',
       });
-    const b = box([word], {
-      paddingLeft: 1,
+    const b = box(children ? children(word) : [word], {
+      flexDirection: 'row',
+      columnGap: 1,
+      paddingLeft: children ? 0 : 1,
       paddingRight: 1,
-      height: 1,
+      height: h,
+      ...(w ? { width: w } : {}),
       backgroundColor: see.at === key ? over : base,
       onMouseOver: () => (b.backgroundColor = over),
       onMouseOut: () => (b.backgroundColor = see.at === key ? over : base),
@@ -112,6 +204,17 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
   const trying = () =>
       p?.foods && see.trying?.pet === p.id ? p[see.trying.type].find(x => x.id === see.trying.id && x.price) : null,
     tryOn = (type, x) => look({ trying: see.trying?.id === x.id ? null : { pet: p.id, type, id: x.id } });
+  /* cards stand a row apart */
+  const GRID = () => (rich ? { rowGap: 1 } : {});
+  /* lines beside a picture, if there are pictures */
+  const withPic = (image, ...lines) =>
+    rich
+      ? row([pic(image, 7, 3, false), col(lines, { flexGrow: 1, flexShrink: 1, flexBasis: 0, justifyContent: 'center' })], {
+          flexWrap: 'no-wrap',
+          columnGap: 2,
+          marginBottom: 1,
+        })
+      : section(...lines);
   const pages = {
     care() {
       const kinds = KINDS.filter(([k]) => menu.scenes.some(s => s[2] === k)),
@@ -120,19 +223,20 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
         section(
           head('Snacks'),
           row(
-            p.foods.map(f =>
-              press(
-                `food-${f.id}`,
-                f.price ? `${f.name}, ${coins(f.price)}` : `${f.name} ×${f.left}`,
-                () => {
+            p.foods.map(f => {
+              const run = () => {
                   if (f.price) return tryOn('foods', f);
                   if (!f.left) return;
                   ask('feed', p.id, f.id);
                   act(...f.play);
                 },
-                { dim: f.price || !f.left, on: see.trying?.id === f.id },
-              ),
-            ),
+                more = { dim: f.price || !f.left, on: see.trying?.id === f.id },
+                note = f.price ? coins(f.price) : `×${f.left}`;
+              return rich
+                ? card(`food-${f.id}`, f.name, run, { ...more, image: `thing ${p.id} ${f.id}`, wide: 7, h: 3, feet: false, note })
+                : press(`food-${f.id}`, f.price ? `${f.name}, ${note}` : `${f.name} ${note}`, run, more);
+            }),
+            GRID(),
           ),
           say('Finished answers earn more.', { dim: true }),
         ),
@@ -174,18 +278,22 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
         ),
         section(
           row(
-            list.map(x =>
-              press(
-                `${type}-${x.id}`,
-                x.price ? `${x.name}, ${coins(x.price)}` : x.name,
-                () => {
+            list.map(x => {
+              const run = () => {
                   if (x.price) return tryOn(type, x);
                   ask(type === 'wear' ? 'put' : 'colour', p.id, x.id);
                   look({ trying: null });
                 },
-                { dim: x.price, on: see.trying ? see.trying.id === x.id : x.on },
-              ),
-            ),
+                more = { dim: x.price, on: see.trying ? see.trying.id === x.id : x.on };
+              return rich
+                ? card(`${type}-${x.id}`, x.name, run, {
+                    ...more,
+                    image: type === 'wear' ? `wear ${p.id} ${x.alone} ${p.looks[1]}` : `wear ${p.id} ${p.plain} ${x.id}`,
+                    note: x.price ? coins(x.price) : x.on ? 'Wears it' : 'Yours',
+                  })
+                : press(`${type}-${x.id}`, x.price ? `${x.name}, ${coins(x.price)}` : x.name, run, more);
+            }),
+            GRID(),
           ),
         ),
         say('Pick something to try it on. You pay only to keep it.', { dim: true }),
@@ -212,7 +320,8 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
               .sort((a, b) => !!b.found - !!a.found || (a.level || 0) - (b.level || 0))
               .map(x =>
                 x.found
-                  ? section(
+                  ? withPic(
+                      x.drawn ? `play ${p.id} ${x.id} ${x.wear}` : `wear ${p.id} ${x.wear} ${p.looks[1]}`,
                       row([
                         say(x.name, { bold: true }),
                         !x.always &&
@@ -232,11 +341,16 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
               )
           : [...p.badges]
               .sort((a, b) => !!b.got - !!a.got || b.n / b.of - a.n / a.of)
-              .map(a =>
-                say(`${a.got ? '✓' : '·'}  ${a.name}: ${a.how}${a.got || a.of < 2 ? '' : ` (${a.n} of ${a.of})`}`, {
-                  dim: !a.got,
-                }),
-              )),
+              .map(a => {
+                const far = a.got || a.of < 2 ? '' : ` (${a.n} of ${a.of})`;
+                return rich
+                  ? withPic(
+                      `badge ${p.id} ${a.id} ${a.got ? 'got' : 'not'}`,
+                      say(a.name, { bold: a.got }),
+                      say(a.how + far, { dim: true }),
+                    )
+                  : say(`${a.got ? '✓' : '·'}  ${a.name}: ${a.how}${far}`, { dim: !a.got });
+              })),
       ];
     },
     settings() {
@@ -256,32 +370,30 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
       return [
         section(
           head('Who is here'),
-          row([
-            ...menu.pets.map(x =>
-              press(
-                `out-${x.id}`,
-                x.name,
-                () =>
+          row(
+            [
+              ...menu.pets.map(x => {
+                const run = () =>
                   menu.pets.length > 1 &&
                   set(
                     'pets',
                     v.pets.filter(y => y !== x.id),
-                  ),
-                { on: true },
-              ),
-            ),
-            ...menu.others.map(x => {
-              const free = x.met || v.unlocked;
-              return press(
-                `in-${x.id}`,
-                free ? x.name : `${x.name}, ${menu.roomPrice ? coins(menu.roomPrice) : 'can move in'}`,
-                () => (free ? set('pets', [...v.pets, x.id]) : ask('choose', x.id)),
-                {
-                  dim: true,
-                },
-              );
-            }),
-          ]),
+                  );
+                return rich
+                  ? card(`out-${x.id}`, x.name, run, { on: true, image: looksOf(x), note: 'Here' })
+                  : press(`out-${x.id}`, x.name, run, { on: true });
+              }),
+              ...menu.others.map(x => {
+                const free = x.met || v.unlocked,
+                  run = () => (free ? set('pets', [...v.pets, x.id]) : ask('choose', x.id)),
+                  cost = menu.roomPrice ? coins(menu.roomPrice) : 'can move in';
+                return rich
+                  ? card(`in-${x.id}`, x.name, run, { dim: true, image: looksOf(x), note: free ? 'Out' : cost })
+                  : press(`in-${x.id}`, free ? x.name : `${x.name}, ${cost}`, run, { dim: true });
+              }),
+            ],
+            GRID(),
+          ),
         ),
         section(
           say('Size'),
@@ -291,8 +403,20 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
               ['small', 'Small'],
               ['large', 'Large'],
             ],
-            large() ? 'large' : 'small',
-            k => setLarge(k === 'large'),
+            own().large ? 'large' : 'small',
+            k => setOwn({ large: k === 'large' }),
+          ),
+        ),
+        section(
+          say('Drawn as'),
+          choice('blocks', BLOCKS, own().blocks, k => setOwn({ blocks: k })),
+          say(
+            own().blocks === 'auto'
+              ? `In this terminal that is ${WHAT[drawnAs()]}.`
+              : own().blocks === 'fine'
+                ? 'Do you see empty boxes instead of a mascot? Then the font has no fine blocks yet.'
+                : 'They look the same in every font.',
+            { dim: true },
           ),
         ),
         pick('wander', 'How much they wander'),
@@ -332,8 +456,18 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
     },
   };
   const first = () => [
-    section(head('Who moves in first?'), say('The others follow later, once you know each other better.', { dim: true })),
-    ...menu.others.map(x =>
+    section(
+      !rich && head('Who moves in first?'),
+      say('The others follow later, once you know each other better.', { dim: true, marginTop: rich ? 1 : 0 }),
+    ),
+    rich &&
+      row(
+        menu.others.map(x =>
+          card(`in-${x.id}`, x.name, () => ask('choose', x.id), { image: looksOf(x), w: 41, h: 4, note: x.about }),
+        ),
+        GRID(),
+      ),
+    ...(rich ? [] : menu.others).map(x =>
       row(
         [
           press(`in-${x.id}`, x.name.padEnd(7), () => ask('choose', x.id), { on: see.pet === x.id }),
@@ -367,7 +501,8 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
     );
 
   /* ---- the window ---- */
-  const high = () => Math.max(12, Math.min(26, renderer.height - 6)),
+  const high = () => Math.max(12, Math.min(rich ? 38 : 26, renderer.height - 6)),
+    tall = () => (high() > 24 ? 10 : 7), // the wide stage
     wide = () => renderer.width >= 84;
   const build = () => {
     const top = body && !body.isDestroyed ? body.scrollTop : 0,
@@ -376,26 +511,46 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
     for (const c of root.getChildren()) c.destroyRecursively();
     items = [];
     const x = trying();
-    canvas = wide()
-      ? new BoxRenderable(renderer, {
-          width: STAGE,
-          height: high(),
-          flexShrink: 0,
-          renderAfter: buf => paint(buf),
-          onMouseUp(e) {
-            e.stopPropagation();
-            if (p) (actor.tap(), ask('hello', p.id));
-          },
-        })
-      : null;
+    canvas =
+      rich || wide()
+        ? new BoxRenderable(renderer, {
+            width: rich ? '100%' : STAGE,
+            height: rich ? tall() : high(),
+            flexShrink: 0,
+            renderAfter: buf => (rich ? paintWide(buf) : paint(buf)),
+            onMouseUp(e) {
+              e.stopPropagation();
+              if (p) (actor.tap(), ask('hello', p.id));
+            },
+          })
+        : null;
     body = new ScrollBoxRenderable(renderer, {
       flexGrow: 1,
       flexShrink: 1,
       scrollY: true,
       contentOptions: { flexDirection: 'column', paddingRight: 1 },
     });
+    /* everybody beside each other, and what brings in more */
+    const room = Math.min(10, Math.floor((Math.min(88, renderer.width - 2) - 8) / (menu?.pets.length || 1)) - 1);
     const pagesBar = p && [
-      menu.pets.length > 1 &&
+      rich &&
+        row(
+          [
+            ...menu.pets.map(q =>
+              press(`pet-${q.id}`, q.name, () => look({ pet: q.id, trying: null }), {
+                on: q.id === p.id,
+                plain: q.id !== p.id,
+                w: room,
+                h: 3,
+                children: () => [pic(looksOf(q), room - 1, 3)],
+              }),
+            ),
+            menu.others.length > 0 && press('more', '+', () => look({ tab: 'settings', trying: null }), { plain: true }),
+          ],
+          { alignItems: 'center' },
+        ),
+      !rich &&
+        menu.pets.length > 1 &&
         choice(
           'pet',
           menu.pets.map(q => [q.id, q.name]),
@@ -403,58 +558,101 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
           id => look({ pet: id, trying: null }),
         ),
       row(
-        PAGES.map(([id, name], i) =>
-          press(`tab-${id}`, `${i + 1} ${name}`, () => look({ tab: id, trying: null, sure: false }), {
-            on: see.tab === id,
+        PAGES.map(([id, name], i) => {
+          const on = see.tab === id,
+            colour = on ? (dark() ? '#ffffff' : '#111111') : dark() ? '#a0a0a0' : '#6a6a6a';
+          return press(`tab-${id}`, `${i + 1} ${name}`, () => look({ tab: id, trying: null, sure: false }), {
+            on,
             plain: true,
-          }),
-        ),
-        { marginTop: 1, marginBottom: 1 },
+            ...(rich
+              ? { h: 2, children: () => [pixelWords(name, colour, on && int(theme().text.action.primary.selected))] }
+              : {}),
+          });
+        }),
+        rich ? { marginBottom: 1, columnGap: 2 } : { marginTop: 1, marginBottom: 1 },
       ),
     ];
     for (const c of !menu ? [say('One moment')] : !p ? first() : p.foods ? pages[see.tab]() : []) if (c) body.add(c);
+    const all = [
+      !canvas && p && say(`${p.name}, level ${p.level || 1}, ${coins(menu.coins)}`, { bold: true }),
+      ...(pagesBar || []),
+      body,
+      x && offer(x),
+    ];
     root.add(
-      row(
-        [
-          canvas,
-          col(
-            [
-              !canvas && p && say(`${p.name}, level ${p.level || 1}, ${coins(menu.coins)}`, { bold: true }),
-              ...(pagesBar || []),
-              body,
-              x && offer(x),
-            ],
-            { flexGrow: 1, flexShrink: 1, height: high() },
-          ),
-        ],
-        { flexWrap: 'no-wrap', columnGap: 2, height: high() },
-      ),
+      rich
+        ? col([canvas, ...all], { height: high() })
+        : row([canvas, col(all, { flexGrow: 1, flexShrink: 1, height: high() })], {
+            flexWrap: 'no-wrap',
+            columnGap: 2,
+            height: high(),
+          }),
     );
     if (same) queueMicrotask(() => body.isDestroyed || (body.scrollTop = top));
   };
-  /* the stage, in half blocks */
+  const landOf = (w, h) => {
+    const way = `${w} ${h} ${dark()} ${new Date().getMonth()}`;
+    if (land?.way !== way) land = { way, pic: player.landscape(w, h, dark(), new Date()) };
+    return land.pic;
+  };
+  /* the stage beside words, in blocks */
   const paint = buf => {
     const w = STAGE,
-      h = high(),
-      dark = ctx.themeMode !== 'light',
-      way = `${h} ${dark}`;
-    if (land?.way !== way) land = { way, pic: player.landscape(w, h * 2, dark, new Date()) };
-    sheet.clear(w, h);
-    sheet.stamp(land.pic, 0, 0);
+      h = high();
+    sheet.clear(w, h, [2, 4]);
+    sheet.stamp(landOf(w * 2, h * 4), 0, 0);
     if (shown) {
       const { pack, px } = shown;
-      sheet.stamp({ w: pack.W, px }, Math.round(w / 2 - pack.feet.x), h * 2 - LOW + 5 - pack.feet.y);
+      sheet.stamp({ w: pack.W, px }, w - pack.feet.x, h * 4 - LOW + 5 - pack.feet.y);
     }
     const [cell, text] = painter(buf, canvas.x, canvas.y);
-    sheet.show(cell, text);
-    const white = 0xffffffff,
-      ink = 0xff2b1317;
+    sheet.show(cell, text, INK, drawnAs() === 'fine');
     if (p) {
-      text(1, 1, ` ${p.name} `, white, ink, true);
-      text(1, 2, ` Level ${p.level || 1} ${'▰'.repeat(Math.round((p.part || 0) * 6)).padEnd(6, '▱')} `, white, ink);
+      text(1, 1, ` ${p.name} `, WHITE, INK, true);
+      text(1, 2, ` Level ${p.level || 1} ${'▰'.repeat(Math.round((p.part || 0) * 6)).padEnd(6, '▱')} `, WHITE, INK);
       const c = ` ${coins(menu.coins)} `;
-      text(w - c.length - 1, 1, c, 0xff4dc0ff, ink, true);
+      text(w - c.length - 1, 1, c, GOLD, INK, true);
     }
+  };
+  /* the wide one, as a picture: the landscape and the words on it stay, and the mascot moves in front */
+  let scenery = null;
+  const paintWide = buf => {
+    const [w, h] = [canvas.width, canvas.height],
+      u = unit(),
+      k = Math.max(1, Math.min(Math.round(3.4 * u), Math.floor((h * pixels.cell()[1]) / 52))), // a tall hat has to fit
+      key = `${w} ${h} ${pixels.cell()} ${dark()} ${p && [p.name, p.level, p.part, menu.coins]}`;
+    if (scenery?.key !== key) {
+      const on = sheetOf(w, h, INK),
+        [a, b] = [Math.ceil(on.w / k), Math.ceil(on.h / k)],
+        words = (text, colour, x, y, size) => {
+          const q = player.picture(player.packs, `text ${colour} #14122b ${text}`);
+          if (x < 0) x += on.w - q.w * size;
+          stamp(on, q, x, y, size, player.ink);
+          return q.w * size;
+        };
+      stamp(on, landOf(a, b), 0, on.h - b * k, k, player.ink);
+      if (p) {
+        const wide = 108 * u;
+        words(p.name, '#ffffff', 12 * u, 4 * u, half(2.5 * u));
+        fill(on, INK, 12 * u, 48 * u, wide, 8 * u);
+        fill(on, GOLD, 12 * u, 48 * u, wide * Math.min(1, p.part || 0), 6 * u);
+        words(`Level ${p.level || 1}`, '#ffffff', 12 * u, 58 * u, half(1.5 * u));
+        const n = words(String(menu.coins), '#ffd34d', -12 * u, 8 * u, half(2 * u));
+        const c = player.picture(player.packs, 'coin'),
+          s = half(2 * u);
+        stamp(on, c, on.w - 18 * u - n - c.w * s, 12 * u, s, player.ink);
+      } else words('Who moves in first?', '#ffffff', 12 * u, 4 * u, half(2.5 * u));
+      scenery = { key, on };
+    }
+    const { on } = scenery,
+      now = { ...on, px: on.px.slice() };
+    if (shown) {
+      const { pack, px } = shown;
+      stamp(now, { w: pack.W, h: pack.H, px }, on.w / 2 - pack.feet.x * k, on.h - (LOW - 5 + pack.feet.y) * k, k, player.ink);
+    }
+    /* parts would leave a thin line between them where a cell is not whole pixels wide */
+    const part = Number.isInteger(pixels.cell()[0]) ? 12 : w;
+    pixels.show(buf, pixels.tiles(now.px, w, h, part), canvas.x, canvas.y);
   };
   const keys = k => {
     if (!open || k.eventType === 'release') return;
@@ -516,8 +714,10 @@ export function createPanel({ ctx, player, stage, large, setLarge }) {
         if (p) see.pet = p.id;
       }
       const { cue, page, ...rest } = see,
-        looks = JSON.stringify([menu, large(), rest, renderer.width, renderer.height, ctx.themeMode]);
+        looks = JSON.stringify([menu, own(), drawnAs(), rest, renderer.width, renderer.height, ctx.themeMode]);
       if (looks !== drawn) {
+        rich = drawnAs() === 'pictures' && renderer.height >= 26 && renderer.width >= 60;
+        root.height = high() + 1;
         build();
         drawn = looks;
       }
