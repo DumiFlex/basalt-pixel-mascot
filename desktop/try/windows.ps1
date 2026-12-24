@@ -1,17 +1,24 @@
 # Real windows to try the app with: two of them, moved about by lines in a file. Used by try.mjs.
-param([string]$Dir)
+param([string]$Dir, [switch]$Quiet) # Quiet: no windows at first, and none of them takes the keyboard
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-Add-Type @"
+Add-Type -ReferencedAssemblies System.Windows.Forms @"
 using System; using System.Runtime.InteropServices;
+public class Still : System.Windows.Forms.Form { protected override bool ShowWithoutActivation { get { return true; } } }
 public static class Win {
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint f);
+  [StructLayout(LayoutKind.Sequential)] public struct Last { public uint size; public uint time; }
+  [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref Last l);
+  public static uint Idle() { var l = new Last { size = 8 }; GetLastInputInfo(ref l); return unchecked((uint)Environment.TickCount - l.time) / 1000; }
 }
 "@
 [void][Win]::SetProcessDPIAware()
+[void][Win]::SetThreadDpiAwarenessContext([IntPtr](-4)) # real pixels on every screen
 $script:clicks = 0
 $forms = @{}
 function New-Window($name, $x, $y, $w, $h, $colour) {
@@ -21,8 +28,10 @@ function New-Window($name, $x, $y, $w, $h, $colour) {
   $forms[$name] = $f
   $f.Show()
 }
+if (!$Quiet) {
 New-Window 'one' 80 330 420 300 'LightSteelBlue'
 New-Window 'two' 580 260 380 260 'Khaki'
+}
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 10
 $script:steps = New-Object System.Collections.Queue
@@ -46,6 +55,24 @@ $timer.Add_Tick({
       'full' { $f = $forms[$c[1]]; $f.WindowState = 'Normal'; $f.FormBorderStyle = 'None'; $f.WindowState = 'Maximized' }
       'front' { $forms[$c[1]].Activate(); [void][Win]::SetForegroundWindow($forms[$c[1]].Handle) }
       'new' { New-Window $c[1] $c[2] $c[3] 300 200 'LightPink' }
+      'still' { # name x y w h colour frame: over everything, without taking the keyboard
+        $f = New-Object Still
+        $f.Text = $c[1]; $f.StartPosition = 'Manual'; $f.BackColor = $c[6]; $f.TopMost = $true; $f.ShowInTaskbar = $false
+        if ($c[7] -ne 'frame') { $f.FormBorderStyle = 'None' }
+        $forms[$c[1]] = $f
+        $f.Show()
+        [void][Win]::SetWindowPos($f.Handle, [IntPtr](-1), [int]$c[2], [int]$c[3], [int]$c[4], [int]$c[5], 0x10)
+        $out = "$($f.Handle.ToInt64())"
+      }
+      'at' { [void][Win]::SetWindowPos($forms[$c[1]].Handle, [IntPtr]::Zero, [int]$c[2], [int]$c[3], 0, 0, 0x15) }
+      'corner' { $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $out = "$($b.X) $($b.Y)" }
+      'idle' { $out = "$([Win]::Idle())" }
+      'crop' { # x y w h file
+        $i = New-Object System.Drawing.Bitmap ([int]$c[3]), ([int]$c[4])
+        $g = [System.Drawing.Graphics]::FromImage($i)
+        $g.CopyFromScreen([int]$c[1], [int]$c[2], 0, 0, $i.Size)
+        $i.Save($c[5..99] -join ' '); $g.Dispose(); $i.Dispose()
+      }
       'close' { $forms[$c[1]].Close(); $forms.Remove($c[1]) }
       'mouse' { [void][Win]::SetCursorPos([int]$c[1], [int]$c[2]) }
       'down' { [Win]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero) }

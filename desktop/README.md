@@ -29,15 +29,16 @@ npm start               # on Windows
 npm run dist            # the installer and a zip, in desktop/dist
 ```
 
-| File              | What it does                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| `main/main.js`    | One see-through window over all screens, the tray, and what the page gets to know              |
-| `main/win.js`     | Asks Windows (through [koffi](https://koffi.dev)) for windows, screens and the pointer         |
-| `main/places.js`  | Works out edges, floors, and which screens are free. Tested in `test/desktop.test.mjs`         |
-| `main/media.js`   | Whether music plays, in a process of its own                                                   |
-| `src/desk.js`     | The places the player sees: an element per edge, moved along with the real window              |
-| `src/life.js`     | Everything they do because they live on a desktop                                              |
-| `src/settings.js` | The app's own part of the settings. The rest of the panel is the plugin's                      |
-| `try/try.mjs`     | Tries the built app on a real Windows. Runs for every pull request that changes something here |
+| File              | What it does                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| `main/main.js`    | One see-through window over all screens, the tray, and what the page gets to know                     |
+| `main/win.js`     | Asks Windows (through [koffi](https://koffi.dev)) for windows, screens and the pointer                |
+| `main/places.js`  | Works out edges, floors, and which screens are free. Tested in `test/desktop.test.mjs`                |
+| `main/media.js`   | Whether music plays, in a process of its own                                                          |
+| `src/desk.js`     | The places the player sees: an element per edge, moved along with the real window                     |
+| `src/life.js`     | Everything they do because they live on a desktop                                                     |
+| `src/settings.js` | The app's own part of the settings. The rest of the panel is the plugin's                             |
+| `try/try.mjs`     | Tries the built app on a real Windows. Runs for every pull request that changes something here        |
+| `try/look.mjs`    | Looks at it on a computer somebody works on: every screen, at its own scale, without the real pointer |
 
 The `desktop` workflow builds the installer and keeps it with the run. Nothing is published by itself.
