@@ -361,3 +361,11 @@ test('nothing on a mascot is both worked out and written to', () => {
   for (const [, name] of text.matchAll(/^ {2}get (\w+)\(/gm))
     assert.ok(text.includes(`  set ${name}(`) || !new RegExp(`this\\.${name} = `).test(text), `${name} can only be read`);
 });
+
+test('a mascot from a file, which has no sounds of its own, jumps without an error', () => {
+  const played = [],
+    s = { may: true, voices: [], sings: () => false, quiet: () => false, side: () => 0, play: (pack, name) => played.push(name) };
+  const pack = { states: { idle: ['idle'] } };
+  Sounds.prototype.cue.call(s, { pack, player: { id: 'leap' }, answers: false }, 'hop');
+  assert.deepEqual(played, ['hop']);
+});

@@ -323,7 +323,7 @@ export class Sounds {
   cue(pet, name) {
     if (this.sings(pet) || !this.may || this.quiet(pet)) return;
     const { pack, player } = pet,
-      { soft } = pack.sounds,
+      { soft } = pack.sounds || {},
       asked = pet.answers,
       still = [...pack.states.idle, ...(pack.states.quiet || [])].includes(player.id);
     if (!asked && ((still && soft?.[player.id]) || this.voices.length >= VOICES - 1)) return;
