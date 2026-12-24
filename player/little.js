@@ -23,6 +23,7 @@ export class Little {
       side: 0,
       pace: 1,
       lift: 0,
+      size: 1,
       dir: -1,
       state: 'resting',
       opts: {},
@@ -233,7 +234,7 @@ export class Little {
     if (!this.alive) return;
     const p = this.pack,
       f = this.world.still ? 20 : Math.floor(((t - this.start) / 1000) * p.fps * this.pace),
-      k = this.cell,
+      k = this.cell * this.size,
       s = this.ground,
       c = this.canvas.style;
     if (f >= this.left) {
@@ -244,10 +245,11 @@ export class Little {
       d?.();
       return;
     }
-    if (f !== this.seen) {
+    if (f !== this.seen || k !== this.wide) {
       const calls = Math.min(3, Math.floor(f / TALK) + 1);
       if (TALKS.test(this.state) && (this.seen < 0 || Math.floor(this.seen / TALK) + 1 < calls)) this.world.sounds.small(this);
       this.seen = f;
+      this.wide = k;
       const pic = p.draw(this.look, this.state, f, { dir: this.dir, ...this.opts });
       paint(this.canvas, pic.w, pic.h, pic.px);
       c.width = pic.w * k + 'px';
@@ -309,7 +311,6 @@ export class Crew {
     const l = new Little(this.world, pet, { look: this.world.nextLook(), x, below: true });
     l.slot = this.jobs.size;
     l.friend = now() + 60000;
-    l.rise();
     this.jobs.set('friend' + l.friend, l);
     return l;
   }

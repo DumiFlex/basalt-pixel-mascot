@@ -42,6 +42,6 @@ const SCENES = {
   },
   space: async s => { s.world.things.drop(s.pet, THINGS.find(t => t.id === 'star'), { falls: true }); await s.play('stars'); },
   wall: s => s.play('dizzy'),
-  shroom: async s => { await s.play('eat'); s.set('idle'); await s.sizes([1.25, 1, 1.25, 1, 1.25, 1.6, 1.25, 1.6, 1.25, 1.6], 90); s.shake(6); await s.play('slam'); await s.play('dance'); s.set('idle'); await s.sizes([1.25, 1.6, 1.25, 1, 1.25, 1], 90); await s.play('land'); },
-  gift: async s => { await s.play('unwrap'); await s.play('cheer'); },
+  shroom: async s => { await s.play('eat'); s.used(); s.set('idle'); await s.sizes([1.25, 1, 1.25, 1, 1.25, 1.6, 1.25, 1.6, 1.25, 1.6], 90); s.shake(6); await s.play('slam'); await s.play('dance'); s.set('idle'); await s.sizes([1.25, 1.6, 1.25, 1, 1.25, 1], 90); await s.play('land'); },
+  gift: async s => { await s.play('unwrap'); s.used(); await s.play('cheer'); },
 };

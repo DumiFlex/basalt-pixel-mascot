@@ -1,18 +1,12 @@
 /* What the player needs to know about Gus the goose. The drawing is in art.js, the longer secrets are in secrets.js. The format is described in ../README.md. */
 const { kit, COLOURS: FEATHERS, W: PIC_W, H: PIC_H, OX: LEFT, OY: TOP, FLOOR: GROUND, FPS: RATE, A: ANIM } = PIXEL_MASCOTS.gus, own = PIXEL_MASCOTS.gus;
 const { lerp } = kit, SNOWY = ['winter', 'santa'], LOOKS = own.SLOTS;
-Object.assign(kit.ITEMS, {
-  feather: (d, x, y) => kit.feather(d, x - 2, y, .5),
-  book: (d, x, y) => { kit.part(d, l => kit.rect(l, x - 5, y - 6, 11, 7), ['#5a3fa8', '#8b62e0', '#b496f5'], { tidy: false }); kit.rect(d, x - 4, y, 10, 1, kit.PAPER); kit.rect(d, x - 2, y - 4, 5, 1, '#ffd166'); },
-  egg: (d, x, y, gold) => { kit.part(d, l => kit.ell(l, x, y - 3.4, 3.4, 4.2), gold ? ['#c98a1b', '#ffc94d', '#ffe9a0'] : ['#c9b79a', '#f4e7d0', '#ffffff']); },
-  puddle: (d, x, y) => { kit.part(d, l => kit.rect(l, x - 4, y - 7, 9, 8), ['#8a8c9c', '#c3c6d4', '#eef0f8'], { tidy: false }); kit.rect(d, x - 4, y - 6, 9, 2, '#7cc7ff'); kit.line(d, x - 5, y - 9, x + 5, y - 9, '#5a5b67'); },
-});
 /* a single feather, for one of the secrets */
 const SOLO = { feather: () => { const l = kit.layer(); kit.feather(l, 36, 25, 0); return l; } };
 const KIDS = ['yellow', 'grey', 'gold', 'pink', 'blue'];
 Object.assign(own, {
   about: 'A goose. He knows what he did', inspiredBy: 'Desktop Goose and Untitled Goose Game', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 38, h: 36, over: 8, reach: 30 }, turn: 'flip', faces: -1,
-  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, fps: id => ANIM[id]?.fps || RATE,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], moment: ['preen', 'yawn', 'flap', 'butterfly', 'puddle', 'sneeze', 'honk', 'nest', 'ball', 'oneleg', 'gum', 'loud', 'selfie'],
     thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'dig'], subagents: ['scribe', 'pace', 'loud'], calling: ['honk'], thanks: ['proud'], compacting: ['load', 'nest'],
@@ -23,8 +17,8 @@ Object.assign(own, {
   moves: Object.fromEntries([['walk'], ['run'], ['flee', { hidden: true }], ['chase', { hidden: true }], ['carry'], ['sneak'], ['fly', { level: 2 }], ['glide', { hidden: true }], ['mine', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   foods: [{ id: 'bread', name: 'Bread', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'fish', name: 'Fish', eat: 'eat-fish', rarity: 'common' }].map(f => ({ ...f, skip: true })),
   things: [
-    { id: 'shoe', name: 'Somebody\'s shoe', use: 'boots', quick: true }, { id: 'note', name: 'A note', use: 'stare', says: true }, { id: 'feather', name: 'Feather', use: 'scribe' }, { id: 'egg', name: 'An egg', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
-    { id: 'book', name: 'Book', use: 'read', quick: true }, { id: 'puddle', name: 'Bucket of water', use: 'puddle' }, { id: 'key', name: 'Your key', use: 'dig' }, { id: 'ball', name: 'Ball', use: 'ball', quick: true },
+    { id: 'shoe', name: 'Somebody\'s shoe', use: 'boots', quick: true }, { id: 'note', name: 'A note', use: 'letter', quick: true, says: true }, { id: 'feather', name: 'Feather', use: 'plume', quick: true }, { id: 'egg', name: 'An egg', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
+    { id: 'book', name: 'Book', use: 'story', quick: true }, { id: 'puddle', name: 'Bucket of water', use: 'bucket', quick: true }, { id: 'key', name: 'Your key', use: 'bury', quick: true }, { id: 'ball', name: 'Ball', use: 'ball', quick: true },
   ],
   thing: id => kit.crop(l => kit.ITEMS[id](l, 30, 50)),
   lifts: { run: 3, at: 18 },                                                       // his take-off: runs from frame 3, in the air from 18

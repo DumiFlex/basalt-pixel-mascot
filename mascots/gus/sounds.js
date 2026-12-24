@@ -55,7 +55,7 @@
       drag: { 1: 'yelp' }, shaken: again([1, 25], 'honk'), woozy: { 30: 'cross' }, fall: { 1: 'yelp' }, land: { 1: 'thump', 28: 'cross' },
       wake: { 4: 'yelp' }, scared: { 1: 'yelp' }, ko: { 3: 'yelp', 21: 'thump' }, faint: { 4: 'yelp', 16: 'thump' }, slip: { 1: 'yelp', 38: 'thump' }, splat: { 1: 'pane', 4: 'yelp', 14: 'skid' },
       takeoff: { 2: 'flap', 16: 'honk' }, touchdown: { 1: 'flap', 16: 'thump' }, jump: { 3: 'hop' }, leap: { 3: 'hop' },
-      ball: { 15: 'knock', 51: 'knock', 74: 'glad' }, coin: { 40: 'coin' }, grow: { 6: 'levelup' }, scream: { 44: 'wail' },
+      ball: { 15: 'knock', 51: 'knock', 74: 'glad' }, letter: { 66: 'cross' }, bucket: { 14: 'splash', 44: 'splash', 68: 'splash' }, bury: { 58: 'thump', 100: 'mutter' }, plume: { 88: 'mutter' }, story: { 30: 'page', 70: 'mutter' }, coin: { 40: 'coin' }, grow: { 6: 'levelup' }, scream: { 44: 'wail' },
       preen: { 9: 'rustle', 40: 'rustle', 60: 'rustle' }, butterfly: { 12: 'twinkle', 49: 'snap' }, nest: { 5: 'rustle', 54: 'rustle', 91: 'thump' }, ask: { 5: 'mutter' }, mine: { 6: 'snap', 30: 'snap' }, dizzy: { 3: 'cross' },
       sulk: { 4: 'mutter' }, stretch: { 8: 'yawn', 39: 'flap' }, give: { 11: 'mutter', 31: 'thump' }, take: { 14: 'snap' }, hungry: { 26: 'mutter', 50: 'tummy' }, wilt: { 7: 'mutter', 13: 'thump', 96: 'honk' },
       beg: { 3: 'clang', 18: 'clang', 24: 'honk', 44: 'clang' }, full: { 45: 'mutter' }, crew: { 1: 'gosling', 8: 'honk', 20: 'gosling' }, teach: { 4: 'honk', 20: 'gosling', 30: 'gosling', 40: 'gosling' },

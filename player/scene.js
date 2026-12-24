@@ -42,6 +42,10 @@ export class Scene {
     return !!(this.parts.size || this.extras.size || this.guests.length || this.steps.size || this.risks.length);
   }
   found() {} // for a secret you have to do something for
+  /* what it had is eaten, popped or gone: it doesn't get that back when this is interrupted */
+  used() {
+    this.pet.holding = null;
+  }
   _(p) {
     return Promise.resolve(p).then(v => (this.open ? v : NEVER));
   }

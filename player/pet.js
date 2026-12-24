@@ -1,10 +1,11 @@
 /* One mascot: where it is, what it is doing, and what it does when you touch it. */
 import { NEVER, crisp, cutAt, ease, el, hill, lerp, now } from './util.js';
 import { coinIcon } from './coin.js';
-import { HUNGRY, allowed, clamp, coloured, has, hungry, levelOf, one, wearing } from './rules.js';
+import { HUNGRY, allowed, MAX_SNACKS, clamp, coloured, has, hungry, levelOf, one, wearing } from './rules.js';
 import { Animator } from './animator.js';
 import { Scene } from './scene.js';
 import { Shake, hold } from './shake.js';
+import { hatch, pocket, unpack } from './unpack.js';
 
 /* how fast the take-off is played */
 const RUNUP = 1.4;
@@ -231,6 +232,7 @@ export class Pet {
       dozing = this.asleep;
     this.moves = [];
     this.way = null;
+    this.letGo();
     this.scene?.close();
     this.scene = null;
     this.busy = busy;
@@ -261,6 +263,29 @@ export class Pet {
     this.nextAt = now() + PAUSE[this.world.settings.wander] * (0.6 + Math.random() * 0.9);
     if (this.status !== 'idle' && busy !== 'work') this.go(() => this.work(), 'work');
     else this.rest();
+  }
+  /* Interrupted with something in hand: that falls to the ground, and lies there for the next time. Not when it was
+     used up already, or far enough along to be put away. */
+  letGo() {
+    const h = this.holding,
+      w = this.world;
+    this.holding = null;
+    if (!h || w.gone || this.dead) return;
+    if (h.meal) {
+      const { snacks } = this.own;
+      if (this.player.f < this.player.length / 4) snacks[h.meal.id] = Math.min(MAX_SNACKS, snacks[h.meal.id] + 1);
+      return;
+    }
+    if (h.carried ? this.side || this.sink : h.using && this.player.f > this.player.length * 0.7) return;
+    const s = w.surface(h.on || this.key);
+    if (!s) return;
+    this.player.on = true; // nothing left to put away
+    const t = w.things.drop(this, h.thing, {
+      on: s.key,
+      x: h.x ?? this.x + this.dir * this.lays,
+      alt: h.x === undefined && !w.still ? this.pack.body.h * this.cell * 0.38 : 0,
+    });
+    t.known = h.known;
   }
   /* back to normal after whatever was interrupted */
   async recover() {
@@ -912,6 +937,11 @@ export class Pet {
     }
     if (this.makeWay(t)) return;
     if (this.busy || this.status !== 'idle' || t < this.nextAt) return;
+    const { meal } = w.things;
+    if (meal?.pet === this && w.surface(meal.surface)) {
+      this.go(() => this.eat(meal)); // it was called away from its food
+      return;
+    }
     if (s.sleep && t - w.touched > s.sleep * 60000) {
       if (!w.calm() && !w.still && w.together.rouse(this)) return;
       this.sleep();
@@ -1160,6 +1190,7 @@ export class Pet {
       await this.wait(700);
       this.dir = left ? 1 : -1;
       this.item = t.id;
+      this.holding = { thing: t, carried: true };
       this.loop(this.pack.moves.carry.id, { item: t.id });
       await this.rise();
       await this.walk(
@@ -1169,13 +1200,14 @@ export class Pet {
       this.dir = side;
       this.item = null;
       await this._(this.player.play(this.pick('give'), { item: t.id, dir: this.dir }));
+      this.holding = null;
       w.things.drop(this, t);
     });
   }
   use(t) {
     if (!t.live) return;
     const own = this.pack.things.find(x => x.id === t.thing.id);
-    if (!own) {
+    if (!own || !(own.gives || this.same(t))) {
       this.world.together.fiddle(this, t); // it doesn't know what this is
       return;
     }
@@ -1187,36 +1219,66 @@ export class Pet {
       if (s && this.key !== s.key) await this.jump(s);
       /* from the side it comes from, unless there is no room to stand on that side */
       const [a, b] = this.range(),
-        far = this.pack.body.reach ? this.reach : this.half + 6,
+        /* so far away that the thing is where the drawing has it */
+        apart = k.quick && !k.gives && this.pack.stands?.(k.use),
+        far = apart ? apart * this.cell : this.pack.body.reach ? this.reach : this.half + 6,
         fits = k => t.x + k * far >= a - 4 && t.x + k * far <= b + 4;
       let back = this.pack.turn === 'dir' || this.x < t.x ? -1 : 1;
       if (!fits(back) && fits(-back)) back = -back;
       await this.walk(t.x + back * far);
       if (!t.live || t.by) return;
       this.dir = t.x > this.x ? 1 : -1;
-      w.count(this, 'item:' + k.id);
-      w.earn(this, 'thing');
-      w.things.lift(t);
-      if (k.gives === 'friend') {
-        w.crew.friend(this, t.x);
-        await this.act('tap');
+      if (!t.known) {
+        w.count(this, 'item:' + k.id);
+        w.earn(this, 'thing');
+        t.known = true;
+      }
+      const mine = (this.holding = { thing: t.thing, on: t.surface, x: t.x, known: true });
+      /* it is opened where it lies, and something comes out */
+      if (k.gives && typeof k.use !== 'function') {
+        const stage = (this.scene = new Scene(this)),
+          food = k.gives === 'snack' && w.treat(this);
+        let news = '';
+        await stage._(
+          unpack(
+            stage,
+            t,
+            () => {
+              this.holding = null;
+              if (food) news = w.snack(this, food);
+            },
+            from => (food ? pocket(stage, food, from).then(() => this.say(news)) : hatch(stage, from)),
+          ),
+        );
+        await (food ? this.play(k.use) : this.act('tap'));
         return;
       }
+      w.things.lift(t);
       const grab = this.pack.states.take;
       if (grab && !k.quick) await this._(this.player.play(one(grab), { item: k.id, dir: this.dir }));
       if (typeof k.use === 'function') {
         const stage = (this.scene = new Scene(this));
         await stage._(k.use(stage, t.x));
-      } else await this._(this.player.play(k.use, { skip: true, item: k.id, dir: this.dir }));
+      } else {
+        mine.using = true;
+        await this._(this.player.play(k.use, { skip: true, item: k.id, dir: this.dir }));
+      }
+      this.holding = null;
       if (k.gives === 'snack') this.say(w.snack(this));
       else if (k.says) this.say(one(this.pack.sayings), null, 6000);
     });
+  }
+  /* does it look the same to this one as to whoever brought it? */
+  same(t) {
+    if (t.pet.pack === this.pack) return true;
+    const [a, b] = [t.pet, this].map(p => p.pack.thing(t.thing.id));
+    return a.w === b.w && a.h === b.h && a.px.every((c, i) => (c || null) === (b.px[i] || null));
   }
   feed(id) {
     const f = this.pack.foods.find(x => x.id === id),
       own = this.own;
     if (!f || !own.snacks[id] || this.held) return false;
-    const wanted = this.peckish;
+    this.wanted = this.peckish;
     own.snacks[id]--;
     own.empty = 0;
     this.meals++;
@@ -1228,17 +1290,33 @@ export class Pet {
         side = this.pack.turn === 'dir' && this.x + this.half * 2.2 < b ? 1 : this.x + this.half * 2.2 > b ? -1 : 1,
         t = w.things.drop(this, f, { x: clamp(this.x + side * this.half * 1.6, a, b), falls: true, meal: true });
       await this.wait(w.still ? 0 : 650);
-      await this.walk(t.x - side * (this.pack.body.reach ? this.reach : this.half * 0.9));
-      this.dir = side;
-      w.things.lift(t);
-      await this._(this.player.play(f.eat, { item: f.id, dir: side, skip: f.skip }));
-      w.count(this, 'feed');
-      w.count(this, 'feed:' + f.id);
-      w.earn(this, 'fed');
-      if (f.after) await this.play(f.after);
-      if (wanted || this.meals % 3 === 0) await this.act('full');
+      await this.eat(t);
     });
     return true;
+  }
+  async eat(t) {
+    const w = this.world,
+      f = t.thing,
+      s = w.surface(t.surface),
+      far = this.pack.body.reach ? this.reach : this.half * 0.9;
+    await this.down();
+    if (s && this.key !== s.key) await this.jump(s);
+    const [a, b] = this.range();
+    let side = Math.sign(t.x - this.x) || 1;
+    if (t.x - side * far < a - 4 || t.x - side * far > b + 4) side = -side; // no room to stand on that side
+    await this.walk(t.x - side * far);
+    if (!t.live) return;
+    this.dir = side;
+    w.things.lift(t);
+    this.holding = { meal: f };
+    await this._(this.player.play(f.eat, { item: f.id, dir: side, skip: f.skip }));
+    this.holding = null;
+    w.count(this, 'feed');
+    w.count(this, 'feed:' + f.id);
+    w.earn(this, 'fed');
+    if (f.after) await this.play(f.after);
+    if (this.wanted || this.meals % 3 === 0) await this.act('full');
+    this.wanted = false;
   }
   growUp(level, coins) {
     this.go(async () => {

@@ -1,13 +1,6 @@
 /* What the player needs to know about Bruno the capybara and his bird. The drawing is in art.js, the longer secrets are in secrets.js. The format is described in ../README.md. */
 const own = PIXEL_MASCOTS.bruno, { kit, COLOURS: FURS, OX: LEFT, OY: TOP, FLOOR: GROUND, FPS: RATE, A: ANIM } = own;
-const { lerp } = kit, SNOWY = ['winter', 'santa'], LOOKS = own.SLOTS, WOODEN = ['#5b3a29', '#8a5a3b', '#b98154'];
-Object.assign(kit.ITEMS, {
-  bucket: (d, x, y) => { kit.part(d, l => kit.poly(l, [[x - 6, y - 8], [x + 7, y - 8], [x + 5, y + .9], [x - 4, y + .9]]), WOODEN, { tidy: false }); kit.rect(d, x - 5, y - 8, 11, 2, '#a9e0ea'); kit.rect(d, x - 5, y - 3, 11, 1, '#c9a24a'); },
-  song: (d, x, y) => { kit.ITEMS.note(d, x, y); kit.rect(d, x - 2, y - 7, 5, 6, kit.PAPER); kit.rect(d, x + 1, y - 7, 1, 5, kit.INK); kit.rect(d, x - 1, y - 3, 2, 2, kit.INK); kit.rect(d, x + 2, y - 6, 1, 1, kit.INK); },
-  book: (d, x, y) => { kit.part(d, l => kit.rect(l, x - 5, y - 6, 11, 7), ['#5a3fa8', '#8b62e0', '#b496f5'], { tidy: false }); kit.rect(d, x - 4, y, 10, 1, kit.PAPER); kit.rect(d, x - 2, y - 4, 5, 1, '#ffd166'); },
-  lily: (d, x, y) => { kit.part(d, l => kit.ell(l, x, y - 1, 7, 2.2), ['#2c7a4b', '#46b06a', '#8fdc95'], { tidy: false }); kit.part(d, l => kit.ell(l, x + 2, y - 4, 2.4, 2), ['#e77fa4', '#ffb9d1', '#fff2f7'], { tidy: false }); },
-  basket: (d, x, y) => { kit.pup(d, x, y - 3, 0, { kind: 1, lie: 1 }); kit.part(d, l => kit.poly(l, [[x - 9, y - 5], [x + 10, y - 5], [x + 8, y + .9], [x - 7, y + .9]]), ['#a8742f', '#d8a868', '#f2d29a'], { tidy: false }); },
-});
+const { lerp } = kit, SNOWY = ['winter', 'santa'], LOOKS = own.SLOTS;
 /* pictures of their own, for the secrets: another bird, a little one, a yuzu, a little one that swims */
 const middle = fn => { const l = kit.layer(); fn(l); return l; };
 const SOLO = {
@@ -17,7 +10,7 @@ const SOLO = {
 };
 Object.assign(own, {
   about: 'A capybara, and the bird that lives on him', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 50, h: 38, over: 12, reach: 34 }, turn: 'flip', faces: -1,
-  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f, o) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, fps: id => ANIM[id]?.fps || RATE,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f, o) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], moment: ['preen', 'yawn', 'scratch', 'chirp', 'butterfly', 'stalk', 'bath', 'soak', 'sneeze', 'ball', 'warmup', 'spa', 'hiccup', 'leaf'],
     thinking: ['think', 'ponder', 'chew'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'sniff', 'dig'], subagents: ['scribe', 'sniff', 'work'], calling: ['hey'], thanks: ['proud'], compacting: ['load', 'warmup'],
@@ -29,8 +22,8 @@ Object.assign(own, {
   pranks: { tower: 3, bath: 3, ride: 3 }, loves: ['rain'],                                                             // what he starts with the others
   foods: [{ id: 'melon', name: 'Slice of melon', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'yuzu', name: 'Yuzu', eat: 'eat-yuzu', rarity: 'common' }].map(f => ({ ...f, skip: true })),
   things: [
-    { id: 'tea', name: 'Bowl of tea', use: 'drink', quick: true }, { id: 'bucket', name: 'Bucket for a bath', use: 'bath' }, { id: 'song', name: 'Sheet of music', use: 'chirp', says: true }, { id: 'ball', name: 'Ball', use: 'ball', quick: true }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
-    { id: 'book', name: 'Book', use: 'read', quick: true }, { id: 'lily', name: 'Water lily', use: 'ride' }, { id: 'basket', name: 'Basket', gives: 'friend' },
+    { id: 'tea', name: 'Bowl of tea', use: 'drink', quick: true }, { id: 'bucket', name: 'Bucket for a bath', use: 'rinse', quick: true }, { id: 'song', name: 'Sheet of music', use: 'recital', quick: true, says: true }, { id: 'ball', name: 'Ball', use: 'ball', quick: true }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
+    { id: 'book', name: 'Book', use: 'story', quick: true }, { id: 'lily', name: 'Water lily', use: 'pond', quick: true }, { id: 'basket', name: 'Basket', gives: 'friend' },
   ],
   thing: id => kit.crop(l => kit.ITEMS[id](l, 30, 50)),
   costume: 'iron', // what it wears among the heroes

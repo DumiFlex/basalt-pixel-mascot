@@ -430,8 +430,11 @@ export class World {
   store() {
     this.onSave(this.save);
   }
-  snack(p) {
-    const f = one(p.pack.foods.filter(x => bought('foods', x, p.own, this.settings)));
+  /* what it would like to be given */
+  treat(p) {
+    return one(p.pack.foods.filter(x => bought('foods', x, p.own, this.settings)));
+  }
+  snack(p, f = this.treat(p)) {
     p.own.snacks[f.id] = Math.min(MAX_SNACKS, p.own.snacks[f.id] + 1);
     this.store();
     return this.t('snack', { name: f.name });

@@ -51,7 +51,8 @@ export class Things {
         w: pic.w,
         h: pic.h,
       };
-    if (!meal && pet.flip) c.style.transform = 'scaleX(-1)'; // the way round it was carried
+    t.flip = !meal && pet.flip;
+    if (t.flip) c.style.transform = 'scaleX(-1)'; // the way round it was carried
     paint(c, pic.w, pic.h, pic.px);
     if (meal) {
       this.lift(this.meal);

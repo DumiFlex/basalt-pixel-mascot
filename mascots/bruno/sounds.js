@@ -30,7 +30,7 @@
       party: { 6: 'song', 40: 'munch' }, dance: { 1: 'song' }, proud: { 4: 'fanfare' }, cheer: { 2: 'song' }, hero: { 4: 'fanfare' }, thanks: { 8: 'tweet' }, call: { 4: 'hello' }, hey: { 4: 'hello' }, ask: { 4: 'hm' }, knock: { 12: 'knock' },
       wake: again([6, 20], 'tweet'), stretch: { 16: 'yawn' }, oops: { 4: 'alarm' }, faint: { 6: 'alarm', 20: 'thump' }, scared: { 1: 'alarm' }, ko: { 3: 'alarm', 19: 'thump' }, slip: { 1: 'alarm', 32: 'thump' },
       drag: { 2: 'tweet' }, shaken: { 1: 'alarm' }, woozy: { 6: 'tweet' }, fall: { 1: 'alarm' }, land: { 1: 'thump' }, jump: { 3: 'hop' }, leap: { 3: 'hop' },
-      ball: again([16, 40, 64], 'knock'), coin: { 22: 'tweet', 44: 'coin' }, grow: { 6: 'levelup' },
+      ball: again([16, 40, 64], 'knock'), story: { 30: 'page', 70: 'hm' }, recital: { 18: 'song', 66: 'song' }, rinse: { 54: 'splash', 114: 'tweet' }, pond: { 14: 'tweet', 28: 'hop', 94: 'hop', 110: 'splash' }, coin: { 22: 'tweet', 44: 'coin' }, grow: { 6: 'levelup' },
       preen: { 4: 'rustle', 18: 'rustle', 57: 'tweet' }, scratch: { 7: 'rustle', 21: 'rustle', 35: 'rustle', 47: 'hm' }, warmup: { 3: 'hm', 34: 'tweet' }, dizzy: { 1: 'alarm' }, sulk: { 24: 'thump', 42: 'hm' }, carry: { 8: 'hm' },
       give: { 17: 'thump', 37: 'hm' }, take: { 18: 'hm' }, hungry: { 26: 'tummy', 87: 'hm' }, wilt: { 14: 'thump', 28: 'hm', 85: 'tweet' }, tempted: { 37: 'hm', 66: 'alarm', 95: 'tweet' }, bowl: { 5: 'clink', 19: 'hm', 40: 'clink' },
       crew: { 2: 'pup', 24: 'pup' }, teach: { 6: 'pup', 30: 'pup', 36: 'hm', 54: 'pup' }, bath: { 9: 'splash', 26: 'purr', 60: 'bubbles', 121: 'splash' }, soak: { 3: 'bubbles', 39: 'purr' },

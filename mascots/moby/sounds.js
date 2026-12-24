@@ -35,7 +35,7 @@
       yawn: { 5: 'yawn' }, banana: { 6: 'hm' }, sneeze: { 13: 'sneeze' }, gulp: again([11, 35], 'gulp'), wake: { 4: 'yelp', 17: 'thump' }, stretch: { 10: 'yawn' }, drink: { 16: 'gulp', 36: 'gulp', 61: 'puff' }, tummy: { 8: 'tummy' }, full: { 6: 'hm' },
       ...Object.fromEntries(['eat', 'eat-krill', 'eat-kelp', 'eat-fish', 'eat-sushi', 'eat-cone'].map(a => [a, meal])),
       drag: { 1: 'yelp' }, shaken: { 1: 'yelp' }, woozy: { 13: 'bubbles' }, fall: { 1: 'yelp' }, land: { 0: 'thump' }, scared: { 1: 'yelp' }, down: { 1: 'yelp', 16: 'thump' }, slip: { 1: 'yelp', 15: 'thump' }, diving: { 5: 'whoosh' }, takeoff: { 6: 'whoosh' }, touchdown: { 10: 'thump' }, jump: { 3: 'hop' }, grow: { 6: 'levelup' },
-      ball: { 20: 'knock' }, balloon: { 10: 'squeak', 60: 'squeak', 100: 'pop', 116: 'thump' },
+      ball: { 20: 'knock' }, story: { 30: 'page', 70: 'hm' }, message: { 14: 'pop', 78: 'hm' }, balloon: { 10: 'squeak', 60: 'squeak', 100: 'pop', 116: 'thump' },
       itch: { 9: 'slap', 24: 'slap', 61: 'hm' }, crab: { 22: 'tick', 70: 'giggle', 99: 'tick' }, load: { 13: 'bubbles', 34: 'puff' }, sink: { 8: 'bubbles', 77: 'bubbles' }, give: { 13: 'puff', 31: 'thump' }, take: { 11: 'gulp' },
       hungry: { 22: 'tummy', 87: 'sad' }, beg: { 9: 'clang', 25: 'hm', 77: 'sad' }, wilt: { 8: 'squeak', 20: 'sad', 93: 'puff' }, snore: { 9: 'snore', 57: 'snore', 95: 'puff' },
       duck: { 10: 'squeak', 32: 'waves', 57: 'squeak', 81: 'giggle' }, boat: { 10: 'waves', 32: 'horn', 73: 'splash', 88: 'giggle' }, listen: { 14: 'waves', 61: 'waves', 87: 'happy' }, starry: { 32: 'twinkle', 61: 'hm', 90: 'twinkle' },
