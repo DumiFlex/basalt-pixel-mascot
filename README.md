@@ -10,7 +10,7 @@ See **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://d
 
 A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95/basalt), a local inference engine. "Cobble" is a nickname for this version only.
 
-<p><img src="mascots/cobble/gifs/hello.gif" width="280" alt="Waving hello"> <img src="mascots/cobble/gifs/crew.gif" width="280" alt="Running the pebble crew"> <img src="mascots/cobble/gifs/slam.gif" width="280" alt="Shaking the ground"></p>
+<p><img src="mascots/cobble/gifs/hello.gif" width="212" alt="Waving hello"> <img src="mascots/cobble/gifs/crew.gif" width="277" alt="Running the pebble crew"> <img src="mascots/cobble/gifs/slam.gif" width="290" alt="Shaking the ground"></p>
 
 There are 118 animations: waiting, getting peckish, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, 28 easter eggs and more. Each one is also a GIF in [`mascots/cobble/gifs/`](mascots/cobble/gifs).
 
@@ -18,7 +18,7 @@ There are 118 animations: waiting, getting peckish, loading a model, thinking, w
 
 A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. He walks on whatever you give him and hangs from what is above.
 
-<p><img src="mascots/rollo/gifs/hello.gif" width="200" alt="Saying hello"> <img src="mascots/rollo/gifs/work-laptop.gif" width="200" alt="At a laptop"> <img src="mascots/rollo/gifs/hang-gum.gif" width="200" alt="Bubble gum, upside down"></p>
+<p><img src="mascots/rollo/gifs/hello.gif" width="168" alt="Saying hello"> <img src="mascots/rollo/gifs/work-laptop.gif" width="210" alt="At a laptop"> <img src="mascots/rollo/gifs/hang-gum.gif" width="224" alt="Bubble gum, upside down"></p>
 
 There are 149 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
 
@@ -26,7 +26,7 @@ There are 149 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rol
 
 A capybara, and the bird that lives on him. He does the lying down, the bird does the work.
 
-<p><img src="mascots/bruno/gifs/work.gif" width="200" alt="The bird types"> <img src="mascots/bruno/gifs/bath.gif" width="200" alt="A hot bath"> <img src="mascots/bruno/gifs/crew.gif" width="200" alt="Giving the little ones a lift"></p>
+<p><img src="mascots/bruno/gifs/work.gif" width="266" alt="The bird types"> <img src="mascots/bruno/gifs/bath.gif" width="266" alt="A hot bath"> <img src="mascots/bruno/gifs/crew.gif" width="200" alt="Giving the little ones a lift"></p>
 
 There are 120 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bruno/gifs).
 
@@ -34,7 +34,7 @@ There are 120 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bru
 
 A goose. He knows what he did.
 
-<p><img src="mascots/gus/gifs/honk.gif" width="200" alt="Honking"> <img src="mascots/gus/gifs/window.gif" width="200" alt="Dragging in a window"> <img src="mascots/gus/gifs/crew.gif" width="200" alt="Marching with the goslings"></p>
+<p><img src="mascots/gus/gifs/honk.gif" width="245" alt="Honking"> <img src="mascots/gus/gifs/window.gif" width="259" alt="Dragging in a window"> <img src="mascots/gus/gifs/crew.gif" width="270" alt="Marching with the goslings"></p>
 
 There are 119 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
 
@@ -42,7 +42,7 @@ There are 119 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/g
 
 A small whale, based on the DeepSeek whale. Everything you lose is probably in him.
 
-<p><img src="mascots/moby/gifs/spout.gif" width="200" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="200" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="200" alt="With his pod"></p>
+<p><img src="mascots/moby/gifs/spout.gif" width="205" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="286" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="289" alt="With his pod"></p>
 
 There are 123 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
 
@@ -50,7 +50,7 @@ There are 123 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby
 
 Our take on Claude: a small block of clay. He was here first, says Brick.
 
-<p><img src="mascots/brick/gifs/click.gif" width="200" alt="Snapping his pincers"> <img src="mascots/brick/gifs/pottery.gif" width="200" alt="At the potter's wheel, with help"> <img src="mascots/brick/gifs/crew.gif" width="200" alt="With the small blocks"></p>
+<p><img src="mascots/brick/gifs/click.gif" width="196" alt="Snapping his pincers"> <img src="mascots/brick/gifs/pottery.gif" width="340" alt="At the potter's wheel, with help"> <img src="mascots/brick/gifs/crew.gif" width="244" alt="With the small blocks"></p>
 
 There are 127 animations, each also a GIF in [`mascots/brick/gifs/`](mascots/brick/gifs).
 
@@ -58,7 +58,7 @@ There are 127 animations, each also a GIF in [`mascots/brick/gifs/`](mascots/bri
 
 Our take on ChatGPT: a cloud with a face on a screen. He was here first, says Nimbo.
 
-<p><img src="mascots/nimbo/gifs/drizzle.gif" width="200" alt="A light drizzle"> <img src="mascots/nimbo/gifs/thunder.gif" width="200" alt="One thunderclap"> <img src="mascots/nimbo/gifs/crew.gif" width="200" alt="With the small clouds"></p>
+<p><img src="mascots/nimbo/gifs/drizzle.gif" width="200" alt="A light drizzle"> <img src="mascots/nimbo/gifs/thunder.gif" width="266" alt="One thunderclap"> <img src="mascots/nimbo/gifs/crew.gif" width="314" alt="With the small clouds"></p>
 
 There are 131 animations, each also a GIF in [`mascots/nimbo/gifs/`](mascots/nimbo/gifs).
 
@@ -70,7 +70,7 @@ Draw at least two animations, write down what it can do, and it lives with the o
 
 ## Emojis
 
-The GIFs are cut close around what happens in them, so they work as emojis on Discord. One that is over Discord's 256 KB has a lighter copy in `gifs/small/`.
+Every animation is there as a GIF in `gifs/`, and once more in `gifs/emoji/` for Discord: that one stays close on the mascot, so he looks big in a chat, and is never over 256 KB.
 
 There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have them one by one or as a zip.
 

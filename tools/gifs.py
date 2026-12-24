@@ -1,21 +1,26 @@
-"""Draws every animation of a mascot as a GIF with a transparent background, cut to fit.
+"""Draws every animation of a mascot as a GIF with a transparent background, twice.
 
     python tools/gifs.py gus            all of them
     python tools/gifs.py gus hello wave only these
 
-Each one is a square just big enough for everything that happens in it, so it also works as an emoji.
-Only a few loose sparks or wind lines may run over the edge. Discord takes emojis up to 256 KB: a GIF
-that is heavier gets a smaller copy in gifs/small/, and site/small.js tells the pages which ones have one.
+gifs/<animation>.gif has everything that happens in it and nothing around it. Only a few loose sparks or wind lines
+may run over the edge.
+gifs/emoji/<animation>.gif is for chats, which fit the longest side of a picture into a small square: a square that
+stays close on the mascot and follows him, so he is as big as he can be. What is far from him is not in it. It is
+never over the 256 KB Discord takes.
 """
 import io, json, pathlib, subprocess, sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 
 HERE = pathlib.Path(__file__).parent
 SCALE, LIMIT, CLEAR = 4, 256 * 1024, 255
-SMALLER = [(3, 1), (2, 1), (1, 1), (1, 2)]       # scale, and every how many pictures: the first that is light enough
+EMOJI = [(3, 1), (2, 1), (3, 2), (2, 2), (1, 1), (1, 2)]   # scale, and every how many pictures: the first that is light enough
+CLOSE, MOST = 1.04, 1.12                          # how much room an emoji leaves around the mascot, and how much more when there is something to see
 SPECK, KEEP = 5, .9                               # a loose bit up to this many pixels is a spark; how many of those must be in the picture
+REST = ['idle', 'idle-calm']                       # the animation in which he just stands there
 INKS = {9: (28, 24, 32)}                          # the shadow, see-through elsewhere
 
 
@@ -46,8 +51,8 @@ def loose(mask):
     return out
 
 
-def square(masks):
-    """The square cut (left, top, side) that holds everything drawn in these frames. It may stick out of the drawing."""
+def around(masks):
+    """The cut (left, top, right, bottom) that holds everything drawn in these frames."""
     ys, xs, sy, sx = [], [], [], []
     for m in masks:
         specks = loose(m)
@@ -64,9 +69,99 @@ def square(masks):
         cut = (1 - KEEP) / 2
         ys += [int(np.quantile(sy, cut)), int(np.quantile(sy, 1 - cut))]
         xs += [int(np.quantile(sx, cut)), int(np.quantile(sx, 1 - cut))]
-    x0, x1, y0, y1 = min(xs), max(xs) + 1, min(ys), max(ys) + 1
-    side = max(x1 - x0, y1 - y0)
-    return (x0 + x1 - side) // 2, (y0 + y1 - side) // 2, side
+    return min(xs), min(ys), max(xs) + 1, max(ys) + 1
+
+
+def biggest(mask):
+    """The largest bit of a mask that hangs together; a gap of one pixel, such as an ink line, doesn't split it."""
+    left, best = set(zip(*(n.tolist() for n in np.nonzero(mask)))), []
+    while left:
+        bit, queue = [], [left.pop()]
+        while queue:
+            y, x = queue.pop()
+            bit.append((y, x))
+            near = [(y + j, x + i) for j in range(-2, 3) for i in range(-2, 3) if (y + j, x + i) in left]
+            left.difference_update(near)
+            queue += near
+        if len(bit) > len(best):
+            best = bit
+    return np.array(best).reshape(-1, 2)
+
+
+class Body:
+    """What a mascot looks like at rest, to find him again in any picture."""
+
+    def __init__(self, name, rest):
+        d = frames(name, rest)
+        seen = Counter(c for f in d['frames'] for c in f if c and len(c) == 7)
+        ink = min(seen, key=lambda c: sum(rgb(c)))
+        self.skin = {c for c, n in seen.items() if c != ink and n > len(d['frames']) * 12}
+        self.least, self.w, self.h = 1, d['W'], d['H']
+        x0, y0, x1, y1 = self.box(d['frames'][0], d['W'])
+        self.least = self.mask(d['frames'][0], d['W']).sum() * .3
+        self.w, self.h = x1 - x0 + 2, y1 - y0 + 2                # his ink line goes around his colours
+        self.side = round((self.w * self.h) ** .5 * CLOSE)       # a long one shows his face and loses the tip of his tail
+        self.shape = self.outline(d['frames'][0], d['W'], (x0, y0, x1, y1))
+
+    def mask(self, frame, w):
+        return np.array([c in self.skin for c in frame]).reshape(-1, w)
+
+    def box(self, frame, w):
+        """Where he is in a picture, or None: by his colours, or in a costume by what is as big as he is."""
+        for mask in self.mask(frame, w), np.array([bool(c) and len(c) == 7 for c in frame]).reshape(-1, w):
+            at = biggest(mask)
+            if len(at) < self.least:                             # hidden, or that is something else
+                continue
+            y0, x0, y1, x1 = *at.min(0), *(at.max(0) + 1)
+            if x1 - x0 < self.w * 1.4 and y1 - y0 < max(self.w, self.h) * 1.4:   # else something else hangs on him
+                return x0, y0, x1, y1
+
+    def outline(self, frame, w, box):
+        x0, y0, x1, y1 = box
+        cut = Image.fromarray((self.mask(frame, w)[y0:y1, x0:x1] * 255).astype(np.uint8))
+        return np.array(cut.resize((24, 24))) > 127
+
+    def turned(self, frame, w, box):
+        """Whether he looks to the right in this picture. At rest he looks to the left."""
+        now = self.outline(frame, w, box)
+        return (now == self.shape[:, ::-1]).sum() > (now == self.shape).sum() + 30
+
+
+def follow(low, high, wish):
+    """Where the camera is in every picture: at wish, moved as little as it takes to stay between low and high."""
+    at = np.clip(wish, low, high).astype(float)
+    pad = np.pad(at, 4, mode='edge')
+    return np.round(np.convolve(pad, np.ones(9) / 9, 'valid')).astype(int)
+
+
+def close_up(d, pics, body):
+    """The pictures cut to a square that follows the mascot."""
+    w, n = d['W'], len(pics)
+    boxes = [body.box(f, w) for f in d['frames']]
+    found = [i for i, b in enumerate(boxes) if b]
+    x0, y0, x1, y1 = around([p != CLEAR for p in pics])
+    side = min(max(x1 - x0, y1 - y0), round(body.side * MOST))
+    if not found:                                                # not to be seen at all: the middle of what there is
+        boxes, found = [(x0, y0, x1, y1)] * n, range(n)
+    a = np.array([boxes[min(found, key=lambda j: abs(j - i))] for i in range(n)], float)
+    right = np.array([bool(boxes[i]) and body.turned(d['frames'][i], w, boxes[i]) for i in range(n)])
+    left, top, end, low = a.T
+    left, top, end, low = left - 1, top - 1, end + 1, low + 1
+    wide, tall = np.minimum(end - left, side), np.minimum(low - top, side)
+    face = np.where(right, end - wide, left)                     # the part of him that has to be in it
+    full = np.zeros(pics[0].shape)
+    for p in pics:
+        full += p != CLEAR
+    full = np.pad(full, side)
+
+    def best(axis, low, high):
+        line = np.concatenate([[0], np.cumsum(full.sum(axis))])
+        spots = range(int(np.median(low)), int(np.median(high)) + 1)
+        return max(spots, key=lambda s: (line[s + 2 * side] - line[s + side], -abs(s - (spots[0] + spots[-1]) / 2)))
+    xl, xh, yl, yh = face + wide - side, face, top + tall - side, top
+    xs, ys = follow(xl, xh, best(0, xl, xh)), follow(yl, yh, best(1, yl, yh))
+    return [np.pad(p, side, constant_values=CLEAR)[y + side:y + 2 * side, x + side:x + 2 * side]
+            if min(x, y) > -side else np.full((side, side), CLEAR, np.uint8) for p, x, y in zip(pics, xs, ys)]
 
 
 def encode(pics, times, palette, scale):
@@ -94,7 +189,7 @@ def merged(pics, fps, step):
     return cut, times
 
 
-def make(name, anim, out):
+def make(name, anim, out, body):
     d = frames(name, anim)
     w, h, fps = d['W'], d['H'], d['fps']
     colours = sorted({rgb(c) for f in d['frames'] for c in f if c})
@@ -107,41 +202,29 @@ def make(name, anim, out):
         palette, index = [v for c in colours for v in c], {c: i for i, c in enumerate(colours)}
     palette = (palette + [0] * 768)[:768]
     pics = [np.array([index[rgb(c)] if c else CLEAR for c in f], np.uint8).reshape(h, w) for f in d['frames']]
-    x, y, side = square([p != CLEAR for p in pics])
-    room = [np.pad(p, side, constant_values=CLEAR)[y + side:y + 2 * side, x + side:x + 2 * side] for p in pics]
-    data = encode(*merged(room, fps, 1), palette, SCALE)
+    x0, y0, x1, y1 = around([p != CLEAR for p in pics])
+    data = encode(*merged([p[y0:y1, x0:x1] for p in pics], fps, 1), palette, SCALE)
     (out / f'{anim}.gif').write_bytes(data)
-    small = out / 'small' / f'{anim}.gif'
-    small.unlink(missing_ok=True)
-    if len(data) <= LIMIT:
-        return anim, side, SCALE, len(data)
-    for scale, step in SMALLER:
-        data = encode(*merged(room, fps, step), palette, scale)
-        if len(data) <= LIMIT:
+    near = close_up(d, pics, body)
+    for scale, step in EMOJI:
+        light = encode(*merged(near, fps, step), palette, scale)
+        if len(light) <= LIMIT:
             break
     else:
         raise ValueError(f'{name} {anim} is too heavy for an emoji')
-    small.parent.mkdir(exist_ok=True)
-    small.write_bytes(data)
-    return anim, side, scale / step, len(data)
-
-
-def listed():
-    """Which animations of which mascot have a smaller copy, for the pages."""
-    have = {p.name: sorted(g.stem for g in p.glob('gifs/small/*.gif')) for p in sorted((HERE.parent / 'mascots').iterdir()) if p.is_dir()}
-    rows = ''.join(f"  {k}: '{' '.join(v)}'.split(' '),\n" for k, v in have.items() if v)
-    (HERE.parent / 'site' / 'small.js').write_text(f'/* Made by tools/gifs.py: the GIFs that are too heavy for a Discord emoji and have a copy in gifs/small/. */\nexport const SMALL = {{\n{rows}}};\n')
+    (out / 'emoji' / f'{anim}.gif').write_bytes(light)
+    return f'{anim:16} {x1 - x0:3} x {y1 - y0:3} {len(data) // 1024:4} KB   emoji {near[0].shape[0]:3} x{scale / step} {len(light) // 1024:4} KB'
 
 
 if __name__ == '__main__':
     name, only = sys.argv[1], sys.argv[2:]
     out = HERE.parent / 'mascots' / name / 'gifs'
-    out.mkdir(exist_ok=True)
+    (out / 'emoji').mkdir(parents=True, exist_ok=True)
     names = frames(name, 'list')
     for old in out.rglob('*.gif'):
         if old.stem not in names:
             old.unlink()
+    body = Body(name, next(n for n in REST if n in names))
     with ThreadPoolExecutor(4) as pool:
-        for anim, side, scale, size in pool.map(lambda a: make(name, a, out), only or names):
-            print(f'{anim:16} {side:3} px x{scale} {size // 1024:4} KB')
-    listed()
+        for line in pool.map(lambda a: make(name, a, out, body), only or names):
+            print(line)
