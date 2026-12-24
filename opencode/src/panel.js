@@ -4,8 +4,7 @@
    createPanel({ ui, shelf, ask, onChange })
      open, toggle(tab, pet), render({ dark, window })
      actor(), wants(), hear(answer)   what goes over to the server with a beat, and what came back (wire.js) */
-const WIDE = 440,
-  PAD = 16,
+const PAD = 16,
   STAGE = 184, // how high the stage is, in px
   CELL = 3, // how large a drawn pixel of the landscape is
   LOW = 9 * CELL, // how high its ground is, as in land.js
@@ -31,6 +30,7 @@ const NAMES = {
 };
 
 export function createPanel({ ui, shelf, ask, onChange }) {
+  let across = 440; // how wide it is, in px
   let open = false,
     menu = null,
     onStage = null,
@@ -135,8 +135,9 @@ export function createPanel({ ui, shelf, ask, onChange }) {
       { wrap: true, gap: 6 },
     );
   /* as many cards beside each other as there is room for, all of one width */
-  const cards = (list, n) => {
-    const wide = Math.floor((WIDE - 2 * PAD - 8 * (n - 1)) / n);
+  const cards = (list, most) => {
+    const n = across < 400 ? most - 1 : most;
+    const wide = Math.floor((across - 2 * PAD - 8 * (n - 1)) / n);
     return ui.row(
       { wrap: true, gap: 8, w: 'full' },
       list.map(f => f(wide)),
@@ -174,7 +175,7 @@ export function createPanel({ ui, shelf, ask, onChange }) {
   const small = text => say(text, { size: 12, lineHeight: 16, textAlign: 'center', maxLines: 2, w: 'full' });
   const bar = (part, w, colour = 'accent') =>
     ui.box({ w, h: 6, fill: 'surface-2' }, [
-      ui.box({ w: Math.max(0, Math.round((typeof w === 'number' ? w : WIDE - 120) * Math.min(1, part))), h: 6, fill: colour }),
+      ui.box({ w: Math.max(0, Math.round((typeof w === 'number' ? w : across - 120) * Math.min(1, part))), h: 6, fill: colour }),
     ]);
   const looksOf = x => `wear ${x.id} ${x.looks[0]} ${x.looks[1]}`;
   /* a small picture for a button, drawn out of boxes, so it is as square as the rest */
@@ -211,11 +212,11 @@ export function createPanel({ ui, shelf, ask, onChange }) {
 
   /* ---- the stage ---- */
   const stage = () => {
-    const w = Math.ceil(WIDE / CELL),
+    const w = Math.ceil(across / CELL),
       h = Math.ceil(STAGE / CELL),
       land = `land ${w} ${h} ${dark ? 'dark' : 'light'}`,
       image = drawn(land, CELL);
-    const l = [ui.box({ key: 'sky', pin: { left: 0, top: 0 }, w: WIDE, h: STAGE, fill: dark ? '#251f49' : '#a3d0ef' })];
+    const l = [ui.box({ key: 'sky', pin: { left: 0, top: 0 }, w: across, h: STAGE, fill: dark ? '#251f49' : '#a3d0ef' })];
     if (image != null) l.push(ui.image({ key: 'land', image, pin: { left: 0, top: 0 }, w: w * CELL, h: h * CELL, fit: 'fill' }));
     if (p && onStage) {
       const [n, W, H, fx, fy] = onStage,
@@ -223,11 +224,11 @@ export function createPanel({ ui, shelf, ask, onChange }) {
         [image] = shelf.show('actor', n) || [];
       if (image != null)
         l.push(
-          ui.box({ key: 'shadow', pin: { left: WIDE / 2 - 27, top: STAGE - LOW + 9 }, w: 54, h: 6, fill: '#00000033' }),
+          ui.box({ key: 'shadow', pin: { left: across / 2 - 27, top: STAGE - LOW + 9 }, w: 54, h: 6, fill: '#00000033' }),
           ui.image({
             key: 'actor',
             image,
-            pin: { left: Math.round(WIDE / 2 - fx * s), top: STAGE - LOW + 14 - fy * s },
+            pin: { left: Math.round(across / 2 - fx * s), top: STAGE - LOW + 14 - fy * s },
             w: W * s,
             h: H * s,
             fit: 'fill',
@@ -236,7 +237,7 @@ export function createPanel({ ui, shelf, ask, onChange }) {
             key: 'tap',
             role: 'button',
             label: `Say hello to ${p.name}`,
-            pin: { left: WIDE / 2 - 60, top: 48 },
+            pin: { left: across / 2 - 60, top: 48 },
             w: 120,
             h: STAGE - 56,
             cursor: 'pointer',
@@ -281,10 +282,10 @@ export function createPanel({ ui, shelf, ask, onChange }) {
         ].filter(Boolean),
       ),
     );
-    return ui.box({ key: 'stage', w: WIDE, h: STAGE, clip: true, shrink: false }, l);
+    return ui.box({ key: 'stage', w: across, h: STAGE, clip: true, shrink: false }, l);
   };
   const who = () =>
-    ui.row({ key: 'who', px: PAD, pt: 10, gap: 6, align: 'end', shrink: false }, [
+    ui.row({ key: 'who', px: PAD, pt: 10, gap: 6, align: 'end', shrink: false, wrap: true }, [
       ...menu.pets.map(x =>
         ui.box(
           {
@@ -313,7 +314,7 @@ export function createPanel({ ui, shelf, ask, onChange }) {
         : []),
     ]);
   const tabs = () =>
-    ui.col({ key: 'tabs', w: WIDE, shrink: false, pt: 10 }, [
+    ui.col({ key: 'tabs', w: across, shrink: false, pt: 10 }, [
       ui.row(
         { px: PAD, gap: 18 },
         TABS.map(id =>
@@ -417,10 +418,11 @@ export function createPanel({ ui, shelf, ask, onChange }) {
         heading(`With ${p.name}`),
         row(
           [
-            press('ball', menu.ball ? 'Put the ball away' : 'Play ball', () => (ask('ball', p.id), menu.ball || act('kick'))),
             press('fetch', 'Bring me something', () => ask('fetch', p.id)),
             press('trick', 'Show a trick', () => (ask('trick', p.id), act('moment'))),
             ...p.acts.map(([id, name, play]) => press(`act-${id}`, name, () => (ask('act', p.id, id), act(play)))),
+            /* last, so nothing moves when it says something else */
+            press('ball', menu.ball ? 'Stop ball' : 'Play ball', () => (ask('ball', p.id), menu.ball || act('kick'))),
           ],
           { wrap: true },
         ),
@@ -534,7 +536,7 @@ export function createPanel({ ui, shelf, ask, onChange }) {
         kind,
         k => look({ finds: k, page: 0 }),
       ),
-      row([bar(have / all, WIDE - 2 * PAD - 84), dim(have < all ? `${all - have} to go` : 'All found')], { gap: 12 }),
+      row([bar(have / all, across - 2 * PAD - 84), dim(have < all ? `${all - have} to go` : 'All found')], { gap: 12 }),
       dim(
         kind === 'secrets'
           ? 'They happen by themselves, or when you do something clever. The switch says whether one may play by itself.'
@@ -614,37 +616,28 @@ export function createPanel({ ui, shelf, ask, onChange }) {
         dim('Click one to let it in or send it out for a while.'),
         cards(
           [
-            ...menu.pets.map(
-              x => wide =>
-                card(
-                  `out-${x.id}`,
-                  `${x.name} is here`,
-                  () =>
-                    menu.pets.length > 1 &&
+            ...menu.all.map(id => wide => {
+              const here = menu.pets.find(x => x.id === id),
+                x = here || menu.others.find(q => q.id === id),
+                free = here || x.met || v.unlocked;
+              return card(
+                `who-${id}`,
+                here ? `${x.name} is here` : `Let ${x.name} in`,
+                () => {
+                  if (!free) ask('choose', id);
+                  else if (!here) set('pets', [...v.pets, id]);
+                  else if (menu.pets.length > 1)
                     set(
                       'pets',
-                      v.pets.filter(y => y !== x.id),
-                    ),
-                  [pic(looksOf(x), 72, 60), small(x.name), dim('Here')],
-                  {
-                    wide,
-                    h: 118,
-                    on: true,
-                  },
-                ),
-            ),
-            ...menu.others.map(x => wide => {
-              const free = x.met || v.unlocked;
-              return card(
-                `in-${x.id}`,
-                `Let ${x.name} in`,
-                () => (free ? set('pets', [...v.pets, x.id]) : ask('choose', x.id)),
+                      v.pets.filter(y => y !== id),
+                    );
+                },
                 [
                   pic(looksOf(x), 72, 60),
                   small(x.name),
-                  free ? dim('Out') : menu.roomPrice ? price(menu.roomPrice) : dim('Can move in'),
+                  here ? dim('Here') : free ? dim('Out') : menu.roomPrice ? price(menu.roomPrice) : dim('Can move in'),
                 ],
-                { wide, h: 118 },
+                { wide, h: 118, on: !!here },
               );
             }),
           ],
@@ -771,6 +764,7 @@ export function createPanel({ ui, shelf, ask, onChange }) {
     },
     render(at) {
       dark = at.dark;
+      across = Math.max(340, Math.min(440, Math.round(at.window.w * 0.017) * 20)); // about a third of the window, in steps of 20
       missing = [];
       p = menu ? menu.pets.find(x => x.id === see.pet) || menu.pets[0] || null : null;
       const trying = tryingOf(),
@@ -781,7 +775,7 @@ export function createPanel({ ui, shelf, ask, onChange }) {
           role: 'dialog',
           label: 'Pixel mascots',
           pin: { right: 12, top: 52 },
-          w: WIDE,
+          w: across,
           h: Math.min(760, at.window.h - 64),
           fill: 'bg-base',
           border: 'border-base',
@@ -793,7 +787,7 @@ export function createPanel({ ui, shelf, ask, onChange }) {
         },
         [
           stage(),
-          ...(p && see.tab !== 'settings' ? [who()] : []),
+          ...(p ? [who()] : []),
           ...(p ? [tabs()] : []),
           ui.col({ key: `body ${see.tab} ${see.pet}`, grow: 1, minH: 0, w: 'full', scrollY: true }, [
             ui.col({ pad: PAD, gap: 20, w: 'full', shrink: false }, body.filter(Boolean)),

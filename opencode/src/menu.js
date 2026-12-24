@@ -94,6 +94,7 @@ export function menuOf(s, pet) {
       ].map(k => [k, settings[k]]),
     ),
     choices: CHOICES,
+    all: s.packs.map(p => p.id).filter(id => s.met.length < 99 || settings.pets.includes(id)), // always in the same order
     others:
       s.met.length < 99
         ? s.packs

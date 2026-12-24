@@ -154,6 +154,21 @@ test('every window has mascots of its own', async () => {
   }
   assert.notEqual(seen.one, seen.two);
 });
+test('who is here is always listed in the same order', async () => {
+  const list = async pets => {
+    const kept = { save: { met: ['cobble', 'rollo', 'gus'] }, settings: { pets } },
+      say = { w: 800, h: 300, dpr: 2, state: { state: 'idle', helpers: [], waiting: null }, moments: [], panel: { pet: '' } };
+    for (let i = 0; i < 20; i++) {
+      const x = beat({ window: pets.join(), kept, ...say });
+      if (x.menu) return x.menu.all;
+      await new Promise(r => setTimeout(r, 30));
+    }
+  };
+  const all = await list(['gus', 'rollo']);
+  assert.ok(all.length >= 7, 'those who are out as well');
+  assert.deepEqual(await list(['rollo']), all);
+  assert.deepEqual(await list(['cobble', 'gus', 'rollo']), all);
+});
 test('what OpenCode wants of the files', () => {
   const pack = JSON.parse(read('package.json'));
   for (const f of ['server.mjs', 'tui.mjs', 'gui', 'packs']) assert.ok(pack.files.includes(f), f);
