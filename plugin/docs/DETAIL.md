@@ -24,7 +24,7 @@ Start with one, end up with all of them at once.
 - **Sound.** Off until you press the loudspeaker at the top of the panel, or switch it on under Settings. Then Gus honks, Moby sings and Bruno's bird tweets, like on an old handheld, with a volume of its own. One sound at a time for all of them, and none while you type, in quiet mode or when you are in another window.
 - **Quiet.** Let them sit still, only peek over the edge, or hide, always or between two hours. By default they hold still while you type.
 
-Gus flies up to your messages and to the cards in the sidebar, Rollo hangs under the title bar, and you can put anybody anywhere. When a page goes away under their feet they fall, and climb back.
+Gus, Moby, Brick and Nimbo fly up to your messages and to the cards in the sidebar, Rollo hangs under the title bar, and you can put anybody anywhere. When a page goes away under their feet they fall, and climb back.
 
 They walk away from buttons they are standing in front of, and turn see-through when your pointer is on one.
 

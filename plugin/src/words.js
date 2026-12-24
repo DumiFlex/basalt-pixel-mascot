@@ -193,7 +193,7 @@ export const WORDS = {
   place_chat: 'Your messages in the chat',
   place_cards: 'Cards on the start page and in the sidebar',
   place_ceiling: 'Under the title bar (only those who can hang)',
-  placesHelp: 'Messages and cards are high up: only Gus gets there by himself, but you can put anybody there.',
+  placesHelp: 'Messages and cards are high up: only those who can fly get there by themselves, but you can put anybody there.',
   wander: 'How much they wander',
   wander_none: 'Stay put',
   wander_little: 'A little',
