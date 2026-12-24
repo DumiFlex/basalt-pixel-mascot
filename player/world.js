@@ -1,5 +1,6 @@
 /* Everything on one transparent layer over a page: the mascots, their helpers, the things they bring and the ball.
    It knows nothing about the page it is on, and nothing about any one mascot. */
+import { sharpen } from './animator.js';
 import { el, now, unitOf } from './util.js';
 import { LUCKY, MAX_SNACKS, TOOLS, XP, along, bought, levelCoins, levelOf, one, quietMode } from './rules.js';
 import { coinIcon } from './coin.js';
@@ -651,6 +652,10 @@ export class World {
     this.toy?.step(dt, t);
     this.things.step(dt);
     this.water?.step(dt);
+    /* between two sizes; and once more after that, to put everything back */
+    const between = (this.unit * (devicePixelRatio || 1)) % 1 > 0.01 && (this.unit * (devicePixelRatio || 1)) % 1 < 0.99;
+    if (between || this.between) sharpen(this.layer);
+    this.between = between;
     if (t - this.thought < 300) return;
     this.thought = t;
     this.yield(); // it may have walked there while the pointer stood still

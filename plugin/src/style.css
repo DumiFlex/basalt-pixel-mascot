@@ -595,11 +595,13 @@
 
 /* ---- settings ---- */
 .pxm-sizes {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  display: flex;
+  gap: 6px;
 }
 .pxm-ui .pxm-sizes button.pxm-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 4px;
   height: 126px;
 }
 .pxm-map {
@@ -961,7 +963,7 @@ label.pxm-field {
     padding-inline: 6px;
   }
   .pxm-sizes {
-    grid-template-columns: 1fr 1fr;
+    flex-wrap: wrap;
   }
   .pxm-seg {
     flex-wrap: wrap;

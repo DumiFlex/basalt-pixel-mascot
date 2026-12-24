@@ -1,5 +1,5 @@
 /* The small parts every page of the panel is made of. */
-import { paint } from '../../player/animator.js';
+import { paint, sharp } from '../../player/animator.js';
 import { coinIcon } from '../../player/coin.js';
 import { rarityOf } from '../../player/rules.js';
 
@@ -7,10 +7,11 @@ export function createPieces({ React, h, t, useStore }) {
   /* k: how large a drawn pixel is; without it, as large as fits into max */
   function Pic({ data, max, k }) {
     const ref = React.useRef(null);
+    k ||= Math.max(1, Math.floor((max / Math.max(data.w, data.h)) * 2) / 2);
     React.useEffect(() => {
       paint(ref.current, data.w, data.h, data.px);
-    }, [data]);
-    k ||= Math.max(1, Math.floor((max / Math.max(data.w, data.h)) * 2) / 2);
+      sharp(ref.current, k);
+    }, [data, k]);
     return h('canvas', { ref, className: 'pxm-pic', 'aria-hidden': true, style: { width: data.w * k, height: data.h * k } });
   }
   /* a part of one frame, round where the mascot stands (or hangs) */

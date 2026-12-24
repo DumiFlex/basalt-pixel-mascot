@@ -1745,7 +1745,7 @@ function picture(s, all) {
     g.save();
     g.translate(fx, fy);
     g.scale(flip ? -1 : 1, 1);
-    g.drawImage(p.canvas, -P.feet.x, -P.feet.y);
+    g.drawImage(p.canvas, -P.feet.x, -P.feet.y, P.W, P.H);
     g.restore();
   }
   g.restore();

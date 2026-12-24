@@ -36,7 +36,7 @@ export const DEFAULTS = {
   volume: 5,
 };
 export const CHOICES = {
-  size: ['small', 'medium', 'large', 'huge'],
+  size: ['small', 'compact', 'medium', 'large', 'huge'],
   wander: ['none', 'little', 'some', 'lots'],
   side: ['auto', 'left', 'middle', 'right'],
   tidy: [1, 5, 15, 0],

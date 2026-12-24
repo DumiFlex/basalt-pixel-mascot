@@ -317,7 +317,7 @@ export class Scene {
     if (this.still) return this.wait(200);
     const pack = this.pet.pack,
       c = el('canvas', 'pxm-extra', this.world.layer),
-      k = cellOf(this.u * scale),
+      k = cellOf(this.u, scale),
       W = pack.W * k,
       H = pack.H * k,
       t0 = now();

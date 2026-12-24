@@ -28,7 +28,7 @@ import {
   bondOf,
 } from '../player/rules.js';
 import { achievementsFor, collect } from '../player/book.js';
-import { unitOf } from '../player/util.js';
+import { cellOf, unitOf } from '../player/util.js';
 
 const here = { ids: ['cobble', 'rollo'], places: ['box', 'floor'] };
 const fresh = () => cleanSave(null, packs);
@@ -149,11 +149,15 @@ test('starting over survives a copy from before it, on either side', () => {
     assert.equal(m.pets.cobble.again, 1);
   }
 });
-test('all four sizes differ, also on a screen with scaling', () => {
+test('all sizes differ, also on a screen with scaling', () => {
   for (const ratio of [1, 1.25, 1.5, 2, 3]) {
     globalThis.devicePixelRatio = ratio;
     const l = ['small', 'medium', 'large', 'huge'].map(unitOf);
     for (let i = 1; i < 4; i++) assert.ok((l[i] - l[i - 1]) * ratio > 0.99, `${ratio}: ${l}`);
+    const half = unitOf('compact');
+    assert.ok(Math.abs(half - l[0] - (l[1] - half)) < 1e-9 && half > l[0], 'half way between the two smallest');
+    assert.equal(cellOf(half), half);
+    assert.ok(Math.abs((cellOf(half, 0.5) * ratio) % 1) < 1e-9);
   }
   delete globalThis.devicePixelRatio;
 });

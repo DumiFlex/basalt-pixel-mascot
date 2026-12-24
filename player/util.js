@@ -26,9 +26,13 @@ export const crisp = v => {
   const dpr = devicePixelRatio || 1;
   return Math.round(v * dpr) / dpr;
 };
-/* The four sizes. Each is at least one screen pixel more than the one before: rounding must never make two of them the same. */
+/* How large a drawn pixel is at each size, in screen pixels. Each is at least one more than the one before: rounding must
+   never make two of them the same. */
 const SIZES = { small: 1, medium: 1.5, large: 2, huge: 3 };
+/* `compact` is half way between small and medium. Mostly those are one screen pixel apart, and then it is a pixel and a
+   half: sharp() in animator.js keeps that even. */
 export function unitOf(size) {
+  if (size === 'compact') return (unitOf('small') + unitOf('medium')) / 2;
   const dpr = devicePixelRatio || 1;
   let n = 0;
   for (const k in SIZES) {
@@ -37,10 +41,11 @@ export function unitOf(size) {
   }
   return n / dpr;
 }
-/* the size of one drawn pixel, always a whole number of screen pixels */
-export const cellOf = k => {
+/* the size of one drawn pixel of something that is `scale` times as large as the mascots: a whole number of screen pixels,
+   or just what theirs is */
+export const cellOf = (unit, scale = 1) => {
   const dpr = devicePixelRatio || 1;
-  return Math.max(1, Math.round(k * dpr)) / dpr;
+  return scale === 1 ? unit : Math.max(1, Math.round(unit * scale * dpr)) / dpr;
 };
 
 /* The clip-path of a picture that is partly past a side (`side` 1: right, -1: left) of what it stands on, or partly below it.

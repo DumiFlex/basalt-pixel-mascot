@@ -1,9 +1,11 @@
 /* The settings: what you can see on top, everything else in groups that say how it is set right now. */
 import { CHOICES, MAX_HELPERS, MAX_THINGS } from '../../player/rules.js';
+import { unitOf } from '../../player/util.js';
 import { createOwn } from './own.js';
 
 const CREDITS = 'https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md';
-const SIZES = { small: 0.5, medium: 0.75, large: 1, huge: 1.5 }; // half as large as they are on the page
+/* as they are on this screen beside each other, only smaller */
+const sizeIn = x => (unitOf(x) / unitOf('huge')) * 1.5;
 export function createSettings(kit) {
   const { React, h, t, useStore, Portrait, Arrivals, Field, Switch, OneOf, Slide, Level, groups } = kit,
     Own = createOwn(kit);
@@ -154,7 +156,7 @@ export function createSettings(kit) {
                 'aria-pressed': v.size === x,
                 onClick: () => s.set({ size: x }),
               },
-              h(Portrait, { pack: model, wear: s.wears(model), colour: s.save.pets[model.id].colour, pad: 10, k: SIZES[x] }),
+              h(Portrait, { pack: model, wear: s.wears(model), colour: s.save.pets[model.id].colour, pad: 10, k: sizeIn(x) }),
               t(`size_${x}`),
             ),
           ),

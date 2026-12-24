@@ -44,7 +44,7 @@ export class Little {
     world.littles.add(this);
   }
   get cell() {
-    return cellOf(this.world.unit * this.pack.scale);
+    return cellOf(this.world.unit, this.pack.scale);
   }
   get ground() {
     return this.world.surface(this.surface);

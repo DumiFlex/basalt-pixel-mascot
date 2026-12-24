@@ -10,16 +10,47 @@ const ink = c => {
   return v;
 };
 /* one frame onto a canvas that is exactly as large as the picture */
+const drawn = new WeakMap(); // what is on a canvas, and how many times as large it is painted there
 export function paint(canvas, w, h, px) {
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
+  const n = drawn.get(canvas)?.n || 1,
+    W = w * n;
+  drawn.set(canvas, { w, h, px, n });
+  if (canvas.width !== W || canvas.height !== h * n) {
+    canvas.width = W;
+    canvas.height = h * n;
   }
   const x = canvas.getContext('2d'),
-    img = x.createImageData(w, h),
+    img = x.createImageData(W, h * n),
     q = new Uint32Array(img.data.buffer);
-  for (let i = 0; i < q.length; i++) if (px[i]) q[i] = ink(px[i]);
+  if (n === 1) for (let i = 0; i < q.length; i++) q[i] = px[i] ? ink(px[i]) : 0;
+  else
+    for (let b = 0, i = 0; b < h; b++) {
+      const from = b * W * n;
+      for (let a = 0; a < w; a++, i++) if (px[i]) q.fill(ink(px[i]), from + a * n, from + a * n + n);
+      for (let k = 1; k < n; k++) q.copyWithin(from + k * W, from, from + W);
+    }
   x.putImageData(img, 0, 0);
+}
+/* When a drawn pixel isn't a whole number of screen pixels, the browser would make some of them wider than others, and eyes
+   come out lopsided. So such a picture is painted larger and scaled down smoothly: every pixel is the same, only its edge is
+   a little soft. cell: how large a drawn pixel is on the page */
+export function sharp(canvas, cell) {
+  const d = drawn.get(canvas),
+    size = cell * (devicePixelRatio || 1);
+  if (!d || !(size > 0)) return;
+  const even = Math.abs(size - Math.round(size)) < 0.01,
+    n = even || size < 1 ? 1 : Math.abs(size * 2 - Math.round(size * 2)) < 0.02 ? Math.round(size * 2) : Math.ceil(size) * 2;
+  canvas.style.imageRendering = even ? '' : 'auto';
+  if (n === d.n) return;
+  d.n = n;
+  paint(canvas, d.w, d.h, d.px);
+}
+/* the same for everything on a layer */
+export function sharpen(layer) {
+  for (const c of layer.getElementsByTagName('canvas')) {
+    const d = drawn.get(c);
+    if (d) sharp(c, parseFloat(c.style.width) / d.w);
+  }
 }
 
 const STEPS = 5,
