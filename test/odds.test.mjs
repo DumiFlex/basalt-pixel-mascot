@@ -123,3 +123,11 @@ test('two windows: time and gags are not counted twice or lost', () => {
     past: [],
   });
 });
+test('a short visit counts, but not every look at another window', () => {
+  const o = new Odds({ save: { pace: cleanPace({ t: 100 }) }, settings: {}, pets: [1] });
+  for (let i = 0; i < 90; i++) assert.equal(o.step(1), false);
+  assert.equal(o.pause(), true);
+  assert.equal(o.pace.t, 190);
+  o.step(1);
+  assert.equal(o.pause(), false);
+});

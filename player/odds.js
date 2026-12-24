@@ -88,6 +88,12 @@ export class Odds {
     this.pace.t = Math.round(this.t);
     return true;
   }
+  /* somebody goes away: a short visit counts too. true: there was enough of it to save */
+  pause() {
+    if (this.t - this.pace.t < 5) return false;
+    this.pace.t = Math.round(this.t);
+    return true;
+  }
   /* seconds until the next one */
   gap(id) {
     const { surprises } = this.world.settings,

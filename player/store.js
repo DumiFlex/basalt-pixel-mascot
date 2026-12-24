@@ -364,22 +364,26 @@ export function createMascots({
       }));
       today();
       const day = setInterval(today, 600000),
+        go = () => {
+          if (w.pets.length && w.odds.pause()) dirty = true;
+          s.push();
+        },
         leave = () => {
-          if (document.visibilityState === 'hidden') s.push();
+          if (document.visibilityState === 'hidden') go();
         };
       addEventListener('storage', other);
-      addEventListener('pagehide', s.push);
+      addEventListener('pagehide', go);
       document.addEventListener('visibilitychange', leave);
       s.tell();
       return () => {
         clearInterval(day);
         removeEventListener('storage', other);
-        removeEventListener('pagehide', s.push);
+        removeEventListener('pagehide', go);
         document.removeEventListener('visibilitychange', leave);
         clearTimeout(soon);
         clearTimeout(slow);
         soon = slow = 0;
-        s.push();
+        go();
         w.dispose();
         if (s.world === w) s.world = null;
       };
