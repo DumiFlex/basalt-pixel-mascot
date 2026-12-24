@@ -1367,6 +1367,7 @@ export class Pet {
         Math.random() < (k === 1 ? 0.4 : k > 0.4 ? Math.max(0.24, far) : 0.08) + (now() - this.since > 60000 ? k * 0.8 : 0)
       ) {
         const s = one(up.length && Math.random() < 0.6 ? up : others);
+        if (this.has('edge') && !s.hang && s.y > this.ground.y + 40) await this.peer(s);
         await this.jump(s, clamp(this.x, s.x0, s.x1));
         if (s.high || s.hang) this.perched = now() + 90000 + Math.random() * 180000;
       }
@@ -1382,6 +1383,15 @@ export class Pet {
       });
       await this.walk(this.free(x), this.roof || !odd.length || Math.random() < 0.7 ? undefined : one(odd));
     });
+  }
+  /* before it jumps down it goes to the end of what it stands on, and looks how deep that is */
+  async peer(s) {
+    const [a, b] = this.range(),
+      side = Math.abs(this.x - a) < Math.abs(this.x - b) ? -1 : 1;
+    if ((side > 0 ? this.ground.x1 : this.ground.x0) !== clamp(side > 0 ? this.ground.x1 : this.ground.x0, s.x0, s.x1)) return;
+    await this.walk(side > 0 ? b : a);
+    this.dir = side;
+    await this.play(this.pick('edge'));
   }
   /* ---- secrets ---- */
   /* switched off: found once, and from then on only when you ask for it */

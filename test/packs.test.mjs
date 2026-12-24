@@ -82,6 +82,11 @@ for (const p of [...packs, (await starter()).pack])
         id => !PICTURES.includes(id) && !new RegExp(`['"\`]${id}['"\`]|\\b${id}: *\\{`).test(own + PLAYER),
       );
       assert.deepEqual(never, []);
+      /* and nothing sits in a list that nobody ever picks from; these three are what the host says */
+      const idle = Object.keys(p.states).filter(
+        k => !['writing', 'compacting', 'tool'].includes(k) && !new RegExp(`['"\`]${k}['"\`]|states\\??\\.${k}\\b`).test(PLAYER),
+      );
+      assert.deepEqual(idle, []);
     });
     await t.test('what it starts with the others', () => {
       for (const id in p.pranks || {})
