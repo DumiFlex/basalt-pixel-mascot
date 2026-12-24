@@ -159,8 +159,8 @@ export function createLife({ store, desk, own, say }) {
     const s0 = p.ground,
       line = desk.under(p);
     if (!line || s0.x1 - s0.x0 < p.half * 5) return false;
-    /* how far down it is when its eyes are over the edge: half its body, whatever hat it wears */
-    const eyes = 0.5 - Math.sin(Math.asin(1 - (2 * 0.5 * p.pack.body.h) / p.pack.feet.y) / 3);
+    /* how far down it is when its eyes are over the edge: two thirds of it show, some have a big hat */
+    const eyes = 0.5 - Math.sin(Math.asin(1 - (2 * 0.33 * p.pack.body.h) / p.pack.feet.y) / 3);
     return world().scene(
       async s => {
         await s._(p.duck(true));

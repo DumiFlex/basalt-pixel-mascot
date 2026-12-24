@@ -25,25 +25,26 @@ export const extra =
         h(
           'div',
           { className: 'pxm-programs' },
-          l.map(p =>
-            h(
-              'label',
-              { key: p.id },
-              p.icon ? h('img', { src: p.icon, alt: '' }) : h('i'),
-              h('span', { title: p.id }, p.name, !p.open && h('small', null, ` (${t('appClosed')})`)),
+          [...l]
+            .sort((a, b) => b.open - a.open)
+            .map(p =>
               h(
-                'select',
-                {
-                  disabled: off,
+                'label',
+                { key: p.id, className: p.open ? '' : 'pxm-closed' },
+                p.icon ? h('img', { src: p.icon, alt: '' }) : h('i', null, p.name[0]),
+                h('span', { title: p.id }, p.name),
+                h('small', null, t(p.off ? 'appOff' : 'appOn')),
+                h('input', {
+                  type: 'checkbox',
+                  role: 'switch',
+                  className: 'pxm-switch',
                   'aria-label': t('appOf', { name: p.name }),
-                  value: p.off ? 'off' : 'on',
-                  onChange: e => pick(p.id, e.target.value === 'off'),
-                },
-                h('option', { value: 'on' }, t('appOn')),
-                h('option', { value: 'off' }, t('appOff')),
+                  disabled: off,
+                  checked: !p.off,
+                  onChange: e => pick(p.id, !e.target.checked),
+                }),
               ),
             ),
-          ),
         ),
       );
     }

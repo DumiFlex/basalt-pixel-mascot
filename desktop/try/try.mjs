@@ -282,6 +282,11 @@ try {
   await page.run(() => document.querySelector('.pxm-groups').scrollIntoView());
   await wait(600);
   await shot('12-panel');
+  await page.run(() => pixelMascots.store.show('cobble', 'looks'));
+  await wait(900);
+  await shot('12b-outfits');
+  await page.run(() => pixelMascots.store.show('cobble', 'care'));
+  await wait(500);
   await page.run(() => (document.querySelector('.pxm-name').focus(), document.querySelector('.pxm-name').select()));
   await tell('keys Pebble');
   await wait(500);

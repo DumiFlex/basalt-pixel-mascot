@@ -57,6 +57,25 @@ async function begin() {
   );
   createRoot($('panel')).render(React.createElement(ui.Panel));
   let open = false;
+  /* whoever stands where the panel comes up runs out from behind it, and stays out while it is open */
+  let clear = 0;
+  const aside = () => {
+    clearTimeout(clear);
+    const e = document.querySelector('.pxm-panel');
+    if (!e) return desk.aside(null);
+    const b = layer.getBoundingClientRect(),
+      r = e.getBoundingClientRect(),
+      at = { x0: r.left - b.left, x1: r.right - b.left, y0: r.top - b.top, y1: r.bottom - b.top };
+    /* from the panel on, everybody makes room for the next one */
+    let x = at.x0;
+    for (const p of [...(store.world?.pets || [])].sort((a, b) => b.x - a.x)) {
+      if (p.held || p.air || p.roof || Math.abs(p.y - at.y1) > 40 || p.x - p.half > at.x1) continue;
+      const to = Math.min(p.x, x - p.half);
+      x = to - p.half * 0.9;
+      if (to < p.x - 4 && !p.busy) p.go(() => p.walk(to, 'run'));
+    }
+    clear = setTimeout(() => desk.aside(at), 1800);
+  };
   const frame = () => {
     const is = !!document.querySelector('.pxm-panel');
     if (is) {
@@ -71,11 +90,14 @@ async function begin() {
           width: `${s.work.x1 - s.work.x0}px`,
           height: `${s.work.y1 - s.work.y0}px`,
         });
-      if (!open) desktop.say('panel', true);
+      const fresh = !open;
+      if (fresh) desktop.say('panel', true);
       open = s?.id || true;
+      if (fresh) aside();
     } else if (open) {
       open = false;
       desktop.say('panel', false);
+      aside();
     }
   };
   new MutationObserver(frame).observe($('panel'), { childList: true });
@@ -87,6 +109,9 @@ async function begin() {
     }
     return store.show(store.open || store.settings.pets[0] || store.met[0], tab === true ? undefined : tab);
   };
+
+  addEventListener('keydown', e => e.key === 'Tab' && document.documentElement.classList.add('keys'), true);
+  addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'), true);
 
   /* ---- the pointer ---- */
   /* Clicks go through this window until the pointer is on something of ours. While it isn't, the page hears of the pointer
