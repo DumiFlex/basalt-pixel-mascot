@@ -6,7 +6,9 @@
   const gravel = (k, at, n, g = .3) => Array.from({ length: n }, (_, i) => k.chip(at + i * .042, .025, [5200, 3100, 6900, 4100][i % 4], { w: 'metal', env: k.FADE, g: g * (1 - i / n / 1.4) }));
   PIXEL_MASCOTS.cobble.sounds = {
     hello: 'hello',
+    little: 'pebble',
     make: {
+      pebble: k => k.mix([word(k, 0, .07, 330, 440), word(k, .1, .11, 392, 294), gravel(k, .04, 2, .3)], { loud: .55 }),
       hello: k => k.mix([word(k, 0, .13, 98, 117), word(k, .16, .24, 147, 98), gravel(k, .05, 3, .15)]),
       laugh: k => k.mix([0, 1, 2, 3].map(i => [word(k, i * .125, .08, 165 - i * 8, 117), gravel(k, i * .125 + .03, 1, .2)]).flat(), { loud: .9 }),
       grunt: k => k.mix([word(k, 0, .17, 110, 82, { arp: [1, .84] }), gravel(k, .05, 3, .2)], { loud: .85 }),
@@ -31,6 +33,26 @@
       yawn: { 7: 'yawn' }, stretch: { 8: 'yawn' }, wake: { 8: 'wah', 22: 'thump' }, sneeze: { 1: 'sneeze' }, grumpy: { 15: 'steam', 39: 'steam' }, overload: { 10: 'steam', 40: 'steam' }, dizzy: { 2: 'sad' }, cold: { 2: 'sad' },
       eat: again([12, 22, 32], 'munch'), stuffed: { 8: 'grunt' }, rumble: { 10: 'tummy' }, coin: { 38: 'coin' }, fireworks: { 5: 'rocket', 44: 'laugh' }, hattoss: { 6: 'hop' }, dance: { 2: 'laugh' }, 'cheer-all': { 2: 'laugh' }, hero: { 4: 'fanfare' },
       scared: { 1: 'wah' }, ko: { 2: 'wah', 20: 'thud' }, slip: { 1: 'wah', 26: 'thump' }, leap: { 3: 'hop' }, charge: { 4: 'magic' }, dragon: { 40: 'roar' }, 'fish-robbed': { 6: 'sad' },
+      hatslip: { 7: 'hop', 28: 'grunt' }, firefly: { 7: 'buzz', 34: 'gem' }, load: { 7: 'crumble', 31: 'crumble' }, turbo: { 9: 'magic', 33: 'steam' }, juggle: { 12: 'gem', 30: 'gem' }, campfire: { 11: 'crackle', 60: 'crackle' },
+      fly: { 14: 'whoosh' }, give: { 11: 'thump', 24: 'hello' }, take: { 12: 'grunt' }, fishing: { 12: 'whoosh', 60: 'drip', 101: 'wah', 120: 'splash' }, marshmallow: { 22: 'crackle', 46: 'munch' },
+      tale: { 20: 'suspense', 58: 'roar', 83: 'wah' }, drink: { 13: 'gulp', 36: 'gulp' }, call: { 8: 'whistle', 34: 'pebble' }, tapcall: { 8: 'knock', 20: 'knock', 34: 'pebble' }, crew: { 5: 'hello', 30: 'pebble' },
+      thanks: { 8: 'hello', 28: 'pebble' }, cheer: { 8: 'laugh', 28: 'pebble' }, 'fish-bite': { 24: 'drip', 36: 'creak', 60: 'grunt', 101: 'splash' }, 'fish-show': { 4: 'laugh' }, toss: { 12: 'whoosh', 28: 'gem' },
+      unwrap: { 5: 'rustle', 17: 'rustle', 31: 'pop', 48: 'laugh' }, crave: { 25: 'tummy', 60: 'hello' }, lowfire: { 9: 'steam', 28: 'sad', 43: 'tummy' }, plate: { 8: 'clink', 32: 'sad' }, tempted: { 27: 'gem', 60: 'munch', 66: 'wah' },
+      cairn: { 6: 'knock', 20: 'knock', 42: 'knock', 67: 'crumble', 90: 'sad' }, solo: { 8: 'riff', 40: 'thump' }, melt: { 24: 'bubbles', 74: 'bubbles', 91: 'chip' }, scarves: { 10: 'rustle', 40: 'rustle', 80: 'pop', 87: 'laugh' },
+      cake: { 13: 'fanfare', 38: 'munch', 52: 'munch', 64: 'laugh' }, guess: { 26: 'magic', 53: 'bell', 78: 'laugh' }, pass: { 14: 'organ', 32: 'roar', 50: 'thud', 115: 'hello' },
+      champ: { 6: 'heroic', 51: 'grunt', 61: 'grunt', 92: 'bell', 108: 'fanfare' }, moai: { 9: 'wind', 52: 'thud', 100: 'grunt' }, sword: { 14: 'grunt', 81: 'saber', 128: 'fanfare', 137: 'gem' },
+      boulder: { 4: 'crumble', 24: 'thump', 37: 'wah' }, broom: { 20: 'magic', 48: 'waltz', 78: 'splash', 115: 'wah' }, saber: { 9: 'saber', 37: 'saber', 60: 'clang', 118: 'hello' }, snap: { 61: 'gem', 74: 'pop', 86: 'wind', 109: 'wah' },
+      uphill: { 33: 'grunt', 61: 'grunt', 80: 'wah', 101: 'crumble' }, moonride: { 2: 'twinkle', 26: 'whoosh' }, flee: { 2: 'wah', 24: 'thump' }, getup: { 12: 'grunt', 32: 'chip' }, flake: { 27: 'gem', 59: 'laugh' },
+      snowman: { 5: 'snow', 46: 'snow', 68: 'thump', 74: 'laugh' }, snowball: { 8: 'snow', 31: 'whoosh', 57: 'laugh' }, lights: { 20: 'tick', 40: 'tick', 46: 'twinkle', 84: 'laugh' }, carols: { 5: 'lullaby', 36: 'pebble' },
+      slide: { 1: 'ice', 27: 'ice' }, stone: { 11: 'chip', 26: 'thud' }, lava: { 13: 'wah', 28: 'bubbles', 60: 'hop', 90: 'hop', 132: 'fire' }, green: { 38: 'roar', 63: 'thump', 112: 'roar', 119: 'wah' },
+      rps: { 28: 'knock', 36: 'knock', 42: 'knock', 110: 'sad', 141: 'grunt' }, mount: { 18: 'chip', 60: 'thud', 75: 'heroic', 141: 'hello' }, press: { 50: 'creak', 60: 'creak', 74: 'crack', 82: 'crumble', 95: 'sad' },
+      conduct: { 5: 'strings', 36: 'pebble' },
+    },
+    /* what he does all day: only heard when you asked to see it */
+    soft: {
+      idle: { 12: 'grunt' }, sway: { 13: 'lullaby' }, stars: { 12: 'twinkle' }, think: { 12: 'gem' }, ponder: { 12: 'grunt' }, deep: { 22: 'grunt' }, work: { 12: 'gem', 36: 'gem' }, scribe: { 6: 'scribble', 32: 'scribble' },
+      read: { 12: 'page', 42: 'page' }, search: { 20: 'grunt' }, sleep: { 7: 'snore', 31: 'snore' }, walk: { 8: 'step', 20: 'step', 32: 'step', 44: 'step' }, run: { 4: 'thump', 16: 'thump', 28: 'thump', 40: 'thump' },
+      carry: { 4: 'step', 20: 'step', 36: 'step' }, peek: { 12: 'grunt' }, roll: { 4: 'crumble', 24: 'crumble' },
     },
   };
 }

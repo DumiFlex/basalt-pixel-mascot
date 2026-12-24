@@ -3,6 +3,10 @@ import { crisp, cutAt, ease, el, hill, lerp, now, cellOf } from './util.js';
 import { paint } from './animator.js';
 import { clamp } from './rules.js';
 
+/* when their mouths are open in the drawings, and how many frames lie between two calls */
+const TALKS = /^(happy|done|tap-)/,
+  TALK = 24;
+
 export class Little {
   /* look: which of the pack's little ones. sink: 1 is out of sight, 0 stands there. lift: how far above the ground.
      Little ones come and go by the nearer end of what they stand on. below: true makes one come up where it is, out of an egg or a basket. */
@@ -241,6 +245,8 @@ export class Little {
       return;
     }
     if (f !== this.seen) {
+      const calls = Math.min(3, Math.floor(f / TALK) + 1);
+      if (TALKS.test(this.state) && (this.seen < 0 || Math.floor(this.seen / TALK) + 1 < calls)) this.world.sounds.small(this);
       this.seen = f;
       const pic = p.draw(this.look, this.state, f, { dir: this.dir, ...this.opts });
       paint(this.canvas, pic.w, pic.h, pic.px);

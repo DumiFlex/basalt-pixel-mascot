@@ -124,14 +124,17 @@ For people who switch sounds on. Everything is worked out in code, the way an ol
 ```js
 PIXEL_MASCOTS.gus.sounds = {
   hello: 'honk', // what you hear when you switch sounds on
+  little: 'gosling', // what his little ones say when they are happy or done
   cues: { honk: { 8: 'honk', 26: 'honk' } }, // animation: { frame: sound }
+  soft: { think: { 11: 'mutter' } }, // the same for what he does all day: only heard when somebody asked to see it
   make: { honk: k => k.mix([k.chip(0, 0.07, 294), k.chip(0.07, 0.25, 494, { duty: 0.125 })]) },
 };
 ```
 
 - `cues`: frames count from where the animation itself begins, without taking a prop out, so they are the ones in `art.js`. One that goes round and round is only heard the first time
 - `make`: `k.chip(start, seconds, pitch, { w, duty, arp, vib, env, g })` is one voice. `w` is `'pulse'`, `'noise'`, `'metal'`, `k.TRI`, or a wave of your own from `k.table(fn)` or `k.throat(pitch, form)`. A pitch or `env` can be a line, `[[0, 300], [1, 500]]`. `k.tune(start, [[note, frames], ...])` plays a melody, and `k.mix(parts, { loud, echo })` puts it all together, as loud as everybody else
-- `coin` `hop` `thump` `knock` `pop` `gulp` `splash` `flap` `whoosh` `tummy` `levelup` `fanfare` are there for everybody (`SHARED` in `player/sound.js`)
+- About 60 sounds are there for everybody, from `coin` and `thump` to `camera` and `thunder` (`SHARED` in `player/sound.js`)
+- Every animation needs a sound in `cues` or `soft`. One that is silent on purpose is named in `QUIET` in `test/sound.test.mjs`; the tests fail for any other
 - Leave out what goes on for long, such as walking and working
 
 ### `secrets`

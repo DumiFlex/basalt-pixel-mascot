@@ -8,7 +8,7 @@
 - They live together now: parties, races, snowball fights, heroes, pranks and stolen fish. Whoever is around joins in or steals the show.
 - 28 secrets for each of them, with a switch for every one you have found, and drawn pictures for the achievements.
 - Add your own mascot from a file, a Codex pet or an Aseprite sheet.
-- Sounds like on an old handheld. Off until you switch them on.
+- Sounds like on an old handheld, for every animation, every secret and the little helpers. Off until you switch them on.
 - Pick one up and shake it.
 - The panel opens as a tab in the right sidebar. New in the settings: start over, unlock everything, and one limit for the things they leave around.
 - They stand on more of DSH, move along when the sidebar opens, and jump or fly off an edge instead of vanishing.

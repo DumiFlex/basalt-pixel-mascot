@@ -2,7 +2,9 @@
    and some noise. There are no recordings; each sound is worked out sample by sample the first time it is needed.
    A pack may bring `sounds`:
      hello   the one you hear when you switch sounds on
+     little  what the little ones say when they are happy or done
      cues    { animation: { frame: sound } }, frames counted without taking a prop out
+     soft    the same for what they do all day (walk, think, sleep): only heard when you asked for that animation
      make    { sound: k => k.mix([...]) }, k being KIT below. What isn't in there is looked for in SHARED. */
 import { MAX_VOLUME, clamp, one } from './rules.js';
 
@@ -152,7 +154,7 @@ export const KIT = { chip, tune, mix, throat, table, note, TRI, DOWN, FADE, SWEL
 
 /* what sounds the same whoever does it */
 export const SHARED = {
-  coin: () => mix([tune(0, [[83, 5], [88, 18]], { env: FADE, duty: 0.5 })], { loud: 0.7 }), // prettier-ignore
+  coin: () => mix([tune(0, [[81, 5], [88, 18]], { env: FADE, duty: 0.5 })], { loud: 0.7 }), // prettier-ignore
   hop: () => mix([chip(0, 0.17, [[0, 210], [0.3, 260], [1, 620]], { duty: 0.25, env: DOWN })], { loud: 0.65 }), // prettier-ignore
   thump: () => mix([chip(0, 0.17, [[0, 190], [1, 45]], { w: TRI, g: 1.6, env: DOWN }), chip(0, 0.1, [[0, 2400], [1, 500]], { w: 'noise', env: FADE })], { loud: 0.85 }), // prettier-ignore
   knock: () => mix([chip(0, 0.06, [[0, 420], [1, 210]], { w: TRI, g: 1.5, env: FADE }), chip(0, 0.02, 5200, { w: 'metal', g: 0.5 })], { loud: 0.75 }), // prettier-ignore
@@ -164,23 +166,84 @@ export const SHARED = {
   tummy: () => mix([chip(0, 0.7, [[0, 70], [0.25, 104], [0.5, 66], [0.75, 116], [1, 72]], { w: TRI, arp: [1, 1.19], pace: 2, env: [[0, 0.5], [0.3, 1], [0.8, 0.9], [1, 0.1]] })], { loud: 0.75 }), // prettier-ignore
   levelup: () => mix([tune(0, [[67, 5], [71, 5], [74, 5], [79, 5], [83, 5], [86, 22]], { duty: 0.25 }), tune(0, [[55, 15], [62, 10], [67, 22]], { w: TRI, g: 1.2 })], { loud: 0.85 }), // prettier-ignore
   fanfare: () => mix([tune(0, [[72, 6], [null, 1], [72, 4], [null, 1], [72, 4], [76, 9], [79, 24]], { duty: 0.25 }), tune(0, [[60, 7], [null, 9], [64, 9], [60, 24]], { w: TRI, g: 1.2 })], { loud: 0.8 }), // prettier-ignore
+  step: () => mix(chip(0, 0.04, [[0, 300], [1, 140]], { w: TRI, env: DOWN }), { loud: 0.35 }), // prettier-ignore
+  key: () => mix([chip(0, 0.02, 5200, { w: 'metal', env: FADE }), chip(0, 0.03, [[0, 900], [1, 500]], { duty: 0.25, g: 0.3 })], { loud: 0.4 }), // prettier-ignore
+  keys: () => mix([0, 0.09, 0.15, 0.26, 0.33].map((t, i) => chip(t, 0.02, 4300 + 500 * ((i * 3) % 4), { w: 'metal', env: FADE })), { loud: 0.4 }), // prettier-ignore
+  scribble: () => mix([0, 0.1, 0.2, 0.31].map((t, i) => chip(t, 0.07, i % 2 ? [[0, 5200], [1, 8000]] : [[0, 8000], [1, 5000]], { w: 'noise', env: SWELL })), { loud: 0.3 }), // prettier-ignore
+  page: () => mix([chip(0, 0.16, [[0, 3000], [0.6, 9000], [1, 5000]], { w: 'noise', env: SWELL }), chip(0.15, 0.03, 2600, { w: 'noise', env: FADE })], { loud: 0.4 }), // prettier-ignore
+  rustle: () => mix([0, 0.07, 0.17, 0.25].map((t, i) => chip(t, 0.06, 3200 + 1400 * (i % 3), { w: 'noise', env: SWELL })), { loud: 0.35 }), // prettier-ignore
+  snore: () => mix([chip(0, 0.7, [[0, 62], [1, 78]], { w: TRI, arp: [1, 1.3], pace: 2, env: SWELL }), chip(0.85, 0.5, [[0, 1500], [1, 700]], { w: 'noise', env: SWELL, g: 0.4 })], { loud: 0.5 }), // prettier-ignore
+  camera: () => mix([chip(0, 0.025, 7000, { w: 'metal', env: FADE }), chip(0.07, 0.05, [[0, 9000], [1, 3000]], { w: 'noise', env: FADE }), chip(0.2, 0.22, [[0, 1500], [1, 4200]], { duty: 0.125, env: FADE, g: 0.35 })], { loud: 0.7 }), // prettier-ignore
+  bell: () => mix([chip(0, 0.5, note(88), { w: TRI, env: FADE }), chip(0, 0.3, note(100), { duty: 0.25, env: FADE, g: 0.3 })], { loud: 0.55, echo: [0.16, 0.25] }), // prettier-ignore
+  gong: () => mix([chip(0, 1.1, [[0, 112], [1, 106]], { duty: 0.25, vib: [6, 0.3], env: FADE }), chip(0, 0.7, 900, { w: 'metal', env: FADE, g: 0.4 })], { loud: 0.75, echo: [0.21, 0.3] }), // prettier-ignore
+  twinkle: () => mix([91, 95, 98, 103].map((n, i) => chip(i * 0.07, 0.12, note(n), { duty: 0.5, env: FADE, g: 0.8 })), { loud: 0.45, echo: [0.13, 0.35] }), // prettier-ignore
+  tick: () => mix([chip(0, 0.02, 1800, { duty: 0.5 }), chip(0.25, 0.02, 1350, { duty: 0.5 })], { loud: 0.35 }), // prettier-ignore
+  crackle: () => mix([0, 0.06, 0.19, 0.24, 0.41, 0.52].map((t, i) => chip(t, 0.03, 2400 + 1300 * ((i * 2) % 5), { w: 'noise', env: FADE, g: 1 - (i % 3) * 0.25 })), { loud: 0.4 }), // prettier-ignore
+  crumble: () => mix([0, 0.05, 0.12, 0.2, 0.29, 0.4].flatMap((t, i) => [chip(t, 0.07, 2200 - i * 260, { w: 'noise', env: FADE }), chip(t, 0.06, [[0, 210 - i * 16], [1, 90]], { w: TRI, g: 1.2 })]), { loud: 0.8 }), // prettier-ignore
+  crack: () => mix([0, 0.05].map((t, i) => chip(t, 0.05, 8000 - i * 3500, { w: 'noise', env: DOWN })).concat(chip(0.01, 0.05, [[0, 500], [1, 180]], { w: TRI })), { loud: 0.7 }), // prettier-ignore
+  boom: () => mix([chip(0, 0.9, [[0, 5000], [0.15, 1300], [1, 200]], { w: 'noise', env: FADE, g: 1.2 }), chip(0, 0.5, [[0, 130], [1, 32]], { w: TRI, g: 1.6, env: DOWN })], { loud: 1 }), // prettier-ignore
+  clink: () => mix([chip(0, 0.13, 2350, { duty: 0.5, env: FADE }), chip(0.03, 0.16, 3130, { duty: 0.25, env: FADE, g: 0.6 })], { loud: 0.5 }), // prettier-ignore
+  clang: () => mix([chip(0, 0.35, 1500, { w: 'metal', env: FADE }), chip(0, 0.3, [[0, 740], [1, 730]], { duty: 0.125, env: FADE, g: 0.8 })], { loud: 0.7, echo: [0.12, 0.2] }), // prettier-ignore
+  drip: () => mix([chip(0, 0.07, [[0, 620], [1, 1500]], { w: TRI, env: DOWN })], { loud: 0.45, echo: [0.15, 0.3] }), // prettier-ignore
+  bubbles: () => mix([0, 0.09, 0.21, 0.29].map((t, i) => chip(t, 0.06, [[0, 380 + 130 * ((i * 3) % 4)], [1, 900 + 200 * ((i * 3) % 4)]], { w: TRI, env: DOWN })), { loud: 0.5 }), // prettier-ignore
+  waves: () => mix([chip(0, 1.2, [[0, 1400], [0.45, 5200], [1, 1100]], { w: 'noise', env: SWELL })], { loud: 0.4 }), // prettier-ignore
+  wind: () => mix([chip(0, 1.1, [[0, 900], [0.3, 2300], [0.6, 1500], [0.8, 2600], [1, 800]], { w: 'noise', env: SWELL })], { loud: 0.4 }), // prettier-ignore
+  engine: () => mix([chip(0, 0.7, [[0, 55], [0.3, 92], [1, 78]], { duty: 0.25, arp: [1, 1.03, 0.97], env: SWELL }), chip(0, 0.7, 700, { w: 'noise', g: 0.3, env: SWELL })], { loud: 0.6 }), // prettier-ignore
+  boing: () => mix([chip(0, 0.4, [[0, 180], [0.12, 520], [0.3, 260], [0.5, 430], [0.75, 300], [1, 360]], { duty: 0.25, env: DOWN })], { loud: 0.6 }), // prettier-ignore
+  whistle: () => mix([chip(0, 0.18, [[0, 1100], [1, 1900]], { w: TRI }), chip(0.22, 0.32, [[0, 1900], [0.3, 2100], [1, 1250]], { w: TRI, env: DOWN })], { loud: 0.5 }), // prettier-ignore
+  slide: () => mix([chip(0, 0.6, [[0, 1500], [1, 240]], { w: TRI, env: DOWN })], { loud: 0.55 }), // prettier-ignore
+  drum: () => mix([0, 0.16, 0.24, 0.4].map((t, i) => chip(t, 0.1, [[0, i % 3 ? 260 : 170], [1, 60]], { w: TRI, g: 1.4, env: DOWN })).concat([0.08, 0.32].map(t => chip(t, 0.04, 9000, { w: 'noise', env: FADE, g: 0.5 }))), { loud: 0.7 }), // prettier-ignore
+  saber: () => mix([chip(0, 0.6, [[0, 90], [0.3, 180], [0.7, 120], [1, 130]], { duty: 0.25, arp: [1, 1.5], env: SWELL }), chip(0, 0.3, [[0, 2000], [1, 7000]], { w: 'noise', g: 0.2, env: SWELL })], { loud: 0.6 }), // prettier-ignore
+  laser: () => mix([chip(0, 0.26, [[0, 2600], [1, 260]], { duty: 0.25, env: DOWN })], { loud: 0.5 }), // prettier-ignore
+  creak: () => mix([chip(0, 0.6, [[0, 130], [0.4, 210], [0.6, 180], [1, 290]], { duty: 0.125, arp: [1, 0], env: SWELL })], { loud: 0.45 }), // prettier-ignore
+  snow: () => mix([0, 0.05, 0.1].map((t, i) => chip(t, 0.07, 1500 + 500 * i, { w: 'noise', env: FADE })), { loud: 0.45 }), // prettier-ignore
+  ice: () => mix([chip(0, 0.5, [[0, 5000], [0.5, 8500], [1, 4000]], { w: 'noise', env: SWELL, g: 0.6 }), chip(0.05, 0.3, [[0, 1900], [1, 2300]], { duty: 0.125, env: SWELL, g: 0.2 })], { loud: 0.4 }), // prettier-ignore
+  fire: () => mix([chip(0, 0.8, [[0, 700], [0.2, 2400], [1, 900]], { w: 'noise', vib: [9, 2], env: FADE })], { loud: 0.6 }), // prettier-ignore
+  splat: () => mix([chip(0, 0.14, [[0, 2600], [1, 500]], { w: 'noise', env: FADE }), chip(0.02, 0.14, [[0, 380], [1, 90]], { w: TRI, env: DOWN })], { loud: 0.7 }), // prettier-ignore
+  squeak: () => mix([chip(0, 0.09, [[0, 1300], [1, 2300]], { duty: 0.5 }), chip(0.12, 0.09, [[0, 2200], [1, 1300]], { duty: 0.5, env: DOWN })], { loud: 0.45 }), // prettier-ignore
+  ufo: () => mix([chip(0, 1, [[0, 620], [1, 760]], { w: TRI, vib: [7, 3.5], env: SWELL })], { loud: 0.5, echo: [0.17, 0.3] }), // prettier-ignore
+  organ: () => mix([[45, 57, 60, 64], [44, 56, 59, 64]].flatMap((l, i) => l.map(n => chip(i * 0.4, i ? 0.7 : 0.38, note(n + 12), { duty: 0.5, env: DOWN, g: 0.6 }))), { loud: 0.75, echo: [0.18, 0.3] }), // prettier-ignore
+  suspense: () => mix([tune(0, [[45, 10], [48, 10], [46, 10], [51, 26]], { duty: 0.25 })], { loud: 0.65, echo: [0.2, 0.3] }), // prettier-ignore
+  waltz: () => mix([tune(0, [[76, 12], [79, 6], [83, 12], [81, 6], [79, 18]], { duty: 0.5 }), tune(0, [[52, 6], [64, 6], [64, 6], [50, 6], [62, 6], [62, 24]], { w: TRI })], { loud: 0.55 }), // prettier-ignore
+  riff: () => mix([tune(0, [[64, 6], [67, 6], [null, 3], [69, 6], [67, 3], [72, 14]], { duty: 0.25 }), tune(0, [[40, 9], [40, 6], [45, 9], [43, 14]], { w: TRI, g: 1.4 })], { loud: 0.6 }), // prettier-ignore
+  ditty: () => mix([tune(0, [[72, 9], [74, 5], [76, 9], [81, 5], [79, 14], [76, 5], [77, 9], [74, 5], [72, 9], [71, 5], [72, 30]], { w: TRI, vib: [6, 0.25], g: 1.2 }), tune(0, [48, 60, 53, 57, 55, 59, 48].map(n => [n, 14]), { duty: 0.125, g: 0.4 })], { loud: 0.6 }), // prettier-ignore
+  funk: () => mix([tune(0, [[41, 7], [null, 7], [41, 4], [44, 7], [46, 7], [null, 5], [41, 5], [51, 7], [48, 7], [null, 4], [46, 5], [41, 24]], { w: TRI, g: 1.6 }), ...[0, 0.47, 0.93, 1.4].map((t, i) => (i % 2 ? chip(t, 0.12, 3200, { w: 'noise', env: DOWN, g: 0.7 }) : chip(t, 0.12, [[0, 180], [1, 45]], { w: TRI, env: DOWN, g: 1.6 }))), chip(0.7, 0.07, note(75), { duty: 0.25, arp: [1, 1.2, 1.5] }), chip(1.17, 0.07, note(75), { duty: 0.25, arp: [1, 1.2, 1.5] })], { loud: 0.75 }), // prettier-ignore
+  techno: () => mix([...[0, 1, 2, 3, 4, 5].map(i => chip(i * 0.44, 0.13, [[0, 190], [1, 42]], { w: TRI, env: DOWN, g: 1.7 })), ...[0, 1, 2, 3, 4, 5].map(i => chip(i * 0.44 + 0.22, 0.05, 9000, { w: 'noise', env: DOWN, g: 0.4 })), ...[57, 57, 60, 57, 64, 57, 62, 60, 57, 57, 60, 57, 67, 64, 62, 60, 57, 57, 60, 57, 64, 69].map((n, i) => chip(i * 0.11, 0.09, note(n), { duty: 0.25, env: DOWN, g: 0.7 }))], { loud: 0.7 }), // prettier-ignore
+  surfrock: () => mix([tune(0, [[64, 5], [64, 5], [67, 5], [67, 5], [71, 5], [71, 5], [74, 5], [74, 5], [73, 5], [73, 5], [69, 5], [69, 5], [71, 28]], { duty: 0.125, vib: [9, 0.3] }), tune(0, [[40, 10], [47, 10], [43, 10], [47, 10], [45, 10], [45, 10], [40, 28]], { w: TRI, g: 1.4 })], { loud: 0.65, echo: [0.14, 0.3] }), // prettier-ignore
+  moo: () => mix([chip(0, 0.9, [[0, 150], [0.2, 185], [0.7, 175], [1, 120]], { duty: 0.25, vib: [5, 0.3], env: SWELL })], { loud: 0.6 }), // prettier-ignore
+  baa: () => mix([chip(0, 0.6, [[0, 360], [0.2, 420], [1, 350]], { duty: 0.125, vib: [9, 1.2], env: DOWN })], { loud: 0.5 }), // prettier-ignore
+  lullaby: () => mix([tune(0, [[79, 12], [76, 12], [74, 12], [72, 26]], { w: TRI })], { loud: 0.45, echo: [0.2, 0.35] }), // prettier-ignore
+  strings: () => mix([chip(0, 0.5, note(69), { duty: 0.5, vib: [6, 0.4], env: SWELL }), chip(0.42, 0.5, note(68), { duty: 0.5, vib: [6, 0.4], env: SWELL }), chip(0.84, 0.9, note(64), { duty: 0.5, vib: [6, 0.4], env: SWELL })], { loud: 0.5, echo: [0.17, 0.25] }), // prettier-ignore
+  heroic: () => mix([tune(0, [[67, 8], [64, 5], [69, 8], [71, 5], [76, 33]], { duty: 0.25 }), tune(0, [[48, 16], [55, 13], [60, 30]], { w: TRI, g: 1.2 })], { loud: 0.7, echo: [0.15, 0.2] }), // prettier-ignore
+  west: () => mix([tune(0, [[76, 10], [83, 5], [81, 5], [78, 10], [71, 26]], { w: TRI, vib: [6, 0.3] })], { loud: 0.55, echo: [0.24, 0.45] }), // prettier-ignore
+  bleeps: () => mix([tune(0, [[72, 4], [79, 4], [76, 4], [84, 8]], { duty: 0.5 })], { loud: 0.45 }), // prettier-ignore
+  lose: () => mix([tune(0, [[71, 7], [67, 7], [64, 7], [59, 20]], { duty: 0.5 })], { loud: 0.55 }), // prettier-ignore
+  aww: () => mix([tune(0, [[62, 14], [61, 14], [60, 14]], { duty: 0.25, vib: [5, 0.2] }), chip(0.7, 0.7, [[0, note(59)], [1, note(56)]], { duty: 0.25, vib: [7, 0.8], env: DOWN })], { loud: 0.55 }), // prettier-ignore
+  slurp: () => mix([chip(0, 0.4, [[0, 900], [0.8, 3800], [1, 5200]], { w: 'noise', arp: [1, 0.6], env: SWELL })], { loud: 0.45 }), // prettier-ignore
+  scrape: () => mix([chip(0, 0.4, [[0, 900], [0.5, 1500], [1, 800]], { w: 'metal', arp: [1, 0.8], env: SWELL })], { loud: 0.4 }), // prettier-ignore
+  buzz: () => mix([chip(0, 0.45, [[0, 190], [0.5, 230], [1, 175]], { duty: 0.125, vib: [22, 0.7], env: SWELL })], { loud: 0.4 }), // prettier-ignore
+  horn: () => mix([chip(0, 0.16, 392, { duty: 0.25 }), chip(0, 0.16, 494, { duty: 0.25 }), chip(0.22, 0.3, 392, { duty: 0.25, env: DOWN }), chip(0.22, 0.3, 494, { duty: 0.25, env: DOWN })], { loud: 0.65 }), // prettier-ignore
 };
 
 /* ---- playing them ---- */
-const GAP = 6000, // quiet after a sound they made by themselves
-  REST = 40000, // and before the same animation is heard again
-  LATE = 300,
-  IDLE = 15000,
+const GAP = 2500, // quiet after a sound they made by themselves
+  REST = 15000, // and before the same animation is heard again
+  LATE = 1500, // a sound that couldn't start for this long is no longer about anything
+  IDLE = 60000,
+  ROUNDS = 3, // how often you hear what goes round and round, when you asked for it
+  VOICES = 3,
   FULL = 0.8;
 export const gainOf = volume => FULL * (clamp(volume, 0, MAX_VOLUME) / MAX_VOLUME) ** 1.6;
-/* the sounds of the frames from..to of an animation that just went by. One that goes round and round is heard once. */
-export function cuesIn(pack, id, from, to) {
-  const cues = pack.sounds?.cues[id];
+/* The sounds of the frames from..to of an animation that just went by. One that goes round and round is heard once, or as
+   many rounds as you say. asked: with the ones that are only there when you asked for this animation */
+export function cuesIn(pack, id, from, to, { rounds = 1, asked = false } = {}) {
+  const cues = pack.sounds?.cues[id] || (asked && pack.sounds?.soft?.[id]);
   if (!cues) return [];
   const a = pack.intro(id),
     len = pack.total(id) - a - pack.outro(id),
+    end = a + len * (pack.anims[id].once ? 1 : rounds),
     out = [];
-  for (let f = Math.max(a, from); f <= to && f < a + len; f++) if (cues[f - a]) out.push(cues[f - a]);
+  for (let f = Math.max(a, from); f <= to && f < end; f++) if (cues[(f - a) % len]) out.push(cues[(f - a) % len]);
   return out;
 }
 export const recipe = (pack, name) => pack.sounds?.make?.[name] || SHARED[name];
@@ -190,7 +253,9 @@ export class Sounds {
     world,
     { Context = globalThis.AudioContext || globalThis.webkitAudioContext, time = () => performance.now() } = {},
   ) {
-    Object.assign(this, { world, Context, time, ready: new Map(), rests: new Map(), free: 0, turn: null, now: null, out: null });
+    Object.assign(this, { world, Context, time, ready: new Map(), rests: new Map(), free: 0, turn: null, out: null });
+    this.voices = [];
+    this.pressed = -Infinity;
   }
   get on() {
     return !!this.Context && this.world.settings.sound && this.world.settings.volume > 0;
@@ -206,102 +271,162 @@ export class Sounds {
     this.rests.clear();
   }
   touch(e) {
-    if (e?.isTrusted !== false) this.touched = true;
+    if (e?.isTrusted === false) return;
+    this.touched = true;
+    if (e && e.type !== 'keydown') this.pressed = this.time();
+    if (this.on) this.wake(); // it takes a moment, so it starts before there is something to hear
   }
-  /* silent whenever they are quiet, while you type, and when you are in another window */
-  get quiet() {
-    return this.world.calm() || document.hidden || !document.hasFocus();
+  /* did you click something just now? What begins right after that is what you wanted */
+  get clicked() {
+    return this.time() - this.pressed < 250;
+  }
+  /* silent whenever they are quiet, while you type, and when you are in another window. What you asked for you still hear
+     when you go to another window, as long as the page is there to be seen */
+  quiet(pet) {
+    return this.world.calm(pet?.answers) || document.hidden || !(document.hasFocus() || pet?.answers);
   }
   /* frames of what a mascot is doing went by; after a hiccup of the page only the last few count */
   frames(pet, from, to) {
     if (!this.on) return;
-    for (const name of cuesIn(pet.pack, pet.player.id, Math.max(from, to - 4), to)) this.cue(pet, name);
+    const { player } = pet,
+      asked = !!pet.wanted,
+      rounds = asked ? Math.min(ROUNDS, player.cycles || 1) : 1;
+    for (const name of cuesIn(pet.pack, player.id, Math.max(from, to - 4), to, { rounds, asked })) this.cue(pet, name);
   }
-  /* One sound at a time, for all of them together. What an animation has begun it may finish; everything else they do by
-     themselves waits until it has been quiet for a while. What you did to one of them it answers at once. */
+  /* What somebody has begun, a whole story with all its animations, it may finish; everything else they do by themselves
+     waits until it has been quiet for a while. What you did to one of them it answers at once. */
   cue(pet, name) {
-    if (!this.may || this.quiet) return;
+    if (!this.may || this.quiet(pet)) return;
     const t = this.time(),
       { player } = pet,
-      turn = `${pet.id} ${player.t0}`,
+      lead = pet.cast || pet,
+      story = lead.busy === 'secret' || lead.busy === 'group',
+      turn = story ? `${lead.id} story ${lead.run}` : `${pet.id} ${player.t0}`,
       what = `${pet.id} ${player.id}`;
     if (this.turn !== turn) {
       if (!pet.answers && (t < this.free || t < (this.rests.get(what) || 0))) return;
+      if (!pet.answers) this.hush(); // the one before has had its time
       this.turn = turn;
       this.rests.set(what, t + REST);
     }
     const s = this.play(pet.pack, name, this.side(pet));
-    if (s) this.free = t + s * 1000 + GAP;
+    if (s) this.free = Math.max(this.free, t + s * 1000 + GAP);
+  }
+  /* a little one opens its mouth: each has a pitch of its own, and when several do they answer one after another */
+  small(l) {
+    const t = this.time(),
+      { pack } = l.pet,
+      name = pack.sounds?.little;
+    if (!name || !this.on || !this.may || this.quiet(l.pet)) return;
+    const at = Math.max(t, this.chatter || 0);
+    if (at - t > 600) return; // that is a choir already
+    this.chatter = at + 150;
+    const say = () =>
+      this.on && !this.quiet(l.pet) && this.play(pack, name, this.side(l), { pitch: 0.88 + (l.look % 5) * 0.09, loud: 0.8 });
+    if (at > t) setTimeout(say, at - t);
+    else say();
   }
   side(pet) {
     const w = this.world.layer?.clientWidth;
     return w ? clamp((pet.x / w) * 2 - 1, -1, 1) * 0.5 : 0;
   }
   /* gives how long it lasts, in seconds */
-  play(pack, name, side = 0) {
+  play(pack, name, side = 0, { pitch = 1, loud = 1 } = {}) {
     const x = this.samples(pack, name),
-      c = x && this.context();
+      c = x && this.wake();
     if (!c) return 0;
-    this.stop();
+    while (this.voices.length >= VOICES) this.fade(this.voices.shift());
     const from = c.createBufferSource(),
       gain = c.createGain(),
       pan = c.createStereoPanner?.(),
-      asked = this.time();
+      voice = { from, gain, c };
     from.buffer = x;
-    from.playbackRate.value = 0.96 + Math.random() * 0.08; // never twice exactly the same
-    gain.gain.value = gainOf(this.world.settings.volume);
+    from.playbackRate.value = pitch * (0.96 + Math.random() * 0.08); // never twice exactly the same
+    gain.gain.value = (loud * gainOf(this.world.settings.volume)) / (1 + this.voices.length * 0.5);
     if (pan) pan.pan.value = side;
     from.connect(gain);
     (pan ? gain.connect(pan) : gain).connect(c.destination);
-    this.now = { from, gain };
-    const long = x.duration / from.playbackRate.value;
-    if (c.state === 'running') from.start();
-    else
-      c.resume().then(
-        () => this.time() - asked < LATE && this.now?.from === from && from.start(),
-        () => {},
-      );
-    clearTimeout(this.nap);
-    this.nap = setTimeout(() => c.suspend?.().catch(() => {}), long * 1000 + IDLE); // nothing keeps the speakers awake
-    return long;
+    this.voices.push(voice);
+    from.onended = () => (this.voices = this.voices.filter(v => v !== voice));
+    from.start(); // when the speakers are still waking up it begins as soon as they are there
+    voice.late = c.state !== 'running' && setTimeout(() => c.state !== 'running' && this.lost(c), LATE);
+    return x.duration / from.playbackRate.value;
   }
-  /* the one that is playing goes, without a click */
-  stop() {
-    const s = this.now,
-      c = this.out;
-    this.now = null;
-    if (!s || !c) return;
-    s.gain.gain.setTargetAtTime(0, c.currentTime, 0.02);
-    try {
-      s.from.stop(c.currentTime + 0.12);
-    } catch {
-      /* it never started */
+  /* The speakers sleep when nothing has been heard for a while. A browser can take a good part of a second to wake them,
+     Firefox on Windows for one, so this is called as early as possible. */
+  wake() {
+    if (!this.may) return null;
+    const t = this.time();
+    let c = this.out;
+    /* they say they are running, but their clock has stopped: unplugged, or the computer was asleep */
+    if (c?.state === 'running' && this.seen && t - this.seen.t > 1000) {
+      if (c.currentTime <= this.seen.at) {
+        this.lost(c);
+        c = null;
+      } else this.seen = { t, at: c.currentTime };
     }
-  }
-  context() {
-    if (!this.out && this.may)
+    if (!c)
       try {
-        this.out = new this.Context();
+        c = this.out = new this.Context();
       } catch {
         this.Context = null; // no speakers here
+        return null;
       }
-    return this.out;
+    if (c.state !== 'running' || this.napping) {
+      this.napping = false;
+      this.seen = null;
+      c.resume().then(
+        () => c === this.out && !this.napping && (this.seen = { t: this.time(), at: c.currentTime }),
+        () => {},
+      );
+    } else this.seen ||= { t, at: c.currentTime };
+    clearTimeout(this.nap);
+    this.nap = setTimeout(() => {
+      this.napping = true;
+      this.seen = null;
+      c.suspend?.().catch(() => {});
+    }, IDLE); // nothing keeps the speakers awake for ever
+    return c;
+  }
+  /* these speakers don't answer any more: the next sound gets new ones */
+  lost(c) {
+    if (c !== this.out) return;
+    clearTimeout(this.nap);
+    this.voices = [];
+    this.out = this.seen = null;
+    this.napping = false;
+    c.close?.().catch(() => {});
+  }
+  /* without a click */
+  fade({ from, gain, c, late }) {
+    clearTimeout(late);
+    gain.gain.setTargetAtTime(0, c.currentTime, 0.02);
+    from.stop(c.currentTime + 0.12);
+  }
+  hush() {
+    for (const v of this.voices.splice(0)) this.fade(v);
   }
   samples(pack, name) {
     const k = `${pack.id} ${name}`,
       make = recipe(pack, name);
-    if (!this.ready.has(k) && make && this.context()) {
+    if (!this.ready.has(k) && make) {
+      const c = this.wake();
+      if (!c) return null;
       const x = make(KIT),
-        b = this.out.createBuffer(1, x.length, RATE);
+        b = c.createBuffer(1, x.length, RATE);
       b.copyToChannel(x, 0);
       this.ready.set(k, b);
     }
     return this.ready.get(k);
   }
-  /* an animation begins: its sounds are worked out before they are due */
-  prepare(pack, id) {
-    if (!this.on || !this.may || this.quiet) return;
-    const l = [...new Set(Object.values(pack.sounds?.cues[id] || {}))].filter(n => !this.ready.has(`${pack.id} ${n}`));
+  /* an animation begins: its sounds are worked out, and the speakers woken, before they are due */
+  prepare(pet, id) {
+    const { pack } = pet;
+    if (!this.on || !this.may || this.quiet(pet)) return;
+    const cues = pack.sounds?.cues[id] || (pet.wanted && pack.sounds?.soft?.[id]);
+    if (!cues) return;
+    this.wake();
+    const l = [...new Set(Object.values(cues))].filter(n => !this.ready.has(`${pack.id} ${n}`));
     if (!l.length) return;
     const later = globalThis.requestIdleCallback || (fn => setTimeout(fn, 30)),
       next = () => {
@@ -317,19 +442,22 @@ export class Sounds {
     clearTimeout(this.soon);
     if (!this.on) return;
     this.touch();
-    this.context();
     this.soon = setTimeout(() => {
       const pack = (one(this.world.pets.filter(p => p.pack.sounds)) || {}).pack || this.world.packs.find(p => p.sounds);
-      if (this.on && pack) this.play(pack, pack.sounds.hello);
+      if (!this.on || !pack) return;
+      this.hush();
+      this.play(pack, pack.sounds.hello);
     }, 150);
   }
   /* switched off: nothing of it stays behind */
   close() {
     clearTimeout(this.nap);
     clearTimeout(this.soon);
-    this.stop();
+    for (const v of this.voices) clearTimeout(v.late);
+    this.hush();
     this.out?.close?.().catch(() => {});
-    this.out = null;
+    this.out = this.seen = null;
+    this.napping = false;
     this.ready.clear();
   }
 }

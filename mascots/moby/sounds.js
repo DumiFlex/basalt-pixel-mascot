@@ -7,7 +7,9 @@
   const meal = { 13: 'gulp', 26: 'munch', 38: 'munch' };
   PIXEL_MASCOTS.moby.sounds = {
     hello: 'song',
+    little: 'calf',
     make: {
+      calf: k => k.mix([sing(k, 0, .14, [[0, 587], [1, 880]], { vib: [0, 0] }), sing(k, .16, .2, [[0, 784], [1, 659]], { vib: [0, 0] })], { loud: .55, echo: [.12, .2] }),
       song: k => k.mix([sing(k, 0, .7, [[0, 147], [.55, 196], [1, 330]]), sing(k, .62, 1, [[0, 330], [.2, 370], [.7, 220], [1, 147]])], { echo: FAR }),
       call: k => k.mix([sing(k, 0, .45, [[0, 196], [1, 392]]), sing(k, .5, .35, [[0, 294], [1, 440]])], { echo: FAR }),
       happy: k => k.mix([sing(k, 0, .15, [[0, 294], [1, 392]]), sing(k, .17, .15, [[0, 330], [1, 494]]), sing(k, .34, .34, [[0, 392], [.6, 659], [1, 587]])], { loud: .9, echo: [.16, .3] }),
@@ -29,11 +31,32 @@
     cues: {
       song: { 6: 'song', 50: 'song' }, spout: { 13: 'spout' }, horn: { 9: 'horn' }, bubbles: again([8, 24, 40], 'bubbles'), slap: again([9, 20, 31], 'slap'), shower: { 4: 'spout' }, sonar: { 3: 'sonar' }, coin: { 6: 'puff', 40: 'coin' },
       wave: { 2: 'hm' }, ask: { 4: 'hm' }, hearts: { 4: 'hm' }, nuzzle: { 6: 'hm' }, ruffle: { 3: 'giggle', 24: 'giggle' }, squirt: { 12: 'puff', 32: 'giggle' }, knock: again([6, 14, 22], 'knock'), call: { 3: 'call' }, thanks: { 6: 'happy' },
-      party: { 7: 'happy', 30: 'thump' }, dance: { 1: 'happy' }, proud: { 3: 'fanfare' }, heropose: { 6: 'fanfare' }, smash: { 30: 'thump' }, tantrum: { 1: 'sad', 20: 'puff' }, dizzy: { 2: 'sad' }, sulk: { 4: 'sad' }, faint: { 4: 'yelp', 22: 'thump' },
+      party: { 7: 'happy', 30: 'thump' }, dance: { 1: 'happy' }, proud: { 3: 'fanfare' }, heropose: { 6: 'fanfare' }, smash: { 8: 'hm', 28: 'boom', 34: 'crumble' }, tantrum: { 1: 'sad', 20: 'puff' }, dizzy: { 2: 'sad' }, sulk: { 4: 'sad' }, faint: { 4: 'yelp', 22: 'thump' },
       yawn: { 5: 'yawn' }, banana: { 6: 'hm' }, sneeze: { 13: 'sneeze' }, gulp: again([11, 35], 'gulp'), wake: { 4: 'yelp', 17: 'thump' }, stretch: { 10: 'yawn' }, drink: { 16: 'gulp', 36: 'gulp', 61: 'puff' }, tummy: { 8: 'tummy' }, full: { 6: 'hm' },
       ...Object.fromEntries(['eat', 'eat-krill', 'eat-kelp', 'eat-fish', 'eat-sushi', 'eat-cone'].map(a => [a, meal])),
-      drag: { 1: 'yelp' }, shaken: { 1: 'yelp' }, woozy: { 13: 'bubbles' }, fall: { 1: 'yelp' }, land: { 0: 'thump' }, scared: { 1: 'yelp' }, down: { 1: 'yelp', 16: 'thump' }, slip: { 1: 'yelp' }, diving: { 5: 'whoosh' }, takeoff: { 6: 'whoosh' }, touchdown: { 10: 'thump' }, jump: { 3: 'hop' }, grow: { 6: 'levelup' },
-      ball: { 20: 'knock' }, balloon: { 100: 'pop' },
+      drag: { 1: 'yelp' }, shaken: { 1: 'yelp' }, woozy: { 13: 'bubbles' }, fall: { 1: 'yelp' }, land: { 0: 'thump' }, scared: { 1: 'yelp' }, down: { 1: 'yelp', 16: 'thump' }, slip: { 1: 'yelp', 15: 'thump' }, diving: { 5: 'whoosh' }, takeoff: { 6: 'whoosh' }, touchdown: { 10: 'thump' }, jump: { 3: 'hop' }, grow: { 6: 'levelup' },
+      ball: { 20: 'knock' }, balloon: { 10: 'squeak', 60: 'squeak', 100: 'pop', 116: 'thump' },
+      itch: { 9: 'slap', 24: 'slap', 61: 'hm' }, crab: { 22: 'tick', 70: 'giggle', 99: 'tick' }, load: { 13: 'bubbles', 34: 'puff' }, sink: { 8: 'bubbles', 77: 'bubbles' }, give: { 13: 'puff', 31: 'thump' }, take: { 11: 'gulp' },
+      hungry: { 22: 'tummy', 87: 'sad' }, beg: { 9: 'clang', 25: 'hm', 77: 'sad' }, wilt: { 8: 'squeak', 20: 'sad', 93: 'puff' }, snore: { 9: 'snore', 57: 'snore', 95: 'puff' },
+      duck: { 10: 'squeak', 32: 'waves', 57: 'squeak', 81: 'giggle' }, boat: { 10: 'waves', 32: 'horn', 73: 'splash', 88: 'giggle' }, listen: { 14: 'waves', 61: 'waves', 87: 'happy' }, starry: { 32: 'twinkle', 61: 'hm', 90: 'twinkle' },
+      anchored: { 21: 'clang', 42: 'splash', 58: 'thump' }, rainy: { 24: 'spout', 40: 'drip', 61: 'song' }, crew: { 8: 'call', 28: 'calf' }, teach: { 7: 'spout', 29: 'puff', 42: 'puff', 51: 'puff' },
+      dick: { 20: 'waves', 64: 'creak', 73: 'slap', 89: 'boom', 101: 'splash' }, ship: { 18: 'gulp', 34: 'creak', 64: 'clang', 90: 'horn' }, jonah: { 11: 'knock', 48: 'yelp', 77: 'hm', 100: 'pop' },
+      petunia: { 4: 'wind', 11: 'yelp', 24: 'slide', 93: 'boom', 113: 'aww' }, leap: { 24: 'spout', 38: 'heroic', 74: 'splash', 90: 'happy' }, birds: { 30: 'squeak', 59: 'squeak', 87: 'creak', 95: 'yelp', 119: 'thump' },
+      rainbow: { 20: 'spout', 40: 'twinkle', 68: 'riff', 96: 'happy' }, caught: { 32: 'happy', 50: 'hm', 62: 'splash', 76: 'giggle' }, orchestra: { 8: 'strings', 51: 'horn', 99: 'fanfare' },
+      containers: { 15: 'clang', 30: 'clang', 49: 'thump', 71: 'creak', 116: 'crumble', 124: 'yelp' }, blocks: { 8: 'bleeps', 60: 'thump', 90: 'thump', 116: 'thump', 123: 'levelup' },
+      kaiju: { 10: 'thump', 26: 'thump', 37: 'horn', 56: 'crumble', 96: 'laser', 130: 'boom' }, fluent: { 15: 'song', 75: 'hm', 95: 'song', 129: 'giggle' }, letter: { 15: 'boing', 31: 'squeak', 70: 'boing', 113: 'pop', 125: 'thump' },
+      crane: { 15: 'wind', 73: 'yelp', 80: 'whoosh', 84: 'slap', 122: 'thump' }, busstop: { 26: 'drip', 60: 'drip', 79: 'engine', 98: 'creak', 108: 'hm' }, noodle: { 10: 'strings', 46: 'slurp', 71: 'slurp', 98: 'giggle' },
+      dune: { 2: 'wind', 60: 'drum', 86: 'crumble', 124: 'horn', 184: 'thump' }, 'steal-magic': { 18: 'drum', 60: 'pop', 107: 'twinkle', 120: 'happy' }, 'steal-ballet': { 8: 'waltz', 60: 'waltz', 114: 'thump', 122: 'giggle' },
+      'steal-bow': { 10: 'waves', 29: 'heroic', 53: 'creak', 97: 'yelp', 103: 'splash' }, 'steal-chomp': { 10: 'bubbles', 30: 'bubbles', 54: 'bubbles', 68: 'bubbles', 74: 'gulp', 102: 'happy' },
+      frozen: { 13: 'spout', 26: 'ice', 73: 'sad', 83: 'crack', 103: 'crumble' }, snowwhale: { 12: 'snow', 30: 'snow', 50: 'thump', 90: 'happy' }, skate: { 2: 'ice', 26: 'ice' }, off: { 1: 'yawn', 32: 'thump' },
+      getup: { 5: 'hm', 19: 'slap', 37: 'happy' },
+    },
+    /* what he does all day: only heard when you asked to see it */
+    soft: {
+      idle: { 15: 'hm' }, sway: { 22: 'slap', 63: 'slap' }, stare: { 22: 'hm' }, think: { 14: 'bubbles' }, ponder: { 19: 'bubbles', 46: 'hm' }, pace: { 9: 'slap', 25: 'slap', 41: 'slap' }, work: { 3: 'keys', 24: 'keys' },
+      rush: { 12: 'keys', 24: 'keys', 36: 'keys' }, scribe: { 15: 'scribble', 32: 'scribble' }, read: { 18: 'page', 33: 'hm' }, dig: { 18: 'clang', 59: 'clang' }, sleep: { 27: 'snore', 75: 'snore' },
+      walk: { 8: 'step', 24: 'step', 40: 'step' }, run: { 2: 'waves', 31: 'waves' }, flee: { 2: 'splash', 26: 'splash' }, sneak: { 13: 'slide' }, fly: { 9: 'whoosh', 33: 'whoosh' }, roll: { 7: 'thump', 40: 'thump' }, roof: { 22: 'hm' },
+      peek: { 19: 'hm' }, carry: { 8: 'step', 24: 'step', 40: 'step' },
     },
   };
 }

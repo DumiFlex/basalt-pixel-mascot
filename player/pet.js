@@ -53,7 +53,7 @@ export class Pet {
     this.more.tabIndex = -1; // the keyboard opens the panel from the mascot itself
     el('i', '', this.more).textContent = '\u22ef';
     this.player = new Animator(pack, this.canvas, () => world.still);
-    this.player.begun = () => world.sounds.prepare(pack, this.player.id);
+    this.player.begun = () => world.sounds.prepare(this, this.player.id);
     this.player.heard = (from, to) => world.sounds.frames(this, from, to);
     this.nextAt = now() + 4000;
     this.dressUp();
@@ -186,10 +186,14 @@ export class Pet {
     this.own.at = b > a ? clamp((this.x - a) / (b - a), 0, 1) : 0;
     this.world.store();
   }
+  /* did you ask for what it is doing, or for the scene it is in? */
+  get wanted() {
+    return this.asked || !!this.cast?.asked;
+  }
   /* is this because of something you did just now? */
   get answers() {
     return (
-      this.asked || !!this.held || ['tap', 'drop'].includes(this.busy) || this.pack.foods.some(f => f.eat === this.player.id)
+      this.wanted || !!this.held || ['tap', 'drop'].includes(this.busy) || this.pack.foods.some(f => f.eat === this.player.id)
     );
   }
   /* ---- one thing at a time: a new wish ends the old one ----
@@ -203,7 +207,7 @@ export class Pet {
     this.scene?.close();
     this.scene = null;
     this.busy = busy;
-    this.asked = false; // whether you pressed a button for this
+    this.asked = this.world.sounds.clicked; // whether you pressed something for this
     this.clumsy = undefined; // sure to slip, or sure not to
     this.cast = null; // the scene for several it takes part in
     this.item = null;
@@ -226,6 +230,7 @@ export class Pet {
     this.scene = null;
     await this.recover();
     this.busy = '';
+    this.asked = false;
     this.nextAt = now() + PAUSE[this.world.settings.wander] * (0.6 + Math.random() * 0.9);
     if (this.status !== 'idle' && busy !== 'work') this.go(() => this.work(), 'work');
     else this.rest();
@@ -1027,7 +1032,7 @@ export class Pet {
       clearTimeout(soon);
       if (!s.byHand) found();
     }, 'secret');
-    this.asked = !!id && !turn;
+    this.asked ||= !!id;
   }
   /* one of the things you can ask it for */
   special(id) {

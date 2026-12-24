@@ -207,8 +207,9 @@ export class World {
     const s = this.settings;
     return s.quiet !== 'off' ? s.quiet : inQuietHours(s, new Date()) ? 'peek' : 'off';
   }
-  calm() {
-    return this.mode() !== 'off' || (this.settings.quietTyping && now() - this.typed < 2500);
+  /* asked: you clicked something, so you are done typing */
+  calm(asked) {
+    return this.mode() !== 'off' || (!asked && this.settings.quietTyping && now() - this.typed < 2500);
   }
   /* ---- places, measured once per screen frame ---- */
   surfaces() {

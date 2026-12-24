@@ -14,7 +14,18 @@
   const again = (l, what) => Object.fromEntries(l.map(f => [f, what]));
   PIXEL_MASCOTS.gus.sounds = {
     hello: 'honk',
+    little: 'gosling',
     make: {
+      breath: k => k.mix([k.chip(0, .7, [[0, 700], [.6, 1500], [1, 1300]], { w: 'noise', env: k.SWELL }), k.chip(.85, .8, [[0, 1100], [1, 420]], { w: 'noise', env: k.SWELL })], { loud: .5, echo: [.05, .4] }),
+      /* his dance number: a tune of our own the way they sounded in 1987, with a bass that jumps octaves and a drum on every beat */
+      dancepop: k => k.mix([
+        ...k.tune(0, [[69, 16], [72, 8], [76, 16], [74, 8], [72, 16], [77, 16], [76, 8], [72, 16], [69, 24], [67, 8], [72, 16], [76, 8], [79, 24], [null, 8], [74, 16], [71, 8], [74, 16], [79, 24], [84, 36]], { duty: .25, vib: [6, .12], g: 1.1 }),
+        ...k.tune(0, [...[45, 41, 48, 43].flatMap(n => Array.from({ length: 8 }, (_, i) => [n + (i % 2 ? 12 : 0), 8])), [48, 36]], { w: k.TRI, g: 1.3 }),
+        ...[[57, [0, 3, 7]], [53, [0, 4, 7]], [60, [0, 4, 7]], [55, [0, 4, 7]]].flatMap(([n, c], i) => [16, 40].map(f => k.chip((i * 64 + f) / 60, .1, 440 * 2 ** ((n + 3) / 12), { duty: .125, arp: c.map(s => 2 ** (s / 12)), g: .5, env: k.DOWN }))),
+        ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(b => k.chip(b * 32 / 60, .11, [[0, 170], [1, 45]], { w: k.TRI, g: 1.6, env: k.DOWN })),
+        ...[1, 3, 5, 7].map(b => k.chip(b * 32 / 60, .13, 3600, { w: 'noise', g: .7, env: k.DOWN })),
+        ...[0, 1, 2, 3, 4, 5, 6, 7].map(b => k.chip((b * 32 + 16) / 60, .04, 9000, { w: 'noise', g: .3, env: k.DOWN })),
+      ], { loud: .7 }),
       honk: k => k.mix(say(k, 0, .36, 294, 494), { echo: [.13, .22] }),
       glad: k => k.mix([say(k, 0, .15, 349, 554), say(k, .19, .15, 370, 587), say(k, .38, .27, 392, 698)], { echo: [.11, .2] }),
       cross: k => k.mix([say(k, 0, .3, 262, 415, { rasp: .84 }), k.chip(0, .3, 3400, { w: 'noise', g: .3, env: k.DOWN })]),
@@ -43,6 +54,29 @@
       wake: { 4: 'yelp' }, scared: { 1: 'yelp' }, ko: { 3: 'yelp', 21: 'thump' }, faint: { 4: 'yelp', 16: 'thump' }, slip: { 1: 'yelp', 38: 'thump' },
       takeoff: { 2: 'flap', 16: 'honk' }, touchdown: { 1: 'flap', 16: 'thump' }, jump: { 3: 'hop' }, leap: { 3: 'hop' },
       ball: { 15: 'knock', 51: 'knock', 74: 'glad' }, coin: { 40: 'coin' }, grow: { 6: 'levelup' }, scream: { 44: 'wail' },
+      preen: { 9: 'rustle', 40: 'rustle', 60: 'rustle' }, butterfly: { 12: 'twinkle', 49: 'snap' }, nest: { 5: 'rustle', 54: 'rustle', 91: 'thump' }, ask: { 5: 'mutter' }, mine: { 6: 'snap', 30: 'snap' }, dizzy: { 3: 'cross' },
+      sulk: { 4: 'mutter' }, stretch: { 8: 'yawn', 39: 'flap' }, give: { 11: 'mutter', 31: 'thump' }, take: { 14: 'snap' }, hungry: { 26: 'mutter', 50: 'tummy' }, wilt: { 7: 'mutter', 13: 'thump', 96: 'honk' },
+      beg: { 3: 'clang', 18: 'clang', 24: 'honk', 44: 'clang' }, full: { 45: 'mutter' }, crew: { 1: 'gosling', 8: 'honk', 20: 'gosling' }, teach: { 4: 'honk', 20: 'gosling', 30: 'gosling', 40: 'gosling' },
+      window: { 4: 'scrape', 34: 'creak', 63: 'thump', 89: 'glad' }, boots: { 8: 'hiss', 15: 'snap', 41: 'thump', 57: 'glad' }, golden: { 8: 'mutter', 25: 'pop', 32: 'twinkle', 42: 'fanfare' },
+      crate: { 7: 'rustle', 17: 'thump', 76: 'pop', 97: 'honk' }, ballet: { 10: 'waltz', 86: 'glad' }, wingman: { 20: 'engine', 59: 'whoosh', 72: 'whoosh', 102: 'glad' },
+      sling: { 17: 'creak', 38: 'boing', 45: 'yelp', 76: 'boom', 82: 'crumble' }, mirror: { 9: 'mutter', 41: 'twinkle', 96: 'honk' }, knife: { 5: 'suspense', 15: 'saber', 98: 'hiss' }, reeds: { 1: 'rustle', 35: 'glad', 68: 'rustle' },
+      flake: { 13: 'twinkle', 42: 'snap' }, snowgoose: { 13: 'snow', 31: 'snow', 37: 'thump', 102: 'honk' }, skate: { 2: 'ice', 32: 'ice' }, off: { 7: 'yawn', 30: 'thump' }, getup: { 19: 'mutter', 26: 'flap' },
+      selfie: { 7: 'rustle', 26: 'honk', 50: 'camera', 69: 'glad' }, chase: { 8: 'honk', 20: 'flap', 32: 'honk' }, father: { 10: 'saber', 31: 'breath', 60: 'honk', 88: 'wail', 131: 'breath' },
+      nils: { 8: 'mutter', 38: 'flap', 50: 'whoosh', 118: 'glad', 141: 'thump' }, roll: { 14: 'dancepop', 97: 'honk' }, door: { 26: 'knock', 40: 'knock', 52: 'crack', 71: 'blare', 113: 'creak' },
+      crane: { 8: 'wind', 70: 'yelp', 74: 'whoosh', 77: 'crack', 88: 'thump' }, ring: { 22: 'twinkle', 38: 'yelp', 66: 'hiss', 82: 'mutter', 123: 'clink', 138: 'yelp' }, flappy: { 6: 'flap', 30: 'flap', 37: 'coin', 55: 'flap', 61: 'coin', 91: 'clang', 97: 'lose', 118: 'thump' },
+      singin: { 28: 'ditty', 84: 'splash', 100: 'splash', 116: 'splash', 140: 'glad' }, road: { 15: 'whistle', 30: 'engine', 58: 'horn', 66: 'honk', 90: 'gosling', 110: 'gosling', 153: 'mutter' },
+      kong: { 5: 'thump', 30: 'buzz', 38: 'drum', 62: 'buzz', 85: 'blare', 89: 'snap', 113: 'whoosh', 136: 'boom' }, 'steal-sword': { 30: 'snap', 37: 'saber', 75: 'fanfare', 102: 'honk' },
+      'steal-magic': { 18: 'rustle', 43: 'pop', 61: 'rustle', 90: 'drum', 102: 'gosling', 106: 'twinkle' }, 'steal-opera': { 10: 'mutter', 30: 'organ', 70: 'wail', 115: 'clink' },
+      'steal-zen': { 6: 'gong', 47: 'mutter', 66: 'buzz', 79: 'snap', 110: 'thump', 118: 'glad' },
+    },
+    /* what he does all day: only heard when you asked to see it */
+    soft: {
+      flee: { 4: 'step', 16: 'step', 28: 'step', 40: 'step' },
+      idle: { 13: 'mutter' }, sway: { 50: 'rustle' }, stare: { 26: 'mutter' }, load: { 3: 'flap', 15: 'flap', 27: 'flap', 39: 'flap' }, think: { 11: 'mutter' }, pace: { 9: 'step', 25: 'step', 41: 'step', 57: 'step', 73: 'step' },
+      ponder: { 3: 'tick', 15: 'tick', 27: 'tick', 39: 'tick' }, work: { 12: 'knock', 24: 'knock', 36: 'knock' }, rush: { 4: 'knock', 10: 'knock', 22: 'knock', 34: 'knock', 44: 'knock' }, scribe: { 5: 'scribble', 31: 'scribble' },
+      read: { 16: 'page', 33: 'mutter' }, dig: { 5: 'rustle', 28: 'rustle', 53: 'rustle', 76: 'rustle' }, sleep: { 11: 'snore', 59: 'snore' }, oneleg: { 23: 'snore' }, walk: { 8: 'step', 20: 'step', 32: 'step', 44: 'step' },
+      run: { 5: 'step', 17: 'step', 29: 'step', 41: 'step' }, sneak: { 11: 'step', 35: 'step' }, fly: { 1: 'flap', 25: 'flap' }, glide: { 5: 'wind' }, roof: { 26: 'mutter' }, peek: { 15: 'mutter' },
+      carry: { 2: 'step', 18: 'step', 42: 'step' },
     },
   };
 }
