@@ -215,13 +215,13 @@ export class Pet {
     this.world.store();
   }
   /* did you ask for what it is doing, or for the scene it is in? */
-  get wanted() {
+  get invited() {
     return this.asked || !!this.cast?.asked;
   }
   /* is this because of something you did just now? */
   get answers() {
     return (
-      this.wanted || !!this.held || ['tap', 'drop'].includes(this.busy) || this.pack.foods.some(f => f.eat === this.player.id)
+      this.invited || !!this.held || ['tap', 'drop'].includes(this.busy) || this.pack.foods.some(f => f.eat === this.player.id)
     );
   }
   /* ---- one thing at a time: a new wish ends the old one ----

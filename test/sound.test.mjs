@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 /* Sounds: every one can be made, every cue is a frame there is, and the rules about when they are silent. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -258,4 +259,10 @@ test('the little ones have a voice, and answer one after another', t => {
   s.small(kid(2));
   assert.equal(heard.length, 5);
   end();
+});
+
+test('nothing on a mascot is both worked out and written to', () => {
+  const text = readFileSync(new URL('../player/pet.js', import.meta.url), 'utf8');
+  for (const [, name] of text.matchAll(/^ {2}get (\w+)\(/gm))
+    assert.ok(text.includes(`  set ${name}(`) || !new RegExp(`this\\.${name} = `).test(text), `${name} can only be read`);
 });
