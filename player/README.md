@@ -62,6 +62,7 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `tunes.js`              | The tunes of the easter eggs, all our own                |
 | `carol.js`              | The carol in parts, and who gets which                   |
 | `band.js`               | What the band plays, with an instrument for everybody    |
+| `voices.js`             | Ready-made voices for a mascot somebody makes            |
 | `speaker.js`            | The loudspeaker for a sound switch, as an svg path       |
 | `plays.js`, `twists.js` | More scenes for several, and other endings for secrets   |
 | `water.js`              | Water over the page                                      |

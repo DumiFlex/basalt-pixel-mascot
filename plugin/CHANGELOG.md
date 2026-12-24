@@ -2,7 +2,7 @@
 
 ## 1.2.0
 
-- The band really plays: a tune of its own, an instrument for each of them, and Gus comes in too late.
+- The band really plays: a tune of its own and an instrument for each of them, from Cobble's guitar to a tiny trumpet for Bruno's bird. They wait for their turn, come in one after another, and Gus sings into a real microphone, a little late. Now and then he starts too soon.
 - Ten more jokes you can hear: a giggle behind the bush and a ta-da in hide and seek, a scratch and an entrance tune when somebody steals the show, sneaky music for the fish thief, Nimbo powering down and starting up again, squeaks when Cobble lands, a yawn that goes round to the smallest, a music box that runs down before the snoring starts, a showdown for the two rivals, and a tiny crowd at the football.
 
 ## 1.1.0
