@@ -14,6 +14,7 @@
 - Hide and seek: whoever seeks counts to ten, and on until the slowest one has hidden.
 - Races are fair now: a track, a lane each and one start line. Gus still tries.
 - Nobody waits for the slow ones: on the way to the others everybody hurries, and football starts when somebody is in goal.
+- Heroes, parties, races, the band and the group photo wait for everybody. Whoever is busy with something small puts it away and hurries over.
 - Pick one up and shake it.
 - Throw one onto ice at an angle and it slides, over the edge if it is fast enough, and takes along whoever stands in the way.
 - Drop one on somebody's head. Cobble leaves them flat for a moment, and whoever falls on Cobble bounces off. Everybody gets well again.

@@ -1057,6 +1057,7 @@ export const PLAYS = {
   band: {
     lead: p => has(p, 'music'),
     several: true,
+    whole: true,
     mood: 2,
     play: async (s, l) => {
       const p = s.pet,
@@ -1291,6 +1292,7 @@ export const PLAYS = {
   photo: {
     lead: anybody,
     several: true,
+    whole: true,
     mood: 2,
     play: async (s, l) => {
       const p = s.pet,

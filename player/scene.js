@@ -190,7 +190,7 @@ export class Scene {
   }
   /* A scene for everybody, in the middle of this one: party, heroes, race, snow */
   async everybody(id) {
-    const l = this.still ? [] : this.invite();
+    const l = this.still ? [] : await this.world.together.everybody(this);
     if (!l.length) return;
     await this.gather(l);
     await this._(GROUP[id](this, l));

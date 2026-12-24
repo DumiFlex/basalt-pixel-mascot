@@ -25,6 +25,8 @@ const poof = (s, p) => {
     });
 };
 /* what one of them is doing that nobody pulls it out of */
+/* these are for everybody, and don't begin without somebody who is busy with something small */
+const WHOLE = ['party', 'heroes', 'race'];
 const BUSY = ['held', 'drop', 'thrown', 'secret', 'moment', 'group', 'danger', 'play'];
 
 /* Somebody who takes part. It does what it is told, one thing after another, until it is let go. One you pick up or tap
@@ -439,7 +441,7 @@ export class Together {
       ['carol', isChristmas(new Date()) && this.world.settings.season ? 9 : 0],
       ...[...this.brought].map(([id, x]) => [id, x.lead(lead) ? x.often * 2 : 0]),
     ].filter(([id, k]) => k > 0 && can(id));
-    wish.push(['', 5], ...this.choices.map(id => [id, 2]));
+    wish.push(['', 5], ...this.choices.filter(id => !WHOLE.includes(id) || can(id)).map(id => [id, 2]));
     const [id] = pickBy(wish, x => x[1]);
     if (id) this.play(id, lead);
     else this.world.meet();
@@ -456,7 +458,7 @@ export class Together {
     if (id === 'steal') return this.world.pets.length > 1;
     const make = this.scene(id);
     /* a scene for everybody doesn't begin while one of them is in the middle of something */
-    if (make?.whole && !asked && this.world.pets.some(p => p.air || BUSY.includes(p.busy))) return false;
+    if ((make?.whole || WHOLE.includes(id)) && !asked && this.world.pets.some(p => p.air || BUSY.includes(p.busy))) return false;
     if (!make) return !!GROUP[id] && !!lead && this.others(lead, asked).length > 0;
     const l = lead ? [lead] : this.world.pets;
     return l.some(p => !p.held && make.lead(p) && this.partners(id, p, asked).length > 0);
@@ -483,7 +485,7 @@ export class Together {
       await lead.down();
       lead.cast = lead;
       const s = (lead.scene = new Scene(lead)),
-        l = s.invite(asked);
+        l = WHOLE.includes(id) ? await this.everybody(s) : s.invite(asked);
       if (!l.length) return;
       await s.gather(l);
       await s._(Promise.race([GROUP[id](s, l), s.wait(LONGEST)]));
@@ -515,10 +517,8 @@ export class Together {
   async act(id, s, asked) {
     const make = this.scene(id);
     if (make.whole) {
-      /* everybody is in it: whoever sleeps or stands somewhere else is called over, and who is in the air lands first */
       asked = true;
-      this.hush = s;
-      for (let i = 0; i < 30 && this.world.pets.some(p => p !== s.pet && p.air); i++) await s.wait(100);
+      await this.land(s);
     }
     const l = this.partners(id, s.pet, asked);
     if (!l.length) return;
@@ -527,6 +527,17 @@ export class Together {
       who = make.several ? s.invite(asked) : pickBy(l, q => Math.max(1, 6 + Math.sign(n) * this.mood(s.pet, q)));
     await s._(Promise.race([make.play(s, who), s.wait(LONGEST)]));
     this.after(id, s.pet, make.several ? who.map(g => g.pet).filter(q => !make.with || make.with(q, s.pet)) : [who]);
+  }
+  /* Everybody is in it: whoever sleeps, stands somewhere else or is busy with something is called over, and who is in the
+     air lands first, or is put down. Not for longer than three seconds */
+  async land(s) {
+    this.hush = s;
+    const up = p => p !== s.pet && (p.air || ['held', 'drop', 'thrown'].includes(p.busy));
+    for (let i = 0; i < 30 && this.world.pets.some(up); i++) await s.wait(100);
+  }
+  async everybody(s) {
+    await this.land(s);
+    return s.invite(true);
   }
   guests(lead, asked, only) {
     return this.others(lead, asked)
