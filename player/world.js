@@ -34,7 +34,12 @@ export class World {
        hang   they hang under it instead of standing on it
        high   only those who fly get there on their own, the others when you put them there
        at     where the edge is, in window pixels, when it isn't the top (or with hang the bottom) of the element
-     'floor' and 'ceiling' are the edges of the layer, unless their place finds elements of its own. */
+       of     { x0, x1 } of the whole thing the edge belongs to, in window pixels, when something lies over a part of it: what
+              is covered is no longer there to stand on, but whoever stands on the rest isn't pushed along
+       apart  two of them side by side stay two ledges, also when there is hardly a gap: each can move on its own
+     'floor' and 'ceiling' are the edges of the layer, unless their place finds elements of its own.
+     screens() for a layer over several screens: [{ x0, y0, x1, y1 }] of each, in pixels of the layer. Without it the layer
+               is one page. heard() says whether they may be heard, instead of whether the page is in front. */
   constructor({
     layer,
     packs,
@@ -50,6 +55,8 @@ export class World {
     homeSide = () => 'right',
     still,
     quakes = () => layer,
+    screens,
+    heard,
   }) {
     Object.assign(this, {
       layer,
@@ -65,6 +72,8 @@ export class World {
       onOpen,
       homeSide,
       quakes,
+      screens,
+      heard,
       pets: [],
       parting: new Set(), // switched off, and on their way out
       littles: new Set(),
@@ -233,8 +242,11 @@ export class World {
     this.measured = this.last;
     const b = this.layer.getBoundingClientRect(),
       out = [],
-      add = (place, key, x0, x1, y, { hang, high } = {}, e = null) =>
-        out.push({ place, key, x0, x1, y, hang: !!hang, high: !!high, el: e, parts: [{ key, x0, x1, y }] });
+      add = (place, key, x0, x1, y, { hang, high, of, apart } = {}, e = null) => {
+        const all = e && of?.(e),
+          part = all ? { key, x0: all.x0 - b.left, x1: all.x1 - b.left, y } : { key, x0, x1, y };
+        out.push({ place, key, x0, x1, y, hang: !!hang, high: !!high, cut: !!all, apart: !!apart, el: e, parts: [part] });
+      };
     for (const p of this.places)
       for (const e of p.elements?.() || []) {
         const r = e.isConnected && this.shown(e) ? e.getBoundingClientRect() : null;
@@ -246,14 +258,14 @@ export class World {
         add(p.id, `${p.id}#${n}`, Math.max(0, r.left - b.left), Math.min(b.width, r.right - b.left), y, p, e);
       }
     this.join(out);
-    add('floor', 'floor', 0, b.width, b.height);
+    if (!out.some(s => s.place === 'floor')) add('floor', 'floor', 0, b.width, b.height);
     if (!out.some(s => s.place === 'ceiling')) add('ceiling', 'ceiling', 0, b.width, 0, { hang: true });
     return (this.all = out);
   }
   /* A row of cards is one ledge, not four with a gap to jump: the leftmost keeps its name for all of them. A card that rises
      or grows a little under the pointer is still part of the row, and the row stays where the others are */
   join(l) {
-    const row = [...l].filter(s => !s.hang && !s.high).sort((p, q) => p.x0 - q.x0);
+    const row = [...l].filter(s => !s.hang && !s.high && !s.apart).sort((p, q) => p.x0 - q.x0);
     for (const s of row) {
       const to = row.find(
         q =>
@@ -318,14 +330,50 @@ export class World {
     }
     return false;
   }
-  surface(key) {
-    return this.surfaces().find(s => s.key === key);
+  /* 'floor' is any floor there is, the one under x if you say so */
+  surface(key, x) {
+    const l = this.surfaces(),
+      s = l.find(q => q.key === key);
+    if (s || key !== 'floor') return s;
+    const off = q => (x === undefined ? 0 : Math.max(q.x0 - x, x - q.x1, 0));
+    return l.filter(q => q.place === 'floor').reduce((a, q) => (!a || off(q) < off(a) ? q : a), undefined);
+  }
+  /* how far down somebody can fall there: to the bottom of the lowest screen */
+  bottom(x) {
+    const l = (this.screens?.() || []).filter(s => x >= s.x0 && x <= s.x1);
+    return l.length ? Math.max(...l.map(s => s.y1)) : this.layer.clientHeight;
+  }
+  /* The part of the layer you can see around this point: all of it, or the screen it is on with the ones that go on to its
+     left and right at this height. `y0` and `y1` are those of the screen itself. Past every screen it is the nearest one */
+  view(x, y) {
+    const all = this.screens?.();
+    if (!all?.length) return { x0: 0, y0: 0, x1: this.layer.clientWidth, y1: this.layer.clientHeight };
+    const off = s => Math.hypot(Math.max(s.x0 - x, x - s.x1, 0), Math.max(s.y0 - y, y - s.y1, 0)),
+      at = all.reduce((a, s) => (off(s) < off(a) ? s : a)),
+      row = all.filter(s => s.y0 < y && s.y1 >= y),
+      v = { x0: at.x0, y0: at.y0, x1: at.x1, y1: at.y1 };
+    for (let n = 0; n < row.length; n++)
+      for (const s of row) {
+        if (Math.abs(s.x0 - v.x1) < 2) v.x1 = s.x1;
+        if (Math.abs(s.x1 - v.x0) < 2) v.x0 = s.x0;
+      }
+    return v;
+  }
+  /* Does it go on past this end, so that you would see somebody there? Then the end is an edge to jump off, not a way out */
+  ledge(s, side) {
+    const all = this.screens?.(),
+      x = side > 0 ? s.x1 : s.x0;
+    if (all?.length) return all.some(q => x + side * 14 > q.x0 && x + side * 14 < q.x1 && s.y - 20 > q.y0 && s.y - 20 < q.y1);
+    return s.place !== 'floor' && (side > 0 ? x < this.layer.clientWidth - 12 : x > 12);
   }
   /* where this mascot may be right now, best first */
   /* the ones it gets to without you */
   reach(pet) {
     return this.standing(pet).filter(
-      s => s.hang || ((!s.high || pet.flies) && s.y > (pet.flies ? pet.crest : pet.tall * pet.cell * 0.9)),
+      s =>
+        s.hang ||
+        ((!s.high || pet.flies) &&
+          s.y - this.view((s.x0 + s.x1) / 2, s.y).y0 > (pet.flies ? pet.crest : pet.tall * pet.cell * 0.9)),
     );
   }
   /* is there room for one more? */

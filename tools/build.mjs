@@ -2,43 +2,16 @@
      dist/pixel-mascots.mjs   the player and all mascots, for any page: import { createMascots, packs, css } from '...'
      plugin/client.js         the DeepSeek Harness plugin
    `node tools/build.mjs --check` fails when either is out of date. */
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 import { schema, tables } from '../player/format.js';
 import { zip } from '../player/open.js';
+import { ids, plugins } from './mascots.mjs';
 import { STARTER } from './starter.mjs';
 
 const root = new URL('..', import.meta.url),
   at = p => new URL(p, root),
   read = p => readFileSync(at(p), 'utf8').replace(/\r\n/g, '\n');
-const FIRST = ['cobble', 'rollo', 'bruno', 'gus', 'moby'],
-  rank = id => FIRST.indexOf(id) + 1 || 99;
-const ids = readdirSync(at('mascots/'), { withFileTypes: true })
-  .filter(d => d.isDirectory() && existsSync(at(`mascots/${d.name}/pack.js`)))
-  .map(d => d.name)
-  .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
-
-/* The drawings are plain scripts, so a page can load one with a script tag. Here each mascot gets a scope of its own.
-   Its files (art, secrets, pack, acts, sounds) share that scope and leave the finished pack in PIXEL_MASCOTS. */
-const mascot = id =>
-  ['art', 'secrets', 'pack', 'acts', 'sounds']
-    .filter(f => existsSync(at(`mascots/${id}/${f}.js`)))
-    .map(f => read(`mascots/${id}/${f}.js`))
-    .join('\n');
-const packs = `import { achievementsFor } from ${JSON.stringify(at('player/book.js').pathname)};
-import { badge } from ${JSON.stringify(at('player/icons.js').pathname)};
-const PIXEL_MASCOTS = {}, HOME = { PIXEL_MASCOTS };
-${ids.map(id => `(function (globalThis, module) {\n${mascot(id)}\n})(HOME);`).join('\n')}
-export const packs = ${JSON.stringify(ids)}.map(id => { const p = PIXEL_MASCOTS[id]; p.colours ||= []; p.achievements = achievementsFor(p); p.badge = (a, got) => badge(id, a, got); return p; });`;
-const plugins = [
-  {
-    name: 'mascots',
-    setup(b) {
-      b.onResolve({ filter: /^mascots$/ }, () => ({ path: 'mascots', namespace: 'mascots' }));
-      b.onLoad({ filter: /.*/, namespace: 'mascots' }, () => ({ contents: packs, resolveDir: at('player/').pathname }));
-    },
-  },
-];
 const make = async (entry, format, banner) =>
   (
     await build({

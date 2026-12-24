@@ -80,6 +80,10 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 
 [`plugin/`](plugin) puts them into DSH: they show what your chats are doing, bring you things, eat, grow, play and have secrets to find. They look at your pointer, each has a voice, and together they hold races with a referee, play in a band and get into each other's easter eggs. Your own mascots can join in. It works next to the Claude Code Style plugin. Add `dsh-pixel-mascots` on DSH's Plugins page, or run `dsh plugin add dsh-pixel-mascots`. More about it is in [its README](plugin/README.md).
 
+## On your Windows desktop
+
+[`desktop/`](desktop) is a first test version of them as an app: they walk along your taskbar and the edges of your windows, ride along when you move one, and leave a screen that shows something in full screen. It isn't released yet, [its README](desktop/README.md) says how to build it.
+
 ## Use one on a page
 
 [`mascots/cobble/art.js`](mascots/cobble/art.js) is all you need.
@@ -109,6 +113,7 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [`mascots/`](mascots) | One folder per mascot: `art.js` (drawings), `pack.js` (what the player needs to know), `secrets.js`, `gifs/`, `emojis/`. [How to add one](mascots/README.md) |
 | [`player/`](player)   | What makes them live on a page: moving, reacting, levels, saving. No libraries                                                                               |
+| [`desktop/`](desktop) | The app for the Windows desktop                                                                                                                              |
 | [`plugin/`](plugin)   | The DeepSeek Harness plugin                                                                                                                                  |
 | [`starter/`](starter) | A mascot made of pictures to start your own from, and every field of the format                                                                              |
 | [`dist/`](dist)       | The player and all mascots in one file, made by `npm run build`                                                                                              |

@@ -1,0 +1,326 @@
+/* What they do because they live on a desktop: they ride on windows, fall off when you pull hard, throw a ball from one
+   window to another, hide behind one, have a look at a new one, dance to music, and mind the battery and the time. All of
+   it from the outside: where windows are, never what is in them. */
+import { BALL, BALL_SIZE } from '../../player/things.js';
+import { clamp, one } from '../../player/rules.js';
+import { hill, lerp, now } from '../../player/util.js';
+
+const MINUTE = 60000,
+  PULL = 2300, // px a second: faster than this and they can't hold on
+  SHAKE = 5, // times to and fro
+  EVERY = [4, 9], // minutes between two of the games in here
+  AWAY = 5, // minutes you have to be gone to be welcomed back
+  COMPANY = 25; // minutes at the computer that are worth a snack
+const ball = { w: BALL_SIZE, h: BALL_SIZE, px: BALL };
+const between = (a, b) => a + Math.random() * (b - a);
+/* late enough for bed */
+export const isNight = (d = new Date()) => d.getHours() >= 23 || d.getHours() < 6;
+
+export function createLife({ store, desk, own, say }) {
+  const world = () => store.world,
+    free = p => p.status === 'idle' && !p.busy && !p.held && !p.air && !p.silent && !p.roof && !p.asleep,
+    ready = () => world() && !world().gone && !world().still && world().mode() === 'off' && !world().calm(),
+    may = x => own()[x] !== false;
+  let next = now() + between(1.5, 4) * MINUTE,
+    visited = now(),
+    idle = 0,
+    company = 0,
+    music = false,
+    danced = 0,
+    late = '',
+    battery = null,
+    low = false;
+
+  /* ---- on a window that moves ---- */
+  const rides = new WeakMap();
+  function ride(moved) {
+    if (!may('windows')) return;
+    for (const l of moved)
+      for (const p of world()?.pets || []) {
+        if (p.held || p.air || p.gone || p.sink || p.busy === 'thrown' || desk.under(p) !== l) continue;
+        const t = now(),
+          r = rides.get(p)?.line === l && t - rides.get(p).t < 600 ? rides.get(p) : { line: l, turns: [], dir: 0 },
+          v = Math.hypot(l.vx, l.vy),
+          dir = Math.abs(l.vx) > 350 ? Math.sign(l.vx) : 0;
+        if (!r.t && v > 60) p.wobble(0.12);
+        r.t = t;
+        if (dir && dir !== r.dir) {
+          r.dir = dir;
+          r.turns = [...r.turns.filter(x => t - x < 1300), t];
+        }
+        rides.set(p, r);
+        const shaken = r.turns.length > SHAKE;
+        if (v < PULL && !shaken) continue;
+        rides.delete(p);
+        const vx = clamp(l.vx * 0.3, -620, 620);
+        p.go(async () => {
+          if (store.settings.bubbles) p.say(say(one(['whoa', 'hey', 'careful'])), null, 1400);
+          await p.fall(vx, -280, false);
+          if (shaken && p.has('woozy')) await p.act('woozy');
+          await p.back();
+        }, 'thrown');
+      }
+  }
+
+  /* ---- games ---- */
+  /* two who stand on different things and can see each other */
+  function couple() {
+    const l = world().pets.filter(free);
+    let best = null;
+    for (const a of l)
+      for (const b of l) {
+        const far = Math.hypot(a.x - b.x, a.y - b.y);
+        if (a === b || a.key === b.key || Math.abs(a.x - b.x) < 160 || far > 1700) continue;
+        if (!best || far < best[2]) best = [a, b, far];
+      }
+    return best;
+  }
+  /* a ball from one window to the other and back. The last throw goes wrong */
+  function toss([a, b]) {
+    const w = world();
+    let over = false;
+    return w.scene(
+      async s => {
+        const turn = (p, q) => {
+            p.dir = q.x < p.x ? -1 : 1;
+          },
+          here = () => !over && b.busy === 'group' && !b.held && !b.air,
+          hand = p => [p.x + p.dir * p.half * 0.7, p.y - p.high * 0.5];
+        s.risks.push(() => {
+          over = true;
+        });
+        b.go(async () => {
+          turn(b, a);
+          await b.act('hello');
+          b.loop(b.idle());
+          await b.every(() => over);
+          await b.back();
+        }, 'group');
+        turn(a, b);
+        await s.play(a.pick('hello'));
+        s.set(a.idle());
+        await s.wait(900);
+        const it = s.prop(ball, ...hand(a)),
+          fly = (from, to, high, ms, down = 0) => {
+            const t0 = now();
+            return s._(
+              new Promise(ok => {
+                s.steps.add(t => {
+                  const k = Math.min(1, (t - t0) / ms);
+                  it.at(lerp(from[0], to[0], k), lerp(from[1], to[1], k) - high * hill(k) + down * k * k, 0, k * 7);
+                  if (k < 1) return true;
+                  ok();
+                  return false;
+                });
+              }),
+            );
+          };
+        const throws = 4 + Math.floor(Math.random() * 3);
+        for (let n = 0; n < throws && here(); n++) {
+          const [p, q] = n % 2 ? [b, a] : [a, b],
+            last = n === throws - 1,
+            far = Math.hypot(p.x - q.x, p.y - q.y);
+          turn(p, q);
+          turn(q, p);
+          p.loop(p.pick('kick'));
+          w.sounds.effect('thump', { x: p.x, pitch: 1.5 });
+          const from = hand(p),
+            to = hand(q);
+          if (last) to[1] -= q.high * 0.9; // over its head
+          const back = setTimeout(() => (p === a ? !over : here()) && p.loop(p.idle()), 420);
+          await fly(from, to, 60 + far * 0.22, 460 + far * 0.5);
+          clearTimeout(back);
+          p.loop(p.idle());
+          w.sounds.effect('boing', { x: q.x, loud: 0.5, pitch: 1.3 });
+          if (last) {
+            const d = Math.sign(to[0] - from[0]) || 1;
+            await s.all([
+              fly(to, [to[0] + d * 260, to[1]], 90, 900, w.bottom(to[0]) - to[1] + 60),
+              (async () => {
+                await s.wait(300);
+                if (here()) q.act('scared');
+                p.act('tickle');
+                await s.wait(1300);
+              })(),
+            ]);
+          }
+        }
+        for (const p of [a, b]) {
+          w.count(p, 'play');
+          w.earn(p, 'play');
+        }
+        w.together.bond(a, b, 1);
+      },
+      { lead: a },
+    );
+  }
+  /* down behind the window it stands on, a look over the edge somewhere else, and up again */
+  function hide(p) {
+    const s0 = p.ground,
+      line = desk.under(p);
+    if (!line || s0.x1 - s0.x0 < p.half * 5) return false;
+    return world().scene(
+      async s => {
+        await s._(p.duck(true));
+        for (let n = 0, most = 1 + Math.round(Math.random()); n <= most; n++) {
+          await s.wait(between(500, 1300));
+          const [a, b] = p.range();
+          p.x = clamp(p.x + one([-1, 1]) * between(p.half * 1.5, (b - a) * 0.6), a, b);
+          p.dir = one([-1, 1]);
+          if (n === most) break;
+          p.gone = false;
+          p.loop(p.idle());
+          /* only its eyes */
+          await s.carry(260, t => {
+            p.sink = 1 - 0.42 * t;
+          });
+          await s.wait(1100);
+          await s.carry(160, t => {
+            p.sink = 0.58 + 0.42 * t;
+          });
+          p.gone = true;
+        }
+        await s._(p.rise(true));
+        const near = world().pets.filter(q => q !== p && free(q) && Math.abs(q.x - p.x) < 420 && Math.abs(q.y - p.y) < 260);
+        for (const q of near.slice(0, 1)) q.go(() => ((q.dir = p.x < q.x ? -1 : 1), q.act('scared')));
+        await s.play(p.pick(near.length ? 'tickle' : 'meet'));
+      },
+      { lead: p },
+    );
+  }
+  /* a window that has just opened: somebody goes and has a look */
+  function visit(win) {
+    const w = world(),
+      l = w.pets.filter(free).flatMap(p =>
+        w
+          .reach(p)
+          .filter(s => desk.lineOf(s.el)?.win === win && s.key !== p.on && s.x1 - s.x0 > p.half * 3)
+          .map(s => [Math.hypot(clamp(p.x, s.x0, s.x1) - p.x, s.y - p.y), p, s]),
+      );
+    if (!l.length) return false;
+    const [, p, s] = l.reduce((a, b) => (b[0] < a[0] ? b : a));
+    p.go(async () => {
+      await p.act('meet');
+      await p.jump(s, clamp(p.x, s.x0, s.x1));
+      if (p.has('edge')) await p.play(p.pick('edge'));
+      await p.back();
+    });
+    return true;
+  }
+  const play = what => {
+    if (!world() || world().mode() !== 'off') return false;
+    if (what === 'catch') {
+      const c = couple();
+      return !!c && toss(c);
+    }
+    if (what === 'hide')
+      return world()
+        .pets.filter(free)
+        .some(p => hide(p));
+    if (what === 'dance') return dance(true);
+    return false;
+  };
+
+  /* ---- music ---- */
+  function dance(asked) {
+    const l = world().pets.filter(p => free(p) && p.has('party'));
+    if (!l.length) return false;
+    danced = now();
+    l.forEach((p, i) =>
+      p.go(async () => {
+        await p.wait(i * 180);
+        p.loop(p.pick('party'));
+        await p.wait(asked ? 6000 : between(9000, 15000));
+        await p.back();
+      }),
+    );
+    return true;
+  }
+
+  /* ---- the battery ---- */
+  navigator.getBattery?.().then(b => {
+    battery = b;
+    let on = b.charging;
+    const look = () => {
+      const p = one((world()?.pets || []).filter(free));
+      if (!may('power') || !p || !ready()) return;
+      if (b.charging && !on && low) {
+        p.go(() => (p.say(say('charged'), null, 3500), p.act('party')));
+        low = false;
+      } else if (!b.charging && b.level <= 0.2 && !low) {
+        low = true;
+        p.go(() => (p.say(say('batteryLow', { n: Math.round(b.level * 100) }), null, 6000), p.act('hungry')));
+      }
+      on = b.charging;
+    };
+    b.addEventListener('chargingchange', () => setTimeout(look, 1500));
+    b.addEventListener('levelchange', look);
+    setInterval(look, MINUTE);
+  });
+
+  const tick = setInterval(() => {
+    if (!ready() || !desk.screens().length) return;
+    const t = now(),
+      w = world(),
+      { wander } = store.settings;
+    if (music && may('music') && idle < 600 && t - danced > (danced ? between(1.5, 3.5) * MINUTE : 0)) dance();
+    if (wander === 'none' || !may('windows') || t < next) return;
+    next = t + 25000; // nobody has time: again in a moment
+    const c = couple(),
+      hiders = w.pets.filter(p => free(p) && desk.under(p)),
+      games = [c && (() => toss(c)), hiders.length && (() => hide(one(hiders)))].filter(Boolean);
+    if (games.length && one(games)()) next = t + between(...EVERY) * MINUTE * w.odds.busy;
+  }, 1000);
+
+  return {
+    play,
+    ride,
+    opened(edges) {
+      if (!ready() || !may('windows') || store.settings.wander === 'none' || now() - visited < MINUTE || !edges.length) return;
+      visited = now();
+      if (Math.random() < 0.6) setTimeout(() => ready() && visit(edges[0].win), 1200);
+    },
+    music(on) {
+      if (on && !music) danced = Math.max(danced, now() - 3 * MINUTE); // a few seconds in, not right away
+      music = on;
+    },
+    /* seconds since you last did anything, once a second */
+    idle(s) {
+      const w = world(),
+        was = idle;
+      idle = s;
+      if (!w) return;
+      const t = now();
+      if (s < 60 && ++company >= COMPANY * 60 && w.pets.length) {
+        company = 0;
+        const p = one(w.pets);
+        for (const q of w.pets) {
+          w.count(q, 'done');
+          w.earn(q, 'done');
+        }
+        if (store.settings.snacks) w.news(p, w.snack(p));
+      }
+      w.touched = Math.max(w.touched, t - s * 1000);
+      /* keys were pressed: the pointer stood still, and yet you did something */
+      if (s < 1 && t - (w.moved || 0) > 1200) w.typed = t;
+      if (may('night') && isNight() && s > 90 && store.settings.sleep)
+        w.touched = Math.min(w.touched, t - store.settings.sleep * MINUTE - 1000);
+      if (was >= AWAY * 60 && s < 10 && ready()) {
+        const p = one(w.pets.filter(q => !q.held && !q.air && q.status === 'idle'));
+        if (p) p.go(() => (p.say(say('back'), null, 3000), p.act('hello')), 'hello');
+      }
+      const day = new Date().toDateString();
+      if (may('night') && s < 30 && new Date().getHours() === 23 && late !== day && ready()) {
+        const p = one(w.pets.filter(free));
+        if (p) {
+          late = day;
+          p.go(() => (p.say(say('late'), null, 5000), p.act(p.has('bedtime') ? 'bedtime' : 'hungry')));
+        }
+      }
+    },
+    get battery() {
+      return !!battery && !(battery.charging && battery.chargingTime === 0 && battery.level === 1);
+    },
+    stop: () => clearInterval(tick),
+  };
+}

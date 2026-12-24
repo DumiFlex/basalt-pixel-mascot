@@ -7,7 +7,7 @@ const CREDITS = 'https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md'
 /* as they are on this screen beside each other, only smaller */
 const sizeIn = x => (unitOf(x) / unitOf('huge')) * 1.5;
 export function createSettings(kit) {
-  const { React, h, t, useStore, Portrait, Arrivals, Field, Switch, OneOf, Slide, Level, groups } = kit,
+  const { React, h, t, useStore, Portrait, Arrivals, Field, Switch, OneOf, Slide, Level, Extra, groups } = kit,
     Own = createOwn(kit);
 
   /* The window, small. Each place is where it is in DSH, and somebody who can get there sits on it */
@@ -18,7 +18,7 @@ export function createSettings(kit) {
       left = [...here];
     const sits = {};
     /* the difficult places choose first */
-    for (const id of ['ceiling', 'cards', 'chat', 'box', 'sidebar', 'floor']) {
+    for (const id of ['ceiling', 'cards', 'chat', 'windows', 'box', 'sidebar', 'floor']) {
       if (!on.includes(id)) continue;
       const i = left.findIndex(p => (id === 'ceiling' ? p.hang : ['chat', 'cards'].includes(id) ? p.moves.fly : true));
       if (i >= 0) sits[id] = left.splice(i, 1)[0];
@@ -171,6 +171,7 @@ export function createSettings(kit) {
           { id: 'who', title: t('sWho'), sum: t('sumWho', { n: v.pets.length, all: s.packs.length }) },
           h(Arrivals, { off }),
         ),
+        Extra && h(Extra, { Group, off }),
         h(Group, { id: 'own', title: t('sOwn'), sum: own ? String(own) : t('sumOwn') }, h(Own, { off })),
         h(
           Group,

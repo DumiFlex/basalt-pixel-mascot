@@ -384,7 +384,8 @@ export class Sounds {
   /* silent whenever they are quiet, while you type, and when you are in another window. What you asked for you still hear
      when you go to another window, as long as the page is there to be seen */
   quiet(pet) {
-    return this.world.calm(pet?.answers) || document.hidden || !(document.hasFocus() || pet?.answers);
+    const { heard } = this.world;
+    return this.world.calm(pet?.answers) || document.hidden || !((heard ? heard() : document.hasFocus()) || pet?.answers);
   }
   /* frames of what a mascot is doing went by; after a hiccup of the page only the last few count */
   frames(pet, from, to) {

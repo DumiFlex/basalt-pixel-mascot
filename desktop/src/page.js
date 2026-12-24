@@ -1,0 +1,170 @@
+/* The page of the desktop app: the player on a layer over all screens, the panel, and what connects them to the desktop. */
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { createMascots, createShelf, css, packs } from '../../player/all.js';
+import look from '../../plugin/src/style.css';
+import font from '../../plugin/src/jersey-10.woff2';
+import { createUi } from '../../plugin/src/ui.js';
+import { WORDS, say } from '../../plugin/src/words.js';
+import { createDesk } from './desk.js';
+import { createLife } from './life.js';
+import { extra } from './settings.js';
+import { WORDS as MINE } from './words.js';
+
+const { desktop } = window,
+  $ = id => document.getElementById(id);
+Object.assign(WORDS, MINE);
+/* nobody finishes answers here, they keep you company */
+for (const p of packs)
+  for (const a of p.achievements)
+    if (a.id === 'answers-100') Object.assign(a, { name: 'By your side', how: 'Keep you company for 40 hours' });
+
+async function begin() {
+  const kept = await desktop.begin(),
+    layer = $('mascots'),
+    desk = createDesk({ layer, marks: $('desk') });
+  let own = kept.own,
+    life = null,
+    locked = false;
+  const style = document.createElement('style');
+  style.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}${css}${look}`;
+  document.head.prepend(style);
+
+  const store = createMascots({
+    packs,
+    key: 'pixel-mascots-desktop',
+    t: say,
+    starter: true,
+    places: desk.places,
+    screens: desk.screens,
+    /* nothing to be heard over a film, or while you are away */
+    heard: () => !locked && !!desk.now?.at && !desk.now.full,
+    quakes: () => null,
+    defaults: { places: ['floor', 'windows', 'ceiling'], sound: true, panel: 'window' },
+  });
+  if (kept.settings) store.receive('settings', kept.settings);
+  if (kept.save) store.receive('save', kept.save);
+  store.link({ write: (kind, value) => desktop.say('keep', kind, JSON.parse(JSON.stringify(value))) });
+  const shelf = createShelf({ store, name: 'pixel-mascots-desktop' });
+
+  /* ---- the panel ---- */
+  const ui = createUi(
+    React,
+    store,
+    { box: new Set(), sidebar: new Set() },
+    () => {},
+    extra({ own: () => own, life: () => life, desktop }),
+  );
+  createRoot($('panel')).render(React.createElement(ui.Panel));
+  let open = false;
+  const frame = () => {
+    const is = !!document.querySelector('.pxm-panel');
+    if (is) {
+      const p = store.pet(store.open),
+        d = desk.now,
+        [x, y] = d?.at || [0, 0],
+        s = (p && desk.screenAt(p.x, p.y)) || desk.screenAt(x, y);
+      if (s && (!open || !desk.screens().some(q => q.id === open)))
+        Object.assign($('panel').style, {
+          left: `${s.work.x0 - x}px`,
+          top: `${s.work.y0 - y}px`,
+          width: `${s.work.x1 - s.work.x0}px`,
+          height: `${s.work.y1 - s.work.y0}px`,
+        });
+      if (!open) desktop.say('panel', true);
+      open = s?.id || true;
+    } else if (open) {
+      open = false;
+      desktop.say('panel', false);
+    }
+  };
+  new MutationObserver(frame).observe($('panel'), { childList: true });
+  const show = tab => {
+    if (!tab) return store.show(null);
+    if (!store.met.length) {
+      store.later = false;
+      return store.tell();
+    }
+    return store.show(store.open || store.settings.pets[0] || store.met[0], tab === true ? undefined : tab);
+  };
+
+  /* ---- the pointer ---- */
+  /* Clicks go through this window until the pointer is on something of ours. While it isn't, the page hears of the pointer
+     from the app, and hands that on as if it had come by itself */
+  let solid = false,
+    at = null,
+    down = false;
+  const touch = () => {
+    if (down || !at) return;
+    const e = document.elementFromPoint(at.x, at.y),
+      on = !!e && e !== document.documentElement && e !== document.body;
+    if (on !== solid) desktop.say('solid', (solid = on));
+  };
+  addEventListener(
+    'pointermove',
+    e => {
+      if (store.world) store.world.moved = performance.now();
+      if (!e.isTrusted) return;
+      at = { x: e.clientX, y: e.clientY };
+      touch();
+    },
+    { passive: true },
+  );
+  addEventListener('pointerdown', () => (down = true), true);
+  for (const x of ['pointerup', 'pointercancel'])
+    addEventListener(
+      x,
+      () => {
+        down = false;
+        setTimeout(touch, 0);
+      },
+      true,
+    );
+  setInterval(touch, 100); // somebody walked under a pointer that stands still
+  desktop.on('pointer', p => {
+    at = p;
+    dispatchEvent(new PointerEvent('pointermove', { clientX: p.x, clientY: p.y, pointerType: 'mouse', isPrimary: true }));
+    touch();
+  });
+
+  /* ---- the desktop ---- */
+  const start = () => {
+    store.mount(layer);
+    shelf.start();
+    life = createLife({ store, desk, own: () => own, say });
+    store.known = true;
+    store.tell();
+    let was = '';
+    setInterval(() => {
+      const l = [...new Set(store.world.pets.map(p => desk.under(p)?.win).filter(Boolean))];
+      if (was !== (was = l.join())) desktop.say('riding', l);
+    }, 120);
+  };
+  desktop.on('desk', d => {
+    const { moved, fresh } = desk.take(d);
+    if (!life) start();
+    else {
+      life.ride(moved);
+      life.opened(fresh);
+    }
+    if (open) frame();
+  });
+  desktop.on('idle', s => life?.idle(s));
+  desktop.on('music', on => life?.music(on));
+  desktop.on('locked', on => (locked = on));
+  desktop.on('own', o => {
+    own = o;
+    store.tell();
+  });
+  desktop.on('panel', show);
+  desktop.on('home', () => store.goHome());
+  window.pixelMascots = {
+    store,
+    desk,
+    get life() {
+      return life;
+    },
+  }; // to look inside
+  desktop.say('ready');
+}
+begin();
