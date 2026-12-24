@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packs, cleanSettings } from '../dist/pixel-mascots.mjs';
-import { ROUND, leadOf, loop, partOf } from '../player/band.js';
+import { ROUND, SUNG, leadOf, loop, partOf } from '../player/band.js';
 import { castCarol, carolFor, hum } from '../player/carol.js';
 import { tunesOf } from '../player/tunes.js';
 import { KIT, SHARED, Sounds, cuesIn, gainOf, lean, recipe } from '../player/sound.js';
@@ -14,7 +14,7 @@ const QUIET = ['quiet', 'egg-freeze', 'sing'];
 const tunes = tunesOf(KIT);
 const gus = packs.find(p => p.id === 'gus');
 const sane = (name, x) => {
-  const most = name === 'dancepop' || tunes[name] ? 9 : 3; // seconds
+  const most = ['dancepop', 'croon'].includes(name) || tunes[name] ? 9 : 3; // seconds
   const top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   assert.ok(x.every(Number.isFinite), `${name} is broken`);
   assert.ok(top > 0.05 && top <= 0.85, `${name} peaks at ${top}`);
@@ -302,6 +302,8 @@ test('the band is one tune with a part for everybody, and Gus is late', () => {
       const late = part.filter(([a]) => a >= ROUND * 0.95);
       assert.equal(late.length > 0, id === 'gus', `${id} and the end of the round`);
     }
+  const line = readFileSync(new URL('../mascots/gus/art.js', import.meta.url), 'utf8').match(/const LINE = (.*);/)[1];
+  assert.deepEqual(JSON.parse(line).slice(0, -1), SUNG.map(([i, , d]) => [i, Math.min(d, 60 - i)]), 'his beak follows what he sings'); // prettier-ignore
   assert.ok(partOf(KIT, 'morel', false, hum).length, 'a guest hums along');
   assert.equal(loop(new Float32Array(44100 * 9).fill(1), 44100)[0], 2, 'what rings on is heard in the next round');
 });

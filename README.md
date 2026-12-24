@@ -36,7 +36,7 @@ A goose. He knows what he did.
 
 <p><img src="mascots/gus/gifs/honk.gif" width="245" alt="Honking"> <img src="mascots/gus/gifs/window.gif" width="259" alt="Dragging in a window"> <img src="mascots/gus/gifs/crew.gif" width="270" alt="Marching with the goslings"></p>
 
-There are 126 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
+There are 129 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
 
 ## Moby
 

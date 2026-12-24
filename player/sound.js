@@ -171,6 +171,10 @@ export const SHARED = {
   ...tunesOf(KIT),
   /* somebody walks in, and the music stops */
   scratch: () => mix([chip(0, 0.14, [[0, 900], [1, 4200]], { w: 'metal', env: SWELL }), chip(0.13, 0.2, [[0, 3800], [1, 420]], { w: 'metal', env: SWELL, g: 1.2 }), chip(0.05, 0.28, [[0, 240], [0.3, 760], [1, 90]], { duty: 0.25, env: DOWN, g: 0.6 })], { loud: 0.7 }), // prettier-ignore
+  /* short, round and soft: a microphone that hears itself for a moment */
+  feedback: () => mix([chip(0, 0.32, [[0, 1250], [0.7, 1720], [1, 1650]], { w: TRI, vib: [9, 0.3], env: [[0, 0], [0.45, 1], [0.7, 0.8], [1, 0]] })], { loud: 0.4 }), // prettier-ignore
+  croon: () => mix(partOf(KIT, 'gus'), { loud: 0.7, echo: [0.19, 0.15] }), // his part of the band, alone
+  micdrop: () => mix([chip(0, 0.13, [[0, 260], [1, 60]], { w: TRI, env: DOWN, g: 1.8 }), chip(0, 0.06, 2600, { w: 'noise', env: DOWN, g: 0.7 }), chip(0.5, 0.08, [[0, 230], [1, 80]], { w: TRI, env: DOWN, g: 0.9 }), chip(0.81, 0.06, [[0, 210], [1, 90]], { w: TRI, env: DOWN, g: 0.5 })], { loud: 0.8, echo: [0.13, 0.2] }), // prettier-ignore
   tada: () => mix([[60, 64, 67, 72].map(n => chip(0, 0.1, note(n), { duty: 0.25, env: DOWN })), [65, 69, 72, 77].map(n => chip(0.14, 0.6, note(n), { duty: 0.25, vib: [6, 0.2], env: DOWN })), chip(0.14, 0.5, 9000, { w: 'noise', env: FADE, g: 0.5 })], { loud: 0.75 }), // prettier-ignore
   powerdown: () => mix([chip(0, 1.3, [[0, 520], [0.25, 430], [1, 38]], { duty: 0.25, env: [[0, 1], [0.7, 0.8], [1, 0]] }), chip(0.05, 1.2, [[0, 262], [1, 30]], { w: TRI, vib: [5, 0.8], env: DOWN })], { loud: 0.7 }), // prettier-ignore
   startup: () => mix([tune(0, [[60, 6], [67, 6], [72, 6], [76, 6], [79, 30]], { w: TRI, env: FADE }), chip(0.4, 0.7, note(84), { duty: 0.125, env: FADE, g: 0.4 }), chip(0.4, 0.7, note(88), { duty: 0.125, env: FADE, g: 0.4 })], { loud: 0.7, echo: [0.14, 0.3] }), // prettier-ignore
@@ -458,7 +462,7 @@ export class Sounds {
   /* The band (band.js): all the parts run on one clock from the start, and nobody is heard before join(pet), which comes in
      on the next beat. rest(pet) makes one stop at once. Who isn't playing makes the noise he always makes. */
   async jam(pets) {
-    const none = { join() {}, rest() {}, stop() {} },
+    const none = { join() {}, rest() {}, again() {}, stop() {} },
       song = { ...none, pets: new Set(pets) },
       ids = pets.map(p => p.pack.id),
       lead = leadOf(ids),
@@ -469,15 +473,25 @@ export class Sounds {
         const { id, sounds } = p.pack,
           first = id === lead,
           x = mix(partOf(KIT, id, first, sounds?.sing || hum), { loud: 0.8 });
-        parts.set(p, { x: this.buffer(c, loop(x, RATE)), loud: loudOf(id, first) });
+        parts.set(p, { x: this.buffer(c, loop(x, RATE)), loud: loudOf(id, first, ids.includes('gus')) });
         await pause();
       }
     });
     if (!c) return none;
     const { add, end } = this.stage(c, 1 / (1 + 0.14 * (pets.length - 1))),
-      from = c.currentTime + 0.05,
       now = () => Math.max(from, c.currentTime);
-    for (const [p, v] of parts) v.play = add(v.x, { loud: 0, side: this.side(p), loop: true, at: from });
+    let from;
+    /* from the first bar, for whoever joins now */
+    song.again = () => {
+      if (this.song !== song) return;
+      from = c.currentTime + 0.05;
+      song.pets.clear();
+      for (const [p, v] of parts) {
+        v.play?.stop(from);
+        v.play = add(v.x, { loud: 0, side: this.side(p), loop: true, at: from });
+      }
+    };
+    song.again();
     song.join = p => {
       const v = parts.get(p);
       if (!v || this.song !== song || song.pets.has(p)) return;

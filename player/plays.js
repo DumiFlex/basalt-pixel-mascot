@@ -1059,7 +1059,7 @@ export const PLAYS = {
       await s.all(l.map(g => g.do(x => x.act(has(x, 'revive') ? 'revive' : 'tap'))));
     },
   },
-  /* each with what it can. Somebody has no sense of rhythm */
+  /* each with what it can. Somebody finds the microphone */
   band: {
     lead: p => has(p, 'music'),
     several: true,
@@ -1070,12 +1070,18 @@ export const PLAYS = {
         u = s.u,
         tell = teller(s, l),
         all = everyone(s, l),
-        bad = l.find(g => has(g.pet, 'shout') && g.pet.pack.pranks?.wake)?.pet;
+        bad = all.find(q => has(q, 'mic')),
+        first = p === bad ? mix(l)[0].pet : p;
       /* the parts are made while they find their places */
       const tuning = Promise.resolve(s.world.sounds.jam?.(all));
       s.risks.push(() => tuning.then(m => m?.stop()));
       await s.gather(l);
       const music = await s._(tuning);
+      if (bad) {
+        /* the singer is in front, with his microphone */
+        bad.root.style.zIndex = 2;
+        s.risks.push(() => (bad.root.style.zIndex = ''));
+      }
       s.shade(0.45);
       const playing = new Set();
       s.every(380, () => {
@@ -1089,41 +1095,44 @@ export const PLAYS = {
           x.loop(x.pick(has(x, 'music') ? 'music' : 'party'));
         });
       };
-      start(p);
+      music?.again();
+      start(first);
       await s.wait(2000);
-      for (const g of mix(l))
-        if (g.pet !== bad) {
-          start(g.pet);
+      for (const q of mix(all))
+        if (q !== bad && q !== first) {
+          start(q);
           await s.wait(1500);
         }
       if (bad) {
-        for (let i = 0; i < 2; i++) {
-          await s.wait(900);
-          const call = tell(bad, x => x.act('shout', { rate: 1.1 }));
-          await s.wait(500);
-          if (i) break;
-          /* everybody stops and looks at him */
-          const quiet = [...playing];
-          playing.clear();
-          for (const q of quiet) music?.rest(q);
-          s.sound('scratch', { x: bad.x });
-          for (const q of quiet) tell(q, x => (face(x, bad.x), x.loop(x.pick('quiet'))));
-          await s._(call);
-          tell(bad, x => x.loop(x.pick('quiet')));
-          await s.wait(1300);
-          for (const q of quiet) start(q);
-          await s.wait(900);
-        }
-        start(bad); // and now it fits
+        await s.wait(900);
+        const call = tell(bad, x => x.act('mic'));
+        await s.wait(3000);
+        /* everybody stops and looks at him */
+        const quiet = [...playing];
+        playing.clear();
+        for (const q of quiet) music?.rest(q);
+        s.sound('scratch', { x: bad.x });
+        for (const q of quiet) tell(q, x => (face(x, bad.x), x.loop(x.pick('quiet'))));
+        await s._(call);
+        /* once more from the beginning, and this time he sings */
+        music?.again();
+        for (const q of quiet) start(q);
+        start(bad);
       }
       s.every(520, () => s.burst(one(all).x + rnd(-30, 30) * u, s.ground.y - rnd(60, 110) * u, NOTES, 10, 40 * u, 2 * u));
       await s.wait(bad ? ROUND * 1000 : 3600); // once round with him in it
       playing.clear();
       music?.stop();
+      /* he had the last word, and he knows it */
+      const drop = bad && tell(bad, x => x.act('micdrop'));
+      if (bad) {
+        for (const q of all) if (q !== bad) tell(q, x => (face(x, bad.x), x.loop(x.pick('quiet'))));
+        await s.wait(3000);
+      }
       s.sound('tada');
       s.shade(0);
       for (const q of all) s.world.count(q, 'band');
-      await s.all(all.map(q => tell(q, x => x.act('done'), 7000)));
+      await s.all(all.map(q => (q === bad ? drop : tell(q, x => x.act('done'), 7000))));
     },
   },
   /* A carol, each with a voice of its own (carol.js has the words and who sings when). It snows for
