@@ -126,7 +126,7 @@ export class Referee {
   }
   whistle() {
     this.o = { ...this.o, blow: true };
-    this.s.world.sounds.effect('referee', { x: this.x, loud: 0.8 });
+    this.s.world.sounds.effect('referee', { x: this.x, loud: 0.8, scene: this.s });
     return this.s.wait(750).then(() => (this.o = { ...this.o, blow: false }));
   }
   /* Somebody cheated. Resolves to true when it was the red card. tell: how the scene talks to those who are in it */
@@ -136,7 +136,7 @@ export class Referee {
       red = (book.get(p.id) || 0) > 0,
       card = red ? 'red' : 'yellow',
       side = p.x > s.w / 2 ? -1 : 1,
-      sound = (name, o) => s.world.sounds.effect(name, { x: p.x, ...o });
+      sound = (name, o) => s.world.sounds.effect(name, { x: p.x, scene: s, ...o });
     if (red) book.delete(p.id);
     else book.set(p.id, 1);
     await this.whistle();
