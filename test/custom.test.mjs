@@ -47,12 +47,11 @@ test('the starter has nothing to complain about', async () => {
   assert.deepEqual(r.problems, []);
   assert.equal(r.pack.id, 'morel');
   assert.equal(r.pack.scenes.length, 4);
-  /* `sound` is left out for as long as people have plugin 1.1.0, which refuses a file with a step it doesn't know.
-     It is there to show what the format can do, so nothing people can write may be missing from it */
+  /* it is there to show what the format can do, so nothing people can write may be missing from it */
   const text = readFileSync(new URL('../starter/mascot.json', import.meta.url), 'utf8');
   for (const t of tables()) {
     const step = /^Step `(.+)`$/.exec(t.title)?.[1];
-    if (step && !['fly', 'sound'].includes(step)) assert.ok(text.includes(`"do": "${step}"`), `no step "${step}" in the starter`);
+    if (step && step !== 'fly') assert.ok(text.includes(`"do": "${step}"`), `no step "${step}" in the starter`);
   }
   for (const f of tables()[0]
     .rows.map(x => x.name)
