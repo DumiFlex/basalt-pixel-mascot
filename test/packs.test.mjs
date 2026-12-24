@@ -184,6 +184,17 @@ test('endings for somebody else: every one belongs to a secret that exists', () 
     for (const k of Object.keys(p.crowd || {})) assert.ok(eggs.includes(`${p.id}:${k}`), `${p.id}: a crowd for ${k}`);
   }
 });
+test('whoever cuts a wire can do it with drawings of its own, and nobody has to be Gus for it', () => {
+  const by = packs.filter(p => TWISTS.wire.by({ pack: p }));
+  assert.ok(by.length >= 5);
+  for (const p of by) {
+    const c = p.cuts;
+    assert.ok(!p.blamed, `${p.id} is blamed for it and does it`);
+    for (const id of [c.play, c.tell]) assert.ok(p.anims[id], `${p.id}: no ${id}`);
+    assert.ok(c.f < p.total(c.play), `${p.id} cuts after ${c.play} is over`);
+    assert.equal(c.at.length, 2);
+  }
+});
 test('in the water: everybody has a drawing to swim in, or stays at the bottom', () => {
   for (const p of packs) {
     const s = p.swim || {};

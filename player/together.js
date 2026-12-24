@@ -621,7 +621,14 @@ export class Together {
     /* beside whoever has gone there before it */
     const d = out < (a + b) / 2 ? -1 : 1,
       free = x =>
-        pets.every(o => o === q || o.gone || o.key !== q.key || showOf(o) || Math.abs(o.bound - x) > (o.half + q.half) * 0.9);
+        pets.every(
+          o =>
+            o === q ||
+            o.gone ||
+            o.key !== q.key ||
+            (showOf(o) && o !== s.apart) ||
+            Math.abs(o.bound - x) > (o.half + q.half) * 0.9,
+        );
     for (let x = out; x >= x0 && x <= x1; x += d * 8 * this.world.unit) if (free(x)) return x;
     return out;
   }

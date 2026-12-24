@@ -54,9 +54,9 @@ export function order(pets) {
 }
 /* how far somebody who plays gets out to either side, a snout or a tail included */
 export const wide = p => Math.max(p.half, (p.pack.body.reach || 0) * p.cell);
-/* from where to where a scene is played */
+/* from where to where a scene is played. Whoever is on the way out, or only has a word in it from further off (`apart`), doesn't count */
 export const middle = (s, pets) => {
-  const l = pets.filter(p => showOf(p) === s && !p.gone && p.key === s.pet.key),
+  const l = pets.filter(p => showOf(p) === s && !p.gone && !p.side && p !== s.apart && p.key === s.pet.key),
     u = s.world.unit;
   let a = Infinity,
     b = -Infinity;

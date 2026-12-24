@@ -290,6 +290,8 @@
       'egg-spook': { 2: 'tiptoe' },
       'egg-runner': { 2: 'arcade', 30: 'hop' },
       'egg-over': { 5: 'lose', 28: 'sad' },
+      'egg-cut': { 1: 'eek' },
+      'egg-cut-end': { 1: 'splat', 17: 'sad', 38: 'colours' },
       'egg-wire': { 1: 'spy', 30: 'tick' },
       'egg-disco': { 1: 'disco' },
       'egg-plane': { 2: 'romance', 4: 'whoosh' },

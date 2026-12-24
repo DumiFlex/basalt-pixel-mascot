@@ -20,6 +20,7 @@ export class Scene {
     this.guests = [];
     this.crowd = new Set(); // those of them who only make room
     this.thief = null; // who steals the show
+    this.apart = null; // who is part of it, but from further off
     this.risks = [];
     this.steps = new Set();
     this.timers = new Set();

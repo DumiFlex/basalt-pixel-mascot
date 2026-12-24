@@ -482,6 +482,7 @@
         124: 'horn',
         172: 'crumble',
       },
+      'steal-wire': { 5: 'slurp', 18: 'slurp', 31: 'slurp', 42: 'pop', 54: 'munch', 76: 'happy' },
       'steal-magic': { 18: 'drum', 19: 'magicshow', 60: 'pop', 107: 'twinkle', 120: 'happy' },
       'steal-ballet': { 10: 'musicbox', 114: 'thump', 122: 'giggle' },
       'steal-bow': { 10: 'waves', 20: 'romance', 53: 'creak', 97: 'yelp', 103: 'splash' },
