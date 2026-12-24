@@ -97,7 +97,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `sinks` | true or false | Stays at the bottom when the page is under water |
 | `chased` | `run` `ignore` `hide` `hit-back` | What it does when somebody chases it |
 | `steals` | number from 0 to 1 | How often it walks off with somebody else’s thing |
-| `starts` | names, each with: whole number from 0 to 5 | What it likes to start with the others, 1 to 5: `chase` runs after somebody, `wake` wakes whoever sleeps, `fish` steals a fish, `lullaby` sings somebody to sleep, `tower` they stand on each other, `campfire` lights a fire, `fountain` plays in the water, `bath` takes a bath with somebody, `ride` gives them a ride, `hat` takes a hat, `shock` rubs its feet and gives somebody a shock, `soak` pours water on somebody, with an animation `pour`, `block` stands in the way, with an animation `block`, `unplug` cuts a cable, with an animation `snip` |
+| `starts` | names, each with: whole number from 0 to 5 | What it likes to start with the others, 1 to 5: `chase` runs after somebody, `wake` wakes whoever sleeps, `fish` steals a fish, `lullaby` sings somebody to sleep, `tower` they stand on each other, `campfire` lights a fire, `fountain` plays in the water, `bath` takes a bath with somebody, `ride` gives them a ride, `hat` takes a hat, `shock` rubs its feet and gives somebody a shock, `soak` pours water on somebody, with an animation `pour`, `block` stands in the way, with an animation `block`, `unplug` cuts a cable, with an animation `snip`. `shock`, `soak`, `block`, `unplug` need version 1.2.0 of the plugin |
 
 ## `things`
 
@@ -402,7 +402,7 @@ Little ones of its own come, do something and go again
 
 ## Step `sound`
 
-Makes a noise. For what belongs to a drawing, use `sounds` of that animation
+Makes a noise. Needs version 1.2.0 of the plugin, an older one refuses the file. For what belongs to a drawing, use `sounds` of that animation
 
 | Field | What it holds | What it is for |
 | --- | --- | --- |

@@ -488,12 +488,15 @@ export const STEPS = {
     count: [whole(1, 5), 'How many'],
     ms: [whole(500, 15000), 'How long they stay'],
   }),
-  sound: step('Makes a noise. For what belongs to a drawing, use `sounds` of that animation', {
-    what: [word([...HEARD, ...TUNES], 'a word of its voice, a noise or a tune'), 'What is heard', true],
-    pitch: [number(0.5, 2), 'Higher or lower, 1 is normal'],
-    loud: [number(0.1, 1), 'How loud. 0.8 without it'],
-    who,
-  }),
+  sound: step(
+    'Makes a noise. Needs version 1.2.0 of the plugin, an older one refuses the file. For what belongs to a drawing, use `sounds` of that animation',
+    {
+      what: [word([...HEARD, ...TUNES], 'a word of its voice, a noise or a tune'), 'What is heard', true],
+      pitch: [number(0.5, 2), 'Higher or lower, 1 is normal'],
+      loud: [number(0.1, 1), 'How loud. 0.8 without it'],
+      who,
+    },
+  ),
   everybody: step('All who are free join in', { what: [word(['party', 'race', 'heroes', 'snow']), 'What they do', true] }),
   repeat: step('Does some steps several times', { times: [whole(1, 20), 'How often', true], steps: [steps, 'What', true] }),
   all: step('Does several steps at the same time', { steps: [steps, 'What', true] }),
@@ -565,6 +568,8 @@ const egg = {
 };
 const TIE = ['anyone', 'everybody', 'one-that-flies', 'one-that-hangs', 'a-heavy-one', 'a-light-one'];
 /* what it can start, as `pranks` in the packs of the others */
+/* games an older plugin (1.1.0) doesn't know, and refuses the file for */
+const NEWER = ['shock', 'soak', 'block', 'unplug'];
 const GAMES = {
   chase: 'runs after somebody',
   wake: 'wakes whoever sleeps',
@@ -727,7 +732,7 @@ export const MASCOT = object(
             map(whole(0, 5), 16, word(Object.keys(GAMES), 'a game')),
             `What it likes to start with the others, 1 to 5: ${Object.entries(GAMES)
               .map(([k, v]) => `\`${k}\` ${v}`)
-              .join(', ')}`,
+              .join(', ')}. ${NEWER.map(k => `\`${k}\``).join(', ')} need version 1.2.0 of the plugin`,
           ],
         },
         'its nature',

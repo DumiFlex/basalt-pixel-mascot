@@ -639,7 +639,7 @@
       "minimum": 0,
       "maximum": 5
      },
-     "description": "What it likes to start with the others, 1 to 5: chase runs after somebody, wake wakes whoever sleeps, fish steals a fish, lullaby sings somebody to sleep, tower they stand on each other, campfire lights a fire, fountain plays in the water, bath takes a bath with somebody, ride gives them a ride, hat takes a hat, shock rubs its feet and gives somebody a shock, soak pours water on somebody, with an animation pour, block stands in the way, with an animation block, unplug cuts a cable, with an animation snip"
+     "description": "What it likes to start with the others, 1 to 5: chase runs after somebody, wake wakes whoever sleeps, fish steals a fish, lullaby sings somebody to sleep, tower they stand on each other, campfire lights a fire, fountain plays in the water, bath takes a bath with somebody, ride gives them a ride, hat takes a hat, shock rubs its feet and gives somebody a shock, soak pours water on somebody, with an animation pour, block stands in the way, with an animation block, unplug cuts a cable, with an animation snip. shock, soak, block, unplug need version 1.2.0 of the plugin"
     }
    },
    "required": [],
@@ -2423,7 +2423,7 @@
       "patternProperties": {
        "^//": {}
       },
-      "description": "Makes a noise. For what belongs to a drawing, use `sounds` of that animation"
+      "description": "Makes a noise. Needs version 1.2.0 of the plugin, an older one refuses the file. For what belongs to a drawing, use `sounds` of that animation"
      },
      {
       "type": "object",

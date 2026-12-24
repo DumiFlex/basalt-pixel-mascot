@@ -2339,125 +2339,126 @@ a picture there. It goes when the scene ends",{picture:[picture3,"What to show",
 "How long it stays. Without it: to the end"],who}),shake:step("The ground shakes",{force:[whole(1,10),"How hard"]}),dark:step("Darkens the page behind them",{how:[number(0,.8),"0 i\
 s light again",!0]}),grow:step("Gets bigger or smaller. It is back to normal when the scene ends",{size:[number(.4,2.5),"1 is normal",!0],ms:[whole(0,4e3),"How long that takes"],who}),
 little:step("Little ones of its own come, do something and go again",{act:[word(["happy","jumping","working","resting"]),"What they do"],count:[whole(1,5),"How many"],ms:[whole(500,
-15e3),"How long they stay"]}),sound:step("Makes a noise. For what belongs to a drawing, use `sounds` of that animation",{what:[word([...HEARD,...TUNES],"a word of its voice, a nois\
-e or a tune"),"What is heard",!0],pitch:[number(.5,2),"Higher or lower, 1 is normal"],loud:[number(.1,1),"How loud. 0.8 without it"],who}),everybody:step("All who are free join in",
-{what:[word(["party","race","heroes","snow"]),"What they do",!0]}),repeat:step("Does some steps several times",{times:[whole(1,20),"How often",!0],steps:[steps,"What",!0]}),all:step(
-"Does several steps at the same time",{steps:[steps,"What",!0]}),"one-of":step("Takes one of several lists by chance",{lists:[list(steps,8,1),"The lists of steps",!0]}),if:step("On\
-ly when something is so",{is:[cond,"All of these",!0],then:[steps,"What it does then",!0],else:[steps,"What it does otherwise"]})},point=some(2,number(-64,512),"two numbers like [2\
-4, 45]"),file={check:(v,at2,c)=>typeof v=="string"&&/^[\w][\w .()-]{0,60}\.(png|webp)$/i.test(v)?v:bad(c,at2,`should be the name of a .png or .webp beside mascot.json, not ${show(v)}`),
-schema:()=>({type:"string",pattern:"\\.(png|webp)$"}),says:"name of a .png or .webp"},nth=(v,at2,c)=>/^(0|[1-9]\d{0,2})$/.test(v)?v:bad(c,at2,`should be the number of a picture lik\
-e "3", the first one is "0", not ${show(v)}`),animation=object({row:[whole(0,200),"Which row of the sheet, the top one is 0"],from:[whole(0,200),"The first column, when it isn’t 0"],
-frames:[either([isNumber,whole(1,60)],[Array.isArray,list(whole(0,400),120,1)]),"How many pictures, or their columns in the order they play, like `[0, 1, 2, 1]`. Without it: all th\
-at are drawn in the row"],fps:[number(1,30),"Pictures per second. 8 without it"],times:[list(whole(20,5e3),120,1),"How long each picture stays, in ms, instead of `fps`"],once:[yes,
-"Ends on its last picture instead of starting over"],intro:[whole(0,60),"So many pictures at the start play only once, such as taking something out"],outro:[whole(0,60),"So many at\
- the end play only once, such as putting it away"],speed:[number(.05,12),"For walking: drawn pixels it moves per picture, so the feet don’t slide"],for:[list(word(Object.keys(STATES)),
-40),"Moments it is used for, on top of the one it is named after"],name:[text2(40),"What it is called in lists"],head:[either([isOff,off],[Array.isArray,list(point,120,1)]),"Where \
-the head is in each picture, for hats. `false`: no hat here"],neck:[either([isOff,off],[Array.isArray,list(point,120,1)]),"The same for what goes round the neck"],hand:[either([isOff,
-off],[Array.isArray,list(point,120,1)]),"The same for what it holds"],sounds:[either([isOff,off],[()=>!0,map(heard,60,{...whole(0,119),check:nth})]),'What is heard on which picture\
-, the first one is 0: `{ "0": "step", "3": "happy" }`. Without it they are put where the mouth opens and the feet come down. `false`: silent']},"an animation"),goods={id:[id,"A nam\
-e for the file",!0],name:[text2(40),"What people see",!0]},shop={rarity:[word(Object.keys(RARITY)),"Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start"],season:[word(
-Object.keys(SEASONS)),"A present once this season has begun"]},egg={play:[what,"One animation, when that is all"],steps:[steps,"Or several steps"]},TIE=["anyone","everybody","one-t\
-hat-flies","one-that-hangs","a-heavy-one","a-light-one"],GAMES={chase:"runs after somebody",wake:"wakes whoever sleeps",fish:"steals a fish",lullaby:"sings somebody to sleep",tower:"\
-they stand on each other",campfire:"lights a fire",fountain:"plays in the water",bath:"takes a bath with somebody",ride:"gives them a ride",hat:"takes a hat",shock:"rubs its feet a\
-nd gives somebody a shock",soak:"pours water on somebody, with an animation `pour`",block:"stands in the way, with an animation `block`",unplug:"cuts a cable, with an animation `sn\
-ip`"},NEEDS={soak:"pour",block:"block",unplug:"snip"},EVENTS={done:"an answer is finished",failed:"something went wrong",thanks:"the helpers are done",tap:"you click it",tickle:"yo\
-u click it many times",waking:"it wakes up",full:"it has eaten well",hungry:"it is hungry",growing:"it reaches a new level",hello:"it has just arrived",idle:"nothing is going on",arrives:"\
-somebody else arrives",secret:"it watches somebody else’s easter egg"},when={check:(v,at2,c)=>{let x=WHEN.check(v,at2,c);return x&&(x.count!==void 0&&x.of===void 0?bad(c,`${at2}.\
-of`,"is missing: how often?"):["count","secrets","secretsOf","level","days"].some(k=>x[k]!==void 0)?x:bad(c,at2,"says nothing it could be reached with"))},schema:()=>WHEN.schema(),
-says:"what has to be reached",get fields(){return WHEN.fields}},WHEN=object({count:[{check:(v,at2,c)=>typeof v=="string"&&/^[a-z]{2,12}(:[a-z][a-z0-9-]{0,30})?$/.test(v)?v:bad(c,at2,
-`should be a counter like "tap" or "feed:apple", not ${show(v)}`),schema:()=>({type:"string"}),says:"counter"},"`tap` `feed` `play` `wake` `done` `party` `won` `friend`, or `feed:<\
-food>` `item:<thing>` `wear:<outfit>` `anim:<animation>`"],of:[whole(1,1e4),"How often"],secrets:[whole(1,60),"So many easter eggs found"],secretsOf:[list(id,60,1),"These easter eg\
-gs found"],level:[whole(2,20),"This level"],days:[whole(2,365),"So many days in a row"]}),MASCOT=object({format:[whole(1,99),`The version of this format: ${FORMAT}`,!0],id:[id,"A n\
-ame nobody else has. Progress is kept under it, so don’t change it later",!0],name:[text2(24),"What it is called",!0],about:[text2(120),"One line about it"],by:[text2(60),"Who ma\
-de it"],sheet:[object({file:[file,"The picture with all animations",!0],cell:[some(2,whole(8,512),"width and height like [48, 48]"),"Size of one picture in the sheet"],shrink:[whole(
-1,8),"For large drawings: 3 makes one pixel out of 3 by 3"],aseprite:[{check:(v,at2,c)=>typeof v=="string"&&/^[\w][\w .()-]{0,60}\.json$/i.test(v)?v:bad(c,at2,`should be the name o\
-f a .json, not ${show(v)}`),schema:()=>({type:"string",pattern:"\\.json$"}),says:"name of a .json"},"The JSON that Aseprite exported with it. Every tag is an animation then, and `c\
-ell` and `row` aren’t needed"]},"the sheet"),"Where the drawings are",!0],feet:[point,"Where it touches the ground, seen from the top left of a picture. Found by itself without i\
-t"],body:[some(2,whole(4,512),"width and height like [36, 38]"),"How large the part is you can press. Found by itself without it"],faces:[word(["right","left"]),"Which way it looks\
- in the drawings. `right` without it"],points:[object({head:[point,"Where hats sit: the middle of the top of the head"],neck:[point,"Where scarves sit"],hand:[point,"Where it holds\
- things"],mouth:[point,"Where food goes"]},"points"),"Places on the first standing picture. They move along with it; an animation can say it more exactly"],animations:[map(animation,
-80),"By name. `idle` and `walk` are needed",!0],pictures:[map(object({file:[file,"Another file. Without it, the sheet"],at:[some(4,whole(0,8192),"left, top, width, height"),"Which \
-part of it"]},"a picture"),80),`Small pictures for things, food and outfits. Always there: ${PICTURES.join(", ")}`],sound:[object({voice:[word([...Object.keys(VOICES2),"none"]),`Ho\
-w it talks: ${Object.entries(VOICES2).map(([k,v])=>`\`${k}\` ${v.about[0].toLowerCase()}${v.about.slice(1)}`).join("; ")}; \`none\` only makes noises. Without it, it gets one of them`],
-pitch:[number(-12,12),"Half tones higher, or lower with a minus. 12 is twice as high"],speed:[number(.6,1.7),"How fast it talks, 1 is normal"],plays:[word([...INSTRUMENTS,"voice"]),
-"Its instrument when they are a band. `microphone`: it is the singer. `voice` without it: it hums along"],enters:[word(TUNES),"The tune when it walks in and steals the show"]},"its\
- sound"),"What it sounds like. People switch sounds on in the settings"],nature:[object({weight:[word(["light","heavy","very-heavy"]),"What a heavy one lands on shakes, and the oth\
-ers go up in the air"],flies:[yes,"Has wings. Needs an animation `fly`"],hangs:[yes,"Can hang from the top of the page, upside down"],sinks:[yes,"Stays at the bottom when the page \
-is under water"],chased:[word(["run","ignore","hide","hit-back"]),"What it does when somebody chases it"],steals:[number(0,1),"How often it walks off with somebody else’s thing"],
-starts:[map(whole(0,5),16,word(Object.keys(GAMES),"a game")),`What it likes to start with the others, 1 to 5: ${Object.entries(GAMES).map(([k,v])=>`\`${k}\` ${v}`).join(", ")}`]},"\
-its nature"),"What it is like"],things:[list(object({...goods,picture:[picture3,"What it looks like",!0],use:[what,"The animation when somebody clicks it"],steps:[steps,"Or several\
- steps"],gives:[word(["snack","friend"]),"You get a snack, or a little one comes out"],says:[yes,"It says one of its `sayings`"]}),16),"What it brings you. Without any: a present, \
-a flower and an egg"],foods:[list(object({...goods,picture:[picture3,"What it looks like",!0],...shop}),16),"What it eats. Without any: a cookie and an apple"],outfits:[list(object(
-{...goods,on:[word(["head","neck","hand","full"]),"Where it goes. One of each can be on at once, `full` goes alone",!0],picture:[picture3,"The hat, scarf or stick"],pin:[point,"The\
- spot of that picture which sits on the head, neck or hand"],behind:[yes,"Behind the body, such as a cape"],hero:[yes,"Its costume when they are heroes"],sheet:[file,"For `full`: t\
-he whole sheet again in other clothes, laid out the same"],auto:[yes,"`false`: it doesn’t put this on by itself in its season"],...shop}),40),"Clothes"],colours:[list(object({...goods,
-swatch:[colour,"The dot in the list",!0],swap:[map(colour,64,colour),"Colours of the drawing and what they turn into",!0],...shop}),24),"Other colours for it"],sayings:[list(text2(
-120),60),"For things with `says`"],secrets:[list(object({...goods,hint:[text2(100),"What people read before they have found it",!0],...egg,on:[word(["wall","space"]),"Found by thro\
-wing it at the side of the window, or up out of it"],level:[whole(1,20),"From this level on"],wear:[id,"Only with this outfit on"],others:[word(["scared","laugh","dance"]),"How the\
- others take it. They watch without it"],stolen:[object({by:[{check:(v,at2,c)=>TIE.includes(v)&&v!=="everybody"||goodId(v)?v:bad(c,at2,`should be ${TIE.filter(x=>x!=="everybody").join(
-", ")}, or the name of a mascot, not ${show(v)}`),schema:()=>({type:"string"}),says:`${TIE.filter(x=>x!=="everybody").map(x=>`\`${x}\``).join(" ")}, or the id of a mascot`},"Who ca\
-n. `anyone` without it"],often:[number(0,1),"How often somebody does, when somebody is there. 0.5 without it"],nice:[yes,"It doesn’t mind"],steps:[steps,"What happens instead. `t\
-hem` is who steals it",!0]},"another ending"),"Another ending: somebody walks in and steals the show"]}),60),"Easter eggs: they happen by themselves now and then. Without any it ge\
-ts three simple ones"],tricks:[list(object({...goods,...egg}),24),"What people can ask it for, a button each"],when:[list(object({on:[word(Object.keys(EVENTS)),`When: ${Object.entries(
-EVENTS).map(([k,v])=>`\`${k}\` ${v}`).join(", ")}`,!0],of:[{check:(v,at2,c)=>typeof v=="string"&&/^[a-z][a-z0-9-]{0,30}(:[a-z][a-z0-9-]{0,30})?$/.test(v)?v:bad(c,at2,`should be a m\
-ascot like "gus", or one of its easter eggs like "gus:flood", not ${show(v)}`),schema:()=>({type:"string"}),says:"mascot, or `mascot:easter-egg`"},"For `arrives` and `secret`: only\
- with this one"],often:[number(0,1),"How often, 0.5 is every other time. Always without it"],if:[cond,"Only when all of this is so"],steps:[steps,"What it does",!0]}),40),"How it r\
-eacts to what happens"],together:[list(object({...goods,with:[{check:(v,at2,c)=>TIE.includes(v)||goodId(v)?v:bad(c,at2,`should be one of ${TIE.join(", ")}, or the name of a mascot,\
- not ${show(v)}`),schema:()=>({type:"string"}),says:`${TIE.map(x=>`\`${x}\``).join(" ")}, or the id of a mascot`},"Who with. `anyone` without it"],only:[word(["friends","rivals"]),
-"Only with those"],starts:[word(["me","them"]),"`them`: the others walk up and start it, such as using something it offers"],often:[whole(1,5),"How much it likes to. 2 without it"],
-mood:[whole(-4,4),"What it does to how they get along: more than 0 makes friends"],if:[cond,"Only when all of this is so"],steps:[steps,"What happens",!0]}),30),"Scenes with the ot\
-hers"],achievements:[list(object({...goods,how:[text2(100),"How to get it",!0],when:[when,"What has to be reached",!0]}),40),"On top of the ones everybody has"]},"a mascot"),LISTS=[
-"things","foods","outfits","colours","secrets","tricks","together","achievements"],cost=(l=[])=>l.reduce((n,x)=>n+1+(x.do==="repeat"?(x.times||1)*cost(x.steps):x.do==="all"?cost(x.
-steps):x.do==="one-of"?Math.max(0,...(x.lists||[]).map(y=>cost(y))):x.do==="if"?Math.max(cost(x.then),cost(x.else)):0),0),inside=(l,at2,fn)=>l.forEach((x,i)=>{let p=`${at2}[${i}]`;
-fn(x,p),x.steps&&inside(x.steps,`${p}.steps`,fn),x.lists?.forEach((y,k)=>inside(y,`${p}.lists[${k}]`,fn)),x.then&&inside(x.then,`${p}.then`,fn),x.else&&inside(x.else,`${p}.else`,fn)});
-function check(raw,{taken=[],known=[],aseprite=!1}={}){let c={problems:[]},m=MASCOT.check(raw,"",c);if(!m)return{mascot:null,problems:c.problems};m.format>FORMAT&&bad(c,"format",`i\
-s ${m.format}, this version knows ${FORMAT}. The mascot is newer than the plugin: update the plugin`),taken.includes(m.id)&&bad(c,"id",`can't be "${m.id}", that is one of the built\
--in mascots`),m.sheet&&!m.sheet.cell&&!m.sheet.aseprite&&bad(c,"sheet.cell","is missing: how large is one picture, like [48, 48]?");let k=m.sheet?.shrink||1;for(let[i,n]of(m.sheet?.
-cell||[]).entries())n/k>LIMITS.cell&&bad(c,`sheet.cell[${i}]`,`is ${n}, the largest is ${LIMITS.cell}. Add "shrink": ${Math.ceil(n/LIMITS.cell)} to make it smaller`);let A=m.animations||
-{};if(m.animations&&!aseprite)for(let x of["idle","walk"])!A[x]&&!c.problems.some(p=>p.at.startsWith(`animations.${x}`))&&bad(c,`animations.${x}`,"is missing. Every mascot needs id\
-le and walk");for(let[n,a2]of Object.entries(A)){let p=`animations.${n}`,l=Array.isArray(a2.frames)?a2.frames.length:a2.frames;a2.row===void 0&&!aseprite&&bad(c,`${p}.row`,"is miss\
-ing: which row of the sheet?"),a2.fps&&a2.times&&tip(c,`${p}.fps`,'does nothing beside "times"'),l&&a2.times&&a2.times.length!==l&&a2.times.length!==1&&bad(c,`${p}.times`,`has ${a2.
-times.length} entries, but there are ${l} pictures`);let most=l?l-1:119,late=Object.keys(a2.sounds||{}).find(i=>i>most);late&&tip(c,`${p}.sounds.${late}`,`is never heard, the last \
-picture is ${most}`),l&&(a2.intro||0)+(a2.outro||0)>=l&&bad(c,`${p}.intro`,"and outro leave nothing in between that could go on and on"),!Object.hasOwn(STATES,n)&&!Object.hasOwn(GROUPS,
-n)&&!a2.for&&(a2.own=!0)}for(let l of LISTS){let seen=new Set;m[l]?.forEach((x,i)=>{x.id&&seen.has(x.id)&&bad(c,`${l}[${i}].id`,`"${x.id}" is there twice`),seen.add(x.id)})}let anims=[
-...Object.keys(A),...Object.keys(STATES)],pics=[...PICTURES,...Object.keys(m.pictures||{})],wear=(m.outfits||[]).map(x=>x.id),anim=(x,at2)=>x&&!anims.includes(x)&&!aseprite&&bad(c,
-at2,`there is no animation "${x}"${maybe(x,anims)}`),pic2=(x,at2)=>x&&!pics.includes(x)&&bad(c,at2,`there is no picture "${x}"${maybe(x,pics)}`),outfit=(x,at2)=>x&&!wear.includes(x)&&
-bad(c,at2,`there is no outfit "${x}"${maybe(x,wear)}`),run=(l,at2,them)=>{if(!l)return;!l.length&&!c.problems.some(p=>p.at.startsWith(at2))&&bad(c,at2,"is empty");let n=cost(l);n>LIMITS.
-steps&&bad(c,at2,`comes to ${n} steps with everything that repeats, ${LIMITS.steps} is the most`),inside(l,at2,(x,p)=>{(x.who==="them"||[x.to,x.at].some(y=>typeof y=="string"&&y.endsWith(
-"them"))||x.do==="if"&&x.is?.mood)&&!them&&bad(c,p,'speaks of "them", but nobody else is in this. That works in "together"'),(x.do==="play"||x.do==="keep")&&(x.who!=="them"?anim(x.
-what,`${p}.what`):!Object.hasOwn(STATES,x.what)&&!x.or&&bad(c,`${p}.what`,`the other one may not have "${x.what}". Add "or" with a state everybody has, like "party"${maybe(x.what,Object.
-keys(STATES)).replace(". Did",", or did")}`)),(x.do==="throw"||x.do==="show")&&pic2(x.picture,`${p}.picture`),x.do==="throw"&&(x.at||"ahead")===(x.who||"me")&&bad(c,`${p}.at`,"can'\
-t be the one who throws"),x.do==="if"&&outfit(x.is?.wears,`${p}.is.wears`),["walk","run","jump","fly","turn"].includes(x.do)&&typeof x.to=="string"&&new RegExp(`${x.who||"me"}$`).test(
-x.to)&&x.to!=="start"&&bad(c,`${p}.to`,`can't be "${x.to}" for ${x.who==="them"?"them":"your own mascot"}`)})},act=(x,at2,need=!0)=>{anim(x.play,`${at2}.play`),run(x.steps,`${at2}.\
-steps`),need&&!x.play&&!x.steps&&!anims.includes(x.id)&&bad(c,at2,'does nothing: give it "play" or "steps"')};m.things?.forEach((x,i)=>{pic2(x.picture,`things[${i}].picture`),anim(
-x.use,`things[${i}].use`),run(x.steps,`things[${i}].steps`)}),m.foods?.forEach((x,i)=>pic2(x.picture,`foods[${i}].picture`)),m.foods?.length&&m.foods.every(x=>x.rarity)&&bad(c,"foo\
-ds","all cost coins. One has to be there from the start"),m.outfits?.forEach((x,i)=>{let p=`outfits[${i}]`;pic2(x.picture,`${p}.picture`),x.id==="plain"&&bad(c,`${p}.id`,`can't be \
-"plain", that is what it wears without anything`),(x.on==="full"?!x.sheet&&!x.picture:x.on&&!x.picture)&&bad(c,p,x.on==="full"?'needs a "sheet" or a "picture"':'needs a "picture"'),
-x.sheet&&x.on!=="full"&&tip(c,`${p}.sheet`,'is only for "on": "full"')}),m.colours?.forEach((x,i)=>x.id==="own"&&bad(c,`colours[${i}].id`,`can't be "own", that is the colour it is \
-drawn in`)),m.secrets?.forEach((x,i)=>{act(x,`secrets[${i}]`,!x.on),outfit(x.wear,`secrets[${i}].wear`),x.stolen?.by===m.id&&bad(c,`secrets[${i}].stolen.by`,"is the mascot itself"),
-x.stolen&&run(x.stolen.steps,`secrets[${i}].stolen.steps`,!0),x.stolen&&x.on&&tip(c,`secrets[${i}].stolen`,"does nothing: this one happens when you throw it")}),m.tricks?.forEach((x,i)=>act(
-x,`tricks[${i}]`)),m.when?.forEach((x,i)=>{outfit(x.if?.wears,`when[${i}].if.wears`);let other=["arrives","secret"].includes(x.on);x.of&&!other&&tip(c,`when[${i}].of`,`does nothing\
- for "${x.on}"`),x.of?.includes(":")&&x.on==="arrives"&&bad(c,`when[${i}].of`,"should only be a mascot here"),run(x.steps,`when[${i}].steps`,x.on==="arrives")}),m.together?.forEach(
-(x,i)=>{outfit(x.if?.wears,`together[${i}].if.wears`),x.with===m.id?bad(c,`together[${i}].with`,"is the mascot itself"):x.with&&!TIE.includes(x.with)&&known.length&&!known.includes(
-x.with)&&tip(c,`together[${i}].with`,`there is no mascot "${x.with}" here right now${maybe(x.with,[...known,...TIE])}. The scene waits until it moves in`),x.starts==="them"&&x.with===
-"everybody"&&bad(c,`together[${i}].starts`,`can't be "them" when it is with everybody`),run(x.steps,`together[${i}].steps`,!0)}),m.achievements?.forEach((x,i)=>x.when?.secretsOf?.forEach(
-y=>m.secrets?.some(s=>s.id===y)||bad(c,`achievements[${i}].when.secretsOf`,`there is no easter egg "${y}"`)));for(let k2 of Object.keys(m.nature?.starts||{}))NEEDS[k2]&&!A[NEEDS[k2]]&&
-!Object.values(A).some(a2=>a2.for?.includes(NEEDS[k2]))&&!aseprite&&tip(c,`nature.starts.${k2}`,`needs an animation "${NEEDS[k2]}". Without one it never starts it`);m.nature?.flies&&
-!A.fly&&!aseprite&&bad(c,"nature.flies",'needs an animation "fly"'),m.things?.some(x=>x.says)&&!m.sayings?.length&&bad(c,"sayings","is missing: one of the things says something");let files=[
-...new Set([m.sheet?.file,...Object.values(m.pictures||{}).map(x=>x.file),...(m.outfits||[]).map(x=>x.sheet)].filter(Boolean))];return{mascot:c.problems.some(p=>p.level==="error")?
-null:m,files,problems:c.problems,draft:m}}var SPOKEN={hello:"Hello",happy:"That went well",sad:"That didn’t",scared:"A fright",yawn:"Tired",hm:"Let me think",laugh:"Funny",angry:"\
-Not funny",effort:"Something heavy",call:"Over here!"};function tables(){let seen=new Set,out=[],walk=(type,id2,title)=>{if(!type.fields||seen.has(type))return(type.of||[]).forEach(
-x=>walk(x,id2,title));seen.add(type),out.push({id:id2,title,rows:Object.entries(type.fields).map(([name,[t,about,need]])=>({name,need:!!need,says:t.says,about}))});for(let[name,[t]]of Object.
-entries(type.fields))t!==steps&&walk(t,id2?`${id2}.${name}`:name,`\`${name}\``)},names=(id2,title,about,o)=>out.push({id:id2,title,about,rows:Object.entries(o).map(([name,x])=>({name,
-need:!1,says:"",about:x}))});return seen.add(cond),walk(MASCOT,"","The file, `mascot.json`"),seen.delete(cond),out.push(...Object.entries(STEPS2).map(([name,x])=>({id:`steps.${name}`,
-title:`Step \`${name}\``,about:x.about,rows:Object.entries(x.type.fields).map(([n,[t,about,need]])=>({name:n,need:!!need,says:t.says,about}))}))),walk(cond,"if","Conditions, for `i\
-f` and `is`"),names("places","Places, for `to`","Or a number: so many drawn pixels forward, a negative one is backward.",PLACES),names("moves","Moves, for `move`","The player moves\
- the drawing by itself, on top of the animation.",MOTIONS),names("states","Moments","An animation with one of these names, or with it in its `for`, plays then. All are optional.",STATES),
-names("voice","Words of its voice","For `sounds` and the step `sound`.",SPOKEN),names("noises","Noises","For the same. They sound alike whoever makes them.",NOISES),names("tunes","\
-Tunes","",{enters:`And for the step \`sound\`: ${TUNES.map(x=>`\`${x}\``).join(" ")}`}),names("groups","Names for several moments","Draw one of these and it is used wherever you ha\
-ve drawn nothing closer.",GROUPS),names("events","What `when` can wait for","After `on`: it does your steps when this happens.",EVENTS),out}var schema=()=>({$schema:"https://json-s\
-chema.org/draft/2020-12/schema",title:"A custom mascot",...(s=>({...s,properties:{$schema:{type:"string"},...s.properties}}))(MASCOT.schema()),$defs:{steps:{type:"array",maxItems:100,
-items:{oneOf:Object.entries(STEPS2).map(([k,x])=>{let s=x.type.schema();return{...s,description:x.about,properties:{do:{const:k},...s.properties},required:["do",...s.required]}})}}}});var SAID={moment:"hm",thinking:"hm",writing:"scribble",tool:"key",subagents:"hm",calling:"call",thanks:"happy",compacting:"rustle",waiting:"call",done:"happy",failed:"sad",asleep:"\
+15e3),"How long they stay"]}),sound:step("Makes a noise. Needs version 1.2.0 of the plugin, an older one refuses the file. For what belongs to a drawing, use `sounds` of that anima\
+tion",{what:[word([...HEARD,...TUNES],"a word of its voice, a noise or a tune"),"What is heard",!0],pitch:[number(.5,2),"Higher or lower, 1 is normal"],loud:[number(.1,1),"How loud\
+. 0.8 without it"],who}),everybody:step("All who are free join in",{what:[word(["party","race","heroes","snow"]),"What they do",!0]}),repeat:step("Does some steps several times",{times:[
+whole(1,20),"How often",!0],steps:[steps,"What",!0]}),all:step("Does several steps at the same time",{steps:[steps,"What",!0]}),"one-of":step("Takes one of several lists by chance",
+{lists:[list(steps,8,1),"The lists of steps",!0]}),if:step("Only when something is so",{is:[cond,"All of these",!0],then:[steps,"What it does then",!0],else:[steps,"What it does ot\
+herwise"]})},point=some(2,number(-64,512),"two numbers like [24, 45]"),file={check:(v,at2,c)=>typeof v=="string"&&/^[\w][\w .()-]{0,60}\.(png|webp)$/i.test(v)?v:bad(c,at2,`should b\
+e the name of a .png or .webp beside mascot.json, not ${show(v)}`),schema:()=>({type:"string",pattern:"\\.(png|webp)$"}),says:"name of a .png or .webp"},nth=(v,at2,c)=>/^(0|[1-9]\d{0,2})$/.
+test(v)?v:bad(c,at2,`should be the number of a picture like "3", the first one is "0", not ${show(v)}`),animation=object({row:[whole(0,200),"Which row of the sheet, the top one is \
+0"],from:[whole(0,200),"The first column, when it isn’t 0"],frames:[either([isNumber,whole(1,60)],[Array.isArray,list(whole(0,400),120,1)]),"How many pictures, or their columns i\
+n the order they play, like `[0, 1, 2, 1]`. Without it: all that are drawn in the row"],fps:[number(1,30),"Pictures per second. 8 without it"],times:[list(whole(20,5e3),120,1),"How\
+ long each picture stays, in ms, instead of `fps`"],once:[yes,"Ends on its last picture instead of starting over"],intro:[whole(0,60),"So many pictures at the start play only once,\
+ such as taking something out"],outro:[whole(0,60),"So many at the end play only once, such as putting it away"],speed:[number(.05,12),"For walking: drawn pixels it moves per pictu\
+re, so the feet don’t slide"],for:[list(word(Object.keys(STATES)),40),"Moments it is used for, on top of the one it is named after"],name:[text2(40),"What it is called in lists"],
+head:[either([isOff,off],[Array.isArray,list(point,120,1)]),"Where the head is in each picture, for hats. `false`: no hat here"],neck:[either([isOff,off],[Array.isArray,list(point,
+120,1)]),"The same for what goes round the neck"],hand:[either([isOff,off],[Array.isArray,list(point,120,1)]),"The same for what it holds"],sounds:[either([isOff,off],[()=>!0,map(heard,
+60,{...whole(0,119),check:nth})]),'What is heard on which picture, the first one is 0: `{ "0": "step", "3": "happy" }`. Without it they are put where the mouth opens and the feet c\
+ome down. `false`: silent']},"an animation"),goods={id:[id,"A name for the file",!0],name:[text2(40),"What people see",!0]},shop={rarity:[word(Object.keys(RARITY)),"Costs coins: 1,\
+ 2, 3, 5 or 8. Without it, it is there from the start"],season:[word(Object.keys(SEASONS)),"A present once this season has begun"]},egg={play:[what,"One animation, when that is all"],
+steps:[steps,"Or several steps"]},TIE=["anyone","everybody","one-that-flies","one-that-hangs","a-heavy-one","a-light-one"],NEWER=["shock","soak","block","unplug"],GAMES={chase:"run\
+s after somebody",wake:"wakes whoever sleeps",fish:"steals a fish",lullaby:"sings somebody to sleep",tower:"they stand on each other",campfire:"lights a fire",fountain:"plays in th\
+e water",bath:"takes a bath with somebody",ride:"gives them a ride",hat:"takes a hat",shock:"rubs its feet and gives somebody a shock",soak:"pours water on somebody, with an animat\
+ion `pour`",block:"stands in the way, with an animation `block`",unplug:"cuts a cable, with an animation `snip`"},NEEDS={soak:"pour",block:"block",unplug:"snip"},EVENTS={done:"an a\
+nswer is finished",failed:"something went wrong",thanks:"the helpers are done",tap:"you click it",tickle:"you click it many times",waking:"it wakes up",full:"it has eaten well",hungry:"\
+it is hungry",growing:"it reaches a new level",hello:"it has just arrived",idle:"nothing is going on",arrives:"somebody else arrives",secret:"it watches somebody else’s easter egg"},
+when={check:(v,at2,c)=>{let x=WHEN.check(v,at2,c);return x&&(x.count!==void 0&&x.of===void 0?bad(c,`${at2}.of`,"is missing: how often?"):["count","secrets","secretsOf","level","day\
+s"].some(k=>x[k]!==void 0)?x:bad(c,at2,"says nothing it could be reached with"))},schema:()=>WHEN.schema(),says:"what has to be reached",get fields(){return WHEN.fields}},WHEN=object(
+{count:[{check:(v,at2,c)=>typeof v=="string"&&/^[a-z]{2,12}(:[a-z][a-z0-9-]{0,30})?$/.test(v)?v:bad(c,at2,`should be a counter like "tap" or "feed:apple", not ${show(v)}`),schema:()=>({
+type:"string"}),says:"counter"},"`tap` `feed` `play` `wake` `done` `party` `won` `friend`, or `feed:<food>` `item:<thing>` `wear:<outfit>` `anim:<animation>`"],of:[whole(1,1e4),"Ho\
+w often"],secrets:[whole(1,60),"So many easter eggs found"],secretsOf:[list(id,60,1),"These easter eggs found"],level:[whole(2,20),"This level"],days:[whole(2,365),"So many days in\
+ a row"]}),MASCOT=object({format:[whole(1,99),`The version of this format: ${FORMAT}`,!0],id:[id,"A name nobody else has. Progress is kept under it, so don’t change it later",!0],
+name:[text2(24),"What it is called",!0],about:[text2(120),"One line about it"],by:[text2(60),"Who made it"],sheet:[object({file:[file,"The picture with all animations",!0],cell:[some(
+2,whole(8,512),"width and height like [48, 48]"),"Size of one picture in the sheet"],shrink:[whole(1,8),"For large drawings: 3 makes one pixel out of 3 by 3"],aseprite:[{check:(v,at2,c)=>typeof v==
+"string"&&/^[\w][\w .()-]{0,60}\.json$/i.test(v)?v:bad(c,at2,`should be the name of a .json, not ${show(v)}`),schema:()=>({type:"string",pattern:"\\.json$"}),says:"name of a .json"},
+"The JSON that Aseprite exported with it. Every tag is an animation then, and `cell` and `row` aren’t needed"]},"the sheet"),"Where the drawings are",!0],feet:[point,"Where it to\
+uches the ground, seen from the top left of a picture. Found by itself without it"],body:[some(2,whole(4,512),"width and height like [36, 38]"),"How large the part is you can press\
+. Found by itself without it"],faces:[word(["right","left"]),"Which way it looks in the drawings. `right` without it"],points:[object({head:[point,"Where hats sit: the middle of th\
+e top of the head"],neck:[point,"Where scarves sit"],hand:[point,"Where it holds things"],mouth:[point,"Where food goes"]},"points"),"Places on the first standing picture. They mov\
+e along with it; an animation can say it more exactly"],animations:[map(animation,80),"By name. `idle` and `walk` are needed",!0],pictures:[map(object({file:[file,"Another file. Wi\
+thout it, the sheet"],at:[some(4,whole(0,8192),"left, top, width, height"),"Which part of it"]},"a picture"),80),`Small pictures for things, food and outfits. Always there: ${PICTURES.
+join(", ")}`],sound:[object({voice:[word([...Object.keys(VOICES2),"none"]),`How it talks: ${Object.entries(VOICES2).map(([k,v])=>`\`${k}\` ${v.about[0].toLowerCase()}${v.about.slice(
+1)}`).join("; ")}; \`none\` only makes noises. Without it, it gets one of them`],pitch:[number(-12,12),"Half tones higher, or lower with a minus. 12 is twice as high"],speed:[number(
+.6,1.7),"How fast it talks, 1 is normal"],plays:[word([...INSTRUMENTS,"voice"]),"Its instrument when they are a band. `microphone`: it is the singer. `voice` without it: it hums al\
+ong"],enters:[word(TUNES),"The tune when it walks in and steals the show"]},"its sound"),"What it sounds like. People switch sounds on in the settings"],nature:[object({weight:[word(
+["light","heavy","very-heavy"]),"What a heavy one lands on shakes, and the others go up in the air"],flies:[yes,"Has wings. Needs an animation `fly`"],hangs:[yes,"Can hang from the\
+ top of the page, upside down"],sinks:[yes,"Stays at the bottom when the page is under water"],chased:[word(["run","ignore","hide","hit-back"]),"What it does when somebody chases i\
+t"],steals:[number(0,1),"How often it walks off with somebody else’s thing"],starts:[map(whole(0,5),16,word(Object.keys(GAMES),"a game")),`What it likes to start with the others,\
+ 1 to 5: ${Object.entries(GAMES).map(([k,v])=>`\`${k}\` ${v}`).join(", ")}. ${NEWER.map(k=>`\`${k}\``).join(", ")} need version 1.2.0 of the plugin`]},"its nature"),"What it is lik\
+e"],things:[list(object({...goods,picture:[picture3,"What it looks like",!0],use:[what,"The animation when somebody clicks it"],steps:[steps,"Or several steps"],gives:[word(["snack",
+"friend"]),"You get a snack, or a little one comes out"],says:[yes,"It says one of its `sayings`"]}),16),"What it brings you. Without any: a present, a flower and an egg"],foods:[list(
+object({...goods,picture:[picture3,"What it looks like",!0],...shop}),16),"What it eats. Without any: a cookie and an apple"],outfits:[list(object({...goods,on:[word(["head","neck",
+"hand","full"]),"Where it goes. One of each can be on at once, `full` goes alone",!0],picture:[picture3,"The hat, scarf or stick"],pin:[point,"The spot of that picture which sits o\
+n the head, neck or hand"],behind:[yes,"Behind the body, such as a cape"],hero:[yes,"Its costume when they are heroes"],sheet:[file,"For `full`: the whole sheet again in other clot\
+hes, laid out the same"],auto:[yes,"`false`: it doesn’t put this on by itself in its season"],...shop}),40),"Clothes"],colours:[list(object({...goods,swatch:[colour,"The dot in t\
+he list",!0],swap:[map(colour,64,colour),"Colours of the drawing and what they turn into",!0],...shop}),24),"Other colours for it"],sayings:[list(text2(120),60),"For things with `s\
+ays`"],secrets:[list(object({...goods,hint:[text2(100),"What people read before they have found it",!0],...egg,on:[word(["wall","space"]),"Found by throwing it at the side of the w\
+indow, or up out of it"],level:[whole(1,20),"From this level on"],wear:[id,"Only with this outfit on"],others:[word(["scared","laugh","dance"]),"How the others take it. They watch \
+without it"],stolen:[object({by:[{check:(v,at2,c)=>TIE.includes(v)&&v!=="everybody"||goodId(v)?v:bad(c,at2,`should be ${TIE.filter(x=>x!=="everybody").join(", ")}, or the name of a\
+ mascot, not ${show(v)}`),schema:()=>({type:"string"}),says:`${TIE.filter(x=>x!=="everybody").map(x=>`\`${x}\``).join(" ")}, or the id of a mascot`},"Who can. `anyone` without it"],
+often:[number(0,1),"How often somebody does, when somebody is there. 0.5 without it"],nice:[yes,"It doesn’t mind"],steps:[steps,"What happens instead. `them` is who steals it",!0]},
+"another ending"),"Another ending: somebody walks in and steals the show"]}),60),"Easter eggs: they happen by themselves now and then. Without any it gets three simple ones"],tricks:[
+list(object({...goods,...egg}),24),"What people can ask it for, a button each"],when:[list(object({on:[word(Object.keys(EVENTS)),`When: ${Object.entries(EVENTS).map(([k,v])=>`\`${k}\
+\` ${v}`).join(", ")}`,!0],of:[{check:(v,at2,c)=>typeof v=="string"&&/^[a-z][a-z0-9-]{0,30}(:[a-z][a-z0-9-]{0,30})?$/.test(v)?v:bad(c,at2,`should be a mascot like "gus", or one of \
+its easter eggs like "gus:flood", not ${show(v)}`),schema:()=>({type:"string"}),says:"mascot, or `mascot:easter-egg`"},"For `arrives` and `secret`: only with this one"],often:[number(
+0,1),"How often, 0.5 is every other time. Always without it"],if:[cond,"Only when all of this is so"],steps:[steps,"What it does",!0]}),40),"How it reacts to what happens"],together:[
+list(object({...goods,with:[{check:(v,at2,c)=>TIE.includes(v)||goodId(v)?v:bad(c,at2,`should be one of ${TIE.join(", ")}, or the name of a mascot, not ${show(v)}`),schema:()=>({type:"\
+string"}),says:`${TIE.map(x=>`\`${x}\``).join(" ")}, or the id of a mascot`},"Who with. `anyone` without it"],only:[word(["friends","rivals"]),"Only with those"],starts:[word(["me",
+"them"]),"`them`: the others walk up and start it, such as using something it offers"],often:[whole(1,5),"How much it likes to. 2 without it"],mood:[whole(-4,4),"What it does to ho\
+w they get along: more than 0 makes friends"],if:[cond,"Only when all of this is so"],steps:[steps,"What happens",!0]}),30),"Scenes with the others"],achievements:[list(object({...goods,
+how:[text2(100),"How to get it",!0],when:[when,"What has to be reached",!0]}),40),"On top of the ones everybody has"]},"a mascot"),LISTS=["things","foods","outfits","colours","secr\
+ets","tricks","together","achievements"],cost=(l=[])=>l.reduce((n,x)=>n+1+(x.do==="repeat"?(x.times||1)*cost(x.steps):x.do==="all"?cost(x.steps):x.do==="one-of"?Math.max(0,...(x.lists||
+[]).map(y=>cost(y))):x.do==="if"?Math.max(cost(x.then),cost(x.else)):0),0),inside=(l,at2,fn)=>l.forEach((x,i)=>{let p=`${at2}[${i}]`;fn(x,p),x.steps&&inside(x.steps,`${p}.steps`,fn),
+x.lists?.forEach((y,k)=>inside(y,`${p}.lists[${k}]`,fn)),x.then&&inside(x.then,`${p}.then`,fn),x.else&&inside(x.else,`${p}.else`,fn)});function check(raw,{taken=[],known=[],aseprite=!1}={}){
+let c={problems:[]},m=MASCOT.check(raw,"",c);if(!m)return{mascot:null,problems:c.problems};m.format>FORMAT&&bad(c,"format",`is ${m.format}, this version knows ${FORMAT}. The mascot\
+ is newer than the plugin: update the plugin`),taken.includes(m.id)&&bad(c,"id",`can't be "${m.id}", that is one of the built-in mascots`),m.sheet&&!m.sheet.cell&&!m.sheet.aseprite&&
+bad(c,"sheet.cell","is missing: how large is one picture, like [48, 48]?");let k=m.sheet?.shrink||1;for(let[i,n]of(m.sheet?.cell||[]).entries())n/k>LIMITS.cell&&bad(c,`sheet.cell[${i}\
+]`,`is ${n}, the largest is ${LIMITS.cell}. Add "shrink": ${Math.ceil(n/LIMITS.cell)} to make it smaller`);let A=m.animations||{};if(m.animations&&!aseprite)for(let x of["idle","wa\
+lk"])!A[x]&&!c.problems.some(p=>p.at.startsWith(`animations.${x}`))&&bad(c,`animations.${x}`,"is missing. Every mascot needs idle and walk");for(let[n,a2]of Object.entries(A)){let p=`\
+animations.${n}`,l=Array.isArray(a2.frames)?a2.frames.length:a2.frames;a2.row===void 0&&!aseprite&&bad(c,`${p}.row`,"is missing: which row of the sheet?"),a2.fps&&a2.times&&tip(c,`${p}\
+.fps`,'does nothing beside "times"'),l&&a2.times&&a2.times.length!==l&&a2.times.length!==1&&bad(c,`${p}.times`,`has ${a2.times.length} entries, but there are ${l} pictures`);let most=l?
+l-1:119,late=Object.keys(a2.sounds||{}).find(i=>i>most);late&&tip(c,`${p}.sounds.${late}`,`is never heard, the last picture is ${most}`),l&&(a2.intro||0)+(a2.outro||0)>=l&&bad(c,`${p}\
+.intro`,"and outro leave nothing in between that could go on and on"),!Object.hasOwn(STATES,n)&&!Object.hasOwn(GROUPS,n)&&!a2.for&&(a2.own=!0)}for(let l of LISTS){let seen=new Set;
+m[l]?.forEach((x,i)=>{x.id&&seen.has(x.id)&&bad(c,`${l}[${i}].id`,`"${x.id}" is there twice`),seen.add(x.id)})}let anims=[...Object.keys(A),...Object.keys(STATES)],pics=[...PICTURES,
+...Object.keys(m.pictures||{})],wear=(m.outfits||[]).map(x=>x.id),anim=(x,at2)=>x&&!anims.includes(x)&&!aseprite&&bad(c,at2,`there is no animation "${x}"${maybe(x,anims)}`),pic2=(x,at2)=>x&&
+!pics.includes(x)&&bad(c,at2,`there is no picture "${x}"${maybe(x,pics)}`),outfit=(x,at2)=>x&&!wear.includes(x)&&bad(c,at2,`there is no outfit "${x}"${maybe(x,wear)}`),run=(l,at2,them)=>{
+if(!l)return;!l.length&&!c.problems.some(p=>p.at.startsWith(at2))&&bad(c,at2,"is empty");let n=cost(l);n>LIMITS.steps&&bad(c,at2,`comes to ${n} steps with everything that repeats, ${LIMITS.
+steps} is the most`),inside(l,at2,(x,p)=>{(x.who==="them"||[x.to,x.at].some(y=>typeof y=="string"&&y.endsWith("them"))||x.do==="if"&&x.is?.mood)&&!them&&bad(c,p,'speaks of "them", \
+but nobody else is in this. That works in "together"'),(x.do==="play"||x.do==="keep")&&(x.who!=="them"?anim(x.what,`${p}.what`):!Object.hasOwn(STATES,x.what)&&!x.or&&bad(c,`${p}.wh\
+at`,`the other one may not have "${x.what}". Add "or" with a state everybody has, like "party"${maybe(x.what,Object.keys(STATES)).replace(". Did",", or did")}`)),(x.do==="throw"||x.
+do==="show")&&pic2(x.picture,`${p}.picture`),x.do==="throw"&&(x.at||"ahead")===(x.who||"me")&&bad(c,`${p}.at`,"can't be the one who throws"),x.do==="if"&&outfit(x.is?.wears,`${p}.i\
+s.wears`),["walk","run","jump","fly","turn"].includes(x.do)&&typeof x.to=="string"&&new RegExp(`${x.who||"me"}$`).test(x.to)&&x.to!=="start"&&bad(c,`${p}.to`,`can't be "${x.to}" fo\
+r ${x.who==="them"?"them":"your own mascot"}`)})},act=(x,at2,need=!0)=>{anim(x.play,`${at2}.play`),run(x.steps,`${at2}.steps`),need&&!x.play&&!x.steps&&!anims.includes(x.id)&&bad(c,
+at2,'does nothing: give it "play" or "steps"')};m.things?.forEach((x,i)=>{pic2(x.picture,`things[${i}].picture`),anim(x.use,`things[${i}].use`),run(x.steps,`things[${i}].steps`)}),
+m.foods?.forEach((x,i)=>pic2(x.picture,`foods[${i}].picture`)),m.foods?.length&&m.foods.every(x=>x.rarity)&&bad(c,"foods","all cost coins. One has to be there from the start"),m.outfits?.
+forEach((x,i)=>{let p=`outfits[${i}]`;pic2(x.picture,`${p}.picture`),x.id==="plain"&&bad(c,`${p}.id`,`can't be "plain", that is what it wears without anything`),(x.on==="full"?!x.sheet&&
+!x.picture:x.on&&!x.picture)&&bad(c,p,x.on==="full"?'needs a "sheet" or a "picture"':'needs a "picture"'),x.sheet&&x.on!=="full"&&tip(c,`${p}.sheet`,'is only for "on": "full"')}),m.
+colours?.forEach((x,i)=>x.id==="own"&&bad(c,`colours[${i}].id`,`can't be "own", that is the colour it is drawn in`)),m.secrets?.forEach((x,i)=>{act(x,`secrets[${i}]`,!x.on),outfit(
+x.wear,`secrets[${i}].wear`),x.stolen?.by===m.id&&bad(c,`secrets[${i}].stolen.by`,"is the mascot itself"),x.stolen&&run(x.stolen.steps,`secrets[${i}].stolen.steps`,!0),x.stolen&&x.
+on&&tip(c,`secrets[${i}].stolen`,"does nothing: this one happens when you throw it")}),m.tricks?.forEach((x,i)=>act(x,`tricks[${i}]`)),m.when?.forEach((x,i)=>{outfit(x.if?.wears,`w\
+hen[${i}].if.wears`);let other=["arrives","secret"].includes(x.on);x.of&&!other&&tip(c,`when[${i}].of`,`does nothing for "${x.on}"`),x.of?.includes(":")&&x.on==="arrives"&&bad(c,`w\
+hen[${i}].of`,"should only be a mascot here"),run(x.steps,`when[${i}].steps`,x.on==="arrives")}),m.together?.forEach((x,i)=>{outfit(x.if?.wears,`together[${i}].if.wears`),x.with===
+m.id?bad(c,`together[${i}].with`,"is the mascot itself"):x.with&&!TIE.includes(x.with)&&known.length&&!known.includes(x.with)&&tip(c,`together[${i}].with`,`there is no mascot "${x.
+with}" here right now${maybe(x.with,[...known,...TIE])}. The scene waits until it moves in`),x.starts==="them"&&x.with==="everybody"&&bad(c,`together[${i}].starts`,`can't be "them"\
+ when it is with everybody`),run(x.steps,`together[${i}].steps`,!0)}),m.achievements?.forEach((x,i)=>x.when?.secretsOf?.forEach(y=>m.secrets?.some(s=>s.id===y)||bad(c,`achievements\
+[${i}].when.secretsOf`,`there is no easter egg "${y}"`)));for(let k2 of Object.keys(m.nature?.starts||{}))NEEDS[k2]&&!A[NEEDS[k2]]&&!Object.values(A).some(a2=>a2.for?.includes(NEEDS[k2]))&&
+!aseprite&&tip(c,`nature.starts.${k2}`,`needs an animation "${NEEDS[k2]}". Without one it never starts it`);m.nature?.flies&&!A.fly&&!aseprite&&bad(c,"nature.flies",'needs an anima\
+tion "fly"'),m.things?.some(x=>x.says)&&!m.sayings?.length&&bad(c,"sayings","is missing: one of the things says something");let files=[...new Set([m.sheet?.file,...Object.values(m.
+pictures||{}).map(x=>x.file),...(m.outfits||[]).map(x=>x.sheet)].filter(Boolean))];return{mascot:c.problems.some(p=>p.level==="error")?null:m,files,problems:c.problems,draft:m}}var SPOKEN={
+hello:"Hello",happy:"That went well",sad:"That didn’t",scared:"A fright",yawn:"Tired",hm:"Let me think",laugh:"Funny",angry:"Not funny",effort:"Something heavy",call:"Over here!"};
+function tables(){let seen=new Set,out=[],walk=(type,id2,title)=>{if(!type.fields||seen.has(type))return(type.of||[]).forEach(x=>walk(x,id2,title));seen.add(type),out.push({id:id2,
+title,rows:Object.entries(type.fields).map(([name,[t,about,need]])=>({name,need:!!need,says:t.says,about}))});for(let[name,[t]]of Object.entries(type.fields))t!==steps&&walk(t,id2?
+`${id2}.${name}`:name,`\`${name}\``)},names=(id2,title,about,o)=>out.push({id:id2,title,about,rows:Object.entries(o).map(([name,x])=>({name,need:!1,says:"",about:x}))});return seen.
+add(cond),walk(MASCOT,"","The file, `mascot.json`"),seen.delete(cond),out.push(...Object.entries(STEPS2).map(([name,x])=>({id:`steps.${name}`,title:`Step \`${name}\``,about:x.about,
+rows:Object.entries(x.type.fields).map(([n,[t,about,need]])=>({name:n,need:!!need,says:t.says,about}))}))),walk(cond,"if","Conditions, for `if` and `is`"),names("places","Places, f\
+or `to`","Or a number: so many drawn pixels forward, a negative one is backward.",PLACES),names("moves","Moves, for `move`","The player moves the drawing by itself, on top of the a\
+nimation.",MOTIONS),names("states","Moments","An animation with one of these names, or with it in its `for`, plays then. All are optional.",STATES),names("voice","Words of its voic\
+e","For `sounds` and the step `sound`.",SPOKEN),names("noises","Noises","For the same. They sound alike whoever makes them.",NOISES),names("tunes","Tunes","",{enters:`And for the s\
+tep \`sound\`: ${TUNES.map(x=>`\`${x}\``).join(" ")}`}),names("groups","Names for several moments","Draw one of these and it is used wherever you have drawn nothing closer.",GROUPS),
+names("events","What `when` can wait for","After `on`: it does your steps when this happens.",EVENTS),out}var schema=()=>({$schema:"https://json-schema.org/draft/2020-12/schema",title:"\
+A custom mascot",...(s=>({...s,properties:{$schema:{type:"string"},...s.properties}}))(MASCOT.schema()),$defs:{steps:{type:"array",maxItems:100,items:{oneOf:Object.entries(STEPS2).
+map(([k,x])=>{let s=x.type.schema();return{...s,description:x.about,properties:{do:{const:k},...s.properties},required:["do",...s.required]}})}}}});var SAID={moment:"hm",thinking:"hm",writing:"scribble",tool:"key",subagents:"hm",calling:"call",thanks:"happy",compacting:"rustle",waiting:"call",done:"happy",failed:"sad",asleep:"\
 snore",bedtime:"yawn",waking:"yawn",tap:"laugh",tickle:"laugh",drag:"effort",shaken:"scared",woozy:"hm",kick:"effort",hungry:"tummy",full:"happy",growing:"levelup",hello:"hello",meet:"\
 hello",goodbye:"hello",give:"pop",take:"effort",coin:"coin",party:"happy",scared:"scared",faint:"sad",revive:"effort",leap:"effort",hero:"call",slip:"slide",shout:"call",snubbed:"a\
 ngry",wet:"angry",robbed:"sad",peek:"hm",pour:"splash",block:"angry",snip:"clink",music:"part",fly:"flap",swim:"bubbles",work:"scribble",read:"page",sleep:"snore",happy:"happy",sad:"\

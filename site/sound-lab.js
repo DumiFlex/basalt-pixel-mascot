@@ -403,7 +403,8 @@ export function soundLab({ mascots, make, text, change, see, shown }) {
         make('div', { className: 'bar' }, ui.which, ui.what),
         make('p', {
           className: 'note',
-          textContent: 'Press a picture to choose its sound. Drag a sound to another picture, or move it with the arrow keys.',
+          textContent:
+            'Press a picture to choose its sound. Drag a sound to another picture, or move it with the arrow keys. In the plugin your mascot can be heard from version 1.2.0 on.',
         }),
       ),
     );

@@ -137,7 +137,7 @@
     "cape": { "file": "bits.png", "at": [65, 0, 30, 13] }
   },
   "sound": { "voice": "fairy", "pitch": -3, "speed": 1.1, "plays": "drums", "enters": "tiptoe" },
-  "nature": { "weight": "light", "chased": "hide", "steals": 0.1, "starts": { "campfire": 3, "lullaby": 2, "shock": 1 } },
+  "nature": { "weight": "light", "chased": "hide", "steals": 0.1, "starts": { "campfire": 3, "lullaby": 2 } },
   "sayings": ["Mushrooms need no light. I like company, though.", "It smells of rain."],
   "things": [
     {
@@ -255,7 +255,6 @@
           { "do": "burst", "colours": ["#9be28a", "#fff7e8"], "from": "feet", "count": 20 },
           { "who": "them", "do": "run", "to": "me" },
           { "who": "them", "do": "jump", "to": "on-me", "high": 40 },
-          { "do": "sound", "what": "boing" },
           { "who": "them", "do": "keep", "what": "party" },
           { "do": "little", "count": 4, "act": "happy", "ms": 3000 },
           { "do": "play", "what": "snubbed" },
@@ -273,7 +272,6 @@
       "steps": [
         { "do": "play", "what": "puff" },
         { "do": "grow", "size": 2.4, "ms": 900 },
-        { "do": "sound", "what": "boom" },
         { "do": "shake", "force": 6 },
         { "do": "wait", "ms": 700 },
         { "do": "grow", "size": 0.5, "ms": 500 },
