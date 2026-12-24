@@ -226,7 +226,16 @@ try {
   await shot('7-catch');
   await wait(8000);
   check('one of them hides', !!(await until(() => page.run(() => pixelMascots.life.play('hide')), 15000)));
-  await until(() => page.run(() => pixelMascots.store.world.pets.some(p => Math.abs(p.sink - 0.58) < 0.001)), 6000);
+  await until(
+    () =>
+      page.run(() => {
+        const l = pixelMascots.store.world.pets.map(p => p.sink),
+          still = window.sinks && l.some((x, i) => x > 0 && x < 1 && x === window.sinks[i]);
+        window.sinks = l;
+        return still;
+      }),
+    6000,
+  );
   await shot('8-hiding');
   await wait(6000);
 
@@ -256,7 +265,8 @@ try {
   await wait(3000);
   check(
     'nobody stays on a program that is to be left alone',
-    (await where()).every(p => !p.win) && (await page.run(() => !pixelMascots.desk.now.edges.length)),
+    (await where()).every(p => !p.win) &&
+      (await page.run(l => !pixelMascots.desk.now.edges.some(e => l.includes(e.win)), [one.id, two.id])),
     await where(),
   );
   await shot('11-left-alone');

@@ -159,6 +159,8 @@ export function createLife({ store, desk, own, say }) {
     const s0 = p.ground,
       line = desk.under(p);
     if (!line || s0.x1 - s0.x0 < p.half * 5) return false;
+    /* how far down it is when its eyes are over the edge: half its body, whatever hat it wears */
+    const eyes = 0.5 - Math.sin(Math.asin(1 - (2 * 0.5 * p.pack.body.h) / p.pack.feet.y) / 3);
     return world().scene(
       async s => {
         await s._(p.duck(true));
@@ -170,13 +172,12 @@ export function createLife({ store, desk, own, say }) {
           if (n === most) break;
           p.gone = false;
           p.loop(p.idle());
-          /* only its eyes */
           await s.carry(260, t => {
-            p.sink = 1 - 0.42 * t;
+            p.sink = lerp(1, eyes, t);
           });
           await s.wait(1100);
           await s.carry(160, t => {
-            p.sink = 0.58 + 0.42 * t;
+            p.sink = lerp(eyes, 1, t);
           });
           p.gone = true;
         }
