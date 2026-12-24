@@ -800,7 +800,8 @@ export const PLAYS = {
         bare = g => has(g.pet, 'hide');
       const props = hiders.map((g, i) => (bare(g) ? null : stand(s, kinds[i % kinds.length], spots[i], 'pxm-front')));
       await put(s, props.filter(Boolean));
-      const found = new Set();
+      const found = new Set(),
+        hidden = new Set(); // whoever has got there
       hiders.forEach((g, i) =>
         g.do(async x => {
           await x.wait(i * 200);
@@ -808,12 +809,14 @@ export const PLAYS = {
           x.dir = -d;
           if (bare(g)) {
             /* it needs nothing to hide behind */
-            await until(x, () => p.dir === d, 9000);
+            hidden.add(g);
+            await until(x, () => p.dir === d, 60000);
             while (!found.has(g)) await x.act('hide', { rate: 0.6 });
             return;
           }
           x.loop(x.pick('quiet'));
           await x.over(260, t => (x.sink = 0.42 * t));
+          hidden.add(g);
           await until(x, () => found.has(g), 60000);
           await x.over(160, t => (x.sink = 0.42 * (1 - t)));
           x.sink = 0;
@@ -823,9 +826,10 @@ export const PLAYS = {
         }, 70000),
       );
       for (const g of l) if (!hiders.includes(g)) g.do(x => (face(x, p.x), x.loop(x.pick('quiet'))));
-      for (const text of l.length > 2 ? ['1', '2', '3'] : ['1', '2', '3', '4', '5']) {
+      /* it counts to ten, and on for as long as somebody is still on the way */
+      for (let i = 1; i <= 10 || (i <= 30 && hiders.some(g => g.here && !hidden.has(g))); i++) {
         s.bit(p.x, p.y - p.high - 6 * u, {
-          text,
+          text: String(i),
           color: '#ffd45e',
           size: 26,
           ms: 800,
