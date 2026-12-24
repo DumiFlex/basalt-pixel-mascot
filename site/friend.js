@@ -1,12 +1,12 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, icon as badge, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { FRIENDS } from './friends.js?v=83';
-import { emojis } from './emojis.js?v=83';
-import { gallery } from './gallery.js?v=83';
-import { sounds } from './sounds.js?v=83';
-import { tabs } from './tabs.js?v=83';
-import { wardrobe } from './wardrobe.js?v=83';
+import { FRIENDS } from './friends.js?v=84';
+import { emojis } from './emojis.js?v=84';
+import { gallery } from './gallery.js?v=84';
+import { sounds } from './sounds.js?v=84';
+import { tabs } from './tabs.js?v=84';
+import { wardrobe } from './wardrobe.js?v=84';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;
