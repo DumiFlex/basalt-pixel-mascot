@@ -33,6 +33,7 @@ Object.assign(own, {
     music: ['drums'], ready: ['drums-wait'], scared: ['scared'], slip: ['slip'], unmoved: ['stare'], faint: ['down'], revive: ['getup'], shout: ['clang'], stomp: ['stomp'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], block: ['block'], sing: ['sing'], snip: ['snip'], wet: ['melt'],
   },
   glide: [26, 38],
+  pace: { id: 'walk', speed: ANIM.walk.speed },                                     // slower than when it is going somewhere
   moves: Object.fromEntries([['walk', { rate: 1.7 }], ['run', { rate: 1.7 }], ['carry', { rate: 1.7 }], ['sneak'], ['roll', { level: 2 }], ['fly', { rate: 1.7, level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   cuts: { play: 'steal-wire', bites: [30, 46, 62], at: [50, 29], word: 'SNIP', tell: 'click' }, heavy: .7, insulated: true, pranks: { unplug: 5, block: 4, tower: 3, campfire: 2 },                                                  // what he starts with the others
   foods: [{ id: 'bread', name: 'Loaf of bread', eat: 'eat' }, { id: 'water', name: 'Glass of water', eat: 'drink' }, { id: 'cheese', name: 'Cheese', eat: 'eat-cheese' }, { id: 'waffle', name: 'Waffle', eat: 'eat-waffle' }, { id: 'soup', name: 'Hot soup', eat: 'eat-soup' }, { id: 'cake', name: 'Slice of cake', eat: 'eat-cake', rarity: 'common' }, { id: 'lump', name: 'Lump of clay', eat: 'eat-lump', rarity: 'uncommon' }],
