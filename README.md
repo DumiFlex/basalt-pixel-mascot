@@ -131,6 +131,8 @@ node tools/film/film.mjs takes                  # films the scenes of the banner
 node tools/film/edit.mjs takes out              # and cuts them: banner.gif (goes to site/), banner.mp4, long.mp4 with sound (needs ffmpeg)
 ```
 
+How to work on this repository, and how a new version comes out: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Credits
 
 Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI.

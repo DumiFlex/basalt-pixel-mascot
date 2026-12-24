@@ -6,7 +6,8 @@ name: npm
 # the tag vX.Y.Z and the GitHub release with that part of plugin/CHANGELOG.md.
 # A push whose version already has its tag does nothing.
 #
-# So the version is raised last, when everything else is in and tried out.
+# The version is raised on dev with `npm run release`, last, when everything else
+# is in and tried out. Merging dev into main is then the release (CONTRIBUTING.md).
 #
 # npm trusts this workflow by its file name, so there is no token to keep: it is
 # set up once on npmjs.com, package settings > Trusted publisher. Don't rename

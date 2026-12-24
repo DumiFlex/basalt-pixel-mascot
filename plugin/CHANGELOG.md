@@ -1,6 +1,6 @@
 # What's new
 
-## 1.2.2
+## Next
 
 - Fixed: everybody froze when the browser no longer said how the screen is scaled, seen in Firefox. And a mistake in one mascot can't stop the others anymore: it leaves off what it was doing and carries on.
 
