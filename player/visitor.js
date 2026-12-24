@@ -81,8 +81,7 @@ export class Visitor {
   }
   /* ---- coming and going, by the side. Where the ground ends in the middle of the page it jumps ---- */
   ledge(side) {
-    const s = this.ground;
-    return s.key !== 'floor' && (side > 0 ? s.x1 < this.world.layer.clientWidth - 12 : s.x0 > 12);
+    return this.world.ledge(this.ground, side);
   }
   /* all of it out of sight, with whatever it wears or holds */
   past(side) {

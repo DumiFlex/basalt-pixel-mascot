@@ -84,6 +84,10 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 
 [`opencode/`](opencode) puts them on the message box of [OpenCode](https://opencode.ai), in the desktop app and in the terminal, where they are drawn with block characters. It is new and not on npm yet; [its README](opencode/README.md) says how to try it.
 
+## On your Windows desktop
+
+[`desktop/`](desktop) is a first test version of them as an app: they walk along your taskbar and the edges of your windows, ride along when you move one, and leave a screen that shows something in full screen. It isn't released yet, [its README](desktop/README.md) says how to build it.
+
 ## Use one on a page
 
 [`mascots/cobble/art.js`](mascots/cobble/art.js) is all you need.
@@ -115,6 +119,7 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 | [`player/`](player)     | What makes them live on a page: moving, reacting, levels, saving. No libraries                                                                               |
 | [`plugin/`](plugin)     | The DeepSeek Harness plugin                                                                                                                                  |
 | [`opencode/`](opencode) | The OpenCode plugin, for the desktop app and the terminal                                                                                                    |
+| [`desktop/`](desktop)   | The app for the Windows desktop                                                                                                                              |
 | [`starter/`](starter)   | A mascot made of pictures to start your own from, and every field of the format                                                                              |
 | [`dist/`](dist)         | The player and all mascots in one file, made by `npm run build`                                                                                              |
 | [`test/`](test)         | Tests, run with `npm test`                                                                                                                                   |

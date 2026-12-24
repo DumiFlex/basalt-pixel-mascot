@@ -443,8 +443,8 @@ export class Pet {
   /* close to the edge of the page it faces the other way, or half of what it does would be cut off */
   inwards(id) {
     const p = this.pack,
-      wide = this.world.layer.clientWidth,
-      room = d => (d > 0 ? wide - this.x : this.x);
+      { x0, x1 } = this.view,
+      room = d => (d > 0 ? x1 - this.x : this.x - x0);
     if (p.turn !== 'flip' || this.air || this.side || this.leaving || this.gone || this.item || id === p.states.takeoff?.[0])
       return;
     if (room(this.dir) < this.spread[0] && room(-this.dir) > room(this.dir)) this.dir = -this.dir;
@@ -454,8 +454,8 @@ export class Pet {
     if (this.roof || this.air) return;
     const [front, back] = this.spread,
       [l, r] = this.pack.turn === 'flip' ? [front, front] : this.pack.faces < 0 ? [front, back] : [back, front],
-      wide = this.world.layer.clientWidth,
-      at = l < wide - r ? clamp(x, l, wide - r) : wide / 2;
+      { x0, x1 } = this.view,
+      at = x0 + l < x1 - r ? clamp(x, x0 + l, x1 - r) : (x0 + x1) / 2;
     if (Math.abs(at - this.x) > 5) await this.walk(at === x ? at : this.free(at));
     this.inwards();
   }
@@ -548,8 +548,7 @@ export class Pet {
   }
   /* an end in the middle of the page is an edge to jump off, not a way out */
   ledge(side) {
-    const s = this.ground;
-    return s.key !== 'floor' && (side > 0 ? s.x1 < this.world.layer.clientWidth - 12 : s.x0 > 12);
+    return this.world.ledge(this.ground, side);
   }
   /* what it looks like while it jumps off or up */
   loopLeap() {
@@ -588,7 +587,7 @@ export class Pet {
       await this.stride(to, P.moves.run && Math.abs(edge - this.x) > 200 ? P.moves.run : P.moves.walk);
     this.dir = side;
     if (wings) {
-      await this.flap(side > 0 ? w.clientWidth + this.half * 2 : -this.half * 2, Math.max(Math.min(this.crest, s.y), s.y - 180));
+      await this.flap(this.outside(side), Math.max(Math.min(this.sky, s.y), s.y - 180));
     } else {
       let vy = -560;
       this.loopLeap();
@@ -614,7 +613,8 @@ export class Pet {
       w = this.world.layer,
       [a, b] = this.range(s),
       x1 = side > 0 ? b - 6 : a + 6,
-      x0 = clamp(x1 + side * (this.half + 70), this.half, Math.max(this.half, w.clientWidth - this.half)),
+      v = this.world.view(x1, s.y),
+      x0 = clamp(x1 + side * (this.half + 70), v.x0 + this.half, Math.max(v.x0, v.x1 - this.half * 2) + this.half),
       y0 = w.clientHeight + this.high * 1.2,
       item = this.item;
     this.sink = 0;
@@ -624,8 +624,8 @@ export class Pet {
     this.on = '';
     this.dir = -side;
     if (this.flies && !item) {
-      this.x = side > 0 ? w.clientWidth + this.half * 2 : -this.half * 2;
-      this.y = Math.max(Math.min(this.crest, s.y), s.y - 180);
+      this.y = Math.max(Math.min(v.y0 + this.crest, s.y), s.y - 180);
+      this.x = this.outside(side, v);
       await this.flap(x1, s.y);
     } else {
       this.x = x0;
@@ -640,6 +640,18 @@ export class Pet {
     }
     this.land(s, x1);
     if (!item) await this.touch();
+  }
+  /* what can be seen around it */
+  get view() {
+    return this.world.view(this.x, this.y);
+  }
+  /* as high as it can fly there without being cut off */
+  get sky() {
+    return this.view.y0 + this.crest;
+  }
+  /* past that side of what can be seen */
+  outside(side, { x0, x1 } = this.view) {
+    return side > 0 ? x1 + this.half * 2 : x0 - this.half * 2;
   }
   /* wings: only what the pack can really do */
   get flies() {
@@ -694,7 +706,7 @@ export class Pet {
       const k = ease(t);
       this.x = lerp(x0, way.x, t * t * (through ? 2 - t : 3 - 2 * t) + push * t * (1 - t) ** 2);
       const line = lerp(y0, y, k); // to a place right under the top it goes straight, without the curve
-      this.y = Math.max(Math.min(this.crest, line), line - high * hill(k) + 3 * this.cell * Math.sin(t * far * 0.03) * hill(t));
+      this.y = Math.max(Math.min(this.sky, line), line - high * hill(k) + 3 * this.cell * Math.sin(t * far * 0.03) * hill(t));
     });
     up = false;
   }
@@ -740,10 +752,7 @@ export class Pet {
   }
   /* where it can look round the corner: here, or on something else it gets to that ends at the edge of the page */
   corner() {
-    const open = s => {
-      const wide = this.world.layer.clientWidth;
-      return s.key === 'floor' || s.x0 <= 12 || s.x1 >= wide - 12;
-    };
+    const open = s => !this.world.ledge(s, -1) || !this.world.ledge(s, 1);
     return this.aside ? [this.ground, ...this.world.reach(this).filter(s => !s.hang && !s.high)].find(open) : null;
   }
   /* it walks out of the page, waits a moment, looks round the corner, and comes back in */
@@ -770,8 +779,9 @@ export class Pet {
       this.side = 0;
     });
   }
-  duck() {
-    if (this.aside && !this.sink) return this.exit();
+  /* behind: down behind the edge it stands on all the same, and up again from behind it */
+  duck(behind) {
+    if (!behind && this.aside && !this.sink) return this.exit();
     const a = this.sink;
     this.air = false;
     return this.over(340 * (1 - a), t => {
@@ -781,8 +791,8 @@ export class Pet {
       return v;
     });
   }
-  rise() {
-    if (this.aside && this.sink === 1) return this.enter();
+  rise(behind) {
+    if (!behind && this.aside && this.sink === 1) return this.enter();
     const a = this.sink;
     this.gone = false;
     return this.over(340 * a, t => {
@@ -821,8 +831,8 @@ export class Pet {
       crash = this.busy !== 'thrown' && !this.scene && !this.cast;
     await this.every(dt => {
       const before = this.y,
-        wide = w.layer.clientWidth,
-        low = w.layer.clientHeight;
+        low = w.bottom(this.x),
+        { x0, x1 } = this.view;
       vy += GRAVITY * dt;
       this.y += vy * dt;
       this.x += vx * dt;
@@ -843,9 +853,9 @@ export class Pet {
         q.flat = 0.99;
         q.go(() => q.flatten(under), 'thrown');
       }
-      if (this.x < this.half || this.x > wide - this.half) {
+      if (this.x < x0 + this.half || this.x > x1 - this.half) {
         if (Math.abs(vx) > 900) this.meet('wall');
-        this.x = clamp(this.x, this.half, wide - this.half);
+        this.x = clamp(this.x, x0 + this.half, Math.max(x0 + this.half, x1 - this.half));
         vx *= -0.45;
       }
       const home = onto && w.surface(onto);
@@ -876,7 +886,7 @@ export class Pet {
       if (under && !under.off) {
         /* and off the one it fell on, to the side with room for it */
         const far = (under.pet.half + this.half) * 1.15,
-          [a, b] = this.range(s || w.surface('floor')),
+          [a, b] = this.range(s || w.surface('floor', this.x)),
           d = this.x < under.pet.x ? -1 : 1,
           to = this.x + d * far < a || this.x + d * far > b ? -d : d;
         under.off = true;
@@ -907,7 +917,7 @@ export class Pet {
       return;
     }
     if (s) this.land(s, this.x);
-    else this.land(w.surface('floor'), this.x);
+    else this.land(w.surface('floor', this.x), this.x);
     if (was && was !== this.on) this.stray = now() + 5000 + Math.random() * 9000;
     if (slides) await this.glide(slides);
     else await this.touch();
@@ -1026,8 +1036,9 @@ export class Pet {
     await this.every(dt => {
       vy += (-110 * w.unit - vy) * Math.min(1, dt * 9);
       vx *= Math.exp(-dt * 3);
-      this.y = Math.max(this.y + vy * dt, Math.min(this.y, this.crest));
-      this.x = clamp(this.x + vx * dt, this.half, w.layer.clientWidth - this.half);
+      const { x0, x1 } = this.view;
+      this.y = Math.max(this.y + vy * dt, Math.min(this.y, this.sky));
+      this.x = clamp(this.x + vx * dt, x0 + this.half, x1 - this.half);
       return now() - t0 > 650;
     });
     if (lines) this.say(one(lines), null, 2200);
@@ -1053,13 +1064,13 @@ export class Pet {
     const w = this.world,
       p = this.pack.pane,
       s = this.ground,
-      wide = w.layer.clientWidth,
-      far = side => (side > 0 ? wide - this.x : this.x),
+      { x0, x1 } = this.view,
+      far = side => (side > 0 ? x1 - this.x : this.x - x0),
       l = [-1, 1].filter(side => far(side) > this.half * 5),
       side = l.length ? one(l) : far(1) > far(-1) ? 1 : -1,
-      wall = () => (side > 0 ? w.layer.clientWidth : 0),
+      wall = () => (side > 0 ? this.view.x1 : this.view.x0),
       touching = (id, f) => wall() - side * this.front(id, f),
-      top = Math.min(this.crest, s.y);
+      top = Math.min(this.sky, s.y);
     await this.flap(touching(this.pack.moves.fly.id, 0), clamp(s.y - (60 + Math.random() * 60) * w.unit, top, s.y), true);
     this.dir = side;
     const end = this.pack.total(p.hit) - 1;
@@ -1831,16 +1842,17 @@ export class Pet {
   /* above the head; what stays until you answer goes beside it, so it never lies on the question itself */
   bubbleAt(x, s) {
     const b = this.bubble,
-      w = this.world.layer.clientWidth,
+      v = this.world.view(x, s ? s.y : this.y),
       wide = b.offsetWidth,
       high = b.offsetHeight,
       body = this.high * (1 - this.sink),
       hang = !!s?.hang,
       top = s ? s.y : this.y,
-      fit = v => clamp(v, 6, Math.max(6, w - wide - 6)),
+      [lo, hi, over] = [v.x0 + 6, v.x1 - 6, v.y0 + 6],
+      fit = l => clamp(l, lo, Math.max(lo, hi - wide)),
       free = l =>
-        l >= 6 &&
-        l + wide <= w - 6 &&
+        l >= lo &&
+        l + wide <= hi &&
         !this.world.pets.some(p => p !== this && p.x + p.half > l && p.x - p.half < l + wide && Math.abs(p.y - this.y) < body);
     if (this.asking) {
       const gap = this.half + 10,
@@ -1848,10 +1860,10 @@ export class Pet {
       if (l !== undefined) return { x: l, y: hang ? top + body * 0.3 : top - body * 0.5 - high / 2 };
     }
     const y = hang ? top + body + 8 : top - body - 5 * this.world.unit - high;
-    if (y >= 6) return { x: fit(x - wide / 2), y };
+    if (y >= over) return { x: fit(x - wide / 2), y };
     const gap = this.half + 10, // no room overhead: beside the head
-      l = x + gap + wide <= w - 6 ? x + gap : x - gap - wide;
-    return { x: fit(l), y: Math.max(6, top - body) };
+      l = x + gap + wide <= hi ? x + gap : x - gap - wide;
+    return { x: fit(l), y: Math.max(over, top - body) };
   }
   /* What a bubble may not lie on: the others, with their faces, and whatever was said before it */
   inTheWay(b) {
@@ -1868,10 +1880,12 @@ export class Pet {
   placeBubble() {
     const b = this.bubble,
       p = this.bubbleAt(this.x, this.roof ? this.ground : null),
-      [w, h] = [b.offsetWidth, b.offsetHeight];
+      [w, h] = [b.offsetWidth, b.offsetHeight],
+      v = this.view,
+      top = v.y0 + 6;
     if (!this.asking && !this.ground.hang && !this.sink) {
       b.up = Math.max(b.up || 0, this.peak); // it hops while it talks, and the bubble stays over the highest of it
-      p.y = Math.max(6, p.y - b.up);
+      p.y = Math.max(top, p.y - b.up);
     }
     const from = p.y,
       l = this.inTheWay(b),
@@ -1879,12 +1893,11 @@ export class Pet {
     b.since ??= now();
     if (hits(p.x, p.y)) {
       /* over its own head all the same: more to one side, or higher */
-      const page = this.world.layer.clientWidth,
-        fit = v => clamp(v, 6, Math.max(6, page - w - 6)),
+      const fit = l => clamp(l, v.x0 + 6, Math.max(v.x0 + 6, v.x1 - w - 6)),
         sides = [p.x, fit(this.x - 16), fit(this.x + 16 - w), fit(this.x - w * 0.25), fit(this.x - w * 0.75)],
-        try_ = ([k, up]) => p.y - up >= 6 && !hits(sides[k], p.y - up);
+        try_ = ([k, up]) => p.y - up >= top && !hits(sides[k], p.y - up);
       let at = b.place && try_(b.place) ? b.place : null; // it doesn't hop about while there is room where it is
-      for (let up = 0; !at && p.y - up >= 6; up += 6) {
+      for (let up = 0; !at && p.y - up >= top; up += 6) {
         const k = sides.findIndex((_, i) => try_([i, up]));
         if (k >= 0) at = [k, up];
       }
@@ -2073,7 +2086,16 @@ export class Pet {
           }, 'drop');
         } else this.stood = s.key;
         this.wasY = s.y;
-        if (!this.side && !this.leaving && (this.x < a || this.x > b)) this.x = clamp(this.x, a, b);
+        if (!this.side && !this.leaving && (this.x < a || this.x > b)) {
+          /* something was put over the spot where it stands: it falls off there */
+          if (s.cut && !this.gone && !this.world.still && (this.x < s.x0 - this.half || this.x > s.x1 + this.half)) {
+            this.stood = '';
+            this.go(async () => {
+              await this.fall(0, -240, false);
+              await this.back();
+            }, 'thrown');
+          } else this.x = clamp(this.x, a, b);
+        }
       }
     }
     this.shake?.step();
@@ -2116,9 +2138,10 @@ export class Pet {
   get margins() {
     if (this.roof) return undefined;
     const c = this.cell,
-      l = Math.max(this.x, this.half) / c,
-      r = Math.max(this.world.layer.clientWidth - this.x, this.half) / c;
-    return [...(this.mirrored ? [r, l] : [l, r]), this.y / c].map(Math.floor);
+      { x0, y0, x1 } = this.view,
+      l = Math.max(this.x - x0, this.half) / c,
+      r = Math.max(x1 - this.x, this.half) / c;
+    return [...(this.mirrored ? [r, l] : [l, r]), (this.y - y0) / c].map(Math.floor);
   }
   /* is the canvas the mirror image of what is drawn? */
   get mirrored() {
@@ -2217,7 +2240,7 @@ export class Pet {
   dots(off, lane) {
     const c = this.cell,
       { roof, far, x: mid } = this.rim,
-      W = this.world.layer.clientWidth,
+      v = this.view,
       size = 2 * Math.round(7 + 1.75 * c), // a little larger with the mascot, and only a little
       r = size / 2,
       box = size + 8, // what can be pressed
@@ -2231,7 +2254,7 @@ export class Pet {
       }
       return { side, x: this.x + x, up: up + 2 };
     };
-    const fits = s => s.x > box / 2 && s.x < W - box / 2,
+    const fits = s => s.x > v.x0 + box / 2 && s.x < v.x1 - box / 2,
       both = [-1, 1].map(spot);
     let s = both.find(q => q.side === this.dotted);
     if (!s || !fits(s)) {
@@ -2241,16 +2264,17 @@ export class Pet {
       this.dotted = s.side;
     }
     const e = this.more.style,
-      x = clamp(s.x, box / 2, Math.max(box / 2, W - box / 2));
+      [lo, hi] = [v.x0 + box / 2, Math.max(v.x0, v.x1 - box) + box / 2],
+      x = clamp(s.x, lo, hi);
     let y = roof ? this.y + s.up - off : this.y - s.up + off + lane;
     /* too close to the top of the window: beside it */
     let out = 0;
-    if (y < box / 2) {
-      y = box / 2;
+    if (y < v.y0 + box / 2) {
+      y = v.y0 + box / 2;
       while (far.some((n, i) => n && Math.abs(turned * (i - mid) * c - (x + s.side * out - this.x)) < r + 2)) out += c;
     }
     e.setProperty('--dots', size + 'px');
-    e.transform = `translate(${crisp(clamp(x + s.side * out, box / 2, Math.max(box / 2, W - box / 2)) - box / 2)}px,${crisp(y - box / 2)}px)`;
+    e.transform = `translate(${crisp(clamp(x + s.side * out, lo, hi) - box / 2)}px,${crisp(y - box / 2)}px)`;
   }
   /* switched off: it leaves by the side, or the way only it can. Nobody just vanishes while you look */
   leave() {

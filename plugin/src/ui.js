@@ -12,7 +12,8 @@ import { say } from './words.js';
 
 const TABS = ['care', 'looks', 'finds', 'settings'];
 const MOON = 'M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z';
-export function createUi(React, store, marks, start) {
+/* more(kit): what another host adds to the settings, { Extra } gets `Group` and `off` and is shown first among the groups */
+export function createUi(React, store, marks, start, more) {
   const h = React.createElement,
     t = say;
   const useStore = () => {
@@ -92,6 +93,7 @@ export function createUi(React, store, marks, start) {
   }
   const kit = { React, h, t, useStore, cue, act, trying, groups, picked, invite, Level };
   Object.assign(kit, createPieces(kit));
+  kit.Extra = more?.(kit).Extra;
   const { Portrait, Coins, Bar, Offer, Buy } = kit,
     Stage = createStage(kit);
 

@@ -158,9 +158,10 @@ export class Scene {
     this.parts.add(e);
     this.tick(() => {
       const wide = e.offsetWidth,
-        x = clamp(who.x - wide / 2, 6, Math.max(6, w.layer.clientWidth - wide - 6));
+        v = w.view(who.x, who.y),
+        x = clamp(who.x - wide / 2, v.x0 + 6, Math.max(v.x0, v.x1 - wide - 12) + 6);
       e.style.setProperty('--at', `${clamp(who.x - x, 14, wide - 14)}px`);
-      e.style.transform = `translate(${Math.round(x)}px,${Math.round(Math.max(6, who.y - e.offsetHeight - 8))}px)`;
+      e.style.transform = `translate(${Math.round(x)}px,${Math.round(Math.max(v.y0 + 6, who.y - e.offsetHeight - 8))}px)`;
       return e.isConnected;
     });
     this.wait(ms).then(() => this.drop(e, 200));

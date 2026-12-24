@@ -1,0 +1,43 @@
+# Pixel Mascots for Windows
+
+The same mascots, living on your desktop instead of in a page. They walk along the taskbar and the top edges of your windows. A first test version, for Windows 10 and 11.
+
+## What they do there
+
+- **Ride along** when you move a window, and fall off when you pull it away hard or shake it.
+- **Play catch** from one window to another, and **hide behind** one.
+- **Have a look** at a window you have just opened.
+- **Leave a screen** that shows something in full screen, a game or a film, and come back afterwards.
+- **Dance** while music plays, get hungry with a low battery, go to bed early at night, and welcome you back.
+
+Clicks go through to your windows, except on a mascot itself. Click one to tickle it, drag it anywhere, right-click it for its panel. The icon by the clock opens the panel too.
+
+**Settings › Programs** says for every program whether they may stand on its edges or stay off it. DeepSeek Harness is left alone from the start, because it can have mascots of its own. When you use it in a browser, the browser is the program.
+
+**Settings › Desktop** has the screens they may use, start with Windows, and hiding them from recordings. With animations turned off in Windows they hold still; then there is a switch to let them move all the same.
+
+## What it knows about you
+
+Only from the outside: where windows are, which program they belong to, which one is in front, where the pointer is, and whether something plays. It never reads titles or contents, never listens to the keyboard, never moves your windows, and never connects to anything. Settings and progress are in `%APPDATA%\Pixel Mascots\mascots`.
+
+## Working on it
+
+```bash
+npm ci                  # in the repository, once
+cd desktop && npm ci
+npm start               # on Windows
+npm run dist            # the installer and a zip, in desktop/dist
+```
+
+| File              | What it does                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| `main/main.js`    | One see-through window over all screens, the tray, and what the page gets to know              |
+| `main/win.js`     | Asks Windows (through [koffi](https://koffi.dev)) for windows, screens and the pointer         |
+| `main/places.js`  | Works out edges, floors, and which screens are free. Tested in `test/desktop.test.mjs`         |
+| `main/media.js`   | Whether music plays, in a process of its own                                                   |
+| `src/desk.js`     | The places the player sees: an element per edge, moved along with the real window              |
+| `src/life.js`     | Everything they do because they live on a desktop                                              |
+| `src/settings.js` | The app's own part of the settings. The rest of the panel is the plugin's                      |
+| `try/try.mjs`     | Tries the built app on a real Windows. Runs for every pull request that changes something here |
+
+The `desktop` workflow builds the installer and keeps it with the run. Nothing is published by itself.

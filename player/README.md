@@ -29,7 +29,8 @@ mascots.world.onMoment('done');
 
 `crew: 2` in the state means that only two of them work, for chats that run in the background, and `name` is the title of the chat in `waiting`. `onMoment('done', { id, name })` is for a chat that isn't open: one of them says which, and a click on that calls `onOpen(id)`.
 
-- **Places**: `elements` gives what they stand on, asked again as the page changes. `hang: true` is for those who hang. `high: true` is for places only fliers go to by themselves; the others can be put there. `at: element => y` says where the edge is when it isn't the top (the bottom for `hang`). `fresh: true` marks a place you added later, so it also starts for people with older settings.
+- **Places**: `elements` gives what they stand on, asked again as the page changes. `hang: true` is for those who hang. `high: true` is for places only fliers go to by themselves; the others can be put there. `at: element => y` says where the edge is when it isn't the top (the bottom for `hang`). `fresh: true` marks a place you added later, so it also starts for people with older settings. `of: element => ({ x0, x1 })` gives the whole width of something that is partly covered: the element is then only the part that shows, and whoever gets covered falls off. `apart: true` keeps two of them that touch from becoming one ledge.
+- **Several screens**: a layer over more than one takes `screens: () => [{ x0, y0, x1, y1 }]`, in its own pixels, and elements for a `floor` and a `ceiling` on each. `heard: () => true` then says whether they may be heard, instead of whether the page is in front. [desktop/](../desktop/README.md) works like that.
 - **States**: `idle` `thinking` `writing` `tool` `subagents` `compacting` `waiting`. `helpers` lists ids, one little one each. `waiting` is what `onOpen` gets.
 - **Moments**: `done` `failed` `tool`
 - **Settings**: `mascots.settings`, `set({ size: 'large' })`, `reset()`. All of them are in [`rules.js`](rules.js).
