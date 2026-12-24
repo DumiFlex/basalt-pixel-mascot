@@ -10,7 +10,8 @@ import { hatch, pocket, unpack } from './unpack.js';
 const PEEKS = 0.35; // how often it looks round the corner before it comes back in
 /* how fast the take-off is played */
 const RUNUP = 1.4;
-const GRAVITY = 2600,
+const SOON = 1.7, // seconds: as long as the others wait for somebody without getting bored
+  GRAVITY = 2600,
   THROW = 1500,
   ROAM = { none: 0, little: 0.16, some: 0.45, lots: 1 },
   OFTEN = { never: 0, rarely: 0.05, sometimes: 0.13, often: 0.3 },
@@ -304,6 +305,7 @@ export class Pet {
   /* back to normal after whatever was interrupted */
   async recover() {
     this.size = this.flat = 1;
+    this.lane = this.tier = 0;
     if (this.air && !this.world.water?.holds(this)) await this.fall();
     if (this.gone) {
       this.gone = false;
@@ -450,7 +452,18 @@ export class Pet {
     const P = this.pack,
       m = this.roof ? P.hang.walk : P.moves[kind] || (far > 260 && !kind && P.moves.run) || P.moves.walk;
     await this.away();
-    await this.stride(x, m);
+    await this.stride(x, this.cast && !this.roof ? this.hurry(far, m) : m);
+  }
+  /* With others waiting for it nobody strolls: it runs, and moves its legs as much faster as it takes to be there in good
+     time. So those with a long way arrive about when the others do */
+  hurry(far, m) {
+    const { walk, run, carry } = this.pack.moves,
+      time = m => far / (m.speed * this.cell * this.pack.fps(m.id) * (m.rate || 1));
+    if (![walk, run, carry].includes(m)) return m; // on tiptoe, on a sled: that is part of the story
+    if (m === walk && run && time(m) > SOON) m = run;
+    const k = clamp(time(m) / SOON, 1, 7),
+      legs = Math.min(k, 3); // faster than that they are only a blur, so the steps get longer
+    return k > 1 ? { ...m, rate: (m.rate || 1) * legs, speed: (m.speed * k) / legs } : m;
   }
   /* the page moved what it stands on, or where it is going. A scene is built around one spot, so it ends when that moves */
   slide(key, to) {
@@ -624,11 +637,19 @@ export class Pet {
     this.leaving = false;
     this.air = true;
     this.on = '';
+    /* with others waiting for it the wings beat faster, and it is there sooner */
+    const fast = this.cast
+      ? clamp(
+          Math.hypot(way.x - this.x, y - this.y) / (m.speed * this.cell * this.pack.fps(m.id) * (m.rate || 1) * 1.6) / SOON,
+          1,
+          2.6,
+        )
+      : 1;
     let up = false,
       pace = 0;
     /* no room for the run-up: it just flies off */
     if (l && s && this.has('takeoff') && ahead >= this.runup) {
-      this.act('takeoff', { rate: RUNUP }).then(() => up && this.loop(m.id));
+      this.act('takeoff', { rate: RUNUP }).then(() => up && this.loop(m.id, { rate: fast * (m.rate || 1) }));
       await this.each(n => {
         const f = this.player.f;
         if (l.run !== undefined && f > l.run) this.x += this.dir * this.pack.moves.run.speed * this.cell * Math.min(n, 4);
@@ -636,12 +657,12 @@ export class Pet {
       });
       up = true;
       pace = this.runup ? this.pack.moves.run.speed * this.cell * this.pack.fps('takeoff') * RUNUP : 0;
-    } else this.loop(m.id);
+    } else this.loop(m.id, { rate: fast * (m.rate || 1) });
     const x0 = this.x,
       y0 = this.y,
       far = Math.hypot(way.x - x0, y - y0),
       high = Math.min(60 * this.world.unit, far * 0.25),
-      time = clamp(far / (m.speed * this.cell * this.pack.fps(m.id) * 1.6), up ? 1.3 : 0.5, 5),
+      time = clamp(far / (m.speed * this.cell * this.pack.fps(m.id) * (m.rate || 1) * 1.6 * fast), up ? 1.3 / fast : 0.5, 5),
       push = Math.min(2.5, (pace * time) / Math.max(1, Math.abs(way.x - x0))); // as fast as it was running
     await this.over(1000 * time, t => {
       const k = ease(t);
@@ -1912,6 +1933,7 @@ export class Pet {
       roof = this.roof,
       feet = roof ? p.hang.feet : p.feet,
       flat = this.flat ?? 1,
+      lane = this.lane || 0, // px in front of the others, on a race track
       peek = w.mode() === 'peek' && this.status !== 'waiting' && !this.held && !this.air ? 0.55 : 0;
     this.low = (this.low ?? peek) + (peek - (this.low ?? peek)) * Math.min(1, dt * 6);
     if (Math.abs(peek - this.low) < 0.01) this.low = peek;
@@ -1922,7 +1944,7 @@ export class Pet {
       edge = side && (side > 0 ? this.ground.x1 : this.ground.x0),
       hide = this.gone || w.mode() === 'hidden';
     this.flip = flip;
-    const key = [crisp(this.x), crisp(this.y), c, this.high, hide, flip, off, roof, side, edge, flat].join();
+    const key = [crisp(this.x), crisp(this.y), c, this.high, hide, flip, off, roof, side, edge, flat, lane, this.tier].join();
     if (key !== this.drawn) {
       this.drawn = key;
       const s = this.canvas.style,
@@ -1931,9 +1953,10 @@ export class Pet {
         bh = Math.max(0, this.high - off),
         top = roof ? this.y : this.y - bh;
       this.root.style.visibility = hide ? 'hidden' : '';
+      this.root.style.zIndex = this.tier || '';
       s.width = p.W * c + 'px';
       s.height = p.H * c + 'px';
-      s.transform = `translate(${crisp(this.x - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off))}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}${flat === 1 ? '' : ` translate(${feet.x * c}px,${feet.y * c}px) scale(${1 + (1 - flat) * 0.45},${flat}) translate(${-feet.x * c}px,${-feet.y * c}px)`}`;
+      s.transform = `translate(${crisp(this.x - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off) + lane)}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}${flat === 1 ? '' : ` translate(${feet.x * c}px,${feet.y * c}px) scale(${1 + (1 - flat) * 0.45},${flat}) translate(${-feet.x * c}px,${-feet.y * c}px)`}`;
       s.clipPath =
         roof && off >= 1
           ? `inset(${feet.y * c + off}px -40px -40px)`

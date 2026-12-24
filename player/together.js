@@ -2,7 +2,7 @@
    Any number of mascots can take part; a pack only has states for it (scared, faint, revive, party, hero), nothing here
    knows who is who. */
 import { BOND, BORN, FRIENDS, RIVALS, bondOf, clamp, isChristmas, isWinter, one, pair } from './rules.js';
-import { ease, hill, now, row } from './util.js';
+import { ease, el, hill, lerp, now, row } from './util.js';
 import { middle, outside, showOf, wide, shows } from './order.js';
 import { Scene } from './scene.js';
 import { PRANKS, Ice, aside } from './pranks.js';
@@ -131,23 +131,56 @@ export const GROUP = {
     const p0 = s.pet,
       { x0, x1 } = s.ground,
       left = p0.x - x0 > x1 - p0.x,
-      all = [p0, ...l.map(g => g.pet)],
       d = left ? -1 : 1,
-      start = row(all, p0.range()[left ? 1 : 0], d, (x1 - x0) * 0.42, 0.8);
+      u = s.u,
+      /* a lane each on a track that rises behind the ground: the tallest at the back, everybody a little further to the
+         front than the one before */
+      all = [p0, ...l.map(g => g.pet)].sort((a, b) => b.high - a.high),
+      n = all.length,
+      step = clamp(Math.min(s.ground.y * 0.26, s.ground.y - all[0].high * 1.3) / n, 0, 8 * u),
+      runs = q => q.pack.moves.run || q.pack.moves.walk,
+      /* its nose while it runs, that is what counts at both lines */
+      nose = new Map(all.map(q => [q, ((q.dir = d), q.front(runs(q).id, 0))])),
+      tail = Math.max(...all.map(q => q.half + nose.get(q))),
+      from = (left ? x1 : x0) + d * tail,
+      goal = (left ? x0 : x1) - d * Math.min((x1 - x0) * 0.16, 90 * u);
     const tell = (p, fn) => {
       const g = l.find(q => q.pet === p);
       return g ? g.do(fn, 15000) : s._(fn(p));
     };
+    const deep = step * (n - 1) + 3 * u,
+      track = s.box(x0, s.ground.y - deep, x1 - x0, deep, 'z-index:0;overflow:hidden').el.appendChild(el('div', 'pxm-track'));
+    track.style.setProperty('--lane', step + 'px');
+    for (const x of [from, goal]) {
+      const e = track.appendChild(el('div', 'pxm-line'));
+      e.style.left = x - x0 - 1.5 * u + 'px';
+      e.style.width = 3 * u + 'px';
+    }
     await s.all(
-      all.map(p =>
+      all.map((p, i) =>
         tell(p, async q => {
-          await q.walk(start.get(q), 'run');
+          q.tier = i + 1;
+          q.over(700, t => (q.lane = -step * (n - 1 - i) * t));
+          await q.walk(from - d * nose.get(q), 'run');
           q.dir = d;
           q.loop(q.idle());
         }),
       ),
     );
+    const cheat = Math.random() < 0.4 && all.find(q => q.pack.cheats);
     for (const n of ['3', '2', '1']) {
+      if (n === '1' && cheat?.key === p0.key) {
+        /* somebody couldn't wait. Everybody has seen it */
+        await tell(cheat, async q => {
+          const m = runs(q);
+          await q.stride(from + d * 60 * u - d * nose.get(q), { ...m, rate: (m.rate || 1) * 2 });
+          await q.wait(700);
+          await q.act(q.has('shout') ? 'shout' : 'failed', { rate: 1.5 });
+          await q.stride(from - d * nose.get(q), { ...q.pack.moves.walk, rate: 2 });
+          q.dir = d;
+          q.loop(q.idle());
+        });
+      }
       s.bit((x0 + x1) / 2, s.ground.y - p0.high * 1.4, {
         text: n,
         color: '#ffd45e',
@@ -163,27 +196,35 @@ export const GROUP = {
     let first = null,
       last = null,
       behind = 0;
+    const falls = Math.random() < 0.35 ? one(all.filter(q => q.has('slip'))) : null;
     await s.all(
       all.map(p =>
         tell(p, async q => {
-          const m = q.pack.moves.run || q.pack.moves.walk,
-            speed = m.speed * q.pack.fps(m.id) * (m.rate || 1);
-          /* everybody has a chance, however short the legs */
-          await q.stride(q.range()[left ? 0 : 1], { ...m, rate: ((m.rate || 1) * rnd(62, 82)) / speed });
+          const m = runs(q),
+            speed = m.speed * q.pack.fps(m.id) * (m.rate || 1),
+            /* everybody has a chance, however short the legs: a little is what it is like, most of it is the day it has */
+            pace = { ...m, rate: ((m.rate || 1) * (rnd(62, 82) + clamp((speed - 70) * 0.1, -5, 5))) / speed },
+            end = goal - d * nose.get(q);
+          if (q === falls) {
+            await q.stride(lerp(q.x, end, rnd(0.35, 0.65)), pace);
+            await q.act('slip', { rate: 1.7 });
+          }
+          await q.stride(end, pace);
+          if (!first) s.burst(goal, q.y - q.high, COLOURS, 22, 80, s.u * 2);
+          first ||= q;
           /* who comes in later stops behind the others, not in them */
           if (last) behind += (last.half + q.half) * 0.85;
           last = q;
-          const mine = clamp((left ? x0 : x1) - d * (first ? first.half + behind : q.half), ...q.range());
-          if (first) await q.stride(mine, q.pack.moves.run || q.pack.moves.walk);
+          const mine = clamp((left ? x0 : x1) - d * (first.half + behind), ...q.range());
+          const was = q.lane;
+          q.over(500, t => (q.lane = was * (1 - t))); // off the track
+          await q.stride(mine, runs(q));
           q.dir = -d;
-          if (!first) {
-            first = q;
-            s.burst(q.x, q.y - q.high, COLOURS, 22, 80, s.u * 2);
-            q.loop(q.pick('party'));
-          } else q.loop(q.idle());
+          q.loop(q === first ? q.pick('party') : q.idle());
         }),
       ),
     );
+    track.classList.add('pxm-gone');
     await s.wait(1300);
     if (first) s.world.count(first, 'won');
   },

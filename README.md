@@ -50,7 +50,7 @@ There are 126 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby
 
 Our take on Claude: a small block of clay. He was here first, says Brick.
 
-<p><img src="mascots/brick/gifs/click.gif" width="196" alt="Snapping his pincers"> <img src="mascots/brick/gifs/pottery.gif" width="340" alt="At the potter's wheel, with help"> <img src="mascots/brick/gifs/crew.gif" width="244" alt="With the small blocks"></p>
+<p><img src="mascots/brick/gifs/click.gif" width="196" alt="Snapping his pincers"> <img src="mascots/brick/gifs/oz.gif" width="340" alt="Four red shoes from Oz"> <img src="mascots/brick/gifs/crew.gif" width="244" alt="With the small blocks"></p>
 
 There are 134 animations, each also a GIF in [`mascots/brick/gifs/`](mascots/brick/gifs).
 

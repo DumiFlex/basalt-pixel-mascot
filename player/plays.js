@@ -707,9 +707,11 @@ export const PLAYS = {
       const near = p.nearer < 0 ? -1 : 1, // where he will come from
         sits = row([q, ...rest.map(g => g.pet)], x0, -near, near < 0 ? b - x0 : x0 - a);
       let wet = false,
+        lies = false,
         done = false;
       const victim = bad.do(async x => {
         await come(x, s, x0, 'walk');
+        lies = true;
         x.dir = -side;
         x.loop(x.pick('asleep'));
         await until(x, () => wet, 40000);
@@ -735,6 +737,7 @@ export const PLAYS = {
       await s.duck();
       await s.wait(600);
       const it = held(s, BUCKET, p, 0.5);
+      await s._(until(p, () => lies || !bad.here, 8000));
       await s.rise();
       const at = clamp(x0 + (p.x < x0 ? -1 : 1) * (q.half + p.half + 8 * u), a, b),
         d = Math.sign(x0 - at) || 1;
@@ -924,7 +927,7 @@ export const PLAYS = {
       if (right) net.px = GOAL.px.map((_, i) => GOAL.px[i]);
       else net.px = GOAL.px.map((_, i) => GOAL.px[Math.floor(i / 26) * 26 + 25 - (i % 26)]);
       const goal = stand(s, net, (right ? x1 : x0) - d * 15 * u, 'pxm-back');
-      tell(keeper, async x => {
+      const ready = tell(keeper, async x => {
         await come(x, s, line);
         x.dir = -d;
         x.loop(x.pick('waiting'));
@@ -939,6 +942,7 @@ export const PLAYS = {
           }),
         ),
       );
+      await s._(ready); // nobody shoots at an empty goal
       const kid = s.little({ x: s.inside((line + spot) / 2) });
       kid.rise();
       const ball = s.prop({ w: BALL_SIZE, h: BALL_SIZE, px: BALL }, spot, y, 'pxm-front');

@@ -354,7 +354,7 @@ export const PRANKS = {
         waits = row(all, from, d, wide * 0.6),
         ends = row([p, ...all], to, -d, wide * 0.85);
       for (const g of l) g.pet.clumsy = false; // not before it is their turn
-      l.forEach(g =>
+      const ready = l.map(g =>
         g.do(async x => {
           if (x.key !== p.key) await x.jump(p.ground, from);
           await x.walk(clamp(waits.get(x), ...x.range()), 'run');
@@ -363,7 +363,8 @@ export const PRANKS = {
         }),
       );
       await s._(p.walk(from, 'run'));
-      await s.wait(500);
+      await s.all(ready);
+      await s.wait(300);
       await s._(p.stride(to, m));
       face(p, l[0].pet);
       p.loop(p.pick('party'));

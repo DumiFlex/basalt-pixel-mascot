@@ -238,6 +238,28 @@
   }
 }
 /* what somebody leaves behind who slid over it */
+/* a race track, seen from the front: it comes up out of the ground and goes back into it */
+.pxm-layer .pxm-track {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to top, #b5583f 0 calc(var(--lane) - 2px), #e9d9c4 calc(var(--lane) - 2px) var(--lane));
+  animation: pxm-track 0.5s ease-out;
+  transition: transform 0.5s ease-in;
+}
+.pxm-layer .pxm-track.pxm-gone {
+  transform: translateY(100%);
+}
+.pxm-layer .pxm-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-conic-gradient(#fff 0 25%, #2b2530 0 50%) 0 0 / 8px 8px;
+}
+@keyframes pxm-track {
+  from {
+    transform: translateY(100%);
+  }
+}
 .pxm-layer .pxm-ice {
   background: linear-gradient(#f4fbff 0 34%, #bfe4f8 34% 72%, #8fc3e6 72%);
 }
