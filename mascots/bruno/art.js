@@ -230,7 +230,7 @@ const REST = {
   hx: 0, hy: 0, ha: 0, face: 1,                // head, its tilt, and which way it looks (1 ahead, 0 at you, -1 back)
   open: 0, chew: 0, ear: 0, lx: 0, ly: 0,
   f1x: 0, f1y: 0, f2x: 0, f2y: 0, f3x: 0, f3y: 0, f4x: 0, f4y: 0,   // near front, near back, far front, far back
-  back: 0, free: 0, bx: 27, by2: 20, up: 0,    // the bird: on his head (0) or his back (1), or free at (bx, by2); up is a hop
+  pipe: 0, back: 0, free: 0, bx: 27, by2: 20, up: 0,    // the bird: on his head (0) or his back (1), or free at (bx, by2); up is a hop
   bf: 1, ba: 0, flap: 0, bo: 0,                // which way it looks, its tilt, wings, beak
 };
 const HIP = [50, 47], hips = (P, x, y) => { const c = Math.cos(P.lean * DEG), s = Math.sin(P.lean * DEG), u = x - HIP[0], v = y - HIP[1]; return [HIP[0] + u * c - v * s, HIP[1] + u * s + v * c + P.by]; };
@@ -275,7 +275,7 @@ function figure(d, P, o = {}) {
   for (const k of ['dx', 'dy', 'hx', 'hy', 'by', 'sq']) P[k] = Math.round(P[k]);
   if (P.rot === 0 && P.dy === 0) P.hy = Math.min(P.hy, 12 - Math.max(0, P.by));    // his chin rests on the floor, never in it
   const suit = suitOf(o), on = wears(o), iron = on.includes('iron'), linen = on.includes('mummy'), own = COLOURS[o.colour] || COLOURS.brown, frog = on.includes('frog'), C = iron ? SUIT : frog ? [...FROG, own[2], own[3]] : linen ? [...LINEN, own[2], own[3]] : suit?.c ? [0, 1, 2, 3].map(i => suit.c[i] || own[i]) : own, [B, N, MZ, BIRD] = C, DK = suit?.c ? N[0] : frog ? FROG[1][0] : linen ? LINEN[1][0] : MZ[0], flying = P.free > .1 || P.up > 1, bird = () => {
-    if (P.nobird) return; const [x, y] = birdAt(P, o); birdie(d, x, y, BIRD, { a: P.ba * DEG + (P.free > .5 ? 0 : P.rot), f: P.bf, flap: P.flap, open: P.bo, eye: P.beye || (P.eye === 'shut' && !flying ? 'shut' : 'open'), outfit: o.outfit, air: flying, beat: o.f, shades: P.birdshades }); };
+    if (P.nobird) return; const [x, y] = birdAt(P, o); birdie(d, x, y, BIRD, { a: P.ba * DEG + (P.free > .5 ? 0 : P.rot), f: P.bf, flap: P.flap, open: P.bo, eye: P.beye || (P.eye === 'shut' && !flying ? 'shut' : 'open'), outfit: o.outfit, air: flying, beat: o.f, shades: P.birdshades }); if (P.pipe) pipe(d, P, linen ? SHEET : BIRD, P.pipe); };
   if (P.bz === 'under') bird();
   inAll(P, () => {
     foot(d, P, 33, 5, P.f3x, P.f3y, N, DK, iron); foot(d, P, 52, 5, P.f4x, P.f4y, N, DK, iron); o.behind?.(d);
@@ -454,10 +454,16 @@ add('stare', 'Waiting', 'Looks at you', { len: 96, pose: f => { const k = bump(f
 add('preen', 'Small moments', 'The bird does his ears', { len: 72, once: 1, pose: f => { const k = bump(f, 4, 10, 56, 64), n = k > .9 && f % 6 < 3; return { bf: f > 3 && f < 64 ? -1 : 1, ba: 26 * k + (n ? 14 : 0), ear: n ? -1 : 0, eye: k > .5 ? 'happy' : 'calm', beye: k > .5 ? 'shut' : 'open', ha: -4 * k }; } });
 add('yawn', 'Small moments', 'Yawns, and so does the bird', { len: 64, once: 1, pose: f => { const k = bump(f, 4, 16, 28, 38), b = bump(f, 32, 38, 46, 52); return { open: k, ha: 10 * k, hy: -1 * k, eye: k > .3 ? 'shut' : 'calm', bo: b, ba: 14 * b, beye: b > .3 ? 'shut' : 'open' }; } });
 add('scratch', 'Small moments', 'Has a scratch', { len: 56, once: 1, pose: f => { const k = bump(f, 4, 12, 40, 50), s = k > .9 ? Math.sin(f * 2) : 0; return { f2x: (-9 + s) * k, f2y: (-9 + 2 * s) * k, lean: 5 * k + s, ha: 6 * k, hx: 2 * k, eye: k > .5 ? 'happy' : 'calm', up: k > .9 ? 1 + s : 0, beye: k > .5 ? 'wide' : 'open' }; } });
-/* the bird's flute, from his beak (x, y) */
-const flute = (d, x, y, i) => { part(d, l => line(l, x + 3, y - 2, x - 14, y + 2, 1, 3), ['#aab6d6', '#e3eafb', '#ffffff'], { tidy: false }); for (let n = 0; n < 4; n++) rect(d, x - 2 - n * 3, y - (n < 1 ? 1 : 0) + (n > 2 ? 1 : 0) + (n === i ? 1 : 0), 1, 1, n === i ? '#ff8a3d' : '#5b678c'); rect(d, x - 13, y + 2, 1, 3, '#ffd166'); };
-add('flute', 'With the others', 'The bird plays the flute', { len: 128, keep: 1, pose: f => { const b = f % 32, i = b < 12 ? 0 : b < 20 ? 1 : 2, k = f > 119 ? 1 : (b - [0, 12, 20][i]) / [12, 8, 12][i]; return { ba: 8 * arc(clamp(k * 1.4)) + 3 * wave(f, 1.5), bo: .3, beye: 'happy', flap: .1 + .12 * (k < .3 ? 1 : 0), eye: 'happy', ha: 3 * Math.sin(TAU * f / 32), ear: f % 16 < 3 ? 1 : 0, f1y: f % 16 < 4 ? -2 : 0 }; }, fx: (d, f, P) => { const [x, y] = birdAt(P, P.o || {}), b = f % 32; flute(d, x - 6, y - 5 - P.ba / 8, b < 12 ? 0 : b < 20 ? 2 : 3); notes(d, f, x - 16, y - 8); } });
-add('flute-wait', 'With the others', 'The bird waits with his flute', { len: 96, keep: 1, pose: f => ({ ...breathe(f), ba: -4 + 2 * wave(f, 1), beye: f % 40 > 36 ? 'shut' : 'open', eye: 'calm', lx: f > 20 && f < 60 ? 1.5 : -1, ear: f % 32 < 3 ? 1 : 0 }), fx: (d, f, P) => { const [x, y] = birdAt(P, P.o || {}); flute(d, x - 5, y - 1, -1); } });
+/* what the bird plays, held to his beak: P is how he sits, i which finger is up */
+const PIPE = [['g..............', 'yg...w.w.w.....', 'yggggggggggggoo', 'yggooooooooog..', 'yg..o......o...', 'o...oooooooo...'], { g: '#ffc02e', y: '#fff3b8', o: '#c9761a', w: '#fff3b8' }];
+const pipe = (d, P, ramp, i) => {
+  const [x, y] = birdAt(P, P.o || {}), a = P.ba * DEG, bx = Math.round(x - 9 * Math.cos(a) - 1.6 * Math.sin(a)), by = Math.round(y - 4 - 9 * Math.sin(a) - 1.6 * Math.cos(a));
+  inked(d, bx - 14, by - 2, PIPE[0], PIPE[1]);
+  const [dark, light] = [ramp[0], mix(ramp[0], ramp[1], .6)], up = i > 1 ? 1 : 0; // his wing reaches under it, and the tip is on the valves
+  for (const [u, v, w, h, c] of [[-3, 3, 9, 3, INK], [-6, 1 - up, 4, 4 + up, INK], [-2, 4, 8, 1, dark], [-5, 2 - up, 2, 2 + up, light]]) rect(d, bx + u, by + v, w, h, c);
+};
+add('trumpet', 'With the others', 'The bird plays along', { len: 128, keep: 1, pose: f => { const b = f % 32, i = b < 12 ? 0 : b < 20 ? 1 : 2, k = f > 119 ? 1 : (b - [0, 12, 20][i]) / [12, 8, 12][i]; return { ba: 7 * arc(clamp(k * 1.4)), pipe: k < .4 ? 2 : 1, bo: 0, beye: 'happy', eye: 'happy', ha: 3 * Math.sin(TAU * f / 32), ear: f % 16 < 3 ? 1 : 0, f1y: f % 16 < 4 ? -2 : 0 }; }, fx: (d, f, P) => { const [x, y] = birdAt(P, P.o || {}); notes(d, f, x - 26, y - 13); } });
+add('trumpet-wait', 'With the others', 'The bird waits for his turn', { len: 96, keep: 1, pose: f => ({ ...breathe(f), ba: 0, pipe: 1, beye: f % 40 > 36 ? 'shut' : 'open', eye: 'calm', lx: f > 20 && f < 60 ? 1.5 : -1, ear: f % 32 < 3 ? 1 : 0 }) });
 add('chirp', 'Small moments', 'The bird has a song', { pose: f => ({ bo: f % 12 < 7 ? 1 : 0, ba: 12 * (f % 12 < 7 ? 1 : 0), beye: 'happy', eye: 'happy', ha: 3 * wave(f, 2), ear: f % 12 < 3 ? 1 : 0 }), fx: (d, f, P) => { const [x, y] = birdAt(P, P.o || {}); notes(d, f, x - 6, y - 10); } });
 add('butterfly', 'Small moments', 'A butterfly on his nose', { len: 96, once: 1, pose: f => { const s = bump(f, 28, 32, 66, 70); return { eye: f > 6 && f < 84 ? 'open' : 'calm', lx: f < 84 ? -1 : 0, ly: f < 26 || f > 70 ? -1 : 0, ba: -14 * bump(f, 10, 16, 80, 88), beye: 'open', bo: f > 44 && f < 50 ? 1 : 0, chew: 0, ha: 3 * s }; }, fx: (d, f, P) => { const [nx, ny] = spot(P, 9, 28), k = ramp(f, 0, 5) * (1 - ramp(f, 90, 95)), a = f / 5, fly = [-4 + 5 * Math.sin(a), 6 + 4 * Math.sin(a * 1.7)], s = bump(f, 22, 32, 66, 76), x = lerp(fly[0], nx, s), y = lerp(fly[1], ny - 2, s), o = s > .95 ? f % 24 < 18 : f % 6 < 3; if (k > .1) inked(d, x - 2, y - 2, o ? ['##.##', '#####', '.#.#.'] : ['.#.#.', '.###.', '.#.#.'], { '#': '#6cc4ec' }); } });
 add('stalk', 'Small moments', 'Chews on some grass', { len: 96, pose: f => ({ ...breathe(f), chew: chewing(f), cheek: f % 8 < 4 ? 1 : 0, eye: f > 60 && f < 64 ? 'shut' : 'calm' }), held: stalk });
@@ -777,7 +783,7 @@ function poseAt(id, f, o = {}) {
   const before = phase === 'loop' ? { ...REST, ...a.pose(a.once ? Math.max(0, g - 2) : (g - 2 + L) % L, o) } : P; P.vx = clamp((P.dx + (P.hx - before.hx) - before.dx) * .8, -4, 4); P.vy = clamp(((P.dy + P.hy) - (before.dy + before.hy)) * .6, -4, 4);   // loose ends are always a moment late
   P._ = { id, g, f, phase, it, k, age: f - (a.item ? PULL : 0), left: total(id, n) - 1 - f }; return P;
 }
-const HANDED = ['flute', 'flute-wait', 'call', 'teach', 'crew', 'thanks', 'carry', 'give', 'take'];             // what is there stays there from one of these to the next
+const HANDED = ['trumpet', 'trumpet-wait', 'call', 'teach', 'crew', 'thanks', 'carry', 'give', 'take'];             // what is there stays there from one of these to the next
 const sizeOf = (a, P, o) => o.coming !== undefined && !a.item && !o.item ? o.coming : a.item || o.steady || a.keep ? 1 : Math.min(1, (P._.left + 1) / 6, (P._.age + 1) / 6);
 function render(P, o = {}) {
   const d = layer(), { g, phase, it, f } = P._, a = A[P._.id], now = phase === 'loop', size = sizeOf(a, P, o), props = fn => { if (size >= 1) return fn(d); const t = layer(); fn(t); pieces(d, t, size); }; M = [1, 0, 0, 1, 0, 0];

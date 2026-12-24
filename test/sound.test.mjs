@@ -14,7 +14,7 @@ const QUIET = [
   'quiet',
   'egg-freeze',
   'sing',
-  ...['mic', 'guitar', 'marimba', 'flute', 'tuba', 'drums', 'keys'].map(i => `${i}-wait`),
+  ...['mic', 'guitar', 'marimba', 'trumpet', 'tuba', 'drums', 'keys'].map(i => `${i}-wait`),
 ];
 
 const tunes = tunesOf(KIT);

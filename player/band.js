@@ -38,10 +38,15 @@ const guitar = (k, at, d, n) => [
     k.chip(at, 0.24, k.note(n), { w: k.TRI, env: RING, g: 1.2 }),
     k.chip(at, 0.05, k.note(n + 24), { w: k.TRI, env: RING, g: 0.5 }),
   ],
-  flute = (k, at, d, n) => [
-    k.chip(at, d, [[0, k.note(n) * 0.97], [0.12, k.note(n)], [1, k.note(n)]], { w: k.TRI, env: HOLD, vib: [5.5, d > 0.3 ? 0.3 : 0.1], g: 1.1 }), // prettier-ignore
-    k.chip(at, Math.min(d, 0.06), 7000, { w: 'noise', env: DOWN, g: 0.18 }),
-  ],
+  /* a small one: it slides up into the note, and only a long note shakes */
+  trumpet = (k, at, d, n) => {
+    const f = [[0, k.note(n) * 0.93], [Math.min(0.4, 0.035 / d), k.note(n)], [1, k.note(n)]], // prettier-ignore
+      env = [[0, 0.75], [0.12, 1], [0.6, 0.7], [1, 0]]; // prettier-ignore
+    return [
+      k.chip(at, d, f, { duty: 0.25, env, vib: d > 0.3 ? [6, 0.2] : [0, 0], g: 0.8 }),
+      k.chip(at, d, f, { w: k.TRI, env, g: 0.6 }),
+    ];
+  },
   tuba = (k, at, d, n) => [
     k.chip(at, d, k.note(n), { w: k.TRI, env: HOLD, g: 1.5 }),
     k.chip(at, d, k.note(n), { w: k.throat(k.note(n), [[260, 160, 1], [620, 260, 0.5]], 0.5), env: HOLD, g: 0.8 }), // prettier-ignore
@@ -77,7 +82,7 @@ const HONK = [62, 67, 2.4];
 export const SUNG = TUNE.map(([i, n, d]) => (i % 16 ? [i, n - 12, d] : [i + 1, n - 12, d - 1]));
 /* play: how it sounds; own: what it plays when somebody else has the tune; up: where the tune sits on it */
 const WITH = {
-  bruno: { play: flute, own: every([[0, 6, 1, 12], [6, 4, 2, 12], [10, 5, 1, 12]]), up: 12, loud: 0.62 }, // prettier-ignore
+  bruno: { play: trumpet, own: every([[0, 6, 1, 12], [6, 4, 2, 12], [10, 5, 1, 12]]), up: 0, loud: 0.56 }, // prettier-ignore
   cobble: { play: guitar, own: every([[0, 2, 0, -12], [3, 2, 0, -12], [6, 2, 2, -12], [8, 3, 0, -12], [11, 2, 2, -12], [14, 2, 1, -12]]), up: 0, loud: 0.6 }, // prettier-ignore
   nimbo: { play: keys, own: strum([2, 6, 10, 14], 1.4), up: 0, loud: 0.68 },
   rollo: { play: marimba, own: every([[0, 1, 0], [2, 1, 1], [3, 1, 2], [5, 1, 1], [6, 1, 0], [8, 1, 2], [10, 1, 1], [11, 1, 0], [13, 1, 1], [14, 1, 2]].map(([i, d, n]) => [i, d, n, 12])), up: 12, loud: 0.62 }, // prettier-ignore
