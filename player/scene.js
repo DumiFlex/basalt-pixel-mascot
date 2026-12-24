@@ -141,6 +141,30 @@ export class Scene {
   say(text, ms) {
     this.pet.say(text, null, ms);
   }
+  /* What somebody in the scene says, in a bubble. Loose letters (bit) are for noises. who can be anything with x and y, its
+     top in the middle, that isn't a mascot itself */
+  says(who, text, ms = 1400, o) {
+    if (who.say) {
+      who.say(text, null, ms);
+      this.voice(who, o);
+      return;
+    }
+    const w = this.world;
+    if (!w.settings.bubbles) return;
+    const e = el('div', 'pxm-extra pxm-say pxm-tail', w.layer);
+    e.setAttribute('role', 'status');
+    e.textContent = text;
+    e.style.setProperty('--far', '7px');
+    this.parts.add(e);
+    this.tick(() => {
+      const wide = e.offsetWidth,
+        x = clamp(who.x - wide / 2, 6, Math.max(6, w.layer.clientWidth - wide - 6));
+      e.style.setProperty('--at', `${clamp(who.x - x, 14, wide - 14)}px`);
+      e.style.transform = `translate(${Math.round(x)}px,${Math.round(Math.max(6, who.y - e.offsetHeight - 8))}px)`;
+      return e.isConnected;
+    });
+    this.wait(ms).then(() => this.drop(e, 200));
+  }
   hide() {
     this.pet.gone = true;
   }
@@ -214,18 +238,7 @@ export class Scene {
             d = Math.sign(this.eyes() - p.x);
           if (d) p.dir = d;
           if (text) {
-            this.bit(p.x, p.y - p.high - 12 * this.u, {
-              text: text.replace('$', who.name),
-              color: '#ffffff',
-              size: 13,
-              ms: 1500,
-              to: [
-                [0, -8, 1],
-                [0, -10, 1],
-                [0, -14, 0],
-              ],
-            });
-            this.voice(p, { loud: 0.35 });
+            this.says(p, text.replace('$', who.name), 1500, { loud: 0.35 });
           }
           await p.play(play, { rate: clamp(P.total(play) / P.fps(play) / 2.2, 1, 1.9) });
           p.loop(p.pick('quiet'));

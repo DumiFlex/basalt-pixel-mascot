@@ -205,6 +205,25 @@
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.14);
   animation: pxm-in 0.16s ease-out;
 }
+/* the tip that says whose words these are, longer when the bubble had to go higher */
+.pxm-layer .pxm-tail::before,
+.pxm-layer .pxm-tail::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: var(--at);
+  width: 12px;
+  height: var(--far);
+  margin-left: -6px;
+  background: var(--pxm-line, #ddd);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.pxm-layer .pxm-tail::after {
+  top: calc(100% - 1px);
+  width: 10px;
+  margin-left: -5px;
+  background: var(--pxm-bg, #fff);
+}
 .pxm-say .pxm-pic {
   width: 24px;
   height: 24px;

@@ -1751,17 +1751,49 @@ export class Pet {
       l = x + gap + wide <= w - 6 ? x + gap : x - gap - wide;
     return { x: fit(l), y: Math.max(6, top - body) };
   }
-  placeBubble() {
-    const p = this.bubbleAt(this.x, this.roof ? this.ground : null),
-      b = this.bubble;
+  /* What a bubble may not lie on: the others, with their faces, and whatever was said before it */
+  inTheWay(b) {
+    const l = [];
     for (const q of this.world.pets) {
-      if (q === this) break; // whoever spoke for the pets before this one keeps its place
+      if (q === this) continue;
+      if (!q.silent && !this.roof)
+        l.push({ x0: q.x - q.half * 0.85, x1: q.x + q.half * 0.85, y0: q.y - q.high, y1: q.y - q.high * 0.2 });
       const o = q.bubble && q.said;
-      if (o && p.x < o.x + o.w + 4 && p.x + b.offsetWidth + 4 > o.x && p.y < o.y + o.h + 4 && p.y + b.offsetHeight + 4 > o.y)
-        p.y = o.y - b.offsetHeight - 4 >= 6 ? o.y - b.offsetHeight - 4 : o.y + o.h + 4;
+      if (o && q.bubble.since < b.since) l.push({ x0: o.x - 4, x1: o.x + o.w + 4, y0: o.y - 4, y1: o.y + o.h + 4 });
     }
-    this.said = { x: p.x, y: p.y, w: b.offsetWidth, h: b.offsetHeight };
-    this.bubble.style.transform = `translate(${Math.round(p.x)}px,${Math.round(p.y)}px)`;
+    return l;
+  }
+  placeBubble() {
+    const b = this.bubble,
+      p = this.bubbleAt(this.x, this.roof ? this.ground : null),
+      [w, h] = [b.offsetWidth, b.offsetHeight],
+      from = p.y,
+      l = this.inTheWay(b),
+      hits = (x, y) => l.some(o => x < o.x1 && x + w > o.x0 && y < o.y1 && y + h > o.y0);
+    b.since ??= now();
+    if (hits(p.x, p.y)) {
+      /* over its own head all the same: more to one side, or higher */
+      const page = this.world.layer.clientWidth,
+        fit = v => clamp(v, 6, Math.max(6, page - w - 6)),
+        sides = [p.x, fit(this.x - 16), fit(this.x + 16 - w), fit(this.x - w * 0.25), fit(this.x - w * 0.75)],
+        try_ = ([k, up]) => p.y - up >= 6 && !hits(sides[k], p.y - up);
+      let at = b.place && try_(b.place) ? b.place : null; // it doesn't hop about while there is room where it is
+      for (let up = 0; !at && p.y - up >= 6; up += 6) {
+        const k = sides.findIndex((_, i) => try_([i, up]));
+        if (k >= 0) at = [k, up];
+      }
+      b.place = at;
+      if (at) Object.assign(p, { x: sides[at[0]], y: p.y - at[1] });
+    } else b.place = null;
+    this.said = { x: p.x, y: p.y, w, h };
+    b.style.transform = `translate(${Math.round(p.x)}px,${Math.round(p.y)}px)`;
+    /* who says it */
+    const over = !this.asking && !this.ground.hang && p.y + h < this.y - this.high && this.x > p.x && this.x < p.x + w;
+    b.classList.toggle('pxm-tail', over);
+    if (over) {
+      b.style.setProperty('--at', `${Math.round(clamp(this.x - p.x, 14, w - 14))}px`);
+      b.style.setProperty('--far', `${Math.round(from - p.y) + 7}px`);
+    }
   }
   /* ---- your hand ---- */
   pointer() {

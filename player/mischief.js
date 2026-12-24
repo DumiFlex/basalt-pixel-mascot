@@ -159,7 +159,9 @@ const release = (s, p) => {
   it.tweet = (text = 'TWEET!') => {
     it.open = 1;
     s.sound(text === '♪' ? 'song' : 'alarm', { x: it.x, by: p });
-    says(s, it.x, it.y - h * p.cell - 6 * s.u, text);
+    if (text === 'Mine!')
+      s.says({ get x() { return it.x; }, get y() { return it.y - h * p.cell; } }, text, 1100); // prettier-ignore
+    else says(s, it.x, it.y - h * p.cell - 6 * s.u, text);
     s.wait(420).then(() => (it.open = 0));
   };
   it.back = async () => {
@@ -348,24 +350,21 @@ export const MISCHIEF = {
         await s.wait(520);
       }
       /* something is missing */
-      s.voice(p);
-      says(s, ...over(p), '?', '#ffffff', 22, 1300);
+      s.says(p, '?', 1300);
       for (const d of [-1, 1]) {
         p.dir = d;
         p.loop(p.pick('quiet'));
         await s.wait(480);
       }
       face(p, q.x);
-      s.voice(p);
-      says(s, ...over(p), '!', '#ff5f6d', 24, 1000);
+      s.says(p, '!', 1000);
       await s.wait(650);
       await s.walk(q.x - Math.sign(q.x - p.x) * near(p, q, 1.02), 'run');
       face(p, q.x);
       g.do(x => (face(x, p.x), x.loop(x.pick('quiet'))));
       p.act('tap', { rate: 1.2 });
       await s.wait(900);
-      s.voice(p);
-      says(s, ...over(p), 'Sorry!', '#ffffff', 14, 1400);
+      s.says(p, 'Sorry!', 1400);
       await s.wait(900);
       bird.follow = null;
       await bird.back();
@@ -466,7 +465,7 @@ export const MISCHIEF = {
         bird.dir = side;
         await bird.to(peeps, 120, 0);
         bird.fly = 0;
-        bird.tweet('MINE!');
+        bird.tweet('Mine!');
         const back = g.do(async x => {
           const x1 = x.x;
           x.loop(x.pick('scared'));
@@ -615,8 +614,7 @@ export const MISCHIEF = {
       s.eyes = () => q.x;
       s.react('ouch');
       s.sound('sting');
-      s.voice(p);
-      says(s, ...over(p), 'Oops!', '#ffffff', 16, 1300);
+      s.says(p, 'Oops!', 1300);
       await s.wait(2600);
       p.loop(p.pick('thinking'));
       await s.wait(1300);
@@ -686,8 +684,7 @@ export const MISCHIEF = {
       /* no! */
       await s.wait(500);
       p.loop(p.pick('scared'));
-      s.voice(p);
-      says(s, ...over(p), 'Oh no!', '#ffffff', 15, 1200);
+      s.says(p, 'Oh no!', 1200);
       await s.wait(1200);
       const pic = q.pack.thing(F.item),
         pond = [x0 + side * reach, s.ground.y];
@@ -804,8 +801,7 @@ export const MISCHIEF = {
       face(p, l[0].pet.x);
       await s._(p.act('done', { rate: 1.2 }));
       p.loop(p.pick('quiet'));
-      s.voice(p);
-      says(s, ...over(p), 'Good morning…', '#ffffff', 13, 1300);
+      s.says(p, 'Good morning…', 1300);
       await s.wait(1300);
       const id = p.pick('shout'),
         call = s.play(id);
@@ -833,8 +829,7 @@ export const MISCHIEF = {
       }
       s.sound('sting');
       await s.wait(700);
-      s.voice(p);
-      says(s, ...over(p), '…is it early?', '#ffffff', 13, 1500);
+      s.says(p, '…is it early?', 1500);
       await s.wait(600);
       s.sound('cricket');
       await s.wait(900);

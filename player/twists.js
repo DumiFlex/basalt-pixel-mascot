@@ -952,31 +952,10 @@ export const TWISTS = {
       });
       /* he hasn't noticed: this big! */
       await s.wait(900);
-      s.voice(p);
-      s.bit(p.x, p.y - p.high - 14 * u, {
-        text: 'THIS big!',
-        color: '#ffffff',
-        size: 14,
-        ms: 1500,
-        to: [
-          [0, -8, 1],
-          [0, -10, 1],
-          [0, -14, 0],
-        ],
-      });
+      s.says(p, 'THIS big!', 1500);
       await s._(enjoys);
       await s.wait(1300);
-      s.bit(p.x, p.y - p.high - 14 * u, {
-        text: '…?',
-        color: '#ffffff',
-        size: 18,
-        ms: 1200,
-        to: [
-          [0, -8, 1],
-          [0, -10, 1],
-          [0, -14, 0],
-        ],
-      });
+      s.says(p, '…?', 1200);
       const hides = g.do(async x => {
         await x.wait(300);
         await x.act(has(x, 'hide') ? 'hide' : 'tickle');
@@ -1194,19 +1173,7 @@ export const TWISTS = {
       if (!guest) finds(); // he was off somewhere
       await s.carry(900, t => (p.y = lerp(low, top, ease(t))));
       await s.wait(250);
-      const says = (z, text, ms = 1300, [i, j] = [z.x, z.y - z.high - 14 * s.u], color = '#f0503c', size = 15) =>
-          s.bit(i, j, {
-            text,
-            color,
-            size,
-            to: [
-              [0, -8, 1],
-              [0, -10, 1],
-              [0, -14, 0],
-            ],
-            ms,
-          }),
-        chips = how.sparks ? ['#ffe168', '#ffffff', '#8ff0ff'] : how.burns ? FIRE : [WIRE, '#ffffff', DARK],
+      const chips = how.sparks ? ['#ffe168', '#ffffff', '#8ff0ff'] : how.burns ? FIRE : [WIRE, '#ffffff', DARK],
         where = () => (how.eats ? [lerp(end[0], hx, 0.1), end[1] - 9 * s.u] : [hx, hand()[1]]);
       /* snip, snip, snip */
       const cuts = g.do(z => z.play(how.play), 12000);
@@ -1231,7 +1198,17 @@ export const TWISTS = {
         await s._(until(q, () => q.player.f >= f, 3000));
         left = 2 - n;
         const [i, j] = where();
-        says(q, left ? how.word : `${how.word}!`, 620, [i + d * 16 * s.u, j - 16 * s.u], '#ffd23f', 14);
+        s.bit(i + d * 16 * s.u, j - 16 * s.u, {
+          text: left ? how.word : `${how.word}!`,
+          color: '#ffd23f',
+          size: 14,
+          ms: 620,
+          to: [
+            [0, -8, 1],
+            [0, -10, 1],
+            [0, -14, 0],
+          ],
+        });
         for (let k = 0; k < 6; k++)
           s.bit(i, j, { color: one(chips), size: 1.5 * s.u, to: [[rnd(-11, 11) * s.u, rnd(-9, 9) * s.u, 0]], ms: 360 });
         if (n < 2) s.react(n ? 'warn' : 'notice', { most: n ? 2 : 1, gap: 250 });
@@ -1239,7 +1216,7 @@ export const TWISTS = {
         if (n) {
           /* now he feels it too */
           p.player.play('egg-cut', { dir: p.dir, cycles: 0 });
-          says(p, '!', 700);
+          s.says(p, '!', 900);
         }
         /* a jerk down, or up to whoever eats at the other end */
         const from = hang;
@@ -1340,8 +1317,7 @@ export const TWISTS = {
         /* who else */
         face(p, fool);
         s.set(p.pick('quiet'));
-        s.voice(p);
-        says(p, `${fool.name}!`);
+        s.says(p, `${fool.name}!`);
         const points = g.do(async z => {
           face(z, fool);
           z.loop(z.pick('quiet'));
@@ -1358,8 +1334,7 @@ export const TWISTS = {
             await z.wait(1000);
             if (z.pack.blamed) await shout(z);
             else {
-              s.voice(z);
-              says(z, 'Me?!', 1100);
+              s.says(z, 'Me?!', 1300);
               await z.act('scared');
             }
             z.loop(z.pick('quiet'));
@@ -1374,13 +1349,11 @@ export const TWISTS = {
         ];
         face(p, q);
         s.set(p.pick('quiet'));
-        s.voice(p);
-        says(p, '?!');
+        s.says(p, '?!');
         await s.wait(1000);
         g.do(async z => z.loop(stares[0](z), stares[1]));
         await s.wait(500);
-        s.voice(q);
-        says(q, 'It was YOU!', 1500, [q.x, q.y - q.high * 1.35 - 14 * s.u]);
+        s.says(q, 'It was YOU!', 1700);
         noise('knock', 0.7, q.x);
         await s.wait(900);
         s.set(stares[0](p), stares[1]);
@@ -1410,8 +1383,7 @@ export const TWISTS = {
         z.loop(z.pick('quiet'));
       });
       await look(q, 'gotcha');
-      s.voice(p);
-      says(p, '?!');
+      s.says(p, '?!');
       await s._(tells);
       const caught = g.do(async z => {
         face(z, p);
