@@ -127,6 +127,14 @@ class Body:
         return (now == self.shape[:, ::-1]).sum() > (now == self.shape).sum() + 30
 
 
+def hat_top(solid, x0, y0, x1, y1):
+    """Where the thing on his head ends: the first empty line above him."""
+    y = y0
+    while y > 0 and solid[y - 1, x0:x1].any():
+        y -= 1
+    return y
+
+
 def follow(low, high, wish):
     """Where the camera is in every picture: at wish, moved as little as it takes to stay between low and high."""
     at = np.clip(wish, low, high).astype(float)
@@ -147,6 +155,8 @@ def close_up(d, pics, body):
     right = np.array([bool(boxes[i]) and body.turned(d['frames'][i], w, boxes[i]) for i in range(n)])
     left, top, end, low = a.T
     left, top, end, low = left - 1, top - 1, end + 1, low + 1
+    hat = np.array([top[i] - hat_top(p != CLEAR, *a[i].astype(int)) for i, p in enumerate(pics)])
+    top -= np.minimum(hat, np.maximum(side - (low - top), side * .15))   # a hat stays on the picture before his feet do
     wide, tall = np.minimum(end - left, side), np.minimum(low - top, side)
     face = np.where(right, end - wide, left)                     # the part of him that has to be in it
     full = np.zeros(pics[0].shape)
