@@ -1,5 +1,5 @@
 /* You hold it and shake it: back and forth, fast. What comes of that is in the pack:
-     shake: { bits: [colours], flicker: true, out: [ids of its things], from: 'mouth', after: ['grumpy'] }
+     shake: { bits: [colours] or dress => [colours], flicker: true, out: [ids of its things], from: 'mouth', after: ['grumpy'] }
    bits are the crumbs that fly off, flicker changes its colour at every turn, out is what may fall out of it, and after is
    what it does once the world stands still again. The states `shaken` (in the air) and `woozy` (afterwards) are optional. */
 import { NEVER, now } from './util.js';
@@ -59,7 +59,7 @@ export class Shake {
       pet.player.dress = pet.pack.dress(pet.wears, this.colour);
       pet.player.redraw = true;
     }
-    if (how.bits) this.crumbs(how.bits, how.from);
+    if (how.bits) this.crumbs(typeof how.bits === 'function' ? how.bits(pet.player.dress) : how.bits, how.from);
     if (LOOSE.includes(this.n)) this.spill(how);
   }
   /* the pause after the last turn */

@@ -259,7 +259,7 @@ export class Little {
       if (TALKS.test(this.state) && (this.seen < 0 || Math.floor(this.seen / TALK) + 1 < calls)) this.world.sounds.small(this);
       this.seen = f;
       this.wide = k;
-      const pic = p.draw(this.look, this.state, f, { dir: this.dir, ...this.opts });
+      const pic = p.draw(this.look, this.state, f, { dir: this.dir, like: this.pet.player?.dress, ...this.opts });
       paint(this.canvas, pic.w, pic.h, pic.px);
       c.width = pic.w * k + 'px';
       this.flip = pic.flip;

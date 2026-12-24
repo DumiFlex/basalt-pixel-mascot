@@ -991,7 +991,7 @@ export class Together {
   async grab(p, t, owner, free) {
     this.bond(p, owner, -1);
     const w = this.world,
-      item = borrow(p.pack, t.pet.pack, t.thing.id);
+      item = borrow(p.pack, t.pet.pack, t.thing.id, t.dress);
     if (item) {
       /* as far from it as its own things are, and it picks it up like one of those */
       const side = p.x < t.x ? -1 : 1,

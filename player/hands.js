@@ -25,13 +25,14 @@ export const lies = (pack, id) => !!pack.hands && !pack.hands.up && ['umbrella',
 
 /* The name under which this pack can carry a thing of another one from now on, or '' when it can't: a mascot somebody made.
    It stands on its bottom middle like all the others do; where it is held, the drawing of whoever carries it knows. */
-export function borrow(pack, owner, id) {
+export function borrow(pack, owner, id, dress) {
   const { hands } = pack;
   if (!hands) return '';
   if (pack === owner) return id;
-  const name = owner.id + ' ' + id;
+  const look = dress && owner.thing.length > 1 ? Object.values(dress).join(',') + ' ' : '',
+    name = owner.id + ' ' + look + id;
   if (!hands.items[name]) {
-    const pic = trim(owner.thing(id));
+    const pic = trim(owner.thing(id, dress));
     hands.items[name] = (d, x, y) => {
       const a = Math.round(x) - (pic.w >> 1),
         b = Math.round(y) - pic.h + 1,

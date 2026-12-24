@@ -60,6 +60,6 @@ Object.assign(own, {
   /* the baby whales */
   little: {
     names: KIDS, w: 32, h: 22, feet: { x: 16, y: 21 }, gap: 22, scale: 1, speed: 20, fps: RATE, total: (i, state) => (state === 'happy' ? 24 : 48),
-    draw: (i, state, f, { dir } = {}) => ({ ...kit.picture(32, 22, l => { const air = state === 'jumping', glad = state === 'happy' || state === 'done'; kit.baby(l, 1, 0, f, { kind: i % 5, walk: state === 'walking' || air, open: glad && f % 12 < 7, up: state === 'happy' ? Math.round(2 * Math.abs(Math.sin(f / 3))) : 0, jet: glad ? kit.clamp(Math.sin(f / 24 * Math.PI) * 1.6) : 0 }); if (state === 'working') kit.task(l, i, -9, 0, f); }), flip: dir > 0 }),
+    draw: (i, state, f, { dir, like } = {}) => ({ ...kit.as(like, () => kit.picture(32, 22, l => { const air = state === 'jumping', glad = state === 'happy' || state === 'done'; kit.baby(l, 1, 0, f, { kind: i % 5, walk: state === 'walking' || air, open: glad && f % 12 < 7, up: state === 'happy' ? Math.round(2 * Math.abs(Math.sin(f / 3))) : 0, jet: glad ? kit.clamp(Math.sin(f / 24 * Math.PI) * 1.6) : 0 }); if (state === 'working') kit.task(l, i, -9, 0, f); })), flip: dir > 0 }),
   },
 });

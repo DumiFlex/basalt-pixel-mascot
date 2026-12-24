@@ -104,6 +104,8 @@ const onPage = (x, y, w, h) => { if (!ROOM) return [x, y]; const lo = 38 - ROOM[
 const bubble = (d, x0, y0, w, h, draw, k = 1, tail = 1) => { const [x, y] = onPage(x0, y0, w, h + 2); return grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, d => still(() => { part(d, t => { rect(t, x + 1, y, w - 2, h, PAPER); rect(t, x, y + 1, w, h - 2, PAPER); rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER); put(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER); }, [PAPER], { tidy: false }); if (k >= 1) draw?.(x, y, d); })); };
 const LETTERS = { H: ['#.#', '#.#', '###', '#.#', '#.#'], O: ['###', '#.#', '#.#', '#.#', '###'], N: ['#..#', '##.#', '#.##', '#..#', '#..#'], K: ['#.#', '#.#', '##.', '#.#', '#.#'], '!': ['#', '#', '#', '.', '#'], '?': ['##.', '..#', '.#.', '...', '.#.'], Z: ['###', '..#', '.#.', '#..', '###'], F: ['###', '#..', '##.', '#..', '#..'], I: ['#', '#', '#', '#', '#'], E: ['###', '#..', '##.', '#..', '###'], '.': ['.', '.', '.', '.', '#'], Y: ['#.#', '#.#', '.#.', '.#.', '.#.'], B: ['##.', '#.#', '##.', '#.#', '##.'], A: ['.#.', '#.#', '###', '#.#', '#.#'], G: ['.##', '#..', '#.#', '#.#', '.##'], ' ': ['..'] };
 let MIRROR = false;                                      // the page shows this drawing the other way round, so words are written backwards
+let LOOK = {};                                           // what he wears and his colour: whatever comes off him or looks like him takes it from here
+const as = (o, fn) => { const was = LOOK; LOOK = o || {}; try { return fn(); } finally { LOOK = was; } };
 const word = (d, x, y, t, c = INK) => { for (const k of MIRROR ? [...t].reverse() : t) { still(() => art(d, x, y, LETTERS[k], { '#': c }, MIRROR)); x += LETTERS[k][0].length + 1; } };
 const drop = (d, x, y, c = '#7cc7ff') => { raw(d, x, y - 1, c); raw(d, x, y, c); raw(d, x - 1, y, c); };
 const stars3 = (d, f, x, y, r = 8) => { for (let i = 0; i < 3; i++) { const a = TAU * (f / 24 + i / 3); if (Math.sin(a) > -.95) star(d, x + Math.cos(a) * r, y + Math.sin(a) * 2.4, 1); } };
@@ -485,8 +487,9 @@ const shout = (d, x0, y0, t, k, c = '#a9e0ff') => { const [x, y] = onPage(x0, y0
 LETTERS.T = ['###', '.#.', '.#.', '.#.', '.#.']; LETTERS.U = ['#.#', '#.#', '#.#', '#.#', '###']; LETTERS.S = ['###', '#..', '###', '..#', '###']; LETTERS.P = ['###', '#.#', '###', '#..', '#..'];
 /* a baby, facing left; (x, y) is under its middle. Every one is another kind of whale */
 const BABIES = [[['#3546c4', '#4f6bff', '#8ea4ff'], '#f7f9ff', INK], [['#1d2030', '#33384c', '#5a6180'], WHITE, WHITE], [['#6b7aa6', '#9fb0d9', '#d6e0f7'], '#eef3ff', INK], [['#b3bfd6', '#eaf0fa', '#ffffff'], WHITE, INK], [['#c95574', '#f58ba0', '#ffc0c9'], '#fff4ef', INK]];
+/* the first one is his spit and image, and nobody else has his colour then */
 const baby = (d, x, y, f = 0, o = {}) => {
-  const [c, belly, ey] = BABIES[(o.kind || 0) % 5], s = f % 8 < 4 ? 1 : 0, u = o.up || 0, h = o.walk ? s : 0, t = (o.walk ? s : f % 24 < 12 ? 0 : 1) + (o.open ? 1 : 0); x = Math.round(x); y = Math.round(y) - u;
+  const me = COLOURS[LOOK.colour], n = (o.kind || 0) % 5, [c, belly, ey] = me && !n ? [me[0], me[1][1], me[4] || INK] : BABIES[[0, 'orca', 0, 'beluga', 'coral'][n] === LOOK.colour ? 0 : n], s = f % 8 < 4 ? 1 : 0, u = o.up || 0, h = o.walk ? s : 0, t = (o.walk ? s : f % 24 < 12 ? 0 : 1) + (o.open ? 1 : 0); x = Math.round(x); y = Math.round(y) - u;
   still(() => {
     if (o.jet) { const k = clamp(o.jet), n = Math.round(6 * k); for (let j = 0; j < n; j++) raw(d, x + 1, y - 9 - h - j, j % 2 ? '#8fd6ff' : WHITE); if (n > 2) for (const [i, j] of [[-2, 1], [-1, 0], [1, 0], [2, 1], [3, 3], [-3, 3]]) raw(d, x + 1 + i, y - 9 - h - n + j, '#8fd6ff'); }
     const p = part(d, l => { blob(l, [[x - 6, y - 3], [x - 5, y - 7 - h], [x, y - 8.6 - h], [x + 4, y - 6], [x + 6, y - 2.6], [x + 3, y + .9], [x - 3, y + .9]]); rect(l, x + 5, y - 5 - t, 3, 4 + t); rect(l, x + 4, y - 7 - t, 2, 2); rect(l, x + 8, y - 8 - t, 2, 3); rect(l, x + 6, y - 6 - t, 3, 2); }, c, { tidy: false });
@@ -863,6 +866,7 @@ function poseAt(id, f, o = {}) {
 const HANDED = ['tuba', 'tuba-wait', 'call', 'teach', 'crew', 'thanks', 'carry', 'give', 'take'];             // what is there stays there from one of these to the next
 const sizeOf = (a, P, o) => o.coming !== undefined && !a.item && !o.item ? o.coming : a.item || o.steady || a.keep ? 1 : Math.min(1, (P._.left + 1) / 6, (P._.age + 1) / 6);
 function render(P, o = {}) {
+  LOOK = o;
   const d = layer(), { g, phase, it, f } = P._, a = A[P._.id], now = phase === 'loop', size = sizeOf(a, P, o), props = fn => { if (size >= 1) return fn(d); const t = layer(); fn(t); pieces(d, t, size); }; M = [1, 0, 0, 1, 0, 0];
   if (now && a.bg) props(l => a.bg(l, g, P, o)); const thing = l => still(() => { if (it && it.size !== 0) ITEMS[phase === 'out' && a.back || a.item](l, it.x, it.y); });
   const him = (l, w) => figure(l, P, { ...o, f, held: now && a.held ? l => still(() => a.held(l, g, P, o)) : it?.beak ? thing : null, onHead: now && a.onHead ? (l, X) => a.onHead(l, X, g, P, o) : null, behind: it?.under ? thing : now && a.mid ? l => a.mid(l, g, P, o) : null }); const own = layer(); if (P.zoom < 1) grow(own, P.zoom, SHADE + P.dx, 43 + P.dy, him); else him(own); seal(own).forEach((c, i) => { if (c) d[i] = c; }); if (it && !it.under && !it.beak) it.size !== 0 && grow(d, it.size ?? 1, it.x, it.y, thing);
@@ -935,7 +939,7 @@ const hold = (d, id, x, y, k = 1, fx = 0, fy = 55) => {
 /* what a little one works on, to its left */
 const task = (d, i, x, y, f) => { const n = i % 3; if (n === 0) { part(d, l => rect(l, x - 4, y, 7, 1), GREY, { tidy: false }); part(d, l => line(l, x - 4, y - 1, x - 6, y - 6, 1, 2), GREY, { tidy: false }); if (f % 12 < 7) put(d, x - 4, y - 4, '#8fd6ff'); } else if (n === 1) { part(d, l => { rect(l, x - 5, y - 1, 9, 2); }, ['#8b62e0'], { tidy: false }); rect(d, x - 4, y - 2, 3, 1, PAPER); rect(d, x, y - 2, 3, 1, PAPER); if (f % 24 < 5) line(d, x - 1, y - 2, x - 1 + (f % 24) - 2, y - 5, WHITE); } else { const u = x - 2 + Math.round(2 * Math.sin(f / 6)); part(d, l => { rect(l, u - 2, y - 4, 4, 4); line(l, u + 2, y, u + 4, y + 1); }, ['#a9e0ff'], { tidy: false }); } };
 const infoOf = () => Object.fromEntries(ANIMS.map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])), introOf = id => (A[id]?.item ? PULL : 0), outroOf = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0);
-const kit = { REST, INK, WHITE, PAPER, layer, part, inked, ell, rect, line, blob, poly, still, lerp, ease, clamp, wave, ITEMS, frame, crop, picture, task, infoOf, introOf, outroOf, ...EXTRA };
+const kit = { as, REST, INK, WHITE, PAPER, layer, part, inked, ell, rect, line, blob, poly, still, lerp, ease, clamp, wave, ITEMS, frame, crop, picture, task, infoOf, introOf, outroOf, ...EXTRA };
 const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, layer, paint, Mascot, kit };
 if (typeof module !== 'undefined') module.exports = api; else (root.PIXEL_MASCOTS ??= {})[ID] = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

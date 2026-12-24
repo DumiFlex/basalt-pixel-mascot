@@ -68,7 +68,7 @@ PIXEL_MASCOTS.cobble = {
   swim: { sinks: true, after: 'sneeze', say: 'Rocks do not float.' },                                // when the page is under water (player/water.js)
   watches: { notice: ['tap-foot', '!'], warn: ['wave', '$?!'], ouch: ['hatslip'], blame: ['grumpy', 'Typical.'], gotcha: ['tap-foot', 'I knew it.'], laugh: ['giggle'] }, // what it does while others are on stage
   crowd: { lava: 'scared', green: 'scared', rps: 'laugh', press: 'scared', moai: 'laugh', space: 'scared', dragon: 'scared', giant: 'scared', melt: 'scared', chase: 'laugh', party: 'dance', joke: 'laugh', broom: 'laugh', snowball: 'laugh' }, // how the others take his easter eggs
-  shake: { bits: ['#6d6a7a', '#8a8494', '#4a4756', L1], after: ['grumpy', 'relight'] }, // held and shaken: what flies off, and what he thinks of it afterwards
+  shake: { bits: o => ['#6d6a7a', '#8a8494', '#4a4756', LAVA[o.lava] ? turned(L1, LAVA[o.lava]) : L1], after: ['grumpy', 'relight'] }, // held and shaken: what flies off, and what he thinks of it afterwards
   slots: SLOTS, brings: { santa: 'cane', frost: 'flake', woolly: 'crook' }, // the staff that comes with a hat, for when only the hat is taken
   colours: [{ id: 'lava', name: 'Lava', swatch: L1 }, { id: 'blue', name: 'Blue flame', swatch: turned(L1, LAVA.blue), rarity: 'common' }, { id: 'green', name: 'Green flame', swatch: turned(L1, LAVA.green), rarity: 'uncommon' }, { id: 'violet', name: 'Violet flame', swatch: turned(L1, LAVA.violet), rarity: 'rare' }],
   dress: (outfit, lava) => ({ outfit, lava }),

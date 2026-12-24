@@ -35,7 +35,8 @@ export class Things {
     } = {},
   ) {
     const w = this.world,
-      pic = pet.pack.thing(thing.id);
+      dress = pet.player?.dress,
+      pic = pet.pack.thing(thing.id, dress);
     if (!meal) this.trim(Math.max(1, w.settings.things) - 1);
     const b = el(meal ? 'div' : 'button', 'pxm-thing', w.layer),
       c = el('canvas', 'pxm-art', b),
@@ -44,6 +45,7 @@ export class Things {
         c,
         pet,
         thing,
+        dress,
         x,
         surface: on,
         live: true,

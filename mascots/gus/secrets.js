@@ -25,8 +25,8 @@ const SCENES = {
   },
   /* one of his feathers comes down. Catch it */
   feather: async s => {
-    const p = s.pet, x = s.inside(p.x + s.side(120) * 110), low = s.ground.y; s.set('preen'); let got = null; await s.actor('feather', 8000, t => ({ x: x + 46 * Math.sin(t * 16), y: lerp(-20, low - 8, t), turn: .7 * Math.cos(t * 16), fade: Math.min(1, (1 - t) * 10) }), { onclick: at => { got = at; return true; } });
-    if (!got) { await s.play('sulk'); return; } s.found(); s.burst(got.x, got.y, ['#fff', '#dfe5f3', '#ffd166'], 16, 60, 5); s.say('You can keep it. I have hundreds.', 4000); await s.play('hearts');
+    const p = s.pet, x = s.inside(p.x + s.side(120) * 110), low = s.ground.y; s.set('preen'); let got = null; await s.actor('feather', 8000, t => ({ x: x + 46 * Math.sin(t * 16), y: lerp(-20, low - 8, t), turn: .7 * Math.cos(t * 16), fade: Math.min(1, (1 - t) * 10) }), { ...p.player.dress, onclick: at => { got = at; return true; } });
+    if (!got) { await s.play('sulk'); return; } s.found(); s.burst(got.x, got.y, [...kit.coat(p.player.dress).slice(1), '#ffd166'], 16, 60, 5); s.say('You can keep it. I have hundreds.', 4000); await s.play('hearts');
   },
   /* he picks a fight with the side of the window */
   wall: async s => { s.pet.dir = s.pet.x < s.w / 2 ? -1 : 1; await s.play('dizzy'); await s.play('snap'); await s.play('honk'); },

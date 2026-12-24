@@ -55,7 +55,7 @@ Object.assign(own, {
   mouth: [5, 11], swim: { id: 'walk', sinks: true, after: 'melt', say: 'I do not float.' },
   watches: { notice: ['tall', '!'], warn: ['wave', '$!'], ouch: ['dent'], blame: ['click', 'Again?'], gotcha: ['stomp', 'Aha!'], laugh: ['ruffle'] }, // what it does while others are on stage
   crowd: { claw: 'scared', anvil: 'scared', jenga: 'laugh', shuffle: 'dance', rave: 'dance', golem: 'scared', rubik: 'laugh', dominos: 'laugh', right: 'laugh', tungsten: 'scared', bridge: 'laugh' }, // how the others take his easter eggs
-  shake: { bits: ['#b4553a', '#d97757', '#f2a283'], after: 'stare' },
+  shake: { bits: o => kit.clayOf(o), after: 'stare' },
   slots: LOOKS, slotNames: { neck: 'Face and front' },
   dress: (outfit, colour) => ({ outfit, colour }),
   secrets: [
@@ -78,6 +78,6 @@ Object.assign(own, {
   /* the small blocks */
   little: {
     names: ['clay', 'blue', 'yellow', 'green', 'violet'], w: 34, h: 24, feet: { x: 17, y: 23 }, gap: 22, scale: 1, speed: 20, fps: RATE, total: (i, state) => (state === 'happy' ? 24 : 48),
-    draw: (i, state, f, { dir } = {}) => ({ ...kit.picture(34, 24, l => { const air = state === 'jumping', glad = state === 'happy' || state === 'done'; kit.baby(l, 1, 0, f, { kind: i % 5, walk: state === 'walking' || air, up: state === 'happy' ? Math.round(3 * Math.abs(Math.sin(f / 3))) : 0, happy: glad, arms: glad && f % 12 < 7 }); if (state === 'working') kit.task(l, i, -10, 0, f); }), flip: dir > 0 }),
+    draw: (i, state, f, { dir, like } = {}) => ({ ...kit.as(like, () => kit.picture(34, 24, l => { const air = state === 'jumping', glad = state === 'happy' || state === 'done'; kit.baby(l, 1, 0, f, { kind: i % 5, walk: state === 'walking' || air, up: state === 'happy' ? Math.round(3 * Math.abs(Math.sin(f / 3))) : 0, happy: glad, arms: glad && f % 12 < 7 }); if (state === 'working') kit.task(l, i, -10, 0, f); })), flip: dir > 0 }),
   },
 });

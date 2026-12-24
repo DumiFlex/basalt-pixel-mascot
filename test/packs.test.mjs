@@ -281,6 +281,21 @@ test('a thing somebody takes is the one from the easter egg, on the same spot', 
   same(by('cobble'), 'snap', 57, { ...glove, px: glove.px.map(c => (c === '#17131c' ? null : c)) });
   same(gus, 'mirror', 82, gus.props.mirror(plain(gus), 82));
 });
+test('what comes off somebody, and what the mirror shows, looks like what it wears', () => {
+  const [gus, brick, rollo] = ['gus', 'brick', 'rollo'].map(by),
+    worn = (p, w, c = p.colours[0].id) => p.dress(w, c),
+    white = gus.thing('feather', plain(gus)).px;
+  for (const { id } of gus.colours.slice(1))
+    assert.notDeepEqual(gus.thing('feather', worn(gus, gus.wear[0].id, id)).px, white, `a feather of ${id} Gus`);
+  assert.notDeepEqual(gus.thing('feather', worn(gus, 'penguin')).px, white, 'a feather of the penguin');
+  assert.notDeepEqual(brick.shake.bits(worn(brick, 'letter')), brick.shake.bits(plain(brick)), 'bits of the letter');
+  /* only the mirror itself is compared, not whoever stands in front of it */
+  const full = p => p.wear.filter(w => p.slots.full?.includes(w.id));
+  for (const { id } of full(gus))
+    assert.notDeepEqual(gus.props.mirror(worn(gus, id), 40).px, gus.props.mirror(plain(gus), 40).px, `Gus as ${id}`);
+  const glass = dress => rollo.draw('steal-mirror', 60, { ...dress, cycles: 1 }).filter((_, i) => i % rollo.W < 16);
+  for (const { id } of full(rollo)) assert.notDeepEqual(glass(worn(rollo, id)), glass(plain(rollo)), `Rollo as ${id}`);
+});
 test('everybody but a mascot of your own can carry what it takes', () => {
   for (const p of packs) {
     const h = p.hands;

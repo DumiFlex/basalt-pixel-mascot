@@ -2,11 +2,11 @@
 const { kit, COLOURS: FEATHERS, W: PIC_W, H: PIC_H, OX: LEFT, OY: TOP, FLOOR: GROUND, FPS: RATE, A: ANIM } = PIXEL_MASCOTS.gus, own = PIXEL_MASCOTS.gus;
 const { lerp } = kit, SNOWY = ['winter', 'santa'], LOOKS = own.SLOTS;
 /* a single feather, for one of the secrets */
-const SOLO = { feather: () => { const l = kit.layer(); kit.feather(l, 36, 25, 0); return l; } };
+const SOLO = { feather: (f, o) => { const l = kit.layer(); kit.feather(l, 36, 25, 0, o); return l; } };
 const KIDS = ['yellow', 'grey', 'gold', 'pink', 'blue'];
 Object.assign(own, {
   about: 'A goose. He knows what he did', inspiredBy: 'Desktop Goose and Untitled Goose Game', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 38, h: 36, over: 8, reach: 30 }, turn: 'flip', faces: -1,
-  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f, o) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
   gaze: { speed: 9, patience: 12 }, // how it looks at the pointer, see player/gaze.js
   peeks: .26, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
@@ -24,7 +24,7 @@ Object.assign(own, {
     { id: 'shoe', name: 'Somebody\'s shoe', use: 'boots', quick: true }, { id: 'note', name: 'A note', use: 'letter', quick: true, says: true }, { id: 'feather', name: 'Feather', use: 'plume', quick: true }, { id: 'egg', name: 'An egg', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
     { id: 'book', name: 'Book', use: 'story', quick: true }, { id: 'puddle', name: 'Bucket of water', use: 'bucket', quick: true }, { id: 'key', name: 'Your key', use: 'bury', quick: true }, { id: 'ball', name: 'Ball', use: 'ball', quick: true },
   ],
-  thing: id => kit.crop(l => kit.ITEMS[id](l, 30, 50)),
+  thing: (id, o) => kit.as(o, () => kit.crop(l => kit.ITEMS[id](l, 30, 50))),
   lifts: { run: 3, at: 18 },                                                       // his take-off: runs from frame 3, in the air from 18
   blamed: true, pranks: { chase: 4, wake: 3, fish: 3, hat: 3 }, loves: ['rain'], grabs: .34,                               // what he starts with the others, and how far into `snatch` he has it
   copies:    { 'cobble:sword': 'steal-sword', 'rollo:magic': 'steal-magic', 'moby:orchestra': 'steal-opera', 'bruno:zen': 'steal-zen' },   // whose easter egg he has a version of his own of, after he has watched it

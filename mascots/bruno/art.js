@@ -104,6 +104,8 @@ const onPage = (x, y, w, h) => { if (!ROOM) return [x, y]; const lo = 38 - ROOM[
 const bubble = (d, x0, y0, w, h, draw, k = 1, tail = 1) => { const [x, y] = onPage(x0, y0, w, h + 2); return grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, d => still(() => { part(d, t => { rect(t, x + 1, y, w - 2, h, PAPER); rect(t, x, y + 1, w, h - 2, PAPER); rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER); put(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER); }, [PAPER], { tidy: false }); if (k >= 1) draw?.(x, y, d); })); };
 const LETTERS = { H: ['#.#', '#.#', '###', '#.#', '#.#'], O: ['###', '#.#', '#.#', '#.#', '###'], N: ['#..#', '##.#', '#.##', '#..#', '#..#'], K: ['#.#', '#.#', '##.', '#.#', '#.#'], '!': ['#', '#', '#', '.', '#'], '?': ['##.', '..#', '.#.', '...', '.#.'], Z: ['###', '..#', '.#.', '#..', '###'], F: ['###', '#..', '##.', '#..', '#..'], I: ['#', '#', '#', '#', '#'], E: ['###', '#..', '##.', '#..', '###'], '.': ['.', '.', '.', '.', '#'], Y: ['#.#', '#.#', '.#.', '.#.', '.#.'], B: ['##.', '#.#', '##.', '#.#', '##.'], A: ['.#.', '#.#', '###', '#.#', '#.#'], G: ['.##', '#..', '#.#', '#.#', '.##'], ' ': ['..'] };
 let MIRROR = false;                                      // the page shows this drawing the other way round, so words are written backwards
+let LOOK = {};                                           // what he wears and his colour: whatever comes off him or looks like him takes it from here
+const as = (o, fn) => { const was = LOOK; LOOK = o || {}; try { return fn(); } finally { LOOK = was; } };
 const word = (d, x, y, t, c = INK) => { for (const k of MIRROR ? [...t].reverse() : t) { still(() => art(d, x, y, LETTERS[k], { '#': c }, MIRROR)); x += LETTERS[k][0].length + 1; } };
 const drop = (d, x, y, c = '#7cc7ff') => { raw(d, x, y - 1, c); raw(d, x, y, c); raw(d, x - 1, y, c); };
 const stars3 = (d, f, x, y, r = 8) => { for (let i = 0; i < 3; i++) { const a = TAU * (f / 24 + i / 3); if (Math.sin(a) > -.95) star(d, x + Math.cos(a) * r, y + Math.sin(a) * 2.4, 1); } };
@@ -434,7 +436,8 @@ const stalk = (d, f, P) => { const [x, y] = tip(P), c = chewing(f); line(d, x, y
 /* a little one, facing left; (x, y) is under its feet */
 const PUPS = ['brown', 'sand', 'slate', 'cocoa', 'rose'];
 const PUP = ['.....nn.oo......', '...hhhhhoo......', '..hooooooo.hhh..', 'mmmooooooohooooo', 'mmmokooooooooooo', 'mmmokooosooooooo', 'mmmoooossoooooos', '.ooosssssoooooss', '....ssooooooosss'];
-const pup = (d, x, y, f = 0, o = {}) => still(() => { const [B, N, MZ] = COLOURS[PUPS[o.kind || 0]], s = o.walk ? (f % 8 < 4 ? 1 : 0) : 0; x = Math.round(x) - 7; y = Math.round(y);
+/* the first one is his spit and image, and nobody else has his colour then */
+const pup = (d, x, y, f = 0, o = {}) => still(() => { const me = COLOURS[LOOK.colour] ? LOOK.colour : PUPS[0], k = PUPS[o.kind || 0], [B, N, MZ] = COLOURS[!o.kind ? me : k === me ? PUPS[0] : k], s = o.walk ? (f % 8 < 4 ? 1 : 0) : 0; x = Math.round(x) - 7; y = Math.round(y);
   const rows = PUP.slice(); if (o.shut) { rows[4] = 'mmmooooooooooooo'; rows[5] = 'mmmkkooosooooooo'; } if (o.open) rows[6] = 'mrroooossoooooos'; const t = y - (o.lie ? 8 : 10) - s;
   if (!o.lie) for (const [i, k] of [[4, s], [12, 1 - s]]) part(d, l => rect(l, x + i + (o.walk ? k : 0), y - 1, 3, 2), [N[1]], { tidy: false });
   inked(d, x, t, rows, { n: N[1], o: B[1], s: B[0], h: B[2], m: MZ[1], k: INK, r: '#5c1f2e' }); o.gear?.(d, x + 5, t); });
@@ -792,6 +795,7 @@ function poseAt(id, f, o = {}) {
 const HANDED = ['trumpet', 'trumpet-wait', 'call', 'teach', 'crew', 'thanks', 'carry', 'give', 'take'];             // what is there stays there from one of these to the next
 const sizeOf = (a, P, o) => o.coming !== undefined && !a.item && !o.item ? o.coming : a.item || o.steady || a.keep ? 1 : Math.min(1, (P._.left + 1) / 6, (P._.age + 1) / 6);
 function render(P, o = {}) {
+  LOOK = o;
   const d = layer(), { g, phase, it, f } = P._, a = A[P._.id], now = phase === 'loop', size = sizeOf(a, P, o), props = fn => { if (size >= 1) return fn(d); const t = layer(); fn(t); pieces(d, t, size); }; M = [1, 0, 0, 1, 0, 0];
   if (now && a.bg) props(l => a.bg(l, g, P, o)); const thing = l => still(() => { if (it && it.size !== 0) ITEMS[phase === 'out' && a.back || a.item](l, it.x, it.y); });
   const him = (l, w) => figure(l, P, { ...o, f, held: now && a.held ? l => still(() => a.held(l, g, P, o)) : it?.beak ? thing : null, onHead: now && a.onHead ? (l, X) => a.onHead(l, X, g, P, o) : null, behind: it?.under ? thing : now && a.mid ? l => a.mid(l, g, P, o) : null }); const own = layer(); if (P.zoom < 1) grow(own, P.zoom, SHADE + P.dx, 43 + P.dy, him); else him(own); seal(own).forEach((c, i) => { if (c) d[i] = c; }); if (it && !it.under && !it.beak) it.size !== 0 && grow(d, it.size ?? 1, it.x, it.y, thing);
@@ -864,7 +868,7 @@ const hold = (d, id, x, y, k = 1, fx = 0, fy = 55) => {
 /* what a little one works on, to its left */
 const task = (d, i, x, y, f) => { const n = i % 3; if (n === 0) { part(d, l => rect(l, x - 4, y, 7, 1), GREY, { tidy: false }); part(d, l => line(l, x - 4, y - 1, x - 6, y - 6, 1, 2), GREY, { tidy: false }); if (f % 12 < 7) put(d, x - 4, y - 4, '#8fd6ff'); } else if (n === 1) { part(d, l => { rect(l, x - 5, y - 1, 9, 2); }, ['#8b62e0'], { tidy: false }); rect(d, x - 4, y - 2, 3, 1, PAPER); rect(d, x, y - 2, 3, 1, PAPER); if (f % 24 < 5) line(d, x - 1, y - 2, x - 1 + (f % 24) - 2, y - 5, WHITE); } else { const u = x - 2 + Math.round(2 * Math.sin(f / 6)); part(d, l => { rect(l, u - 2, y - 4, 4, 4); line(l, u + 2, y, u + 4, y + 1); }, ['#a9e0ff'], { tidy: false }); } };
 const infoOf = () => Object.fromEntries(ANIMS.map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])), introOf = id => (A[id]?.item ? PULL : 0), outroOf = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0);
-const kit = { REST, INK, WHITE, PAPER, layer, part, inked, ell, rect, line, blob, poly, still, lerp, ease, clamp, wave, ITEMS, frame, crop, picture, task, infoOf, introOf, outroOf, ...EXTRA };
+const kit = { as, REST, INK, WHITE, PAPER, layer, part, inked, ell, rect, line, blob, poly, still, lerp, ease, clamp, wave, ITEMS, frame, crop, picture, task, infoOf, introOf, outroOf, ...EXTRA };
 const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, layer, paint, Mascot, kit };
 if (typeof module !== 'undefined') module.exports = api; else (root.PIXEL_MASCOTS ??= {})[ID] = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

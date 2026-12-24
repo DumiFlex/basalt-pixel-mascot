@@ -66,6 +66,6 @@ Object.assign(own, {
   /* the small clouds */
   little: {
     names: ['sky', 'fair', 'dusk', 'mint', 'storm'], w: 34, h: 24, feet: { x: 17, y: 23 }, gap: 22, scale: 1, speed: 20, fps: RATE, total: (i, state) => (state === 'happy' ? 24 : 48),
-    draw: (i, state, f, { dir } = {}) => ({ ...kit.picture(34, 24, l => { const air = state === 'jumping', glad = state === 'happy' || state === 'done'; kit.baby(l, 1, 0, f, { kind: i % 5, walk: state === 'walking' || air, up: state === 'happy' ? Math.round(3 * Math.abs(Math.sin(f / 3))) : 0, happy: glad, arms: glad && f % 12 < 7 }); if (state === 'working') kit.task(l, i, -10, 0, f); }), flip: dir > 0 }),
+    draw: (i, state, f, { dir, like } = {}) => ({ ...kit.as(like, () => kit.picture(34, 24, l => { const air = state === 'jumping', glad = state === 'happy' || state === 'done'; kit.baby(l, 1, 0, f, { kind: i % 5, walk: state === 'walking' || air, up: state === 'happy' ? Math.round(3 * Math.abs(Math.sin(f / 3))) : 0, happy: glad, arms: glad && f % 12 < 7 }); if (state === 'working') kit.task(l, i, -10, 0, f); })), flip: dir > 0 }),
   },
 });
