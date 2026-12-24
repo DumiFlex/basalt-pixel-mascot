@@ -26,6 +26,7 @@ Object.assign(own, {
     { id: 'umbrella', name: 'Umbrella', use: 'shelter', quick: true }, { id: 'paperplane', name: 'Paper plane', use: 'throw', quick: true }, { id: 'chip', name: 'Old chip', use: 'recall', quick: true, says: true }, { id: 'usb', name: 'Lost USB stick', use: 'spark', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' }, { id: 'book', name: 'Book', use: 'story', quick: true },
   ],
   charges: { play: 'charge', cut: 'cutoff', item: 'bank', at: 41, from: 55, to: 104 }, chains: { charge: ['cutoff'] },      // somebody may pull the plug: what plays then, what is left on the ground and how far in front of him
+  props: { berry: { ...kit.crop(l => kit.BERRY(l, -7, 55, 0)), from: [-34.5, 0], grip: [8, 12] }, hydrants: o => kit.crop(l => kit.HYDRANTS(l, 36, 55, o)) }, // what others take from him, and what he is asked together with somebody
   thing: id => kit.crop(l => kit.ITEMS[{ cable: 'coil', plug: 'bank' }[id] || id](l, 30, 50)),
   wear: [
     { id: 'plain', name: 'Just cloud' }, { id: 'propeller', name: 'Propeller cap', rarity: 'common' }, { id: 'tophat', name: 'Top hat', rarity: 'common' }, { id: 'party', name: 'Party hat', rarity: 'common' }, { id: 'dish', name: 'Satellite dish', rarity: 'uncommon' }, { id: 'bulb', name: 'Bright idea', rarity: 'uncommon' }, { id: 'wizard', name: 'Wizard hat', rarity: 'rare' }, { id: 'crown', name: 'Crown', rarity: 'rare' }, { id: 'goblin', name: 'Certainly not a goblin', rarity: 'rare' },

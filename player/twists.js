@@ -11,6 +11,7 @@ import { holds, mouth } from './hands.js';
 import { clamp, one } from './rules.js';
 import { ease, hill, lerp, now } from './util.js';
 import { hop, sketch, until } from './plays.js';
+import { RIVALS } from './rivals.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -112,7 +113,9 @@ const PLATE = sketch(
   '.oddddddddddddddo.',
   '...oooooooooooo...',
 );
+export { at, beside, face, holds, lend, near, over, quick, sulk };
 export const TWISTS = {
+  ...RIVALS,
   /* the light follows whoever is more interesting */
   spotlight: {
     nice: true,
