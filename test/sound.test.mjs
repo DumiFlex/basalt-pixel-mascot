@@ -151,7 +151,7 @@ test('there is one tune at a time, and it ends with what it belongs to', () => {
     a = pet('gus', { player: { id: 'roll', t0: 0 } }),
     b = pet('moby', { player: { id: 'banana', t0: 0 } });
   s.touch();
-  s.frames(a, 14, 14);
+  s.frames(a, 4, 4);
   s.frames(b, 4, 4);
   assert.equal(heard.length, 1);
   a.player = { id: 'honk', t0: 1 };

@@ -122,71 +122,61 @@
           ],
           { loud: 0.5, echo: [0.05, 0.4] },
         ),
-      /* his dance number: a tune of our own the way they sounded in 1987, with a bass that jumps octaves and a drum on every beat */
-      dancepop: k =>
-        k.mix(
+      /* his dance number: a tune of our own, the way they sounded in the late eighties. 120 beats a minute, a beat for each of
+         his steps: a snare fill while he turns to the microphone, three bars he honks himself with brass that answers, and a
+         big hit as he bows */
+      dancepop: k => {
+        const S = 0.125, // a sixteenth
+          go = 8, // the fill is half a bar
+          saw = k.table(t => 1 - 2 * t),
+          hz = k.note,
+          stay = [[0, 1], [0.7, 0.75], [1, 0]], // prettier-ignore
+          gate = [[0, 1], [0.8, 0.7], [0.82, 0], [1, 0]], // prettier-ignore
+          bass = [41, 46, 43, 36, 38, 36],
+          at = (i, d, f, o) => k.chip(i * S, d, f, o),
+          fall = (i, from, to, d, g) => at(i, d, [[0, from], [1, to]], { w: k.TRI, g, env: k.DOWN }), // prettier-ignore
+          kick = i => fall(i, 190, 42, 0.13, 1.9),
+          snare = (i, g = 1) => [at(i, 0.2, 5200, { w: 'noise', g: 0.75 * g, env: gate }), fall(i, 260, 150, 0.09, 0.9 * g)],
+          hat = i => at(go + i * 2, i % 2 ? 0.07 : 0.03, 11000, { w: 'noise', g: i % 2 ? 0.34 : 0.2, env: k.FADE }),
+          clap = i => [0, 0.096, 0.2].map((t, n) => at(i + t, n < 2 ? 0.012 : 0.12, 3200, { w: 'noise', g: 0.5, env: k.DOWN })),
+          brass = (i, notes, d, g = 0.36) =>
+            notes.flatMap(n => [0.997, 1.004].map(x => at(go + i, d, hz(n) * x, { w: saw, g, env: stay }))),
+          honks = [
+            [0, 65, 2.4], [3, 65, 2.4], [6, 69, 3],
+            [16, 67, 2.4], [19, 67, 2.4], [22, 70, 3],
+            [32, 69, 1.8], [34, 69, 1.8], [36, 72, 3.6], [40, 70, 1.8], [42, 67, 1.8], [44, 64, 3.4],
+            [48, 65, 5],
+          ], // prettier-ignore
+          answers = [
+            [10, 0.1, [70, 74, 77]],
+            [11, 0.1, [70, 74, 77]],
+            [13, 0.3, [74, 77, 82]],
+            [26, 0.1, [67, 72, 76]],
+            [27, 0.1, [67, 72, 76]],
+            [29, 0.3, [72, 76, 79]],
+          ];
+        return k.mix(
           [
-            ...k.tune(
-              0,
-              [
-                [69, 16],
-                [72, 8],
-                [76, 16],
-                [74, 8],
-                [72, 16],
-                [77, 16],
-                [76, 8],
-                [72, 16],
-                [69, 24],
-                [67, 8],
-                [72, 16],
-                [76, 8],
-                [79, 24],
-                [null, 8],
-                [74, 16],
-                [71, 8],
-                [74, 16],
-                [79, 24],
-                [84, 36],
-              ],
-              { duty: 0.25, vib: [6, 0.12], g: 1.1 },
-            ),
-            ...k.tune(
-              0,
-              [...[45, 41, 48, 43].flatMap(n => Array.from({ length: 8 }, (_, i) => [n + (i % 2 ? 12 : 0), 8])), [48, 36]],
-              { w: k.TRI, g: 1.3 },
-            ),
-            ...[
-              [57, [0, 3, 7]],
-              [53, [0, 4, 7]],
-              [60, [0, 4, 7]],
-              [55, [0, 4, 7]],
-            ].flatMap(([n, c], i) =>
-              [16, 40].map(f =>
-                k.chip((i * 64 + f) / 60, 0.1, 440 * 2 ** ((n + 3) / 12), {
-                  duty: 0.125,
-                  arp: c.map(s => 2 ** (s / 12)),
-                  g: 0.5,
-                  env: k.DOWN,
-                }),
+            [0, 2, 3, 4, 5].map((i, n) => snare(i, 0.75 + n * 0.08)),
+            [fall(5, 330, 200, 0.12, 1.5), fall(6, 250, 140, 0.13, 1.6), fall(7, 180, 90, 0.14, 1.7)],
+            Array.from({ length: 13 }, (_, b) => kick(go + b * 4)),
+            [1, 3, 5, 7, 9, 11].map(b => snare(go + b * 4)),
+            Array.from({ length: 24 }, (_, i) => hat(i)),
+            bass.map((low, c) => [
+              [0, 2, 3, 4, 6, 7].map((i, n) =>
+                at(go + c * 8 + i, S * 0.92, hz(low + (n % 2 ? 12 : 0)), { w: saw, g: 0.95, env: k.DOWN }),
               ),
-            ),
-            ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(b =>
-              k.chip(
-                (b * 32) / 60,
-                0.11,
-                [
-                  [0, 170],
-                  [1, 45],
-                ],
-                { w: k.TRI, g: 1.6, env: k.DOWN },
-              ),
-            ),
-            ...[1, 3, 5, 7].map(b => k.chip((b * 32) / 60, 0.13, 3600, { w: 'noise', g: 0.7, env: k.DOWN })),
-            ...[0, 1, 2, 3, 4, 5, 6, 7].map(b => k.chip((b * 32 + 16) / 60, 0.04, 9000, { w: 'noise', g: 0.3, env: k.DOWN })),
-          ],
-          { loud: 0.7 },
-        ),
+              clap(go + c * 8 + 4),
+            ]),
+            honks.map(([i, n, d]) => say(k, (go + i) * S, d * S, hz(n) * 0.75, hz(n))),
+            answers.map(([i, d, notes]) => brass(i, notes, d)),
+            brass(48, [53, 60, 65, 69], 0.6, 0.4),
+            at(go + 48, 0.6, hz(29), { w: saw, env: stay }),
+            at(go + 48, 0.6, 8000, { w: 'noise', g: 0.4, env: k.FADE }),
+          ].flat(4),
+          { loud: 0.75, echo: [S * 1.5, 0.12] },
+        );
+      },
       honk: k => k.mix(say(k, 0, 0.36, 294, 494), { echo: [0.13, 0.22] }),
       glad: k =>
         k.mix([say(k, 0, 0.15, 349, 554), say(k, 0.19, 0.15, 370, 587), say(k, 0.38, 0.27, 392, 698)], { echo: [0.11, 0.2] }),
@@ -397,7 +387,7 @@
       chase: { 8: 'honk', 20: 'flap', 32: 'honk' },
       father: { 10: 'saber', 31: 'breath', 34: 'march', 60: 'honk', 88: 'wail', 131: 'breath' },
       nils: { 8: 'mutter', 38: 'flap', 50: 'whoosh', 51: 'romance', 118: 'glad', 141: 'thump' },
-      roll: { 14: 'dancepop', 97: 'honk' },
+      roll: { 4: 'dancepop' },
       door: { 2: 'tiptoe', 26: 'knock', 40: 'knock', 52: 'crack', 71: 'blare', 113: 'creak' },
       crane: { 8: 'wind', 10: 'dojo', 70: 'yelp', 74: 'whoosh', 77: 'crack', 88: 'thump' },
       ring: { 22: 'twinkle', 38: 'yelp', 64: 'tiptoe', 66: 'hiss', 82: 'mutter', 123: 'clink', 138: 'yelp' },
