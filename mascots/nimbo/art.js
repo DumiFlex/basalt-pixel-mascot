@@ -13,7 +13,7 @@ const COLOURS = {
   terminal: { skin: ['#1c2a26', '#2f463e', '#4c6d60'], scr: ['#14201c', '#060d0a', '#0b1712'], glow: ['#5dff8f', '#36cf69', '#228a47'] },
 };
 const REST = {
-  dx: 0, dy: 0, rot: 0, zoom: 1, by: 0, sq: 0, lean: 0, fat: 0, face: .3, lx: 0, ly: 0, mouth: 0, hat: 0, off: 0, gloom: 0, hx: 0, hy: 0,
+  dx: 0, dy: 0, rot: 0, zoom: 1, by: 0, sq: 0, lean: 0, fat: 0, face: .3, lx: 0, ly: 0, mouth: 0, hat: 0, off: 0, gloom: 0, hx: 0, hy: 0, clear: 0,   // clear: what he wears on his face steps aside, for something shown there
   a1x: 0, a1y: 0, a2x: 0, a2y: 0, f1x: 0, f1y: 0, f2x: 0, f2y: 0, tuck: 0, scr: 1,
 };
 const HANDS = [[13, 44], [61, 44]], SHOULDER = [[18.5, 37], [55.5, 37]], HIPS = [[27, 6], [41, 6]];
@@ -206,7 +206,7 @@ const WORN = {
   bowtie: { last: ({ d, on }) => { const [x, y] = on(CX, CLAY ? 44.6 : 46); part(d, l => { poly(l, [[x, y], [x - 7, y - 4], [x - 7, y + 4]]); poly(l, [[x, y], [x + 7, y - 4], [x + 7, y + 4]]); }, REDS, { tidy: false }); part(d, l => ell(l, x, y, 1.9, 2.2), REDS, { tidy: false }); } },
   scarf: { over: X => { const { d, s, P, on } = X, y0 = CLAY ? 42.5 : 41.4, C = SCARF; X.repaint((x, y, n) => (y > y0 && y < y0 + 5.4 ? (Math.floor((x + 90) / 4) % 3 === 0 ? [mix(C[3], INK, .25), C[3], WHITE][n] : C[n]) : 0)); const [x, y] = on(CX + 11, y0 + 5), end = (u, v, n, vx) => { part(d, l => poly(l, [[u - 2.4, v - 3], [u + 3, v - 3], [u + 4.4 - vx, v + n], [u - 1.6 - vx, v + n + .6]]), C, { tidy: false }); for (const i of [-1, 1, 3]) rect(d, u + i - vx, v + n + 1, 1, 2, C[3]); }; if (turned()) { const [u, v] = at(x, y); still(() => end(u, v, Math.max(1, Math.min(7, FLOOR - 2.6 - v)), 0)); } else { const low = FLOOR - 2.6 - (at(x, y)[1] - y) - y; end(x, y, Math.max(1, Math.min(7 - P.vy, low)), P.vx); } } },
   /* big enough for the widest eyes he makes */
-  shades: { last: X => { const { d, P } = X; if (P.show) return; const l = EYES(P), top = 5 - !CLAY, h = CLAY ? 10 : 8, C = CLAY ? ['#15151f', '#262838', '#6f86b8'] : ['#c2375a', '#ff6f91', '#ffb0c0'], ink = CLAY ? INK : '#f4f7ff', [[a, b], [c, e]] = l; line(d, a, b - 4 / SIZE, c, e - 4 / SIZE, ink, 2); if (CLAY) for (const [[x, y], m] of [[l[0], -1], [l[1], 1]]) only(d, X.s, t => whole(x, y, () => box(t, Math.round(x) + (m < 0 ? -14 : 4), Math.round(y) - 4, 10, 2, ink))); for (const [x, y] of l) whole(x, y, () => { const u = Math.round(x) - 4, v = Math.round(y) - top; part(d, m => { box(m, u, v, 8, h - 2); box(m, u + 1, v + h - 2, 6, 2); }, C, { tidy: false, ink }); box(d, u + 2, v + 1, 2, 1, '#dbe6ff'); box(d, u + 1, v + 2, 2, 1, '#dbe6ff'); }); } },
+  shades: { last: X => { const { d, P } = X, l = EYES(P).map(([x, y, s]) => [x, y - (CLAY ? 11 : 13) * P.clear, s]), top = 5 - !CLAY, h = CLAY ? 10 : 8, C = CLAY ? ['#15151f', '#262838', '#6f86b8'] : ['#c2375a', '#ff6f91', '#ffb0c0'], ink = CLAY ? INK : '#f4f7ff', [[a, b], [c, e]] = l; line(d, a, b - 4 / SIZE, c, e - 4 / SIZE, ink, 2); if (CLAY) for (const [[x, y], m] of [[l[0], -1], [l[1], 1]]) only(d, X.s, t => whole(x, y, () => box(t, Math.round(x) + (m < 0 ? -14 : 4), Math.round(y) - 4, 10, 2, ink))); for (const [x, y] of l) whole(x, y, () => { const u = Math.round(x) - 4, v = Math.round(y) - top; part(d, m => { box(m, u, v, 8, h - 2); box(m, u + 1, v + h - 2, 6, 2); }, C, { tidy: false, ink }); box(d, u + 2, v + 1, 2, 1, '#dbe6ff'); box(d, u + 1, v + 2, 2, 1, '#dbe6ff'); }); } },
 };
 const paintDots = (X, l) => { for (const [x, y, r, c] of l) { const [u, v] = X.on(x, y); X.only(m => ell(m, u, v, r, r, c)); } };
 /* a string of something round him: spots along two sagging lines */
@@ -247,7 +247,7 @@ Object.assign(HATS, {
 Object.assign(WORN, {
   headset: { over: X => { const { d, on, P } = X, p = i => on(37 + 20.4 * Math.sin(i), 22 - 17 * Math.cos(i)); part(d, l => { let was = p(-1.65); for (let i = -1.5; i <= 1.66; i += .15) { const q = p(i); line(l, ...was, ...q, 1, 3); was = q; } }, ['#3a3f58', '#5f6480', '#9aa0c0'], { tidy: false }); for (const m of [-1, 1]) { const [a, b] = on(37 + 19.6 * m, 28); part(d, l => blob(l, [[a - 4, b - 5], [a + 4, b - 5], [a + 4.6, b + 5], [a - 4.6, b + 5]]), ['#8a2a38', '#e0465a', '#ff9a96'], { tidy: false }); } const [a, b] = on(17, 34), [c, e] = on(SCR(P)[0] - 7, 38.6); line(d, a, b, a + 2, e - 1, '#35334d', 1); line(d, a + 2, e - 1, c, e, '#35334d', 1); part(d, l => ell(l, c, e, 2.4, 1.8), ['#1c1a26', '#35334d', '#5f5d82'], { tidy: false }); } },
   notes: { over: X => { [[17, 21, '#ffe168', -.1], [56.6, 27, '#ff9db5', .12], [51, 42, '#a5f0a0', -.08]].forEach(([x, y, c, a]) => { const [u, v] = X.on(x, y); const p = Math.round(u) - 3, q = Math.round(v) - 3; part(X.d, l => box(l, p, q, 7, 7), [mix(c, INK, .2), c, c], { tidy: false }); for (const i of [2, 4]) box(X.d, p + 1, q + i, i > 2 ? 3 : 5, 1, mix(c, INK, .5)); }); } },
-  bolts: { over: X => { for (const m of [-1, 1]) { const [x, y] = X.on(37 + 23.4 * m, 26); part(X.d, l => poly(l, [[x + 1, y - 1], [x + 3.4, y - 1], [x + .8, y + 2.6], [x + 3, y + 2.6], [x - 2.4, y + 9], [x - .6, y + 4.4], [x - 2.8, y + 4.4]]), GOLD, { tidy: false }); } } },
+  bolts: { over: X => { for (const m of [-1, 1]) { const [x, y] = X.on(37 + 24 * m, 20); part(X.d, l => poly(l, [[x - .4, y - 2], [x + 4.6, y - 2], [x + 1.8, y + 4], [x + 5, y + 4], [x - 3.6, y + 14], [x - 1, y + 7.4], [x - 4.6, y + 7.4]]), GOLD, { tidy: false }); } } },
 });
 const SUITS = {
   /* a nod to Shazam: one word, and the lightning answers. Who should that be if not a cloud */
@@ -271,9 +271,12 @@ const SUITS = {
   gale: { skin: ['#4a5068', '#767f9c', '#aab3cc'], scr: ['#363b50', '#10131e', '#1c2030'], glow: ['#ffb066', '#f08a3a', '#b8602a'], back: X => leaves(X, 0), last: X => leaves(X, 1) },
   brain: { nocrease: 1, skin: ['#b8557a', '#f08fae', '#ffc4d3'], limb: ['#5f9c4a', '#8fd070', '#c8f5a8'], legs: ['#5f9c4a', '#8fd070', '#c8f5a8'], scr: ['#7a3050', '#240c18', '#3a1626'], glow: ['#b9ff7a', '#8fe050', '#5fa030'], paint: X => X.repaint((x, y, n) => { const u = Math.abs(x - 37), w = Math.sin(x * .55 + 1.7 * Math.sin(y * .42)) + Math.sin(y * .62 + 1.3 * Math.sin(u * .5)); return n && (u < .8 && y < 22 || Math.abs(w) < .2) ? '#c9678a' : 0; }) },
   /* the beard was the cloud, and the cloud was the beard */
-  beard: { skin: ['#b9c4de', '#f6f8fd', '#ffffff'], limb: ['#a81b2c', '#d62f3f', '#f0616a'], legs: ['#1c1a26', '#35334d', '#5f5d82'], scr: ['#d9a08a', '#e8b49c', '#fbd3bd'], glow: ['#35222c', '#4a303c', '#ffffff'], pupil: '#ffffff', hat: 'bigsanta', over: X => { const { d, P, on, x, y } = X, [a, b] = on(x - P.face * 2, y + 5.2); ell(d, a, b - 1.6, 2, 1.8, '#f0907c'); rect(d, a - 1, b - 3, 1, 1, '#ffc0b0'); for (const m of [-1, 1]) part(d, l => blob(l, [[a, b + 1.6], [a + 5 * m, b], [a + 10 * m, b + 2], [a + 13 * m, b - .6], [a + 11 * m, b + 5], [a + 5 * m, b + 5.6], [a, b + 3.8]]), ['#b9c4de', WHITE, WHITE], { tidy: false }); } },
+  beard: { skin: ['#b9c4de', '#f6f8fd', '#ffffff'], limb: ['#a81b2c', '#d62f3f', '#f0616a'], legs: ['#1c1a26', '#35334d', '#5f5d82'], scr: ['#d9a08a', '#e8b49c', '#fbd3bd'], glow: ['#35222c', '#4a303c', '#ffffff'], pupil: '#ffffff', hat: 'bigsanta', over: X => { const { d, P, on, x, y } = X, [a, b] = on(x - P.face * 2, y + 5.2); const u = 1 - P.clear; if (u > .2) ell(d, a, b - 1.6, 2 * u, 1.8 * u, '#f0907c'); if (u > .7) rect(d, a - 1, b - 3, 1, 1, '#ffc0b0'); for (const m of [-1, 1]) part(d, l => blob(l, [[a, b + 1.6], [a + 5 * m, b], [a + 10 * m, b + 2], [a + 13 * m, b - .6], [a + 11 * m, b + 5], [a + 5 * m, b + 5.6], [a, b + 3.8]]), ['#b9c4de', WHITE, WHITE], { tidy: false }); } },
 };
 HATS.bigsanta = kept(() => [plot(44, 19, (i, j) => { if (oval(i, j, 38.6, 13, 4.4, 4.4)) return i > 40 || j > 15 ? 'v' : 'w'; if (j > 12) return Math.abs(i - 18) <= (j > 17 ? 16 : 17.4) ? (j > 16 ? 'v' : 'w') : 0; const top = i < 15 ? 12.4 - Math.sqrt(Math.max(0, 144 - ((i - 16) * .8) ** 2)) : .4 + Math.max(0, i - 19) ** 2 * .024, low = i < 34 ? 13 : 11; return i > 1 && j >= top && j <= low && i < 40 ? (i > 22 && j > top + 4 ? 's' : j < top + 2 && i < 20 ? 'h' : 'r') : 0; }), { r: '#d62f3f', h: '#f0616a', s: '#a81b2c', w: WHITE, v: '#c9cbe6' }, 18, 9]);
+/* while he shows something, his nose and moustache slide down off the screen, and his screen comes down behind them */
+SUITS.beard.over = (was => X => inFrame(0, 8 * X.P.clear, 0, 0, 0, () => was(X)))(SUITS.beard.over);
+SUITS.beard.opens = 1;
 const leaves = ({ d, f, on }, front) => { for (let i = 0; i < 9; i++) { const a = f / 48 * TAU + i * TAU / 9, z = Math.sin(a); if (z > 0 !== !!front) continue; const [x, y] = on(37 + 27 * Math.cos(a), (i % 2 ? 8 + i * .8 : 45 + i * .5) + 2.4 * z), c = ['#e8702a', '#ffb02e', '#c9402a'][i % 3]; inFrame(x, y, a * 2 + i, 0, 0, () => part(d, l => blob(l, [[-3, 0], [0, -2], [3.4, 0], [0, 2]]), [mix(c, INK, .3), c, mix(c, WHITE, .4)], { tidy: false })); } };
 /* ---- the figure: a body on short legs with an arm on either side ---- */
 const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = o => (o?.outfit || 'plain').split('+');
@@ -352,10 +355,11 @@ function dress(d, P, o = {}) {
     const e = P.eye || 'calm';
     if (CLAY) { const EY = suit?.eye || own.eye || INK, SH = suit?.shine || own.shine || WHITE; suit?.face?.(X); if (!P.noface) only(d, s, l => { for (const [x, y, k] of EYES(P)) whole(x, y, () => eye(l, x, y, e, P, k, EY, SH, SKIN[1])); }); if (P.mouth > .06) { const [x, y] = B(P, CX - 5.6 * P.face, 42), h = Math.max(1, Math.round(P.mouth * 5)); only(d, s, l => { box(l, x - 3, y - h / 2, 6, h, EY); if (h > 3) box(l, x - 1, y - h / 2 + h - 2, 3, 1, '#ff8fa3'); }); } }
     else {
-      const [RIM, DK, SC] = suit?.scr || own.scr, [G1, G2, G3] = (suit?.glow || own.glow).map(c => mix(DK, c, .25 + .75 * P.scr)), [x, y] = SCR(P), g = layer(); X.G = [G1, G2, G3]; X.DK = DK;
-      const p = PANE(x, y, 14.4, 8.8).map(([a, b]) => B(P, a, b)), pane = part(g, l => poly(l, p), [DK, SC, SC], { n: 1, ink: RIM }); g.forEach((c, i) => { if (c && s[i]) d[i] = c; }); X.pane = pane; X.x = x; X.y = y; const scr = fn => { const m = layer(); fn(m); m.forEach((c, i) => { if (c && pane[i] && s[i]) d[i] = c; }); }; X.scr = scr;
+      const face = (look, on) => { const [RIM, DK, SC] = look?.scr || own.scr, [G1, G2, G3] = (look?.glow || own.glow).map(c => mix(DK, c, .25 + .75 * P.scr)), [x, y] = SCR(P), g = layer(); X.G = [G1, G2, G3]; X.DK = DK;
+      const p = PANE(x, y, 14.4, 8.8).map(([a, b]) => B(P, a, b)), pane = part(g, l => poly(l, p), [DK, SC, SC], { n: 1, ink: RIM }); g.forEach((c, i) => { if (c && s[i] && on(i)) d[i] = c; }); X.pane = pane; X.x = x; X.y = y; const scr = fn => { const m = layer(); fn(m); m.forEach((c, i) => { if (c && pane[i] && s[i] && on(i)) d[i] = c; }); }; X.scr = scr;
       if (P.show) scr(l => P.show(l, (a, b) => B(P, x + a, y + b), X.G, f, X));
-      else scr(l => { for (const [u, v, k] of EYES(P)) whole(u, v, () => eye(l, u, v, e, P, k, G1, G2, G3)); const [u, v] = B(P, x - P.face * 1.2, y + 5.6), h = P.mouth * 4.4; if (h < .7) box(l, Math.round(u) - 2, Math.round(v), 5, 1, G1); else { const w = 2.5 + P.mouth; box(l, Math.round(u - w), Math.round(v - h * .6), Math.round(w * 2), Math.round(h) + 1, G1); if (h > 2.4) box(l, Math.round(u - w) + 1, Math.round(v - h * .6) + 1, Math.round(w * 2) - 2, Math.round(h) - 1, DK); } });
+      else scr(l => { for (const [u, v, k] of EYES(P)) whole(u, v, () => eye(l, u, v, e, P, k, G1, G2, G3)); const [u, v] = B(P, x - P.face * 1.2, y + 5.6), h = P.mouth * 4.4; if (h < .7) box(l, Math.round(u) - 2, Math.round(v), 5, 1, G1); else { const w = 2.5 + P.mouth; box(l, Math.round(u - w), Math.round(v - h * .6), Math.round(w * 2), Math.round(h) + 1, G1); if (h > 2.4) box(l, Math.round(u - w) + 1, Math.round(v - h * .6) + 1, Math.round(w * 2) - 2, Math.round(h) - 1, DK); } }); };
+      face(suit, () => true); if (suit?.opens && P.clear > .35) { const a = X.pane.findIndex(c => c) / W | 0, b = X.pane.findLastIndex(c => c) / W | 0, y1 = lerp(a - 2, b + 1, ramp(P.clear, .35, 1)); face(null, i => (i / W | 0) <= y1); }
       suit?.face?.(X);
     }
     o.onHim?.(d, P, X); suit?.over?.(X); for (const k of on) WORN[k]?.over?.(X);
@@ -796,6 +800,7 @@ for (const a of Object.values(A)) if (a.speed) a.speed = Math.round(a.speed * SI
 /* ---- one frame ---- */
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const total = (id, cycles = 1, inHand) => (A[id].item ? PULL * (A[id].back === 'gone' ? 1 : 2) - (inHand ? PULL : 0) : 0) + A[id].len * cycles;
+const ASIDE = 9;                                        // frames it takes to get out of the way
 /* the pose at frame f of an animation: numbers from REST, plus a few words such as eye */
 function poseAt(id, f, o = {}) {
   const a = A[id], L = a.len, n = o.cycles || 1, P = { ...REST }; let phase = 'loop', g = f, it = null, k = 1;
@@ -806,6 +811,7 @@ function poseAt(id, f, o = {}) {
   if (!P.eye) P.eye = phase === 'loop' && !a.once && (g % 48 === 30 || g % 48 === 31) ? 'shut' : 'calm';
   if (P.track && o.lx !== undefined) { P.lx = o.lx; P.ly = o.ly; }
   const before = phase === 'loop' ? { ...REST, ...a.pose(a.once ? Math.max(0, g - 2) : (g - 2 + L) % L, o) } : P; P.vx = clamp((P.dx + (P.hx - before.hx) - before.dx) * .8, -4, 4); P.vy = clamp(((P.dy + P.hy) - (before.dy + before.hy)) * .6, -4, 4);   // loose ends are always a moment late
+  if (phase === 'loop') for (let n = -ASIDE; n <= ASIDE; n++) { const h = a.once ? g + n : (g + n + L) % L, q = h >= 0 && h < L && a.pose(h, o); if (q && (q.show || q.bare)) P.clear = Math.max(P.clear, ease(1 - Math.max(0, Math.abs(n) - 1) / ASIDE)); }
   P._ = { id, g, f, phase, it, k, age: f - (a.item ? PULL : 0), left: total(id, n) - 1 - f }; return P;
 }
 const HANDED = ['call', 'teach', 'crew', 'thanks', 'carry', 'give', 'take'];             // what is there stays there from one of these to the next
