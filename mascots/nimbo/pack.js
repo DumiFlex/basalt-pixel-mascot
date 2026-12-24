@@ -9,7 +9,7 @@ Object.assign(own, {
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id]() : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, fps: id => ANIM[id]?.fps || RATE,
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare', 'hover'], quiet: ['quiet', 'roof'], moment: ['drizzle', 'spark', 'emoji', 'signal', 'lowbatt', 'fluff', 'bow', 'yawn', 'sneeze', 'ball'],
-    thinking: ['think', 'ponder', 'storm', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['search', 'cables', 'read'], subagents: ['teach'], calling: ['call'], thanks: ['thanks'], compacting: ['zip', 'load'],
+    thinking: ['think', 'ponder', 'storm', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['search', 'cables', 'read'], subagents: ['cables', 'signal', 'work'], calling: ['thunder'], thanks: ['bow'], compacting: ['zip', 'load'],
     waiting: ['wave', 'ping', 'thunder', 'ask', 'knock'], done: ['party', 'dance', 'proud', 'tick'], failed: ['tantrum', 'dizzy', 'faint', 'error', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'touch'], tickle: ['ruffle', 'zap', 'rainon'],
     hungry: ['hungry', 'tummy', 'beg', 'fade'], full: ['full'], kick: ['zap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'emoji', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
     music: ['dance'], scared: ['scared'], slip: ['slip'], hide: ['fade'], faint: ['down'], revive: ['getup'], shout: ['thunder'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], pour: ['pour'],

@@ -56,6 +56,9 @@ for (const p of [...packs, (await starter()).pack])
   test(p.id, async t => {
     const known = id => assert.ok(p.anims[id], `no animation called ${id}`);
     await t.test('states and moves', () => {
+      /* the real little ones are on the page then: nothing that draws a crew of its own beside them */
+      for (const x of ['subagents', 'calling', 'thanks'])
+        for (const k of p.states[x]) assert.ok(!['call', 'teach', 'crew', 'thanks'].includes(k), `${x}: ${k} draws its own crew`);
       for (const s of STATES) assert.ok(p.states[s]?.length, `nothing for "${s}"`);
       for (const l of [p.states, p.hang?.states || {}]) Object.values(l).flat().forEach(known);
       for (const m of ['walk', 'carry']) assert.ok(p.moves[m], m);

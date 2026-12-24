@@ -12,7 +12,7 @@
 - Pick one up and shake it.
 - The panel opens as a tab in the right sidebar. New in the settings: start over, unlock everything, and one limit for the things they leave around.
 - They stand on more of DSH, move along when the sidebar opens, and jump or fly off an edge instead of vanishing.
-- Fixed: speech bubbles that stayed on the screen, mascots stuck in the air after changing the page or running on the spot, checkboxes that ticked themselves, things nobody could reach, and many drawings.
+- Fixed: a second set of little helpers beside the real ones, speech bubbles that stayed on the screen, mascots stuck in the air after changing the page or running on the spot, checkboxes that ticked themselves, things nobody could reach, and many drawings.
 
 ## 1.0.0
 

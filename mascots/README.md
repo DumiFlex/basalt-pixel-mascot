@@ -179,4 +179,4 @@ Draw its picture in [`tools/badges.mjs`](../tools/badges.mjs), 24 by 24 pixels, 
 
 ### `little`
 
-The small ones that stand for subagents and help in secrets: `{ names, w, h, feet, gap, scale, speed, fps, total(i, state), draw(i, state, frame, options) }`. The states are `resting` `walking` `working` `done` `happy` `jumping`.
+The small ones that stand for subagents and help in secrets: `{ names, w, h, feet, gap, scale, speed, fps, total(i, state), draw(i, state, frame, options) }`. The states are `resting` `walking` `working` `done` `happy` `jumping`. While helpers are at work these are on the page, so the pack's `calling`, `subagents` and `thanks` must not draw little ones too.
