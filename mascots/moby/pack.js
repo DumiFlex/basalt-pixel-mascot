@@ -17,6 +17,7 @@ Object.assign(own, {
     hungry: ['hungry', 'tummy', 'beg', 'wilt'], full: ['full'], kick: ['slap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'song', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
     music: ['song'], scared: ['scared'], slip: ['slip'], sing: ['sing'], faint: ['down'], revive: ['getup'], shout: ['horn'], stomp: ['slap'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'],
   },
+  glide: [20, 36],
   moves: Object.fromEntries([['walk'], ['run'], ['carry'], ['sneak'], ['roll', { level: 2 }], ['fly', { level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   lifts: { at: 9 },                                                               // his take-off: in the air from frame 9
   heavy: .5, pranks: { lullaby: 4, fountain: 3 }, loves: ['rain'],                                                // what he starts with the others

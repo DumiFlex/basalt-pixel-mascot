@@ -12,6 +12,9 @@
 - In December they gather and sing Silent Night together, in as many voices as there are mascots. Nobody sleeps through it, and it doesn't begin in the middle of a chase.
 - Hide and seek: whoever seeks counts to ten, and on until the slowest one has hidden.
 - Pick one up and shake it.
+- Throw one onto ice at an angle and it slides, over the edge if it is fast enough, and takes along whoever stands in the way.
+- Drop one on somebody's head. Cobble leaves them flat for a moment, and whoever falls on Cobble bounces off. Everybody gets well again.
+- Cobble shakes the ground at every landing, a little one a little.
 - Gus sometimes flies into the side of the window, like any bird that meets very clean glass. He is fine. He is not happy.
 - The panel opens as a tab in the right sidebar. New in the settings: start over, unlock everything, and one limit for the things they leave around.
 - They stand on more of DSH, move along when the sidebar opens, and jump or fly off an edge instead of vanishing.

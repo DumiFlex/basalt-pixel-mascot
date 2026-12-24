@@ -556,7 +556,7 @@ export class World {
      only when you asked for it, and then nobody stays down */
   quake(from, force = 1, asked = false, on = from.key) {
     if (this.still) return;
-    const px = 5 + 7 * force,
+    const px = 1.5 + 10.5 * force,
       all = this.settings.shake || asked,
       near = key => all || key === on;
     if (all)
@@ -567,7 +567,7 @@ export class World {
     for (const t of this.things.set) {
       if (t.by || !near(t.surface)) continue;
       t.alt = Math.max(1, t.alt);
-      t.v = -(260 + 260 * force * Math.random());
+      t.v = -(Math.min(260, 520 * force) + 260 * force * Math.random());
     }
     for (const l of this.littles) if (!l.lift && !l.leaving && near(l.surface)) l.hop(16 + 26 * force);
     if (this.toy && !this.toy.held && near(this.toy.surface)) this.toy.vy = -500 * force;
@@ -576,10 +576,11 @@ export class World {
     const weight = p => p.pack.heavy || 0;
     for (const p of this.pets) {
       if (p === from || !near(p.key) || p.held || p.air || p.silent || p.roof || p.sink || p.side) continue;
+      if (p.flat < 1 || (force < 0.25 && p.busy)) continue; // a little hop is no reason to stop what they do
       if (weight(p) > weight(from) || (from.cast && p.cast === from.cast)) continue;
       const slept = p.asleep;
       p.go(async () => {
-        await p.fall(Math.sign(p.x - from.x || 1) * (60 + 200 * force), -380 - 420 * force, false); // wherever it lands
+        await p.fall(Math.sign(p.x - from.x || 1) * (60 + 200 * force), -Math.min(380, 160 + 900 * force) - 420 * force, false); // wherever it lands
         if (slept) await p.act('waking', { rate: 1.3 });
         await p.back();
       }, 'thrown');

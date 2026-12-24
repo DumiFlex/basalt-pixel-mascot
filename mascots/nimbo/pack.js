@@ -15,6 +15,7 @@ Object.assign(own, {
     hungry: ['hungry', 'tummy', 'beg', 'fade'], full: ['full'], kick: ['zap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'emoji', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
     music: ['dance'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['thunder'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], pour: ['pour'], sing: ['sing'],
   },
+  glide: [26, 38],
   moves: Object.fromEntries([['walk'], ['run'], ['carry'], ['sneak'], ['roll', { level: 2 }], ['fly', { level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   heavy: 0, pranks: { soak: 5, shock: 4, fountain: 3, wake: 3 },                                                    // what he starts with the others
   foods: [{ id: 'cookie', name: 'Cookie', eat: 'eat' }, { id: 'battery', name: 'Battery', eat: 'eat-battery' }, { id: 'cable', name: 'Charging cable', eat: 'eat-cable' }, { id: 'drop', name: 'Big drop of water', eat: 'eat-drop' }, { id: 'donut', name: 'Doughnut', eat: 'eat-donut' }, { id: 'cone', name: 'A very small cloud', eat: 'eat-cone', rarity: 'common' }, { id: 'jar', name: 'Bottled lightning', eat: 'eat-jar', rarity: 'uncommon' }],

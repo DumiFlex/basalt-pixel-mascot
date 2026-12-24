@@ -47,9 +47,10 @@ export class Animator {
     return this.holds();
   }
   /* cycles 0 goes on and on. skip: starts with the prop already in hand. on: ends with it still in hand, for what comes next.
+     at: the frame it starts with.
      stay [a, b]: once it is at frame b it goes round between the two, until go() lets it finish.
      The promise says whether it got to the end. */
-  play(id, { cycles = 1, rate = 1, skip = false, on = false, stay = null, ...opts } = {}, now = performance.now()) {
+  play(id, { cycles = 1, rate = 1, skip = false, on = false, stay = null, at = 0, ...opts } = {}, now = performance.now()) {
     this.settle(false);
     if (!this.pack.anims[id]) id = this.pack.states.idle[0];
     this.from = this.pic;
@@ -61,8 +62,8 @@ export class Animator {
       stay,
       rate,
       cycles: cycles || ON_AND_ON,
-      f: -1,
-      t0: now - (skip ? (this.pack.intro(id) / this.pack.fps(id) / rate) * 1000 : 0),
+      f: at - 1,
+      t0: now - ((skip ? this.pack.intro(id) : at) / this.pack.fps(id) / rate) * 1000,
     });
     this.begun?.();
     return new Promise(ok => {

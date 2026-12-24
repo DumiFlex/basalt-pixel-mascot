@@ -26,6 +26,7 @@ Object.assign(R, {
   fishes: { first: ['fishing', 'fish-catch'], item: 'fish', at: 28 },
   wakes: { 'sleep-cap': 'cap-off' },
   chains: { 'sleep-cap': ['cap-off'], fishing: ['fish-catch', 'fish-boot', 'fish-huff'], 'fish-catch': ['fish-show'], 'fish-show': ['fish-robbed'] }, // the rod stays in his hand from one to the next
+  glide: [23, 29],
   moves: { walk: { id: 'walk', speed: 1.75, rate: 2 }, carry: { id: 'carry', speed: 1.75, rate: 2 }, sneak: { id: 'sneak', speed: .875 }, leave: { id: 'off-bindle', speed: 1.75, rate: 2, hidden: true }, flee: { id: 'egg-run', speed: 1.75, rate: 2.7, hidden: true }, slide: { id: 'slide', speed: 3, wear: ['beanie', 'santa', 'scarf'], ice: true } },
   foods: [{ id: 'apple', name: 'Apple', eat: 'eat' }, { id: 'cookie', name: 'Cookie', eat: 'eat-cookie' }, { id: 'berry', name: 'Strawberry', eat: 'eat-berry' }, { id: 'chilli', name: 'Chilli', eat: 'eat', after: 'chilli', rarity: 'common' }],
   things: [

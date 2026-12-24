@@ -528,7 +528,7 @@ function slider(p) {
 
 /* ---- what somebody leaves behind who slides ----
    It lies there until it has melted, and whoever walks over it may lose his feet. */
-const MELTS = 14000;
+const MELTS = 24000;
 export class Ice {
   constructor(world) {
     this.world = world;
@@ -546,6 +546,28 @@ export class Ice {
     i.a = clamp(Math.min(i.a, x - p.half * 0.7), 0, s.x1 - s.x0);
     i.b = clamp(Math.max(i.b, x + p.half * 0.7), 0, s.x1 - s.x0);
     i.t = now();
+  }
+  /* is there ice at x? */
+  at(s, x) {
+    return [...this.list].some(i => i.key === s.key && x > s.x0 + i.a && x < s.x0 + i.b);
+  }
+  /* what comes off it when somebody lands on it or slides over it */
+  spray(p, n, d = 0) {
+    const u = this.world.unit;
+    for (let i = 0; i < n; i++) {
+      const e = el('div', 'pxm-extra', this.world.layer),
+        x = p.x + rnd(-0.5, 0.5) * p.half,
+        dx = (d * rnd(6, 26) + rnd(-10, 10)) * u;
+      e.style.cssText = `width:${u}px;height:${u}px;background:${one(['#f4fbff', '#bfe4f8', '#8fc3e6'])}`;
+      e.animate(
+        [
+          { transform: `translate(${x}px,${p.y - u}px)` },
+          { transform: `translate(${x + dx * 0.6}px,${p.y - rnd(5, 14) * u}px)`, easing: 'ease-in' },
+          { transform: `translate(${x + dx}px,${p.y}px)`, opacity: 0 },
+        ],
+        { duration: rnd(320, 600), easing: 'ease-out' },
+      ).onfinish = () => e.remove();
+    }
   }
   /* does it slip here? Once at most on the same ice */
   under(p) {

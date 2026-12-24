@@ -303,7 +303,7 @@ export class Pet {
   }
   /* back to normal after whatever was interrupted */
   async recover() {
-    this.size = 1;
+    this.size = this.flat = 1;
     if (this.air && !this.world.water?.holds(this)) await this.fall();
     if (this.gone) {
       this.gone = false;
@@ -761,7 +761,16 @@ export class Pet {
     this.loop(this.pick('air'));
     let bounced = false,
       flies = false,
+      slides = 0,
+      under = null, // whom it fell on
+      hurt = false,
       s = null;
+    /* a fall from one and a half times its own height is a hard one, whatever size it is */
+    const hard = Math.sqrt(3 * GRAVITY * this.high),
+      weight = p => p.pack.heavy || 0,
+      bulk = p => p.pack.body.w * p.pack.body.h,
+      solid = q => weight(q) > weight(this) || (weight(q) === weight(this) && bulk(q) > bulk(this) * 1.4),
+      crash = this.busy !== 'thrown' && !this.scene && !this.cast;
     await this.every(dt => {
       const before = this.y,
         wide = w.layer.clientWidth,
@@ -769,6 +778,23 @@ export class Pet {
       vy += GRAVITY * dt;
       this.y += vy * dt;
       this.x += vx * dt;
+      const q = crash && !under && !hurt && vy > hard * 0.45 && this.below(before);
+      if (q) {
+        const d = this.x < q.x ? -1 : 1;
+        if (solid(q)) {
+          /* that one doesn't even notice */
+          hurt = true;
+          this.y = q.y - q.high;
+          vy = -Math.max(hard * 0.35, vy * 0.45);
+          vx = d * (q.half + this.half) * 1.6;
+          w.sounds.effect('boing', { x: this.x, loud: 0.7 });
+          if (!q.busy) q.go(() => q.act(q.has('unmoved') ? 'unmoved' : 'land'));
+          return false;
+        }
+        under = { pet: q, off: false };
+        q.flat = 0.99;
+        q.go(() => q.flatten(under), 'thrown');
+      }
       if (this.x < this.half || this.x > wide - this.half) {
         if (Math.abs(vx) > 900) this.meet('wall');
         this.x = clamp(this.x, this.half, wide - this.half);
@@ -799,12 +825,33 @@ export class Pet {
       if (!s && this.y < low)
         return (flies = vy > wings && !this.met && this.y > this.high * 1.3 && this.above() > this.high * 0.8);
       this.y = s ? s.y : low;
-      if (vy < 900 || bounced) return true;
+      if (under && !under.off) {
+        /* and off the one it fell on, to the side with room for it */
+        const far = (under.pet.half + this.half) * 1.15,
+          [a, b] = this.range(s || w.surface('floor')),
+          d = this.x < under.pet.x ? -1 : 1,
+          to = this.x + d * far < a || this.x + d * far > b ? -d : d;
+        under.off = true;
+        bounced = true;
+        w.sounds.effect('thump', { x: this.x, loud: 0.9 });
+        if (weight(this)) w.quake(this, weight(this) * Math.min(1, (vy / hard) ** 2), false, s?.key || 'floor');
+        vy = -hard * 0.6;
+        vx = (to * far * GRAVITY) / (-2 * vy);
+        return false;
+      }
+      /* onto ice at an angle: the flatter and the faster it comes in, the more of that is left for sliding */
+      if (s && Math.abs(vx) > Math.max(90, vy * 0.2) && w.together.ice.at(s, this.x)) {
+        slides = vx * (0.45 + (0.55 * Math.abs(vx)) / Math.hypot(vx, vy));
+        return true;
+      }
+      /* somebody heavy is felt at every landing, the more the higher it came from */
+      const force = weight(this) * Math.min(1, (vy / hard) ** 2);
+      if (force > 0.04 && !bounced) w.quake(this, force, false, s?.key || 'floor');
+      if (vy < hard || bounced) return true;
       bounced = true;
       w.sounds.effect('thump', { x: this.x, loud: 0.6 });
       vy *= -0.22;
       vx *= 0.4;
-      if (this.pack.heavy) w.quake(this, this.pack.heavy, false, s?.key || 'floor');
       return false;
     });
     if (flies) {
@@ -814,8 +861,106 @@ export class Pet {
     if (s) this.land(s, this.x);
     else this.land(w.surface('floor'), this.x);
     if (was && was !== this.on) this.stray = now() + 5000 + Math.random() * 9000;
-    await this.touch();
+    if (slides) await this.glide(slides);
+    else await this.touch();
+    if (hurt) await this.act(this.has('woozy') ? 'woozy' : 'failed');
     if (!s && !w.standing(this).includes(this.ground)) await this.jump(this.fallback());
+  }
+  /* whose head it just came down on */
+  below(before) {
+    return this.world.pets.find(
+      q =>
+        q !== this &&
+        !(q.held || q.air || q.silent || q.roof || q.gone || q.sink || q.side || q.dead) &&
+        before <= q.y - q.high * 0.75 &&
+        this.y >= q.y - q.high * 0.85 &&
+        Math.abs(q.x - this.x) < (q.half + this.half) * 0.55,
+    );
+  }
+  /* Somebody fell on it: flat as a pancake until that one is off, then it pops up again and sees stars */
+  async flatten(by) {
+    this.loop(this.pick('scared'));
+    await this.over(80, t => (this.flat = 1 - 0.68 * t));
+    const t0 = now();
+    await this.every(() => by.off || now() - t0 > 1500);
+    await this.wait(450);
+    this.world.sounds.effect('boing', { x: this.x, loud: 0.6, pitch: 1.2 });
+    await this.over(520, t => (this.flat = 1 - 0.68 * Math.cos(t * 11) * (1 - t) ** 2));
+    this.flat = 1;
+    this.world.count(this, 'squashed');
+    await this.act(this.has('woozy') ? 'woozy' : 'failed');
+    await this.back();
+  }
+  /* It slides along on whatever it landed on: far on ice, not on bare ground. Whoever stands in the way is knocked along,
+     and at an edge it goes over */
+  async glide(v) {
+    const w = this.world,
+      s = this.ground,
+      u = w.unit,
+      lies = this.pack.glide,
+      hit = new Set([this]),
+      weight = p => p.pack.heavy || 0,
+      t0 = now();
+    let sound = 0,
+      trail = 0,
+      over = false;
+    this.dir = Math.sign(v);
+    const up = lies && this.player.play(this.pick('slip'), { dir: this.dir, at: lies[0], stay: lies });
+    if (!lies) this.loop(this.pick('air'));
+    if (w.together.ice.at(s, this.x)) w.together.ice.spray(this, 12, this.dir);
+    await this.every(dt => {
+      const icy = w.together.ice.at(s, this.x),
+        slow = (icy ? 95 : 520) * u * dt,
+        ends = w.surface(s.key) || s;
+      if (icy && now() > sound) {
+        w.sounds.effect('ice', { x: this.x, loud: clamp(Math.abs(v) / 900, 0.25, 0.8), pitch: 0.8 + Math.abs(v) / 2500 });
+        sound = now() + 420;
+      }
+      if (icy && now() > trail) {
+        w.together.ice.spray(this, 2, -this.dir);
+        trail = now() + 70;
+      }
+      this.x += v * dt;
+      v = Math.abs(v) <= slow ? 0 : v - Math.sign(v) * slow;
+      for (const p of w.pets) {
+        if (hit.has(p) || p.key !== s.key || p.held || p.air || p.roof || p.gone || p.sink || p.side || p.silent) continue;
+        const far = (p.x - this.x) * Math.sign(v);
+        if (far < 0 || far > (p.half + this.half) * 0.8 || Math.abs(v) < 60) continue;
+        hit.add(p);
+        const k = weight(p) > weight(this) ? 0.4 : 0.8,
+          push = v * k;
+        v *= 1 - k * 0.75;
+        w.sounds.effect('thump', { x: p.x, loud: 0.6 });
+        p.go(async () => {
+          await p.glide(push);
+          await p.back();
+        }, 'thrown');
+      }
+      for (const l of w.littles)
+        if (!l.lift && !l.leaving && l.surface === s.key && Math.abs(l.x - this.x) < this.half) l.hop(18);
+      const [a, b] = [ends.x0, ends.x1],
+        side = Math.sign(v);
+      this.leaving = !!side && this.ledge(side); // past the end, but only where it can fall
+      if (side && (side < 0 ? this.x < a - 6 : this.x > b + 6) && this.ledge(side)) return (over = true);
+      if (!this.ledge(side) || !side) {
+        const [l, r] = this.range(ends);
+        if ((this.x < l && v < 0) || (this.x > r && v > 0)) v *= -0.45; // the side of the page
+        this.x = clamp(this.x, l, r);
+      }
+      return !v || now() - t0 > 6000;
+    });
+    this.leaving = false;
+    this.world.count(this, 'slipped');
+    if (over) {
+      this.stray = now() + 5000 + Math.random() * 9000;
+      await this.fall(v, 0, false);
+      return;
+    }
+    this.x = clamp(this.x, ...this.range());
+    if (!up) return this.touch();
+    await this.wait(250);
+    this.player.go();
+    await this._(up);
   }
   /* how much air there is below its feet */
   above() {
@@ -1582,7 +1727,7 @@ export class Pet {
           this.gone = false;
           this.sink = 0;
           this.side = 0;
-          this.size = 1;
+          this.size = this.flat = 1;
           this.root.classList.add('pxm-held');
           this.loop(this.pick('drag'));
           d.shake = new Shake(this);
@@ -1751,6 +1896,7 @@ export class Pet {
       c = this.cell,
       roof = this.roof,
       feet = roof ? p.hang.feet : p.feet,
+      flat = this.flat ?? 1,
       peek = w.mode() === 'peek' && this.status !== 'waiting' && !this.held && !this.air ? 0.55 : 0;
     this.low = (this.low ?? peek) + (peek - (this.low ?? peek)) * Math.min(1, dt * 6);
     if (Math.abs(peek - this.low) < 0.01) this.low = peek;
@@ -1761,7 +1907,7 @@ export class Pet {
       edge = side && (side > 0 ? this.ground.x1 : this.ground.x0),
       hide = this.gone || w.mode() === 'hidden';
     this.flip = flip;
-    const key = [crisp(this.x), crisp(this.y), c, this.high, hide, flip, off, roof, side, edge].join();
+    const key = [crisp(this.x), crisp(this.y), c, this.high, hide, flip, off, roof, side, edge, flat].join();
     if (key !== this.drawn) {
       this.drawn = key;
       const s = this.canvas.style,
@@ -1772,7 +1918,7 @@ export class Pet {
       this.root.style.visibility = hide ? 'hidden' : '';
       s.width = p.W * c + 'px';
       s.height = p.H * c + 'px';
-      s.transform = `translate(${crisp(this.x - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off))}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}`;
+      s.transform = `translate(${crisp(this.x - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off))}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}${flat === 1 ? '' : ` translate(${feet.x * c}px,${feet.y * c}px) scale(${1 + (1 - flat) * 0.45},${flat}) translate(${-feet.x * c}px,${-feet.y * c}px)`}`;
       s.clipPath =
         roof && off >= 1
           ? `inset(${feet.y * c + off}px -40px -40px)`
