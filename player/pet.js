@@ -4,6 +4,7 @@ import { coinIcon } from './coin.js';
 import { HUNGRY, allowed, MAX_SNACKS, clamp, coloured, has, hungry, isWinter, levelOf, one, wearing } from './rules.js';
 import { Animator } from './animator.js';
 import { Scene } from './scene.js';
+import { HUNGER, ROAM, SMALL, pauseOf } from './odds.js';
 import { Shake, hold } from './shake.js';
 import { hatch, pocket, unpack } from './unpack.js';
 
@@ -12,10 +13,7 @@ const PEEKS = 0.35; // how often it looks round the corner before it comes back 
 const RUNUP = 1.4;
 const SOON = 1.7, // seconds: as long as the others wait for somebody without getting bored
   GRAVITY = 2600,
-  THROW = 1500,
-  ROAM = { none: 0, little: 0.16, some: 0.45, lots: 1 },
-  OFTEN = { never: 0, rarely: 0.05, sometimes: 0.13, often: 0.3 },
-  PAUSE = { none: 11000, little: 11000, some: 7000, lots: 3500 };
+  THROW = 1500;
 
 const BRIEF = ['done', 'tap', 'tickle', 'failed', 'thanks', 'thinking', 'full', 'meet'];
 /* how far in front of it the coin comes to rest in its `coin` animation, in drawn pixels */
@@ -275,7 +273,7 @@ export class Pet {
     this.busy = '';
     this.cast = this.part = null;
     this.asked = false;
-    this.nextAt = now() + PAUSE[this.world.settings.wander] * (0.6 + Math.random() * 0.9);
+    this.nextAt = now() + pauseOf(this.world.settings.wander, this.world.pets.length) * 1000;
     if (this.status !== 'idle' && busy !== 'work') this.go(() => this.work(), 'work');
     else this.rest();
   }
@@ -1255,6 +1253,11 @@ export class Pet {
       this.use(due);
       return;
     }
+    /* the big things, each when its time has come */
+    if (!w.together.showing(this)) {
+      if (w.odds.due('egg') && this.secret()) return;
+      if (roam > 0 && w.odds.due('scene') && w.together.any(this)) return;
+    }
     let p = Math.random(),
       corner = null;
     const may = (chance, ok = true) => {
@@ -1262,13 +1265,13 @@ export class Pet {
       p -= chance;
       return p < 0;
     };
-    if (may(0.2, this.peckish && this.has('hungry'))) this.go(() => this.act('hungry'));
-    else if (may(OFTEN[s.surprises], !w.together.showing(this))) this.secret();
-    else if (may(0.2, w.things.size < s.things)) this.fetch();
-    else if (may(0.12, w.pets.length > 1 && roam > 0)) w.together.any(this);
-    else if (may(0.14, !!old)) this.use(old);
-    else if (may(0.07, roam > 0 && !!(corner = this.corner()))) this.lurk(corner);
-    else if (may(0.3, roam > 0)) this.stroll(roam);
+    if (this.peckish && this.has('hungry') && w.odds.t >= (this.begs ??= w.odds.t + HUNGER * 60 * Math.random())) {
+      this.begs = w.odds.t + HUNGER * 60;
+      this.go(() => this.act('hungry'));
+    } else if (may(SMALL.fetch, w.things.size < s.things)) this.fetch();
+    else if (may(SMALL.old, !!old)) this.use(old);
+    else if (may(SMALL.lurk, roam > 0 && !!(corner = this.corner()))) this.lurk(corner);
+    else if (may(SMALL.stroll, roam > 0)) this.stroll(roam);
     else this.idly();
   }
   /* Something nobody clicked on for a while is not left to be tidied away: whoever brought it uses it, or somebody who
@@ -1409,13 +1412,17 @@ export class Pet {
         (!s.needs || s.needs !== 'ceiling' || w.above(this.x)),
     );
   }
-  /* turn: what somebody else makes of it, from together.turns. By itself that is left to chance */
+  /* turn: what somebody else makes of it, from together.turns. One it plays by itself gets that when it is time for it */
   secret(id, turn) {
     const w = this.world,
-      l = this.secrets(),
-      fresh = l.filter(s => !this.own.secrets.includes(s.id)),
-      s = id ? this.pack.secrets.find(x => x.id === id) : fresh.length && Math.random() < 0.7 ? one(fresh) : one(l);
-    if (!s) return;
+      name = `egg:${this.id}:`,
+      l = w.odds.fresh(name, this.secrets(), x => x.id),
+      fresh = l.filter(s => !this.own.secrets.includes(s.id));
+    if (!id) turn = w.together.turn(this, l);
+    const s =
+      turn?.egg || (id ? this.pack.secrets.find(x => x.id === id) : fresh.length && Math.random() < 0.7 ? one(fresh) : one(l));
+    if (!s) return false;
+    w.odds.took('egg', name + s.id, !!id);
     this.go(async () => {
       if (this.roof && !s.anywhere) await this.down();
       /* not right in front of somebody: it needs the room */
@@ -1427,7 +1434,7 @@ export class Pet {
         soon = s.byHand ? 0 : setTimeout(found, 5000);
       stage.found = found;
       stage.secret = s;
-      turn ||= w.together.turn(this, s);
+      if (id) turn ||= w.together.chance(this, s);
       if (!turn) w.together.onStage(this, stage);
       const taken = turn && (await stage._(w.together.twist(stage, turn)));
       if (!taken) await (typeof s.play === 'function' ? stage._(s.play(stage)) : this.play(s.play || s.id));
@@ -1435,6 +1442,7 @@ export class Pet {
       if (!s.byHand) found();
     }, 'secret');
     this.asked ||= !!id;
+    return true;
   }
   /* one of the things you can ask it for */
   special(id) {

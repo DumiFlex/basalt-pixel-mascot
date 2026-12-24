@@ -1,4 +1,6 @@
 /* The rules that need no page: settings, levels, and what is saved. */
+import { cleanPace, mergePace } from './odds.js';
+
 export const MAX_THINGS = 8,
   MAX_HELPERS = 8,
   MAX_VOLUME = 10,
@@ -309,6 +311,7 @@ export const hungry = (own, settings) => settings.hunger && own.empty >= HUNGRY;
 
 /* ---- what is saved ----
    { v, awards: [what was earned on the page they live on, for good], met: [ids of those who moved in], anew: how often everything was started over,
+     pace: { t: seconds on screen, due, rare, past }, from odds.js, once something happened by itself,
      purse: { found: coins found, made: coins to make up for a mascot that started over, rooms: { <id>: paid }, day, lucky: found by luck that day },
      away: the same as pets, for mascots that are not here right now,
      pets: { <id>: { name, xp, bought: { 'wear:<id>': paid }, wear, colour, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], n: { <counter>: n }, day, days } } } */
@@ -357,6 +360,7 @@ const cleanPurse = raw => {
 export function cleanSave(raw, packs) {
   const s = raw && typeof raw === 'object' ? raw : {},
     out = { v: 1, met: [], anew: count(s.anew), pets: {}, away: {}, purse: cleanPurse(s.purse), bonds: bonds(s.bonds) };
+  if (s.pace) out.pace = cleanPace(s.pace);
   out.awards = Array.isArray(s.awards) ? [...new Set(s.awards.filter(isAward))].slice(0, 40) : [];
 
   for (const p of packs) {
@@ -449,6 +453,8 @@ export function mergeSaves(a, b, packs) {
       lucky: c.day === d.day ? Math.max(c.lucky, d.lucky) : late.lucky,
     };
   }
+  if (out.pace && other.pace) out.pace = mergePace(out.pace, other.pace);
+  else if (other.pace) out.pace = other.pace;
   out.anew = Math.max(out.anew, other.anew);
   for (const p of packs) {
     const x = out.pets[p.id],

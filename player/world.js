@@ -11,6 +11,7 @@ import { Crew } from './little.js';
 import { Ball, Things } from './things.js';
 import { Together } from './together.js';
 import { Sounds } from './sound.js';
+import { Odds } from './odds.js';
 import { order } from './order.js';
 
 const STEP = 28; // px between two cards they just step over
@@ -76,6 +77,7 @@ export class World {
     const less = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
     this.holds = still || (() => !!less?.matches);
     this.watched = Object.fromEntries(packs.map(p => [p.id, watched(p)]));
+    this.odds = new Odds(this);
     this.things = new Things(this);
     this.crew = new Crew(this);
     this.together = new Together(this);
@@ -634,9 +636,11 @@ export class World {
   }
   /* ---- the clock ---- */
   step(t) {
-    const dt = Math.min(0.05, Math.max(0, (t - this.last) / 1000));
+    const past = Math.max(0, (t - this.last) / 1000),
+      dt = Math.min(0.05, past);
     this.last = t;
     if (document.hidden) return;
+    if (this.pets.length && this.odds.step(Math.min(1, past))) this.store();
     const look = this.settings.eyes && t - this.touched < 4000 ? this.look : null;
     this.slide();
     for (const p of [...this.pets, ...this.parting]) p.step(t, dt, look);

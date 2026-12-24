@@ -1007,7 +1007,7 @@ export const PLAYS = {
       const ball = s.prop({ w: BALL_SIZE, h: BALL_SIZE, px: BALL }, spot, y, 'pxm-front');
       ball.el.style.transformOrigin = '50% 50%';
       const bird = referee(s),
-        cheat = cheater(team.slice(0, 3), 0.35);
+        cheat = cheater(team.slice(0, 3), s);
       if (bird) await bird.come((right ? x1 : x0) - d * 15 * u, y - net.h * u);
       let goals = 0,
         plugged = false;
@@ -1055,7 +1055,7 @@ export const PLAYS = {
           await tell(q, x => x.walk(clamp(places.get(x), ...x.range())));
         }
         /* He takes a megaphone to the one who runs up, and the ball ends up in it. With his next word it comes out again */
-        const plug = !plugged && keeper.pack.plugs && Math.random() < 0.3,
+        const plug = !plugged && keeper.pack.plugs && s.world.odds.rare('plug', s.asked),
           save = plug || Math.random() < 0.42,
           high = rnd(4, 26) * u,
           into = (right ? x1 : x0) - d * 12 * u,
@@ -1204,7 +1204,7 @@ export const PLAYS = {
     several: true,
     whole: true,
     mood: 2,
-    play: async (s, l, { early = Math.random() < 0.25 } = {}) => {
+    play: async (s, l, { early = s.world.odds.rare('early', s.asked) } = {}) => {
       const p = s.pet,
         u = s.u,
         tell = teller(s, l),
@@ -1538,7 +1538,7 @@ export const PLAYS = {
       p.loop(p.idle());
       await s.wait(1500 + line.length * 1300 + 900);
       /* and it doesn't stop at the big ones */
-      const kids = s.world.littles.filter(k => k.pet === p || l.some(g => g.pet === k.pet)).slice(0, 4);
+      const kids = [...s.world.littles].filter(k => k.pet === p || l.some(g => g.pet === k.pet)).slice(0, 4);
       for (let i = 0; i < 4; i++) {
         if (kids[i]) s.sound('yawn', { by: kids[i].pet, x: kids[i].x, loud: 0.35, pitch: 1.9 + i * 0.12 });
         await s.wait(325);

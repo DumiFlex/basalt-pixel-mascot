@@ -7,6 +7,7 @@ import { middle, outside, showOf, wide, shows } from './order.js';
 import { Scene } from './scene.js';
 import { borrow, holds, lies, mouth } from './hands.js';
 import { PRANKS, Ice, aside } from './pranks.js';
+import { WAKE } from './odds.js';
 import { cheater, referee, sulks } from './referee.js';
 import { PLAYS } from './plays.js';
 import { PESKY } from './pesky.js';
@@ -176,7 +177,7 @@ export const GROUP = {
       ),
     );
     const bird = referee(s),
-      cheat = cheater(all, 0.4);
+      cheat = cheater(all, s);
     let out = null; // with a red card
     if (bird) await bird.come(from + d * 34 * u, s.ground.y - all[0].high * 1.15 - 10 * u);
     for (const n of ['3', '2', '1']) {
@@ -458,10 +459,12 @@ export class Together {
   even(q) {
     this.score.delete(q.id);
   }
-  /* by itself, now and then */
+  /* by itself, when it is time for one. False when there is nothing it can start. Whoever started the last one lets
+     somebody else begin */
   any(lead) {
-    const l = this.others(lead);
-    if (!l.length) return;
+    const l = this.others(lead),
+      { odds } = this.world;
+    if (!l.length || odds.lead === lead.id) return false;
     const can = id => this.ready(id, lead),
       close = l.some(q => this.mood(lead, q) >= FRIENDS),
       sour = l.some(q => this.mood(lead, q) <= RIVALS),
@@ -480,15 +483,22 @@ export class Together {
       ...[...this.brought].map(([id, x]) => [id, x.lead(lead) ? x.often * 2 : 0]),
     ].filter(([id, k]) => k > 0 && can(id));
     wish.push(['', 5], ...this.choices.filter(id => !WHOLE.includes(id) || can(id)).map(id => [id, 2]));
-    const [id] = pickBy(wish, x => x[1]);
+    const [id] = pickBy(
+      odds.fresh('scene:', wish, x => x[0]),
+      x => x[1],
+    );
     if (id) this.play(id, lead);
     else this.world.meet();
+    if (!this.world.pets.some(p => p.busy && (p === lead || (!id && l.includes(p))))) return false;
+    odds.lead = lead.id;
+    odds.took('scene', 'scene:' + id);
+    return true;
   }
   /* Somebody dozed off next to one who can't leave that alone. Not all the time: a nap has to be possible */
   rouse(lead) {
-    if (!lead.pack.pranks?.wake || now() - (this.roused || -1e9) < 200000 || !this.ready('wake', lead)) return false;
-    this.roused = now();
-    if (Math.random() < 0.6) this.play('wake', lead);
+    if (!lead.pack.pranks?.wake || this.world.odds.t < (this.roused || 0) || !this.ready('wake', lead)) return false;
+    this.roused = this.world.odds.t + WAKE.minutes * 60 * this.world.odds.busy;
+    if (Math.random() < WAKE.chance) this.play('wake', lead);
     return lead.busy === 'group';
   }
   /* can this one happen now? With no lead: is there anybody who could start it? */
@@ -522,8 +532,9 @@ export class Together {
     lead.go(async () => {
       await lead.down();
       lead.cast = lead;
-      const s = (lead.scene = new Scene(lead)),
-        l = WHOLE.includes(id) ? await this.everybody(s) : s.invite(asked);
+      const s = (lead.scene = new Scene(lead));
+      s.asked = asked;
+      const l = WHOLE.includes(id) ? await this.everybody(s) : s.invite(asked);
       if (!l.length) return;
       await s.gather(l);
       await s._(Promise.race([GROUP[id](s, l), s.wait(LONGEST)]));
@@ -554,6 +565,7 @@ export class Together {
   }
   async act(id, s, asked) {
     const make = this.scene(id);
+    s.asked = asked;
     if (make.whole) {
       asked = true;
       await this.land(s);
@@ -751,11 +763,25 @@ export class Together {
         q !== p && q.busy === 'secret' && q.key === p.key && Math.abs(q.x - p.x) < NEAR * 1.5 * this.world.unit + p.half + q.half,
     );
   }
-  /* does it take another turn this time? */
-  turn(p, egg) {
+  /* time for somebody to steal the show again? In one of these easter eggs, and not the same thief as last time */
+  turn(p, eggs) {
+    const { odds } = this.world;
+    if (!odds.due('steal')) return null;
+    const l = eggs.flatMap(egg => this.turns(p, egg)),
+      others = l.filter(x => x.by.id !== this.thief),
+      x = this.whose(p, others.length ? others : l);
+    if (!x) return null;
+    this.thief = x.by.id;
+    odds.took('steal');
+    return x;
+  }
+  /* you asked for this easter egg: does it take another turn this time? */
+  chance(p, egg) {
     const l = this.turns(p, egg);
-    if (!l.length || Math.random() > TRY * Math.max(...l.map(x => x.often))) return null;
-    return pickBy(l, x => x.often * (2 - Math.sign(this.mood(p, x.by))));
+    return l.length && Math.random() <= TRY * Math.max(...l.map(x => x.often)) ? this.whose(p, l) : null;
+  }
+  whose(p, l) {
+    return l.length && pickBy(l, x => x.often * (2 - Math.sign(this.mood(p, x.by))));
   }
   async twist(stage, { id, egg, by }) {
     const p = stage.pet,

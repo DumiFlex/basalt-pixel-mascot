@@ -173,7 +173,8 @@ export class Referee {
   }
 }
 /* somebody who might cheat this time, or nobody: those who are known for it a little more often */
-export const cheater = (all, often) => (Math.random() < often ? one(all.flatMap(p => (p.pack.cheats ? [p, p, p] : [p]))) : null);
+export const cheater = (all, s) =>
+  s.world.odds.rare('cheat', s.asked) ? one(all.flatMap(p => (p.pack.cheats ? [p, p, p] : [p]))) : null;
 /* how somebody looks who has to sit it out */
 export const sulks = p => ['sulk', 'grumpy'].find(id => p.pack.anims[id]) || p.pick('quiet');
 /* null when there is no bird to be had */

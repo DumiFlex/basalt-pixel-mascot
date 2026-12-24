@@ -403,6 +403,7 @@ export function createMascots({
         s.save.anew = next.anew;
         s.save.bonds = next.bonds;
         s.save.purse = next.purse;
+        if (next.pace) s.save.pace = next.pace;
         s.save.away = next.away;
         fit();
       }
