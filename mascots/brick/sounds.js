@@ -18,6 +18,7 @@
   PIXEL_MASCOTS.brick.sounds = {
     hello: 'click',
     little: 'lump',
+    tone: 52,
     sing: (k, n, d) => say(k, 0, d, k.note(n), { env: k.sung(d * 0.85) }),
     make: {
       lump: k =>

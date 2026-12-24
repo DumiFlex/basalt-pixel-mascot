@@ -142,6 +142,7 @@ PIXEL_MASCOTS.gus.sounds = {
 - About 60 sounds are there for everybody, from `coin` and `thump` to `camera` and `thunder` (`SHARED` in `player/sound.js`)
 - Tunes for easter eggs are in `player/tunes.js`, all of them our own: no known melodies, not even a few notes. A tune stops when its animation ends
 - `sing: (k, n, d) => [...]` is one note of the carol in his voice (`n` a half tone, `d` seconds); without it he hums
+- `tone` is the half tone he talks at (60 is the middle C). His giggle and his squeak are made from it and `sing`
 - Every animation needs a sound in `cues` or `soft`. One that is silent on purpose is named in `QUIET` in `test/sound.test.mjs`; the tests fail for any other
 - Leave out what goes on for long, such as walking and working
 

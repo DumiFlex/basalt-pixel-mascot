@@ -23,6 +23,7 @@
   PIXEL_MASCOTS.bruno.sounds = {
     hello: 'hello',
     little: 'pup',
+    tone: 57,
     sing: (k, n, d) => hum(k, 0, d, k.note(n), { w: k.throat(k.note(n), CHEST), vib: [4, 0.12], env: k.sung(d) }),
     make: {
       pup: k =>

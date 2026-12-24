@@ -60,6 +60,30 @@ export class Scene {
   every(ms, fn) {
     if (!this.still) this.timers.add(setInterval(fn, ms));
   }
+  /* ---- what is heard ---- */
+  sound(name, o) {
+    this.world.sounds.effect(name, { x: this.pet.x, asked: this.pet.answers, ...o });
+  }
+  /* music under it, for as long as the scene lasts or until stop(), see score() in sound.js */
+  music(name, o) {
+    const m = this.world.sounds.score(name, { asked: this.pet.answers, ...o });
+    this.risks.push(() => m.stop());
+    return m;
+  }
+  /* these make no noise of their own for now, gives what ends that */
+  mute(pets) {
+    const { muted } = this.world.sounds,
+      off = () => pets.forEach(p => muted.delete(p));
+    for (const p of pets) muted.add(p);
+    this.risks.push(off);
+    return off;
+  }
+  /* somebody walks into this: what was playing breaks off, and he brings a tune of his own */
+  enter(q) {
+    if (this.entered) return;
+    this.entered = q;
+    this.world.sounds.enter(q, this.pet.answers);
+  }
   /* ---- the mascot itself ---- */
   play(id, o) {
     return this._(this.pet.play(id, o));

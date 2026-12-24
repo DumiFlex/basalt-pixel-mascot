@@ -38,6 +38,7 @@
   PIXEL_MASCOTS.gus.sounds = {
     hello: 'honk',
     little: 'gosling',
+    tone: 66,
     sing: (k, n, d) =>
       k.chip(
         0,

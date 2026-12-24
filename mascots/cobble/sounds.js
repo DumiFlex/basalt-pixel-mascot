@@ -23,6 +23,7 @@
   PIXEL_MASCOTS.cobble.sounds = {
     hello: 'hello',
     little: 'pebble',
+    tone: 50,
     sing: (k, n, d) =>
       word(k, 0, d, k.note(n), k.note(n), { w: k.throat(k.note(n), ROCK, 0.5), arp: [1], vib: [4, 0.15], env: k.sung(d) }),
     make: {

@@ -8,6 +8,7 @@ import { clamp, one, pieces, putOn, isOn } from './rules.js';
 import { crisp, ease, hill, lerp, now, row } from './util.js';
 import { paint } from './animator.js';
 import { BALL, BALL_SIZE } from './things.js';
+import { ROUND } from './band.js';
 import { carolFor } from './carol.js';
 import { carried } from './order.js';
 
@@ -860,6 +861,7 @@ export const PLAYS = {
         await s.walk(beside, n > 2 && !i ? 'run' : 'walk');
         p.dir = d;
         p.loop(p.pick('thinking'));
+        s.sound('giggle', { by: g.pet, loud: 0.5 }); // it can't help it
         await s.wait(n > 2 ? 700 : 1100);
         if (bare(g)) {
           if (!best?.here) best = g; // looks right through them, and the first one wins
@@ -867,6 +869,7 @@ export const PLAYS = {
           continue;
         }
         found.add(g);
+        s.sound('tada');
         props[i].el.animate(
           [0, 2, -2, 2, 0].map(k => ({ marginLeft: k * u + 'px' })),
           { duration: 200 },
@@ -885,6 +888,7 @@ export const PLAYS = {
         for (const g of hiders) found.add(g); // nobody goes on hiding
         await s.wait(900);
         s.burst(best.pet.x, best.pet.y - best.pet.high, NOTES, 20, 70 * u, 2 * u);
+        s.sound('tada', { x: best.pet.x });
         for (const g of l) g.do(x => x.act(g === best ? 'party' : 'tickle'));
         s.world.count(best.pet, 'hidden');
         await s._(p.act('failed', { rate: 1.2 }));
@@ -974,6 +978,7 @@ export const PLAYS = {
         await s.carry(430, t => ball.at(lerp(spot, to, t), y - high * t - 16 * u * hill(t)));
         if (save) {
           s.burst(hands, y - high, ['#ffffff', '#ffd45e'], 8, 24 * u, 2 * u);
+          s.sound('groan', { x: mid });
           tell(q, x => x.act('failed', { rate: 1.6 }));
           await s.carry(700, t =>
             ball.at(lerp(hands, spot + d * 40 * u, t), y - high * (1 - t) - 50 * u * Math.abs(Math.sin(t * 7)) * (1 - t)),
@@ -981,6 +986,7 @@ export const PLAYS = {
           s.world.count(keeper, 'saves');
         } else {
           goals++;
+          s.sound('crowd', { x: mid });
           s.bit(mid, y - 96 * u, {
             text: 'GOAL!',
             color: '#ffd45e',
@@ -1065,7 +1071,11 @@ export const PLAYS = {
         tell = teller(s, l),
         all = everyone(s, l),
         bad = l.find(g => has(g.pet, 'shout') && g.pet.pack.pranks?.wake)?.pet;
+      /* the parts are made while they find their places */
+      const tuning = Promise.resolve(s.world.sounds.jam?.(all));
+      s.risks.push(() => tuning.then(m => m?.stop()));
       await s.gather(l);
+      const music = await s._(tuning);
       s.shade(0.45);
       const playing = new Set();
       s.every(380, () => {
@@ -1073,6 +1083,7 @@ export const PLAYS = {
       });
       const start = q => {
         playing.add(q);
+        music?.join(q);
         return tell(q, x => {
           x.dir = q === p ? x.dir : p.x > x.x ? 1 : -1;
           x.loop(x.pick(has(x, 'music') ? 'music' : 'party'));
@@ -1094,6 +1105,8 @@ export const PLAYS = {
           /* everybody stops and looks at him */
           const quiet = [...playing];
           playing.clear();
+          for (const q of quiet) music?.rest(q);
+          s.sound('scratch', { x: bad.x });
           for (const q of quiet) tell(q, x => (face(x, bad.x), x.loop(x.pick('quiet'))));
           await s._(call);
           tell(bad, x => x.loop(x.pick('quiet')));
@@ -1104,8 +1117,10 @@ export const PLAYS = {
         start(bad); // and now it fits
       }
       s.every(520, () => s.burst(one(all).x + rnd(-30, 30) * u, s.ground.y - rnd(60, 110) * u, NOTES, 10, 40 * u, 2 * u));
-      await s.wait(3600);
+      await s.wait(bad ? ROUND * 1000 : 3600); // once round with him in it
       playing.clear();
+      music?.stop();
+      s.sound('tada');
       s.shade(0);
       for (const q of all) s.world.count(q, 'band');
       await s.all(all.map(q => tell(q, x => x.act('done'), 7000)));
@@ -1376,7 +1391,13 @@ export const PLAYS = {
       );
       await s._(yawn(p));
       p.loop(p.idle());
-      await s.wait(1500 + line.length * 1300 + 2200);
+      await s.wait(1500 + line.length * 1300 + 900);
+      /* and it doesn't stop at the big ones */
+      const kids = s.world.littles.filter(k => k.pet === p || l.some(g => g.pet === k.pet)).slice(0, 4);
+      for (let i = 0; i < 4; i++) {
+        if (kids[i]) s.sound('yawn', { by: kids[i].pet, x: kids[i].x, loud: 0.35, pitch: 1.9 + i * 0.12 });
+        await s.wait(325);
+      }
       /* now he is the only one who is awake */
       for (const g of [line[0], line.at(-1)]) {
         face(p, g.pet.x);
@@ -1510,6 +1531,10 @@ export const PLAYS = {
         [g] = s.invite(true, q);
       if (!g) return;
       const side = p.x < q.x ? -1 : 1;
+      if (s.world.together.tie(p.id, q.id) === 'rivals') {
+        s.mute([p, q]); // not a word
+        s.music('showdown');
+      }
       if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
       g.do(x => x.loop(x.idle()));
       await s.walk(clamp(q.x + side * (q.half + p.half) * 1.25, ...p.range()));

@@ -16,6 +16,7 @@
   PIXEL_MASCOTS.nimbo.sounds = {
     hello: 'happy',
     little: 'wisp',
+    tone: 71,
     sing: (k, n, d) => beep(k, 0, Math.max(d, 0.7), k.note(n + (n < 72 ? 12 : 0))),
     make: {
       wisp: k =>
@@ -221,7 +222,7 @@
       coin: { 18: 'rain', 30: 'rain', 40: 'coin' },
       game: { 24: 'data', 25: 'arcade', 96: 'levelup' },
       charge: { 25: 'zap', 40: 'data', 56: 'data', 70: 'data', 82: 'happy', 100: 'ping' },
-      cutoff: { 1: 'zap', 22: 'error', 40: 'error', 62: 'ping', 82: 'data', 98: 'happy' },
+      cutoff: { 1: 'zap', 22: 'error', 48: 'powerdown', 92: 'startup' },
       pour: { 1: 'rain' },
       'eat-cable': { 25: 'zap', 40: 'data', 56: 'data', 70: 'data', 82: 'happy', 100: 'ping' },
       photo: { 10: 'hm', 24: 'tick', 31: 'tick', 39: 'camera', 58: 'whoosh', 74: 'rustle', 104: 'happy' },

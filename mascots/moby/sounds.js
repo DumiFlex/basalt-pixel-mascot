@@ -23,6 +23,7 @@
   PIXEL_MASCOTS.moby.sounds = {
     hello: 'song',
     little: 'calf',
+    tone: 45,
     sing: (k, n, d) => sing(k, 0, d, k.note(n), { vib: [5, 0.15], env: k.sung(d) }),
     make: {
       calf: k =>

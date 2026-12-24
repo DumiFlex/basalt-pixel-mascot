@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packs, cleanSettings } from '../dist/pixel-mascots.mjs';
-import { castCarol, carolFor } from '../player/carol.js';
+import { ROUND, leadOf, loop, partOf } from '../player/band.js';
+import { castCarol, carolFor, hum } from '../player/carol.js';
 import { tunesOf } from '../player/tunes.js';
 import { KIT, SHARED, Sounds, cuesIn, gainOf, lean, recipe } from '../player/sound.js';
 
@@ -152,7 +153,7 @@ function stage(settings = {}, slow = false) {
     createGain = node;
     createBuffer = (_, n, rate) => ({ duration: n / rate, copyToChannel() {} });
     createBufferSource = () => {
-      const from = { ...node(), start: () => heard.push(t), stop() {} };
+      const from = { ...node(), playbackRate: { setTargetAtTime() {} }, start: () => heard.push(t), stop() {} };
       made.last = from;
       return from;
     };
@@ -288,6 +289,62 @@ test('they sing on one clock, only the others are heard beside it, and it can be
   world.settings.sound = false;
   (await s.sing(all)).stop();
   assert.equal(heard.length, notes + 1);
+});
+test('the band is one tune with a part for everybody, and Gus is late', () => {
+  const ids = packs.map(p => p.id),
+    ends = x => x.flat(9).map(c => [c.at, c.at + c.x.length / 44100]);
+  assert.equal(leadOf(ids), 'bruno');
+  assert.equal(leadOf(['brick', 'gus']), 'gus');
+  for (const id of ids.filter(i => i !== 'brick'))
+    for (const lead of [true, false]) {
+      const part = ends(partOf(KIT, id, lead));
+      assert.ok(part.length && part.every(([a, b]) => a >= 0 && b <= ROUND + 0.3), `${id} plays outside the bars`);
+      const late = part.filter(([a]) => a >= ROUND * 0.95);
+      assert.equal(late.length > 0, id === 'gus', `${id} and the end of the round`);
+    }
+  assert.ok(partOf(KIT, 'morel', false, hum).length, 'a guest hums along');
+  assert.equal(loop(new Float32Array(44100 * 9).fill(1), 44100)[0], 2, 'what rings on is heard in the next round');
+});
+test('in the band you hear who plays, and the others as they are', async () => {
+  const { s, world, heard, pet, end } = stage(),
+    all = ['gus', 'moby', 'cobble'].map(id => pet(id));
+  s.touch();
+  const band = await s.jam(all);
+  assert.equal(heard.length, 3, 'all parts run from the start');
+  s.frames(all[0], 8, 8);
+  assert.equal(heard.length, 4, 'he is not in it yet');
+  band.join(all[0]);
+  s.frames(all[0], 8, 8);
+  assert.equal(heard.length, 4);
+  band.rest(all[0]);
+  s.frames(all[0], 8, 8);
+  assert.equal(heard.length, 5);
+  band.stop();
+  assert.equal(s.song, null);
+  world.settings.sound = false;
+  const none = await s.jam(all);
+  none.join(all[0]);
+  none.rest(all[0]);
+  none.stop();
+  end();
+});
+test('music under a scene can stop, and gives way to nobody but you', () => {
+  const { s, heard, pet, end } = stage(),
+    m = s.score('tiptoe', { loop: true });
+  assert.equal(heard.length, 0, 'nobody touched the page yet');
+  m.stop();
+  s.touch();
+  const n = s.score('tiptoe', { loop: true });
+  assert.equal(heard.length, 1);
+  s.frames(pet('moby', { player: { id: 'banana', t0: 0 } }), 4, 4);
+  assert.equal(heard.length, 1);
+  n.slow(0.5, 2);
+  n.stop(true);
+  assert.equal(s.tune, null);
+  s.muted.add(1);
+  assert.ok(s.sings(1));
+  for (const p of packs) for (const name of ['giggle', 'squeak']) sane(`${p.id} ${name}`, recipe(p, name)(KIT));
+  end();
 });
 test('speakers that take long to wake, or have died, lose no sound', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });

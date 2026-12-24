@@ -312,7 +312,9 @@ export const PRANKS = {
       await s.wait(500);
       const spot = x0 + side * (reach + p.reach * 0.8);
       p.dir = -side;
-      const creep = p.pack.moves.sneak || p.pack.moves.walk;
+      const creep = p.pack.moves.sneak || p.pack.moves.walk,
+        sneaky = s.music('tiptoe', { loop: true, loud: 0.6 }),
+        loud = s.mute([p]);
       await s._(p.stride(spot + side * 14 * u, creep));
       await s._(p.stride(spot, quick(p)));
       p.dir = -side;
@@ -323,11 +325,15 @@ export const PRANKS = {
         got = s.play(grab, { item });
       await s.wait(secs(p, grab) * 1000 * (p.pack.grabs ?? 0.45));
       gone = true;
+      sneaky.stop(true); // spotted
+      loud();
       await s._(got);
+      const after = s.music('chase', { loop: true, loud: 0.65 });
       p.item = item;
       await s._(p.stride(p.room(clamp(p.x + side * 80 * u, ...p.range())), { ...p.pack.moves.carry, rate: 2 }));
       p.item = null;
       p.dir = -side;
+      after.stop();
       await s._(own ? p.act('gobble', { item }) : p.act('full'));
       s.world.count(p, 'fishes');
       if (F.item !== 'fish') {
@@ -392,6 +398,10 @@ export const PRANKS = {
       const p = s.pet;
       await s.gather(l);
       p.loop('song');
+      const box = s.music('musicbox', { loop: true, loud: 0.65 }),
+        choir = l.map(g => g.pet),
+        loud = s.mute([p, ...choir]);
+      box.slow(0.45, 1500 + l.length * 1100 + 2600);
       const all = l.map((g, i) =>
         g.do(async x => {
           face(x, p);
@@ -402,12 +412,25 @@ export const PRANKS = {
       );
       await s.all(all);
       await s.wait(2600);
+      box.stop();
+      /* and they snore, two and two against each other, for as long as they are left alone */
+      let beat = 0,
+        asleep = true;
+      s.every(700, () => {
+        beat++;
+        if (!asleep) return;
+        for (const [i, q] of choir.entries())
+          if (beat % 2 === i % 2)
+            s.sound('snooze', { by: q, x: q.x, loud: 0.55, pitch: 2 ** (((q.pack.sounds?.tone ?? 57) - 57) / 24) });
+      });
       await s._(p.act('done'));
       p.loop(p.idle());
       await s.wait(1300); // nobody claps
+      loud();
       const id = p.pick(has(p, 'shout') ? 'shout' : 'hello'),
         call = s.play(id);
       await s.wait(secs(p, id) * 400);
+      asleep = false;
       await s.all(
         l.map(g =>
           g.do(async x => {

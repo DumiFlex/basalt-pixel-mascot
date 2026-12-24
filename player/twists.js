@@ -66,6 +66,7 @@ const beside = (p, q, far) => {
 };
 /* gets there, whatever stands in the way */
 const over = async (x, s, to, kind = 'run') => {
+  s.enter(x);
   if (x.key !== s.pet.key) return x.jump(s.ground, to);
   if (Math.sign(to - s.pet.x) !== Math.sign(x.x - s.pet.x)) return x.jump(s.ground, to, { high: s.pet.high + 14 * s.u });
   return x.walk(to, kind);

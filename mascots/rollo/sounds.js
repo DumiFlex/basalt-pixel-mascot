@@ -16,6 +16,7 @@
   PIXEL_MASCOTS.rollo.sounds = {
     hello: 'glad',
     little: 'kid',
+    tone: 69,
     sing: (k, n, d) =>
       eep(k, 0, d, k.note(n + (n < 72 ? 12 : 0)), k.note(n + (n < 72 ? 12 : 0)), undefined, { vib: [6, 0.2], env: k.sung(d) }),
     make: {

@@ -7,6 +7,7 @@
      cues    { animation: { frame: sound } }, frames counted without taking a prop out
      soft    the same for what they do all day (walk, think, type, sleep): softer, unless you asked for that animation
      make    { sound: k => k.mix([...]) }, k being KIT below. What isn't in there is looked for in SHARED. */
+import { BEAT, leadOf, loop, loudOf, partOf } from './band.js';
 import { castCarol, hum } from './carol.js';
 import { tunesOf } from './tunes.js';
 import { MAX_VOLUME, clamp, one } from './rules.js';
@@ -168,6 +169,15 @@ export const KIT = { sung, chip, tune, mix, throat, table, note, TRI, DOWN, FADE
 /* what sounds the same whoever does it */
 export const SHARED = {
   ...tunesOf(KIT),
+  /* somebody walks in, and the music stops */
+  scratch: () => mix([chip(0, 0.14, [[0, 900], [1, 4200]], { w: 'metal', env: SWELL }), chip(0.13, 0.2, [[0, 3800], [1, 420]], { w: 'metal', env: SWELL, g: 1.2 }), chip(0.05, 0.28, [[0, 240], [0.3, 760], [1, 90]], { duty: 0.25, env: DOWN, g: 0.6 })], { loud: 0.7 }), // prettier-ignore
+  tada: () => mix([[60, 64, 67, 72].map(n => chip(0, 0.1, note(n), { duty: 0.25, env: DOWN })), [65, 69, 72, 77].map(n => chip(0.14, 0.6, note(n), { duty: 0.25, vib: [6, 0.2], env: DOWN })), chip(0.14, 0.5, 9000, { w: 'noise', env: FADE, g: 0.5 })], { loud: 0.75 }), // prettier-ignore
+  powerdown: () => mix([chip(0, 1.3, [[0, 520], [0.25, 430], [1, 38]], { duty: 0.25, env: [[0, 1], [0.7, 0.8], [1, 0]] }), chip(0.05, 1.2, [[0, 262], [1, 30]], { w: TRI, vib: [5, 0.8], env: DOWN })], { loud: 0.7 }), // prettier-ignore
+  startup: () => mix([tune(0, [[60, 6], [67, 6], [72, 6], [76, 6], [79, 30]], { w: TRI, env: FADE }), chip(0.4, 0.7, note(84), { duty: 0.125, env: FADE, g: 0.4 }), chip(0.4, 0.7, note(88), { duty: 0.125, env: FADE, g: 0.4 })], { loud: 0.7, echo: [0.14, 0.3] }), // prettier-ignore
+  snooze: () => mix([chip(0, 0.42, [[0, 88], [0.6, 112], [1, 96]], { w: TRI, arp: [1, 1.3], pace: 2, env: SWELL, g: 1.4 }), chip(0.02, 0.4, [[0, 900], [1, 1500]], { w: 'noise', env: SWELL, g: 0.3 })], { loud: 0.6 }), // prettier-ignore
+  /* a very small stadium: it goes wild, or it can't believe it */
+  crowd: () => mix([chip(0, 1.7, [[0, 1500], [0.2, 3600], [0.6, 3000], [1, 1400]], { w: 'noise', env: SWELL, g: 0.9 }), [0, 1, 2, 3, 4, 5].map(i => chip(0.05 + i * 0.07, 1.2 - i * 0.08, [[0, 330 + 47 * i], [0.3, 520 + 61 * i], [1, 430 + 40 * i]], { duty: 0.25, vib: [7 + i, 0.7], env: SWELL, g: 0.3 })), [0.2, 0.55, 0.95].map(t => chip(t, 0.16, [[0, 1500], [1, 2300]], { w: TRI, env: SWELL, g: 0.5 }))], { loud: 0.7 }), // prettier-ignore
+  groan: () => mix([chip(0, 1.1, [[0, 1700], [1, 600]], { w: 'noise', env: SWELL, g: 0.5 }), [0, 1, 2, 3, 4].map(i => chip(i * 0.03, 1.1, [[0, 300 + 36 * i], [0.25, 290 + 34 * i], [1, 170 + 22 * i]], { duty: 0.25, vib: [5 + i, 0.4], env: SWELL, g: 0.45 }))], { loud: 0.65 }), // prettier-ignore
   coin: () => mix([tune(0, [[81, 5], [88, 18]], { env: FADE, duty: 0.5 })], { loud: 0.7 }), // prettier-ignore
   hop: () => mix([chip(0, 0.17, [[0, 210], [0.3, 260], [1, 620]], { duty: 0.25, env: DOWN })], { loud: 0.65 }), // prettier-ignore
   thump: () => mix([chip(0, 0.17, [[0, 190], [1, 45]], { w: TRI, g: 1.6, env: DOWN }), chip(0, 0.1, [[0, 2400], [1, 500]], { w: 'noise', env: FADE })], { loud: 0.85 }), // prettier-ignore
@@ -272,7 +282,15 @@ export function cuesIn(pack, id, from, to) {
   }
   return out;
 }
-export const recipe = (pack, name) => pack.sounds?.make?.[name] || SHARED[name];
+/* what everybody can do, each in its own voice: [when, how long, half tones above where it talks] */
+const SAYS = {
+  giggle: [[0, 0.08, 0], [0.11, 0.08, 4], [0.22, 0.08, 0], [0.33, 0.08, 5], [0.44, 0.14, 2]], // prettier-ignore
+  squeak: [[0, 0.06, 7], [0.07, 0.12, 14]], // prettier-ignore
+};
+const said = ({ sing = hum, tone = 60 } = {}, name) =>
+  SAYS[name] &&
+  (k => k.mix(SAYS[name].flatMap(([at, d, n]) => [sing(k, tone + n, d)].flat(3).map(c => ({ ...c, at: c.at + at })))));
+export const recipe = (pack, name) => pack.sounds?.make?.[name] || (pack.id && said(pack.sounds, name)) || SHARED[name];
 
 const pause = (ms = 0) => new Promise(done => setTimeout(done, ms));
 
@@ -281,7 +299,7 @@ export class Sounds {
     world,
     { Context = globalThis.AudioContext || globalThis.webkitAudioContext, time = () => performance.now() } = {},
   ) {
-    Object.assign(this, { world, Context, time, ready: new Map(), last: new Map(), out: null, tune: null });
+    Object.assign(this, { world, Context, time, ready: new Map(), last: new Map(), muted: new Set(), out: null, tune: null });
     this.voices = [];
     this.pressed = -Infinity;
   }
@@ -329,13 +347,22 @@ export class Sounds {
     if (!asked && ((still && soft?.[player.id]) || this.voices.length >= VOICES - 1)) return;
     this.play(pack, name, this.side(pet), { loud: soft?.[player.id] && !asked ? 0.65 : 1, pet });
   }
-  /* something that isn't a mascot makes a noise: a thing falls, the ground shakes. name: one of SHARED */
-  effect(name, { x, loud = 0.7, pitch, asked } = {}) {
-    const t = this.time();
-    if (!this.on || !this.may || this.quiet({ answers: asked }) || t - (this.last.get(name) ?? -1e9) < 90) return;
+  /* something that isn't a mascot makes a noise: a thing falls, the ground shakes. name: one of SHARED,
+     or one that `by`, a mascot, has a voice of its own for */
+  effect(name, { x, by, loud = 0.7, pitch, asked = by?.answers } = {}) {
+    const t = this.time(),
+      k = by ? `${by.pack.id} ${name}` : name;
+    if (!this.on || !this.may || this.quiet({ answers: asked }) || t - (this.last.get(k) ?? -1e9) < 90) return;
     if (this.voices.length >= VOICES && !asked) return;
-    this.last.set(name, t);
-    this.play({ id: '' }, name, x === undefined ? 0 : this.side({ x }), { loud, pitch });
+    this.last.set(k, t);
+    this.play(by?.pack || { id: '' }, name, by || x !== undefined ? this.side({ x: x ?? by.x }) : 0, { loud, pitch });
+  }
+  /* somebody steals the show: a scratch, and then the tune he comes in with */
+  enter(pet, asked) {
+    this.end();
+    this.effect('scratch', { x: pet.x, loud: 0.9, asked });
+    const name = `enter-${pet.pack.id}`;
+    setTimeout(() => this.effect(SHARED[name] ? name : 'fanfare', { x: pet.x, loud: 0.8, asked }), 380);
   }
   /* a little one opens its mouth: each has a pitch of its own, and when several do they answer one after another */
   small(l) {
@@ -351,73 +378,151 @@ export class Sounds {
     if (at > t) setTimeout(say, at - t);
     else say();
   }
-  /* Everybody given sings the carol, each a part of it, all on one clock. It begins when this is done, which takes a moment
-     while the speakers wake; without sound it is done at once. stop() lets them fade. */
-  async sing(pets) {
-    const none = { stop() {} };
-    this.song?.stop();
-    if (!this.on || !this.may || !pets.length) return none;
-    const cast = castCarol(pets.map(p => p.pack.id)),
-      song = { pets: new Set(pets), stop() {} };
-    this.song = song;
-    this.hush();
-    const c = this.wake(),
-      notes = [];
-    for (const p of pets) {
-      const { notes: l, loud } = cast.get(p.pack.id) || { notes: [] },
-        voice = p.pack.sounds?.sing || hum;
-      for (const { at, d, n } of l) {
-        const k = `${p.pack.id} sings ${n} ${d.toFixed(3)}`;
-        if (c && !this.ready.has(k)) {
-          this.ready.set(k, this.buffer(c, mix(voice(KIT, n, d), { loud: 0.8 })));
-          await pause(); // a few at a time, so nothing on the page stands still
-        }
-        notes.push({ at, k, loud, side: this.side(p) });
-      }
-    }
-    for (let i = 0; c && c.state !== 'running' && i < 20; i++) await pause(50);
-    if (this.song !== song) return none;
-    if (!c || c !== this.out || this.world.gone) {
-      this.song = null;
-      return none;
-    }
+  /* Loudness for something that goes on for a while: you start to type, or turn it down, and it goes on, but you don't hear
+     it. k: how loud, end() lets it fade */
+  stage(c, k) {
     const all = c.createGain(),
-      from = c.currentTime + 0.05,
-      vol = () =>
-        this.on && !this.quiet({ answers: true }) ? gainOf(this.world.settings.volume) / (1 + 0.16 * (cast.size - 1)) : 0,
-      length = Math.max(...notes.map(n => n.at + this.ready.get(n.k).duration));
+      vol = () => (this.on && !this.quiet({ answers: true }) ? gainOf(this.world.settings.volume) * k : 0),
+      watch = setInterval(() => all.gain.setTargetAtTime(vol(), c.currentTime, 0.08), 200);
     all.gain.value = vol();
     all.connect(this.desk(c));
-    const singing = notes.map(({ at, k, loud, side }) => {
+    clearTimeout(this.nap);
+    const add = (buffer, { loud = 1, side = 0, loop = false, at = 0 } = {}) => {
       const s = c.createBufferSource(),
         g = c.createGain(),
         pan = c.createStereoPanner?.();
-      s.buffer = this.ready.get(k);
+      Object.assign(s, { buffer, loop });
       g.gain.value = loud;
       if (pan) pan.pan.value = side;
       s.connect(g);
       (pan ? g.connect(pan) : g).connect(all);
-      s.start(from + at);
-      return s;
+      s.start(at);
+      return Object.assign(s, { loud: g.gain });
+    };
+    const end = () => {
+      clearInterval(watch);
+      all.gain.setTargetAtTime(0, c.currentTime, 0.1);
+      if (c === this.out) this.wake(); // and from here on they may sleep again
+    };
+    return { add, end };
+  }
+  /* The stage is free, for music they make together. work(c) makes what is needed first; gives the speakers when they are
+     awake and nobody else took over. */
+  async clear(song, work) {
+    this.song?.stop();
+    if (!this.on || !this.may || !song.pets.size) return null;
+    this.song = song;
+    this.hush();
+    const c = this.wake();
+    if (c) await work(c);
+    for (let i = 0; c && c.state !== 'running' && i < 20; i++) await pause(50);
+    if (this.song !== song) return null;
+    if (c && c === this.out && !this.world.gone) return c;
+    this.song = null;
+    return null;
+  }
+  /* Everybody given sings the carol, each a part of it, all on one clock. It begins when this is done, which takes a moment
+     while the speakers wake; without sound it is done at once. stop() lets them fade. */
+  async sing(pets) {
+    const cast = castCarol(pets.map(p => p.pack.id)),
+      song = { pets: new Set(pets), stop() {} },
+      notes = [];
+    const c = await this.clear(song, async c => {
+      for (const p of pets) {
+        const { notes: l, loud } = cast.get(p.pack.id) || { notes: [] },
+          voice = p.pack.sounds?.sing || hum;
+        for (const { at, d, n } of l) {
+          const k = `${p.pack.id} sings ${n} ${d.toFixed(3)}`;
+          if (!this.ready.has(k)) {
+            this.ready.set(k, this.buffer(c, mix(voice(KIT, n, d), { loud: 0.8 })));
+            await pause(); // a few at a time, so nothing on the page stands still
+          }
+          notes.push({ at, buffer: this.ready.get(k), loud, side: this.side(p) });
+        }
+      }
     });
-    clearTimeout(this.nap);
-    /* you start to type, or turn it down: they go on, but you don't hear it */
-    const watch = setInterval(() => all.gain.setTargetAtTime(vol(), c.currentTime, 0.08), 200),
-      done = setTimeout(() => song.stop(), length * 1000 + 200);
+    if (!c) return { stop() {} };
+    const { add, end } = this.stage(c, 1 / (1 + 0.16 * (cast.size - 1))),
+      from = c.currentTime + 0.05,
+      singing = notes.map(({ at, buffer, loud, side }) => add(buffer, { loud, side, at: from + at })),
+      done = setTimeout(() => song.stop(), Math.max(...notes.map(n => n.at + n.buffer.duration)) * 1000 + 200);
     song.stop = () => {
       if (this.song !== song) return;
       this.song = null;
-      clearInterval(watch);
       clearTimeout(done);
-      all.gain.setTargetAtTime(0, c.currentTime, 0.1);
+      end();
       for (const s of singing) s.stop(c.currentTime + 0.6);
-      if (c === this.out) this.wake(); // and from here on they may sleep again
     };
     return song;
   }
-  /* whoever is in the choir only sings. What the others get up to meanwhile is still heard */
+  /* The band (band.js): all the parts run on one clock from the start, and nobody is heard before join(pet), which comes in
+     on the next beat. rest(pet) makes one stop at once. Who isn't playing makes the noise he always makes. */
+  async jam(pets) {
+    const none = { join() {}, rest() {}, stop() {} },
+      song = { ...none, pets: new Set(pets) },
+      ids = pets.map(p => p.pack.id),
+      lead = leadOf(ids),
+      parts = new Map();
+    const c = await this.clear(song, async c => {
+      song.pets.clear();
+      for (const p of pets) {
+        const { id, sounds } = p.pack,
+          first = id === lead,
+          x = mix(partOf(KIT, id, first, sounds?.sing || hum), { loud: 0.8 });
+        parts.set(p, { x: this.buffer(c, loop(x, RATE)), loud: loudOf(id, first) });
+        await pause();
+      }
+    });
+    if (!c) return none;
+    const { add, end } = this.stage(c, 1 / (1 + 0.14 * (pets.length - 1))),
+      from = c.currentTime + 0.05,
+      now = () => Math.max(from, c.currentTime);
+    for (const [p, v] of parts) v.play = add(v.x, { loud: 0, side: this.side(p), loop: true, at: from });
+    song.join = p => {
+      const v = parts.get(p);
+      if (!v || this.song !== song || song.pets.has(p)) return;
+      song.pets.add(p);
+      v.play.loud.setTargetAtTime(v.loud, from + Math.ceil((now() - from) / BEAT - 0.1) * BEAT, 0.004);
+    };
+    song.rest = p => {
+      if (song.pets.delete(p)) parts.get(p).play.loud.setTargetAtTime(0, c.currentTime, 0.02);
+    };
+    song.stop = () => {
+      if (this.song !== song) return;
+      this.song = null;
+      end();
+      for (const { play } of parts.values()) play.stop(c.currentTime + 0.6);
+    };
+    return song;
+  }
+  /* Music under a scene: one of the tunes, round and round if loop says so.
+     stop() ends it, dead if you say so, slow(k, s) lets it run down to k of its speed within s seconds. */
+  score(name, { loud = 0.7, loop: again = false, asked } = {}) {
+    const none = { stop() {}, slow() {} };
+    if (this.song || !this.on || !this.may || this.quiet({ answers: asked })) return none;
+    const x = this.samples({ id: '' }, name),
+      c = x && this.wake();
+    if (!c) return none;
+    this.end();
+    const { add, end } = this.stage(c, loud),
+      from = add(x, { loop: again }),
+      voice = { name },
+      quit = (dead = false) => {
+        if (voice.over) return;
+        voice.over = true;
+        if (this.tune === voice) this.tune = null;
+        end();
+        if (dead) from.loud.setTargetAtTime(0, c.currentTime, 0.006);
+        from.stop(c.currentTime + (dead ? 0.05 : 0.5));
+      };
+    voice.quit = quit;
+    from.onended = () => quit();
+    this.tune = voice;
+    return { stop: quit, slow: (k, s) => from.playbackRate.setTargetAtTime(k, c.currentTime, s / 3) };
+  }
+  /* whoever is in the choir or the band makes only music. What the others get up to meanwhile is still heard */
   sings(pet) {
-    return !!this.song?.pets.has(pet);
+    return !!(this.song?.pets.has(pet) || this.muted.has(pet));
   }
   /* Everything goes through here. When a lot of them are loud at once it leans on the loudest bits instead of letting the
      speakers crack; on its own a sound passes unchanged. */
@@ -531,7 +636,8 @@ export class Sounds {
     from.stop(c.currentTime + 0.12);
   }
   end() {
-    if (this.tune) this.fade(this.tune);
+    if (this.tune?.quit) this.tune.quit();
+    else if (this.tune) this.fade(this.tune);
     this.tune = null;
   }
   hush() {

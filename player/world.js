@@ -589,6 +589,7 @@ export class World {
        wobble, nearer they hop where they stand, and close by they are thrown away from it. Not somebody heavier than what
        landed, and not the ones who are in the same scene with it */
     const weight = p => p.pack.heavy || 0;
+    let thrown = 0;
     for (const p of this.pets) {
       if (p === from || !near(p.key) || p.held || p.air || p.silent || p.roof || p.sink || p.side) continue;
       if (p.flat < 1 || weight(p) > weight(from) || (from.cast && p.cast === from.cast)) continue;
@@ -599,6 +600,8 @@ export class World {
         p.wobble(k);
         continue;
       }
+      if (!thrown && !asked) this.sounds.effect('thump', { x: from.x, loud: 1, pitch: 0.6, asked: from.answers });
+      setTimeout(() => this.gone || this.sounds.effect('squeak', { by: p, loud: 0.8 }), 120 + 130 * thrown++);
       const slept = p.asleep,
         away = k < 0.3 ? 50 * k : 60 + 260 * k;
       p.go(async () => {
