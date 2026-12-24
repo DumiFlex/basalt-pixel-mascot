@@ -563,7 +563,7 @@ export const PLAYS = {
           if (Math.abs(d) <= gap + 1) return there;
           x.x = clamp(x.x + x.dir * Math.min(Math.abs(d) - gap, m.speed * x.cell * Math.min(n, 4)), ...x.range());
         });
-        x.loop(x.pick('waiting'));
+        x.loop(x.idle());
         await until(x, () => again, 9000);
         x.costume(on === x.wears ? undefined : on);
         await x.act('tap');
@@ -675,7 +675,7 @@ export const PLAYS = {
           await x.wait(700);
         }
         x.dir = side;
-        x.loop(x.pick('waiting'));
+        x.loop(x.idle());
         await x.wait(900);
       }, 12000);
       await s._(p.act('tap', { rate: 1.2 }));
@@ -930,7 +930,7 @@ export const PLAYS = {
       const ready = tell(keeper, async x => {
         await come(x, s, line);
         x.dir = -d;
-        x.loop(x.pick('waiting'));
+        x.loop(x.idle());
       });
       await put(s, [goal]);
       await s.all(
@@ -968,7 +968,7 @@ export const PLAYS = {
           if (save || Math.random() < 0.5) await x.jump(s.ground, x.x - d * 4 * u, { high: 24 * u });
           else await x.act('scared', { rate: 1.6 });
           x.dir = -d;
-          x.loop(x.pick('waiting'));
+          x.loop(x.idle());
         });
         const to = save ? hands : into;
         await s.carry(430, t => ball.at(lerp(spot, to, t), y - high * t - 16 * u * hill(t)));
