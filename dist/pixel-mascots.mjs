@@ -5358,52 +5358,54 @@ dance",name:"Dance",play:"dance"},{id:"puddle",name:"Jump in a puddle",play:"pud
 {id:"wake",name:"Honk somebody awake",play:async s=>{await s.prank("wake")||await s.play("honk")}},{id:"fish",name:"Steal a fish",play:async s=>{await s.prank("fish")||await s.play(
 "eat-fish")}}];{let BEAK=[[1150,380,1],[2150,500,.65],[3400,800,.3]],say=(k,at,d,lo,hi,{rasp=.94}={})=>{let up=[[0,lo],[.16,lo*1.05],[.2,hi],[.62,hi*1.04],[1,hi*.72]],env=[[0,.55],
 [.2,1],[.7,.85],[1,.1]];return[k.chip(at,d,up,{w:k.throat(hi,BEAK,.25),arp:[1,1,rasp],env,g:1.2}),k.chip(at,d,up,{duty:.125,env,g:.25}),k.chip(at,d,[[0,2600],[.2,5200],[1,3e3]],{w:"\
-noise",g:.12,env})]},again=(l,what2)=>Object.fromEntries(l.map(f=>[f,what2]));PIXEL_MASCOTS.gus.sounds={hello:"honk",little:"gosling",make:{breath:k=>k.mix([k.chip(0,.7,[[0,700],[.6,
-1500],[1,1300]],{w:"noise",env:k.SWELL}),k.chip(.85,.8,[[0,1100],[1,420]],{w:"noise",env:k.SWELL})],{loud:.5,echo:[.05,.4]}),dancepop:k=>k.mix([...k.tune(0,[[69,16],[72,8],[76,16],
-[74,8],[72,16],[77,16],[76,8],[72,16],[69,24],[67,8],[72,16],[76,8],[79,24],[null,8],[74,16],[71,8],[74,16],[79,24],[84,36]],{duty:.25,vib:[6,.12],g:1.1}),...k.tune(0,[...[45,41,48,
-43].flatMap(n=>Array.from({length:8},(_,i)=>[n+(i%2?12:0),8])),[48,36]],{w:k.TRI,g:1.3}),...[[57,[0,3,7]],[53,[0,4,7]],[60,[0,4,7]],[55,[0,4,7]]].flatMap(([n,c],i)=>[16,40].map(f=>k.
-chip((i*64+f)/60,.1,440*2**((n+3)/12),{duty:.125,arp:c.map(s=>2**(s/12)),g:.5,env:k.DOWN}))),...[0,1,2,3,4,5,6,7,8].map(b=>k.chip(b*32/60,.11,[[0,170],[1,45]],{w:k.TRI,g:1.6,env:k.
-DOWN})),...[1,3,5,7].map(b=>k.chip(b*32/60,.13,3600,{w:"noise",g:.7,env:k.DOWN})),...[0,1,2,3,4,5,6,7].map(b=>k.chip((b*32+16)/60,.04,9e3,{w:"noise",g:.3,env:k.DOWN}))],{loud:.7}),
-honk:k=>k.mix(say(k,0,.36,294,494),{echo:[.13,.22]}),glad:k=>k.mix([say(k,0,.15,349,554),say(k,.19,.15,370,587),say(k,.38,.27,392,698)],{echo:[.11,.2]}),cross:k=>k.mix([say(k,0,.3,
-262,415,{rasp:.84}),k.chip(0,.3,3400,{w:"noise",g:.3,env:k.DOWN})]),yelp:k=>k.mix(say(k,0,.17,440,784),{loud:.9}),mutter:k=>k.mix([say(k,0,.08,220,277),say(k,.13,.08,208,262),say(k,
-.3,.11,220,294)],{loud:.55}),yawn:k=>k.mix(say(k,0,.85,330,415,{rasp:.97}),{loud:.7}),snap:k=>k.mix([k.chip(0,.09,[[0,6500],[1,3e3]],{w:"noise",g:.6}),k.chip(.085,.05,[[0,1100],[1,
-180]],{duty:.5,env:k.FADE})],{loud:.8}),hiss:k=>k.mix([k.chip(0,.4,[[0,5200],[.5,9e3],[1,6500]],{w:"noise",env:k.SWELL})],{loud:.6}),sneeze:k=>k.mix([say(k,0,.14,392,440).map(p=>({
-...p,x:p.x.map(v=>v*.5)})),k.chip(.2,.2,[[0,11e3],[1,2e3]],{w:"noise",env:k.FADE}),say(k,.2,.14,587,740)]),munch:k=>k.mix([0,.1].map((t,i)=>k.chip(t,.05,3300-i*900,{w:"metal",env:k.
-FADE})),{loud:.55}),blare:k=>k.mix([say(k,0,.22,294,466,{rasp:.79}),say(k,.28,.62,311,523,{rasp:.79})],{loud:1.1,echo:[.17,.4]}),wail:k=>k.mix(k.chip(0,1.1,[[0,392],[.2,830],[.8,784],
-[1,370]],{duty:.125,vib:[7,.8],env:k.DOWN}),{echo:[.2,.4]}),gosling:k=>k.mix([0,.12,.24].map(t=>k.chip(t,.07,[[0,1500],[.5,1900],[1,1600]],{duty:.5})),{loud:.5}),fire:k=>k.mix(k.chip(
-0,.8,[[0,700],[.2,2200],[1,900]],{w:"noise",vib:[9,2],env:[[0,1],[.7,.7],[1,0]]}),{loud:.7})},cues:{honk:again([8,26],"honk"),party:{6:"glad",24:"honk"},tantrum:again([1,17,33],"cr\
-oss"),loud:again([22,56],"blare"),snap:{1:"hiss",8:"snap",18:"snap",28:"snap"},knock:again([6,12,18],"knock"),wave:{4:"mutter"},thanks:{6:"mutter"},proud:{2:"fanfare"},dance:{2:"gl\
-ad"},cheer:{4:"glad"},hero:{4:"fanfare"},hearts:{6:"mutter"},nuzzle:{8:"mutter"},ruffle:{2:"cross"},yawn:{5:"yawn"},flap:again([14,26],"flap"),sneeze:{6:"sneeze"},puddle:again([4,28],
-"splash"),gum:{60:"pop"},call:{5:"honk",32:"gosling"},...Object.fromEntries(["eat","eat-corn","eat-grass","eat-fish"].map(a2=>[a2,{...again([8,22,36],"munch"),54:"gulp"}])),drink:again(
-[28,54],"gulp"),tummy:{7:"tummy"},gobble:{11:"gulp",33:"gulp",48:"glad"},snatch:{2:"hiss",11:"snap"},burn:{26:"yelp",52:"fire"},drag:{1:"yelp"},shaken:again([1,25],"honk"),woozy:{30:"\
-cross"},fall:{1:"yelp"},land:{1:"thump",28:"cross"},wake:{4:"yelp"},scared:{1:"yelp"},ko:{3:"yelp",21:"thump"},faint:{4:"yelp",16:"thump"},slip:{1:"yelp",38:"thump"},splat:{1:"thum\
-p",3:"yelp"},takeoff:{2:"flap",16:"honk"},touchdown:{1:"flap",16:"thump"},jump:{3:"hop"},leap:{3:"hop"},ball:{15:"knock",51:"knock",74:"glad"},coin:{40:"coin"},grow:{6:"levelup"},scream:{
-44:"wail"},preen:{9:"rustle",40:"rustle",60:"rustle"},butterfly:{12:"twinkle",49:"snap"},nest:{5:"rustle",54:"rustle",91:"thump"},ask:{5:"mutter"},mine:{6:"snap",30:"snap"},dizzy:{
-3:"cross"},sulk:{4:"mutter"},stretch:{8:"yawn",39:"flap"},give:{11:"mutter",31:"thump"},take:{14:"snap"},hungry:{26:"mutter",50:"tummy"},wilt:{7:"mutter",13:"thump",96:"honk"},beg:{
-3:"clang",18:"clang",24:"honk",44:"clang"},full:{45:"mutter"},crew:{1:"gosling",8:"honk",20:"gosling"},teach:{4:"honk",20:"gosling",30:"gosling",40:"gosling"},window:{4:"scrape",34:"\
-creak",63:"thump",89:"glad"},boots:{8:"hiss",15:"snap",41:"thump",57:"glad"},golden:{8:"mutter",25:"pop",32:"twinkle",42:"fanfare"},crate:{7:"rustle",17:"thump",76:"pop",97:"honk"},
-ballet:{10:"waltz",86:"glad"},wingman:{20:"engine",59:"whoosh",72:"whoosh",102:"glad"},sling:{17:"creak",38:"boing",45:"yelp",76:"boom",82:"crumble"},mirror:{9:"mutter",41:"twinkle",
-96:"honk"},knife:{5:"suspense",15:"saber",98:"hiss"},reeds:{1:"rustle",35:"glad",68:"rustle"},flake:{13:"twinkle",42:"snap"},snowgoose:{13:"snow",31:"snow",37:"thump",102:"honk"},skate:{
-2:"ice",32:"ice"},off:{7:"yawn",30:"thump"},getup:{19:"mutter",26:"flap"},selfie:{7:"rustle",26:"honk",50:"camera",69:"glad"},chase:{8:"honk",20:"flap",32:"honk"},father:{10:"saber",
-31:"breath",60:"honk",88:"wail",131:"breath"},nils:{8:"mutter",38:"flap",50:"whoosh",118:"glad",141:"thump"},roll:{14:"dancepop",97:"honk"},door:{26:"knock",40:"knock",52:"crack",71:"\
-blare",113:"creak"},crane:{8:"wind",70:"yelp",74:"whoosh",77:"crack",88:"thump"},ring:{22:"twinkle",38:"yelp",66:"hiss",82:"mutter",123:"clink",138:"yelp"},flappy:{6:"flap",30:"fla\
-p",37:"coin",55:"flap",61:"coin",91:"clang",97:"lose",118:"thump"},singin:{28:"ditty",84:"splash",100:"splash",116:"splash",140:"glad"},road:{15:"whistle",30:"engine",58:"horn",66:"\
-honk",90:"gosling",110:"gosling",153:"mutter"},kong:{5:"thump",30:"buzz",38:"drum",62:"buzz",85:"blare",89:"snap",113:"whoosh",136:"boom"},"steal-sword":{30:"snap",37:"saber",75:"f\
-anfare",102:"honk"},"steal-magic":{18:"rustle",43:"pop",61:"rustle",90:"drum",102:"gosling",106:"twinkle"},"steal-opera":{10:"mutter",30:"organ",70:"wail",115:"clink"},"steal-zen":{
-6:"gong",47:"mutter",66:"buzz",79:"snap",110:"thump",118:"glad"}},soft:{flee:{4:"step",16:"step",28:"step",40:"step"},idle:{13:"mutter"},sway:{50:"rustle"},stare:{26:"mutter"},load:{
-3:"flap",15:"flap",27:"flap",39:"flap"},think:{11:"mutter"},pace:{9:"step",25:"step",41:"step",57:"step",73:"step"},ponder:{3:"tick",15:"tick",27:"tick",39:"tick"},work:{12:"knock",
-24:"knock",36:"knock"},rush:{4:"knock",10:"knock",22:"knock",34:"knock",44:"knock"},scribe:{5:"scribble",31:"scribble"},read:{16:"page",33:"mutter"},dig:{5:"rustle",28:"rustle",53:"\
-rustle",76:"rustle"},sleep:{11:"snore",59:"snore"},oneleg:{23:"snore"},walk:{8:"step",20:"step",32:"step",44:"step"},run:{5:"step",17:"step",29:"step",41:"step"},sneak:{11:"step",35:"\
-step"},fly:{1:"flap",25:"flap"},glide:{5:"wind"},roof:{26:"mutter"},peek:{15:"mutter"},carry:{2:"step",18:"step",42:"step"}}}}})(HOME);(function(globalThis2,module){(root=>{let INK4="\
-#17131f",WHITE="#ffffff",PAPER="#fbf5ea",layer=()=>new Array(8320).fill(null),M=[1,0,0,1,0,0],at=(x,y)=>[M[0]*x+M[2]*y+M[4],M[1]*x+M[3]*y+M[5]],inFrame=(dx,dy,a2,cx2,cy2,fn)=>{let o=M,
-c=Math.cos(a2),s=Math.sin(a2),e2=cx2+dx-c*cx2+s*cy2,f=cy2+dy-s*cx2-c*cy2;M=[o[0]*c+o[2]*s,o[1]*c+o[3]*s,-o[0]*s+o[2]*c,-o[1]*s+o[3]*c,o[0]*e2+o[2]*f+o[4],o[1]*e2+o[3]*f+o[5]],fn(),
-M=o},still=fn=>{let o=M;M=[1,0,0,1,0,0],fn(),M=o},raw=(l,x,y,c)=>{x=Math.round(x)+16,y=Math.round(y)+20,x>=0&&y>=0&&x<104&&y<80&&(l[y*104+x]=c)},put2=(l,x,y,c)=>{let[u,v]=at(x,y);raw(
-l,u,v,c)},cell=(l,x,y)=>(x=Math.round(x)+16,y=Math.round(y)+20,x>=0&&y>=0&&x<104&&y<80?l[y*104+x]:null),rect=(l,x,y,w,h,c=1)=>{if(h===1&&w>3&&Math.abs(M[1])>.3)return line3(l,x,y,x+
-w-1,y,c);let[u,v]=at(x,y);M[0]<-.7&&(u-=w-1,v-=h-1);for(let j=0;j<h;j++)for(let i=0;i<w;i++)raw(l,Math.round(u)+i,Math.round(v)+j,c)},art=(l,x,y,rows,pal,flip2)=>{if(M[0]<.85){let w=rows[0].
-length,h=rows.length,[u2,v2]=at(x+w/2,y+h/2),r2=Math.ceil(Math.hypot(w,h)/2)+1;for(let q=Math.round(v2)-r2;q<=v2+r2;q++)for(let p=Math.round(u2)-r2;p<=u2+r2;p++){let a2=p-u2,b=q-v2,
-i=Math.floor(a2*M[0]+b*M[1]+w/2),j=Math.floor(a2*M[2]+b*M[3]+h/2),k=rows[j]?.[flip2?w-1-i:i];pal[k]&&raw(l,p,q,pal[k])}return}let[u,v]=at(x,y).map(Math.round);rows.forEach((r2,j)=>[
-...r2].forEach((k,i)=>{pal[k]&&raw(l,u+(flip2?r2.length-1-i:i),v+j,pal[k])}))},fill=(l,p,c)=>{let a2=1e9,b=-1e9;for(let[,y]of p)a2=Math.min(a2,y),b=Math.max(b,y);for(let y=Math.floor(
-a2);y<=b;y++){let v=y+.01,cut2=[];for(let i=0,j=p.length-1;i<p.length;j=i++){let[m,n]=p[i],[q,r2]=p[j];n>v!=r2>v&&cut2.push((q-m)*(v-n)/(r2-n)+m)}cut2.sort((m,n)=>m-n);for(let i=0;i+
+noise",g:.12,env})]},again=(l,what2)=>Object.fromEntries(l.map(f=>[f,what2]));PIXEL_MASCOTS.gus.sounds={hello:"honk",little:"gosling",make:{pane:k=>k.mix([k.chip(0,.16,[[0,240],[1,
+70]],{w:k.TRI,g:1.7,env:k.DOWN}),k.chip(0,.45,[[0,1480],[1,1440]],{duty:.125,vib:[28,.5],g:.45,env:k.FADE}),k.chip(.01,.3,2210,{w:"metal",g:.35,env:k.FADE})],{loud:.85,echo:[.06,.25]}),
+skid:k=>k.mix([[0,.42,1500],[.5,.5,1380],[1.12,.75,1240]].map(([t,d,f])=>k.chip(t,d,[[0,f],[.25,f*1.22],[1,f*.72]],{duty:.25,vib:[24,.7],env:k.SWELL})),{loud:.4}),breath:k=>k.mix([
+k.chip(0,.7,[[0,700],[.6,1500],[1,1300]],{w:"noise",env:k.SWELL}),k.chip(.85,.8,[[0,1100],[1,420]],{w:"noise",env:k.SWELL})],{loud:.5,echo:[.05,.4]}),dancepop:k=>k.mix([...k.tune(0,
+[[69,16],[72,8],[76,16],[74,8],[72,16],[77,16],[76,8],[72,16],[69,24],[67,8],[72,16],[76,8],[79,24],[null,8],[74,16],[71,8],[74,16],[79,24],[84,36]],{duty:.25,vib:[6,.12],g:1.1}),...k.
+tune(0,[...[45,41,48,43].flatMap(n=>Array.from({length:8},(_,i)=>[n+(i%2?12:0),8])),[48,36]],{w:k.TRI,g:1.3}),...[[57,[0,3,7]],[53,[0,4,7]],[60,[0,4,7]],[55,[0,4,7]]].flatMap(([n,c],i)=>[
+16,40].map(f=>k.chip((i*64+f)/60,.1,440*2**((n+3)/12),{duty:.125,arp:c.map(s=>2**(s/12)),g:.5,env:k.DOWN}))),...[0,1,2,3,4,5,6,7,8].map(b=>k.chip(b*32/60,.11,[[0,170],[1,45]],{w:k.
+TRI,g:1.6,env:k.DOWN})),...[1,3,5,7].map(b=>k.chip(b*32/60,.13,3600,{w:"noise",g:.7,env:k.DOWN})),...[0,1,2,3,4,5,6,7].map(b=>k.chip((b*32+16)/60,.04,9e3,{w:"noise",g:.3,env:k.DOWN}))],
+{loud:.7}),honk:k=>k.mix(say(k,0,.36,294,494),{echo:[.13,.22]}),glad:k=>k.mix([say(k,0,.15,349,554),say(k,.19,.15,370,587),say(k,.38,.27,392,698)],{echo:[.11,.2]}),cross:k=>k.mix([
+say(k,0,.3,262,415,{rasp:.84}),k.chip(0,.3,3400,{w:"noise",g:.3,env:k.DOWN})]),yelp:k=>k.mix(say(k,0,.17,440,784),{loud:.9}),mutter:k=>k.mix([say(k,0,.08,220,277),say(k,.13,.08,208,
+262),say(k,.3,.11,220,294)],{loud:.55}),yawn:k=>k.mix(say(k,0,.85,330,415,{rasp:.97}),{loud:.7}),snap:k=>k.mix([k.chip(0,.09,[[0,6500],[1,3e3]],{w:"noise",g:.6}),k.chip(.085,.05,[[
+0,1100],[1,180]],{duty:.5,env:k.FADE})],{loud:.8}),hiss:k=>k.mix([k.chip(0,.4,[[0,5200],[.5,9e3],[1,6500]],{w:"noise",env:k.SWELL})],{loud:.6}),sneeze:k=>k.mix([say(k,0,.14,392,440).
+map(p=>({...p,x:p.x.map(v=>v*.5)})),k.chip(.2,.2,[[0,11e3],[1,2e3]],{w:"noise",env:k.FADE}),say(k,.2,.14,587,740)]),munch:k=>k.mix([0,.1].map((t,i)=>k.chip(t,.05,3300-i*900,{w:"met\
+al",env:k.FADE})),{loud:.55}),blare:k=>k.mix([say(k,0,.22,294,466,{rasp:.79}),say(k,.28,.62,311,523,{rasp:.79})],{loud:1.1,echo:[.17,.4]}),wail:k=>k.mix(k.chip(0,1.1,[[0,392],[.2,830],
+[.8,784],[1,370]],{duty:.125,vib:[7,.8],env:k.DOWN}),{echo:[.2,.4]}),gosling:k=>k.mix([0,.12,.24].map(t=>k.chip(t,.07,[[0,1500],[.5,1900],[1,1600]],{duty:.5})),{loud:.5}),fire:k=>k.
+mix(k.chip(0,.8,[[0,700],[.2,2200],[1,900]],{w:"noise",vib:[9,2],env:[[0,1],[.7,.7],[1,0]]}),{loud:.7})},cues:{honk:again([8,26],"honk"),party:{6:"glad",24:"honk"},tantrum:again([1,
+17,33],"cross"),loud:again([22,56],"blare"),snap:{1:"hiss",8:"snap",18:"snap",28:"snap"},knock:again([6,12,18],"knock"),wave:{4:"mutter"},thanks:{6:"mutter"},proud:{2:"fanfare"},dance:{
+2:"glad"},cheer:{4:"glad"},hero:{4:"fanfare"},hearts:{6:"mutter"},nuzzle:{8:"mutter"},ruffle:{2:"cross"},yawn:{5:"yawn"},flap:again([14,26],"flap"),sneeze:{6:"sneeze"},puddle:again(
+[4,28],"splash"),gum:{60:"pop"},call:{5:"honk",32:"gosling"},...Object.fromEntries(["eat","eat-corn","eat-grass","eat-fish"].map(a2=>[a2,{...again([8,22,36],"munch"),54:"gulp"}])),
+drink:again([28,54],"gulp"),tummy:{7:"tummy"},gobble:{11:"gulp",33:"gulp",48:"glad"},snatch:{2:"hiss",11:"snap"},burn:{26:"yelp",52:"fire"},drag:{1:"yelp"},shaken:again([1,25],"hon\
+k"),woozy:{30:"cross"},fall:{1:"yelp"},land:{1:"thump",28:"cross"},wake:{4:"yelp"},scared:{1:"yelp"},ko:{3:"yelp",21:"thump"},faint:{4:"yelp",16:"thump"},slip:{1:"yelp",38:"thump"},
+splat:{1:"pane",4:"yelp",14:"skid"},takeoff:{2:"flap",16:"honk"},touchdown:{1:"flap",16:"thump"},jump:{3:"hop"},leap:{3:"hop"},ball:{15:"knock",51:"knock",74:"glad"},coin:{40:"coin"},
+grow:{6:"levelup"},scream:{44:"wail"},preen:{9:"rustle",40:"rustle",60:"rustle"},butterfly:{12:"twinkle",49:"snap"},nest:{5:"rustle",54:"rustle",91:"thump"},ask:{5:"mutter"},mine:{
+6:"snap",30:"snap"},dizzy:{3:"cross"},sulk:{4:"mutter"},stretch:{8:"yawn",39:"flap"},give:{11:"mutter",31:"thump"},take:{14:"snap"},hungry:{26:"mutter",50:"tummy"},wilt:{7:"mutter",
+13:"thump",96:"honk"},beg:{3:"clang",18:"clang",24:"honk",44:"clang"},full:{45:"mutter"},crew:{1:"gosling",8:"honk",20:"gosling"},teach:{4:"honk",20:"gosling",30:"gosling",40:"gosl\
+ing"},window:{4:"scrape",34:"creak",63:"thump",89:"glad"},boots:{8:"hiss",15:"snap",41:"thump",57:"glad"},golden:{8:"mutter",25:"pop",32:"twinkle",42:"fanfare"},crate:{7:"rustle",17:"\
+thump",76:"pop",97:"honk"},ballet:{10:"waltz",86:"glad"},wingman:{20:"engine",59:"whoosh",72:"whoosh",102:"glad"},sling:{17:"creak",38:"boing",45:"yelp",76:"boom",82:"crumble"},mirror:{
+9:"mutter",41:"twinkle",96:"honk"},knife:{5:"suspense",15:"saber",98:"hiss"},reeds:{1:"rustle",35:"glad",68:"rustle"},flake:{13:"twinkle",42:"snap"},snowgoose:{13:"snow",31:"snow",
+37:"thump",102:"honk"},skate:{2:"ice",32:"ice"},off:{7:"yawn",30:"thump"},getup:{19:"mutter",26:"flap"},selfie:{7:"rustle",26:"honk",50:"camera",69:"glad"},chase:{8:"honk",20:"flap",
+32:"honk"},father:{10:"saber",31:"breath",60:"honk",88:"wail",131:"breath"},nils:{8:"mutter",38:"flap",50:"whoosh",118:"glad",141:"thump"},roll:{14:"dancepop",97:"honk"},door:{26:"\
+knock",40:"knock",52:"crack",71:"blare",113:"creak"},crane:{8:"wind",70:"yelp",74:"whoosh",77:"crack",88:"thump"},ring:{22:"twinkle",38:"yelp",66:"hiss",82:"mutter",123:"clink",138:"\
+yelp"},flappy:{6:"flap",30:"flap",37:"coin",55:"flap",61:"coin",91:"clang",97:"lose",118:"thump"},singin:{28:"ditty",84:"splash",100:"splash",116:"splash",140:"glad"},road:{15:"whi\
+stle",30:"engine",58:"horn",66:"honk",90:"gosling",110:"gosling",153:"mutter"},kong:{5:"thump",30:"buzz",38:"drum",62:"buzz",85:"blare",89:"snap",113:"whoosh",136:"boom"},"steal-sw\
+ord":{30:"snap",37:"saber",75:"fanfare",102:"honk"},"steal-magic":{18:"rustle",43:"pop",61:"rustle",90:"drum",102:"gosling",106:"twinkle"},"steal-opera":{10:"mutter",30:"organ",70:"\
+wail",115:"clink"},"steal-zen":{6:"gong",47:"mutter",66:"buzz",79:"snap",110:"thump",118:"glad"}},soft:{flee:{4:"step",16:"step",28:"step",40:"step"},idle:{13:"mutter"},sway:{50:"r\
+ustle"},stare:{26:"mutter"},load:{3:"flap",15:"flap",27:"flap",39:"flap"},think:{11:"mutter"},pace:{9:"step",25:"step",41:"step",57:"step",73:"step"},ponder:{3:"tick",15:"tick",27:"\
+tick",39:"tick"},work:{12:"knock",24:"knock",36:"knock"},rush:{4:"knock",10:"knock",22:"knock",34:"knock",44:"knock"},scribe:{5:"scribble",31:"scribble"},read:{16:"page",33:"mutter"},
+dig:{5:"rustle",28:"rustle",53:"rustle",76:"rustle"},sleep:{11:"snore",59:"snore"},oneleg:{23:"snore"},walk:{8:"step",20:"step",32:"step",44:"step"},run:{5:"step",17:"step",29:"ste\
+p",41:"step"},sneak:{11:"step",35:"step"},fly:{1:"flap",25:"flap"},glide:{5:"wind"},roof:{26:"mutter"},peek:{15:"mutter"},carry:{2:"step",18:"step",42:"step"}}}}})(HOME);(function(globalThis2,module){
+(root=>{let INK4="#17131f",WHITE="#ffffff",PAPER="#fbf5ea",layer=()=>new Array(8320).fill(null),M=[1,0,0,1,0,0],at=(x,y)=>[M[0]*x+M[2]*y+M[4],M[1]*x+M[3]*y+M[5]],inFrame=(dx,dy,a2,cx2,cy2,fn)=>{
+let o=M,c=Math.cos(a2),s=Math.sin(a2),e2=cx2+dx-c*cx2+s*cy2,f=cy2+dy-s*cx2-c*cy2;M=[o[0]*c+o[2]*s,o[1]*c+o[3]*s,-o[0]*s+o[2]*c,-o[1]*s+o[3]*c,o[0]*e2+o[2]*f+o[4],o[1]*e2+o[3]*f+o[5]],
+fn(),M=o},still=fn=>{let o=M;M=[1,0,0,1,0,0],fn(),M=o},raw=(l,x,y,c)=>{x=Math.round(x)+16,y=Math.round(y)+20,x>=0&&y>=0&&x<104&&y<80&&(l[y*104+x]=c)},put2=(l,x,y,c)=>{let[u,v]=at(x,
+y);raw(l,u,v,c)},cell=(l,x,y)=>(x=Math.round(x)+16,y=Math.round(y)+20,x>=0&&y>=0&&x<104&&y<80?l[y*104+x]:null),rect=(l,x,y,w,h,c=1)=>{if(h===1&&w>3&&Math.abs(M[1])>.3)return line3(
+l,x,y,x+w-1,y,c);let[u,v]=at(x,y);M[0]<-.7&&(u-=w-1,v-=h-1);for(let j=0;j<h;j++)for(let i=0;i<w;i++)raw(l,Math.round(u)+i,Math.round(v)+j,c)},art=(l,x,y,rows,pal,flip2)=>{if(M[0]<.85){
+let w=rows[0].length,h=rows.length,[u2,v2]=at(x+w/2,y+h/2),r2=Math.ceil(Math.hypot(w,h)/2)+1;for(let q=Math.round(v2)-r2;q<=v2+r2;q++)for(let p=Math.round(u2)-r2;p<=u2+r2;p++){let a2=p-
+u2,b=q-v2,i=Math.floor(a2*M[0]+b*M[1]+w/2),j=Math.floor(a2*M[2]+b*M[3]+h/2),k=rows[j]?.[flip2?w-1-i:i];pal[k]&&raw(l,p,q,pal[k])}return}let[u,v]=at(x,y).map(Math.round);rows.forEach(
+(r2,j)=>[...r2].forEach((k,i)=>{pal[k]&&raw(l,u+(flip2?r2.length-1-i:i),v+j,pal[k])}))},fill=(l,p,c)=>{let a2=1e9,b=-1e9;for(let[,y]of p)a2=Math.min(a2,y),b=Math.max(b,y);for(let y=Math.
+floor(a2);y<=b;y++){let v=y+.01,cut2=[];for(let i=0,j=p.length-1;i<p.length;j=i++){let[m,n]=p[i],[q,r2]=p[j];n>v!=r2>v&&cut2.push((q-m)*(v-n)/(r2-n)+m)}cut2.sort((m,n)=>m-n);for(let i=0;i+
 1<cut2.length;i+=2)for(let x=Math.ceil(cut2[i]-.01);x<cut2[i+1]-.01;x++)raw(l,x,y,c)}},poly=(l,p,c=1)=>fill(l,p.map(([x,y])=>at(x,y)),c),blob=(l,p,c=1)=>{let o=[],n=p.length;for(let i=0;i<
 n;i++){let[a2,b,d,e2]=[-1,0,1,2].map(k=>p[(i+k+n)%n]);for(let t=0;t<.95;t+=.1)o.push([0,1].map(k=>.5*(2*b[k]+(d[k]-a2[k])*t+(2*a2[k]-5*b[k]+4*d[k]-e2[k])*t*t+(3*b[k]-a2[k]-3*d[k]+e2[k])*
 t**3)))}poly(l,o,c)},ell=(l,cx2,cy2,rx,ry,c=1)=>{let[u,v]=at(cx2,cy2);if(Math.abs(M[1])>.3&&Math.abs(rx-ry)>.5){let o=[];for(let i=0;i<28;i++)o.push([cx2+rx*Math.cos(i*TAU3/28),cy2+

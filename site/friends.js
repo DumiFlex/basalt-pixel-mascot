@@ -1,5 +1,5 @@
 /* What each mascot's page says and shows behind him. The page itself is friend.js and works the same for all of them. */
-import { scene as columns, setup as knock } from './columns.js?v=54';
+import { scene as columns, setup as knock } from './columns.js?v=55';
 const hash = n => {
   const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
   return v - Math.floor(v);

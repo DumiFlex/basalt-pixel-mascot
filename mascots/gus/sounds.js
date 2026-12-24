@@ -16,6 +16,8 @@
     hello: 'honk',
     little: 'gosling',
     make: {
+      pane: k => k.mix([k.chip(0, .16, [[0, 240], [1, 70]], { w: k.TRI, g: 1.7, env: k.DOWN }), k.chip(0, .45, [[0, 1480], [1, 1440]], { duty: .125, vib: [28, .5], g: .45, env: k.FADE }), k.chip(.01, .3, 2210, { w: 'metal', g: .35, env: k.FADE })], { loud: .85, echo: [.06, .25] }),
+      skid: k => k.mix([[0, .42, 1500], [.5, .5, 1380], [1.12, .75, 1240]].map(([t, d, f]) => k.chip(t, d, [[0, f], [.25, f * 1.22], [1, f * .72]], { duty: .25, vib: [24, .7], env: k.SWELL })), { loud: .4 }),
       breath: k => k.mix([k.chip(0, .7, [[0, 700], [.6, 1500], [1, 1300]], { w: 'noise', env: k.SWELL }), k.chip(.85, .8, [[0, 1100], [1, 420]], { w: 'noise', env: k.SWELL })], { loud: .5, echo: [.05, .4] }),
       /* his dance number: a tune of our own the way they sounded in 1987, with a bass that jumps octaves and a drum on every beat */
       dancepop: k => k.mix([
@@ -51,7 +53,7 @@
       ...Object.fromEntries(['eat', 'eat-corn', 'eat-grass', 'eat-fish'].map(a => [a, { ...again([8, 22, 36], 'munch'), 54: 'gulp' }])),
       drink: again([28, 54], 'gulp'), tummy: { 7: 'tummy' }, gobble: { 11: 'gulp', 33: 'gulp', 48: 'glad' }, snatch: { 2: 'hiss', 11: 'snap' }, burn: { 26: 'yelp', 52: 'fire' },
       drag: { 1: 'yelp' }, shaken: again([1, 25], 'honk'), woozy: { 30: 'cross' }, fall: { 1: 'yelp' }, land: { 1: 'thump', 28: 'cross' },
-      wake: { 4: 'yelp' }, scared: { 1: 'yelp' }, ko: { 3: 'yelp', 21: 'thump' }, faint: { 4: 'yelp', 16: 'thump' }, slip: { 1: 'yelp', 38: 'thump' }, splat: { 1: 'thump', 3: 'yelp' },
+      wake: { 4: 'yelp' }, scared: { 1: 'yelp' }, ko: { 3: 'yelp', 21: 'thump' }, faint: { 4: 'yelp', 16: 'thump' }, slip: { 1: 'yelp', 38: 'thump' }, splat: { 1: 'pane', 4: 'yelp', 14: 'skid' },
       takeoff: { 2: 'flap', 16: 'honk' }, touchdown: { 1: 'flap', 16: 'thump' }, jump: { 3: 'hop' }, leap: { 3: 'hop' },
       ball: { 15: 'knock', 51: 'knock', 74: 'glad' }, coin: { 40: 'coin' }, grow: { 6: 'levelup' }, scream: { 44: 'wail' },
       preen: { 9: 'rustle', 40: 'rustle', 60: 'rustle' }, butterfly: { 12: 'twinkle', 49: 'snap' }, nest: { 5: 'rustle', 54: 'rustle', 91: 'thump' }, ask: { 5: 'mutter' }, mine: { 6: 'snap', 30: 'snap' }, dizzy: { 3: 'cross' },
