@@ -1,5 +1,5 @@
 /* Who is drawn in front of whom. Whoever plays in a scene is in front of whoever doesn't, and whoever steals the show is in
-   front of the one it steals it from. The rest of the time they stand in the order they came in. */
+   front of the one it steals it from; so is the star of a scene. The rest of the time they stand in the order they came in. */
 const BEHIND = 1,
   AMONG = 2,
   TOP = 3;
@@ -16,7 +16,7 @@ export const wanted = pets => {
   const on = pets.some(showOf);
   return pets.map(p => {
     const s = showOf(p);
-    return p.held || (s && s.thief === p) ? TOP : s || !on ? AMONG : BEHIND;
+    return p.held || (s && (s.thief === p || s.star === p)) ? TOP : s || !on ? AMONG : BEHIND;
   });
 };
 /* What somebody carries is as far to the front as he is, on top of him: whoever passes in front of him passes in front of it too */

@@ -1077,11 +1077,7 @@ export const PLAYS = {
       s.risks.push(() => tuning.then(m => m?.stop()));
       await s.gather(l);
       const music = await s._(tuning);
-      if (bad) {
-        /* the singer is in front, with his microphone */
-        bad.root.style.zIndex = 2;
-        s.risks.push(() => (bad.root.style.zIndex = ''));
-      }
+      s.star = bad; // the singer is in front, with his microphone
       s.shade(0.45);
       const playing = new Set();
       s.every(380, () => {
