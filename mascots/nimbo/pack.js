@@ -35,7 +35,7 @@ Object.assign(own, {
   ],
   colours: [{ id: 'sky', name: 'Sky' }, { id: 'fair', name: 'Fair weather', rarity: 'common' }, { id: 'storm', name: 'Storm', rarity: 'common' }, { id: 'dusk', name: 'Dusk', rarity: 'uncommon' }, { id: 'mint', name: 'Mint', rarity: 'uncommon' }, { id: 'lilac', name: 'Lilac', rarity: 'rare' }, { id: 'terminal', name: 'Terminal', rarity: 'epic' }].map(c => ({ swatch: SKINS[c.id].skin[1], ...c })),
   costume: 'thunder', // what he wears among the heroes
-  hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1] }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
+  hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1], up: true, whole: kit.whole, cell: kit.cell }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [5, 14], swim: { id: 'walk', deep: 12, say: 'I made this.' },
   crowd: { twister: 'scared', zeus: 'scared', thumbs: 'scared', bsod: 'laugh', buffer: 'laugh', sheep: 'laugh', clocktower: 'scared', hamster: 'laugh', strawberry: 'laugh', goblins: 'scared', chart: 'laugh' }, // how the others take his easter eggs
   shake: { bits: ['#8fd6ff', '#5b9bec', '#ffffff'], after: 'drizzle' },

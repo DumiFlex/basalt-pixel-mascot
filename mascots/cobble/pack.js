@@ -59,7 +59,7 @@ PIXEL_MASCOTS.cobble = {
   costume: 'clay',                                                                                       // what he wears among the heroes
   /* what others take from him, exactly as it is in his own drawings. from: its bottom middle from his feet; grip: where you hold it */
   props: {
-    sword: { ...picture(11, 20, l => blade(l, 5, 18)), from: [.5, 21], grip: [5, 5] },
+    sword: { ...picture(11, 20, l => blade(l, 5, 18)), from: [1.5, 26], grip: [5, 5] },
     glove: { ...picture(13, 15, l => { mitt(l, 6, 6); STONES.forEach((c, i) => put(l, ...onMitt(6, 6, i), c)); }), from: [23.5, 15] },
   },
   mouth: [5, 15], bald: 'none', hot: true,                                                   // for the scenes with the others: where his mouth is, what he wears without a hat, and that water boils around him

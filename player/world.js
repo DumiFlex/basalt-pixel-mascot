@@ -11,6 +11,7 @@ import { Crew } from './little.js';
 import { Ball, Things } from './things.js';
 import { Together } from './together.js';
 import { Sounds } from './sound.js';
+import { order } from './order.js';
 
 const STEP = 28; // px between two cards they just step over
 
@@ -616,6 +617,7 @@ export class World {
     const look = this.settings.eyes && t - this.touched < 4000 ? this.look : null;
     this.slide();
     for (const p of [...this.pets, ...this.parting]) p.step(t, dt, look);
+    order(this.pets);
     this.crew.step(t);
     this.together.step(t);
     for (const l of [...this.littles]) l.step(t);

@@ -6,6 +6,7 @@ import { clamp, one } from './rules.js';
 import { crisp, ease, hill, lerp, now } from './util.js';
 import { come, until } from './plays.js';
 import { aside } from './pranks.js';
+import { carried } from './order.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -226,6 +227,7 @@ export const PESKY = {
       place(...here);
       s.tick(() => {
         if (by) {
+          carried(it.el, by);
           held = Math.min(1, held + 0.05);
           const k = ease(held);
           here = [lerp(rest[0], by.x + by.dir * (by.half + 5 * u), k), lerp(rest[1], by.y - by.pack.body.h * by.cell * 0.2, k)];

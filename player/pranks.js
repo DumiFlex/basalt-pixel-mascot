@@ -44,6 +44,7 @@ export const aside = (s, a, b) => {
     left = a - x0 > 60 * s.u,
     right = x1 - b > 60 * s.u;
   for (const g of s.invite(false).sort((p, q) => Math.abs(p.pet.x - (a + b) / 2) - Math.abs(q.pet.x - (a + b) / 2))) {
+    s.crowd.add(g.pet);
     const p = g.pet,
       near = p.x < (a + b) / 2 ? -1 : 1,
       d = near < 0 ? (left ? -1 : right ? 1 : -1) : right ? 1 : left ? -1 : 1,
@@ -54,6 +55,19 @@ export const aside = (s, a, b) => {
       x.dir = -d;
       x.loop(x.idle());
     });
+    /* the scene can come its way later on: then it goes on, but not for somebody who only flies past */
+    let since = 0;
+    g.rest = async x => {
+      const out = s.world.together.inMiddle(x);
+      if (out === undefined) since = 0;
+      else if (!since) since = now();
+      else if (now() - since > 500) {
+        await x.walk(out);
+        since = 0;
+        x.dir = x.x < s.pet.x ? 1 : -1;
+        x.loop(x.idle());
+      }
+    };
   }
 };
 

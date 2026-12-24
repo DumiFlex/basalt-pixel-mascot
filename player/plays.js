@@ -9,6 +9,7 @@ import { crisp, ease, hill, lerp, now, row } from './util.js';
 import { paint } from './animator.js';
 import { BALL, BALL_SIZE } from './things.js';
 import { carolFor } from './carol.js';
+import { carried } from './order.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -160,11 +161,12 @@ const stand = (s, picture, x, cls) => {
 };
 /* something somebody carries in front of him for as long as `by` says who. It ends where the ground ends, like he does */
 const held = (s, picture, first, lift = 0.38) => {
-  const p = s.prop(picture, -999, -999, 'pxm-front'),
+  const p = s.prop(picture, -999, -999),
     it = { by: first, away: () => ((it.by = null), p.away(0)), el: p.el, at: p.at, h: p.h, tilt: 0 };
   s.tick(() => {
     const q = it.by;
     if (!q) return false;
+    carried(p.el, q);
     const { x0, x1 } = s.ground,
       w = picture.w * s.u,
       a = q.x + (it.dx ? it.dx(q) : q.dir * q.reach * 0.75) - w / 2,
@@ -646,11 +648,16 @@ export const PLAYS = {
         goal = [x0, y0 - (picture.h / 2) * u];
       let out = 0,
         full = false;
-      s.line(T.colour, 3 * u, () => {
-        if (out < 0) return null;
-        const [mx, my] = mouth();
-        return [mx, my, lerp(mx, goal[0], out), lerp(my, goal[1], out)];
-      });
+      s.line(
+        T.colour,
+        3 * u,
+        () => {
+          if (out < 0) return null;
+          const [mx, my] = mouth();
+          return [mx, my, lerp(mx, goal[0], out), lerp(my, goal[1], out)];
+        },
+        p,
+      );
       await s.carry(170, t => (out = t));
       full = true;
       await s.carry(300, t => {
@@ -1310,7 +1317,7 @@ export const PLAYS = {
       const away = l.length > 1 && Math.random() < 0.6 ? one(l) : null; // there is always one
       away?.do(z => ((z.dir = -d), z.loop(z.pick('moment'))));
       await s.wait(1500);
-      const flash = s.box(0, 0, s.w, s.h, 'background:#fff;opacity:0;z-index:4;transition:opacity .08s');
+      const flash = s.box(0, 0, s.w, s.h, 'background:#fff;opacity:0;z-index:6;transition:opacity .08s');
       void flash.el.offsetWidth;
       flash.el.style.opacity = 0.9;
       const shot = picture(s, all);
@@ -1561,6 +1568,6 @@ function picture(s, all) {
   g.restore();
   s.world.layer.append(c);
   s.parts.add(c);
-  Object.assign(c.style, { width: W * k + 'px', filter: 'drop-shadow(0 4px 10px #0008)', zIndex: 4 });
+  Object.assign(c.style, { width: W * k + 'px', filter: 'drop-shadow(0 4px 10px #0008)', zIndex: 6 });
   return { el: c, w: W, h: H, k };
 }

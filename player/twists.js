@@ -5,7 +5,7 @@
      play     s is the stage of the one whose easter egg it is, g the one who walks in, id the drawing that belongs to it
    The easter egg counts as found all the same.
    A thing in a scene looks the same from start to end: it is drawn by the easter egg it comes from (`props` in the pack), whoever
-   holds it draws that very picture (lend, and `had` keeps it from fading in), and it lies as far to the front as whoever it belongs to (`of`). The easter egg itself
+   holds it draws that very picture (lend), and it lies as far to the front as whoever it belongs to (`of`). The easter egg itself
    goes on until the other one is there (`stay`, then player.go()), so nothing vanishes and nothing starts over. */
 import { clamp, one } from './rules.js';
 import { ease, hill, lerp, now } from './util.js';
@@ -33,14 +33,24 @@ const onItsSide = ({ w, h, px, grip: [a, b] }) => ({
   px: Array.from({ length: w * h }, (_, i) => px[(h - 1 - (i % h)) * w + Math.floor(i / h)]),
   grip: [h - 1 - b, a],
 });
+/* the same picture upside down: the blade of a sword goes up from a hand */
+const turnedOver = ({ w, h, px, grip: [a, b] }) => ({ w, h, px: [...px].reverse(), grip: [w - 1 - a, h - 1 - b] });
+/* How somebody holds a sword: crosswise between the teeth, or upright in a hand */
+const gripped = (q, pic) => (q.pack.hands?.up ? turnedOver(pic) : onItsSide(pic));
 /* From now on it can carry this as if it were a thing of its own. False for one who can't: a mascot somebody made */
 const lend = (q, id, pic) => {
   const h = q.pack.hands;
   if (!h) return false;
   h.items[id] ??= (d, x, y) => {
     const a = Math.round(x + h.at[0]) - pic.grip[0],
-      b = Math.round(y + h.at[1]) - pic.grip[1];
-    pic.px.forEach((c, i) => c && h.rect(d, a + (i % pic.w), b + Math.floor(i / pic.w), 1, 1, c));
+      b = Math.round(y + h.at[1]) - pic.grip[1],
+      draw = () => {
+        const fingers = (i, j) => h.cell && Math.abs(j - pic.grip[1]) < 3 && h.cell(d, a + i, b + j); // they close round it
+        const l = pic.px.map((c, n) => c && !fingers(n % pic.w, Math.floor(n / pic.w)) && c);
+        l.forEach((c, n) => c && h.rect(d, a + (n % pic.w), b + Math.floor(n / pic.w), 1, 1, c));
+      };
+    if (h.whole) h.whole(x, y, draw);
+    else draw();
   };
   return true;
 };
@@ -48,6 +58,30 @@ const lend = (q, id, pic) => {
 const mouth = p => {
   const [x, y] = p.pack.mouth || [p.pack.body.w * 0.4, p.pack.body.h * 0.5];
   return [p.x + p.dir * x * p.cell, p.y - y * p.cell];
+};
+/* Where the grip of what it carries is, from its feet in pixels of its drawing. Its own drawing says so: it is given a single
+   dot to carry, and that is looked up in the picture */
+const DOT = '#010203',
+  grips = new WeakMap();
+const holds = q => {
+  const { pack } = q,
+    h = pack.hands;
+  if (!h) return mouth(q);
+  if (!grips.has(pack)) grips.set(pack, {});
+  const known = grips.get(pack),
+    dir = pack.turn === 'dir' ? q.dir : pack.faces; // drawn both ways, with the hand on the other side
+  if (!(dir in known)) {
+    h.items.nothing ??= () => {};
+    h.items.dot ??= (d, x, y) => {
+      const draw = () => h.rect(d, Math.round(x + h.at[0]), Math.round(y + h.at[1]), 1, 1, DOT);
+      if (h.whole) h.whole(x, y, draw);
+      else draw();
+    };
+    const i = pack.draw(pack.moves.carry.id, 0, { item: 'dot', had: true, steady: true, cycles: 1e6, dir }).indexOf(DOT);
+    known[dir] = i < 0 ? null : [(i % pack.W) + 0.5 - pack.feet.x, pack.feet.y - Math.floor(i / pack.W) - 0.5];
+  }
+  const at = known[dir];
+  return at ? [q.x + (q.mirrored ? -1 : 1) * at[0] * q.cell, q.y - at[1] * q.cell] : mouth(q);
 };
 /* a free spot at one side of somebody: the side q comes from, unless there is no room */
 const beside = (p, q, far) => {
@@ -200,7 +234,7 @@ export const TWISTS = {
         q = g.pet,
         u = s.u,
         S = p.pack.props.sword,
-        flat = onItsSide(S);
+        held = gripped(q, S);
       const [d, to] = beside(p, q, near(p, q, 1.25));
       /* the first kid gives up, and there it is, still in the stone */
       const show = s.play(id, { stay: [60, 80], taken: true, to: d });
@@ -219,39 +253,45 @@ export const TWISTS = {
         e = p.x - d * free > a && p.x - d * free < b ? -d : d,
         end = clamp(p.x + e * free, a, b),
         [hx, hy] = spot(p, S),
-        grip = [hx, hy - (S.h - S.grip[1]) * p.cell];
+        grip = [hx, hy - (S.h - S.grip[1] - 0.5) * p.cell];
       let sword = null;
       const leaps = g.do(async x => {
         const x0 = x.x,
-          high = (p.pack.body.h - (p.pack.body.over || 0)) * p.cell * 0.72,
+          high = Math.max(20 * u, s.ground.y - grip[1] - (x.y - holds(x)[1])), // so its hand gets to the hilt
           top = e === d ? p.x + d * near(p, q, 0.5) : p.x;
         x.air = true;
         x.on = '';
         x.loop(x.pick('leap'));
-        const mine = lend(x, 'sword', flat);
+        const mine = lend(x, 'sword', held);
         let t0 = 0;
         await x.over(900, t => {
           x.x = lerp(x0, end, t) + (e === d ? (top - x0) * hill(t) : 0);
           x.y = s.ground.y - high * hill(t);
-          const [mx, my] = mouth(x);
+          const [mx, my] = holds(x);
           if (!sword && (t > 0.5 || (t > 0.3 && Math.abs(mx - grip[0]) < 5 * u))) {
             /* plop */
             t0 = t;
             sword = s.prop(S, hx, hy, '', { of: [p, x], cell: p.cell });
             p.player.go(81);
             s.burst(hx, grip[1], ['#ffe08a', '#ffffff', '#ffc53d'], 22, 90, 2 * u);
+            if (x.pack.hands?.up) x.dir = -Math.sign(end - x0); // the hand on this side, or it goes right past its face
+            if (mine) x.loop(x.pack.moves.carry.id, { item: 'nothing' }); // it holds out what it takes it with
           }
           if (!sword) return;
-          /* out of the stone and into its mouth, turning with it. The middle of the picture is what is moved here */
+          /* Out of the stone and into its hand or its mouth, turning with it. What is moved here is the grip, and the picture
+             hangs on that */
           const k = ease(Math.min(1, (t - t0) / 0.3)),
-            c = x.cell / p.cell,
-            off = (flat.grip[0] + 0.5 - flat.w / 2) * x.cell;
-          const cx = lerp(hx, mx + x.dir * off, k),
-            cy = lerp(hy - (S.h / 2) * p.cell, my, k) - 6 * u * hill(k);
-          sword.at(cx, cy + (S.h / 2) * p.cell, 0, (-x.dir * Math.PI * k) / 2, lerp(1, c, k));
+            side = x.mirrored ? -1 : 1,
+            turn = side * Math.PI * (x.pack.hands?.up ? 1 : 0.5) * -k,
+            c = lerp(1, x.cell / p.cell, k),
+            ox = (S.w / 2 - S.grip[0] - 0.5) * p.cell * c,
+            oy = (S.h / 2 - S.grip[1] - 0.5) * p.cell * c;
+          const gx = lerp(grip[0], mx, k) + ox * Math.cos(turn) - oy * Math.sin(turn),
+            gy = lerp(grip[1], my, k) + ox * Math.sin(turn) + oy * Math.cos(turn);
+          sword.at(gx, gy + (S.h / 2) * p.cell, 0, turn, c);
           if (k === 1 && mine && !x.item) {
             x.item = 'sword';
-            x.loop(x.pack.moves.carry.id, { had: true, item: 'sword' });
+            x.loop(x.pack.moves.carry.id, { item: 'sword' });
             sword.away(0);
           }
         });
@@ -259,7 +299,7 @@ export const TWISTS = {
         x.dir = x.x < p.x ? 1 : -1;
         if (mine) {
           x.item = 'sword';
-          x.loop(x.pack.moves.carry.id, { had: true, item: 'sword', rate: 0.01 });
+          x.loop(x.pack.moves.carry.id, { item: 'sword', rate: 0.01 });
           sword.away(0);
         } else {
           x.loop(x.pick('party'));

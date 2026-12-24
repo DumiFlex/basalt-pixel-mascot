@@ -18,6 +18,8 @@ export class Scene {
     this.parts = new Set();
     this.extras = new Set();
     this.guests = [];
+    this.crowd = new Set(); // those of them who only make room
+    this.thief = null; // who steals the show
     this.risks = [];
     this.steps = new Set();
     this.timers = new Set();
@@ -271,9 +273,10 @@ export class Scene {
   /* What belongs to a mascot is as far to the front as that mascot is: whoever passes in front of it passes in front of its things
      too. Of several, the one furthest to the front. behind: under it instead of over it */
   among(e, owner, behind) {
-    const roots = [owner].flat().map(p => p.root),
-      top = roots.reduce((a, b) => (a.compareDocumentPosition(b) & 4 ? b : a));
-    e.classList.add('pxm-among');
+    const l = [owner].flat(),
+      thief = l.find(p => p === this.thief),
+      top = thief ? thief.root : l.map(p => p.root).reduce((a, b) => (a.compareDocumentPosition(b) & 4 ? b : a));
+    e.classList.add(thief ? 'pxm-top' : 'pxm-among');
     top[behind ? 'before' : 'after'](e);
   }
   /* a still picture of the pack's: a pipe, a cookie on the ground. Returns { el, at(x, y), away() } with x, y its bottom middle.

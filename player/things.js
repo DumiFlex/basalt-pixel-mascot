@@ -3,6 +3,7 @@ import { along, clamp, one } from './rules.js';
 import { el, now, crisp } from './util.js';
 import { paint } from './animator.js';
 import { COIN } from './coin.js';
+import { carried } from './order.js';
 
 const GRAVITY = 2600;
 export class Things {
@@ -69,6 +70,7 @@ export class Things {
       };
       this.set.add(t);
     }
+    if (!meal) carried(b, pet); // it was in its hands just now
     this.place(t);
     return t;
   }
@@ -147,6 +149,7 @@ export class Things {
       k = w.unit;
     if (t.by) {
       const p = t.by;
+      carried(t.el, p);
       t.el.style.visibility = p.silent ? 'hidden' : '';
       t.c.style.width = t.w * k + 'px';
       t.el.style.transform = `translate(${crisp(p.x + p.dir * p.reach * 0.75 - (t.w * k) / 2)}px,${crisp(p.y - p.pack.body.h * p.cell * 0.38 - (t.h * k) / 2)}px)`;
@@ -164,6 +167,9 @@ export class Things {
     t.el.style.visibility = s ? '' : 'hidden';
     if (!s) return;
     t.x = this.room(t.x, s);
+    /* put down behind somebody, it stays behind him until he has gone */
+    if (t.el.style.zIndex && !w.pets.some(p => !p.gone && p.key === t.surface && Math.abs(p.x - t.x) < p.half + (t.w * k) / 2))
+      t.el.style.zIndex = '';
     t.c.style.width = t.w * k + 'px';
     t.el.style.transform = `translate(${crisp(t.x - (t.w * k) / 2)}px,${crisp(s.y - (t.h - 1) * k - t.alt)}px)`;
   }

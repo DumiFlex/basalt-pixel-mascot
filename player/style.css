@@ -17,7 +17,7 @@
 .pxm-pet {
   width: 0;
   height: 0;
-  z-index: 1;
+  z-index: 2;
   transition: opacity 0.12s;
 }
 .pxm-pet .pxm-art {
@@ -95,7 +95,7 @@
 .pxm-layer .pxm-ball {
   pointer-events: auto;
   cursor: pointer;
-  z-index: 2;
+  z-index: 4;
 }
 .pxm-layer div.pxm-thing {
   pointer-events: none;
@@ -113,17 +113,24 @@
   cursor: pointer;
 }
 .pxm-layer .pxm-little {
-  z-index: 2;
+  z-index: 4;
 }
 .pxm-layer .pxm-extra {
-  z-index: 2;
+  z-index: 4;
   pointer-events: none;
 }
 .pxm-layer .pxm-among {
+  z-index: 2;
+}
+/* who is drawn in front of whom, see order.js */
+.pxm-layer .pxm-behind {
   z-index: 1;
 }
-.pxm-layer .pxm-front {
+.pxm-layer .pxm-top {
   z-index: 3;
+}
+.pxm-layer .pxm-front {
+  z-index: 5;
 }
 .pxm-layer .pxm-back,
 .pxm-layer .pxm-little.pxm-back {
@@ -186,7 +193,7 @@
   }
 }
 .pxm-layer .pxm-say {
-  z-index: 4;
+  z-index: 6;
   max-width: 240px;
   padding: 6px 11px;
   border-radius: 12px;

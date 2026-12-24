@@ -359,7 +359,8 @@ export class Pet {
     if (!this.world.gone) this.loop(this.idle());
   }
   loop(id, o = {}) {
-    this.player.play(id, { dir: this.dir, ...o, cycles: 0 });
+    const had = o.item && o.item === this.item; // it has it already, so it doesn't grow in its hand once more
+    this.player.play(id, { dir: this.dir, ...(had && { had, steady: true }), ...o, cycles: 0 });
   }
   async play(id, o = {}) {
     if (!this.pack.chains?.[this.player.id]?.includes(id)) await this.away(); // it needs the same thing in its hand
@@ -1181,6 +1182,16 @@ export class Pet {
         w.store();
       }
     }
+    /* not in the middle of what the others play */
+    const out = this.busy || this.status !== 'idle' || this.roof || t < (this.outAt || 0) ? undefined : w.together.inMiddle(this);
+    if (out !== undefined) {
+      this.outAt = t + 1500;
+      this.go(async () => {
+        await this.walk(out);
+        this.loop(this.idle());
+      });
+      return;
+    }
     if (this.makeWay(t)) return;
     if (this.busy || this.status !== 'idle' || t < this.nextAt) return;
     const { meal } = w.things;
@@ -1195,6 +1206,7 @@ export class Pet {
     }
     this.nextAt = t + 2000;
     if (w.calm() || w.still || w.together.hush?.open) return; // hush: the others sing
+    if (w.together.show(this)) return; // nobody walks through a scene, or starts something beside it
     const roam = ROAM[s.wander],
       lost = this.stray && t > this.stray,
       old = one([...w.things.set].filter(q => !q.by && q.surface === this.key && t - q.born > 15000)); // whoever brought it

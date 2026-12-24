@@ -3,6 +3,7 @@
    knows who is who. */
 import { BOND, BORN, FRIENDS, RIVALS, bondOf, clamp, isChristmas, isWinter, one, pair } from './rules.js';
 import { ease, hill, now, row } from './util.js';
+import { middle, outside, showOf, wide, shows } from './order.js';
 import { Scene } from './scene.js';
 import { PRANKS, Ice, aside } from './pranks.js';
 import { PLAYS } from './plays.js';
@@ -31,6 +32,7 @@ export class Guest {
   constructor(pet, lead) {
     this.pet = pet;
     this.list = [];
+    this.rest = null; // what it does while there is nothing to do
     pet.go(async () => {
       pet.cast = lead;
       while (!this.over) {
@@ -39,7 +41,10 @@ export class Guest {
           this.doing = true;
           await fn(pet);
           this.doing = false;
-        } else await pet.wait(60);
+        } else {
+          await pet.wait(60);
+          await this.rest?.(pet);
+        }
       }
       await pet.back();
       await pet.settle();
@@ -525,7 +530,8 @@ export class Together {
     this.others(p)
       .filter(q => Math.abs(q.x - p.x) < NEAR * w.unit + p.half + q.half)
       .forEach((q, i) => {
-        if (Math.random() < 0.85) setTimeout(() => this.watch(q, p, stage), 700 + i * 350 + Math.random() * 400);
+        if (this.inMiddle(q) || Math.random() < 0.85)
+          setTimeout(() => this.watch(q, p, stage), 700 + i * 350 + Math.random() * 400);
       });
   }
   /* somebody is being shaken: whoever is near looks up, and is worried or finds it very funny */
@@ -543,6 +549,26 @@ export class Together {
       }, 'watch');
     }
   }
+  /* is a scene going on where it is? */
+  show(q) {
+    return shows(this.world.pets).find(s => s.pet.key === q.key && !s.pet.gone);
+  }
+  /* Where it goes to be out of the middle of a scene it has no part in. Nothing when it is in nobody's way */
+  inMiddle(q) {
+    const s = this.show(q);
+    if (!s || showOf(q)) return undefined;
+    const pets = this.world.pets,
+      [x0, x1] = q.range(),
+      [a, b] = middle(s, pets),
+      out = outside(q, [a, b], [x0, x1]);
+    if (out === undefined) return undefined;
+    /* beside whoever has gone there before it */
+    const d = out < (a + b) / 2 ? -1 : 1,
+      free = x =>
+        pets.every(o => o === q || o.gone || o.key !== q.key || showOf(o) || Math.abs(o.bound - x) > (o.half + q.half) * 0.9);
+    for (let x = out; x >= x0 && x <= x1; x += d * 8 * this.world.unit) if (free(x)) return x;
+    return out;
+  }
   /* where q watches p from: next to the drawing and not in front of it, and not where somebody else watches already */
   seat(q, p) {
     const room = (p.pack.W / 2) * p.cell * 0.9 + q.half,
@@ -550,7 +576,12 @@ export class Together {
       side = q.x < p.x ? -1 : 1,
       free = x =>
         this.world.pets.every(
-          o => o === q || o === p || o.gone || o.key !== q.key || Math.abs(o.bound - x) > (o.half + q.half) * 0.85,
+          o =>
+            o === q ||
+            o === p ||
+            o.gone ||
+            o.key !== q.key ||
+            Math.abs(o.bound - x) > (showOf(o) ? wide(o) + q.half : (o.half + q.half) * 0.85),
         );
     if (Math.abs(q.x - p.x) >= room - 4 && free(q.x)) return q.x;
     const l = [side, -side].flatMap(k => Array.from({ length: 12 }, (_, i) => p.x + k * (room + i * 24 * this.world.unit)));
@@ -575,6 +606,12 @@ export class Together {
       let next = t0 + 1500 + Math.random() * 1500;
       while (there()) {
         await q.wait(200);
+        /* the scene has come this way */
+        const out = this.inMiddle(q);
+        if (out !== undefined) {
+          await q.walk(out);
+          q.loop(q.pick(like === 'dance' ? 'party' : 'quiet'));
+        }
         look();
         if (now() < next || like === 'dance') continue;
         next = now() + 3500 + Math.random() * 3000;
@@ -624,6 +661,7 @@ export class Together {
       [g] = stage.invite(true, by);
     if (!g) return;
     p.cast = p;
+    stage.thief = by;
     /* the others make room for the two of them, as far as there is any */
     const [a, b] = p.range(),
       others = this.world.pets.filter(q => q !== p && q !== by && !q.gone && q.on === p.key),
