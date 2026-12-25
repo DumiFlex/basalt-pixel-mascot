@@ -50,7 +50,13 @@ export function begin({ exe, port, own, more = [] }) {
   };
   const launch = () =>
     spawn(exe, [`--remote-debugging-port=${port}`, '--mute-audio'], {
-      env: { ...process.env, PIXEL_MASCOTS_DATA: data, PIXEL_MASCOTS_LOG: '1', ELECTRON_ENABLE_LOGGING: '1' },
+      env: {
+        ...process.env,
+        PIXEL_MASCOTS_DATA: data,
+        PIXEL_MASCOTS_LOG: '1',
+        PIXEL_MASCOTS_NO_MOUSE: '1',
+        ELECTRON_ENABLE_LOGGING: '1',
+      },
       stdio: 'inherit',
     });
   async function connect() {

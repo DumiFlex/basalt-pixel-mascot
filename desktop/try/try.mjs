@@ -124,6 +124,30 @@ try {
   await shot('6a-coin');
   await page.run(() => window.coin.live && pixelMascots.store.world.things.lift(window.coin));
   check('a coin says what it is when the pointer rests on it', /coin/i.test(tag || ''), [coin, tag]);
+  /* Gus flies off with the real pointer, and lets go when the mouse is moved */
+  const spotted = () => page.run(() => ({ ...pixelMascots.store.world.pointer, busy: pixelMascots.store.pet('gus').busy })),
+    steal = async pull => {
+      await until(async () => !(await spotted()).busy, 15000);
+      await tell(`mouse ${Math.round(desk.w * px.dpr * 0.6)} ${Math.round(desk.h * px.dpr * 0.45)}`);
+      await wait(400);
+      const from = await spotted();
+      const plays = await page.run(() => pixelMascots.life.play('pointer'));
+      const took = await until(async () => Math.abs((await spotted()).x - from.x) > 60, 16000);
+      if (pull) {
+        await tell(`mouse ${Math.round(from.x * px.dpr)} ${Math.round(from.y * px.dpr)}`);
+        await wait(700);
+      } else {
+        await shot('6b-gus-has-the-pointer');
+        await wait(3500);
+      }
+      const to = await spotted();
+      return { plays, took: !!took, from, to, off: Math.abs(to.x - from.x) };
+    };
+  const stolen = await steal(false);
+  check('Gus flies off with the pointer', stolen.took && stolen.off > 200, stolen);
+  const back = await steal(true);
+  check('and lets go when you move the mouse', back.took && back.off < 60, back);
+  await until(async () => !(await spotted()).busy, 15000);
   /* carried over to the other window */
   await tell(`mouse ${Math.round(px.x * px.dpr)} ${Math.round(px.y * px.dpr)}`);
   await wait(500);

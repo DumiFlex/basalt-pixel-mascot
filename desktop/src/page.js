@@ -6,6 +6,7 @@ import look from '../../plugin/src/style.css';
 import font from '../../plugin/src/jersey-10.woff2';
 import { createUi } from '../../plugin/src/ui.js';
 import { WORDS, say } from '../../plugin/src/words.js';
+import { createAsk } from './ask.js';
 import { createDesk } from './desk.js';
 import { createLife } from './life.js';
 import { extra } from './settings.js';
@@ -203,10 +204,13 @@ async function begin() {
   });
 
   /* ---- the desktop ---- */
+  const ask = createAsk({ desk, store, own: () => own, desktop, say });
+  setInterval(() => ask(open), 500);
+  desktop.on('freed', () => life?.freed());
   const start = () => {
     store.mount(layer);
     shelf.start();
-    life = createLife({ store, desk, own: () => own, say });
+    life = createLife({ store, desk, own: () => own, say, desktop });
     store.known = true;
     store.tell();
     let was = '';

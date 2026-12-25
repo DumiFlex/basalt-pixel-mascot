@@ -16,13 +16,17 @@ const between = (a, b) => a + Math.random() * (b - a);
 /* late enough for bed */
 export const isNight = (d = new Date()) => d.getHours() >= 23 || d.getHours() < 6;
 
-export function createLife({ store, desk, own, say }) {
+/* the tip of Gus's beak while he flies, in pixels of the drawing from his feet */
+const BEAK = [34, 32];
+
+export function createLife({ store, desk, own, say, desktop }) {
   const world = () => store.world,
     free = p => p.status === 'idle' && !p.busy && !p.held && !p.air && !p.silent && !p.roof && !p.asleep,
     ready = () => world() && !world().gone && !world().still && world().mode() === 'off' && !world().calm(),
     may = x => own()[x] !== false;
   let next = now() + between(1.5, 4) * MINUTE,
     visited = now(),
+    stole = now() + between(6, 15) * MINUTE, // when Gus wants the pointer next
     idle = 0,
     company = 0,
     music = false,
@@ -208,6 +212,86 @@ export function createLife({ store, desk, own, say }) {
     });
     return true;
   }
+  /* Gus comes for the pointer itself, and flies a round with it. Whether he gets it, and when he has to let go, is up to
+     main/thief.js: moving the mouse is enough */
+  let gone = null;
+  function steal(p) {
+    const w = world();
+    let mine = false,
+      freed = false;
+    return w.scene(
+      async s => {
+        const beak = () => [p.x + p.dir * BEAK[0] * p.cell, p.y - BEAK[1] * p.cell],
+          /* where the pointer is on the layer */
+          there = () => {
+            const b = w.layer.getBoundingClientRect();
+            return [w.pointer.x - b.left, w.pointer.y - b.top];
+          };
+        s.risks.push(() => {
+          if (mine) desktop.say('drop');
+          gone = null;
+        });
+        gone = () => {
+          freed = true;
+        };
+        p.dir = there()[0] < p.x ? -1 : 1;
+        s.set('stare');
+        await s.wait(900);
+        const [x, y] = there(),
+          d = x < p.x ? -1 : 1;
+        await s._(p.flap(x - d * BEAK[0] * p.cell, y + BEAK[1] * p.cell, true));
+        /* you may have moved it meanwhile: he goes after it for a while */
+        const till = now() + 2600;
+        let near = false;
+        await s._(
+          p.every(dt => {
+            const [px, py] = there();
+            if (Math.abs(px - p.x) > BEAK[0] * p.cell * 1.3) p.dir = px < p.x ? -1 : 1;
+            const [bx, by] = beak(),
+              far = Math.hypot(px - bx, py - by),
+              k = Math.min(1, (640 * dt) / Math.max(1, far));
+            near = far < 8;
+            p.x += (px - bx) * k;
+            p.y += (py - by) * k;
+            return near || now() > till;
+          }),
+        );
+        mine = near && (await s._(desktop.take()));
+        if (mine) {
+          w.sounds.effect('squeak', { by: p });
+          if (store.settings.bubbles) p.say(say('mine'), null, 1500);
+          /* a round over the same screen, away from where it was */
+          const { x0, x1, y0 } = p.view,
+            [x, y] = [p.x, p.y],
+            room = p.half * 3,
+            side = x - x0 > x1 - x ? -1 : 1,
+            to = clamp(x + side * between(380, 760), x0 + room, x1 - room),
+            top = Math.max(y0 + p.crest, y - between(120, 260)),
+            t0 = now();
+          p.dir = side;
+          await s._(
+            p.every(() => {
+              const t = Math.min(1, (now() - t0) / 2600);
+              p.x = lerp(x, to, t);
+              p.y = lerp(y, top, Math.sin(t * Math.PI * 0.75)) + 10 * Math.sin(t * 19) * (1 - t);
+              const [bx, by] = beak(),
+                { left, top: up } = w.layer.getBoundingClientRect();
+              if (!freed) desktop.say('carry', bx + left, by + up);
+              return freed || t >= 1;
+            }),
+          );
+          desktop.say('drop');
+          mine = false;
+        }
+        const kept = near && !freed;
+        await s._(p.wing(w.surface('floor', p.x), p.x));
+        if (store.settings.bubbles) p.say(say(kept ? 'gaveBack' : near ? 'gotAway' : 'tooFast'), null, 2600);
+        await s.play(p.pick(kept ? 'thanks' : 'snubbed'));
+      },
+      { lead: p },
+    );
+  }
+  const goose = () => world()?.pets.find(p => p.id === 'gus' && p.flies);
   const play = what => {
     if (!world() || world().mode() !== 'off') return false;
     if (what === 'catch') {
@@ -219,6 +303,7 @@ export function createLife({ store, desk, own, say }) {
         .pets.filter(free)
         .some(p => hide(p));
     if (what === 'dance') return dance(true);
+    if (what === 'pointer') return !!goose() && !!world().pointer && steal(goose());
     return false;
   };
 
@@ -256,8 +341,20 @@ export function createLife({ store, desk, own, say }) {
       p.root.animate({ opacity: [0, 1] }, 350);
     }
   }
+  /* somebody was on the way to a screen when it went: it can't stay where nobody sees it */
+  function lost() {
+    for (const p of world().pets)
+      if (!p.air && !p.held && !p.gone && !p.scene && !world().surface(p.on)) {
+        const s = desk.screenAt(p.x, p.y - 1);
+        if (!s || (p.x >= s.x0 && p.x <= s.x1 && p.y >= s.y0 && p.y <= s.y1 + 1)) continue;
+        out.set(p.id, { screen: null, x: clamp(p.x, s.x0, s.x1), since: 0, fresh: true });
+        arrive();
+        out.delete(p.id);
+      }
+  }
   /* also while you type, and when they hold still: it is where they belong */
   const homing = setInterval(() => {
+    if (world() && desk.screens().length) lost();
     if (!out.size || !world() || world().gone || world().mode() !== 'off') return;
     const t = now();
     for (const [id, o] of out) {
@@ -320,6 +417,12 @@ export function createLife({ store, desk, own, say }) {
       w = world(),
       { wander } = store.settings;
     if (music && may('music') && idle < 600 && t - danced > (danced ? between(1.5, 3.5) * MINUTE : 0)) dance();
+    const g = own().pointer && wander !== 'none' && t > stole && goose();
+    /* you are there, but the pointer rests */
+    if (g && free(g) && idle < 60 && w.pointer && !w.pointer.down && t - (w.moved || 0) > 4000 && t - (w.moved || 0) < 60000) {
+      stole = t + between(20, 45) * MINUTE * w.odds.busy;
+      steal(g);
+    }
     if (wander === 'none' || !may('windows') || t < next) return;
     next = t + 25000; // nobody has time: again in a moment
     const c = couple(),
@@ -375,6 +478,10 @@ export function createLife({ store, desk, own, say }) {
           p.go(() => (p.say(say('late'), null, 5000), p.act(p.has('bedtime') ? 'bedtime' : 'hungry')));
         }
       }
+    },
+    freed: () => gone?.(),
+    get goose() {
+      return !!world()?.pets.some(p => p.id === 'gus');
     },
     get battery() {
       return !!battery && !(battery.charging && battery.chargingTime === 0 && battery.level === 1);
