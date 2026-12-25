@@ -12,7 +12,7 @@ export const WORDS = {
   map_floor: 'Taskbar',
   map_windows: 'Windows',
   map_ceiling: 'Top of the screen',
-  throughHelp: 'Clicks go to the window behind them',
+  throughHelp: 'Clicks go to the window behind them. You still get here with the icon beside the clock',
   shakeHelp: 'Everybody feels it when somebody heavy lands, on other windows too',
   ownHere: 'Kept in this app only. Save it as a file to use it somewhere else.',
 
