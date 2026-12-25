@@ -268,7 +268,7 @@ export function createUi(React, store, marks, start, more) {
           disabled: !s.writable,
           'aria-pressed': through,
           'aria-label': t('through'),
-          title: `${t('through')}. ${t('throughHelp')}`,
+          title: `${t('through')}\n${t('throughHelp')}`,
           onClick: () => s.set({ through: !through }),
         },
         h(
