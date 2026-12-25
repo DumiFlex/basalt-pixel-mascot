@@ -272,7 +272,7 @@ export function chatgpt(box, pack, { look, still, change }) {
         make('p', {
           className: 'cg-note',
           textContent:
-            'For the ChatGPT app on Windows and Mac. It stays on your computer. For another outfit or other moves, download it again: each one is a pet of its own.',
+            'For the ChatGPT app on Windows and Mac. It stays on your computer and makes no sound. For another outfit or other moves, download it again: each one is a pet of its own.',
         }),
       ),
     ),
