@@ -22,6 +22,7 @@ public static class Win {
 [void][Win]::SetProcessDPIAware()
 [void][Win]::SetThreadDpiAwarenessContext([IntPtr](-4)) # real pixels on every screen
 $script:clicks = 0
+$script:pulls = 0
 $forms = @{}
 function New-Window($name, $x, $y, $w, $h, $colour) {
   $f = New-Object System.Windows.Forms.Form
@@ -38,6 +39,7 @@ $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 10
 $script:steps = New-Object System.Collections.Queue
 $timer.Add_Tick({
+  if ($script:pulls -gt 0) { $script:pulls--; [Win]::mouse_event(1, $script:pull[0], $script:pull[1], 0, [IntPtr]::Zero) }
   if ($script:steps.Count) { $s = $script:steps.Dequeue(); $forms[$s[0]].Location = "$($s[1]),$($s[2])"; return }
   $file = Join-Path $Dir 'do.txt'
   if (!(Test-Path $file)) { return }
@@ -82,6 +84,9 @@ $timer.Add_Tick({
       }
       'close' { $forms[$c[1]].Close(); $forms.Remove($c[1]) }
       'mouse' { [void][Win]::SetCursorPos([int]$c[1], [int]$c[2]) }
+      'pull' { # dx dy times: the way a hand moves the mouse, a bit at each tick
+        $script:pull = @([BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$c[1]), 0), [BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$c[2]), 0)); $script:pulls = [int]$c[3]
+      }
       'down' { [Win]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero) }
       'up' { [Win]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) }
       'wheel' { [Win]::mouse_event(0x800, 0, 0, [BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$c[1]), 0), [IntPtr]::Zero) }

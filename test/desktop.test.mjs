@@ -137,39 +137,78 @@ test('a floor keeps its name while something fills the other screen', () => {
   assert.notEqual(again[0].key, both[1].key, 'nobody is moved along to the screen that comes back');
 });
 
-test('Gus only has your pointer until you move it, use it, or for a few seconds', () => {
-  let p = { x: 100, y: 100 },
-    t = 0,
-    used = false,
-    freed = 0;
-  const gus = thief({
-    at: () => ({ ...p }),
-    put: (x, y) => (p = { x, y }),
-    busy: () => used,
-    freed: () => freed++,
-    now: () => t,
+/* somebody who carries a pointer 60 times a second along a line that doesn't move. pull(ms) is what you add at each step */
+function carrying() {
+  const o = { p: { x: 100, y: 100 }, t: 0, used: false, freed: 0, tugs: [] };
+  o.gus = thief({
+    at: () => ({ ...o.p }),
+    put: (x, y) => (o.p = { x: Math.round(x), y: Math.round(y) }),
+    busy: () => o.used,
+    freed: () => o.freed++,
+    tug: x => o.tugs.push(x),
+    now: () => o.t,
   });
-  gus.carry(500, 500);
-  assert.equal(p.x, 100, 'nothing moves before he has it');
-  used = true;
-  assert.equal(gus.take(), false, 'not while you drag something');
-  used = false;
-  assert.equal(gus.take(), true);
-  gus.carry(110, 100);
-  p.x += 3; // the table shook
-  gus.carry(120, 100);
-  assert.deepEqual([p.x, freed], [120, 0]);
-  p.x += 60; // you want it back
-  gus.carry(130, 100);
-  gus.carry(140, 100);
-  assert.deepEqual([p.x, freed], [180, 1]);
-  assert.equal(gus.take(), true);
-  used = true;
-  gus.carry(150, 100);
-  assert.deepEqual([p.x, freed], [180, 2]);
-  used = false;
-  gus.take();
-  t = 5001;
-  gus.carry(150, 100);
-  assert.deepEqual([p.x, freed], [180, 3]);
+  o.go = (ms, pull = () => 0) => {
+    const from = o.t;
+    while (o.t - from < ms && !o.freed) {
+      o.t += 16;
+      o.p.x += pull(o.t - from);
+      o.gus.carry(500, 300);
+    }
+    return o.t - from;
+  };
+  return o;
+}
+test('Gus never takes your pointer while you use it, and lets go of it when you press a button', () => {
+  const o = carrying();
+  o.gus.carry(500, 500);
+  assert.equal(o.p.x, 100, 'nothing moves before he has it');
+  o.used = true;
+  assert.equal(o.gus.take(), false);
+  o.used = false;
+  assert.equal(o.gus.take(), true);
+  o.go(100);
+  assert.deepEqual([o.p, o.freed], [{ x: 500, y: 300 }, 0]);
+  o.used = true;
+  assert.equal(o.go(500), 16);
+  assert.equal(o.freed, 1);
+});
+test('a firm pull has the pointer back at once, a soft one a little later, and he never keeps it for long', () => {
+  const after = pull => {
+    const o = carrying();
+    o.gus.take();
+    o.go(320);
+    o.tugs = [];
+    const ms = o.go(9000, () => pull);
+    assert.equal(o.freed, 1);
+    return [ms, Math.max(...o.tugs)];
+  };
+  const [firm] = after(30),
+    [soft, came] = after(7),
+    [none] = after(0);
+  assert.ok(firm > 200 && firm < 700, `firm: ${firm} ms`);
+  assert.ok(soft > 1500 && soft < 2700, `soft: ${soft} ms`);
+  assert.ok(came > 40 && came < 170, `it comes your way: ${came} px`);
+  assert.ok(none < 6600);
+  const flick = carrying();
+  flick.gus.take();
+  flick.go(320);
+  assert.equal(
+    flick.go(900, t => (t < 20 ? 700 : 0)),
+    16,
+    'one big jerk',
+  );
+});
+test('pull a little and ease off, and he has it again. A table that shakes is no pull', () => {
+  const o = carrying();
+  o.gus.take();
+  o.go(320);
+  o.go(1000, t => (t < 200 ? 12 : 0));
+  assert.equal(o.freed, 0);
+  assert.ok(Math.max(...o.tugs) > 60);
+  assert.ok(Math.abs(o.p.x - 500) <= 2, 'back in his beak');
+  const shaky = carrying();
+  shaky.gus.take();
+  shaky.go(320);
+  assert.ok(shaky.go(9000, t => (t % 160 ? 0 : 3)) > 5000);
 });
