@@ -129,23 +129,23 @@ Give rarities by what the others have: the same thing is equally rare for all of
 
 ## Every place
 
-`npm run build` puts him into the player, the plugin and OpenCode. These need a hand:
+`npm run build` puts him into the player, the plugin, OpenCode and Claude Code. These need a hand:
 
-| Where                                                                                          | What                                                                            |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `tailor` in `mascots/<id>/art.js`                                                              | Where a hat, a scarf, a colour and a snack from another plugin go on him        |
-| `site/pages/<id>.html`                                                                         | His page, and his face in the menu of all the other pages                       |
-| `site/friends.js`, `friend.css`, `surprise.js`                                                 | The scene behind him, his colours, what the surprise button does                |
-| `site/together.js`, `site/pages/together.html`                                                 | Who he is, whom he likes, a button for his scene                                |
-| `site/card-<id>.png`                                                                           | The picture for shared links, 1200 by 630                                       |
-| `site/pet.mjs`, `site/emojis.js`, `site/sound-lab.js`                                          | The pet for ChatGPT, his emojis, the page for trying out sounds                 |
-| `mascots/<id>/gifs/`, `mascots/<id>/emojis/`                                                   | `python tools/gifs.py <id>` and `node tools/emojis.js <id>`                     |
-| `opencode/src/desktop.js`, `panel.js`, `terminal-panel.js`                                     | The lists of names                                                              |
-| `README.md`, `plugin/README.md`, `plugin/docs/DETAIL.md`, `opencode/README.md`, `docs/guides/` | A section with GIFs, and wherever all of them are named                         |
-| `plugin/src/lang/*.json`                                                                       | Everything he says and all his titles, in every language                        |
-| `docs/<language>/`, `plugin/docs/<language>/`                                                  | The same section, table row and note in every language ([how](CONTRIBUTING.md)) |
-| `CREDITS.md`, `NOTICE.md`, `plugin/NOTICE.md`, `opencode/NOTICE.md`                            | See above                                                                       |
-| `plugin/CHANGELOG.md`                                                                          | One line under Unreleased                                                       |
+| Where                                                                                                              | What                                                                            |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `tailor` in `mascots/<id>/art.js`                                                                                  | Where a hat, a scarf, a colour and a snack from another plugin go on him        |
+| `site/pages/<id>.html`                                                                                             | His page, and his face in the menu of all the other pages                       |
+| `site/friends.js`, `friend.css`, `surprise.js`                                                                     | The scene behind him, his colours, what the surprise button does                |
+| `site/together.js`, `site/pages/together.html`                                                                     | Who he is, whom he likes, a button for his scene                                |
+| `site/card-<id>.png`                                                                                               | The picture for shared links, 1200 by 630                                       |
+| `site/pet.mjs`, `site/emojis.js`, `site/sound-lab.js`                                                              | The pet for ChatGPT, his emojis, the page for trying out sounds                 |
+| `mascots/<id>/gifs/`, `mascots/<id>/emojis/`                                                                       | `python tools/gifs.py <id>` and `node tools/emojis.js <id>`                     |
+| `opencode/src/desktop.js`, `panel.js`, `terminal-panel.js`                                                         | The lists of names                                                              |
+| `README.md`, `plugin/README.md`, `plugin/docs/DETAIL.md`, `opencode/README.md`, `claude/README.md`, `docs/guides/` | A section with GIFs, and wherever all of them are named                         |
+| `plugin/src/lang/*.json`                                                                                           | Everything he says and all his titles, in every language                        |
+| `docs/<language>/`, `plugin/docs/<language>/`                                                                      | The same section, table row and note in every language ([how](CONTRIBUTING.md)) |
+| `CREDITS.md`, `NOTICE.md`, `plugin/NOTICE.md`, `opencode/NOTICE.md`, `claude/NOTICE.md`                            | See above                                                                       |
+| `plugin/CHANGELOG.md`                                                                                              | One line under Unreleased                                                       |
 
 If he stands for a place the mascots live in, the GIF in that place's guide shows him.
 
