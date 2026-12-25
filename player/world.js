@@ -440,7 +440,7 @@ export class World {
         on = !!near && !p.held && !at.down && !!this.control(x, y, true);
       if (at && !at.down && !p.silent && !p.air && Math.abs(far) < p.half + 36 && up > -8 && up < p.high + 34)
         p.nearTo = t + (at.touch ? 3000 : 400);
-      const close = !p.held && !p.silent && t < (p.nearTo || 0);
+      const close = !p.held && !p.silent && !this.settings.through && t < (p.nearTo || 0); // a button no click gets to is none
       if (on !== !!p.yields) p.root.classList.toggle('pxm-yield', (p.yields = on));
       if (close && !p.close) p.dotted = 0; // the button chooses its side anew
       if (close !== !!p.close) p.root.classList.toggle('pxm-near', (p.close = close));
