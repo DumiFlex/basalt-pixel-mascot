@@ -1,0 +1,46 @@
+name: desktop
+
+# Builds the desktop app for Windows and tries it there, with real windows and a real pointer. The installer, the zip and
+# pictures of the try-out are kept with the run. Nothing is published.
+
+on:
+  pull_request:
+    paths: [desktop/**, player/**, mascots/**, plugin/src/**, tools/mascots.mjs, .github/workflows/desktop.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - run: npm ci
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run dist
+        working-directory: desktop
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pixel-mascots-windows
+          path: desktop/dist/Pixel-Mascots-*
+          if-no-files-found: error
+      - run: node desktop/try/try.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
+      - run: node desktop/try/look.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try --now
+      - run: node desktop/try/look.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try/gentle --gentle
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: try-out
+          path: desktop/dist/try

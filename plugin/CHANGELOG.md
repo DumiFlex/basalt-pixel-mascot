@@ -1,8 +1,42 @@
 # What's new
 
-## 1.2.2
+## Unreleased
 
+- They speak your language: Chinese, Japanese, Spanish, French, German, Russian and Portuguese beside English. The panel, the settings, names, hints and speech bubbles follow the language of DeepSeek Harness, also when you change it while they are out. The page on **Plugins**, the README and the guides are translated too.
+- The settings have six tabs: Mascots, Places, Behaviour, Sound, Progress and App. Every setting is one click away, where you used to unfold one group after the other, and each is where you would look for it: opening everything and starting over are both under Progress, dressing for the season is under Mascots. Games, Cosy and Pranks, the kinds of outfits, and secrets and achievements look like tabs too, no longer like buttons.
+- New: Nook, our take on OpenCode. A small house on two legs, and somebody is home: everything he needs comes out through the window and goes back in. He has 28 secrets, plays the accordion in the band, and lets the others in, up on the roof, and now and then into the wrong room.
+- Nothing comes out of thin air anymore. Everybody takes out what they need, opens it, uses it and puts it away, each in their own way: Bruno's bird fetches it, Gus has it under his wing or has just stolen it, Moby had it in his mouth all along, Brick has a drawer and Nimbo a lot of fluff. Things keep their shape and size while they are held, books open, turn their pages and close without changing into another book, hands really touch what they use, and stripes stay on the hammer when it swings. Visitors climb up over the edge instead of appearing beside them.
+- In quiet hours everybody peeks over the edge in a way of their own. From Cobble you mostly see the hat, Moby comes up for air, Brick has to pull himself up, and Nook opens the roof and looks out.
+- They follow what the chat does. Thinking, using a tool, writing: they change over within a second or two, where they used to finish a whole round first and missed most of it. Tool calls that are over in a blink are seen too, somebody looks up when you send something, and winces when a tool fails.
+- You can switch all of them off without removing the plugin: **Show mascots**, the first setting. Nobody is drawn or heard then and nothing runs, also after a restart, and levels and finds stay. The switch is on the **Plugins** page too, under Pixel mascots, so you find it again. Sending the last one out does the same.
+- "Clicks go through them" is a button at the top of the panel now, beside the moon.
+- You hear them from the side they are on. If you don't like that, switch to the same sound in both ears: Settings, Sound. The volume is there too, and under the loudspeaker at the top of the panel.
+- When somebody heavy lands, everybody near it wobbles, hops or flies, wherever they stand. That needs no setting anymore. The one that is left only decides whether the window shakes too.
+- They are heard when they arrive, wherever sound is allowed from the start. Most browsers only allow it after your first click on the page.
+- Rest the pointer on something that lies around and it says what it is: its name, who brought it and what a click does. The same goes for snacks, coins and the ball.
+- Fixed: Gus, Moby, Brick and Nimbo walked on the spot while a chat was thinking. They really go up and down now.
+- Chats you are not in count as well. For each one that runs, one mascot works while the others are free, also on the page for a new chat. When it is done or needs you, they say which chat it is, and a click on that opens it.
+- They climb onto what DeepSeek Harness shows beside the chat. In the normal look that is one panel to stand on, with the Claude Style plugin each card is a place of its own, and whoever can hang does so below the last one. Switch it on or off under Settings, Places.
+- With Claude Style installed there is a second mascot on the message box. You are asked once whether to turn that one off, and there is a switch for it in the settings.
+- The Mascots page of the sidebar opens as wide as it needs, not over nearly half the window. Drag it and it remembers your width, while files and the terminal keep theirs.
+- The panel is tidier. The three dots sit in the middle of their button on every screen, and so do the moon and the loudspeaker. Buttons go down when you press them, sliders and times answer to the pointer, and the mascot on the stage gets up a little when you are about to tickle it.
+- In a narrow sidebar the mascots take a second row, they used to run off the side, and sliders get a line of their own. Headings look the same with and without the Claude Style plugin.
+- No two secrets of a mascot share the same hint anymore.
+- Fixed: Cobble ate a mushroom whatever crystal you gave him. He eats that crystal now, and Nimbo charges with the very cable he was given. Everybody else already ate the right thing.
+- Fixed: with sounds switched off you still heard a little hop whenever a mascot jumped, for example back onto the message box after you dropped it beside it. Off is silent now.
+- Fixed: in quiet mode moving the volume still played a sample, and what was sounding when you switched quiet mode on or went to another tab went on for a moment. Quiet is silent now.
+- Putting Rollo under an edge is easier: drop him on it, a little above or a little below, and he hangs there.
+- Fixed: a chat that finished or failed while a mascot was in the air got no reaction.
 - Fixed: everybody froze when the browser no longer said how the screen is scaled, seen in Firefox. And a mistake in one mascot can't stop the others anymore: it leaves off what it was doing and carries on.
+- Fixed: with everybody sent away, the small window closed at every click in the settings. It stays open now, so you can bring them back.
+- Fixed: buttons beside each other in the settings moved a little when you picked one.
+- Everything you can press in the small window shows it when you point at it, also what is chosen already, switches and links. The words sit in the middle of their buttons.
+- Fixed: the bricks of Brick's chimney costume jumped about whenever he breathed. They hold still now, like the icicles above them, and so do the patterns of his and Nimbo's other costumes.
+- No more footsteps. Nobody hears a mascot walk, run or carry something anymore, on the ground or on the roof. You only hear feet when they belong to a gag, somebody sneaking up on somebody for example. A mascot of your own keeps the step sounds you gave it, and gets none by itself.
+- Music no longer stops midway. A tune goes on until the scene is over, however wide your screen is, also when others make a noise or you type in between.
+- Fixed: with "Clicks go through them" on, the three dots still came up beside a mascot, though no click could reach them. They stay away now, and you open the panel from Plugins.
+- Other plugins can join in: they bring outfits, colours, snacks, tricks, animations and whole mascots, places to stand on, and news the mascots react to. A badge says which plugin a thing is from, and each plugin has a switch under Settings, Mascots. Hardware Monitor, Comfy Chat and Clean Paste are the first. How it works for your own plugin: [Mascots in your own DSH plugin](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/other-plugins.md).
+- Fixed: with another flame colour, the glow in Cobble's cracks and gem kept a little of the old one.
 
 ## 1.2.1
 

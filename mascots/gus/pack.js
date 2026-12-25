@@ -6,18 +6,19 @@ const SOLO = { feather: (f, o) => { const l = kit.layer(); kit.feather(l, 36, 25
 const KIDS = ['yellow', 'grey', 'gold', 'pink', 'blue'];
 Object.assign(own, {
   about: 'A goose. He knows what he did', inspiredBy: 'Desktop Goose and Untitled Goose Game', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 38, h: 36, over: 8, reach: 30 }, turn: 'flip', faces: -1,
-  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f, o) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f, o) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, undo: true, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
   gaze: { speed: 9, patience: 12 }, // how it looks at the pointer, see player/gaze.js
   peeks: .26, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
-    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], moment: ['jump', 'drink', 'preen', 'yawn', 'flap', 'butterfly', 'puddle', 'sneeze', 'honk', 'nest', 'ball', 'oneleg', 'gum', 'loud', 'selfie'],
-    thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'dig'], subagents: ['scribe', 'pace', 'loud'], calling: ['honk'], thanks: ['proud'], compacting: ['load', 'nest'],
+    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], over: ['over'], moment: ['jump', 'drink', 'preen', 'yawn', 'flap', 'butterfly', 'puddle', 'sneeze', 'honk', 'nest', 'ball', 'oneleg', 'gum', 'loud', 'selfie'],
+    thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'dig', 'mend'], subagents: ['scribe', 'pace', 'loud'], calling: ['honk'], thanks: ['proud'], compacting: ['load', 'nest'],
     waiting: ['honk', 'loud', 'wave', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'sulk'], asleep: ['sleep', 'oneleg'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ruffle'], tickle: ['ruffle', 'snap'],
     hungry: ['hungry', 'tummy', 'wilt', 'beg'], full: ['full'], kick: ['flap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['honk', 'wave', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
     music: ['croon'], ready: ['mic-wait'], early: ['early'], mic: ['mic'], micdrop: ['micdrop'], scared: ['scared'], snatch: ['snatch'], gobble: ['gobble'], burn: ['burn'], slip: ['slip'], sing: ['sing'], faint: ['ko'], revive: ['getup'], shout: ['honk'], snubbed: ['sulk'], leap: ['leap'], party: ['cheer'], hero: ['hero'], takeoff: ['takeoff'], touchdown: ['touchdown'],
   },
   cheats: true, plugs: { id: 'loud', x: 41, y: 14, hits: 30, out: 59 },
   glide: [44, 60],
+  pace: { id: 'pace', speed: ANIM.pace.speed },
   moves: Object.fromEntries([['walk'], ['run'], ['flee', { hidden: true }], ['chase', { hidden: true }], ['carry'], ['sneak'], ['fly', { level: 2 }], ['glide', { hidden: true }], ['mine', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   foods: [{ id: 'bread', name: 'Bread', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'fish', name: 'Fish', eat: 'eat-fish', rarity: 'common' }].map(f => ({ ...f, skip: true })),
   things: [
@@ -54,7 +55,7 @@ Object.assign(own, {
     { id: 'mirror', name: 'What he sees in the mirror', hint: 'He is very sure of himself' }, { id: 'ballet', name: 'Swan for a day', hint: 'He has always wanted to dance' }, { id: 'wingman', name: 'Talk to me, goose', hint: 'He has a need for speed' }, { id: 'sling', name: 'Launched at the pigs', hint: 'They took the eggs' },
     { id: 'reeds', name: 'It is laughing at you', hint: 'Something hides in the reeds' }, { id: 'golden', name: 'The golden egg', hint: 'An old story, and he is in it', play: SCENES.clutch }, { id: 'migrate', name: 'Wrong flock', hint: 'Every autumn they fly past', play: SCENES.migrate }, { id: 'choir', name: 'The choir', hint: 'They have been practising', play: SCENES.choir },
     { id: 'feather', name: 'A feather for you', hint: 'Catch it before it lands', play: SCENES.feather, byHand: true }, { id: 'wall', name: 'Goose meets wall', hint: 'Throw him at the side of the window, hard', on: 'wall', play: SCENES.wall }, { id: 'space', name: 'Higher than geese go', hint: 'Throw him straight up, out of sight', on: 'space', play: SCENES.space },
-    { id: 'flake', name: 'First snow', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'snowgoose', name: 'A friend made of snow', hint: 'He needs something warm to wear', wear: SNOWY },
+    { id: 'flake', name: 'First snow', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'snowgoose', name: 'A friend made of snow', hint: 'Dress him for a whole day in the snow', wear: SNOWY },
   ],
   achievements: [
     { id: 'honk-25', name: 'Honk', how: 'Hear him honk 25 times', when: { count: 'anim:honk', of: 25 } }, { id: 'shoes-5', name: 'Shoe collection', how: 'Give him 5 shoes', when: { count: 'item:shoe', of: 5 } }, { id: 'eggs-5', name: 'Mother goose', how: 'Hatch 5 eggs', when: { count: 'item:egg', of: 5 } }, { id: 'keys-5', name: 'Where are my keys', how: 'Let him bury your key 5 times', when: { count: 'item:key', of: 5 } },

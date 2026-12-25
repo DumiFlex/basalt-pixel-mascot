@@ -67,7 +67,7 @@ export class Visitor {
     if (!this.world.settings.bubbles || this.leaving) return;
     const b = (this.bubble = el('div', 'pxm-say', this.world.layer));
     b.setAttribute('role', 'status');
-    b.textContent = text;
+    b.textContent = this.world.line(text);
     setTimeout(() => {
       if (this.bubble === b) this.hush();
     }, ms);
@@ -81,8 +81,7 @@ export class Visitor {
   }
   /* ---- coming and going, by the side. Where the ground ends in the middle of the page it jumps ---- */
   ledge(side) {
-    const s = this.ground;
-    return s.key !== 'floor' && (side > 0 ? s.x1 < this.world.layer.clientWidth - 12 : s.x0 > 12);
+    return this.world.ledge(this.ground, side);
   }
   /* all of it out of sight, with whatever it wears or holds */
   past(side) {
@@ -138,7 +137,7 @@ export class Visitor {
     this.hush();
     const s = this.ground;
     if (s && !this.world.still) {
-      side = this.side || side || (this.x - s.x0 < s.x1 - this.x ? -1 : 1);
+      side = this.side || side || this.world.nearer(s, this.x);
       if (!this.side && this.ledge(side)) {
         await this.walk(side > 0 ? s.x1 - this.half : s.x0 + this.half);
         if (this.ground) await this.leap(side, true);

@@ -4,7 +4,7 @@
      several      `play` gets everybody else as guests, not one of them
      mood         what it does to how they get along: more than 0 brings them together
    Nothing here knows who is who. What a scene needs from a mascot is in its pack, and props are drawn here. */
-import { clamp, one, pieces, putOn, isOn } from './rules.js';
+import { clamp, isOn, one, pieces, putOn } from './rules.js';
 import { crisp, ease, hill, lerp, now, row } from './util.js';
 import { paint } from './animator.js';
 import { BALL, BALL_SIZE } from './things.js';
@@ -230,6 +230,9 @@ export const note = (s, p) =>
 /* ---- hats ----
    What somebody has on his head as a thing of its own: what differs between a drawing with it and one without. */
 export const headOf = p => pieces(p.wears).find(x => p.pack.slots?.head?.includes(x)) || (p.pack.bald ? p.pack.wear[0].id : null);
+/* the hats it could have been given for a scene: its own, not what another plugin brought */
+export const hatsOf = p =>
+  (p.pack.slots?.head || []).filter(x => !x.includes(':') && x !== p.pack.bald && x !== p.pack.wear[0].id);
 export const single = p => !p.pack.slots?.full?.includes(p.wears) || p.wears === p.pack.wear[0].id;
 export const without = (p, wears) => {
   const hat = headOf({ pack: p.pack, wears }),
@@ -283,7 +286,7 @@ export const hatPic = (p, on, off) => {
 export const facing = p => (p.pack.turn === 'flip' ? p.dir * p.pack.faces : 1);
 /* where a hat sits on him: where one of his own does */
 export const crown = p => {
-  const id = p.pack.slots?.head?.find(x => x !== p.pack.bald && x !== p.pack.wear[0].id),
+  const id = hatsOf(p)[0],
     bare = p.pack.bald || p.pack.wear[0].id,
     h = id && hatPic(p, id, bare);
   return h ? { x: h.dx, y: h.dy } : { x: 0, y: p.pack.body.h };
@@ -638,7 +641,7 @@ export const PLAYS = {
   /* takes the hat off somebody's head and wears it himself */
   hat: {
     lead: p => !!p.pack.pranks?.hat,
-    with: p => !!p.pack.slots?.head,
+    with: p => !!hatsOf(p).length,
     mood: -2,
     play: async (s, q) => {
       const p = s.pet,
@@ -647,7 +650,7 @@ export const PLAYS = {
       if (!g) return;
       /* somebody without a hat has just got a new one */
       let on = q.wears;
-      if (!single(q) || !headOf(q)) on = one(q.pack.slots.head.filter(x => x !== q.pack.bald && x !== q.pack.wear[0].id));
+      if (!single(q) || !headOf(q)) on = one(hatsOf(q));
       const bare = without(q, on),
         hat = hatPic(q, on, bare);
       if (!hat) return;
@@ -750,8 +753,8 @@ export const PLAYS = {
       });
       await s.walk(from, 'run');
       p.dir = -side;
-      const it = s.prop(picture, x0, y0 - 90 * u, 'pxm-front');
-      await s.carry(420, t => it.at(x0, y0 - 90 * u * (1 - t * t)));
+      const it = s.prop(picture, x0, y0, 'pxm-front');
+      await it.up(380);
       const enjoys = g.do(async x => {
         if (!own) {
           await x.act('tap', { rate: 1.3 });
@@ -980,7 +983,7 @@ export const PLAYS = {
       }
       p.loop(p.pick('party'));
       await s.wait(own ? 1500 : 2600);
-      if (own) left.away(0);
+      if (own) await left.down(260);
       else it.away();
       s.burst(
         p.x + d * (own ? p.lays : p.reach * 0.75),
@@ -1151,6 +1154,7 @@ export const PLAYS = {
       const kid = s.little({ x: s.inside((line + spot) / 2) });
       kid.rise();
       const ball = s.prop({ w: BALL_SIZE, h: BALL_SIZE, px: BALL }, spot, y, 'pxm-front');
+      ball.up();
       ball.el.style.transformOrigin = '50% 50%';
       const bird = referee(s),
         cheat = cheater(team.slice(0, 3), s);
@@ -1293,7 +1297,7 @@ export const PLAYS = {
           x.loop(x.idle());
         });
       }
-      ball.away();
+      ball.down();
       const won = goals * 2 >= Math.min(3, team.length);
       if (kid.alive) kid.hop();
       await s.all(all.map(q => tell(q, x => x.act((q === keeper) !== won ? 'party' : 'failed'))));
@@ -1756,7 +1760,10 @@ export const PLAYS = {
       );
       const bite = async (x, h) => {
         await x.wait(250);
-        h.prop.away(120);
+        /* up to the mouth with it, and in */
+        const [hx, hy] = [mid + (h.prop === halves[1].prop ? 1 : -1) * (w / 2 + 3) * u, s.ground.y];
+        await x.over(200, t => h.prop.at(lerp(hx, x.x + x.dir * x.half * 0.8, ease(t)), lerp(hy, x.y - x.high * 0.35, ease(t))));
+        h.prop.away(0);
         for (let i = 0; i < 6; i++) {
           s.bit(x.x + x.dir * x.half * 0.8, x.y - x.high * 0.4, {
             color: one(thing.px.filter(Boolean)),
@@ -1817,9 +1824,10 @@ export const PLAYS = {
         [g] = s.invite(true, q);
       if (!g) return;
       const side = p.x < q.x ? -1 : 1;
+      let music;
       if (s.world.together.tie(p.id, q.id) === 'rivals') {
         s.mute([p, q]); // not a word
-        s.music('showdown');
+        music = s.music('showdown', { loop: true }); // they may be far apart
       }
       if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
       g.do(x => x.loop(x.idle()));
@@ -1834,6 +1842,7 @@ export const PLAYS = {
       await s.wait(1100);
       const sulk = x => x.act(has(x, 'snubbed') ? 'snubbed' : 'waiting', { rate: 1.2 });
       await s.all([s._(sulk(p)), g.do(sulk)]);
+      music?.stop();
       g.do(x => x.walk(x.x - side * rnd(50, 110) * s.u));
       await s.walk(p.x + side * rnd(60, 130) * s.u);
     },

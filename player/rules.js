@@ -8,6 +8,7 @@ export const MAX_THINGS = 8,
   MAX_SNACKS = 99;
 
 export const DEFAULTS = {
+  on: true, // off: nobody is drawn or heard, and nothing runs
   pets: [],
   muted: [],
   places: [],
@@ -34,7 +35,13 @@ export const DEFAULTS = {
   season: true,
   sound: false,
   volume: 5,
+  ears: 'stereo', // from the side they are on, or 'single': the same in both ears
+  without: [], // the plugins whose things are left out, see addons.js
+  rival: '', // another plugin's mascot: '' not asked yet, 'keep' both, else what it was before we switched it off
 };
+/* What another plugin brought is called `plugin:thing`. While that plugin isn't there it stays in what is saved, so everything is
+   as it was when it comes back */
+export const isForeign = x => typeof x === 'string' && /^[a-z][a-z0-9-]{0,30}:[a-z][a-z0-9-]{0,30}$/.test(x);
 export const CHOICES = {
   size: ['small', 'compact', 'medium', 'large', 'huge'],
   wander: ['none', 'little', 'some', 'lots'],
@@ -44,8 +51,9 @@ export const CHOICES = {
   sleep: [1, 5, 15, 0],
   quiet: ['off', 'calm', 'peek', 'hidden'],
   panel: ['side', 'window'],
+  ears: ['stereo', 'single'],
 };
-const SWITCHES = ['bubbles', 'quietTyping', 'eyes', 'through', 'shake', 'snacks', 'hunger', 'season', 'unlocked', 'sound'];
+const SWITCHES = ['on', 'bubbles', 'quietTyping', 'eyes', 'through', 'shake', 'snacks', 'hunger', 'season', 'unlocked', 'sound'];
 
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 export const one = list => list[Math.floor(Math.random() * list.length)];
@@ -73,6 +81,7 @@ export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
   if (Number.isFinite(s.things)) out.things = clamp(Math.round(s.things), 0, MAX_THINGS);
   if (Number.isFinite(s.helpers)) out.helpers = clamp(Math.round(s.helpers), 0, MAX_HELPERS);
   if (Number.isFinite(s.volume)) out.volume = clamp(Math.round(s.volume), 0, MAX_VOLUME);
+  if (typeof s.rival === 'string' && /^[a-z]{0,20}$/.test(s.rival)) out.rival = s.rival;
   for (const k of ['quietFrom', 'quietTo']) if (isTime(s[k])) out[k] = s[k];
   /* those that are not known are kept, at the end: a custom mascot is still being read when the page opens */
   if (Array.isArray(s.pets))
@@ -83,13 +92,16 @@ export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
   /* secrets that don't play by themselves any more, 'mascot:secret' */
   if (Array.isArray(s.muted))
     out.muted = [...new Set(s.muted)].filter(k => typeof k === 'string' && /^[\w-]{1,40}:[\w-]{1,40}$/.test(k)).slice(0, 2000);
-  /* a place that is new since these were saved starts as this host has it */
-  const saved = only(s.places, places),
+  if (Array.isArray(s.without)) out.without = [...new Set(s.without)].filter(x => typeof x === 'string' && isId(x)).slice(0, 40);
+  /* a place that is new since these were saved starts as this host has it, and one that isn't there right now keeps its place */
+  const absent = l => (Array.isArray(l) ? [...new Set(l)].filter(x => isForeign(x) && !places.includes(x)).slice(0, 60) : []),
+    saved = only(s.places, places),
     later = places.filter(
       p => (Array.isArray(s.knows) ? !s.knows.includes(p) : fresh.includes(p)) && defaults.places?.includes(p),
     );
   if (saved.length) out.places = only([...saved, ...later], places);
-  out.knows = places;
+  out.places = [...only(out.places, places), ...absent(s.places)];
+  out.knows = [...places, ...absent(s.knows)];
   return out;
 }
 
@@ -270,6 +282,12 @@ export function fits(pack, wear) {
   const at = l.map(x => slotOf(pack, x));
   return !l.includes(pack.wear[0].id) && at.every((n, i) => n >= 0 && (!i || n > at[i - 1]));
 }
+/* the same for what is saved, where something of a plugin that isn't there right now may be among it */
+const fitsLater = (pack, wear) => {
+  const l = pieces(wear),
+    here = l.filter(x => !isForeign(x) || pack.wear.some(w => w.id === x));
+  return l.length <= SLOTS.length && (!here.length || fits(pack, here.join('+')));
+};
 /* what it wears after you picked one more piece, or picked one it already had on */
 export function putOn(pack, now, id) {
   const bare = pack.wear[0].id,
@@ -295,7 +313,10 @@ export function wearing(pack, own, settings, now = new Date()) {
       const x = pack.wear.find(w => w.id === id);
       return !!x && (x === auto || bought('wear', x, own, settings));
     };
-  if (own.wear && fits(pack, own.wear) && pieces(own.wear).every(open)) return own.wear;
+  /* something of a plugin that isn't there right now: the rest of it stays on */
+  const here = own.wear && pieces(own.wear).filter(x => !isForeign(x) || pack.wear.some(w => w.id === x));
+  if (here && !here.length) return pack.wear[0].id;
+  if (here && fits(pack, here.join('+')) && here.every(open)) return here.join('+');
   const since = own.bare ? (now - new Date(`${own.bare}T00:00`)) / 864e5 : BARE_DAYS;
   return (since < BARE_DAYS ? pack.wear[0] : auto || pack.wear[0]).id;
 }
@@ -339,7 +360,7 @@ export const BOND = 12,
   RIVALS = -5;
 export const pair = (a, b) => [a, b].sort().join('|');
 /* those who already had something to settle before they met you */
-export const BORN = { 'brick|nimbo': -6 };
+export const BORN = { 'brick|nimbo': -6, 'brick|nook': 4, 'nimbo|nook': 2 };
 export const bondOf = (save, k) => save.bonds[k] ?? BORN[k] ?? 0;
 const bonds = raw => {
   const out = {};
@@ -379,11 +400,19 @@ export function cleanSave(raw, packs) {
     out.pets[p.id] = {
       name: text(q.name, 24),
       xp: count(q.xp),
-      wear: q.wear && fits(p, q.wear) ? q.wear : '',
-      colour: p.colours.some(c => c.id === q.colour) ? q.colour : '',
-      snacks: Object.fromEntries(
-        p.foods.map((f, i) => [f.id, q.snacks ? Math.min(MAX_SNACKS, count(q.snacks[f.id])) : i === 0 ? 3 : 0]),
-      ),
+      wear: q.wear && fitsLater(p, q.wear) ? q.wear : '',
+      colour: p.colours.some(c => c.id === q.colour) || isForeign(q.colour) ? q.colour : '',
+      snacks: {
+        ...Object.fromEntries(
+          Object.entries(q.snacks || {})
+            .filter(([k, v]) => isForeign(k) && count(v) > 0)
+            .slice(0, 100)
+            .map(([k, v]) => [k, Math.min(MAX_SNACKS, count(v))]),
+        ),
+        ...Object.fromEntries(
+          p.foods.map((f, i) => [f.id, q.snacks ? Math.min(MAX_SNACKS, count(q.snacks[f.id])) : i === 0 ? 3 : 0]),
+        ),
+      },
       empty: Math.min(HUNGRY, count(q.empty)),
       place: text(q.place, 24),
       at: Number.isFinite(q.at) ? clamp(q.at, 0, 1) : null,
@@ -406,7 +435,7 @@ export function cleanSave(raw, packs) {
     const own = out.pets[p.id],
       all = Object.fromEntries(KINDS.flatMap(k => p[k].map(x => [keyOf(k, x.id), x])));
     own.bought = q.bought
-      ? paid(q.bought, k => k in all)
+      ? paid(q.bought, k => k in all || isForeign(k.slice(k.indexOf(':') + 1)))
       : Object.fromEntries(
           Object.entries(all)
             .filter(([, x]) => priceOf(x) && levelOf(own.xp) >= (x.level || RARITY[rarityOf(x)].from))

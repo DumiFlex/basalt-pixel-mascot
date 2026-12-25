@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # Also fails when a built file (dist/, plugin/client.js …) wasn't rebuilt.
+      - run: npm test
+      # main is the website: browsers must notice that its files are new.
+      - if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          git fetch -q --depth=1 origin main
+          node tools/stamp.mjs --check FETCH_HEAD

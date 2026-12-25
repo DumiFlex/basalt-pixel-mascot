@@ -1,9 +1,9 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint, putOn } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=128';
-import { tabs } from './tabs.js?v=128';
-import { sameLevel, sounds } from './sounds.js?v=128';
-import { TOGETHER } from './friends.js?v=128';
+import { portrait } from './wardrobe.js?v=129';
+import { tabs } from './tabs.js?v=129';
+import { sameLevel, sounds } from './sounds.js?v=129';
+import { TOGETHER } from './friends.js?v=129';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -57,7 +57,7 @@ const mascots = createMascots({
   ],
   quakes: () => stage,
   t: (key, v = {}) =>
-    ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', open: v.name })[key] ||
+    ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, open: v.name })[key] ||
     '',
 });
 if (mascots.settings.size !== size) mascots.set({ size });
@@ -121,6 +121,7 @@ const here = () => world.pets.filter(p => !p.gone),
         ['Juggle a hat', 'hatjet'],
         ['Say good morning', 'morning'],
         ['Stand in the way', 'block'],
+        ['Drop in on Nook', 'housecall'],
         ['Pull the plug', 'unplug'],
         ['Rain on somebody', 'soak'],
         ['Give a small shock', 'shock'],
@@ -161,6 +162,7 @@ const LEADS = {
   unplug: 'brick',
   soak: 'nimbo',
   shock: 'nimbo',
+  housecall: 'nook',
 };
 async function start(id, secret) {
   const lead = LEADS[id],
@@ -219,6 +221,7 @@ const WHO = {
     moby: ['moby.html', 'A small whale who has swallowed most of what you lost. He sings.'],
     brick: ['brick.html', 'Our take on Claude: a block of clay. He was here first.'],
     nimbo: ['nimbo.html', 'Our take on ChatGPT: a cloud with a face on a screen. He was here first, too.'],
+    nook: ['nook.html', 'Our take on OpenCode: a small house, and somebody is home. The others keep dropping in.'],
   },
   TIES = [
     ['Gus chases people', 'Rollo turns invisible, Cobble stomps, and Bruno does not move at all.', 'chase'],
@@ -253,6 +256,11 @@ const WHO = {
     ['Moby lets the fish go', 'Somebody sat there all day for it. They get a shell instead.', 'setfree'],
     ['Moby is up early', 'He has a foghorn, and he wishes everybody a good morning.', 'morning'],
     ['Moby juggles hats', 'Up it goes on his fountain, with everybody watching but its owner.', 'hatjet'],
+    [
+      'Nook is always open',
+      'Somebody hops in through the window. It gets loud in there, and then they come out again.',
+      'housecall',
+    ],
     ['The boulder is loose', 'They run, jump over it, or get knocked flat.', 'boulder', true],
   ];
 const movers = [];
@@ -267,7 +275,7 @@ $('faces').append(
   make(
     'a',
     { href: 'make.html' },
-    make('img', { src: 'site/morel.svg?v=128', alt: '' }),
+    make('img', { src: 'site/morel.svg?v=129', alt: '' }),
     make('h3', { textContent: 'Yours' }),
     make('p', { textContent: 'Draw a few pictures, and it lives here with the others.' }),
   ),

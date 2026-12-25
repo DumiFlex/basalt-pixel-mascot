@@ -1,0 +1,76 @@
+name: desktop-release
+
+# Puts the desktop app for Windows on GitHub. When main holds a version in desktop/package.json that isn't out yet, this
+# builds it, tries it on a real Windows like desktop.yml does, and makes the release desktop-v<version> with the notes from
+# desktop/CHANGELOG.md. A version that is out already is left alone. The plugin's releases (npm.yml) stay the "latest" ones.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  look:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.look.outputs.version }}
+      new: ${{ steps.look.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(jq -r .version desktop/package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "desktop-v$version" > /dev/null 2> error.txt; then
+            echo "The desktop app $version is out already." >> "$GITHUB_STEP_SUMMARY"
+          else
+            grep -q "release not found" error.txt || { cat error.txt; exit 1; }
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  windows:
+    needs: look
+    if: needs.look.outputs.new == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.look.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: The notes for this version
+        run: |
+          awk -v v="$VERSION" '/^## /{on=($2==v);next} on' desktop/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "::error::desktop/CHANGELOG.md has no notes under ## $VERSION."; exit 1; }
+      - run: npm ci
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run dist
+        working-directory: desktop
+      - run: node desktop/try/try.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "desktop-v$VERSION" "desktop/dist/Pixel-Mascots-Setup-$VERSION.exe" "desktop/dist/Pixel-Mascots-$VERSION-x64.zip" \
+            --target "$GITHUB_SHA" --title "Desktop app for Windows $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest=false

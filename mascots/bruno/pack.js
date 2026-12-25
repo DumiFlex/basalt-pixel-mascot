@@ -10,11 +10,11 @@ const SOLO = {
 };
 Object.assign(own, {
   about: 'A capybara, and the bird that lives on him', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 50, h: 38, over: 12, reach: 34 }, turn: 'flip', faces: -1,
-  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f, o) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f, o) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, undo: true, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
   gaze: { speed: 2.4, patience: 24 }, // how it looks at the pointer, see player/gaze.js
   peeks: .22, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
-    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], moment: ['jump', 'preen', 'yawn', 'scratch', 'chirp', 'butterfly', 'stalk', 'bath', 'soak', 'sneeze', 'ball', 'warmup', 'spa', 'hiccup', 'leaf'],
+    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], over: ['over'], moment: ['jump', 'preen', 'yawn', 'scratch', 'chirp', 'butterfly', 'stalk', 'bath', 'soak', 'sneeze', 'ball', 'warmup', 'spa', 'hiccup', 'leaf'],
     thinking: ['think', 'ponder', 'chew'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'sniff', 'dig'], subagents: ['scribe', 'sniff', 'work'], calling: ['hey'], thanks: ['proud'], compacting: ['load', 'warmup'],
     waiting: ['hey', 'wave', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['faint', 'dizzy', 'sulk', 'oops'], asleep: ['sleep', 'bathnap'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'peck'], tickle: ['giggle', 'sit'],
     hungry: ['hungry', 'tummy', 'wilt', 'tempted', 'bowl'], full: ['full'], kick: ['stretch'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['nuzzle', 'wave', 'hearts', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
@@ -50,7 +50,7 @@ Object.assign(own, {
     { id: 'zen', name: 'Enlightened', hint: 'He has let go of everything' }, { id: 'wig', name: 'Slow motion at the beach', hint: 'He is on duty today' }, { id: 'duel', name: 'High noon', hint: 'This pond is not big enough for both' }, { id: 'sub', name: 'Dive, dive, dive', hint: 'He goes below' },
     { id: 'yuzus', name: 'The tower of yuzus', hint: 'The bird has a plan and he holds still' }, { id: 'flock', name: 'Popular', hint: 'The bird told its friends', play: SCENES.flock }, { id: 'flood', name: 'High water', hint: 'He does not mind at all', play: SCENES.flood }, { id: 'rain', name: 'One in a hundred', hint: 'It rains fruit. Catch the golden one', play: SCENES.rain, byHand: true },
     { id: 'wall', name: 'Made friends with the wall', hint: 'Throw him at the side of the window, hard', on: 'wall', play: SCENES.wall }, { id: 'space', name: 'Did not come back alone', hint: 'Throw him straight up, out of sight', on: 'space', play: SCENES.space },
-    { id: 'flake', name: 'A snowflake on his nose', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'snowcap', name: 'Snowed in', hint: 'He needs something warm to wear', wear: SNOWY },
+    { id: 'flake', name: 'A snowflake on his nose', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'snowcap', name: 'Snowed in', hint: 'Dress him for a whole day in the snow', wear: SNOWY },
   ],
   achievements: [
     { id: 'baths-10', name: 'Squeaky clean', how: 'Run him 10 baths', when: { count: 'item:bucket', of: 10 } }, { id: 'tea-10', name: 'Tea time', how: 'Give him 10 bowls of tea', when: { count: 'item:tea', of: 10 } }, { id: 'pups-5', name: 'Room for one more', how: 'Open 5 baskets', when: { count: 'item:basket', of: 5 } }, { id: 'sit-5', name: 'End of discussion', how: 'Make him sit down 5 times', when: { count: 'anim:sit', of: 5 } },

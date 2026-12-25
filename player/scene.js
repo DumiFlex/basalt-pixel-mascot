@@ -153,14 +153,15 @@ export class Scene {
     if (!w.settings.bubbles) return;
     const e = el('div', 'pxm-extra pxm-say pxm-tail', w.layer);
     e.setAttribute('role', 'status');
-    e.textContent = text;
+    e.textContent = w.line(text);
     e.style.setProperty('--far', '7px');
     this.parts.add(e);
     this.tick(() => {
       const wide = e.offsetWidth,
-        x = clamp(who.x - wide / 2, 6, Math.max(6, w.layer.clientWidth - wide - 6));
+        v = w.view(who.x, who.y),
+        x = clamp(who.x - wide / 2, v.x0 + 6, Math.max(v.x0, v.x1 - wide - 12) + 6);
       e.style.setProperty('--at', `${clamp(who.x - x, 14, wide - 14)}px`);
-      e.style.transform = `translate(${Math.round(x)}px,${Math.round(Math.max(6, who.y - e.offsetHeight - 8))}px)`;
+      e.style.transform = `translate(${Math.round(x)}px,${Math.round(Math.max(v.y0 + 6, who.y - e.offsetHeight - 8))}px)`;
       return e.isConnected;
     });
     this.wait(ms).then(() => this.drop(e, 200));
@@ -238,7 +239,7 @@ export class Scene {
             d = Math.sign(this.eyes() - p.x);
           if (d) p.dir = d;
           if (text) {
-            this.says(p, text.replace('$', who.name), 1500, { loud: 0.35 });
+            this.says(p, this.world.line(text).replace('$', who.name), 1500, { loud: 0.35 });
           }
           await p.play(play, { rate: clamp(P.total(play) / P.fps(play) / 2.2, 1, 1.9) });
           p.loop(p.pick('quiet'));
@@ -371,7 +372,7 @@ export class Scene {
     e.classList.add(thief ? 'pxm-top' : 'pxm-among');
     top[behind ? 'before' : 'after'](e);
   }
-  /* a still picture of the pack's: a pipe, a cookie on the ground. Returns { el, at(x, y), away() } with x, y its bottom middle.
+  /* a still picture of the pack's: a pipe, a cookie on the ground. Returns { el, at(x, y), up(), down(), away() } with x, y its bottom middle.
      of: the mascot it belongs to, or several, see among(). cell: how large one of its pixels is, when that isn't the usual */
   prop(pic, x, y, cls = '', { of, behind, cell } = {}) {
     const c = el('canvas', 'pxm-extra ' + cls, this.world.layer),
@@ -380,7 +381,9 @@ export class Scene {
     if (of) this.among(c, of, behind);
     c.style.width = pic.w * k + 'px';
     this.parts.add(c);
+    let last = [x, y];
     const at = (a, b, low = 0, turn = 0, size = 1) => {
+      last = [a, b];
       c.style.transform =
         `translate(${crisp(a - (pic.w * k) / 2)}px,${crisp(b - pic.h * k + low)}px)` +
         (turn || size !== 1 ? ` rotate(${turn}rad) scale(${size})` : '');
@@ -388,7 +391,17 @@ export class Scene {
       c.style.clipPath = low ? `inset(0 0 ${low}px)` : '';
     };
     at(x, y);
-    return { el: c, at, h: pic.h * k, away: (ms = 200) => this.drop(c, ms) };
+    const h = pic.h * k,
+      away = (ms = 200) => this.drop(c, ms);
+    return {
+      el: c,
+      at,
+      h,
+      away,
+      /* a thing that lies on the ground comes up from behind its edge, and goes down there again */
+      up: (ms = 320) => this.carry(ms, t => at(...last, h * (1 - ease(t)))),
+      down: (ms = 320) => this.carry(ms, t => at(...last, h * ease(t))).then(() => away(0)),
+    };
   }
   /* a plain rectangle with a style of its own */
   box(x, y, w, h, css) {

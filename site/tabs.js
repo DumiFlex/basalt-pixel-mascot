@@ -1,5 +1,5 @@
 /* Tabs for what is under the stage, so that it stays in view while you try things.
-   list: [{ name, body }]; `body` is an element. Returns count(name, text), which puts a number on a tab. */
+   list: [{ name, body }]; `body` is an element. Returns now(), open(name), and count(name, text), which puts a number on a tab. */
 const make = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
   e.append(...kids);
@@ -42,6 +42,7 @@ export function tabs(box, list, start = list[0].name) {
   show(all.find(x => x.name === start) || all[0]);
   return {
     now: () => all.find(x => !x.body.hidden).name,
+    open: name => show(all.find(x => x.name === name), true),
     count: (name, text) => (all.find(x => x.name === name).note.textContent = text),
   };
 }

@@ -10,6 +10,7 @@ import { Pet } from './pet.js';
 import { Scene } from './scene.js';
 import { Crew } from './little.js';
 import { Ball, Things } from './things.js';
+import { Tag } from './tag.js';
 import { Together } from './together.js';
 import { Sounds } from './sound.js';
 import { Odds } from './odds.js';
@@ -34,7 +35,13 @@ export class World {
        hang   they hang under it instead of standing on it
        high   only those who fly get there on their own, the others when you put them there
        at     where the edge is, in window pixels, when it isn't the top (or with hang the bottom) of the element
-     'floor' and 'ceiling' are the edges of the layer, unless their place finds elements of its own. */
+       of     { x0, x1 } of the whole thing the edge belongs to, in window pixels, when something lies over a part of it: what
+              is covered is no longer there to stand on, but whoever stands on the rest isn't pushed along
+       shut   [left, right] of an element: whether something is in the way at that end, so nobody comes or goes there
+       apart  two of them side by side stay two ledges, also when there is hardly a gap: each can move on its own
+     'floor' and 'ceiling' are the edges of the layer, unless their place finds elements of its own.
+     screens() for a layer over several screens: [{ x0, y0, x1, y1 }] of each, in pixels of the layer. Without it the layer
+               is one page. heard() says whether they may be heard, instead of whether the page is in front. */
   constructor({
     layer,
     packs,
@@ -43,6 +50,7 @@ export class World {
     settings,
     save,
     t,
+    line = text => text,
     onSave = () => {},
     onLevel = () => {},
     onPanel = () => {},
@@ -50,6 +58,9 @@ export class World {
     homeSide = () => 'right',
     still,
     quakes = () => layer,
+    screens,
+    heard,
+    avoid = () => [],
   }) {
     Object.assign(this, {
       layer,
@@ -59,12 +70,16 @@ export class World {
       settings,
       save,
       t,
+      line,
       onSave,
       onLevel,
       onPanel,
       onOpen,
       homeSide,
       quakes,
+      screens,
+      heard,
+      avoid,
       pets: [],
       parting: new Set(), // switched off, and on their way out
       littles: new Set(),
@@ -90,6 +105,7 @@ export class World {
     this.watched = Object.fromEntries(packs.map(p => [p.id, watched(p)]));
     this.odds = new Odds(this);
     this.things = new Things(this);
+    this.tag = new Tag(this);
     this.crew = new Crew(this);
     this.together = new Together(this);
     this.sounds = new Sounds(this);
@@ -110,6 +126,7 @@ export class World {
         this.look = { x: e.clientX - b.left, y: e.clientY - b.top };
         this.pointer = { x: e.clientX, y: e.clientY, down: e.buttons > 0, touch: e.pointerType === 'touch' };
         this.yield();
+        this.tag.point(e.target);
       },
       { passive: true },
     );
@@ -117,6 +134,7 @@ export class World {
       'pointerdown',
       e => {
         touch();
+        this.tag.press();
         const b = layer.getBoundingClientRect(); // a tap on what one of them says sends it away; what is under it gets the tap as well
         for (const p of this.pets) {
           const s = p.bubble && !p.asking && p.said;
@@ -140,6 +158,7 @@ export class World {
     };
     on('pointerup', up, { passive: true });
     on('pointercancel', up, { passive: true });
+    on('visibilitychange', () => this.sounds.obey()); // nothing is drawn any more, so nobody would ask
     on('blur', () => {
       this.pointer = null;
       this.yield();
@@ -164,9 +183,21 @@ export class World {
     const tick = t2 => {
       this.raf = requestAnimationFrame(tick);
       this.step(t2);
+      if (this.empty && !this.parting.size) this.rest();
     };
+    this.wake = () => (this.raf ||= requestAnimationFrame(tick));
     this.apply(settings);
-    this.raf = requestAnimationFrame(tick);
+    this.wake();
+  }
+  /* all of them were switched off: once the last one has walked out, nothing is drawn and no clock runs */
+  get empty() {
+    return this.settings.on === false;
+  }
+  rest() {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.sounds.close();
+    this.layer.classList.add('pxm-hidden');
   }
   /* asked every time, so a switch on the page works right away */
   get still() {
@@ -175,12 +206,14 @@ export class World {
   /* ---- settings ---- */
   apply(s) {
     this.settings = s;
+    const pets = this.empty ? [] : s.pets;
+    if (!this.empty) this.wake();
     this.unit = unitOf(s.size);
     this.layer.classList.toggle('pxm-through', s.through);
     this.layer.classList.toggle('pxm-hidden', this.mode() === 'hidden');
     this.measured = 0;
     for (const p of [...this.pets])
-      if (!s.pets.includes(p.id)) {
+      if (!pets.includes(p.id)) {
         this.things.set.forEach(t => t.by === p && this.together.put(t));
         this.parting.add(p);
         p.leave();
@@ -190,19 +223,19 @@ export class World {
         });
       }
     for (const pack of this.packs)
-      if (s.pets.includes(pack.id) && !this.pets.some(p => p.id === pack.id)) {
+      if (pets.includes(pack.id) && !this.pets.some(p => p.id === pack.id)) {
         for (const q of [...this.parting]) if (q.id === pack.id) q.remove(); // it changed its mind
         const p = new Pet(this, pack);
         this.pets.push(p);
         p.x = p.free(p.homeX());
-        p.react(this.state.state);
         if (this.last - this.born > 5000) setTimeout(() => this.greet(p), 2600);
       }
     for (const p of this.pets) {
       p.dressUp();
       if (!s.bubbles && !p.asking) p.hush();
     }
-    this.things.trim(s.things);
+    this.share();
+    this.things.trim(this.empty ? 0 : s.things);
     if (!this.sounds.on) this.sounds.close();
     this.sync();
   }
@@ -231,14 +264,39 @@ export class World {
   surfaces() {
     if (this.measured === this.last) return this.all;
     this.measured = this.last;
+    this.off = (this.avoid?.() || []).filter(e => e.isConnected && this.shown(e)).map(e => ({ e, r: e.getBoundingClientRect() }));
     const b = this.layer.getBoundingClientRect(),
       out = [],
-      add = (place, key, x0, x1, y, { hang, high } = {}, e = null) =>
-        out.push({ place, key, x0, x1, y, hang: !!hang, high: !!high, el: e, parts: [{ key, x0, x1, y }] });
+      add = (place, key, x0, x1, y, { hang, high, of, apart, shut } = {}, e = null) => {
+        const all = e && of?.(e),
+          part = all ? { key, x0: all.x0 - b.left, x1: all.x1 - b.left, y } : { key, x0, x1, y };
+        out.push({
+          place,
+          key,
+          x0,
+          x1,
+          y,
+          hang: !!hang,
+          high: !!high,
+          cut: !!all,
+          apart: !!apart,
+          shut: (e && shut?.(e)) || [false, false],
+          el: e,
+          pad: e?.pad,
+          parts: [part],
+        });
+      };
     for (const p of this.places)
       for (const e of p.elements?.() || []) {
         const r = e.isConnected && this.shown(e) ? e.getBoundingClientRect() : null;
-        if (!r || r.width < 60 || r.right < b.left + 60 || r.left > b.right - 60) continue;
+        if (
+          !r ||
+          this.off.some(q => q.e !== e && q.e.contains(e)) ||
+          r.width < 60 ||
+          r.right < b.left + 60 ||
+          r.left > b.right - 60
+        )
+          continue;
         const y = (p.at?.(e) ?? (p.hang ? r.bottom : r.top)) - b.top;
         if (y < 0 || y > b.height + 1 || (!p.hang && y < 40)) continue;
         let n = this.ids.get(e);
@@ -246,14 +304,14 @@ export class World {
         add(p.id, `${p.id}#${n}`, Math.max(0, r.left - b.left), Math.min(b.width, r.right - b.left), y, p, e);
       }
     this.join(out);
-    add('floor', 'floor', 0, b.width, b.height);
+    if (!out.some(s => s.place === 'floor')) add('floor', 'floor', 0, b.width, b.height);
     if (!out.some(s => s.place === 'ceiling')) add('ceiling', 'ceiling', 0, b.width, 0, { hang: true });
     return (this.all = out);
   }
   /* A row of cards is one ledge, not four with a gap to jump: the leftmost keeps its name for all of them. A card that rises
      or grows a little under the pointer is still part of the row, and the row stays where the others are */
   join(l) {
-    const row = [...l].filter(s => !s.hang && !s.high).sort((p, q) => p.x0 - q.x0);
+    const row = [...l].filter(s => !s.hang && !s.high && !s.apart).sort((p, q) => p.x0 - q.x0);
     for (const s of row) {
       const to = row.find(
         q =>
@@ -318,14 +376,60 @@ export class World {
     }
     return false;
   }
-  surface(key) {
-    return this.surfaces().find(s => s.key === key);
+  /* 'floor' is any floor there is, the one under x if you say so */
+  surface(key, x) {
+    const l = this.surfaces(),
+      s = l.find(q => q.key === key);
+    if (s || key !== 'floor') return s;
+    const off = q => (x === undefined ? 0 : Math.max(q.x0 - x, x - q.x1, 0));
+    return l.filter(q => q.place === 'floor').reduce((a, q) => (!a || off(q) < off(a) ? q : a), undefined);
+  }
+  /* how far down somebody can fall there: to the bottom of the lowest screen */
+  bottom(x) {
+    const l = (this.screens?.() || []).filter(s => x >= s.x0 && x <= s.x1);
+    return l.length ? Math.max(...l.map(s => s.y1)) : this.layer.clientHeight;
+  }
+  /* The part of the layer you can see around this point: all of it, or the screen it is on with the ones that go on to its
+     left and right at this height. `y0` and `y1` are those of the screen itself. Past every screen it is the nearest one */
+  view(x, y) {
+    const all = this.screens?.();
+    if (!all?.length) return { x0: 0, y0: 0, x1: this.layer.clientWidth, y1: this.layer.clientHeight };
+    const off = s => Math.hypot(Math.max(s.x0 - x, x - s.x1, 0), Math.max(s.y0 - y, y - s.y1, 0)),
+      at = all.reduce((a, s) => (off(s) < off(a) ? s : a)),
+      row = all.filter(s => s.y0 < y && s.y1 >= y),
+      v = { x0: at.x0, y0: at.y0, x1: at.x1, y1: at.y1 };
+    for (let n = 0; n < row.length; n++)
+      for (const s of row) {
+        if (Math.abs(s.x0 - v.x1) < 2) v.x1 = s.x1;
+        if (Math.abs(s.x1 - v.x0) < 2) v.x0 = s.x0;
+      }
+    return v;
+  }
+  /* Does it go on past this end, so that you would see somebody there? Then the end is an edge to jump off, not a way out */
+  ledge(s, side) {
+    const all = this.screens?.(),
+      x = side > 0 ? s.x1 : s.x0;
+    if (all?.length) return all.some(q => x + side * 14 > q.x0 && x + side * 14 < q.x1 && s.y - 20 > q.y0 && s.y - 20 < q.y1);
+    return s.place !== 'floor' && (side > 0 ? x < this.layer.clientWidth - 12 : x > 12);
+  }
+  /* by which end somebody at x leaves, or comes back: the nearer one, unless something is in the way there */
+  nearer(s, x) {
+    const side = x - s.x0 < s.x1 - x ? -1 : 1,
+      [l, r] = s.shut || [];
+    return (side < 0 ? l && !r : r && !l) ? -side : side;
+  }
+  /* is that end the way out: neither an edge to jump off, nor is something in the way? */
+  exits(s, side) {
+    return !s.shut?.[side < 0 ? 0 : 1] && !this.ledge(s, side);
   }
   /* where this mascot may be right now, best first */
   /* the ones it gets to without you */
   reach(pet) {
     return this.standing(pet).filter(
-      s => s.hang || ((!s.high || pet.flies) && s.y > (pet.flies ? pet.crest : pet.tall * pet.cell * 0.9)),
+      s =>
+        s.hang ||
+        ((!s.high || pet.flies) &&
+          s.y - this.view((s.x0 + s.x1) / 2, s.y).y0 > (pet.flies ? pet.crest : pet.tall * pet.cell * 0.9)),
     );
   }
   /* is there room for one more? */
@@ -337,8 +441,19 @@ export class World {
     const l = this.surfaces().filter(s => this.settings.places.includes(s.place) && (!s.hang || pet.pack.hang));
     return l.some(s => !s.hang) ? l : [...l, this.surface('floor')];
   }
+  /* what somebody asked them to keep off, in this box of the layer */
+  kept(x0, y0, x1, y1) {
+    this.surfaces();
+    if (!this.off.length) return null;
+    const { left, top } = this.layer.getBoundingClientRect();
+    return (
+      this.off.find(({ r }) => r.left < x1 + left && r.right > x0 + left && r.top < y1 + top && r.bottom > y0 + top)?.e || null
+    );
+  }
   /* the control of the page at this point of the layer, whatever of ours is in front of it */
   control(x, y, links = false) {
+    const off = this.kept(x, y, x, y);
+    if (off) return off;
     const b = this.layer.getBoundingClientRect(),
       e = document.elementsFromPoint?.(x + b.left, y + b.top).find(q => !this.layer.contains(q)),
       a = e?.closest('a[href]');
@@ -360,7 +475,7 @@ export class World {
         on = !!near && !p.held && !at.down && !!this.control(x, y, true);
       if (at && !at.down && !p.silent && !p.air && Math.abs(far) < p.half + 36 && up > -8 && up < p.high + 34)
         p.nearTo = t + (at.touch ? 3000 : 400);
-      const close = !p.held && !p.silent && t < (p.nearTo || 0);
+      const close = !p.held && !p.silent && !this.settings.through && t < (p.nearTo || 0); // a button no click gets to is none
       if (on !== !!p.yields) p.root.classList.toggle('pxm-yield', (p.yields = on));
       if (close && !p.close) p.dotted = 0; // the button chooses its side anew
       if (close !== !!p.close) p.root.classList.toggle('pxm-near', (p.close = close));
@@ -370,6 +485,7 @@ export class World {
   covers(p, x, s, talk = true) {
     const high = p.pack.body.h * p.cell,
       wide = p.half + 4 * this.unit; // a staff or a tail sticks out a little
+    if (this.kept(x - wide, s.hang ? s.y + 2 : s.y - high, x + wide, s.hang ? s.y + high : s.y - 2)) return true;
     for (const up of [0.12, 0.5, 0.92, 1 + (p.pack.body.over ?? 8) / p.pack.body.h])
       for (const side of [-1, 0, 1]) if (this.control(x + side * wide, s.hang ? s.y + high * up : s.y - high * up)) return true;
     const b = p.asking && p.bubble;
@@ -405,37 +521,47 @@ export class World {
   /* ---- what the host says ---- */
   onState(s) {
     this.state = s;
-    for (const p of this.pets) p.react(s.state);
+    this.share();
     this.sync();
   }
-  onMoment(kind) {
+  /* crew: how many of them it takes, when it isn't for everybody */
+  share() {
+    const { state, crew = Infinity } = this.state;
+    this.pets.forEach((p, i) => p.react(i < crew ? state : 'idle'));
+  }
+  /* chat: { id, name } when it happened in another chat than the open one */
+  onMoment(kind, chat) {
     const p = this.pets[0];
     this.steps = kind === 'tool' || kind === 'slip' ? this.steps + 1 : 0;
     if (!p) return;
     if (kind === 'tool' && this.steps <= TOOLS) this.earn(p, 'tool');
-    if (kind === 'failed') for (const q of this.pets) q.moment('failed');
+    if (kind === 'slip') p.wince();
+    if (chat?.name && this.settings.bubbles && (kind === 'done' || kind === 'failed'))
+      this.news(p, this.t(kind === 'done' ? 'doneIn' : 'failedIn', { name: chat.name }), '', '', () => this.onOpen(chat.id));
+    const all = chat ? [p] : this.pets; // for another chat not everybody stops what they do
+    if (kind === 'failed') for (const q of all) q.moment('failed');
     if (kind === 'done') {
       const news = this.settings.snacks ? this.snack(p) : '';
       for (const q of this.pets) {
-        q.moment('done', q === p ? news : '');
+        if (all.includes(q)) q.moment('done', q === p && !chat?.name ? news : '');
         this.count(q, 'done');
         this.earn(q, 'done');
       }
     }
   }
   sync() {
-    this.crew.sync(this.mode() === 'hidden' ? [] : this.state.helpers.slice(0, this.settings.helpers));
+    this.crew.sync(this.empty || this.mode() === 'hidden' ? [] : this.state.helpers.slice(0, this.settings.helpers));
     this.ask();
   }
   /* The first mascot asks for you, once for every question: after you pressed it, or have the chat open in front of you, that is enough. */
   ask() {
     const p = this.pets[0],
-      { waiting: w, here } = this.state;
+      { waiting: w, here, name } = this.state;
     if (w !== this.answered) this.answered = null;
     const due = !!w && !this.answered;
     for (const q of this.pets) if (q.asking && (q !== p || !due || q.asking !== w)) q.hush();
     if (due && p && !p.asking && !p.silent && !p.air && !p.scene)
-      p.say(this.t('needsYou'), () => this.answer(), here ? 5000 : 0, w);
+      p.say(name && !here ? this.t('needsYouIn', { name }) : this.t('needsYou'), () => this.answer(), here ? 5000 : 0, w);
   }
   answer() {
     const w = this.state.waiting;
@@ -497,11 +623,21 @@ export class World {
     this.news(p, this.t('found', { name: p.called(s.name) }));
     this.check(p);
   }
+  /* has it time for something? busy: also while it works, but never while it waits for you */
+  free(p, busy = false) {
+    return (
+      (busy ? p.status !== 'waiting' && !p.asking : p.status === 'idle') &&
+      !p.held &&
+      !p.air &&
+      !p.silent &&
+      !p.gone &&
+      !['secret', 'group'].includes(p.busy)
+    );
+  }
   /* A scene of the page's own, played by whoever is free, or by `lead`. play gets the stage, like a secret's does. With a
      `name` it counts as something found: they say so, and it earns what a secret earns. False when nobody can. */
-  scene(play, { lead, name } = {}) {
-    const can = p => p && p.status === 'idle' && !p.held && !p.air && !p.silent && !['secret', 'group'].includes(p.busy),
-      p = lead ? can(lead) && lead : one(this.pets.filter(can));
+  scene(play, { lead, name, busy } = {}) {
+    const p = lead ? this.free(lead, busy) && lead : one(this.pets.filter(q => this.free(q)));
     if (!p || this.mode() !== 'off') return false;
     p.go(async () => {
       await p.down();
@@ -521,9 +657,9 @@ export class World {
     }
     this.store();
   }
-  /* news waits for its turn, so nothing talks over anything */
-  news(p, text, tab = 'finds', pic = '') {
-    (p.queue ??= []).push([text, tab, pic]);
+  /* news waits for its turn, so nothing talks over anything. act: what a click does, else it opens the panel; false: nothing */
+  news(p, text, tab = 'finds', pic = '', act = null) {
+    (p.queue ??= []).push([text, tab, pic, act]);
     if (p.telling) return;
     p.telling = true;
     const next = () => {
@@ -537,7 +673,7 @@ export class World {
         setTimeout(next, 400);
         return;
       }
-      if (!p.asking) p.say(s[0], () => this.onPanel(p.id, s[1]), 5000, null, s[2]);
+      if (!p.asking) p.say(s[0], s[3] === false ? null : s[3] || (() => this.onPanel(p.id, s[1])), 5000, null, s[2]);
       setTimeout(next, 5300);
     };
     setTimeout(next, 700);
@@ -569,34 +705,33 @@ export class World {
       this.toy = new Ball(this, pet);
     }
   }
-  /* Somebody heavy came down: whoever and whatever stands on the same edge is thrown in the air. The page itself shakes
-     only when you asked for it, and then nobody stays down */
+  /* Somebody heavy came down: whoever and whatever stands near is thrown in the air, wherever it stands. The page itself
+     shakes only when you want it */
   quake(from, force = 1, asked = false, on = from.key) {
     if (this.still) return;
-    const px = 1.5 + 10.5 * force,
-      all = this.settings.shake || asked,
-      near = key => all || key === on;
-    if (all)
-      this.quakes()?.animate(
+    if (this.settings.shake) {
+      const px = 1.5 + 10.5 * force;
+      this.quakes({ on, force })?.animate(
         [0, px, -px * 0.6, px * 0.35, -px * 0.2, 0].map(y => ({ transform: `translateY(${y}px)` })),
         { duration: 340 },
       );
+    }
     /* How much of it arrives: all of it right beside, less with every step away. The harder it hits, the further it goes */
     const reach = 160 + 640 * force,
       felt = (x, y) => force * Math.max(0, 1 - Math.max(0, Math.hypot(x - from.x, y - from.y) - from.half) / reach);
     const yOf = key => this.surface(key)?.y ?? from.y;
     for (const t of this.things.set) {
-      const k = !t.by && near(t.surface) ? felt(t.x, yOf(t.surface)) : 0;
+      const k = !t.by ? felt(t.x, yOf(t.surface)) : 0;
       if (k < 0.02) continue;
       t.alt = Math.max(1, t.alt);
       t.v = -(Math.min(260, 520 * k) + 260 * k * Math.random());
       if (k > 0.3) t.vx = Math.sign(t.x - from.x || 1) * 160 * k;
     }
     for (const l of this.littles) {
-      const k = near(l.surface) ? felt(l.x, yOf(l.surface)) : 0;
+      const k = felt(l.x, yOf(l.surface));
       if (!l.lift && !l.leaving && k > 0.02) l.hop(16 + 26 * k);
     }
-    if (this.toy && !this.toy.held && near(this.toy.surface)) {
+    if (this.toy && !this.toy.held) {
       const k = felt(this.toy.x, yOf(this.toy.surface));
       this.toy.vy = -500 * k;
       this.toy.vx += Math.sign(this.toy.x - from.x || 1) * 260 * k;
@@ -607,7 +742,7 @@ export class World {
     const weight = p => p.pack.heavy || 0;
     let thrown = 0;
     for (const p of this.pets) {
-      if (p === from || !near(p.key) || p.held || p.air || p.silent || p.roof || p.sink || p.side) continue;
+      if (p === from || p.held || p.air || p.silent || p.roof || p.sink || p.side) continue;
       if (p.flat < 1 || weight(p) > weight(from) || (from.cast && p.cast === from.cast)) continue;
       const k = felt(p.x, p.y) * (1 - 0.6 * weight(p));
       if (k < 0.01) continue;
@@ -670,6 +805,7 @@ export class World {
     const past = Math.max(0, (t - this.last) / 1000),
       dt = Math.min(0.05, past);
     this.last = t;
+    this.safely(() => this.sounds.obey());
     if (document.hidden) return;
     if (this.pets.length && this.odds.step(Math.min(1, past))) this.store();
     const look = this.settings.eyes && t - this.touched < 4000 ? this.look : null;
@@ -681,6 +817,7 @@ export class World {
     for (const l of [...this.littles]) this.safely(() => l.step(t));
     this.safely(() => this.toy?.step(dt, t));
     this.safely(() => this.things.step(dt));
+    this.safely(() => this.tag.step(t));
     this.safely(() => this.water?.step(dt));
     /* between two sizes; and once more after that, to put everything back */
     const part = (this.unit * density()) % 1,

@@ -9,6 +9,7 @@ Little pixel mascots that live in your window. They stand on the message box, sh
 - **Moby**, a small whale who has swallowed most of what you lost
 - **Brick**, our take on Claude: a small block of clay, solid in every sense
 - **Nimbo**, our take on ChatGPT: a cloud with a face on a screen, and weather to match his mood
+- **Nook**, our take on OpenCode: a small house on two legs, and the fellow who lives in it
 
 Start with one, end up with all of them at once.
 
@@ -21,7 +22,7 @@ Start with one, end up with all of them at once.
 - **Coins and seasons.** Levels and days together bring coins for outfits, colours and snacks. Every season has clothes of its own, free once it is here.
 - **Finds.** Every mascot has its own secrets and achievements.
 - **Your own.** Under Settings you can add a mascot from a file, a Codex pet or an Aseprite sheet, or [make one](https://dumiflex.github.io/pixel-mascots/make.html) without programming.
-- **Sound.** Off until you press the loudspeaker at the top of the panel, or switch it on under Settings. Then Gus honks, Moby sings and Bruno's bird tweets, like on an old handheld, with a volume of its own. Every animation has its sounds, easter eggs have tunes of their own, and together they sing a carol, each with a voice and a part of their own. There is nothing to hear while you type, in quiet mode or when the page is hidden.
+- **Sound.** On from the start, at half volume: Gus honks, Moby sings and Bruno's bird tweets, like on an old handheld. Pick a mascot and it says hello. The loudspeaker at the top of the panel turns it off, and the slider under it sets the volume. You hear them from the side they are on, or the same in both ears: that is in the settings. Every animation has its sounds, easter eggs have tunes of their own, and together they sing a carol, each with a voice and a part of their own. There is nothing to hear while you type, in quiet mode or when the page is hidden.
 - **Quiet.** Let them sit still, only peek over the edge, or hide, always or between two hours. By default they hold still while you type.
 
 Gus, Moby, Brick and Nimbo fly up to your messages and to the cards in the sidebar, Rollo hangs under the title bar, and you can put anybody anywhere. When a page goes away under their feet they fall, and climb back.
@@ -38,6 +39,6 @@ It works on its own and next to the Claude Code Style plugin.
 
 It reads the state of your chats in this window (running, waiting, done), not what is written in them. Settings and progress are kept in your DSH profile and in this browser. It sends nothing anywhere. Mascots you add are kept in `pixel-mascots` in your DSH home, or in this browser.
 
-Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI.
+Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI. Nook is a fan-made mascot based on the OpenCode logo. Not affiliated with the OpenCode project.
 
 Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them.

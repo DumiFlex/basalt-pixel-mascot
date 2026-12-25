@@ -2,7 +2,9 @@
 
 This is about mascots drawn in code that come with the project. For one made of pictures that people add themselves, see [starter](../starter/README.md).
 
-A mascot is a folder here with up to five plain scripts. `npm run build` finds every folder that has a `pack.js`, and nothing outside the folder has to change.
+A mascot is a folder here with up to five plain scripts. `npm run build` finds every folder that has a `pack.js` and puts it into the player.
+
+This page says what the files look like. What a mascot needs to have, how it behaves and where else it has to turn up is in [the standard for our mascots](../docs/MASCOTS.md). Read that first.
 
 | File         | What is in it                                                                                                                     |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -23,7 +25,7 @@ npm test                          # is everything there, can every picture be dr
 node tools/check.js <id>          # jumps, pop-ins and clipping, per animation
 ```
 
-To see it move, serve the repository (`python -m http.server`) and open `tools/play.html`.
+To see it move, run `npm start` and open `/tools/play.html` there.
 
 ## The pack
 
@@ -44,13 +46,14 @@ PIXEL_MASCOTS.pip = {
   turn: 'dir', // 'dir': draw() gets dir and turns by itself. 'flip': the player mirrors it
   faces: 1, // with 'flip': the way the drawings look, 1 is right
 
-  anims: { hop: { name: 'Hopping', group: 'Moving', once: false } },
+  anims: { hop: { name: 'Hopping', group: 'Getting around', once: false } }, // group: one of the names in site/kinds.mjs
   draw: (id, frame, options) => pixels, // W * H colours, null where nothing is
   total: (id, cycles) => frames,
   intro: id => frames,
   outro: id => frames,
   fps: id => number,
   // intro and outro: getting a prop out and putting it away again
+  // undo (optional): true when the intro looks right backwards. Whoever is interrupted while still getting it out puts it back that way
 
   states,
   moves,
@@ -91,7 +94,19 @@ Lists of animation ids. One is picked at random; repeat one to see it more often
 
 Optional, for when it is alone: `peek` looks round the corner at the edge of the page (it uses `idle` without one; `peeks` in the pack says how far its feet stay behind the edge, in body widths), `bedtime` is how it goes to bed and must end in the pose the first of `asleep` begins with, `snowy` are moments for the winter months, and `goodbye` is how it disappears when it is switched off, instead of walking out by the side (with `moves.leave`, if it has that). `edge` looks down before it jumps off something. `wakes: { asleep: waking }` in the pack ties a way to wake up to a way to sleep, for one that still has its nightcap on.
 
+`over` is for quiet hours, when they only look over the edge they stand on, each in its own way: the `intro` goes down behind the edge, the part that repeats comes up, has a look and goes down again, and the `outro` climbs back up. The player leaves it where it stands, so everything below the feet stays empty. About halfway through the part that repeats it is up, that is the picture for people who want no movement. Without `over` it just stands there, only lower.
+
 `quiet` is what plays while you type or in quiet mode, so keep it calm. `hungry` moments are jokes: a mascot never suffers or begs.
+
+### Getting on stage
+
+Nothing in a drawing starts in mid-air or at the side of the picture, see [the standard](../docs/MASCOTS.md#two-rules). Three helpers in `art.js` do the work for Bruno, Gus, Moby, Brick and Nimbo, and Nook has his own:
+
+- `climb(d, x, half, fn)` is for whoever comes from outside. Draw them at `x`, also when that is outside the picture: as far out as they are, they are that much behind the edge everybody stands on.
+- `sunk(d, k, h, fn)`, called `rise` with Brick and Nimbo, lets a thing of height `h` come up from behind that edge, `k` from 0 to 1.
+- `rect` turns with what it is on, at every angle. So put a stripe on a tool with it, and draw both in one `inFrame`.
+
+In a scene, `s.prop()` returns `up()` and `down()` for the same.
 
 ### `moves`
 
@@ -158,7 +173,8 @@ PIXEL_MASCOTS.gus.sounds = {
 - `sing: (k, n, d) => [...]` is one note of the carol in his voice (`n` a half tone, `d` seconds); without it he hums
 - `tone` is the half tone he talks at (60 is the middle C). His giggle and his squeak are made from it and `sing`
 - Every animation needs a sound in `cues` or `soft`. One that is silent on purpose is named in `QUIET` in `test/sound.test.mjs`; the tests fail for any other
-- Leave out what goes on for long, such as walking and working
+- No footsteps: walking, running, carrying and pacing make no step sound, for anybody. It gets annoying within minutes. Running may have a voice (a honk, a grunt), which is heard once when it sets off by itself. Feet are only heard in a story: `sneak` (silent outside of a scene), `flee`, or a gag of its own
+- Leave out what goes on for long, such as working
 
 ### `secrets`
 

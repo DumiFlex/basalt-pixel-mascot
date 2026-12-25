@@ -15,7 +15,9 @@ const QUIET = [
   'stare',
   'egg-freeze',
   'sing',
-  ...['mic', 'guitar', 'marimba', 'trumpet', 'tuba', 'drums', 'keys'].map(i => `${i}-wait`),
+  ...['over', 'peek'], // over the edge in the quiet hours
+  ...['walk', 'carry', 'pace', 'hang-walk'], // no footsteps, see below
+  ...['mic', 'guitar', 'marimba', 'trumpet', 'tuba', 'drums', 'keys', 'squeeze'].map(i => `${i}-wait`),
 ];
 
 const tunes = tunesOf(KIT);
@@ -59,6 +61,14 @@ for (const p of packs)
   test(`${p.id} sounds right`, () => {
     const { hello, little, cues, soft, make } = p.sounds,
       used = new Set([hello, little]);
+    for (const e of Object.values(p.sounds.ends || {}))
+      for (const name of Object.values({
+        ...e.first,
+        ...Object.fromEntries(Object.entries(e.last || {}).map(([k, v]) => [`-${k}`, v])),
+      })) {
+        assert.ok(recipe(p, name), `no sound called ${name}`);
+        used.add(name);
+      }
     assert.ok(recipe(p, little), 'the little ones have no voice');
     for (const [name, fn] of Object.entries(make)) sane(name, fn(KIT));
     for (const [id, at] of [...Object.entries(cues), ...Object.entries(soft)]) {
@@ -166,7 +176,12 @@ function stage(settings = {}, slow = false) {
     createGain = node;
     createBuffer = (_, n, rate) => ({ duration: n / rate, copyToChannel() {} });
     createBufferSource = () => {
-      const from = { ...node(), playbackRate: { setTargetAtTime() {} }, start: () => heard.push(t), stop() {} };
+      const from = {
+        ...node(),
+        playbackRate: { setTargetAtTime() {} },
+        start: () => heard.push(t),
+        stop: () => (from.stopped = true),
+      };
       made.last = from;
       return from;
     };
@@ -213,6 +228,44 @@ test('a tune goes on for as long as the picture does, and no longer', () => {
   assert.equal(heard.length, 3, 'the page stands still');
   end();
 });
+test('a tune comes back when something kept it from going on', () => {
+  const { s, world, pet, wait, end } = stage(),
+    cobble = pet('cobble', { player: { id: 'moonride', rate: 1, length: 1e6, f: 4 } }),
+    seen = new Set(),
+    tunes = () => {
+      if (s.tune) seen.add(s.tune);
+      return seen.size;
+    },
+    go = f => {
+      cobble.player.f = f;
+      s.frames(cobble, f, f);
+    };
+  s.touch();
+  go(3);
+  assert.equal(tunes(), 1);
+  /* three others make a noise just when it starts over */
+  s.voices.push(...[1, 2, 3].map(() => ({ gain: { gain: { setTargetAtTime() {} } }, from: { stop() {} }, c: s.out })));
+  wait(100);
+  go(84);
+  s.tune.from.onended();
+  assert.equal(tunes(), 2, 'a crowd does not end it');
+  /* you type for a moment */
+  world.quiet = true;
+  go(90);
+  assert.equal(s.tune, null);
+  go(91);
+  assert.equal(tunes(), 2);
+  world.quiet = false;
+  go(92);
+  assert.equal(tunes(), 3);
+  /* he has arrived */
+  cobble.player.id = 'walk';
+  go(1);
+  assert.equal(s.tune, null);
+  go(2);
+  assert.equal(tunes(), 3, 'and that is the end of it');
+  end();
+});
 test('whoever you pick says hello, one at a time, and not in quiet mode', () => {
   const { s, world, heard, end } = stage(),
     [gus, rollo] = ['gus', 'rollo'].map(id => packs.find(p => p.id === id));
@@ -229,6 +282,18 @@ test('whoever you pick says hello, one at a time, and not in quiet mode', () => 
   s.hello(gus);
   assert.equal(heard.length, 2);
   end();
+});
+test('switched off is silent, whoever asks for a sound', () => {
+  for (const settings of [{ sound: false }, { volume: 0 }]) {
+    const { s, heard, pet, end } = stage(settings),
+      brick = pet('brick');
+    s.touch();
+    s.cue(brick, 'hop'); // a jump asks for this one itself
+    s.effect('thump', { x: 100 });
+    s.play(brick.pack, 'hop');
+    assert.equal(heard.length, 0);
+    end();
+  }
 });
 test('nothing is heard before you touched the page, while it is quiet, or in another window', () => {
   const { s, world, heard, pet, end } = stage(),
@@ -257,7 +322,7 @@ test('what you see is what you hear, and what you did comes through a crowd', ()
   const { s, heard, pet, end } = stage(),
     play = (id, anim, f, x) => s.frames(pet(id, { player: { id: anim, t0: 0 }, ...x }), f, f);
   s.touch();
-  play('gus', 'work', 12);
+  play('gus', 'work', 62);
   assert.equal(heard.length, 1, 'typing by himself');
   play('gus', 'idle', 13);
   assert.equal(heard.length, 1, 'just standing there');
@@ -270,10 +335,33 @@ test('what you see is what you hear, and what you did comes through a crowd', ()
   assert.equal(heard.length, 4, 'you tapped it');
   end();
 });
-test('steps are few and soft, and fade out on the way', () => {
+test('nobody hears them walk or run, unless it is part of a story', () => {
+  const FEET = ['step', 'patter', 'gallop', 'thump', 'slap', 'knock'];
+  for (const { id, moves, hang, sounds } of packs) {
+    for (const move of [moves.walk, moves.run, moves.carry, hang?.walk, { id: 'pace' }].filter(Boolean)) {
+      const l = Object.values({ ...sounds.cues[move.id], ...sounds.soft[move.id] });
+      assert.deepEqual(l.filter(n => FEET.includes(n)), [], `${id} ${move.id}`); // prettier-ignore
+    }
+    const at = sounds.soft[moves.sneak?.id];
+    if (!at) continue;
+    for (const [n, x] of [
+      [0, {}],
+      [1, { scene: {} }],
+      [1, { answers: true }],
+    ]) {
+      const { s, heard, pet, end } = stage(),
+        f = +Object.keys(at)[0];
+      s.touch();
+      s.frames(pet(id, { player: { id: moves.sneak.id }, ...x }), f, f);
+      assert.equal(heard.length, n, `${id} sneaks`);
+      end();
+    }
+  }
+});
+test('a run has a voice once, and wings are heard at the start and fade out', () => {
   const { s, world, pet, wait, end } = stage(),
     loud = [],
-    go = (p, f, id = 'walk') => {
+    go = (p, f, id) => {
       loud.length = 0;
       p.player = { id, t0: 0 };
       for (let i = 0; i < f; i++) {
@@ -285,27 +373,30 @@ test('steps are few and soft, and fade out on the way', () => {
     };
   s.play = (pack, name, side, o) => loud.push(o.loud * o.ease) && 0;
   s.touch();
-  for (const { id } of packs) {
+  for (const { id, moves, sounds } of packs) {
+    const run = moves.run?.id;
+    if (!sounds.cues[run]) continue;
     world.pets = [1];
     const p = pet(id),
-      l = go(p, 480).filter(v => v > 0);
-    assert.ok(l.length > 1 && l.length <= 4, `${id} ${l.length}`);
-    assert.ok(l[0] < 0.5 && l.every((v, i) => !i || v < l[i - 1]), `${id} ${l}`);
-    assert.ok(!go(p, 100).some(v => v > 0), 'a short stop changes nothing');
+      l = go(p, 480, run).filter(v => v > 0);
+    assert.ok(l.length === 1 && l[0] <= 0.6, `${id} runs: ${l}`);
+    assert.ok(!go(p, 100, run).some(v => v > 0), 'a short stop changes nothing');
     wait(20000);
     assert.ok(
-      go(p, 100).some(v => v > 0),
+      go(p, 100, run).some(v => v > 0),
       'it sets off anew',
     );
     world.pets = [1, 2, 3];
-    assert.ok(go(pet(id), 480)[0] < l[0], 'softer when there are more');
+    assert.ok(go(pet(id), 480, run)[0] < l[0], 'softer when there are more');
     world.pets = [1];
     for (const x of [{ scene: {} }, { cast: {} }, { answers: true }])
       assert.ok(
-        go(pet(id, x), 480).every(v => v > 0.2),
+        go(pet(id, x), 480, run).every(v => v > 0.2),
         'part of the story, or what you wanted to see',
       );
-    if (p.pack.anims.fly) assert.ok(go(pet(id), 480, 'fly').filter(v => v > 0).length <= 4);
+    if (moves.fly?.id !== 'fly') continue;
+    const air = go(pet(id), 480, 'fly').filter(v => v > 0);
+    assert.ok(air.length > 1 && air.length <= 4 && air.every((v, i) => !i || v < air[i - 1]), `${id} flies: ${air}`);
   }
   const typing = go(pet('gus'), gus.intro('work') + 480, 'work');
   assert.ok(typing.at(-1) > 0 && typing.at(-1) < typing[0] * 0.5, 'typing gets softer, but goes on');
@@ -527,7 +618,16 @@ test('nothing on a mascot is both worked out and written to', () => {
 
 test('a mascot from a file, which has no sounds of its own, jumps without an error', () => {
   const played = [],
-    s = { may: true, voices: [], sings: () => false, quiet: () => false, side: () => 0, play: (pack, name) => played.push(name) };
+    s = {
+      on: true,
+      may: true,
+      voices: [],
+      ready: new Map(),
+      sings: () => false,
+      quiet: () => false,
+      side: () => 0,
+      play: (pack, name) => played.push(name),
+    };
   const pack = { states: { idle: ['idle'] } };
   Sounds.prototype.cue.call(s, { pack, player: { id: 'leap' }, answers: false }, 'hop');
   assert.deepEqual(played, ['hop']);
@@ -552,3 +652,81 @@ for (const [id, v] of Object.entries(VOICES))
     for (const name of ['giggle', 'squeak']) sane(`${id} ${name}`, recipe({ id, sounds: v }, name)(KIT));
     for (const [n, d] of [[v.tone, 0.25], [60, 0.7], [72, 0.7]]) sane(`${id} sings`, KIT.mix(v.sing(KIT, n, d), { loud: 0.8 })); // prettier-ignore
   });
+test('where sound is allowed from the start they are heard when they arrive, and nowhere else', () => {
+  for (const state of ['running', 'suspended']) {
+    const { s, heard, pet, end } = stage({}, state === 'suspended'),
+      gus = pet('gus');
+    s.prepare(gus, 'honk');
+    s.frames(gus, 8, 8);
+    assert.equal(heard.length, state === 'running' ? 1 : 0, state);
+    end();
+  }
+});
+test('stereo or the same in both ears, also for what is playing already', () => {
+  const { s, world, pet, end } = stage(),
+    gus = pet('gus');
+  s.touch();
+  s.frames(gus, 8, 8);
+  const { into } = s.table;
+  assert.equal(into.channelCount, 2);
+  world.settings.ears = 'single';
+  s.ears();
+  assert.equal(into.channelCount, 1);
+  assert.equal(into.channelCountMode, 'explicit');
+  assert.equal(cleanSettings({ ears: 'left' }, { ids: ['gus'], places: ['floor'] }).ears, 'stereo');
+  end();
+});
+test('switched off, at no volume or in quiet mode nobody makes a sound, whatever they do', () => {
+  for (const [what, settings, quiet] of [
+    ['off', { sound: false }],
+    ['no volume', { volume: 0 }],
+    ['quiet', {}, true],
+  ])
+    for (const { id, anims, sounds } of packs) {
+      const { s, world, heard, pet, end } = stage(settings);
+      world.quiet = !!quiet;
+      s.touch();
+      for (const answers of [false, true]) {
+        const p = pet(id, { answers });
+        world.pets = [p];
+        for (const a of Object.keys(anims)) {
+          p.player = { id: a, f: 0, length: 200, rate: 1 };
+          s.prepare(p, a);
+          s.frames(p, 0, 200);
+        }
+        for (const name of [...Object.keys(SHARED), ...Object.keys(sounds?.make || {})]) {
+          s.cue(p, name);
+          s.effect(name, { by: p });
+          s.effect(name, { x: 5, asked: answers });
+          s.score(name, { asked: answers });
+        }
+        s.small({ pet: p, look: 1, x: 5 });
+        s.enter(p, answers);
+        s.hello(p.pack);
+      }
+      assert.equal(heard.length, 0, `${id}, ${what}`);
+      end();
+    }
+});
+test('what is sounding stops when you switch it off, make them quiet or go to another tab', () => {
+  for (const change of [
+    w => (w.settings.sound = false),
+    w => (w.settings.volume = 0),
+    w => (w.quiet = true),
+    () => (document.hidden = true),
+  ]) {
+    const { s, world, heard, made, pet, end } = stage(),
+      brick = pet('brick', { player: { id: 'groove', rate: 1, length: 192, f: 4 } });
+    s.touch();
+    s.obey();
+    s.frames(brick, 4, 4);
+    s.obey();
+    assert.equal(heard.length, 1);
+    assert.ok(!made.last.stopped, 'nothing changed yet');
+    change(world);
+    s.obey();
+    assert.ok(made.last.stopped);
+    assert.equal(s.tune, null);
+    end();
+  }
+});

@@ -1,0 +1,183 @@
+/* The page is as large as all screens together and see-through. Colours of the panel go with the light or dark Windows. */
+:root {
+  --dsw-alias-font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dsw-alias-bg-layer-1: #1f1f23;
+    --dsw-alias-bg-layer-2: #2a2a30;
+    --dsw-alias-label-primary: #f2f2f5;
+    --dsw-alias-label-secondary: #b9b9c3;
+    --dsw-alias-label-tertiary: #92929e;
+    --dsw-alias-border-l2: #45454f;
+    --dsw-alias-state-business-primary: #7d95ff;
+  }
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+}
+#desk,
+#panel {
+  position: absolute;
+  pointer-events: none;
+}
+#desk i {
+  position: absolute;
+  height: 0;
+}
+#mascots.pxm-layer {
+  inset: auto;
+}
+#panel > * {
+  pointer-events: auto;
+}
+/* the picture of the desktop in the settings */
+.pxm-map .pxm-at-windows {
+  left: 24%;
+  width: 46%;
+  top: 66px;
+  height: 58px;
+}
+.pxm-map .pxm-at-ceiling {
+  left: 0 !important;
+}
+.pxm-map .pxm-map-side {
+  display: none;
+}
+/* ---- the panel, like the windows that come up above the clock ---- */
+#panel .pxm-panel {
+  right: 12px;
+  bottom: 12px;
+  width: 420px;
+  max-width: calc(100% - 24px);
+  height: min(740px, calc(100% - 24px));
+  overflow: hidden;
+  animation: come 0.18s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+#panel .pxm-panel.pxm-first {
+  height: min(580px, calc(100% - 24px));
+}
+@keyframes come {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #panel .pxm-panel {
+    animation: none;
+  }
+}
+/* the tabs share the whole width */
+#panel .pxm-tabs button {
+  flex: 1;
+  text-align: center;
+}
+/* everything begins and ends on the same two lines */
+#panel .pxm-crew {
+  padding: 8px 18px 0;
+}
+#panel .pxm-tabs {
+  padding: 4px 18px 0;
+}
+#panel .pxm-offer.pxm-foot {
+  padding: 12px 18px;
+}
+#panel .pxm-hud {
+  inset: 12px 12px auto 18px;
+}
+#panel .pxm-body {
+  padding: 16px 18px;
+  scrollbar-width: auto;
+}
+#panel .pxm-top {
+  top: -16px;
+}
+#panel ::-webkit-scrollbar {
+  width: 10px;
+}
+#panel ::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--pxm-text) 30%, transparent) content-box;
+}
+#panel ::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--pxm-text) 55%, transparent);
+}
+/* Windows gives the panel the keyboard when it opens. Where that is only shows once you use it */
+html:not(.keys) #panel :is(button, summary, a, input[type='checkbox'], input[type='range']):focus-visible {
+  outline: none;
+}
+/* ---- which programs they may stand on ---- */
+.pxm-programs {
+  margin-top: 6px;
+}
+.pxm-programs label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.pxm-programs label + label {
+  border-top: 1px solid color-mix(in srgb, var(--pxm-line) 60%, transparent);
+}
+.pxm-programs :is(img, i) {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.pxm-programs i {
+  padding: 7px 0 0 1px;
+  border-radius: 4px;
+  background: var(--pxm-over);
+  font: 18px/1 var(--pxm-pixel);
+  text-align: center;
+  text-box: trim-both cap alphabetic;
+}
+.pxm-programs span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pxm-programs small {
+  flex: none;
+}
+.pxm-programs .pxm-closed :is(img, i, span) {
+  opacity: 0.55;
+}
+/* ---- the one question the app asks by itself ---- */
+.pxm-asks {
+  position: absolute;
+  box-sizing: border-box;
+  width: 340px;
+  padding: 16px;
+  border: 1px solid var(--pxm-line);
+  border-radius: 8px;
+  background: var(--pxm-bg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+  color: var(--pxm-text);
+  font: 14px/1.45 var(--pxm-font);
+}
+.pxm-asks strong {
+  font-weight: 600;
+}
+.pxm-asks p {
+  margin: 4px 0 14px;
+  color: var(--pxm-text-soft);
+}
+.pxm-asks div {
+  display: flex;
+  gap: 8px;
+}
+.pxm-asks button {
+  flex: 1;
+}

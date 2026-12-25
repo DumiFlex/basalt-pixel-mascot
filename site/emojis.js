@@ -29,6 +29,7 @@ const OWN = {
   moby: { spout: 'Fountain', gulp: 'Gulp' },
   brick: { snap: 'Snap', wall: 'Talking to a wall' },
   nimbo: { rain: 'Raining', crash: 'Crashed' },
+  nook: { home: 'Nobody home', move: 'Moving out' },
 };
 export const MASCOTS = Object.keys(OWN);
 export const emojisOf = id => ({ ...MOODS, ...OWN[id] });

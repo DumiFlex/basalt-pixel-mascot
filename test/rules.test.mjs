@@ -341,6 +341,20 @@ test('you start with the one you choose, and the others wait for levels', () => 
     [['rollo', 'gus'].sort((a, b) => ids.indexOf(a) - ids.indexOf(b)), false, { n: 4, of: 7 }],
   );
 });
+test('the panel stays when the last one goes out, and moves on to another one before that', () => {
+  const s = store();
+  s.set({ unlocked: true });
+  s.set({ pets: ['gus', 'rollo'] });
+  s.show('gus', 'settings');
+  s.set({ pets: ['rollo'] });
+  assert.equal(s.open, 'rollo');
+  s.set({ pets: [] });
+  s.set({ snacks: false });
+  assert.equal(s.open, 'rollo');
+  s.show(null);
+  s.set({ snacks: true });
+  assert.equal(s.open, null);
+});
 const ids = packs.map(p => p.id);
 test('people from before the choice keep everybody', () => {
   const old = fresh();
@@ -576,4 +590,12 @@ test('a mistake of one stops nobody else, and the page hears of it once', () => 
   assert.equal(went, 2);
   if (was) globalThis.reportError = was;
   else delete globalThis.reportError;
+});
+test('they are shown unless you switch them off, and that is kept', () => {
+  assert.equal(cleanSettings({}, here).on, true);
+  assert.equal(cleanSettings({ on: false }, here).on, false);
+  const s = store();
+  s.set({ unlocked: true, pets: ['gus', 'rollo'] });
+  s.set({ on: false });
+  assert.deepEqual([s.settings.on, s.settings.pets.length], [false, 2]);
 });

@@ -6,8 +6,12 @@ import font from './jersey-10.woff2';
 import { createSignals } from './signals.js';
 import { profile } from './profile.js';
 import { createUi } from './ui.js';
+import { rival } from './rival.js';
+import { createService } from './service.js';
 import { spots, typing } from './spots.js';
 import { say } from './words.js';
+import { createTongue } from './lang.js';
+import { widths } from './width.js';
 
 const NAME = 'dsh-pixel-mascots',
   ROW = 'pixel-mascots';
@@ -54,10 +58,12 @@ window.__ModuleLoader__.load({
           },
           at: e => e.getBoundingClientRect()[e.hasAttribute('data-sidebar-scrollport') ? 'bottom' : 'top'],
         };
+        const tongue = createTongue();
         const store = createMascots({
           packs,
           key: NAME,
           t: say,
+          line: tongue.line,
           starter: true,
           homeSide,
           onOpen: id => signals?.open(id),
@@ -79,7 +85,7 @@ window.__ModuleLoader__.load({
           },
           quakes: () => document.getElementById('root'),
           places: [box, { id: 'floor' }, foot, ...spots()],
-          defaults: { places: ['box', 'sidebar', 'chat', 'cards', 'ceiling'], sound: true },
+          defaults: { places: ['box', 'sidebar', 'chat', 'cards', 'panel', 'ceiling'], sound: true },
         });
         const shelf = createShelf({ store, name: NAME, url: 'pixel-mascots/files' });
         if (localStorage.getItem(`${NAME}.debug`)) window.pixelMascots = store; // to look inside from the console
@@ -90,7 +96,7 @@ window.__ModuleLoader__.load({
           signals = createSignals(
             ctx,
             x => w.onState(x),
-            k => w.onMoment(k),
+            (k, id) => w.onMoment(k, id && { id, name: signals?.nameOf(id) }),
           );
           return () => {
             away();
@@ -117,8 +123,21 @@ window.__ModuleLoader__.load({
           }, 4000);
           return () => clearTimeout(wait);
         }, `${NAME}: first mascot`);
+        ctx.inject(['locale'], scope => {
+          const follow = () => tongue.use(scope.locale.getLocale().active, store);
+          scope.effect(() => {
+            follow();
+            const away = scope.locale.subscribe(follow);
+            return () => {
+              away();
+              tongue.use('en', store);
+            };
+          }, `${NAME}: language`);
+        });
+        ctx.effect(() => store.subscribe(() => tongue.fresh(store)), `${NAME}: words of new mascots`);
         ctx.inject(['configForms'], scope => {
           scope.effect(() => profile(profileOf(scope), store), `${NAME}: profile`);
+          scope.effect(() => rival(id => scope.get('configForms')?.get(id), store), `${NAME}: Claude Style's mascot`);
         }); // whenever it turns up
         ctx.inject(['sidebarRight', 'sidebarRightTabs'], scope => {
           scope.effect(() => {
@@ -127,6 +146,7 @@ window.__ModuleLoader__.load({
               side = null;
             };
           }, `${NAME}: sidebar`);
+          scope.effect(() => widths(NAME), `${NAME}: sidebar width`);
           scope.effect(
             () =>
               scope.sidebarRightTabs.register({
@@ -147,6 +167,8 @@ window.__ModuleLoader__.load({
             `${NAME}: sidebar body`,
           );
         });
+        /* other plugins: ctx.inject(['pixelMascots'], ...) */
+        ctx.effect(() => ctx.reflect.provide('pixelMascots', createService(store)), `${NAME}: for other plugins`);
         put('shell.overlay', { id: ROW, order: 5 }, ui.Layer);
         put('shell.overlay', { id: `${ROW}-panel`, order: 60 }, ui.Panel);
         put('conversation.input.dock', { id: ROW, order: 100 }, () => h(ui.Mark, { id: 'box' }));

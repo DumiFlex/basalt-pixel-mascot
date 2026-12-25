@@ -1,11 +1,11 @@
 /* The page for making a mascot of your own: it opens a file the way the plugin does, says what is wrong, and lets you try it. */
-import { tabs } from './tabs.js?v=128';
-import { sameLevel, sounds } from './sounds.js?v=128';
+import { tabs } from './tabs.js?v=129';
+import { sameLevel, sounds } from './sounds.js?v=129';
 import { STATES, createMascots, css, edit, open, packs, tables, written } from '../dist/pixel-mascots.mjs';
-import { soundLab } from './sound-lab.js?v=128';
-import { lookLab } from './look-lab.js?v=128';
-import { portrait } from './wardrobe.js?v=128';
-import { TOGETHER } from './friends.js?v=128';
+import { soundLab } from './sound-lab.js?v=129';
+import { lookLab } from './look-lab.js?v=129';
+import { portrait } from './wardrobe.js?v=129';
+import { TOGETHER } from './friends.js?v=129';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -56,7 +56,7 @@ const mascots = createMascots({
   places: [{ id: 'box', elements: () => [$('box')] }],
   quakes: () => stage,
   t: (key, v = {}) =>
-    ({ found: `Easter egg: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', open: v.name })[key] || '',
+    ({ found: `Easter egg: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, open: v.name })[key] || '',
 });
 mascots.mount($('layer'));
 sounds($('stage'), mascots);

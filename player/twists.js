@@ -12,6 +12,7 @@ import { clamp, one } from './rules.js';
 import { ease, hill, lerp, now } from './util.js';
 import { hop, sketch, splash, until } from './plays.js';
 import { RIVALS } from './rivals.js';
+import { MOVERS } from './neighbours.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -161,6 +162,7 @@ const PLATE = sketch(
 export { at, beside, face, holds, lend, near, over, quick, sulk };
 export const TWISTS = {
   ...RIVALS,
+  ...MOVERS,
   /* the light follows whoever is more interesting */
   spotlight: {
     nice: true,
@@ -751,7 +753,7 @@ export const TWISTS = {
         s.line('#f2c14e', 1.5 * u, () => (whole ? [...along(k), ...along([...low, 1][i])] : null), [p, q]),
       );
       await s.wait(700);
-      plate.away(300);
+      plate.down();
       const x0 = p.x,
         x1 = q.x,
         meet = Math.max(0, Math.abs(mouth(q)[0] - mouth(p)[0]) / 2 - 1.5 * u);
@@ -1079,7 +1081,8 @@ export const TWISTS = {
       let end = [hx, roof]; // of the wire that comes down on the other side
       const cookie = s.prop(p.pack.thing('cookie'), x - d * 13 * c, on.y, '', { of: p });
       s.set(p.idle());
-      await s.wait(500);
+      await cookie.up();
+      await s.wait(400);
       await s.duck();
       /* whoever gets the blame has to be seen */
       let guest, fool;

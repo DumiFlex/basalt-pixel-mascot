@@ -70,6 +70,9 @@ export function createPieces({ React, h, t, useStore }) {
   const Bar = ({ part }) => h('div', { className: 'pxm-bar' }, h('i', { style: { width: `${part * 100}%` } }));
   const rarity = thing => t(`rarity_${rarityOf(thing)}`);
 
+  /* the badge on what another plugin brought */
+  const From = ({ x }) => x.from && h('small', { className: 'pxm-from', title: t('fromPlugin', x.from) }, x.from.name);
+
   /* what you picked, and what you can do with it: at the bottom of the page, or right under where you picked it */
   const Offer = ({ title, sub, foot, children }) =>
     h(
@@ -95,19 +98,37 @@ export function createPieces({ React, h, t, useStore }) {
     );
   }
 
-  /* one of a few kinds, to see less at once */
-  const Kinds = ({ label, list, now, pick }) =>
-    h(
+  /* Small tabs: they change what you look at, and never what a mascot does. The arrow keys go from one to the next */
+  const Kinds = ({ label, list, now, pick, className = '' }) => {
+    const ref = React.useRef(null),
+      ids = list.map(([id]) => id);
+    const keys = e => {
+      const i = ids.indexOf(now),
+        next = { ArrowRight: ids[i + 1] ?? ids[0], ArrowLeft: ids[i - 1] ?? ids.at(-1), Home: ids[0], End: ids.at(-1) }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      pick(next);
+      ref.current.children[ids.indexOf(next)].focus();
+    };
+    return h(
       'div',
-      { className: 'pxm-row', role: 'group', 'aria-label': label },
+      { ref, className: `pxm-kinds ${className}`, role: 'tablist', 'aria-label': label, onKeyDown: keys },
       list.map(([id, name]) =>
         h(
           'button',
-          { key: id, type: 'button', className: 'pxm-chip', 'aria-pressed': now === id, onClick: () => pick(id) },
+          {
+            key: id,
+            type: 'button',
+            role: 'tab',
+            tabIndex: now === id ? 0 : -1,
+            'aria-selected': now === id,
+            onClick: () => pick(id),
+          },
           name,
         ),
       ),
     );
+  };
 
   /* ---- settings ---- */
   const Field = ({ label, help, tall, children }) =>
@@ -117,7 +138,7 @@ export function createPieces({ React, h, t, useStore }) {
       h('span', null, label, help && h('small', null, help)),
       children,
     );
-  const Switch = ({ label, help, on, off, set }) =>
+  const Switch = ({ label, name = label, help, on, off, set }) =>
     h(
       'label',
       { className: 'pxm-field' },
@@ -126,7 +147,7 @@ export function createPieces({ React, h, t, useStore }) {
         type: 'checkbox',
         role: 'switch',
         className: 'pxm-switch',
-        'aria-label': label,
+        'aria-label': name,
         disabled: off,
         checked: on,
         onChange: e => set(e.target.checked),
@@ -160,5 +181,5 @@ export function createPieces({ React, h, t, useStore }) {
       }),
       h('output', null, now),
     );
-  return { Pic, Portrait, Alive, Thing, Coins, Bar, rarity, Offer, Buy, Kinds, Field, Switch, OneOf, Slide };
+  return { Pic, Portrait, Alive, Thing, Coins, Bar, rarity, From, Offer, Buy, Kinds, Field, Switch, OneOf, Slide };
 }

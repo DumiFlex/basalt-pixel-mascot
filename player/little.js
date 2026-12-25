@@ -85,8 +85,7 @@ export class Little {
     return !this.below && !this.lift && !!this.ground && !this.world.still;
   }
   get nearer() {
-    const s = this.ground;
-    return this.x - s.x0 < s.x1 - this.x ? -1 : 1;
+    return this.world.nearer(this.ground, this.x);
   }
   past(side) {
     const s = this.ground,
@@ -110,8 +109,7 @@ export class Little {
   }
   /* an end in the middle of the page is an edge to jump off, not a way out */
   ledge(side) {
-    const s = this.ground;
-    return s.key !== 'floor' && (side > 0 ? s.x1 < this.world.layer.clientWidth - 12 : s.x0 > 12);
+    return this.world.ledge(this.ground, side);
   }
   /* over the edge and down out of the window, or the same way back up: t runs from standing there to being gone */
   async leap(side, out) {

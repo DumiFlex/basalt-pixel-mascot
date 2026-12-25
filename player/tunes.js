@@ -39,6 +39,7 @@ export const tunesOf = ({ chip, mix, note, TRI, DOWN, FADE, SWELL }) => {
     'enter-moby': () => song(0.16, 'C3:2 G3:3 F3 E3:2 C4:5', 'C2:5 G2:3 C2:5', { w: TRI, vib: [4, 0.4], g: 1.3, loud: 0.65, echo: [0.16, 0.3] }), // prettier-ignore
     'enter-brick': () => song(0.11, 'C4 C4 - F4 - C4 - G4 F4 - F4:5', 'F2:3 C2:3 F2:4 F2:5', { duty: 0.5, drums: 'kk.s.k.kk.s', loud: 0.65 }), // prettier-ignore
     'enter-nimbo': () => song(0.08, 'C5 E5 G5 B5 E6 B5 G5 B5 D6 F#6 A6:2 G6:6', 'C3:5 D3:5 G3:7', { duty: 0.125, loud: 0.55, echo: [0.12, 0.35] }), // prettier-ignore
+    'enter-nook': () => song(0.1, 'E5 C5 - E5 C5 - G4 C5 E5 G5:2 F5 E5:4', 'C3:3 C3:3 E3:2 G2:4 C3:3', { duty: 0.25, drums: 'k.kk.k.s.s.h', loud: 0.6 }), // prettier-ignore
     /* the piano of a spy who is not very good at it */
     spy: () => song(0.13, 'E4 G4 -:2 Bb4 A4 -:2 E4 G4 -:2 C5:2 B4:2 Bb4 -:3 E5 -:3 E4:4', 'E2:2 E3:2 F2:2 F3:2 F#2:2 F#3:2 F2:2 F3:2 E2:2 E3:2 F2:2 F3:2 E2:4', { duty: 0.125, drums: 'h.hhh.hhh.hhh.hhh.hhh.hh' }), // prettier-ignore
     /* somebody in black walks in */

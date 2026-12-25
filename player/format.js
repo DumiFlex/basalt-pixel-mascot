@@ -67,6 +67,7 @@ export const STATES = {
   snubbed: 'Is offended',
   take: 'Takes something in its hand',
   peek: 'Looks in from the side of the page',
+  over: 'Looks over the edge in quiet hours. Without it: stands there, only lower',
   bedtime: 'Goes to bed',
   goodbye: 'Leaves for good',
   takeoff: 'Runs up before it flies',
@@ -636,6 +637,8 @@ const WHEN = object({
   days: [whole(2, 365), 'So many days in a row'],
 });
 
+/* for whoever checks something else of this kind, such as addons.js */
+export const types = { bad, text, number, whole, yes, colour, id, word, list, some, map, object, either, steps };
 export const MASCOT = object(
   {
     format: [whole(1, 99), `The version of this format: ${FORMAT}`, true],

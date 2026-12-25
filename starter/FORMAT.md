@@ -64,7 +64,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `intro` | whole number from 0 to 60 | So many pictures at the start play only once, such as taking something out |
 | `outro` | whole number from 0 to 60 | So many at the end play only once, such as putting it away |
 | `speed` | number from 0.05 to 12 | For walking: drawn pixels it moves per picture, so the feet don’t slide |
-| `for` | list of: `idle` `quiet` `moment` `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` `asleep` `waking` `tap` `tickle` `drag` `shaken` `woozy` `air` `land` `kick` `hungry` `full` `growing` `hello` `meet` `give` `coin` `party` `scared` `sing` `music` `ready` `faint` `revive` `leap` `hero` `slip` `shout` `snubbed` `take` `peek` `bedtime` `goodbye` `takeoff` `snowy` `wet` `catch` `robbed` `pour` `block` `snip` | Moments it is used for, on top of the one it is named after |
+| `for` | list of: `idle` `quiet` `moment` `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` `asleep` `waking` `tap` `tickle` `drag` `shaken` `woozy` `air` `land` `kick` `hungry` `full` `growing` `hello` `meet` `give` `coin` `party` `scared` `sing` `music` `ready` `faint` `revive` `leap` `hero` `slip` `shout` `snubbed` `take` `peek` `over` `bedtime` `goodbye` `takeoff` `snowy` `wet` `catch` `robbed` `pour` `block` `snip` | Moments it is used for, on top of the one it is named after |
 | `name` | text, up to 40 letters | What it is called in lists |
 | `head` | false, or list of: two numbers like [24, 45] | Where the head is in each picture, for hats. `false`: no hat here |
 | `neck` | false, or list of: two numbers like [24, 45] | The same for what goes round the neck |
@@ -85,7 +85,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `voice` | `robot` `ghost` `kitten` `puppy` `frog` `monster` `slime` `fairy` `elder` `whistler` `none` | How it talks: `robot` clean beeps in small steps, every word a little code; `ghost` a hollow wobble that floats up and down, with an echo; `kitten` small mews that open and close, and a chirp when it is glad; `puppy` short yaps and little whines, always a bit too eager; `frog` round croaks in two halves, the second one always higher; `monster` deep grumbles from something that would like to be bigger; `slime` wet little bubbles that pop at the end of every word; `fairy` tiny bells, a word is a handful of them; `elder` mumbles through a long beard, and has seen it all before; `whistler` whistles instead of talking, and every word is a small tune; `none` only makes noises. Without it, it gets one of them |
 | `pitch` | number from -12 to 12 | Half tones higher, or lower with a minus. 12 is twice as high |
 | `speed` | number from 0.6 to 1.7 | How fast it talks, 1 is normal |
-| `plays` | `trumpet` `guitar` `keys` `marimba` `tuba` `drums` `microphone` `voice` | Its instrument when they are a band. `microphone`: it is the singer. `voice` without it: it hums along |
+| `plays` | `trumpet` `guitar` `keys` `marimba` `tuba` `accordion` `drums` `microphone` `voice` | Its instrument when they are a band. `microphone`: it is the singer. `voice` without it: it hums along |
 | `enters` | `heroic` `funk` `techno` `surfrock` `riff` `waltz` `ditty` `west` `lullaby` `suspense` `organ` `strings` `spy` `march` `monster` `shanty` `banana` `disco` `lofi` `romance` `savanna` `montage` `temple` `bossa` `news` `musicbox` `toccata` `opera` `desert` `magicshow` `chase` `arcade` `accordion` `dojo` `space` `tiptoe` `choir` `island` `ragtime` `snowtune` `showdown` | The tune when it walks in and steals the show |
 
 ## `nature`
@@ -567,6 +567,7 @@ An animation with one of these names, or with it in its `for`, plays then. All a
 | `snubbed` | Is offended |
 | `take` | Takes something in its hand |
 | `peek` | Looks in from the side of the page |
+| `over` | Looks over the edge in quiet hours. Without it: stands there, only lower |
 | `bedtime` | Goes to bed |
 | `goodbye` | Leaves for good |
 | `takeoff` | Runs up before it flies |

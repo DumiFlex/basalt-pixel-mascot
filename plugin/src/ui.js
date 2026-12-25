@@ -12,7 +12,13 @@ import { say } from './words.js';
 
 const TABS = ['care', 'looks', 'finds', 'settings'];
 const MOON = 'M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z';
-export function createUi(React, store, marks, start) {
+/* a pointer with nothing in its way */
+const THROUGH = 'M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z';
+/* more(kit): what another host adds to the settings, { extra }: a component for each group that gets one, by its name in
+   settings.js, and `about` for the line at the very end.
+   `alone` is for a host without a sidebar, chats or a text box: what is about those isn't there. acted(id) hears that you
+   asked a mascot for something, or all of them: the host may want to get the panel out of the way */
+export function createUi(React, store, marks, start, more) {
   const h = React.createElement,
     t = say;
   const useStore = () => {
@@ -21,11 +27,10 @@ export function createUi(React, store, marks, start) {
     return store;
   };
   /* What the pages share while this window is open: what the mascot on the stage is asked to play, what it is trying on,
-     which settings are unfolded, and the kinds you looked at last */
+     and the small tabs you looked at last */
   const cue = { pet: '', id: '', opts: {}, n: 0 },
     trying = { now: null },
-    groups = { open: new Set(), goto: null },
-    picked = { looks: '', finds: 'secrets', together: 'games' };
+    picked = { looks: '', finds: 'secrets', together: 'games', settings: 'who', sent: false };
   const act = (pack, id, opts = {}) => {
     const l = pack.anims[id] ? [id] : pack.states[id] || [];
     if (l.length) Object.assign(cue, { pet: pack.id, id: l[Math.floor(Math.random() * l.length)], opts, n: cue.n + 1 });
@@ -36,8 +41,7 @@ export function createUi(React, store, marks, start) {
     store.tell();
   };
   const invite = () => {
-    groups.open.add('who');
-    groups.goto = 'who';
+    Object.assign(picked, { settings: 'who', sent: true });
     turn('settings');
   };
 
@@ -83,16 +87,23 @@ export function createUi(React, store, marks, start) {
         },
         h(
           'svg',
-          { viewBox: '0 0 14 11', width: 21, height: 16.5, shapeRendering: 'crispEdges', 'aria-hidden': true },
+          {
+            viewBox: sound ? '-0.5 0 14 11' : '0 0 14 11',
+            width: 21,
+            height: 16.5,
+            shapeRendering: 'crispEdges',
+            'aria-hidden': true,
+          },
           h('path', { fill: 'currentColor', d: speaker(sound) }),
         ),
       ),
       h('span', { className: 'pxm-level' }, h('span', null, h(Level, { off: !s.writable }))),
     );
   }
-  const kit = { React, h, t, useStore, cue, act, trying, groups, picked, invite, Level };
+  const kit = { React, h, t, useStore, cue, act, trying, picked, invite, Level };
   Object.assign(kit, createPieces(kit));
-  const { Portrait, Coins, Bar, Offer, Buy } = kit,
+  Object.assign(kit, more?.(kit));
+  const { Portrait, Coins, Bar, From, Offer, Buy } = kit,
     Stage = createStage(kit);
 
   /* everybody there is: those who live here go in and out, and somebody new can move in */
@@ -114,11 +125,14 @@ export function createUi(React, store, marks, start) {
             'aria-pressed': met ? here : sel === p.id,
             onClick: () => {
               const out = met ? here : sel === p.id && !first;
-              if (met) s.set({ pets: here ? s.settings.pets.filter(x => x !== p.id) : [...s.settings.pets, p.id] });
+              /* the last one out switches the light off */
+              if (met && here && s.settings.pets.length < 2) s.set({ on: false });
+              else if (met) s.set({ pets: here ? s.settings.pets.filter(x => x !== p.id) : [...s.settings.pets, p.id] });
               else setSel(out ? null : p.id);
               if (!out) s.hello(p.id);
             },
           },
+          h(From, { x: p }),
           h(Portrait, {
             pack: p,
             wear: met ? s.wears(p) : p.wear[0].id,
@@ -195,7 +209,7 @@ export function createUi(React, store, marks, start) {
       own = s.save.pets[pack.id],
       level = levelOf(own.xp),
       pct = Math.floor(progress(own.xp) * 100),
-      { quiet } = s.settings;
+      { quiet, through } = s.settings;
     return h(
       'div',
       { className: 'pxm-hud' },
@@ -245,8 +259,25 @@ export function createUi(React, store, marks, start) {
         },
         h(
           'svg',
-          { viewBox: '0 0 12 14', width: 15, height: 17.5, shapeRendering: 'crispEdges', 'aria-hidden': true },
+          { viewBox: '0 0 12 13', width: 15, height: 16.25, shapeRendering: 'crispEdges', 'aria-hidden': true },
           h('path', { fill: 'currentColor', d: MOON }),
+        ),
+      ),
+      h(
+        'button',
+        {
+          type: 'button',
+          className: 'pxm-key',
+          disabled: !s.writable,
+          'aria-pressed': through,
+          'aria-label': t('through'),
+          title: `${t('through')}\n${t('throughHelp')}`,
+          onClick: () => s.set({ through: !through }),
+        },
+        h(
+          'svg',
+          { viewBox: '0 0 8 13', width: 10, height: 16.25, shapeRendering: 'crispEdges', 'aria-hidden': true },
+          h('path', { fill: 'currentColor', d: THROUGH }),
         ),
       ),
       h(Loud),
@@ -274,7 +305,7 @@ export function createUi(React, store, marks, start) {
       ref = React.useRef(null),
       pack = s.pack(id);
     const keys = e => {
-      if (e.target.getAttribute('role') !== 'tab' || !/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) return;
+      if (!e.target.dataset.tab || !/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) return;
       e.preventDefault();
       const i = TABS.indexOf(tab),
         next = { ArrowRight: TABS[(i + 1) % 4], ArrowLeft: TABS[(i + 3) % 4], Home: TABS[0], End: TABS[3] }[e.key];
@@ -287,7 +318,8 @@ export function createUi(React, store, marks, start) {
       now = trying.now?.pet === id && tab === 'looks' ? trying.now : null,
       wear = now?.type === 'wear' ? putOn(pack, s.wears(pack), now.x.id) : s.wears(pack),
       colour = now?.type === 'colours' ? now.x.id : coloured(pack, own, s.settings),
-      View = { care: Care, finds: Finds, looks: Looks, settings: Settings }[tab] || Care;
+      off = !s.settings.on,
+      View = off ? Settings : { care: Care, finds: Finds, looks: Looks, settings: Settings }[tab] || Care;
     return h(
       'div',
       { ref, className: 'pxm-inside', onKeyDown: keys },
@@ -328,7 +360,8 @@ export function createUi(React, store, marks, start) {
             }),
           );
         }),
-        (s.roomPrice !== null || s.settings.pets.length < s.packs.length) &&
+        !off &&
+          (s.roomPrice !== null || s.settings.pets.length < s.packs.length) &&
           h(
             'button',
             {
@@ -341,32 +374,66 @@ export function createUi(React, store, marks, start) {
             '+',
           ),
       ),
-      h(
-        'div',
-        { role: 'tablist', className: 'pxm-tabs' },
-        TABS.map(x =>
-          h(
-            'button',
-            {
-              key: x,
-              type: 'button',
-              role: 'tab',
-              'data-tab': x,
-              tabIndex: x === tab ? 0 : -1,
-              'aria-selected': x === tab,
-              onClick: () => turn(x),
-            },
-            t(x),
+      !off &&
+        h(
+          'div',
+          { role: 'tablist', className: 'pxm-tabs' },
+          TABS.map(x =>
+            h(
+              'button',
+              {
+                key: x,
+                type: 'button',
+                role: 'tab',
+                'data-tab': x,
+                tabIndex: x === tab ? 0 : -1,
+                'aria-selected': x === tab,
+                onClick: () => turn(x),
+              },
+              t(x),
+            ),
           ),
         ),
-      ),
       /* another page begins at its top */
       h(
         'div',
         { key: tab + (tab === 'settings' ? '' : id), className: 'pxm-body', role: 'tabpanel', 'aria-label': t(tab) },
         h(View, { pack }),
       ),
-      tab === 'looks' && h(Till, { pack }),
+      !off && tab === 'looks' && h(Till, { pack }),
+    );
+  }
+
+  /* Another plugin has a mascot in the same spot. Asked once, and it takes nothing away from what you are doing */
+  function Rival() {
+    const s = useStore(),
+      ref = React.useRef(null);
+    /* above the message box, and above who stands on it */
+    React.useEffect(() => {
+      const put = () => {
+        const box = document.querySelector('[data-composer-card]')?.getBoundingClientRect(),
+          e = ref.current.style;
+        e.bottom =
+          box && box.top > innerHeight / 2
+            ? `${Math.round(innerHeight - box.top + 12 + Math.max(0, ...s.world.pets.map(p => p.high)))}px`
+            : '';
+        e.right = box ? `${Math.round(Math.max(16, innerWidth - box.right))}px` : '';
+      };
+      put();
+      const timer = setInterval(put, 500);
+      return () => clearInterval(timer);
+    }, []);
+    return h(
+      'div',
+      { ref, className: 'pxm-panel pxm-ui pxm-ask', role: 'region', 'aria-label': t('rivalAsk') },
+      h('h3', null, t('rivalAsk')),
+      h('p', null, t('rivalWhy')),
+      h(
+        'div',
+        { className: 'pxm-row' },
+        h('button', { type: 'button', onClick: () => s.set({ rival: 'keep' }) }, t('rivalKeep')),
+        h('button', { type: 'button', className: 'pxm-go', onClick: () => s.rival.turn(false) }, t('rivalOff')),
+      ),
     );
   }
 
@@ -378,7 +445,7 @@ export function createUi(React, store, marks, start) {
     React.useEffect(() => {
       if (!id) return undefined;
       const back = document.activeElement;
-      ref.current?.querySelector('[role=tab][aria-selected=true]')?.focus();
+      ref.current?.querySelector('.pxm-tabs [aria-selected=true]')?.focus();
       return () => {
         trying.now = null;
         if (back?.isConnected) back.focus?.();
@@ -401,7 +468,7 @@ export function createUi(React, store, marks, start) {
         { className: 'pxm-panel pxm-ui pxm-first', role: 'dialog', 'aria-label': t('first'), onKeyDown: escape(later) },
         h(First, { later }),
       );
-    if (!pack) return null;
+    if (!pack) return s.known && s.met.length && s.rival?.ask ? h(Rival) : null;
     return h(
       'div',
       {

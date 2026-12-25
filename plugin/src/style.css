@@ -55,6 +55,16 @@
 .pxm-panel.pxm-first {
   height: min(550px, calc(100% - 32px));
 }
+.pxm-panel.pxm-ask {
+  width: 340px;
+  height: auto;
+  gap: 8px;
+  padding: 16px;
+}
+.pxm-ask .pxm-row {
+  margin-top: 6px;
+  justify-content: flex-end;
+}
 .pxm-panel .pxm-scene {
   border-radius: 12px 12px 0 0;
 }
@@ -99,7 +109,8 @@
 }
 
 /* ---- text and buttons ---- */
-.pxm-ui h3 {
+/* named three times to win over the font the Claude Style plugin gives every heading */
+.pxm-ui.pxm-ui.pxm-ui h3 {
   margin: 0;
   font: 21px/1 var(--pxm-pixel);
   color: var(--pxm-text);
@@ -139,6 +150,31 @@
 .pxm-ui button:hover:not(:disabled) {
   background: var(--pxm-over);
 }
+/* pressed: it goes down a pixel, like a key. `transform`, because some of them are placed with `translate` */
+.pxm-ui button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.pxm-ui [role='tab']:active {
+  transform: none;
+}
+/* Words alone in a button stand in the middle by their capitals, not by the room the font keeps above and below them,
+   which is another one in every font. A browser that can't do that leaves them where they were */
+@supports (text-box: trim-both cap alphabetic) {
+  .pxm-ui button:not(:has(*)) {
+    display: inline-block;
+    text-box: trim-both cap alphabetic;
+  }
+}
+/* what is chosen stays in its colour while you point at it */
+.pxm-ui button[aria-pressed='true']:hover:not(:disabled):not(.pxm-key) {
+  background: color-mix(in srgb, var(--pxm-accent) 26%, transparent);
+}
+.pxm-ui a:hover {
+  text-decoration-thickness: 2px;
+}
+.pxm-ui input[type='range']:not(:disabled) {
+  cursor: pointer;
+}
 .pxm-ui button:disabled {
   opacity: 0.45;
   cursor: default;
@@ -170,14 +206,6 @@
 .pxm-ui button.pxm-link:hover:not(:disabled) {
   background: var(--pxm-tint);
 }
-.pxm-ui button.pxm-chip {
-  min-height: 30px;
-  padding: 4px 11px;
-}
-.pxm-ui button.pxm-chip[aria-pressed='true'] {
-  background: var(--pxm-text);
-  color: var(--pxm-page);
-}
 .pxm-own button[aria-pressed='true'] {
   background: var(--pxm-tint);
   box-shadow: inset 0 0 0 2px var(--pxm-accent);
@@ -186,6 +214,10 @@
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+}
+/* a link at the end of a line stands under the edge of what is below it */
+.pxm-title > .pxm-link {
+  margin-right: -4px;
 }
 .pxm-title {
   display: flex;
@@ -258,6 +290,16 @@
 .pxm-ui .pxm-poke:hover:not(:disabled) {
   background: none;
 }
+/* the button over the mascot can't be seen, so the mascot answers for it */
+.pxm-actor {
+  transition: translate 0.12s;
+}
+.pxm-scene:has(.pxm-poke:hover) .pxm-actor {
+  translate: 0 -3px;
+}
+.pxm-scene:has(.pxm-poke:active) .pxm-actor {
+  translate: 0;
+}
 .pxm-hud {
   position: absolute;
   inset: 10px 10px auto 12px;
@@ -284,6 +326,8 @@
 .pxm-id > span {
   display: inline-block;
   margin: 5px 0 0 2px;
+  letter-spacing: 1px; /* room for the dark edge of the letters */
+  word-spacing: 2px;
 }
 .pxm-ui .pxm-name {
   display: block;
@@ -374,11 +418,13 @@
 /* ---- who is here, and the tabs ---- */
 .pxm-crew {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
+  max-height: 162px;
   padding: 6px 12px 0;
-  overflow-x: auto;
+  overflow: hidden auto;
   flex: none;
-  scrollbar-width: none;
+  scrollbar-width: thin;
 }
 .pxm-ui button.pxm-face {
   flex: 0 0 auto;
@@ -403,6 +449,7 @@
 .pxm-ui button.pxm-new {
   place-items: center;
   padding: 0;
+  padding-left: 2px; /* the letter has its gap on the right */
   font: 30px/1 var(--pxm-pixel);
   color: var(--pxm-dim);
 }
@@ -418,12 +465,20 @@
 }
 .pxm-ui .pxm-tabs button {
   min-height: 40px;
-  padding: 4px 11px 2px;
+  padding: 5px 10px 2px 11px;
+  white-space: nowrap;
   border-bottom: 4px solid transparent;
   border-radius: 0;
   background: none;
   font: 23px/1 var(--pxm-pixel);
   color: var(--pxm-text-soft);
+}
+/* The pixel letters are Latin only, and small for their size: other scripts come in DSH's own letters, which are not */
+.pxm-ui.pxm-ui.pxm-ui.pxm-ui:is(:lang(ru), :lang(ja), :lang(zh)) :is(h3, .pxm-group summary b, .pxm-tabs button) {
+  font: 600 15px/1.2 var(--pxm-font);
+}
+.pxm-ui:is(:lang(ru), :lang(ja), :lang(zh)) .pxm-id > span {
+  font: 600 13px/19px var(--pxm-font);
 }
 .pxm-ui .pxm-tabs button:hover {
   color: var(--pxm-text);
@@ -434,6 +489,36 @@
 }
 .pxm-tabs button:focus-visible {
   outline-offset: -3px;
+}
+/* Small tabs within a page. What does not fit goes into a second line */
+.pxm-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  border-bottom: 1px solid var(--pxm-line);
+}
+/* this keeps the six groups of the settings in one row, and in languages with longer words the others too */
+.pxm-kinds.pxm-top,
+.pxm-kinds:is(:lang(es), :lang(fr), :lang(pt), :lang(ru)) {
+  column-gap: 10px;
+}
+.pxm-ui .pxm-kinds button {
+  min-height: 32px;
+  margin-bottom: -1px;
+  padding: 3px 0 1px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--pxm-text-soft);
+  white-space: nowrap;
+}
+.pxm-ui .pxm-kinds button:hover {
+  background: none;
+  color: var(--pxm-text);
+}
+.pxm-ui .pxm-kinds button[aria-selected='true'] {
+  border-color: var(--pxm-accent);
+  color: var(--pxm-text);
 }
 
 /* ---- things you can pick ---- */
@@ -482,6 +567,44 @@
   margin: 8px 0 4px;
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.4);
+}
+/* which plugin it came with */
+.pxm-ui .pxm-from {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: var(--pxm-text);
+  background: var(--pxm-tint);
+}
+/* at the top of a card, so faces and names stay level with their neighbours; under the number, where there is one */
+.pxm-ui .pxm-item > .pxm-from {
+  display: -webkit-box;
+  flex: none;
+  margin: -5px 2px auto;
+  max-width: calc(100% - 4px);
+  line-height: 13px;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pxm-ui .pxm-item:has(> em) > .pxm-from {
+  margin-top: 13px;
+}
+.pxm-ui .pxm-row button > .pxm-from,
+.pxm-ui .pxm-field .pxm-from {
+  margin-left: 6px;
+}
+.pxm-addons {
+  display: flex;
+  flex-direction: column;
 }
 /* those without a price keep its line free, so faces and names stand level with their neighbours */
 .pxm-ui .pxm-grid:has(.pxm-shop) .pxm-item:not(.pxm-shop) {
@@ -545,7 +668,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 2px 0 12px;
 }
 
 /* ---- finds ---- */
@@ -595,6 +717,7 @@
   place-items: center;
   width: 48px;
   height: 44px;
+  padding-left: 1.5px;
   border-radius: 4px;
   background: var(--pxm-fill);
   font: 26px/1 var(--pxm-pixel);
@@ -627,14 +750,14 @@
 }
 .pxm-map {
   position: relative;
-  height: 172px;
+  height: 214px;
   border: 1px solid var(--pxm-line);
   border-radius: 4px;
   overflow: hidden;
 }
 .pxm-map-side {
   position: absolute;
-  inset: 0 74% 20px 0;
+  inset: 0 74% 24px 0;
   background: var(--pxm-fill);
 }
 .pxm-ui .pxm-map button {
@@ -669,7 +792,7 @@
 }
 .pxm-map .pxm-at-ceiling {
   inset: 0 0 auto 28%;
-  height: 20px;
+  height: 24px;
 }
 .pxm-map .pxm-at-ceiling .pxm-pic {
   top: 100%;
@@ -679,25 +802,31 @@
 .pxm-map .pxm-at-chat {
   left: 48%;
   width: 28%;
-  top: 60px;
+  top: 64px;
   height: 24px;
 }
 .pxm-map .pxm-at-cards {
-  right: 2%;
-  width: 17%;
-  top: 64px;
-  height: 40px;
+  right: 0;
+  width: 19%;
+  top: 68px;
+  height: 26px;
+}
+.pxm-map .pxm-at-panel {
+  right: 0;
+  width: 19%;
+  top: 142px;
+  height: 44px;
 }
 .pxm-map .pxm-at-sidebar {
   left: 0;
   width: 26%;
-  top: 106px;
+  top: 140px;
   height: 46px;
 }
 .pxm-map .pxm-at-box {
   left: 31%;
   width: 47%;
-  top: 116px;
+  top: 154px;
   height: 32px;
 }
 .pxm-map .pxm-at-box .pxm-pic {
@@ -705,52 +834,40 @@
 }
 .pxm-map .pxm-at-floor {
   inset: auto 0 0;
-  height: 20px;
+  height: 24px;
 }
+/* in the gap between the sidebar and the message box, where it covers no words */
 .pxm-map .pxm-at-floor .pxm-pic {
-  left: 88%;
+  left: 28.5%;
 }
-.pxm-group {
-  border-top: 1px solid var(--pxm-line);
-}
-.pxm-group:last-child {
-  border-bottom: 1px solid var(--pxm-line);
-}
-.pxm-group summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  cursor: pointer;
-  list-style: none;
-}
-.pxm-group summary::-webkit-details-marker {
-  display: none;
-}
-.pxm-group summary b {
-  flex: 1;
-  font: 21px/1 var(--pxm-pixel);
-}
-.pxm-group summary:hover b {
-  color: var(--pxm-accent);
-}
-.pxm-group summary::after {
-  content: '+';
-  width: 14px;
-  text-align: center;
-  font: 26px/1 var(--pxm-pixel);
-  color: var(--pxm-dim);
-}
-.pxm-group[open] > summary::after {
-  content: '-';
-}
-.pxm-set {
+.pxm-settings {
   display: flex;
   flex-direction: column;
-  padding-bottom: 10px;
+  gap: 6px;
 }
-.pxm-set > p + p {
-  margin-top: 8px;
+.pxm-arrivals > p {
+  margin-top: -8px;
+  font-size: 12px;
+}
+/* small tabs that begin a page are at the same height on all of them */
+.pxm-body > .pxm-kinds,
+.pxm-body .pxm-top {
+  margin-top: -8px;
+}
+/* the groups stay in reach while a long one scrolls under them */
+.pxm-body .pxm-top {
+  position: sticky;
+  top: -14px;
+  z-index: 3;
+  background: var(--pxm-page);
+}
+.pxm-set,
+.pxm-credits {
+  display: flex;
+  flex-direction: column;
+}
+.pxm-credits {
+  gap: 8px;
 }
 .pxm-field {
   display: flex;
@@ -784,6 +901,10 @@ label.pxm-field {
   height: 24px;
   margin: 0;
   accent-color: var(--pxm-accent);
+  cursor: pointer;
+}
+.pxm-ui input[type='range']:hover:not(:disabled) {
+  filter: brightness(1.15);
 }
 .pxm-ui .pxm-level input[type='range'] {
   display: block;
@@ -821,6 +942,13 @@ label.pxm-field {
 .pxm-ui .pxm-switch:checked::after {
   translate: 16px 0;
 }
+/* the whole row is the switch */
+.pxm-ui :is(label:hover .pxm-switch, .pxm-switch:hover):not(:disabled) {
+  background: color-mix(in srgb, var(--pxm-text) 54%, transparent);
+}
+.pxm-ui :is(label:hover .pxm-switch, .pxm-switch:hover):checked:not(:disabled) {
+  background: color-mix(in srgb, var(--pxm-accent) 82%, var(--pxm-text));
+}
 .pxm-ui .pxm-switch:disabled {
   opacity: 0.45;
   cursor: default;
@@ -853,8 +981,9 @@ label.pxm-field {
 }
 .pxm-ui .pxm-seg button[aria-pressed='true'] {
   background: var(--pxm-tint);
+  /* bold letters as a second coat: a real bold is wider, and the buttons beside it would shift */
+  -webkit-text-stroke: 0.4px currentColor;
   box-shadow: inset 0 0 0 2px var(--pxm-accent);
-  font-weight: 600;
 }
 .pxm-time {
   display: flex;
@@ -870,6 +999,10 @@ label.pxm-field {
   border: 1px solid var(--pxm-line);
   border-radius: 4px;
   background: var(--dsw-alias-bg-base, transparent);
+  cursor: pointer;
+}
+.pxm-ui input[type='time']:hover {
+  border-color: var(--pxm-accent);
 }
 .pxm-sure {
   display: flex;
@@ -983,8 +1116,27 @@ label.pxm-field {
   .pxm-tabs {
     padding-inline: 6px;
   }
+  /* three and two, so the last one is not alone in a line of its own */
   .pxm-sizes {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .pxm-sizes button.pxm-item {
+    grid-column: span 2;
+  }
+  .pxm-sizes button.pxm-item:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  /* a slider goes under its words, they had to share a line half as wide */
+  .pxm-field:has(input[type='range']) {
     flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+  .pxm-field:has(input[type='range']) > span:first-child {
+    flex-basis: 100%;
+  }
+  .pxm-field > input[type='range'] {
+    flex: 1;
   }
   .pxm-seg {
     flex-wrap: wrap;

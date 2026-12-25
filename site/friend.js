@@ -1,12 +1,14 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, icon as badge, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { FRIENDS } from './friends.js?v=128';
-import { emojis } from './emojis.js?v=128';
-import { gallery } from './gallery.js?v=128';
-import { sameLevel, sounds } from './sounds.js?v=128';
-import { tabs } from './tabs.js?v=128';
-import { wardrobe } from './wardrobe.js?v=128';
+import { FRIENDS } from './friends.js?v=129';
+import { chatgpt } from './chatgpt.js?v=129';
+import { emojis } from './emojis.js?v=129';
+import { gallery } from './gallery.js?v=129';
+import { byKind, pieces } from './kinds.mjs?v=129';
+import { sameLevel, sounds } from './sounds.js?v=129';
+import { tabs } from './tabs.js?v=129';
+import { wardrobe } from './wardrobe.js?v=129';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;
@@ -30,7 +32,7 @@ const mascots = createMascots({
   packs: [pack], cast: packs, key: sameLevel(`pixel-mascots-page-${id}`),
   defaults: { pets: [id], places: about.branch ? ['box', 'ceiling'] : ['box'], size: 'huge', side: 'middle', wander: 'lots', surprises: 'sometimes', season: false, snacks: false, unlocked: true },
   places: [{ id: 'box', elements: () => [$('box')] }, ...(about.branch ? [{ id: 'ceiling', hang: true, elements: () => [$('branch')] }] : [])],
-  t: (key, v = {}) => ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', needsYou: 'Say something?', open: v.name })[key] || '',
+  t: (key, v = {}) => ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, needsYou: 'Say something?', open: v.name })[key] || '',
 });
 mascots.edit(v => { const own = v.pets[id]; for (const f of pack.foods) own.snacks[f.id] = 99; });
 if (mascots.settings.size !== (stage.clientWidth < 600 ? 'large' : 'huge')) mascots.set({ size: stage.clientWidth < 600 ? 'large' : 'huge' });
@@ -67,7 +69,9 @@ $('food').append(...pack.foods.map(f => button(f.name, () => { own().snacks[f.id
 const marks = [wardrobe($('wear'), pack, { button, isOn: x => mascots.isOn(id, x), putOn: x => mascots.putOn(id, x), colour: () => me().colour, paintIt: x => mascots.colour(id, x) })];
 
 /* ---- the tabs under the stage ---- */
-const panels = tabs($('deck'), [{ name: 'Play', body: $('play') }, { name: 'Outfits', body: $('wear') }, { name: 'Secrets', body: $('hints') }, { name: 'Achievements', body: $('badges') }]);
+const pets = make('div', { id: 'pets' });
+const panels = tabs($('deck'), [{ name: 'Play', body: $('play') }, { name: 'Outfits', body: $('wear') }, { name: 'For ChatGPT', body: pets }, { name: 'Secrets', body: $('hints') }, { name: 'Achievements', body: $('badges') }]);
+chatgpt(pets, pack, { look: () => ({ wear: me().wears, colour: me().colour }), still, change: () => panels.open('Outfits') });
 
 /* ---- what has been found ---- */
 function finds() {
@@ -82,16 +86,15 @@ const refresh = () => { marks.forEach(f => f()); const key = JSON.stringify([own
 mascots.subscribe(refresh); refresh();
 
 /* ---- every animation, in a grid ---- */
-const TITLES = about.titles || {};
-const ids = Object.keys(pack.anims), groups = [...new Set(ids.map(k => pack.anims[k].group))], cache = new Map(), seen = new Set();
+const kinds = byKind(pack), cache = new Map(), seen = new Set();
 const io = new IntersectionObserver(l => l.forEach(e => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))), { rootMargin: '80px' });
 const picture = (k, f) => { const key = `${k} ${f} ${me().wears} ${me().colour}`; let c = cache.get(key); if (!c) { c = make('canvas'); paint(c, pack.W, pack.H, pack.draw(k, f, pack.dress(me().wears, me().colour))); if (cache.size > 6000) cache.clear(); cache.set(key, c); } return c; };
 const gif = (k, textContent, folder = '') => make('a', { href: `mascots/${id}/gifs/${folder}${k}.gif`, download: `${id}_${k.replaceAll('-', '_')}.gif`, textContent });
 const put = (c, f) => { const x = c.getContext('2d'); x.clearRect(0, 0, pack.W, pack.H); x.drawImage(picture(c.k, f), 0, 0); };
 document.body.style.setProperty('--shape', `${pack.W}/${pack.H}`);
-$('count').textContent = ids.length;
-$('rows').append(...groups.map(g => { const [title, what] = TITLES[g] || [g, about.says?.[g] || '']; return make('div', { className: 'row' }, make('div', {}, make('h3', { textContent: title }), make('p', { textContent: what })), make('div', { className: 'g' }, ...ids.filter(k => pack.anims[k].group === g).map(k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, b => { show(); perform(k); wayBack(b); }, c), make('p', {}, gif(k, 'GIF'), gif(k, 'Emoji', 'emoji/'))); }))); }));
-gallery($('rows'));
+$('count').textContent = kinds.reduce((n, x) => n + x.ids.length, 0);
+const tile = k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, b => { show(); perform(k); wayBack(b); }, c), make('p', {}, gif(k, 'GIF'), gif(k, 'Emoji', 'emoji/'))); };
+gallery($('rows'), kinds.map(x => ({ name: x.name, about: x.about, tiles: x.ids.map(tile) })), [...pieces(pack)].map(tile));
 /* after a click down there you are up at the stage: this leads back to where you were */
 let back = null;
 function wayBack(from) {

@@ -13,6 +13,7 @@ const ink = c => {
 /* one frame onto a canvas that is exactly as large as the picture */
 const drawn = new WeakMap(); // what is on a canvas, and how many times as large it is painted there
 export function paint(canvas, w, h, px) {
+  if (canvas.show) return canvas.show(w, h, px); // a canvas that isn't one of a browser takes the picture as it is
   const n = drawn.get(canvas)?.n || 1,
     W = w * n;
   drawn.set(canvas, { w, h, px, n });
@@ -130,7 +131,19 @@ export class Animator {
       out = this.on ? 0 : p.outro(this.id),
       f = Math.max(0, this.f),
       end = this.length - out;
-    if (!out || this.still || f >= end) return false;
+    if (this.still || f >= end || this.opts.undo || (!out && !p.undo)) return false;
+    /* still getting it out: he does that backwards, however he would clear up at the end */
+    if (p.undo && f < p.intro(this.id)) {
+      this.opts = { ...this.opts, undo: true };
+      this.cycles = 1;
+      this.on = false;
+      this.stay = null;
+      this.f = this.length - f - 1;
+      this.rate = Math.max(this.rate, rate);
+      this.t0 = now - ((this.f + 1) / p.fps(this.id) / this.rate) * 1000;
+      return true;
+    }
+    if (!out) return false;
     const into = p.intro(this.id) || out,
       k = Math.min(1, f / into),
       loop = p.total(this.id) - p.intro(this.id) - out;
@@ -166,7 +179,7 @@ export class Animator {
     }
     this.draw(
       this.still
-        ? Math.min(len - 1, this.pack.intro(this.id) + 20)
+        ? Math.min(len - 1, this.pack.intro(this.id) + (this.pack.states?.over?.includes(this.id) ? this.up : 20))
         : f < len
           ? f
           : this.pack.anims[this.id].once || this.pack.outro(this.id)
@@ -175,6 +188,12 @@ export class Animator {
       look,
     );
     return n;
+  }
+  /* the still picture for quiet hours: about halfway through it looks over the edge */
+  get up() {
+    const p = this.pack,
+      id = this.id;
+    return Math.round((p.total(id) - p.intro(id) - p.outro(id)) * 0.55);
   }
   draw(f, look) {
     const o = { ...this.dress, ...this.opts, ...look, cycles: this.cycles };

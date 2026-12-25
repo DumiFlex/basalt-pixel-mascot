@@ -305,7 +305,7 @@ export function cuesIn(pack, id, from, to, all = Infinity) {
   const a = pack.intro(id),
     len = pack.total(id) - a - pack.outro(id),
     out = [],
-    end = ends ? all - pack.outro(id) : Infinity;
+    end = all - pack.outro(id);
   for (let f = from; ends && f <= to; f++) {
     const name = f < a ? ends.first?.[f] : f >= end && ends.last?.[f - end];
     if (name) out.push(name);
@@ -357,6 +357,7 @@ export class Sounds {
       last: new Map(),
       muted: new Set(),
       ways: new WeakMap(),
+      music: new WeakMap(), // the tune that belongs to what a mascot does
       out: null,
       tune: null,
     });
@@ -364,12 +365,24 @@ export class Sounds {
     this.pressed = -Infinity;
   }
   get on() {
-    return !!this.Context && this.world.settings.sound && this.world.settings.volume > 0;
+    return !!this.Context && this.world.settings.on !== false && this.world.settings.sound && this.world.settings.volume > 0;
   }
-  /* A browser only lets a page make noise after you have clicked or typed on it. Until then they are silent, and nothing
-     is saved up for later. */
+  /* Most browsers only let a page make noise after you have clicked or typed on it. Until then they are silent, and nothing
+     is saved up for later. Some places allow it from the start, an app of its own for example: there speakers run unasked. */
   get may() {
-    return this.touched || !!globalThis.navigator?.userActivation?.hasBeenActive;
+    this.free ||= this.out?.state === 'running';
+    return this.touched || !!globalThis.navigator?.userActivation?.hasBeenActive || this.free;
+  }
+  /* is this such a place? Asked once, when the first of them moves, so that you hear them arrive */
+  probe() {
+    if (this.probed || this.may) return;
+    this.probed = true;
+    if (globalThis.navigator?.getAutoplayPolicy?.('audiocontext') === 'disallowed') return;
+    try {
+      this.out ||= new this.Context();
+    } catch {
+      this.Context = null; // no speakers here
+    }
   }
   touch(e) {
     if (e?.isTrusted === false) return;
@@ -384,7 +397,8 @@ export class Sounds {
   /* silent whenever they are quiet, while you type, and when you are in another window. What you asked for you still hear
      when you go to another window, as long as the page is there to be seen */
   quiet(pet) {
-    return this.world.calm(pet?.answers) || document.hidden || !(document.hasFocus() || pet?.answers);
+    const { heard } = this.world;
+    return this.world.calm(pet?.answers) || document.hidden || !((heard ? heard() : document.hasFocus()) || pet?.answers);
   }
   /* frames of what a mascot is doing went by; after a hiccup of the page only the last few count */
   frames(pet, from, to) {
@@ -394,7 +408,10 @@ export class Sounds {
     if (t?.pet === pet && (t.id !== player.id || this.quiet(pet))) this.end(0.08);
     if (t?.pet === pet) t.seen = this.time();
     this.settle(pet);
+    this.resume(pet);
     if (pet.jumps === player.id) return;
+    /* nobody hears feet, unless it is part of a story: then it is heard sneaking */
+    if (player.id === pet.pack.moves?.sneak?.id && !told(pet) && !pet.answers) return;
     const { pack } = pet,
       len = pack.total(player.id) - pack.intro(player.id) - pack.outro(player.id),
       round = pack.anims[player.id].once ? 0 : Math.max(0, Math.floor((to - pack.intro(player.id)) / len)),
@@ -410,12 +427,14 @@ export class Sounds {
     w.t = t;
     return w;
   }
-  /* Steps, wings and wheels go on for as long as the way is long, and nobody wants to hear that. Going about by itself it is
-     heard for a few steps, softer each time, and softer still when there are more of them. 0 is not at all */
+  /* Wings and wheels go on for as long as the way is long, and nobody wants to hear that. Going about by itself it is
+     heard for a few rounds, softer each time, and softer still when there are more of them. 0 is not at all */
   tread(pet) {
     const n = this.under(pet).n++,
       crowd = pet.answers ? 1 : 1 + 0.25 * Math.max(0, this.world.pets.length - 1);
-    return (pet.answers || told(pet) ? at(TOLD, n) : STEPS[n] || 0) / crowd;
+    if (pet.answers || told(pet)) return at(TOLD, n) / crowd;
+    /* a run has a voice, a grunt or a honk: once is enough */
+    return (n && pet.player.id === pet.pack.moves?.run?.id ? 0 : STEPS[n] || 0) / crowd;
   }
   /* Nothing rings on without what made it. When a mascot goes on to something else, what still sounds from before dies
      away, unless it is as good as over; and so does whatever is long while things are being put away */
@@ -427,12 +446,26 @@ export class Sounds {
     for (const v of this.voices) if (v.pet === pet) this.leave(v, v.id !== id ? 0.35 : packing ? 0.8 : Infinity);
     if (packing && this.tune?.pet === pet && this.tune.id === id) this.leave(this.tune, 0.8);
   }
+  /* Its tune goes on for as long as the picture does, however far it has to go. When it was over or cut off at a moment
+     it couldn't start anew, you were typing or somebody else had the stage, it does so as soon as it can */
+  resume(pet) {
+    const m = this.music.get(pet);
+    if (!m) return;
+    if (m.id !== pet.player.id) this.music.delete(pet);
+    else if (!this.tune && !this.song && this.lasts(pet)) this.cue(pet, m.name);
+  }
   /* dies away, if there is more than this many seconds of it left */
   leave(v, most) {
     if (v.left || !(v.over - v.c.currentTime > most)) return;
     v.left = true;
     if (v === this.tune) this.tune = null;
     this.fade(v, 0.12);
+  }
+  /* Asked on every picture: when quiet mode begins or you go to another tab, what is sounding stops too */
+  obey() {
+    const was = this.silent;
+    this.silent = !this.on || !!this.world.calm(true) || document.hidden;
+    if (this.silent && was === false) this.hush();
   }
   /* a scene was cut short, and what it sounded like goes with it */
   cut(scene) {
@@ -441,12 +474,13 @@ export class Sounds {
   /* What you see is what you hear. Only standing about makes no noise, unless you asked to see it; the everyday things are
      softer when they do them by themselves, and fade when they go on (ease); and when a lot is going on already, what you did yourself still comes through. */
   cue(pet, name, ease = 1) {
-    if (this.sings(pet) || !this.may || this.quiet(pet)) return;
+    if (!this.on || this.sings(pet) || !this.may || this.quiet(pet)) return;
     const { pack, player } = pet,
       { soft } = pack.sounds || {},
       asked = pet.answers,
       still = [...pack.states.idle, ...(pack.states.quiet || [])].includes(player.id);
-    if (!asked && ((still && soft?.[player.id]) || this.voices.length >= VOICES - 1)) return;
+    const music = this.ready.get(`${keyOf(pack)} ${name}`)?.duration > TUNE; // it takes nobody's place
+    if (!asked && ((still && soft?.[player.id]) || (!music && this.voices.length >= VOICES - 1))) return;
     this.play(pack, name, this.side(pet), { loud: soft?.[player.id] && !asked ? 0.65 : 1, ease, pet });
   }
   /* something that isn't a mascot makes a noise: a thing falls, the ground shakes. name: one of SHARED,
@@ -462,6 +496,7 @@ export class Sounds {
   /* somebody steals the show: a scratch, and then the tune he comes in with */
   enter(pet, asked) {
     this.end();
+    this.music = new WeakMap();
     this.effect('scratch', { x: pet.x, loud: 0.9, asked });
     const name = pet.pack.sounds?.enters || `enter-${pet.pack.id}`;
     setTimeout(() => this.effect(SHARED[name] ? name : 'fanfare', { x: pet.x, loud: 0.8, asked }), 380);
@@ -485,7 +520,10 @@ export class Sounds {
   stage(c, k) {
     const all = c.createGain(),
       vol = () => (this.on && !this.quiet({ answers: true }) ? gainOf(this.world.settings.volume) * k : 0),
-      watch = setInterval(() => all.gain.setTargetAtTime(vol(), c.currentTime, 0.08), 200);
+      watch = setInterval(() => {
+        all.gain.setTargetAtTime(vol(), c.currentTime, 0.08);
+        this.ears();
+      }, 200);
     all.gain.value = vol();
     all.connect(this.desk(c));
     clearTimeout(this.nap);
@@ -619,6 +657,7 @@ export class Sounds {
       c = x && this.wake();
     if (!c) return none;
     this.end();
+    this.music = new WeakMap();
     const { add, end } = this.stage(c, loud),
       from = add(x, { loop: again }),
       voice = { name },
@@ -642,7 +681,10 @@ export class Sounds {
   /* Everything goes through here. When a lot of them are loud at once it leans on the loudest bits instead of letting the
      speakers crack; on its own a sound passes unchanged. */
   desk(c) {
-    if (this.table?.c === c) return this.table.into;
+    if (this.table?.c === c) {
+      this.ears();
+      return this.table.into;
+    }
     const into = c.createGain(),
       bend = c.createWaveShaper?.();
     if (bend) {
@@ -651,21 +693,34 @@ export class Sounds {
       into.connect(bend).connect(c.destination);
     } else into.connect(c.destination);
     this.table = { c, into };
+    this.ears();
     return into;
+  }
+  /* Stereo, or both ears the same: then the desk has one channel, and the speakers make two equal ones of it. It counts for
+     what is already playing too. */
+  ears() {
+    const into = this.table?.into,
+      n = this.world.settings.ears === 'single' ? 1 : 2;
+    if (!into || into.channelCount === n) return;
+    into.channelCount = n;
+    into.channelCountMode = 'explicit';
   }
   side(pet) {
     const w = this.world.layer?.clientWidth;
     return w ? clamp((pet.x / w) * 2 - 1, -1, 1) * 0.5 : 0;
   }
-  /* A tune is over and what it belongs to goes round once more: then so does the tune. Not when the page stands still, and not
-     for the last second */
+  /* does what it does go round for another second at least? */
+  lasts(pet) {
+    const p = pet.player;
+    return !pet.gone && !pet.pack.anims[p.id].once && (p.length - p.f) / (pet.pack.fps(p.id) * p.rate) >= 1;
+  }
+  /* A tune is over and what it belongs to goes round once more: then so does the tune. Not when the page stands still */
   goes({ pet, id, seen }) {
-    const p = pet?.player;
-    if (!p || p.id !== id || pet.gone || pet.pack.anims[id].once || this.time() - seen > 500) return false;
-    return !((p.length - p.f) / (pet.pack.fps(id) * p.rate) < 1);
+    return pet?.player.id === id && this.time() - seen <= 500 && this.lasts(pet);
   }
   /* gives how long it lasts, in seconds */
   play(pack, name, side = 0, { pitch = 1, loud = 1, ease = 1, pet, scene } = {}) {
+    if (!this.on) return 0; // here, because all of them come through here
     const x = this.samples(pack, name),
       tune = x?.duration > TUNE; // music is as loud at its end as it was at the start
     if (!tune) loud *= ease;
@@ -688,6 +743,7 @@ export class Sounds {
     if (pan) pan.pan.value = side;
     from.connect(gain);
     (pan ? gain.connect(pan) : gain).connect(this.desk(c));
+    if (tune && pet) this.music.set(pet, { id: pet.player.id, name });
     if (tune) this.tune = Object.assign(voice, { pet, name, id: pet?.player.id, seen: this.time() });
     else this.voices.push(Object.assign(voice, { pet, id: pet?.player.id, scene }));
     from.onended = () => {
@@ -759,6 +815,7 @@ export class Sounds {
   }
   hush() {
     this.end();
+    this.music = new WeakMap();
     for (const v of this.voices.splice(0)) this.fade(v);
   }
   buffer(c, x) {
@@ -781,7 +838,9 @@ export class Sounds {
   /* an animation begins: its sounds are worked out, and the speakers woken, before they are due */
   prepare(pet, id) {
     const { pack } = pet;
-    if (!this.on || !this.may || this.quiet(pet)) return;
+    if (!this.on || this.quiet(pet)) return;
+    this.probe();
+    if (!this.may) return;
     const { cues, soft, ends } = pack.sounds || {},
       names = [cues?.[id], soft?.[id], ends?.[id]?.first, ends?.[id]?.last].flatMap(x => Object.values(x || {}));
     if (!names.length) return;
@@ -803,10 +862,11 @@ export class Sounds {
     if (!this.on) return;
     this.touch();
     this.soon = setTimeout(() => {
-      const pack = (one(this.world.pets.filter(p => p.pack.sounds)) || {}).pack || this.world.packs.find(p => p.sounds);
-      if (!this.on || !pack) return;
+      const pet = one(this.world.pets.filter(p => p.pack.sounds)),
+        pack = pet?.pack || this.world.packs.find(p => p.sounds);
+      if (!this.on || !pack || this.world.calm(true)) return;
       this.hush();
-      this.play(pack, pack.sounds.hello);
+      this.play(pack, pack.sounds.hello, pet ? this.side(pet) : 0); // from where it is, so you hear what stereo is
     }, 150);
   }
   /* You picked somebody: that is what it sounds like. Call it from the click. Whoever you picked just before stops. */

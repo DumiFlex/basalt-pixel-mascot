@@ -11,6 +11,7 @@ import { PRANKS } from '../player/pranks.js';
 import { PLAYS } from '../player/plays.js';
 import { PESKY } from '../player/pesky.js';
 import { MISCHIEF } from '../player/mischief.js';
+import { HOUSECALLS } from '../player/neighbours.js';
 import { WATCHES } from '../player/scene.js';
 import { TWISTS } from '../player/twists.js';
 
@@ -54,7 +55,7 @@ const drawn = (px, w, h) => {
   assert.ok(px.some(Boolean), 'empty picture');
 };
 /* the versions with helpers drawn in are for pictures: on a page the real little ones come */
-const PICTURES = ['call', 'crew', 'teach', 'thanks'];
+const PICTURES = ['call', 'crew', 'teach', 'thanks', ...['call', 'watch', 'teach', 'thanks'].map(k => `team-${k}`)];
 const read = f => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 const PLAYER = readdirSync('player')
   .filter(f => f.endsWith('.js') && !/icon|format|custom|open/.test(f))
@@ -93,7 +94,10 @@ for (const p of [...packs, (await starter()).pack])
     });
     await t.test('what it starts with the others', () => {
       for (const id in p.pranks || {})
-        assert.ok((PRANKS[id] || PLAYS[id] || PESKY[id] || MISCHIEF[id])?.lead({ pack: p }), `no scene called ${id}`);
+        assert.ok(
+          (PRANKS[id] || PLAYS[id] || PESKY[id] || MISCHIEF[id] || HOUSECALLS[id])?.lead({ pack: p }),
+          `no scene called ${id}`,
+        );
       for (const [what, [id]] of Object.entries(p.watches || {})) {
         assert.ok(WATCHES[what], `nobody asks for ${what}`);
         assert.ok(p.anims[id] || p.states[id], `no animation called ${id}`);
@@ -126,6 +130,17 @@ for (const p of [...packs, (await starter()).pack])
         if (packs.includes(p) && typeof x.use === 'string' && !x.gives && !other.includes(`${p.id}:${x.id}`))
           assert.ok(p.intro(x.use) > 0, `${x.id} vanishes when it is used`);
       for (const x of p.foods) known(x.eat);
+      /* and they eat what they were given: its colours are there, or nearly, at some moment of the meal */
+      const near = (a, b) =>
+        [1, 3, 5].every(i => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) < 3);
+      for (const x of p.foods) {
+        const colours = [...new Set(p.thing(x.id).px.filter(Boolean))],
+          seen = new Set();
+        for (let f = 0; f < p.total(x.eat, 1); f++)
+          for (const c of p.draw(x.eat, f, { item: x.id, skip: x.skip })) if (c) seen.add(c);
+        const there = colours.filter(c => [...seen].some(q => near(c, q))).length;
+        assert.ok(there >= colours.length * 0.7, `${p.id} eats ${x.id}: ${there} of ${colours.length} colours`);
+      }
       for (const w of p.wear) for (const c of p.colours) drawn(p.draw(p.states.idle[0], 0, p.dress(w.id, c.id)), p.W, p.H);
       assert.equal(p.wear[0].level || 1, 1);
     });
@@ -231,8 +246,8 @@ test('who is based on somebody else says so everywhere', () => {
       'NOTICE.md',
       'plugin/README.md',
       'plugin/NOTICE.md',
-      'together.html',
-      p.id === 'cobble' ? 'index.html' : p.id + '.html',
+      'site/pages/together.html',
+      `site/pages/${p.id === 'cobble' ? 'index' : p.id}.html`,
     ]) {
       const text = read(f);
       assert.ok(text.includes(`${p.name} is a fan-made mascot based on ${p.basedOn.what}`), `${p.id} in ${f}`);
@@ -245,8 +260,8 @@ test('who is based on somebody else says so everywhere', () => {
       'CREDITS.md',
       'plugin/README.md',
       'plugin/NOTICE.md',
-      'together.html',
-      p.id + '.html',
+      'site/pages/together.html',
+      `site/pages/${p.id}.html`,
     ])
       assert.ok(
         read(f).includes(`Some of ${p.name}'s tricks are inspired by ${p.inspiredBy}. Not affiliated with them.`),
@@ -362,4 +377,40 @@ test('the bucket hangs from everybody who can carry it, and never goes into the 
         `${p.id}: it floats`,
       );
     }
+});
+
+test("no line of mortar gets lost while Brick breathes in his chimney's bricks", () => {
+  const p = packs.find(q => q.id === 'brick'),
+    lines = f => {
+      const px = p.draw('idle', f, { outfit: 'chimney', dir: 1 }),
+        rows = [];
+      for (let y = 0; y < p.H; y++) {
+        const n = px.slice(y * p.W, (y + 1) * p.W).filter(c => c === '#e3c3b4').length;
+        if (n > 9) rows.push(y);
+      }
+      return rows;
+    },
+    was = lines(0);
+  assert.ok(was.length > 3);
+  for (let f = 1; f < 48; f++) {
+    const now = lines(f);
+    assert.equal(now.length, was.length, `picture ${f}`);
+    now.forEach((y, i) => assert.ok(Math.abs(y - was[i]) < 2, `line ${i} of picture ${f}`));
+  }
+});
+
+test('the icicles stay as far below the snow on his cap while Brick bobs', () => {
+  const p = packs.find(q => q.id === 'brick'),
+    gap = f => {
+      const px = p.draw('sway', f, { outfit: 'chimney', dir: 1 }),
+        count = (y, ...cols) => px.slice(y * p.W, (y + 1) * p.W).filter(c => cols.includes(c)).length;
+      let y = 0;
+      while (count(y, '#ffffff', '#cdd6ee') < 21) y++;
+      while (count(y, '#ffffff', '#cdd6ee') > 20) y++;
+      const under = y;
+      while (count(y, '#e3c3b4') < 10) y++;
+      return y - under;
+    },
+    was = gap(0);
+  for (let f = 1; f < 96; f++) assert.equal(gap(f), was, `picture ${f}`);
 });
