@@ -17,6 +17,8 @@ Nobody pushes to either of them, and neither is ever deleted.
 
 If `dev` moved on and the pull request has conflicts, run `npm run sync`. It merges `dev`, builds the built files again and leaves only real conflicts to you.
 
+The panel is the same in every place the mascots live. [panel.md](panel.md) says what is where.
+
 Leave the version in `plugin/package.json` and the `?v=` numbers in the pages alone, they are raised for a release. To see the pages, run `npm start`. They are in `site/pages/`, and their addresses have no folder: `site/pages/rollo.html` is `/rollo.html`. `dev` has no website of its own.
 
 ## A release
