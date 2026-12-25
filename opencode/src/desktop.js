@@ -164,9 +164,13 @@ module.exports = plugin.defineWindow(ctx => {
     lively = 0, // looks until it may go slower
     told = '';
   const onBox = () => slots.has('box');
+  /* In a narrow window the page is all there is, from one end to the other. The app says that the side panel is open all the same,
+     and shows it as soon as the window is wider */
+  const narrow = () => !!Layout.Narrow?.();
   /* where the page begins. Without a message box they walk along the bottom of the window, but not over the buttons in the
      sidebar */
   const aside = () => {
+    if (narrow()) return 0;
     const wide = sidebar({
       window: window.w,
       side: Layout.SideWidth(),
@@ -183,13 +187,14 @@ module.exports = plugin.defineWindow(ctx => {
     return Math.min(ROWS[0] + ROWS[1] * (lines - 1), ROWS[2]);
   };
   /* how much of the window the side panel takes, once it is there or gone */
-  const panelled = () => (Layout.RegionOpen() ? Layout.SideWidth() + RIM : 0);
+  const panelled = () => (Layout.RegionOpen() && !narrow() ? Layout.SideWidth() + RIM : 0);
   /* how the width of the window is shared out: the page, and the message box in the middle of it */
   const across = (side = panelled(), start = aside()) => {
     const room = window.w - start,
+      small = narrow(),
       /* never wider than there is room beside the sidebar, for the pointer may have found it in a larger window */
-      w = Math.max(240, Math.min(wide[draft] || (draft ? 880 : 724), room - side - 2 * EDGE)),
-      page = Math.max(w, room - side - RIM);
+      w = Math.max(240, Math.min(small ? room : wide[draft] || (draft ? 880 : 724), room - side - 2 * EDGE)),
+      page = Math.max(w, room - side - (small ? 0 : RIM));
     return { room, w, page, left: (page - w) / 2, start };
   };
   const size = () => {
@@ -359,7 +364,7 @@ module.exports = plugin.defineWindow(ctx => {
   const now = () => {
     const rest = { page: box.page, start: aside(), by: () => 0, on: x => [0.5, x - box.page / 2] };
     if (!onBox() || box.left == null) return rest;
-    const like = `${window.w} ${draft} ${Sessions.Routed()?.id}`,
+    const like = `${window.w} ${narrow()} ${draft} ${Sessions.Routed()?.id}`,
       still = App.ReducedMotion(),
       { page, w, left, start } = across(slide.to(panelled(), like, still), dock.to(aside(), like, still));
     if (!slides() && page === box.page && left === box.left) return rest;

@@ -757,6 +757,18 @@ test('a shut sidebar is no sidebar, though the app draws what is in it', () => {
   assert.equal(at(createSidebar(), 1200, 480), 240, 'nobody can tell in a narrow window');
 });
 
+test('in a small window the sidebar is known from the first look', () => {
+  /* as the app shares out what is left beside the sidebar */
+  const side = (window, bar) => {
+    const room = window - bar - 24;
+    return room < 770 ? (room * 320) / 770 : room - Math.min(600, Math.max(450, room - 480));
+  };
+  for (const window of [775, 850, 930]) {
+    const look = bar => createSidebar()({ window, side: side(window, bar), drawn: true, like: 'a' });
+    assert.equal(look(0), 0, `${window}, shut`);
+    assert.equal(look(240), 240, `${window}, open`);
+  }
+});
 test('a drawing is used again wherever they stand, unless it asks how much room there is', () => {
   let drawn = 0;
   const pack = reuse({
