@@ -25,6 +25,8 @@ If you only have the desktop app, add it by hand. Open Claude Code's settings fi
 
 Then start a new session in the Code tab, on your own computer. A session that is already open doesn't get them. If you added them by hand, the first new session only fetches them, so start another one.
 
+While installing, Claude Code may warn that a hook could approve or rewrite tool calls. That is how the mascots see that Claude is working: they count the running tools and pass every call on unchanged ([register.js](src/register.js)). They send nothing anywhere.
+
 ## First steps
 
 - `/mascots` opens their panel: care, outfits, finds and settings.

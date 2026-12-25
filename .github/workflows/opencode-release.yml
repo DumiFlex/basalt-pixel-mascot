@@ -1,0 +1,60 @@
+name: opencode-release
+
+# Puts the OpenCode plugin on npm. When main gets another version in opencode/package.json, this tests it and stages the
+# package, and a maintainer approves it on npmjs.com. The plugin for DeepSeek Harness has its own way there (npm.yml).
+#
+# npm trusts this workflow by its file name. Don't rename the file.
+
+on:
+  push:
+    branches: [main]
+    # not on every push: a version that waits for approval can't be seen from here, and would be staged a second time
+    paths: [opencode/package.json]
+  # "Run workflow" on main tries again when staging failed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opencode-release
+  cancel-in-progress: false
+
+jobs:
+  npm:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      # No registry-url: it writes an .npmrc that expects a token.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install -g npm@^11.15.0
+      - id: look
+        name: Is this version on npm already?
+        run: |
+          name=$(jq -r .name opencode/package.json)
+          version=$(jq -r .version opencode/package.json)
+          npm view "$name" versions --json > versions.json
+          if jq -e --arg v "$version" '[.] | flatten | index($v)' versions.json > /dev/null; then
+            echo "$name@$version is on npm already." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+          rm -f versions.json
+      - if: steps.look.outputs.new == 'true'
+        run: npm ci
+      # The same checks as CI, on the commit that ships. They also fail when a built file wasn't rebuilt.
+      - if: steps.look.outputs.new == 'true'
+        run: npm run lint && npm test
+      - if: steps.look.outputs.new == 'true'
+        working-directory: opencode
+        run: |
+          npm stage publish --access public
+          echo "Waiting for approval on npmjs.com, under Staged Packages." >> "$GITHUB_STEP_SUMMARY"

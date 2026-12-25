@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.3.0 — 2026-12-25
+
 - They speak your language: Chinese, Japanese, Spanish, French, German, Russian and Portuguese beside English. The panel, the settings, names, hints and speech bubbles follow the language of DeepSeek Harness, also when you change it while they are out. The page on **Plugins**, the README and the guides are translated too.
 - The settings have six tabs: Mascots, Places, Behaviour, Sound, Progress and App. Every setting is one click away, where you used to unfold one group after the other, and each is where you would look for it: opening everything and starting over are both under Progress, dressing for the season is under Mascots. Games, Cosy and Pranks, the kinds of outfits, and secrets and achievements look like tabs too, no longer like buttons.
 - New: Nook, our take on OpenCode. A small house on two legs, and somebody is home: everything he needs comes out through the window and goes back in. He has 28 secrets, plays the accordion in the band, and lets the others in, up on the roof, and now and then into the wrong room.
