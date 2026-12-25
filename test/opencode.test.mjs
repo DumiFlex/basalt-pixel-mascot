@@ -11,6 +11,8 @@ import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from '../o
 import { feedAll } from '../opencode/src/menu.js';
 import { png } from '../opencode/src/png.js';
 import { createGlide } from '../opencode/src/glide.js';
+import { createSidebar } from '../opencode/src/sidebar.js';
+import { createSlide, ride } from '../opencode/src/slide.js';
 import { createShelf, nameOf } from '../opencode/src/shelf.js';
 import { createSignals } from '../opencode/src/signals.js';
 import { createSlots } from '../opencode/src/slots.js';
@@ -686,4 +688,59 @@ test('they come and go at the edge of the window, never at the one of the messag
       play.stop();
     }),
   );
+});
+
+test('while the side panel slides they stay where they are on the message box and beside it', () => {
+  let t = 1000;
+  const slide = createSlide(() => t);
+  assert.equal(slide.to(0, 'a'), 0);
+  assert.equal(slide.on, false, 'nothing moves at first');
+  assert.equal(slide.to(400, 'a'), 0, 'it starts where it was');
+  const seen = [];
+  for (; t < 1700; t += 16) seen.push(slide.to(400, 'a'));
+  assert.ok(
+    seen.every((x, i) => !i || x > seen[i - 1]),
+    'and goes one way',
+  );
+  assert.ok(seen.at(-1) > 399.9 && !slide.on, 'until it is there');
+  slide.to(0, 'a');
+  t += 50;
+  const half = slide.to(0, 'a');
+  assert.ok(half > 100 && half < 390);
+  assert.equal(slide.to(400, 'a'), half, 'it turns round where it is');
+  assert.equal(slide.to(0, 'b'), 0, 'another session is there at once');
+
+  const wide = { left: 300, right: 1000, w: 1300 },
+    narrow = { left: 12, right: 512, w: 1300 },
+    at = (was, is, x, w) => {
+      const [share, off] = ride(was, is, x, w);
+      return is.left + share * (is.right - is.left) + off;
+    };
+  assert.equal(at(wide, narrow, 625, 50), 237, 'in the middle of the box');
+  assert.equal(at(wide, narrow, 300, 0), 12, 'at its end');
+  assert.equal(at(wide, narrow, 125, 50), -19, 'halfway in the room beside it');
+  assert.equal(at(narrow, wide, at(wide, narrow, 1100, 60), 60), 1100, 'there and back');
+  for (const x of [0, 150, 299, 301, 999, 1200])
+    assert.equal(Math.round(at(wide, wide, x, 40)), x, 'nothing slides, nothing moves');
+});
+
+test('a shut sidebar is no sidebar, though the app draws what is in it', () => {
+  const at = (look, window, side, more) => look({ window, side, drawn: true, like: 'a', ...more });
+  let look = createSidebar();
+  assert.equal(at(look, 1500, 876), 0, 'shut from the start');
+  assert.equal(at(look, 1500, 636), 240, 'it opens');
+  assert.equal(at(look, 1500, 636, { drawn: false }), 0, 'the tabs are at the top');
+  look = createSidebar();
+  assert.equal(at(look, 1500, 636), 240, 'open from the start');
+  assert.equal(at(look, 1500, 876), 0, 'it shuts');
+  /* a chat somebody dragged wider */
+  look = createSidebar();
+  assert.equal(at(look, 1920, 1056), 240);
+  assert.equal(at(look, 1920, 1024), 240, 'the chat is being dragged');
+  assert.equal(at(look, 1920, 903), 240);
+  assert.equal(at(look, 1920, 1143), 0, 'and the sidebar shuts');
+  assert.equal(at(look, 1920, 843), 300, 'and opens again, wider');
+  assert.equal(at(look, 1920, 1000, { like: 'b' }), 300, 'another session has another chat');
+  assert.equal(at(look, 700, 100), 0, 'no room for one');
+  assert.equal(at(createSidebar(), 1200, 480), 240, 'nobody can tell in a narrow window');
 });

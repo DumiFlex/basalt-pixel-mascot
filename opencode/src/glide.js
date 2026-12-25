@@ -12,6 +12,8 @@ export function createGlide(now = Date.now) {
     return [q.from[0] + (q.to[0] - q.from[0]) * k, q.from[1] + (q.to[1] - q.from[1]) * k];
   };
   return {
+    /* everybody is where they are, without a way there */
+    stay: () => at.clear(),
     /* new places are here, as [who, x, y]. Those left out are gone */
     news(l) {
       const t = now(),

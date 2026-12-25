@@ -176,6 +176,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
   let land = { box: [0, 0, 0] };
   const parts = new Map(),
     floors = () => (land.beside?.length ? [...land.beside, land.box] : [land.box]).sort((a, b) => a[0] - b[0]),
+    besides = () => land.beside || [],
     part = (name, at) => {
       if (!parts.has(name))
         parts.set(name, {
@@ -190,6 +191,14 @@ export function createPlay({ kept = {}, options = {} } = {}) {
         });
       return parts.get(name);
     };
+
+  /* one of the places left of the message box, on it or right of it. When there is no room left of it any more, the one on the
+     right is still the one on the right */
+  const spot = (name, all, q) => {
+    const side = q => (q[1] <= land.box[0] ? 'left' : q[0] >= land.box[1] ? 'right' : 'box'),
+      is = side(q);
+    return part(`${name} ${is}`, () => all().find(q => side(q) === is));
+  };
 
   /* the message box is in the way at one end of each place beside it */
   const shut = e => {
@@ -212,12 +221,12 @@ export function createPlay({ kept = {}, options = {} } = {}) {
     screens: () => [...floors(), ...(land.gaps || [])].map(q => ({ x0: q[0], y0: 0, x1: q[1], y1: q[2] })),
     places: [
       { id: 'box', elements: () => [part('box', () => land.box)] },
-      { id: 'floor', elements: () => floors().map((q, i) => part(`floor${i}`, () => floors()[i])), shut },
+      { id: 'floor', elements: () => floors().map(q => spot('floor', floors, q)), shut },
       {
         id: 'beside',
         fresh: true,
         shut,
-        elements: () => (land.beside || []).map((q, i) => part(`beside${i}`, () => land.beside?.[i])),
+        elements: () => besides().map(q => spot('beside', besides, q)),
       },
       { id: 'ceiling', fresh: true, hang: true, elements: () => (land.top ? [part('top', () => land.top)] : []) },
     ],
