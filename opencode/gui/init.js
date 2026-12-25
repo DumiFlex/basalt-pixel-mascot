@@ -212,8 +212,8 @@ at.window.w*.017)*20)),p=menu&&(menu.pets.find(x=>x.id===see.pet)||menu.pets[0])
 [dim("One moment")],card2=ui2.col({role:"dialog",label:"Pixel mascots",w:across,h:Math.min(760,at.window.h-64),fill:"bg-base",border:"border-base",radius:6,shadow:"overlay",clip:!0,
 onPress:()=>{},cursor:"default"},[stage(),...p?[who()]:[],...p?[tabs()]:[],...p?.foods&&see.tab==="settings"?[group()]:[],ui2.col({key:`body ${see.tab} ${see.tab==="settings"&&see.
 group} ${see.pet}`,grow:1,minH:0,w:"full",scrollY:!0},[ui2.col({pad:PAD,gap:see.tab==="settings"?14:20,...see.tab==="care"||!p?{}:{pt:see.tab==="settings"?12:6},w:"full",shrink:!1},
-body.filter(Boolean))]),...trying?[offer(trying)]:[]]);return ui2.frame({key:"mascot panel",pin:{right:12,top:52},keys:["Escape"],onKey:()=>(open=!1,look({}))},[card2])}}}var plugin=require("@opencode/plugin"),ui=require("@opencode/ui"),ID="pixel-mascots",HEAD=92,RIM=8,EDGE=12,ROWS=[90,21,240],LETTER=7.4,NEAR=40,LEAST=70,DPR=2,SIDE=248,BEAT=.028,FRAME=.016,
-READS=20,LOOK=500,REST=.07,IDLE=.5;module.exports=plugin.defineWindow(ctx=>{let service=n=>ctx.GetService(n),Composer=service("Composer"),Server=service("Server"),Sessions=service(
+body.filter(Boolean))]),...trying?[offer(trying)]:[]]);return ui2.frame({key:"mascot panel",pin:{right:12,top:52},keys:["Escape"],onKey:()=>(open=!1,look({}))},[card2])}}}var plugin=require("@opencode/plugin"),ui=require("@opencode/ui"),ID="pixel-mascots",HEAD=92,RIM=8,SOLE=3,EDGE=12,ROWS=[90,21,240],LETTER=7.4,NEAR=40,LEAST=70,DPR=2,SIDE=248,BEAT=.028,
+FRAME=.016,READS=20,LOOK=500,REST=.07,IDLE=.5;module.exports=plugin.defineWindow(ctx=>{let service=n=>ctx.GetService(n),Composer=service("Composer"),Server=service("Server"),Sessions=service(
 "Sessions"),Audio=service("Audio"),App=service("App"),Layout=service("Layout"),Store=service("Store"),Popover=service("Popover"),changed=ctx.CreateSignal(),slots=createSlots(),shelf=createShelf(
 service("Images")),glide=createGlide(),kept={save:Store.Value("save",null),settings:Store.Value("settings",null)},greeted=Store.Value("greeted",!1),quick=Store.Value("quick",!0),me=`${Date.
 now().toString(36)}-${Math.random().toString(36).slice(2)}`,gone=!1,focused=!0,things=[],hits=[],box={w:0,h:300,low:0,page:0},window={w:1200,h:800},drawnAt=0,shown=!0,wide={},draft=!1,
@@ -229,7 +229,7 @@ onBox=()=>slots.has("box"),aside=()=>slots.has("side")&&window.w>3*SIDE?SIDE:0,d
 split(`
 `).reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/row)),0);return Math.min(ROWS[0]+ROWS[1]*(lines-1),ROWS[2])},size=()=>{let h=Math.max(120,window.h-HEAD-ROWS[0]-EDGE-RIM),side=Layout.
 RegionOpen()?Layout.SideWidth()+RIM:0,room=window.w-aside();if(!onBox())return{w:room,h,low:0,page:room};let w=Math.max(240,Math.min(wide[draft]||(draft?880:724),room-side-2*EDGE)),
-main=Math.max(w,room-side-RIM),low=draft?Math.round(window.h*.6):deep(w)+EDGE,left=(main-w)/2,all2=Math.max(main,room-RIM),sides=[[0,left,h+low],[left+w,all2,h+low]],roomy=q=>!draft&&
+main=Math.max(w,room-side-RIM),low=draft?Math.round(window.h*.6):deep(w)+EDGE,left=(main-w)/2,all2=draft?main:Math.max(main,room-RIM),sides=[[0,left,h+low],[left+w,all2,h+low]],roomy=q=>!draft&&
 q[1]-q[0]>=LEAST;return{w:all2,h:h+low,low,page:main,land:{box:[left,left+w,h],beside:sides.filter(roomy),gaps:sides.filter(q=>!roomy(q)),...draft?{}:{top:[0,main,Math.max(0,low-EDGE-
 ROWS[0])]}}}},mine={};for(let k of["save","settings"])kept[k].Changed.Connect(v=>{JSON.stringify(v)!==mine[k]&&asks.push(["receive",k,v])});let used=Date.now(),called=!0,here=()=>{
 used=Date.now(),called=!0};for(let s of[Composer.TextChanged,Composer.Submitted,Composer.FocusChanged,App.RouteChanged])s?.Connect(here);let awake=()=>{let is=called||focused&&Date.
@@ -261,11 +261,11 @@ push(it),type==="up"&&(held=null),carry&&type==="move"&&draw()},out=e=>{e.entere
 map((q,i)=>{let[x,,w=0]=q.slice(q[0]==="p"?3:1),by=along(i)?.[0]||0;return is(x+by-NEAR,x+by+(w>0?w:0)+NEAR)&&put(q,i)}).filter(Boolean),...grips(is)]};ctx.AddSlot({id:"over",at:"w\
 indow.overlay",render:(view,p)=>{changed.Version(),dark=view.dark,slots.all(),window={w:p.width||window.w,h:p.height||window.h};let l=[];return!onBox()&&!box.low&&box.w===window.w-
 aside()&&l.push(ui.box({key:"stage",pin:{left:aside(),bottom:0},w:box.w,h:box.h,clip:!0},all())),onBox()&&box.w>box.page&&l.push(ui.box({key:"aside",pin:{left:aside()+box.page,bottom:RIM},
-w:box.w-box.page,h:box.h,clip:!0},[ui.box({pin:{left:-box.page,top:0},w:box.w,h:box.h},all(box.page))])),panel.open&&l.push(panel.render({dark,window})),l.length?ui.box({w:"full",h:"\
-full"},l):null}}),ctx.AddSlot({id:"box",at:"composer.before",render:(view,p)=>{changed.Version(),draft=!!p.draft,slots.drew("box");let gap=draft?12:4;return ui.row({w:"full",h:0,mb:-8,
-justify:"center"},[ui.surface({key:"ruler",pin:{left:0,right:0,bottom:-gap},h:10,onPointerMove:e=>{e.width>200&&(wide[draft]=e.width)}}),ui.box({w:0,h:0},onBox()&&(box.low||box.w<window.
-w-aside())?[ui.box({pin:{left:-box.page/2,bottom:-gap-box.low},w:box.w,h:box.h},all(-1/0,box.page))]:[])])}}),ctx.AddSlot({id:"side",at:"sidebar.footer",render:()=>(changed.Version(),
-slots.drew("side"),null)}),ctx.AddSlot({id:"button",at:"titlebar.end",render:view=>(changed.Version(),quick.Get()!==!1&&panel.button({dark:view.dark})||null)}),task.delay(1,barAnew),
-ctx.AddCommand({id:"feed",title:"Feed the mascots",description:"Everybody who is here gets a snack",keywords:"mascot pet snack",slash:{name:"feed"},run:()=>asks.push(["feedAll"])}),
-ctx.AddCommand({id:"panel",title:"Pixel mascots",description:"Feed them, dress them up, and their settings",keywords:"mascot pet cobble rollo bruno gus moby brick nimbo",slash:{name:"\
-mascots"},run:()=>panel.toggle()})});
+w:box.w-box.page,h:box.h+SOLE,clip:!0},[ui.box({pin:{left:-box.page,top:0},w:box.w,h:box.h},all(box.page))])),panel.open&&l.push(panel.render({dark,window})),l.length?ui.box({w:"fu\
+ll",h:"full"},l):null}}),ctx.AddSlot({id:"box",at:"composer.before",render:(view,p)=>{changed.Version(),draft=!!p.draft,slots.drew("box");let gap=draft?12:4;return ui.row({w:"full",
+h:0,mb:-8,justify:"center"},[ui.surface({key:"ruler",pin:{left:0,right:0,bottom:-gap},h:10,onPointerMove:e=>{e.width>200&&(wide[draft]=e.width)}}),ui.box({w:0,h:0},onBox()&&(box.low||
+box.w<window.w-aside())?[ui.box({pin:{left:-box.page/2,bottom:-gap-box.low},w:box.w,h:box.h},all(-1/0,box.page))]:[])])}}),ctx.AddSlot({id:"side",at:"sidebar.footer",render:()=>(changed.
+Version(),slots.drew("side"),null)}),ctx.AddSlot({id:"button",at:"titlebar.end",render:view=>(changed.Version(),quick.Get()!==!1&&panel.button({dark:view.dark})||null)}),task.delay(
+1,barAnew),ctx.AddCommand({id:"feed",title:"Feed the mascots",description:"Everybody who is here gets a snack",keywords:"mascot pet snack",slash:{name:"feed"},run:()=>asks.push(["f\
+eedAll"])}),ctx.AddCommand({id:"panel",title:"Pixel mascots",description:"Feed them, dress them up, and their settings",keywords:"mascot pet cobble rollo bruno gus moby brick nimbo",
+slash:{name:"mascots"},run:()=>panel.toggle()})});

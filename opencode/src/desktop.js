@@ -15,6 +15,7 @@ const plugin = require('@opencode/plugin'),
 const ID = 'pixel-mascots',
   HEAD = 92, // how high the title bar and the title of a session are
   RIM = 8, // around the page of a session, and between it and the side panel
+  SOLE = 3, // so far over the bottom of the page they stand, for the strip over the message box ends that far over it
   EDGE = 12, // the app keeps this much free around the message box
   ROWS = [90, 21, 240], // how high the message box is with one line in it, each further line, and at most
   LETTER = 7.4, // how wide a letter is in it, about
@@ -177,8 +178,9 @@ module.exports = plugin.defineWindow(ctx => {
       /* before the first message the box is in the middle of the page, and what is too much down there the page cuts off */
       low = draft ? Math.round(window.h * 0.6) : deep(w) + EDGE,
       left = (main - w) / 2,
-      /* the side panel stands on the same ground as the page, so they walk on into it */
-      all = Math.max(main, room - RIM),
+      /* the side panel stands on the same ground as the page, so they walk on into it. Before the first message nobody knows
+         how high over that ground the message box is */
+      all = draft ? main : Math.max(main, room - RIM),
       sides = [
         [0, left, h + low],
         [left + w, all, h + low],
@@ -465,9 +467,10 @@ module.exports = plugin.defineWindow(ctx => {
         l.push(ui.box({ key: 'stage', pin: { left: aside(), bottom: 0 }, w: box.w, h: box.h, clip: true }, all()));
       if (onBox() && box.w > box.page)
         l.push(
-          ui.box({ key: 'aside', pin: { left: aside() + box.page, bottom: RIM }, w: box.w - box.page, h: box.h, clip: true }, [
-            ui.box({ pin: { left: -box.page, top: 0 }, w: box.w, h: box.h }, all(box.page)),
-          ]),
+          ui.box(
+            { key: 'aside', pin: { left: aside() + box.page, bottom: RIM }, w: box.w - box.page, h: box.h + SOLE, clip: true },
+            [ui.box({ pin: { left: -box.page, top: 0 }, w: box.w, h: box.h }, all(box.page))],
+          ),
         );
       if (panel.open) l.push(panel.render({ dark, window }));
       return l.length ? ui.box({ w: 'full', h: 'full' }, l) : null;
