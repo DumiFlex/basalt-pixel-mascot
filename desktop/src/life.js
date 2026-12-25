@@ -231,7 +231,24 @@ export function createLife({ store, desk, own, say }) {
     const still = new Set(d.screens.map(s => s.id));
     for (const p of world()?.pets || []) {
       const screen = on(p);
-      if (screen && !still.has(screen) && !out.has(p.id)) out.set(p.id, { screen, x: p.x, since: 0 });
+      if (screen && !still.has(screen) && !out.has(p.id)) out.set(p.id, { screen, x: p.x, since: 0, fresh: true });
+    }
+  }
+  /* and right after it: they come to the nearest free spots of the screen that is left, beside each other */
+  function arrive() {
+    const w = world();
+    for (const [id, o] of out) {
+      const p = store.pet(id);
+      if (!o.fresh || !p) continue;
+      o.fresh = false;
+      w.measured = undefined; // the floors are other ones now
+      if (p.held || (!p.air && w.surface(p.on))) continue;
+      const s = w.surface('floor', p.x);
+      if (!s) continue;
+      Object.assign(p, { on: s.key, stood: '', side: 0, sink: 0, air: false, heading: '', y: s.y });
+      p.x = p.room(p.x);
+      p.go(() => p.back());
+      p.root.animate({ opacity: [0, 1] }, 350);
     }
   }
   const homing = setInterval(() => {
@@ -309,6 +326,7 @@ export function createLife({ store, desk, own, say }) {
     play,
     ride,
     leaving,
+    arrive,
     opened(edges) {
       if (!ready() || !may('windows') || store.settings.wander === 'none' || now() - visited < MINUTE || !edges.length) return;
       visited = now();

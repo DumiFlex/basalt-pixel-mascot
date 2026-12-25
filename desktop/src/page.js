@@ -217,6 +217,7 @@ async function begin() {
     const { moved, fresh } = desk.take(d);
     if (!life) start();
     else {
+      life.arrive();
       life.ride(moved);
       life.opened(fresh);
     }
