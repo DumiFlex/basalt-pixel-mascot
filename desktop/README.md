@@ -9,7 +9,15 @@ The same mascots, living on your desktop instead of in a page. They walk along t
 - **Have a look** at a window you have just opened.
 - **Leave a screen** that shows something in full screen, a game or a film, and come back afterwards.
 - **Shake a window** they come down on, if they are heavy and you switch it on: Cobble most, then Brick and Moby. It moves a few pixels for a third of a second and ends where it was. On the taskbar it is the window in front. Maximised windows and programs that are left alone never shake.
+<<<<<<< HEAD
 - **Gus takes your pointer**, if you let him (Settings › Behaviour, off from the start): now and then he flies a round with it. Pull the mouse and he pulls back; a firm pull has it back in about half a second, and he never holds on for longer than two and a half. Never while you drag, type or have something in full screen.
+=======
+<<<<<<< HEAD
+- **Gus takes your pointer**, if you let him (Settings › Behaviour, off from the start): now and then he flies a round with it. Pull the mouse and he pulls back; a firm pull has it back in about half a second, and he never holds on for longer than two and a half. Never while you drag, type or have something in full screen.
+=======
+- **Gus takes your pointer**, if you let him (Settings › App, off from the start): now and then he flies a round with it. Pull the mouse and he pulls back; a firm pull has it back in about half a second, and he never holds on for longer than two and a half. Never while you drag, type or have something in full screen.
+>>>>>>> origin/dev
+>>>>>>> ce2d6febd1068a8ca59a80d65c9ae21aa3e3b954
 - **Dance** while music plays, get hungry with a low battery, go to bed early at night, and welcome you back.
 
 Clicks go through to your windows, except on a mascot itself. Click one to tickle it, drag it anywhere, right-click it for its panel. The icon by the clock opens the panel too, and its menu sends everybody away or brings them back. That is the same switch as **Show mascots**, the first setting: the app remembers it, and while nobody is out it looks at nothing. When you ask a mascot for something and it stands behind the panel, the panel closes, so you can see it.
