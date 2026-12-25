@@ -5,7 +5,8 @@ import { inflateSync } from 'node:zlib';
 import { beat } from '../opencode/server.mjs';
 import { createSheet, quarters } from '../opencode/src/blocks.js';
 import { filled, held, stamp } from '../opencode/src/cut.js';
-import { createGround, depths, messagesOf, pageOf, sidebarOf } from '../opencode/src/ground.js';
+import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from '../opencode/src/ground.js';
+import { feedAll } from '../opencode/src/menu.js';
 import { png } from '../opencode/src/png.js';
 import { createSignals } from '../opencode/src/signals.js';
 
@@ -212,6 +213,46 @@ test('the places in the terminal are found in what OpenCode draws', () => {
   assert.equal(ground.of(asked).getBoundingClientRect().top, 5);
   asked.y = 12;
   assert.equal(ground.of(asked).getBoundingClientRect().top, 55, 'it scrolled');
+});
+test('the three dots are in the middle of their button', () => {
+  for (const size of [9, 14, 19, 24]) {
+    const sheet = createSheet({ straight: () => true, turned: () => null, ink: () => RED });
+    sheet.clear(20, 10, [2, 4]);
+    sheet.scene([{ kind: 'dots', x: 5, y: 5, size }], true);
+    const { px, w } = sheet.painted,
+      at = [];
+    px.forEach((v, i) => v && at.push([i % w, Math.floor(i / w), v]));
+    const [xs, ys] = [at.map(a => a[0]), at.map(a => a[1])],
+      [x, y] = [Math.min(...xs) + Math.max(...xs), Math.min(...ys) + Math.max(...ys)];
+    assert.ok(at.length > 60);
+    for (const [i, j, v] of at) {
+      assert.equal(px[j * w + x - i], v, `${size}: the same left and right`);
+      assert.equal(px[(y - j) * w + i], v, `${size}: the same above and below`);
+    }
+  }
+});
+test('in the sidebar they stand on what comes next', () => {
+  const host = { y: 40, height: 1 },
+    flat = { height: 0, parent: null },
+    card = { y: 34, height: 6 };
+  host.parent = flat;
+  flat.parent = { height: 9, getChildren: () => [flat, { y: 30, height: 3, visible: false }, card] };
+  assert.equal(under(host), 34);
+  flat.parent.getChildren = () => [flat];
+  assert.equal(under(host), 40);
+});
+test('feeding everybody gives each what there is most of', () => {
+  const eaten = [],
+    pack = { foods: [{ id: 'a' }, { id: 'b' }] },
+    s = {
+      settings: { pets: ['one', 'two'] },
+      save: { pets: { one: { snacks: { a: 1, b: 3 } }, two: { snacks: {} } } },
+      pack: () => pack,
+      pet: id => ({ feed: f => eaten.push([id, f.id ?? f]) }),
+      feed: (id, f) => eaten.push([id, f.id ?? f]),
+    };
+  feedAll(s);
+  assert.deepEqual(eaten, [['one', 'b']]);
 });
 test('whoever falls in the terminal lands where you can see it', () => {
   const page = { x: 0, y: 1, w: 160, h: 43 };

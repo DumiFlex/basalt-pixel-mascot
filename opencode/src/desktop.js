@@ -27,6 +27,7 @@ module.exports = plugin.defineWindow(ctx => {
     shelf = createShelf(service('Images')),
     kept = { save: Store.Value('save', null), settings: Store.Value('settings', null) },
     greeted = Store.Value('greeted', false),
+    quick = Store.Value('quick', true), // snacks in the sidebar
     me = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
   let gone = false,
     focused = true,
@@ -72,6 +73,7 @@ module.exports = plugin.defineWindow(ctx => {
       shelf,
       ask: (...a) => asks.push(a),
       onChange: () => changed.Fire(),
+      quick: { get: () => quick.Get() !== false, set: v => quick.Set(v) },
     });
 
   /* ---- a beat: what the pointer did goes over, and what is to be seen comes back ---- */
@@ -108,7 +110,11 @@ module.exports = plugin.defineWindow(ctx => {
       asks: asks.splice(0),
       moments: moments.splice(0),
       ...(s === told ? {} : { state }),
-      ...(panel.open ? { panel: panel.actor(), wants } : {}),
+      ...(panel.open
+        ? { panel: panel.actor(), wants }
+        : quick.Get() !== false
+          ? { panel: { pet: panel.who, quick: true }, wants }
+          : {}),
       ...(fresh
         ? { forget: true, state, kept: { save: kept.save.Get() || undefined, settings: kept.settings.Get() || undefined } }
         : {}),
@@ -211,13 +217,23 @@ module.exports = plugin.defineWindow(ctx => {
         opacity: v[4],
         noWrap: true,
       });
-    if (kind === 'd')
-      return ui.box({ pin: { left: v[0], top: v[1] }, w: v[2], h: v[2], fill: '#fffaf0', border: '#2a2145', radius: v[2] / 2 }, [
-        ui.row(
-          { w: 'full', h: 'full', align: 'center', justify: 'center', gap: 2 },
-          [0, 1, 2].map(i => ui.box({ key: `dot${i}`, w: 2, h: 2, fill: '#2a2145' })),
-        ),
+    if (kind === 'd') {
+      /* an even size and dots of two, so the middle one is in the middle, whatever the border takes */
+      const n = 2 * Math.round(v[2] / 2),
+        at = [Math.round(v[0]), Math.round(v[1])],
+        dot = i =>
+          ui.box({
+            key: `dot${i}`,
+            pin: { left: at[0] + n / 2 - 1 + 5 * (i - 1), top: at[1] + n / 2 - 1 },
+            w: 2,
+            h: 2,
+            fill: '#2a2145',
+          });
+      return ui.box({ w: 0, h: 0, pin: { left: 0, top: 0 } }, [
+        ui.box({ key: 'round', pin: { left: at[0], top: at[1] }, w: n, h: n, fill: '#fffaf0', border: '#2a2145', radius: n / 2 }),
+        ...[0, 1, 2].map(dot),
       ]);
+    }
     return null;
   };
   /* What can be taken hold of. It stays where it was while it is held, so that the pointer keeps its bearings */
@@ -255,6 +271,7 @@ module.exports = plugin.defineWindow(ctx => {
       if (!onBox() && box.w === window.w)
         l.push(ui.box({ key: 'stage', pin: { left: 0, bottom: 0 }, w: box.w, h: box.h }, all()));
       if (panel.open) l.push(panel.render({ dark, window }));
+      else if (panel.small && quick.Get() !== false) l.push(panel.card({ dark }));
       return l.length ? ui.box({ w: 'full', h: 'full' }, l) : null;
     },
   });
@@ -285,7 +302,34 @@ module.exports = plugin.defineWindow(ctx => {
     },
   });
 
+  ctx.AddSlot({
+    id: 'care',
+    at: 'sidebar.footer',
+    render: view => {
+      changed.Version();
+      return quick.Get() === false ? null : panel.quick({ dark: view.dark });
+    },
+  });
+
+  /* with tabs at the top there is no sidebar */
+  ctx.AddSlot({
+    id: 'button',
+    at: 'titlebar.end',
+    render: view => {
+      changed.Version();
+      return (quick.Get() !== false && panel.button({ dark: view.dark })) || null;
+    },
+  });
+
   /* ---- ways into the panel ---- */
+  ctx.AddCommand({
+    id: 'feed',
+    title: 'Feed the mascots',
+    description: 'Everybody who is here gets a snack',
+    keywords: 'mascot pet snack',
+    slash: { name: 'feed' },
+    run: () => asks.push(['feedAll']),
+  });
   ctx.AddCommand({
     id: 'panel',
     title: 'Pixel mascots',

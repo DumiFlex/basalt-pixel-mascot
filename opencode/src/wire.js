@@ -274,7 +274,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
             out.menu = menu;
           }
         }
-        if (x.panel.pet) {
+        if (x.panel.pet && !x.panel.quick) {
           actor.set(x.panel);
           const a = actor.step(t);
           if (a) {
