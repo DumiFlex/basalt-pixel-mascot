@@ -169,7 +169,14 @@ async function begin() {
     },
     { passive: true },
   );
-  addEventListener('pointerdown', () => (down = true), true);
+  addEventListener(
+    'pointerdown',
+    e => {
+      down = true;
+      if (e.target.closest?.('.pxm-panel')) desktop.say('type');
+    },
+    true,
+  );
   for (const x of ['pointerup', 'pointercancel'])
     addEventListener(
       x,

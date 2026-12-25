@@ -22,6 +22,7 @@ const EnumWindows = user.func('int32_t __stdcall EnumWindows(WindowProc *fn, int
   IsIconic = user.func('int32_t __stdcall IsIconic(intptr_t hwnd)'),
   IsZoomed = user.func('int32_t __stdcall IsZoomed(intptr_t hwnd)'),
   GetWindowLong = user.func('int32_t __stdcall GetWindowLongW(intptr_t hwnd, int32_t index)'),
+  SetWindowLong = user.func('int32_t __stdcall SetWindowLongW(intptr_t hwnd, int32_t index, int32_t value)'),
   GetWindow = user.func('intptr_t __stdcall GetWindow(intptr_t hwnd, uint32_t which)'),
   GetForegroundWindow = user.func('intptr_t __stdcall GetForegroundWindow()'),
   GetClassName = user.func('int32_t __stdcall GetClassNameW(intptr_t hwnd, _Out_ uint16_t *text, int32_t most)'),
@@ -184,8 +185,13 @@ export function put(hwnd, { x0, y0, x1, y1 }) {
   SetWindowPos(hwnd, 0, x0, y0, x1 - x0, y1 - y0, 0x4 | 0x10 | 0x200 | 0x400); // order, focus and owner as they are
   return true;
 }
-/* it covers whole screens, but it isn't a full-screen program: notifications and the taskbar stay as they are */
-export const modest = hwnd => SetProp(hwnd, 'NonRudeHWND', 1);
+/* It covers whole screens, but it isn't a full-screen program: notifications and the taskbar stay as they are. And it is no
+   window to choose: as a tool window that never takes the keyboard, screenshot programs and Alt+Tab pass it over. ShareX
+   wants both of the two, so it only sees us while you type in the panel */
+export function modest(hwnd) {
+  SetProp(hwnd, 'NonRudeHWND', 1);
+  SetWindowLong(hwnd, EXSTYLE, GetWindowLong(hwnd, EXSTYLE) | TOOL);
+}
 
 /* "Google Chrome" rather than chrome.exe */
 const names = new Map();

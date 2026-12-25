@@ -98,6 +98,7 @@ function start() {
       if (!app.quitting) e.preventDefault(); // Alt+F4 in the panel closes nothing but the panel
       send('panel', false);
     });
+    overlay.on('blur', () => panel && !app.quitting && typing(false));
     overlay.loadFile(path.join(here, '../page/index.html'));
   }
   /* over the screens they can be on, or away when there is none */
@@ -247,17 +248,25 @@ function start() {
       riding = Array.isArray(l) ? l.filter(Number.isFinite) : [];
     }),
   );
-  /* the panel has a name to type in, so it takes the keyboard while it is open */
+  /* The panel has a name to type in, so it takes the keyboard when it opens and when you click into it, and leaves it again
+     as soon as you go on in another window */
+  const typing = on => {
+    overlay.setFocusable(on);
+    overlay.setSkipTaskbar(true);
+    if (on) overlay.focus();
+  };
   ipcMain.on(
     'panel',
     mine(on => {
       if (panel === !!on) return;
       panel = !!on;
-      overlay.setFocusable(panel);
-      overlay.setSkipTaskbar(true);
-      if (panel) overlay.focus();
-      else overlay.blur();
+      typing(panel);
+      if (!panel) overlay.blur();
     }),
+  );
+  ipcMain.on(
+    'type',
+    mine(() => panel && !overlay.isFocused() && typing(true)),
   );
   const set = change => {
     const { move } = own;

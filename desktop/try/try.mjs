@@ -242,10 +242,30 @@ try {
     (await page.run(() => pixelMascots.store.nameOf('cobble'))) === 'Pebble',
     await page.run(() => pixelMascots.store.nameOf('cobble')),
   );
+  /* you go on in another window while the panel is open, and come back to it */
+  await tell('front two');
+  await wait(500);
+  check('screenshot programs pass it over, with the panel open too', (await tell('picked')) === 'no');
+  const field = await page.run(() => {
+    const r = document.querySelector('.pxm-name').getBoundingClientRect(),
+      [x, y] = pixelMascots.desk.now.at;
+    return { x: (r.left + x + r.width / 2) * devicePixelRatio, y: (r.top + y + r.height / 2) * devicePixelRatio };
+  });
+  await tell(`mouse ${Math.round(field.x)} ${Math.round(field.y)}`);
+  await wait(500);
+  await tell('down');
+  await tell('up');
+  await wait(500);
+  await page.run(() => document.querySelector('.pxm-name').select());
+  await tell('keys Boulder');
+  await wait(500);
+  check('a click into it, and you can type again', (await page.run(() => pixelMascots.store.nameOf('cobble'))) === 'Boulder');
   await page.run(() => pixelMascots.store.show(null));
   await wait(900);
   const last = await ask();
   check('closed, the keyboard is yours again', last.front !== 0 && last.forms.some(f => f.id === last.front), last.front);
+
+  check('and screenshot programs pass it over', (await tell('picked')) === 'no');
 
   /* what it costs */
   await tell('mouse 5 5');
