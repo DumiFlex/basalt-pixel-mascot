@@ -91,7 +91,7 @@ Mascots you add yourself are files in `pixel-mascots` in your DSH home (`~/.dsh`
 
 ## More
 
-[What's new](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) · [See them all live](https://dumiflex.github.io/pixel-mascots/together.html) · [Mascots in ChatGPT, OpenCode and on Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/README.md) · [Report a problem](https://github.com/DumiFlex/pixel-mascots/issues)
+[What's new](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) · [See them all live](https://dumiflex.github.io/pixel-mascots/together.html) · [Mascots in Claude, ChatGPT, OpenCode and on Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/README.md) · [Report a problem](https://github.com/DumiFlex/pixel-mascots/issues)
 
 To run it from the repository, clone it and add the `plugin` folder: `dsh plugin --profile web add path/to/pixel-mascots/plugin`.
 

@@ -8,6 +8,7 @@
 
 <p>
 <a href="guides/deepseek-harness.md" title="DeepSeek Harness"><img src="../icons/deepseek.svg" height="30" alt="DeepSeek Harness"></a>&nbsp;&nbsp;&nbsp;
+<a href="guides/claude.md" title="Claude"><img src="../icons/claude.svg" height="30" alt="Claude"></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="30" alt="ChatGPT"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="30" alt="OpenCode"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
@@ -20,6 +21,7 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                               | 位置                 | 它们在那里做什么                                                     | 状态               |                                    |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- | -------------------------------------------------------------------- | ------------------ | ---------------------------------- |
 | <a href="guides/deepseek-harness.md" title="DeepSeek Harness"><img src="../icons/deepseek.svg" height="22" alt="DeepSeek Harness"></a>                                                                                   | **DeepSeek Harness** | 在消息框上。它们会关注你的对话，吃东西、成长、玩耍，还有秘密等你发现 | 可用，已上 npm     | [指南](guides/deepseek-harness.md) |
+| <a href="guides/claude.md" title="Claude"><img src="../icons/claude.svg" height="22" alt="Claude"></a>                                                                                                                   | **Claude**           | 在桌面应用 Code 标签页的消息框上，会对 Claude 正在做的事作出反应     | 可用，一条命令安装 | [指南](guides/claude.md)           |
 | <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="22" alt="ChatGPT"></picture></a>        | **ChatGPT**          | 其中一只由你打扮，浮在窗口上方，对你的对话作出反应                   | 可用，在网站上制作 | [指南](guides/chatgpt.md)          |
 | <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="22" alt="OpenCode"></picture></a> | **OpenCode**         | 在消息框上，桌面应用和终端里都有                                     | 可用，在 npm 上    | [指南](guides/opencode.md)         |
 | <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="22" alt="Windows"></a>                                                                                                               | **Windows**          | 沿着任务栏和窗口边缘走，任何程序都行                                 | 测试版，可下载     | [指南](guides/windows.md)          |
@@ -136,6 +138,7 @@
 | [`mascots/`](../../mascots)   | 每只吉祥物一个文件夹：`art.js`（图画）、`pack.js`（播放器需要知道的内容）、`secrets.js`、`gifs/`、`emojis/`。[如何添加](../MASCOTS.md) |
 | [`player/`](../../player)     | 让它们在网页上活起来的部分：移动、反应、等级、保存。没有依赖库                                                                         |
 | [`plugin/`](../../plugin)     | DeepSeek Harness 插件                                                                                                                  |
+| [`claude/`](../../claude)     | Claude 插件，用于桌面应用的 Code 标签页                                                                                                |
 | [`opencode/`](../../opencode) | OpenCode 插件，用于桌面应用和终端                                                                                                      |
 | [`desktop/`](../../desktop)   | Windows 桌面应用                                                                                                                       |
 | [`docs/`](..)                 | 它们居住的每个地方的 [指南](guides/README.md)，[吉祥物的标准](../MASCOTS.md)（英文），以及版本如何发布                                 |
