@@ -124,6 +124,56 @@ try {
     await wait(400);
   }
 
+  /* quiet hours: everybody goes down behind the edge and looks over it, each in its own way */
+  {
+    const all = await page.run(() => {
+        const { store } = pixelMascots,
+          ids = store.packs.map(p => p.id);
+        store.set({ pets: ids });
+        return ids;
+      }),
+      [x0, y0, x1, y1] = await page.run(() => {
+        const { x0, y0, x1, y1 } = pixelMascots.desk.now.screens[0].work;
+        return [x0, y0, x1, y1];
+      });
+    await until(() => page.run(n => pixelMascots.store.world.pets.length === n, all.length), 20000);
+    await wait(4000);
+    /* side by side at the bottom of the screen */
+    await page.run(
+      (x0, x1) => {
+        const { store, desk } = pixelMascots,
+          left = x0 - desk.now.at[0],
+          w = (x1 - x0) / store.world.pets.length;
+        for (const [i, p] of store.world.pets.entries()) {
+          const on = store.world
+            .surfaces()
+            .filter(s => !s.hang && s.x0 <= left + w * i && s.x1 >= left + w * (i + 1) - 60)
+            .sort((a, b) => b.y - a.y)[0];
+          if (on) p.go(() => p.jump(on, left + w * (i + 0.5)));
+        }
+      },
+      x0,
+      x1,
+    );
+    await wait(4500);
+    await page.run(() => pixelMascots.store.set({ quiet: 'peek' }));
+    const [x, y] = real(x0, y1),
+      high = Math.min(230, y1 - y0) * k;
+    for (let i = 0; i < 12; i++) {
+      await picture(`quiet-${String(i).padStart(2, '0')}`, x, y - high, (x1 - x0) * k, high);
+      await wait(900);
+    }
+    const down = await page.run(() => pixelMascots.store.world.pets.filter(p => p.busy === 'over').map(p => p.id)),
+      able = await page.run(() => pixelMascots.store.packs.filter(p => p.states.over).map(p => p.id));
+    check(
+      'quiet hours: they look over the edge',
+      able.every(id => down.includes(id)),
+      [down, able],
+    );
+    await page.run(() => pixelMascots.store.set({ quiet: 'off', pets: ['cobble', 'rollo', 'bruno', 'gus'] }));
+    await wait(3000);
+  }
+
   /* from the first screen to the last one, on a window that is pulled over */
   if (wins.length > 1) {
     const a = wins[0],
