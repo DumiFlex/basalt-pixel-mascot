@@ -11,6 +11,7 @@
 - The panel is tidier. The three dots sit in the middle of their button on every screen, and so do the moon and the loudspeaker. Buttons go down when you press them, sliders and times answer to the pointer, and the mascot on the stage gets up a little when you are about to tickle it.
 - In a narrow sidebar the mascots take a second row, they used to run off the side, and sliders get a line of their own. Headings look the same with and without the Claude Style plugin.
 - No two secrets of a mascot share the same hint anymore.
+- Fixed: with sounds switched off you still heard a little hop whenever a mascot jumped, for example back onto the message box after you dropped it beside it. Off is silent now.
 - Fixed: a chat that finished or failed while a mascot was in the air got no reaction.
 - Fixed: everybody froze when the browser no longer said how the screen is scaled, seen in Firefox. And a mistake in one mascot can't stop the others anymore: it leaves off what it was doing and carries on.
 - Fixed: with everybody sent away, the small window closed at every click in the settings. It stays open now, so you can bring them back.

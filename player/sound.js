@@ -667,6 +667,7 @@ export class Sounds {
   }
   /* gives how long it lasts, in seconds */
   play(pack, name, side = 0, { pitch = 1, loud = 1, ease = 1, pet, scene } = {}) {
+    if (!this.on) return 0; // here, because all of them come through here
     const x = this.samples(pack, name),
       tune = x?.duration > TUNE; // music is as loud at its end as it was at the start
     if (!tune) loud *= ease;
