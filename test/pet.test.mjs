@@ -1,9 +1,27 @@
 /* The floating pets for the ChatGPT app that the pages make (site/pet.mjs and pet-file.mjs). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { inflateSync, crc32 } from 'node:zlib';
 import { packs } from '../dist/pixel-mascots.mjs';
-import { CELL, PLAYS, ROWS, STATES, TRICKS, checked, fitting, manifest, named, offers, petOf, rowOf } from '../site/pet.mjs';
+import {
+  CELL,
+  PLAYS,
+  ROWS,
+  STATES,
+  TRICKS,
+  checked,
+  fitting,
+  installer,
+  manifest,
+  named,
+  offers,
+  petOf,
+  rowOf,
+} from '../site/pet.mjs';
 import { movingSheet, zip } from '../site/pet-file.mjs';
 
 const gus = packs.find(p => p.id === 'gus');
@@ -115,4 +133,21 @@ test('the zip has the files in it as they are', () => {
     at += 46 + name.length;
   }
   assert.equal(at, end);
+});
+
+test('the line for the terminal takes the download to the pets', { skip: process.platform === 'win32' }, () => {
+  const home = mkdtempSync(join(tmpdir(), 'pet-')),
+    run = () => {
+      const line = installer('pixel-gus-crown', true).replace('open codex://settings', 'true');
+      execFileSync('sh', ['-c', line], { env: { ...process.env, HOME: home } });
+      return readFileSync(join(home, '.codex/pets/pixel-gus-crown/pet.json'), 'utf8');
+    };
+  mkdirSync(join(home, 'Downloads/pixel-gus-crown'), { recursive: true });
+  writeFileSync(join(home, 'Downloads/pixel-gus-crown/pet.json'), 'unpacked');
+  assert.equal(run(), 'unpacked', 'Safari unpacks it');
+  rmSync(join(home, 'Downloads/pixel-gus-crown'), { recursive: true });
+  writeFileSync(join(home, 'Downloads/pixel-gus-crown.zip'), zip([['pixel-gus-crown/pet.json', Buffer.from('zip')]]));
+  assert.equal(run(), 'zip');
+  rmSync(home, { recursive: true });
+  assert.match(installer('pixel-gus', false), /\^pixel-gus\( \?\\\(\\d\+\\\)\)\?\\\.zip\$/);
 });

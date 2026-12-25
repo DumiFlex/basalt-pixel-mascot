@@ -360,3 +360,16 @@ export const manifest = (pack, look, choice) => {
     spritesheetPath: 'spritesheet.png',
   };
 };
+
+/* A line for PowerShell or the Mac's Terminal that takes the download to where the app looks for pets, then opens the app's
+   settings. Nothing is fetched and nothing needs to be installed: both systems can unpack a zip.
+   A browser that already has a file of that name adds a number, and Safari unpacks it right away. */
+export const installer = (id, mac) =>
+  mac
+    ? `cd ~/Downloads && mkdir -p ~/.codex/pets && if [ -d ${id} ]; then cp -R ${id} ~/.codex/pets/; else unzip -oq ${id}.zip -d ~/.codex/pets; fi && open codex://settings`
+    : [
+        `$zip = gci ((New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path) | ? Name -match '^${id}( ?\\(\\d+\\))?\\.zip$' | sort LastWriteTime | select -Last 1`,
+        `$pets = "$HOME\\.codex\\pets"`,
+        `mkdir $pets -Force | Out-Null`,
+        `if ($zip) { & "$env:SystemRoot\\System32\\tar.exe" -xf $zip.FullName -C $pets; start codex://settings } else { 'Not in your downloads yet: ${id}.zip' }`,
+      ].join('; ');

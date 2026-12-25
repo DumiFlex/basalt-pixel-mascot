@@ -1,7 +1,7 @@
 /* The tab that turns the mascot on the stage, as it is dressed, into a floating pet for the ChatGPT app: how it looks there, what
    it plays when, and the file. What a pet is, is in pet.mjs; the file is made in pet-worker.mjs. */
 import { paint } from '../dist/pixel-mascots.mjs';
-import { PLAYS, ROUNDS, ROWS, TRICKS, checked, named, offers, petOf, rowOf } from './pet.mjs?v=128';
+import { PLAYS, ROUNDS, ROWS, TRICKS, checked, installer, named, offers, petOf, rowOf } from './pet.mjs?v=128';
 
 const make = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -113,17 +113,21 @@ export function chatgpt(box, pack, { look, still, change }) {
   const title = make('h3'),
     get = button('Download for ChatGPT', download, 'main'),
     note = make('p', { className: 'cg-note', role: 'status' }),
-    copy = button('Copy the address', async () => {
-      try {
-        await navigator.clipboard.writeText(folder);
-        copy.textContent = 'Copied';
-      } catch {
-        getSelection().selectAllChildren(address);
-        copy.textContent = mac ? 'Press Cmd+C' : 'Press Ctrl+C';
-      }
-      setTimeout(() => (copy.textContent = 'Copy the address'), 1800);
-    }),
     address = make('code', { textContent: folder }),
+    command = make('code', { className: 'cg-line', tabIndex: 0 }),
+    copier = (name, from) => {
+      const b = button(name, async () => {
+        try {
+          await navigator.clipboard.writeText(from.textContent);
+          b.textContent = 'Copied';
+        } catch {
+          getSelection().selectAllChildren(from);
+          b.textContent = mac ? 'Press Cmd+C' : 'Press Ctrl+C';
+        }
+        setTimeout(() => (b.textContent = name), 1800);
+      });
+      return b;
+    },
     worker = () => new Worker(new URL('./pet-worker.mjs?v=128', import.meta.url), { type: 'module' });
   function download() {
     if (busy) return;
@@ -160,7 +164,9 @@ export function chatgpt(box, pack, { look, still, change }) {
       pet = petOf(pack, l, choice);
       screen.shown = '';
       laid = '';
-      title.textContent = named(pack, l, choice).name;
+      const { id, name } = named(pack, l, choice);
+      title.textContent = name;
+      command.textContent = installer(id, mac);
     }
     for (const b of states.children) b.ariaPressed = String(b.id === `cg-${state}`);
     says.textContent = `What ${pack.name} does ${NOW[state][1]}${state === 'idle' ? `. Pick up to ${TRICKS}.` : '.'}`;
@@ -243,15 +249,25 @@ export function chatgpt(box, pack, { look, still, change }) {
         make(
           'ol',
           {},
-          step('Open the pets.', 'In the ChatGPT app: Settings, then Mini & Pets.'),
+          step('Download it', 'with the button above.'),
           step(
             'Put it in the pets folder.',
-            `Open the download and drag the folder in it to `,
-            address,
-            mac ? '. In Finder, Go to Folder takes you there. ' : '. Paste that into the address bar of a folder window. ',
-            copy,
+            mac
+              ? 'Open Terminal, paste this line and press Enter. It unpacks the download there and opens the settings of ChatGPT.'
+              : 'Press Start, type PowerShell, open it, paste this line and press Enter. It unpacks the download there and opens the settings of ChatGPT.',
+            command,
+            copier('Copy the command', command),
+            make(
+              'details',
+              {},
+              make('summary', { textContent: 'Or by hand' }),
+              'Open Mini & Pets in the settings of ChatGPT once, then open the download and drag the folder in it to ',
+              address,
+              mac ? '. In Finder, Go to Folder takes you there.' : '. Paste that into the address bar of a folder window.',
+              copier('Copy the address', address),
+            ),
           ),
-          step('Pick it.', 'Press the round arrow beside Create pet, then click it.'),
+          step('Pick it.', 'In the settings under Mini & Pets, press the round arrow beside Create pet, then click it.'),
         ),
         make('p', {
           className: 'cg-note',
