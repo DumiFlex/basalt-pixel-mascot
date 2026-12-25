@@ -1,7 +1,7 @@
 /* The app's own part of the settings: programs, screens and what they notice */
 export const extra =
   ({ own, life, desktop, acted }) =>
-  ({ React, h, t, useStore, Field, Switch }) => {
+  ({ React, h, t, Field, Switch }) => {
     function Programs({ off }) {
       const [l, set] = React.useState([]),
         asked = React.useRef(0);
@@ -32,9 +32,8 @@ export const extra =
         set(l.map(x => (x.id === id ? { ...x, off: away } : x)));
       };
       return h(
-        React.Fragment,
-        null,
-        h('p', null, t('appsHelp')),
+        Field,
+        { label: t('sApps'), help: t('appsHelp'), tall: true },
         h(
           'div',
           { className: 'pxm-programs' },
@@ -77,8 +76,7 @@ export const extra =
         ),
       );
     }
-    function Extra({ Group, off }) {
-      useStore();
+    function Desk({ off }) {
       const o = own(),
         n = o.monitors.length,
         tick = (k, more = {}) =>
@@ -86,52 +84,37 @@ export const extra =
       return h(
         React.Fragment,
         null,
-        h(
-          Group,
-          { id: 'apps', title: t('sApps'), sum: o.off.length ? t('sumApps', { n: o.off.length }) : t('sumNoApps') },
-          h(Programs, { off }),
-        ),
-        h(
-          Group,
-          { id: 'desk', title: t('sDesk'), sum: n === 1 ? t('sumDeskOne') : t('sumDesk', { n }) },
-          o.startup !== null && tick('startup'),
-          (o.still || o.move) && tick('move', { help: 'moveHelp' }),
-          tick('windows', { help: 'windowsHelp' }),
-          h(ShowMe, { off }),
-          tick('music', { help: 'musicHelp' }),
-          life()?.goose && tick('pointer', { help: 'pointerHelp' }),
-          life()?.battery && tick('power'),
-          tick('night'),
-          tick('private', { help: 'privateHelp' }),
-          n > 1 &&
+        o.startup !== null && tick('startup'),
+        (o.still || o.move) && tick('move', { help: 'moveHelp' }),
+        tick('windows', { help: 'windowsHelp' }),
+        h(ShowMe, { off }),
+        tick('music', { help: 'musicHelp' }),
+        life()?.goose && tick('pointer', { help: 'pointerHelp' }),
+        life()?.battery && tick('power'),
+        tick('night'),
+        tick('private', { help: 'privateHelp' }),
+        n > 1 &&
+          h(
+            Field,
+            { label: t('screens'), help: t('screensHelp'), tall: true },
             h(
-              Field,
-              { label: t('screens'), help: t('screensHelp'), tall: true },
-              h(
-                'div',
-                { className: 'pxm-row' },
-                o.monitors.map(m => {
-                  const on = !o.closed.includes(m.id),
-                    last = on && o.monitors.filter(x => !o.closed.includes(x.id)).length === 1;
-                  return h(
-                    'button',
-                    {
-                      key: m.id,
-                      type: 'button',
-                      className: 'pxm-chip',
-                      'aria-pressed': on,
-                      disabled: off || last,
-                      title: last ? t('screenLast') : undefined,
-                      onClick: () => desktop.say('own', { closed: on ? [...o.closed, m.id] : o.closed.filter(x => x !== m.id) }),
-                    },
-                    t('screenN', m),
-                  );
-                }),
-              ),
+              'div',
+              null,
+              o.monitors.map(m => {
+                const on = !o.closed.includes(m.id),
+                  last = on && o.monitors.filter(x => !o.closed.includes(x.id)).length === 1;
+                return h(Switch, {
+                  key: m.id,
+                  label: t('screenN', m),
+                  help: last ? t('screenLast') : undefined,
+                  off: off || last,
+                  on,
+                  set: x => desktop.say('own', { closed: x ? o.closed.filter(y => y !== m.id) : [...o.closed, m.id] }),
+                });
+              }),
             ),
-          h('p', null, t('version', { v: o.version })),
-        ),
+          ),
       );
     }
-    return { Extra, acted, alone: true };
+    return { extra: { where: Programs, app: Desk }, about: () => t('version', { v: own().version }), acted, alone: true };
   };

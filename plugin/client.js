@@ -9734,7 +9734,7 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
 .pxm-ui button:active:not(:disabled) {
   transform: translateY(1px);
 }
-.pxm-ui .pxm-tabs button:active {
+.pxm-ui [role='tab']:active {
   transform: none;
 }
 /* Words alone in a button stand in the middle by their capitals, not by the room the font keeps above and below them,
@@ -9746,11 +9746,8 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
   }
 }
 /* what is chosen stays in its colour while you point at it */
-.pxm-ui button[aria-pressed='true']:hover:not(:disabled):not(.pxm-key):not(.pxm-chip) {
+.pxm-ui button[aria-pressed='true']:hover:not(:disabled):not(.pxm-key) {
   background: color-mix(in srgb, var(--pxm-accent) 26%, transparent);
-}
-.pxm-ui button.pxm-chip[aria-pressed='true']:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--pxm-text) 82%, var(--pxm-page));
 }
 .pxm-ui a:hover {
   text-decoration-thickness: 2px;
@@ -9789,14 +9786,6 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
 .pxm-ui button.pxm-link:hover:not(:disabled) {
   background: var(--pxm-tint);
 }
-.pxm-ui button.pxm-chip {
-  min-height: 30px;
-  padding: 4px 11px;
-}
-.pxm-ui button.pxm-chip[aria-pressed='true'] {
-  background: var(--pxm-text);
-  color: var(--pxm-page);
-}
 .pxm-own button[aria-pressed='true'] {
   background: var(--pxm-tint);
   box-shadow: inset 0 0 0 2px var(--pxm-accent);
@@ -9809,10 +9798,6 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
 /* a link at the end of a line stands under the edge of what is below it */
 .pxm-title > .pxm-link {
   margin-right: -4px;
-}
-/* kinds to choose from, then the things themselves */
-.pxm-row:has(> .pxm-chip) + .pxm-row {
-  margin-top: 4px;
 }
 .pxm-title {
   display: flex;
@@ -10077,6 +10062,31 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
 .pxm-tabs button:focus-visible {
   outline-offset: -3px;
 }
+/* Small tabs within a page. What does not fit goes into a second line */
+.pxm-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  border-bottom: 1px solid var(--pxm-line);
+}
+.pxm-ui .pxm-kinds button {
+  min-height: 32px;
+  margin-bottom: -1px;
+  padding: 3px 0 1px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--pxm-text-soft);
+  white-space: nowrap;
+}
+.pxm-ui .pxm-kinds button:hover {
+  background: none;
+  color: var(--pxm-text);
+}
+.pxm-ui .pxm-kinds button[aria-selected='true'] {
+  border-color: var(--pxm-accent);
+  color: var(--pxm-text);
+}
 
 /* ---- things you can pick ---- */
 .pxm-grid {
@@ -10187,7 +10197,6 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 2px 0 12px;
 }
 
 /* ---- finds ---- */
@@ -10360,47 +10369,34 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
 .pxm-map .pxm-at-floor .pxm-pic {
   left: 28.5%;
 }
-.pxm-group {
-  border-top: 1px solid var(--pxm-line);
-}
-.pxm-group:last-child {
-  border-bottom: 1px solid var(--pxm-line);
-}
-.pxm-group summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  cursor: pointer;
-  list-style: none;
-}
-.pxm-group summary::-webkit-details-marker {
-  display: none;
-}
-.pxm-group summary b {
-  flex: 1;
-  font: 21px/1 var(--pxm-pixel);
-}
-.pxm-group summary:hover b {
-  color: var(--pxm-accent);
-}
-.pxm-group summary::after {
-  content: '+';
-  width: 14px;
-  text-align: center;
-  font: 26px/1 var(--pxm-pixel);
-  color: var(--pxm-dim);
-}
-.pxm-group[open] > summary::after {
-  content: '-';
-}
-.pxm-set {
+.pxm-settings {
   display: flex;
   flex-direction: column;
-  padding-bottom: 10px;
+  gap: 6px;
 }
-.pxm-set > p + p {
-  margin-top: 8px;
+.pxm-arrivals > p {
+  margin-top: -8px;
+  font-size: 12px;
+}
+/* small tabs that begin a page are at the same height on all of them */
+.pxm-body > .pxm-kinds,
+.pxm-body .pxm-top {
+  margin-top: -8px;
+}
+/* the groups stay in reach while a long one scrolls under them */
+.pxm-body .pxm-top {
+  position: sticky;
+  top: -14px;
+  z-index: 3;
+  background: var(--pxm-page);
+}
+.pxm-set,
+.pxm-credits {
+  display: flex;
+  flex-direction: column;
+}
+.pxm-credits {
+  gap: 8px;
 }
 .pxm-field {
   display: flex;
@@ -10830,10 +10826,10 @@ pxm-link",disabled:!ok,onClick:()=>go(one(all2))},t("surprise"))),h(Kinds,{label
 "div",{className:"pxm-row"},all2.filter(k=>kindOf(k)===kind).map(k=>h("button",{key:k,type:"button",disabled:!ok,onClick:()=>go(k)},w.nameOf(k)||t(`all_${k}`)))),h(Ties,{pack}))}function Care({
 pack}){let s=useStore(),own2=s.save.pets[pack.id],pet=s.pet(pack.id),ok=free2(s,pack),count2=k=>own2.n[k]||0,does=(name,fn,more={})=>h("button",{key:name,type:"button",disabled:!ok,
 onClick:()=>(fn(),kit2.acted?.(pack.id)),...more},name);return h(React.Fragment,null,h(Notes),h(Snacks,{pack}),h("section",null,h("h3",null,t("with",{name:s.nameOf(pack.id)})),h("d\
-iv",{className:"pxm-row"},does(t(s.world?.toy?"ballAway":"playBall"),()=>{s.world.toy||act(pack,"kick"),s.world.ball(pet),s.tell()}),does(t("bring"),()=>pet.fetch(),{disabled:!ok||
-!s.settings.things}),does(t("trick"),()=>{pet.trick(),act(pack,"moment")}),(pack.acts||[]).map(a2=>does(a2.name,()=>{pet.special(a2.id),act(pack,typeof a2.play=="string"?a2.play:pack.
-anims[a2.id]?a2.id:"moment")}))),h("p",null,s.settings.hunger&&`${t(hungry(own2,s.settings)?"peckish":"content")} `,t("stats",{fed:count2("feed"),played:count2("play"),days:own2.days||
-1}))),h(Together2,{pack}))}function Finds({pack}){let s=useStore(),[part2,setPart]=React.useState(picked.finds),own2=s.save.pets[pack.id],secrets=secretsOf(pack,own2),badges=achievementsOf(
+iv",{className:"pxm-row"},does(t("bring"),()=>pet.fetch(),{disabled:!ok||!s.settings.things}),does(t("trick"),()=>{pet.trick(),act(pack,"moment")}),(pack.acts||[]).map(a2=>does(a2.
+name,()=>{pet.special(a2.id),act(pack,typeof a2.play=="string"?a2.play:pack.anims[a2.id]?a2.id:"moment")})),does(t(s.world?.toy?"ballAway":"playBall"),()=>{s.world.toy||act(pack,"k\
+ick"),s.world.ball(pet),s.tell()})),h("p",null,s.settings.hunger&&`${t(hungry(own2,s.settings)?"peckish":"content")} `,t("stats",{fed:count2("feed"),played:count2("play"),days:own2.
+days||1}))),h(Together2,{pack}))}function Finds({pack}){let s=useStore(),[part2,setPart]=React.useState(picked.finds),own2=s.save.pets[pack.id],secrets=secretsOf(pack,own2),badges=achievementsOf(
 pack,own2),ok=free2(s,pack),n=secrets.filter(x=>x.found).length,got=badges.filter(x=>x.got).length,[have,all2]=part2==="secrets"?[n,secrets.length]:[got,badges.length],secret=x=>{let off2=s.
 settings.muted.includes(`${pack.id}:${x.id}`);return x.found?h("div",{key:x.id,role:"listitem",className:"pxm-find"},h(Portrait,{pack,anim:pack.anims[x.id]?x.id:void 0,wear:x.wear?.[0]||
 pack.wear[0].id,size:48,pad:14}),h("span",null,h("b",null,x.name),h("small",null,x.hint)),h("span",{className:"pxm-find-do"},!x.on&&h("button",{type:"button",className:"pxm-link",disabled:!ok,
@@ -10875,8 +10871,10 @@ h("img",{src:coinIcon,alt:"",width:16,height:16}),n),Bar=({part:part2})=>h("div"
 Offer=({title,sub,foot,children})=>h("div",{className:`pxm-offer${foot?" pxm-foot":""}`},h("span",{role:"status"},title&&h("b",null,title),sub&&h("small",null,sub)),children&&h("di\
 v",{className:"pxm-do"},children));function Buy({n,name,onBuy,word:word2}){let s=useStore(),poor=n>s.coins;return h("button",{type:"button",className:"pxm-go",disabled:poor||!s.writable,
 "aria-label":n?t("buyFor",{name,n}):void 0,onClick:onBuy},n?poor?t("short",{n:n-s.coins}):h(React.Fragment,null,word2||t("buy"),h(Coins,{n})):word2)}let Kinds=({label,list:list2,now:now2,
-pick})=>h("div",{className:"pxm-row",role:"group","aria-label":label},list2.map(([id2,name])=>h("button",{key:id2,type:"button",className:"pxm-chip","aria-pressed":now2===id2,onClick:()=>pick(
-id2)},name))),Field=({label,help,tall,children})=>h("div",{className:`pxm-field${tall?" pxm-tall":""}`},h("span",null,label,help&&h("small",null,help)),children);return{Pic,Portrait,
+pick,className=""})=>{let ref=React.useRef(null),ids=list2.map(([id2])=>id2),keys2=e2=>{let i=ids.indexOf(now2),next2={ArrowRight:ids[i+1]??ids[0],ArrowLeft:ids[i-1]??ids.at(-1),Home:ids[0],
+End:ids.at(-1)}[e2.key];next2!==void 0&&(e2.preventDefault(),pick(next2),ref.current.children[ids.indexOf(next2)].focus())};return h("div",{ref,className:`pxm-kinds ${className}`,role:"\
+tablist","aria-label":label,onKeyDown:keys2},list2.map(([id2,name])=>h("button",{key:id2,type:"button",role:"tab",tabIndex:now2===id2?0:-1,"aria-selected":now2===id2,onClick:()=>pick(
+id2)},name)))},Field=({label,help,tall,children})=>h("div",{className:`pxm-field${tall?" pxm-tall":""}`},h("span",null,label,help&&h("small",null,help)),children);return{Pic,Portrait,
 Alive,Thing,Coins,Bar,rarity,Offer,Buy,Kinds,Field,Switch:({label,help,on,off:off2,set})=>h("label",{className:"pxm-field"},h("span",null,label,help&&h("small",null,help)),h("input",
 {type:"checkbox",role:"switch",className:"pxm-switch","aria-label":label,disabled:off2,checked:on,onChange:e2=>set(e2.target.checked)})),OneOf:({label,help,list:list2,now:now2,off:off2,
 set})=>h(Field,{label,help,tall:!0},h("div",{className:"pxm-seg",role:"group","aria-label":label},list2.map(([id2,name])=>h("button",{key:id2,type:"button",disabled:off2,"aria-pres\
@@ -10910,40 +10908,37 @@ null,h("b",null,t("ownBad")),h("p",null,t("ownBadHelp")),h(Problems,{list:errors
 Add")),h("button",{type:"button",autoFocus:!0,onClick:done},t("close"))))):h(React.Fragment,null,h("button",{ref:add,type:"button",disabled:off2||busy,onClick:()=>input.current.click()},
 t("ownAdd")),h("small",{className:"pxm-tip"},t(busy?"ownLooking":"ownDrop"))),why&&h("p",{role:"alert"},why),h("input",{ref:input,type:"file",hidden:!0,multiple:!0,accept:".mascot,\
 .zip,.json,.png,.webp",onChange:e2=>{let l=[...e2.target.files];e2.target.value="",look(l)}})))}return Own}var CREDITS="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md",sizeIn=x=>unitOf(x)/unitOf("huge")*1.5;function createSettings(kit2){let{React,h,t,useStore,Portrait,Arrivals,
-Field,Switch,OneOf,Slide,Level,Extra,groups}=kit2,Own=createOwn(kit2);function Map2({off:off2}){let s=useStore(),on=s.settings.places,here=s.settings.pets.map(id2=>s.pack(id2)),left=[
-...here],sits={};for(let id2 of["ceiling","cards","chat","windows","panel","box","sidebar","floor"]){if(!on.includes(id2))continue;let i=left.findIndex(p=>id2==="ceiling"?p.hang:["\
-chat","cards"].includes(id2)?p.moves.fly:!0);i>=0&&(sits[id2]=left.splice(i,1)[0])}return h("div",{className:"pxm-map",role:"group","aria-label":t("places")},h("i",{className:"pxm-\
-map-side"}),s.places.map(({id:id2})=>{let p=sits[id2],last=on.length===1&&on[0]===id2;return h("button",{key:id2,type:"button",className:`pxm-at-${id2}`,disabled:off2,"aria-disable\
-d":last||void 0,"aria-label":t(`place_${id2}`),"aria-pressed":on.includes(id2),title:t(last?"lastPlace":`place_${id2}`),onClick:()=>!last&&s.set({places:on.includes(id2)?on.filter(
+Field,Kinds,Switch,OneOf,Slide,Level,picked,extra={}}=kit2,Own=createOwn(kit2);function Map2({off:off2}){let s=useStore(),on=s.settings.places,here=s.settings.pets.map(id2=>s.pack(
+id2)),left=[...here],sits={};for(let id2 of["ceiling","cards","chat","windows","panel","box","sidebar","floor"]){if(!on.includes(id2))continue;let i=left.findIndex(p=>id2==="ceilin\
+g"?p.hang:["chat","cards"].includes(id2)?p.moves.fly:!0);i>=0&&(sits[id2]=left.splice(i,1)[0])}return h("div",{className:"pxm-map",role:"group","aria-label":t("places")},h("i",{className:"\
+pxm-map-side"}),s.places.map(({id:id2})=>{let p=sits[id2],last=on.length===1&&on[0]===id2;return h("button",{key:id2,type:"button",className:`pxm-at-${id2}`,disabled:off2,"aria-dis\
+abled":last||void 0,"aria-label":t(`place_${id2}`),"aria-pressed":on.includes(id2),title:t(last?"lastPlace":`place_${id2}`),onClick:()=>!last&&s.set({places:on.includes(id2)?on.filter(
 x=>x!==id2):[...on,id2]})},p&&h(Portrait,{pack:p,wear:s.wears(p),colour:s.save.pets[p.id].colour,pad:10,k:.75,hangs:id2==="ceiling"}),h("span",null,t(`map_${id2}`)))}))}function Again({
 off:off2}){let s=useStore(),[ask,setAsk]=React.useState(null),name=id2=>id2==="all"?t("againAll"):s.nameOf(id2);return h(Field,{label:t("sAgain"),help:t("againHelp"),tall:!0},ask?h(
 "div",{className:"pxm-sure",role:"alertdialog","aria-label":t("sAgain")},h("b",null,t(ask==="all"?"againSureAll":"againSure",{name:name(ask)})),h("div",{className:"pxm-row"},h("but\
 ton",{type:"button",className:"pxm-risk",onClick:()=>{s.restart(ask==="all"?void 0:ask),setAsk(null)}},t("againYes")),h("button",{type:"button",autoFocus:!0,onClick:()=>setAsk(null)},
 t("againNo")))):h("div",{className:"pxm-row"},[...s.packs.filter(p=>s.met.includes(p.id)).map(p=>p.id),"all"].map(id2=>h("button",{key:id2,type:"button",disabled:off2,onClick:()=>setAsk(
-id2)},name(id2)))))}function Group({id:id2,title,sum,children}){let ref=React.useRef(null);return useStore(),React.useEffect(()=>{groups.goto===id2&&(groups.goto=null,ref.current.scrollIntoView(
-{block:"start"}),ref.current.firstChild.focus({preventScroll:!0}))}),h("details",{ref,className:"pxm-group",open:groups.open.has(id2),onToggle:e2=>{e2.target===e2.currentTarget&&groups.
-open[e2.target.open?"add":"delete"](id2)}},h("summary",null,h("b",null,title),sum&&h("small",null,sum)),h("div",{className:"pxm-set"},children))}return function({pack}){let s=useStore(),
-v=s.settings,off2=!s.writable,model=pack||s.pack(v.pets[0])||s.packs[0],own2=s.packs.filter(p=>p.custom).length,pick=(k,label,name=x=>t(`${k}_${x}`),help)=>h(OneOf,{label,help,off:off2,
-now:v[k],list:CHOICES[k].map(x=>[x,name(x)]),set:x=>s.set({[k]:x})}),tick=(k,label,help)=>h(Switch,{label,help,off:off2,on:v[k],set:x=>s.set({[k]:x})}),slide=(k,label,max,help)=>h(
-Slide,{label,help,off:off2,max,now:v[k],set:x=>s.set({[k]:x})}),minutesOr=x=>x?t("min",{n:x}):t("never");return h(React.Fragment,null,h("section",null,h("h3",null,t("size")),h("div",
-{className:"pxm-sizes",role:"group","aria-label":t("size")},CHOICES.size.map(x=>h("button",{key:x,type:"button",className:"pxm-item",disabled:off2,"aria-pressed":v.size===x,onClick:()=>s.
-set({size:x})},h(Portrait,{pack:model,wear:s.wears(model),colour:s.save.pets[model.id].colour,pad:10,k:sizeIn(x)}),t(`size_${x}`))))),h("section",null,h("h3",null,t("places")),h("p",
-null,t("placesHelp")),h(Map2,{off:off2})),h("div",{className:"pxm-groups"},h(Group,{id:"who",title:t("sWho"),sum:t("sumWho",{n:v.pets.length,all:s.packs.length})},h(Arrivals,{off:off2})),
-Extra&&h(Extra,{Group,off:off2}),h(Group,{id:"own",title:t("sOwn"),sum:own2?String(own2):t("sumOwn")},h(Own,{off:off2})),h(Group,{id:"move",title:t("sPlace"),sum:t("sumMove",{much:t(
-`wander_${v.wander}`).toLowerCase()})},pick("wander",t("wander")),pick("side",t("side"),void 0,t("sideHelp")),h(Field,{label:t("forget"),help:t("forgetHelp")},h("button",{type:"but\
-ton",onClick:()=>s.goHome()},t("forgetDo")))),h(Group,{id:"does",title:t("sLook"),sum:t("sumLook",{often:t(`surprises_${v.surprises}`).toLowerCase()})},pick("surprises",t("surprise\
-sOften")),slide("things",t("things"),MAX_THINGS,t("thingsHelp")),pick("tidy",t("tidy"),minutesOr),!kit2.alone&&slide("helpers",t("helpers"),MAX_HELPERS),pick("sleep",t("sleep"),minutesOr),
-tick("bubbles",t("bubbles")),tick("eyes",t("eyes")),tick("through",t("through"),t("throughHelp")),tick("shake",t("shake"),t("shakeHelp")),s.rival?.here&&h(Switch,{label:t("rival"),
-help:t("rivalHelp"),off:off2,on:s.rival.on,set:x=>s.rival.turn(x)})),h(Group,{id:"calm",title:t("sQuiet"),sum:t("sumQuiet",{quiet:t(`quiet_${v.quiet}`).toLowerCase(),sound:v.sound&&
-v.volume?v.volume:t("quiet_off").toLowerCase()})},h(Field,{label:t("sound"),help:t("soundHelp")},h(Level,{off:off2}),h("output",null,v.sound?v.volume:0)),pick("ears",t("ears"),void 0,
-t("earsHelp")),pick("quiet",t("quiet")),!kit2.alone&&tick("quietTyping",t("quietTyping")),h(Field,{label:t("quietHours"),help:t("quietHoursHelp"),tall:!0},h("div",{className:"pxm-r\
-ow"},["quietFrom","quietTo"].map(k=>h("label",{key:k,className:"pxm-time"},t(k==="quietFrom"?"from":"to"),h("input",{type:"time",disabled:off2,"aria-label":`${t("quietHours")}: ${t(
-k==="quietFrom"?"from":"to")}`,value:v[k],onChange:e2=>s.set({[k]:e2.target.value})})))))),h(Group,{id:"game",title:t("sGame"),sum:t(v.unlocked?"sumOpen":"sumEarn")},tick("season",
-t("season")),tick("snacks",t("earn")),tick("hunger",t("hunger")),tick("unlocked",t("unlocked"),t("unlockedHelp"))),h(Group,{id:"panel",title:t("sPanel"),sum:!kit2.alone&&t(`panel_${v.
-panel}`)},!kit2.alone&&pick("panel",t("panel"),void 0,t("panelHelp")),h(Field,{label:t("reset"),help:t("resetHelp")},h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},
-t("resetDo"))),h(Again,{off:off2})),h(Group,{id:"credits",title:t("sCredits")},...s.packs.map(p=>(p.basedOn||p.inspiredBy)&&h("p",{key:p.id},[p.basedOn&&t("basedOn",{name:p.name,...p.
-basedOn}),p.inspiredBy&&t("inspiredBy",{name:p.name,what:p.inspiredBy})].filter(Boolean).join(" "))),h("p",null,t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},
-t("creditsAll"))))))}}var DOT=3,GROUND2=12,UNIT=2,LAND={winter:{far:"#a5d0e4",near:"#7fb8a4",tree:"#3f7f63",cap:"#ffffff",top:"#ffffff",low:"#dcebf5",dots:"#c5dcec"},spring:{far:"#a9d6cf",near:"#86c48a",
+id2)},name(id2)))))}return function({pack}){let s=useStore(),v=s.settings,off2=!s.writable,model=pack||s.pack(v.pets[0])||s.packs[0],ref=React.useRef(null);React.useEffect(()=>{picked.
+sent&&(picked.sent=!1,ref.current.querySelector("[aria-selected=true]").focus({preventScroll:!0}))});let pick=(k,label,name=x=>t(`${k}_${x}`),help)=>h(OneOf,{label,help,off:off2,now:v[k],
+list:CHOICES[k].map(x=>[x,name(x)]),set:x=>s.set({[k]:x})}),tick=(k,label,help)=>h(Switch,{label,help,off:off2,on:v[k],set:x=>s.set({[k]:x})}),slide=(k,label,max,help)=>h(Slide,{label,
+help,off:off2,max,now:v[k],set:x=>s.set({[k]:x})}),minutesOr=x=>x?t("min",{n:x}):t("never"),sizes=()=>h(Field,{label:t("size"),tall:!0},h("div",{className:"pxm-sizes",role:"group",
+"aria-label":t("size")},CHOICES.size.map(x=>h("button",{key:x,type:"button",className:"pxm-item",disabled:off2,"aria-pressed":v.size===x,onClick:()=>s.set({size:x})},h(Portrait,{pack:model,
+wear:s.wears(model),colour:s.save.pets[model.id].colour,pad:10,k:sizeIn(x)}),t(`size_${x}`))))),hours=()=>h(Field,{label:t("quietHours"),help:t("quietHoursHelp"),tall:!0},h("div",{
+className:"pxm-row"},["quietFrom","quietTo"].map(k=>h("label",{key:k,className:"pxm-time"},t(k==="quietFrom"?"from":"to"),h("input",{type:"time",disabled:off2,"aria-label":`${t("qu\
+ietHours")}: ${t(k==="quietFrom"?"from":"to")}`,value:v[k],onChange:e2=>s.set({[k]:e2.target.value})}))))),based=()=>s.packs.filter(p=>p.basedOn||p.inspiredBy).map(p=>h("p",{key:p.
+id},[p.basedOn&&t("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&t("inspiredBy",{name:p.name,what:p.inspiredBy})].filter(Boolean).join(" "))),GROUPS2={who:()=>[h(Field,{label:t(
+"sWho"),tall:!0},h(Arrivals,{off:off2})),sizes(),s.shelf&&h(Field,{label:t("sOwn"),tall:!0},h(Own,{off:off2}))],where:()=>[h(Field,{label:t("places"),help:t("placesHelp"),tall:!0},
+h(Map2,{off:off2})),pick("wander",t("wander")),pick("side",t("side"),void 0,t("sideHelp")),h(Field,{label:t("forget"),help:t("forgetHelp")},h("button",{type:"button",onClick:()=>s.
+goHome()},t("forgetDo")))],does:()=>[pick("surprises",t("surprisesOften")),slide("things",t("things"),MAX_THINGS,t("thingsHelp")),pick("tidy",t("tidy"),minutesOr),pick("sleep",t("s\
+leep"),minutesOr),tick("bubbles",t("bubbles")),tick("eyes",t("eyes")),tick("shake",t("shake"),t("shakeHelp")),tick("through",t("through"),t("throughHelp")),!kit2.alone&&slide("help\
+ers",t("helpers"),MAX_HELPERS),s.rival?.here&&h(Switch,{label:t("rival"),help:t("rivalHelp"),off:off2,on:s.rival.on,set:x=>s.rival.turn(x)})],sound:()=>[h(Field,{label:t("sound"),help:t(
+"soundHelp")},h(Level,{off:off2}),h("output",null,v.sound?v.volume:0)),pick("ears",t("ears"),void 0,t("earsHelp")),pick("quiet",t("quiet")),hours(),!kit2.alone&&tick("quietTyping",
+t("quietTyping"))],snacks:()=>[tick("season",t("season")),tick("snacks",t("earn")),tick("hunger",t("hunger")),tick("unlocked",t("unlocked"),t("unlockedHelp"))],app:()=>[!kit2.alone&&
+pick("panel",t("panel"),void 0,t("panelHelp"))]},now2=picked.settings,More=extra[now2],turn=id2=>{picked.settings=id2,s.tell();let page=ref.current.closest(".pxm-body");page&&(page.
+scrollTop=0)};return h("div",{ref,className:"pxm-settings"},h(Kinds,{className:"pxm-top",label:t("settings"),list:Object.keys(GROUPS2).map(id2=>[id2,t(`group_${id2}`)]),now:now2,pick:turn}),
+h("div",{key:now2,className:"pxm-set",role:"tabpanel","aria-label":t(`group_${now2}`)},...GROUPS2[now2](),More&&h(More,{off:off2}),now2==="app"&&h(React.Fragment,null,h(Field,{label:t(
+"reset"),help:t("resetHelp")},h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},t("resetDo"))),h(Again,{off:off2}),h(Field,{label:t("sCredits"),tall:!0},h("div",{className:"\
+pxm-credits"},based(),h("p",null,t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},t("creditsAll"))),kit2.about&&h("p",null,kit2.about()))))))}}var DOT=3,GROUND2=12,UNIT=2,LAND={winter:{far:"#a5d0e4",near:"#7fb8a4",tree:"#3f7f63",cap:"#ffffff",top:"#ffffff",low:"#dcebf5",dots:"#c5dcec"},spring:{far:"#a9d6cf",near:"#86c48a",
 tree:"#4d9a5c",cap:"#f6b9cf",top:"#a4d67a",low:"#8cc466",dots:"#fdf0f5"},summer:{far:"#9fd0c9",near:"#6fb36f",tree:"#3c8a4c",cap:"#5aa85c",top:"#93cb62",low:"#7bb851",dots:"#ffe27a"},
 autumn:{far:"#d9c3a8",near:"#c99a5e",tree:"#b4602f",cap:"#e08a3a",top:"#d8b36a",low:"#c79c54",dots:"#b4602f"}},NIGHT={winter:{far:"#2e2856",near:"#251f47",tree:"#173336",cap:"#e4e8\
 ff",top:"#c9d0f2",low:"#aab3df",dots:"#e4e8ff"},spring:{far:"#2e2856",near:"#24303f",tree:"#1d4038",cap:"#8d6a94",top:"#3f6a4c",low:"#345a42",dots:"#b9a3cc"},summer:{far:"#2e2856",
@@ -10999,21 +10994,20 @@ omething clever. The switch says whether one may play by itself.",secretsNone:"T
 allFound:"All found",play:"Play",byItself:"By itself",byItselfOf:"{name} plays by itself",replay:"Show {name} again",achievements:"Achievements",achievementsHelp:"Each one gives a \
 little experience.",reached:"Reached",progressOf:"{n} of {all}",wardrobe:"Outfits",tryOn:"Try on {name}",tryStop:"Take off",wearsNow:"Wears: {what}",tryHelp:"Click something to try\
  it on. You pay only to keep it.",pickHelp:"A hat, a scarf and more can go together.",rarity_common:"Common",rarity_uncommon:"Uncommon",rarity_rare:"Rare",rarity_epic:"Epic",rarity_legendary:"\
-Legendary",wear_head:"Head",wear_neck:"Neck",wear_hand:"Hand",wear_full:"Costumes",colours:"Colours",hiddenNow:"Quiet mode is hiding them right now.",sWho:"Who is here",sumWho:"{n}\
- of {all}",sumOwn:"Add one",sumMove:"Wander: {much}",sumLook:"Secrets: {often}",sumQuiet:"Quiet: {quiet}, sound: {sound}",sumOpen:"Everything open",sumEarn:"Earned as you go",sGame:"\
-Snacks and seasons",sPanel:"Panel and reset",sCredits:"Credits",sOwn:"Your own mascots",ownHelp:"Add one that somebody made, or make one yourself: a picture with a few animations a\
-nd a list of what it can do. No programming.",ownAdd:"Add a mascot",ownDrop:"or drop its file here: a .mascot, a Codex pet, or a sheet from Aseprite with its JSON",ownGuide:"How to\
- make one",ownLooking:"Looking at it...",ownBy:"by {name}",ownFrom_codex:"From a Codex pet",ownFrom_aseprite:"From Aseprite",ownHas:"Drawn: {n} animations. The rest is played with \
-those.",ownHasOne:"Drawn: 1 animation. The rest is played with it.",ownExtras:"Brings {list}.",ownN_wear:"outfits",ownN_things:"things",ownN_foods:"snacks",ownN_secrets:"secrets",ownN_scenes:"\
-scenes with the others",ownN_acts:"special moves",ownShow:"Show",ownShow_idle:"Standing",ownShow_walk:"Walking",ownShow_writing:"Working",ownShow_waiting:"Needs you",ownShow_done:"\
-Finished",ownShow_failed:"Went wrong",ownShow_asleep:"Sleeping",ownShow_party:"Dancing",ownIn:"Let {name} move in",ownInstead:"Replace {name}",ownInsteadHelp:"{name} is here alread\
-y. The new one keeps its level, snacks and secrets.",ownNo:"Not now",ownBad:"This one can’t move in yet",ownBadHelp:"Fix this in the file, then drop it here again:",ownTips:"It w\
-orks. Something could be better:",ownMore:"And {n} more.",ownFull:"It couldn’t be kept: {why}",ownHere:"Kept in this browser only. Save it as a file to use it somewhere else.",ownSave:"\
-Save as file",ownSaveOf:"Save {name} as a file",ownOut:"Remove",ownOutOf:"Remove {name}",ownSure:"Remove {name}? Its level and secrets are kept in case it comes back, the file is n\
-ot.",ownYes:"Yes, remove",ownKeep:"Keep it",ownBroken:"{file} is kept, but can’t be used:",sPlace:"Moving about",sQuiet:"Quiet and sound",sSound:"Sound",soundOn:"Turn sound on",soundOff:"\
-Turn sound off",sound:"Volume",soundHelp:"How loud all of them are. All the way down is off, and they make no sound while you type or in quiet mode.",ears:"Stereo or single",earsHelp:"\
-Stereo comes from the side they are on. Single sounds the same in both ears.",ears_stereo:"Stereo",ears_single:"Single",volume:"Volume",sLook:"Behaviour",size:"Size",size_small:"Ti\
-ny",size_compact:"Small",size_medium:"Medium",size_large:"Large",size_huge:"Huge",places:"Where they may go",place_box:"Message box",place_floor:"Bottom of the window",place_sidebar:"\
+Legendary",wear_head:"Head",wear_neck:"Neck",wear_hand:"Hand",wear_full:"Costumes",colours:"Colours",hiddenNow:"Quiet mode is hiding them right now.",group_who:"Mascots",group_where:"\
+Places",group_does:"Behaviour",group_sound:"Sound",group_snacks:"Snacks",group_app:"App",sWho:"Who is here",sCredits:"Credits",sOwn:"Your own mascots",ownHelp:"Add one that somebod\
+y made, or make one yourself: a picture with a few animations and a list of what it can do. No programming.",ownAdd:"Add a mascot",ownDrop:"or drop its file here: a .mascot, a Code\
+x pet, or a sheet from Aseprite with its JSON",ownGuide:"How to make one",ownLooking:"Looking at it...",ownBy:"by {name}",ownFrom_codex:"From a Codex pet",ownFrom_aseprite:"From As\
+eprite",ownHas:"Drawn: {n} animations. The rest is played with those.",ownHasOne:"Drawn: 1 animation. The rest is played with it.",ownExtras:"Brings {list}.",ownN_wear:"outfits",ownN_things:"\
+things",ownN_foods:"snacks",ownN_secrets:"secrets",ownN_scenes:"scenes with the others",ownN_acts:"special moves",ownShow:"Show",ownShow_idle:"Standing",ownShow_walk:"Walking",ownShow_writing:"\
+Working",ownShow_waiting:"Needs you",ownShow_done:"Finished",ownShow_failed:"Went wrong",ownShow_asleep:"Sleeping",ownShow_party:"Dancing",ownIn:"Let {name} move in",ownInstead:"Re\
+place {name}",ownInsteadHelp:"{name} is here already. The new one keeps its level, snacks and secrets.",ownNo:"Not now",ownBad:"This one can’t move in yet",ownBadHelp:"Fix this i\
+n the file, then drop it here again:",ownTips:"It works. Something could be better:",ownMore:"And {n} more.",ownFull:"It couldn’t be kept: {why}",ownHere:"Kept in this browser on\
+ly. Save it as a file to use it somewhere else.",ownSave:"Save as file",ownSaveOf:"Save {name} as a file",ownOut:"Remove",ownOutOf:"Remove {name}",ownSure:"Remove {name}? Its level\
+ and secrets are kept in case it comes back, the file is not.",ownYes:"Yes, remove",ownKeep:"Keep it",ownBroken:"{file} is kept, but can’t be used:",sSound:"Sound",soundOn:"Turn \
+sound on",soundOff:"Turn sound off",sound:"Volume",soundHelp:"How loud all of them are. All the way down is off, and they make no sound while you type or in quiet mode.",ears:"Ster\
+eo or single",earsHelp:"Stereo comes from the side they are on. Single sounds the same in both ears.",ears_stereo:"Stereo",ears_single:"Single",volume:"Volume",size:"Size",size_small:"\
+Tiny",size_compact:"Small",size_medium:"Medium",size_large:"Large",size_huge:"Huge",places:"Where they may go",place_box:"Message box",place_floor:"Bottom of the window",place_sidebar:"\
 Sidebar",place_chat:"Your messages in the chat",place_cards:"Cards on the start page and in the sidebar",place_panel:"Cards beside the chat",place_ceiling:"Under the title bar and \
 the cards beside the chat (only those who can hang)",placesHelp:"Click where they may go. Messages and the start page are for those who fly, but you can put anybody there.",lastPlace:"\
 They need at least one place",map_box:"Message box",map_floor:"Bottom of the window",map_sidebar:"Sidebar",map_chat:"Messages",map_cards:"Start page",map_panel:"Beside the chat",map_ceiling:"\
@@ -11032,61 +11026,60 @@ erything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated w
 credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"\
 Send"},say=(k,v={})=>(WORDS3[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var TABS=["care","looks","finds","settings"],MOON="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z";function createUi(React,store,marks,start,more){
 let h=React.createElement,t=say,useStore=()=>{let[,set]=React.useState(0);return React.useEffect(()=>store.subscribe(()=>set(n=>n+1)),[]),store},cue={pet:"",id:"",opts:{},n:0},trying={
-now:null},groups={open:new Set,goto:null},picked={looks:"",finds:"secrets",together:"games"},act=(pack,id2,opts={})=>{let l=pack.anims[id2]?[id2]:pack.states[id2]||[];l.length&&Object.
-assign(cue,{pet:pack.id,id:l[Math.floor(Math.random()*l.length)],opts,n:cue.n+1})},turn=x=>{trying.now=null,store.tab=x,store.tell()},invite=()=>{groups.open.add("who"),groups.goto=
-"who",turn("settings")},Level=({off:off2})=>{let s=useStore(),{sound,volume}=s.settings,before=React.useRef(volume);return h("input",{type:"range","aria-label":t("volume"),disabled:off2,
+now:null},picked={looks:"",finds:"secrets",together:"games",settings:"who",sent:!1},act=(pack,id2,opts={})=>{let l=pack.anims[id2]?[id2]:pack.states[id2]||[];l.length&&Object.assign(
+cue,{pet:pack.id,id:l[Math.floor(Math.random()*l.length)],opts,n:cue.n+1})},turn=x=>{trying.now=null,store.tab=x,store.tell()},invite=()=>{Object.assign(picked,{settings:"who",sent:!0}),
+turn("settings")},Level=({off:off2})=>{let s=useStore(),{sound,volume}=s.settings,before=React.useRef(volume);return h("input",{type:"range","aria-label":t("volume"),disabled:off2,
 min:0,max:MAX_VOLUME,value:sound?volume:0,onPointerDown:()=>before.current=volume||5,onKeyDown:e2=>e2.repeat||(before.current=volume||5),onChange:e2=>{let n=Number(e2.target.value);
 s.set(n?{sound:!0,volume:n}:{sound:!1,volume:before.current})}})};function Loud(){let s=useStore(),{sound,volume}=s.settings;return h("span",{className:"pxm-sound"},h("button",{type:"\
 button",className:"pxm-key",disabled:!s.writable,"aria-pressed":sound,"aria-label":t("sSound"),title:t(sound?"soundOff":"soundOn"),onClick:()=>s.set({sound:!sound,volume:volume||5})},
 h("svg",{viewBox:sound?"-0.5 0 14 11":"0 0 14 11",width:21,height:16.5,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:speaker(sound)}))),h("span",{className:"\
-pxm-level"},h("span",null,h(Level,{off:!s.writable}))))}let kit2={React,h,t,useStore,cue,act,trying,groups,picked,invite,Level};Object.assign(kit2,createPieces(kit2)),Object.assign(
-kit2,more?.(kit2));let{Portrait,Coins,Bar,Offer,Buy}=kit2,Stage=createStage(kit2);function Faces({sel,setSel,off:off2,first}){let s=useStore();return h("div",{className:"pxm-grid",
-role:"group","aria-label":t("sWho")},s.packs.map(p=>{let met=s.met.includes(p.id),here=s.settings.pets.includes(p.id);return h("button",{key:p.id,type:"button",className:`pxm-item${met||
-first?"":" pxm-shop"}`,disabled:off2,"aria-pressed":met?here:sel===p.id,onClick:()=>{let out=met?here:sel===p.id&&!first;met?s.set({pets:here?s.settings.pets.filter(x=>x!==p.id):[...s.
-settings.pets,p.id]}):setSel(out?null:p.id),out||s.hello(p.id)}},h(Portrait,{pack:p,wear:met?s.wears(p):p.wear[0].id,colour:met?coloured(p,s.save.pets[p.id],s.settings):p.colours[0]?.
-id,pad:14,size:72,k:p.body.w>60||p.body.h>60?void 0:1}),h("span",null,s.nameOf(p.id)),!met&&s.roomPrice>0&&h(Coins,{n:s.roomPrice}),!met&&!first&&s.roomPrice===0&&h("em",null,t("fr\
-ee")))}))}kit2.Arrivals=function({off:off2}){let s=useStore(),[sel,setSel]=React.useState(null),p=s.pack(sel),open3=p&&!s.met.includes(sel),price=s.roomPrice;return h("div",{className:"\
-pxm-arrivals"},h("p",null,price===null?t("whoHelp"):price?t("soonerHelp",s.next):t("moreHelp")),h(Faces,{sel,setSel,off:off2}),open3&&h(Offer,{title:p.name,sub:p.about},h(Buy,{n:price,
-name:p.name,word:t("take",{name:p.name}),onBuy:()=>s.choose(sel)})))};function First({later}){let s=useStore(),[sel,setSel]=React.useState(s.packs[0].id),p=s.pack(sel)||s.packs[0],
-choose=id2=>{setSel(id2),act(s.pack(id2),"party"),s.tell()};return h("div",{className:"pxm-inside"},h(Stage,{pack:p,wear:p.wear[0].id,colour:p.colours[0]?.id,name:p.name,onPoke:()=>(act(
-p,"tickle"),s.tell())},h("div",{className:"pxm-hud"},h("div",{className:"pxm-id"},h("b",{className:"pxm-name"},p.name)),h(Loud))),h("div",{className:"pxm-body"},h("section",null,h(
-"h3",null,t("first")),h("p",null,t("firstHelp"))),h(Faces,{sel:p.id,setSel:choose,off:!s.writable,first:!0})),h(Offer,{foot:!0,title:p.name,sub:p.about},later&&h("button",{type:"bu\
-tton",onClick:later},t("later")),h(Buy,{n:0,name:p.name,word:t("take",{name:p.name}),onBuy:()=>s.choose(p.id)})))}let{Care,Finds,Looks,Till}=createPages(kit2),Settings=createSettings(
-kit2);function Hud({pack,close}){let s=useStore(),own2=s.save.pets[pack.id],level=levelOf(own2.xp),pct=Math.floor(progress(own2.xp)*100),{quiet}=s.settings;return h("div",{className:"\
-pxm-hud"},h("div",{className:"pxm-id"},h("input",{type:"text",className:"pxm-name","aria-label":t("name"),title:t("rename"),maxLength:24,spellCheck:!1,value:own2.name,placeholder:pack.
-name,onChange:e2=>{let v=e2.target.value;s.edit(()=>{own2.name=v})},onKeyDown:e2=>e2.key==="Enter"&&e2.target.blur()}),h(Bar,{part:progress(own2.xp)}),h("span",{title:level>=MAX_LEVEL?
-t("topLevel",{n:level}):t("levelLine",{n:level,pct})},t("atLevel",{n:level}))),!s.settings.unlocked&&h("span",{className:"pxm-purse",title:t("coinsHelp"),role:"img","aria-label":t(
-"coins",{n:s.coins})},h(Coins,{n:s.coins})),h("button",{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":quiet!=="off","aria-label":t("hush"),title:t(quiet==="\
-off"?"hush":"unhush"),onClick:()=>s.set({quiet:quiet==="off"?"peek":"off"})},h("svg",{viewBox:"0 0 12 13",width:15,height:16.25,shapeRendering:"crispEdges","aria-hidden":!0},h("pat\
-h",{fill:"currentColor",d:MOON}))),h(Loud),close&&h("button",{type:"button",className:"pxm-key","aria-label":t("close"),title:t("close"),onClick:close},h("svg",{viewBox:"0 0 7 7",width:14,
-height:14,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:"M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 \
-1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z"}))))}function Inside({id:id2,choose,close}){let s=useStore(),tab=s.tab,ref=React.useRef(null),pack=s.pack(id2),keys2=e2=>{if(e2.
-target.getAttribute("role")!=="tab"||!/^(Arrow(Left|Right)|Home|End)$/.test(e2.key))return;e2.preventDefault();let i=TABS.indexOf(tab),next2={ArrowRight:TABS[(i+1)%4],ArrowLeft:TABS[(i+
-3)%4],Home:TABS[0],End:TABS[3]}[e2.key];turn(next2),ref.current.querySelector(`[data-tab=${next2}]`).focus()};if(!pack)return h("div",{className:"pxm-inside"},h("div",{className:"p\
-xm-body"},h(Settings)));let own2=s.save.pets[id2],now2=trying.now?.pet===id2&&tab==="looks"?trying.now:null,wear=now2?.type==="wear"?putOn(pack,s.wears(pack),now2.x.id):s.wears(pack),
-colour2=now2?.type==="colours"?now2.x.id:coloured(pack,own2,s.settings),View={care:Care,finds:Finds,looks:Looks,settings:Settings}[tab]||Care;return h("div",{ref,className:"pxm-ins\
-ide",onKeyDown:keys2},h(Stage,{pack,wear,colour:colour2,name:s.nameOf(id2),onPoke:()=>(act(pack,"tickle"),s.tell())},h(Hud,{pack,close})),h("div",{className:"pxm-crew",role:"group",
-"aria-label":t("sWho")},s.settings.pets.map(x=>{let p=s.pack(x);return h("button",{key:x,type:"button",className:"pxm-face","aria-pressed":x===id2,"aria-label":s.nameOf(x),title:s.
-nameOf(x),onClick:()=>{trying.now=null,x!==id2&&(act(p,"hello"),s.hello(x)),choose(x)}},h(Portrait,{pack:p,wear:s.wears(p),colour:coloured(p,s.save.pets[x],s.settings),pad:6,k:Math.
-min(1,Math.floor(40/Math.max(p.body.w,p.body.h)*4)/4)||.25}))}),(s.roomPrice!==null||s.settings.pets.length<s.packs.length)&&h("button",{type:"button",className:`pxm-face pxm-new${s.
-room?" pxm-room":""}`,"aria-label":t(s.room?"more":"sooner"),title:t(s.room?"more":"sooner"),onClick:invite},"+")),h("div",{role:"tablist",className:"pxm-tabs"},TABS.map(x=>h("butt\
-on",{key:x,type:"button",role:"tab","data-tab":x,tabIndex:x===tab?0:-1,"aria-selected":x===tab,onClick:()=>turn(x)},t(x)))),h("div",{key:tab+(tab==="settings"?"":id2),className:"px\
-m-body",role:"tabpanel","aria-label":t(tab)},h(View,{pack})),tab==="looks"&&h(Till,{pack}))}function Rival(){let s=useStore(),ref=React.useRef(null);return React.useEffect(()=>{let put2=()=>{
-let box=document.querySelector("[data-composer-card]")?.getBoundingClientRect(),e2=ref.current.style;e2.bottom=box&&box.top>innerHeight/2?`${Math.round(innerHeight-box.top+12+Math.
-max(0,...s.world.pets.map(p=>p.high)))}px`:"",e2.right=box?`${Math.round(Math.max(16,innerWidth-box.right))}px`:""};put2();let timer=setInterval(put2,500);return()=>clearInterval(timer)},
-[]),h("div",{ref,className:"pxm-panel pxm-ui pxm-ask",role:"region","aria-label":t("rivalAsk")},h("h3",null,t("rivalAsk")),h("p",null,t("rivalWhy")),h("div",{className:"pxm-row"},h(
-"button",{type:"button",onClick:()=>s.set({rival:"keep"})},t("rivalKeep")),h("button",{type:"button",className:"pxm-go",onClick:()=>s.rival.turn(!1)},t("rivalOff"))))}function Panel(){
-let s=useStore(),ref=React.useRef(null),id2=s.open;React.useEffect(()=>{if(!id2)return;let back2=document.activeElement;return ref.current?.querySelector("[role=tab][aria-selected=\
-true]")?.focus(),()=>{trying.now=null,back2?.isConnected&&back2.focus?.()}},[id2!==null]);let pack=s.pack(id2),escape=fn=>e2=>{e2.key==="Escape"&&(e2.stopPropagation(),fn())},later=()=>{
-s.later=!0,s.tell()};return s.known&&!s.docks&&!s.met.length&&!s.later&&s.shelf?.ready!==!1&&s.room?h("div",{className:"pxm-panel pxm-ui pxm-first",role:"dialog","aria-label":t("fi\
-rst"),onKeyDown:escape(later)},h(First,{later})):pack?h("div",{ref,className:"pxm-panel pxm-ui",role:"dialog","aria-label":s.nameOf(id2),onKeyDown:escape(()=>s.show(null))},h(Inside,
-{id:id2,choose:x=>s.show(x),close:()=>s.show(null)})):s.known&&s.met.length&&s.rival?.ask?h(Rival):null}function Dock(){let s=useStore(),list2=s.settings.pets,choose=x=>{s.docked=x,
-s.tell()};return React.useEffect(()=>(s.docks=(s.docks||0)+1,s.tell(),()=>{s.docks--,s.tell()}),[]),h("div",{className:"pxm-dock pxm-ui"},s.known&&!s.met.length?h(First):h(Inside,{
-id:list2.includes(s.docked)?s.docked:list2[0],choose}))}return{Layer:()=>{let ref=React.useRef(null);return React.useEffect(()=>start(ref.current),[]),h("div",{ref,"data-pixel-masc\
-ots":""})},Mark:({id:id2})=>{let ref=React.useRef(null);return React.useEffect(()=>{let m=ref.current;return marks[id2].add(m),()=>{marks[id2].delete(m)}},[]),h("div",{ref,className:`\
-pxm-mark${id2==="box"?" pxm-block":""}`,"aria-hidden":!0})},Panel,Dock,Icon:({size:size2=24})=>h("svg",{width:size2,height:size2,viewBox:"0 0 12 12",shapeRendering:"crispEdges","ar\
-ia-hidden":!0},h("path",{fill:"#7cb85c",d:"M3 2h6v1h1v1h1v5h-1v1H2V9H1V4h1V3h1z"}),h("path",{fill:"#fff",d:"M3 4h2v3H3zM7 4h2v3H7z"}),h("path",{fill:"#23241f",d:"M4 5h1v2H4zM8 5h1v\
-2H8z"})),Card:()=>h("div",{className:"pxm-card pxm-ui"},h(Settings))}}var FORMS=["dsh-claude-style","ui-skin-claude-style"],SHOWN="data-dsh-claude-mascot",LOOK="data-dsh-claude-style";function rival(formOf,store,body=document.body){let form=()=>{for(let id2 of FORMS)
+pxm-level"},h("span",null,h(Level,{off:!s.writable}))))}let kit2={React,h,t,useStore,cue,act,trying,picked,invite,Level};Object.assign(kit2,createPieces(kit2)),Object.assign(kit2,more?.(
+kit2));let{Portrait,Coins,Bar,Offer,Buy}=kit2,Stage=createStage(kit2);function Faces({sel,setSel,off:off2,first}){let s=useStore();return h("div",{className:"pxm-grid",role:"group",
+"aria-label":t("sWho")},s.packs.map(p=>{let met=s.met.includes(p.id),here=s.settings.pets.includes(p.id);return h("button",{key:p.id,type:"button",className:`pxm-item${met||first?"":
+" pxm-shop"}`,disabled:off2,"aria-pressed":met?here:sel===p.id,onClick:()=>{let out=met?here:sel===p.id&&!first;met?s.set({pets:here?s.settings.pets.filter(x=>x!==p.id):[...s.settings.
+pets,p.id]}):setSel(out?null:p.id),out||s.hello(p.id)}},h(Portrait,{pack:p,wear:met?s.wears(p):p.wear[0].id,colour:met?coloured(p,s.save.pets[p.id],s.settings):p.colours[0]?.id,pad:14,
+size:72,k:p.body.w>60||p.body.h>60?void 0:1}),h("span",null,s.nameOf(p.id)),!met&&s.roomPrice>0&&h(Coins,{n:s.roomPrice}),!met&&!first&&s.roomPrice===0&&h("em",null,t("free")))}))}
+kit2.Arrivals=function({off:off2}){let s=useStore(),[sel,setSel]=React.useState(null),p=s.pack(sel),open3=p&&!s.met.includes(sel),price=s.roomPrice;return h("div",{className:"pxm-a\
+rrivals"},h("p",null,price===null?t("whoHelp"):price?t("soonerHelp",s.next):t("moreHelp")),h(Faces,{sel,setSel,off:off2}),open3&&h(Offer,{title:p.name,sub:p.about},h(Buy,{n:price,name:p.
+name,word:t("take",{name:p.name}),onBuy:()=>s.choose(sel)})))};function First({later}){let s=useStore(),[sel,setSel]=React.useState(s.packs[0].id),p=s.pack(sel)||s.packs[0],choose=id2=>{
+setSel(id2),act(s.pack(id2),"party"),s.tell()};return h("div",{className:"pxm-inside"},h(Stage,{pack:p,wear:p.wear[0].id,colour:p.colours[0]?.id,name:p.name,onPoke:()=>(act(p,"tick\
+le"),s.tell())},h("div",{className:"pxm-hud"},h("div",{className:"pxm-id"},h("b",{className:"pxm-name"},p.name)),h(Loud))),h("div",{className:"pxm-body"},h("section",null,h("h3",null,
+t("first")),h("p",null,t("firstHelp"))),h(Faces,{sel:p.id,setSel:choose,off:!s.writable,first:!0})),h(Offer,{foot:!0,title:p.name,sub:p.about},later&&h("button",{type:"button",onClick:later},
+t("later")),h(Buy,{n:0,name:p.name,word:t("take",{name:p.name}),onBuy:()=>s.choose(p.id)})))}let{Care,Finds,Looks,Till}=createPages(kit2),Settings=createSettings(kit2);function Hud({
+pack,close}){let s=useStore(),own2=s.save.pets[pack.id],level=levelOf(own2.xp),pct=Math.floor(progress(own2.xp)*100),{quiet}=s.settings;return h("div",{className:"pxm-hud"},h("div",
+{className:"pxm-id"},h("input",{type:"text",className:"pxm-name","aria-label":t("name"),title:t("rename"),maxLength:24,spellCheck:!1,value:own2.name,placeholder:pack.name,onChange:e2=>{
+let v=e2.target.value;s.edit(()=>{own2.name=v})},onKeyDown:e2=>e2.key==="Enter"&&e2.target.blur()}),h(Bar,{part:progress(own2.xp)}),h("span",{title:level>=MAX_LEVEL?t("topLevel",{n:level}):
+t("levelLine",{n:level,pct})},t("atLevel",{n:level}))),!s.settings.unlocked&&h("span",{className:"pxm-purse",title:t("coinsHelp"),role:"img","aria-label":t("coins",{n:s.coins})},h(
+Coins,{n:s.coins})),h("button",{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":quiet!=="off","aria-label":t("hush"),title:t(quiet==="off"?"hush":"unhush"),onClick:()=>s.
+set({quiet:quiet==="off"?"peek":"off"})},h("svg",{viewBox:"0 0 12 13",width:15,height:16.25,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:MOON}))),h(
+Loud),close&&h("button",{type:"button",className:"pxm-key","aria-label":t("close"),title:t("close"),onClick:close},h("svg",{viewBox:"0 0 7 7",width:14,height:14,shapeRendering:"cri\
+spEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:"M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2\
+zM1 5h1v1H1zM0 6h1v1H0z"}))))}function Inside({id:id2,choose,close}){let s=useStore(),tab=s.tab,ref=React.useRef(null),pack=s.pack(id2),keys2=e2=>{if(!e2.target.dataset.tab||!/^(Arrow(Left|Right)|Home|End)$/.
+test(e2.key))return;e2.preventDefault();let i=TABS.indexOf(tab),next2={ArrowRight:TABS[(i+1)%4],ArrowLeft:TABS[(i+3)%4],Home:TABS[0],End:TABS[3]}[e2.key];turn(next2),ref.current.querySelector(
+`[data-tab=${next2}]`).focus()};if(!pack)return h("div",{className:"pxm-inside"},h("div",{className:"pxm-body"},h(Settings)));let own2=s.save.pets[id2],now2=trying.now?.pet===id2&&
+tab==="looks"?trying.now:null,wear=now2?.type==="wear"?putOn(pack,s.wears(pack),now2.x.id):s.wears(pack),colour2=now2?.type==="colours"?now2.x.id:coloured(pack,own2,s.settings),View={
+care:Care,finds:Finds,looks:Looks,settings:Settings}[tab]||Care;return h("div",{ref,className:"pxm-inside",onKeyDown:keys2},h(Stage,{pack,wear,colour:colour2,name:s.nameOf(id2),onPoke:()=>(act(
+pack,"tickle"),s.tell())},h(Hud,{pack,close})),h("div",{className:"pxm-crew",role:"group","aria-label":t("sWho")},s.settings.pets.map(x=>{let p=s.pack(x);return h("button",{key:x,type:"\
+button",className:"pxm-face","aria-pressed":x===id2,"aria-label":s.nameOf(x),title:s.nameOf(x),onClick:()=>{trying.now=null,x!==id2&&(act(p,"hello"),s.hello(x)),choose(x)}},h(Portrait,
+{pack:p,wear:s.wears(p),colour:coloured(p,s.save.pets[x],s.settings),pad:6,k:Math.min(1,Math.floor(40/Math.max(p.body.w,p.body.h)*4)/4)||.25}))}),(s.roomPrice!==null||s.settings.pets.
+length<s.packs.length)&&h("button",{type:"button",className:`pxm-face pxm-new${s.room?" pxm-room":""}`,"aria-label":t(s.room?"more":"sooner"),title:t(s.room?"more":"sooner"),onClick:invite},
+"+")),h("div",{role:"tablist",className:"pxm-tabs"},TABS.map(x=>h("button",{key:x,type:"button",role:"tab","data-tab":x,tabIndex:x===tab?0:-1,"aria-selected":x===tab,onClick:()=>turn(
+x)},t(x)))),h("div",{key:tab+(tab==="settings"?"":id2),className:"pxm-body",role:"tabpanel","aria-label":t(tab)},h(View,{pack})),tab==="looks"&&h(Till,{pack}))}function Rival(){let s=useStore(),
+ref=React.useRef(null);return React.useEffect(()=>{let put2=()=>{let box=document.querySelector("[data-composer-card]")?.getBoundingClientRect(),e2=ref.current.style;e2.bottom=box&&
+box.top>innerHeight/2?`${Math.round(innerHeight-box.top+12+Math.max(0,...s.world.pets.map(p=>p.high)))}px`:"",e2.right=box?`${Math.round(Math.max(16,innerWidth-box.right))}px`:""};
+put2();let timer=setInterval(put2,500);return()=>clearInterval(timer)},[]),h("div",{ref,className:"pxm-panel pxm-ui pxm-ask",role:"region","aria-label":t("rivalAsk")},h("h3",null,t(
+"rivalAsk")),h("p",null,t("rivalWhy")),h("div",{className:"pxm-row"},h("button",{type:"button",onClick:()=>s.set({rival:"keep"})},t("rivalKeep")),h("button",{type:"button",className:"\
+pxm-go",onClick:()=>s.rival.turn(!1)},t("rivalOff"))))}function Panel(){let s=useStore(),ref=React.useRef(null),id2=s.open;React.useEffect(()=>{if(!id2)return;let back2=document.activeElement;
+return ref.current?.querySelector(".pxm-tabs [aria-selected=true]")?.focus(),()=>{trying.now=null,back2?.isConnected&&back2.focus?.()}},[id2!==null]);let pack=s.pack(id2),escape=fn=>e2=>{
+e2.key==="Escape"&&(e2.stopPropagation(),fn())},later=()=>{s.later=!0,s.tell()};return s.known&&!s.docks&&!s.met.length&&!s.later&&s.shelf?.ready!==!1&&s.room?h("div",{className:"p\
+xm-panel pxm-ui pxm-first",role:"dialog","aria-label":t("first"),onKeyDown:escape(later)},h(First,{later})):pack?h("div",{ref,className:"pxm-panel pxm-ui",role:"dialog","aria-label":s.
+nameOf(id2),onKeyDown:escape(()=>s.show(null))},h(Inside,{id:id2,choose:x=>s.show(x),close:()=>s.show(null)})):s.known&&s.met.length&&s.rival?.ask?h(Rival):null}function Dock(){let s=useStore(),
+list2=s.settings.pets,choose=x=>{s.docked=x,s.tell()};return React.useEffect(()=>(s.docks=(s.docks||0)+1,s.tell(),()=>{s.docks--,s.tell()}),[]),h("div",{className:"pxm-dock pxm-ui"},
+s.known&&!s.met.length?h(First):h(Inside,{id:list2.includes(s.docked)?s.docked:list2[0],choose}))}return{Layer:()=>{let ref=React.useRef(null);return React.useEffect(()=>start(ref.
+current),[]),h("div",{ref,"data-pixel-mascots":""})},Mark:({id:id2})=>{let ref=React.useRef(null);return React.useEffect(()=>{let m=ref.current;return marks[id2].add(m),()=>{marks[id2].
+delete(m)}},[]),h("div",{ref,className:`pxm-mark${id2==="box"?" pxm-block":""}`,"aria-hidden":!0})},Panel,Dock,Icon:({size:size2=24})=>h("svg",{width:size2,height:size2,viewBox:"0 \
+0 12 12",shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"#7cb85c",d:"M3 2h6v1h1v1h1v5h-1v1H2V9H1V4h1V3h1z"}),h("path",{fill:"#fff",d:"M3 4h2v3H3zM7 4h2v3H7z"}),h("pat\
+h",{fill:"#23241f",d:"M4 5h1v2H4zM8 5h1v2H8z"})),Card:()=>h("div",{className:"pxm-card pxm-ui"},h(Settings))}}var FORMS=["dsh-claude-style","ui-skin-claude-style"],SHOWN="data-dsh-claude-mascot",LOOK="data-dsh-claude-style";function rival(formOf,store,body=document.body){let form=()=>{for(let id2 of FORMS)
 try{let f=formOf(id2),x=f?.getSnapshot?.();if(x?.status==="ready"&&x.writable!==!1&&typeof f.set=="function")return f}catch{}return null},set=async v=>{try{return await form()?.set(
 "mascot",v)!==!1}catch{return!1}};store.rival={get here(){return body.hasAttribute(LOOK)&&body.hasAttribute(SHOWN)&&!!form()},get on(){return body.getAttribute(SHOWN)!=="off"},get ask(){
 return store.writable&&!store.settings.rival&&this.on&&this.here},async turn(on){let was=store.settings.rival,now2=form()?.getSnapshot().value?.mascot,ok=await set(on?was&&was!=="k\
