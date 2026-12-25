@@ -408,6 +408,8 @@ export class Sounds {
     if (t?.pet === pet) t.seen = this.time();
     this.settle(pet);
     if (pet.jumps === player.id) return;
+    /* nobody hears feet, unless it is part of a story: then it is heard sneaking */
+    if (player.id === pet.pack.moves?.sneak?.id && !told(pet) && !pet.answers) return;
     const { pack } = pet,
       len = pack.total(player.id) - pack.intro(player.id) - pack.outro(player.id),
       round = pack.anims[player.id].once ? 0 : Math.max(0, Math.floor((to - pack.intro(player.id)) / len)),
@@ -423,12 +425,14 @@ export class Sounds {
     w.t = t;
     return w;
   }
-  /* Steps, wings and wheels go on for as long as the way is long, and nobody wants to hear that. Going about by itself it is
-     heard for a few steps, softer each time, and softer still when there are more of them. 0 is not at all */
+  /* Wings and wheels go on for as long as the way is long, and nobody wants to hear that. Going about by itself it is
+     heard for a few rounds, softer each time, and softer still when there are more of them. 0 is not at all */
   tread(pet) {
     const n = this.under(pet).n++,
       crowd = pet.answers ? 1 : 1 + 0.25 * Math.max(0, this.world.pets.length - 1);
-    return (pet.answers || told(pet) ? at(TOLD, n) : STEPS[n] || 0) / crowd;
+    if (pet.answers || told(pet)) return at(TOLD, n) / crowd;
+    /* a run has a voice, a grunt or a honk: once is enough */
+    return (n && pet.player.id === pet.pack.moves?.run?.id ? 0 : STEPS[n] || 0) / crowd;
   }
   /* Nothing rings on without what made it. When a mascot goes on to something else, what still sounds from before dies
      away, unless it is as good as over; and so does whatever is long while things are being put away */
