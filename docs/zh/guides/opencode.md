@@ -6,11 +6,11 @@
 
 在桌面应用中：
 
-<img src="../../guides/images/opencode-desktop.gif" width="800" alt="OpenCode 桌面应用：七只都在消息框上走，有几只下来站在旁边">
+<img src="../../guides/images/opencode-desktop.gif" width="800" alt="OpenCode 桌面应用：回答问题时 Nook 把纸挂在绳子上，完成后挥动格子旗。Bruno 和 Gus 站在旁边">
 
 在终端中：
 
-<img src="../../guides/images/opencode-terminal.gif" width="800" alt="终端里的 OpenCode：Bruno、Gus、Rollo 和 Cobble 在消息框上。Gus 飞下去又回来，Rollo 跳了下去">
+<img src="../../guides/images/opencode-terminal.gif" width="800" alt="终端里的 OpenCode：回答完成后 Nook 剪彩并放烟花，Rollo 在旁边">
 
 需要 OpenCode 2.6 或更高版本，以及 Git。插件是新的，**还没有上 npm**，所以目前要从本仓库的副本添加。
 

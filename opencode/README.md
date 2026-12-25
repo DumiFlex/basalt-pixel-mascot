@@ -1,6 +1,6 @@
 # Pixel mascots for OpenCode
 
-Seven small mascots that live on OpenCode's message box, in the desktop app and in the terminal. They show what your sessions are doing: thinking, writing, using a tool, sending out helpers, waiting for you, done or failed. In between they wander about, bring you things, eat, grow, play together and have secrets to find.
+Eight small mascots that live on OpenCode's message box, in the desktop app and in the terminal. They show what your sessions are doing: thinking, writing, using a tool, sending out helpers, waiting for you, done or failed. In between they wander about, bring you things, eat, grow, play together and have secrets to find.
 
 <p><img src="docs/app.png" width="800" alt="The desktop app: the mascots on the message box, the paw in the title bar, and the panel with Nimbo on the stage"></p>
 <p><img src="docs/terminal.png" width="800" alt="The terminal: the mascots on the message box, and one line in the sidebar for feeding"></p>

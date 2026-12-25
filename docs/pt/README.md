@@ -13,7 +13,7 @@ Pequenos mascotes vivos, desenhados em código. Sem imagens, sem bibliotecas. El
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
 </p>
 
-Veja **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)** e **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** ao vivo, ou **[todos de uma vez](https://dumiflex.github.io/pixel-mascots/together.html)**: clique, arremesse, envie uma mensagem, clique no que trazem para você, ou deixe-os em paz e observe.
+Veja **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** e **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** ao vivo, ou **[todos de uma vez](https://dumiflex.github.io/pixel-mascots/together.html)**: clique, arremesse, envie uma mensagem, clique no que trazem para você, ou deixe-os em paz e observe.
 
 ## Onde eles vivem
 
@@ -84,6 +84,14 @@ A nossa versão do ChatGPT: uma nuvem com um rosto em uma tela. Ele chegou prime
 
 São 139 animações, cada uma também em GIF em [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs).
 
+## Nook
+
+A nossa versão do OpenCode: uma casinha com duas pernas, e tem alguém em casa. O que ele precisa, busca lá dentro.
+
+<p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="Baixa a persiana e espia por ela"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="Com pés de galinha, como o parente dele na floresta"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="Com as casinhas"></p>
+
+São 138 animações, cada uma também em GIF em [`mascots/nook/gifs/`](../../mascots/nook/gifs).
+
 ## Os seus
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus pulando em Morel, um cogumelo do arquivo inicial"></p>
@@ -96,7 +104,7 @@ Cada animação está lá como GIF em `gifs/`, e mais uma vez em `gifs/emoji/` p
 
 Há também figurinhas, de 128 x 128 pixels, 22 para cada mascote. As páginas têm uma por uma ou em um zip.
 
-<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble com seu cajado, não deixando ninguém passar"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="Cobble como cabeça de pedra"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo admirado"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo nas cores do arco-íris, rindo"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno pensando"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno com um yuzu na cabeça"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="Gus com uma faca"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="Gus grasnando"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="Moby chorando"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby com uma caneca, cercado de fogo"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="Brick estalando as pinças"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="Brick na frente de uma parede de tijolos"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="Nimbo chovendo"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="Nimbo com a tela travada"></p>
+<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble com seu cajado, não deixando ninguém passar"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="Cobble como cabeça de pedra"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo admirado"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo nas cores do arco-íris, rindo"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno pensando"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno com um yuzu na cabeça"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="Gus com uma faca"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="Gus grasnando"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="Moby chorando"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby com uma caneca, cercado de fogo"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="Brick estalando as pinças"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="Brick na frente de uma parede de tijolos"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="Nimbo chovendo"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="Nimbo com a tela travada"> <img src="../../mascots/nook/emojis/nook_home.png" width="64" alt="Nook com a persiana baixada"> <img src="../../mascots/nook/emojis/nook_move.png" width="64" alt="Nook correndo com a mala"></p>
 
 ## Usar um em uma página
 
@@ -123,19 +131,19 @@ Há também figurinhas, de 128 x 128 pixels, 22 para cada mascote. As páginas t
 
 ## Pastas
 
-| Pasta                         | O que há nela                                                                                                                                                        |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`mascots/`](../../mascots)   | Uma pasta por mascote: `art.js` (desenhos), `pack.js` (o que o player precisa saber), `secrets.js`, `gifs/`, `emojis/`. [Como adicionar um](../../mascots/README.md) |
-| [`player/`](../../player)     | O que faz com que vivam em uma página: mover-se, reagir, níveis, salvar. Sem bibliotecas                                                                             |
-| [`plugin/`](../../plugin)     | O plug-in para o DeepSeek Harness                                                                                                                                    |
-| [`opencode/`](../../opencode) | O plugin para o OpenCode, para o app de computador e o terminal                                                                                                      |
-| [`desktop/`](../../desktop)   | O app para a área de trabalho do Windows                                                                                                                             |
-| [`docs/`](..)                 | [Guias](guides/README.md) para cada lugar onde eles vivem, e como funcionam os lançamentos                                                                           |
-| [`starter/`](../../starter)   | Um mascote feito de imagens para começar o seu, e todos os campos do formato                                                                                         |
-| [`dist/`](../../dist)         | O player e todos os mascotes em um só arquivo, criado por `npm run build`                                                                                            |
-| [`test/`](../../test)         | Testes, executados com `npm test`                                                                                                                                    |
-| [`site/`](../../site)         | O site: suas páginas em `pages/`, e seus scripts, estilos e imagens                                                                                                  |
-| [`tools/`](../../tools)       | Cria os arquivos acima, procura saltos e cortes em uma animação, desenha folhas de contato, faz os GIFs                                                              |
+| Pasta                         | O que há nela                                                                                                                                              |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`mascots/`](../../mascots)   | Uma pasta por mascote: `art.js` (desenhos), `pack.js` (o que o player precisa saber), `secrets.js`, `gifs/`, `emojis/`. [Como adicionar um](../MASCOTS.md) |
+| [`player/`](../../player)     | O que faz com que vivam em uma página: mover-se, reagir, níveis, salvar. Sem bibliotecas                                                                   |
+| [`plugin/`](../../plugin)     | O plug-in para o DeepSeek Harness                                                                                                                          |
+| [`opencode/`](../../opencode) | O plugin para o OpenCode, para o app de computador e o terminal                                                                                            |
+| [`desktop/`](../../desktop)   | O app para a área de trabalho do Windows                                                                                                                   |
+| [`docs/`](..)                 | [Guias](guides/README.md) para cada lugar onde eles vivem, [o padrão dos nossos mascotes](../MASCOTS.md) (em inglês), e como funcionam os lançamentos      |
+| [`starter/`](../../starter)   | Um mascote feito de imagens para começar o seu, e todos os campos do formato                                                                               |
+| [`dist/`](../../dist)         | O player e todos os mascotes em um só arquivo, criado por `npm run build`                                                                                  |
+| [`test/`](../../test)         | Testes, executados com `npm test`                                                                                                                          |
+| [`site/`](../../site)         | O site: suas páginas em `pages/`, e seus scripts, estilos e imagens                                                                                        |
+| [`tools/`](../../tools)       | Cria os arquivos acima, procura saltos e cortes em uma animação, desenha folhas de contato, faz os GIFs                                                    |
 
 Para ver o site no seu computador, execute `npm start` (precisa do Node) e abra o endereço que aparece.
 
@@ -156,7 +164,7 @@ Como trabalhar neste repositório, e como sai uma versão nova: [CONTRIBUTING.md
 
 ## Créditos
 
-Cobble é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI.
+Cobble é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI. Nook é um mascote feito por fãs e baseado no logotipo do OpenCode. Sem ligação com o projeto OpenCode.
 
 Alguns truques do Gus são inspirados em Desktop Goose e Untitled Goose Game. Sem ligação com eles. Alguns truques do Moby são inspirados na baleia do Docker. Sem ligação com eles. Muitos easter eggs e fantasias são uma homenagem a filmes, jogos e memes, todos com desenhos nossos: veja os [créditos](../../CREDITS.md) (em inglês).
 

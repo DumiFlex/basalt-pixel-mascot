@@ -32,7 +32,7 @@ Después reinicia DSH.
 - Cuando un chat te necesita, una mascota lo dice. Haz clic en ella para abrir ese chat.
 - Las demás se mudan cuando las tuyas suben de nivel. Los **Ajustes** del panel pueden abrirlo todo enseguida.
 
-¿Demasiado jaleo? La luna de la parte superior del panel las calma, y el altavoz apaga los sonidos. ¿Mejor que no haya nadie? **Ajustes › Mascotas › Mostrar mascotas** las manda a todas fuera hasta que lo vuelvas a activar. Los niveles y la ropa se quedan.
+¿Demasiado jaleo? La luna de la parte superior del panel las calma, y el altavoz apaga los sonidos. ¿Mejor que no haya nadie? Desactiva **Ajustes › Mascotas › Mostrar mascotas** y se irán todas hasta que lo vuelvas a activar. Los niveles y la ropa se quedan.
 
 ## Actualizar y quitar
 

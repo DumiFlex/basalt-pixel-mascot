@@ -31,7 +31,7 @@ footer{border-top:1px solid var(--line);padding-block:26px 40px}footer p{font-si
 .get { margin-top: 18px; }.get code { background: var(--s2); border-radius: 4px; padding: 2px 6px; color: var(--ink); }.cmd { margin-top: 10px; padding: 12px 18px; }
 .who { position: sticky; top: 0; z-index: 20; background: var(--s1); border-bottom: 1px solid var(--line); }
 .who .in { display: flex; gap: 4px; }
-.who a { display: flex; align-items: center; gap: 9px; padding: 9px 16px 9px 12px; color: var(--mut); text-decoration: none; border-bottom: 4px solid transparent; }
+.who a { display: flex; align-items: center; gap: 8px; padding: 9px 11px 9px 9px; white-space: nowrap; color: var(--mut); text-decoration: none; border-bottom: 4px solid transparent; }
 .who img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
 .who a:hover { background: var(--s2); color: var(--ink); }
 .who [aria-current] { color: var(--ink); border-color: var(--lava); }

@@ -12,7 +12,7 @@ Nimbo в предпросмотре на сайте делает то же, чт
 
 ## Завести маскота
 
-1. На компьютере открой страницу маскота, который тебе нравится: [Cobble](https://dumiflex.github.io/pixel-mascots/), [Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html), [Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html), [Gus](https://dumiflex.github.io/pixel-mascots/gus.html), [Moby](https://dumiflex.github.io/pixel-mascots/moby.html), [Brick](https://dumiflex.github.io/pixel-mascots/brick.html) или [Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html).
+1. На компьютере открой страницу маскота, который тебе нравится: [Cobble](https://dumiflex.github.io/pixel-mascots/), [Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html), [Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html), [Gus](https://dumiflex.github.io/pixel-mascots/gus.html), [Moby](https://dumiflex.github.io/pixel-mascots/moby.html), [Brick](https://dumiflex.github.io/pixel-mascots/brick.html), [Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html) или [Nook](https://dumiflex.github.io/pixel-mascots/nook.html).
 2. Если хочешь, выбери одежду в **Outfits**, затем открой **For ChatGPT**. Там можно выбрать и то, что он показывает, когда чат работает, ждёт тебя, готов или сломался.
 3. Нажми **Download for ChatGPT**.
 4. Нажми **Copy the command**, вставь команду в PowerShell (Windows) или терминал (Mac, Linux) и нажми Enter. Она распакует скачанное в папку питомцев ChatGPT и больше ничего не изменит.

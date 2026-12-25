@@ -6,11 +6,11 @@ Viven sobre el cuadro de mensaje de [OpenCode](https://opencode.ai), en la app d
 
 En la app de escritorio:
 
-<img src="../../guides/images/opencode-desktop.gif" width="800" alt="La app de escritorio de OpenCode: las siete caminan sobre el cuadro de mensaje, y algunas bajan y se quedan al lado">
+<img src="../../guides/images/opencode-desktop.gif" width="800" alt="La app de escritorio de OpenCode: Nook tiende papeles en una cuerda mientras se responde una pregunta y agita una bandera a cuadros al terminar. Bruno y Gus están al lado">
 
 En el terminal:
 
-<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode en el terminal: Bruno, Gus, Rollo y Cobble sobre el cuadro de mensaje. Gus baja volando y vuelve, Rollo salta">
+<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode en el terminal: Nook corta una cinta y lanza fuegos artificiales cuando la respuesta está lista, con Rollo al lado">
 
 Necesitas OpenCode 2.6 o más reciente, y Git. El plugin es nuevo y **todavía no está en npm**, así que por ahora lo añades desde una copia de este repositorio.
 
@@ -41,7 +41,7 @@ Necesitas OpenCode 2.6 o más reciente, y Git. El plugin es nuevo y **todavía n
 - En la app de escritorio, la pata de la barra de título tiene comida, traer cosas y trucos.
 - En el terminal son imágenes de verdad donde puede mostrarlas (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 o más reciente), y caracteres de bloque en los demás.
 - ¿Estorban? **Settings › Sound**, en el panel, tiene un modo silencioso.
-- ¿Mejor que no haya nadie? **Settings › Mascots › Show mascots** las manda a todas fuera hasta que lo vuelvas a activar. Los niveles y la ropa se quedan.
+- ¿Mejor que no haya nadie? Desactiva **Settings › Mascots › Show mascots** y se irán todas hasta que lo vuelvas a activar. Los niveles y la ropa se quedan.
 
 ## Actualizar y quitar
 

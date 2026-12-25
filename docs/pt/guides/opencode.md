@@ -6,11 +6,11 @@ Eles vivem na caixa de mensagem do [OpenCode](https://opencode.ai), no app para 
 
 No app para computador:
 
-<img src="../../guides/images/opencode-desktop.gif" width="800" alt="O app para computador do OpenCode: os sete andam na caixa de mensagem, e alguns descem e ficam ao lado">
+<img src="../../guides/images/opencode-desktop.gif" width="800" alt="O app para computador do OpenCode: Nook pendura papéis num varal enquanto uma pergunta é respondida e agita uma bandeira quadriculada no fim. Bruno e Gus estão ao lado">
 
 No terminal:
 
-<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode no terminal: Bruno, Gus, Rollo e Cobble na caixa de mensagem. Gus desce voando e volta, Rollo pula">
+<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode no terminal: Nook corta uma fita e solta fogos quando a resposta fica pronta, com Rollo ao lado">
 
 Você precisa do OpenCode 2.6 ou mais recente, e do Git. O plugin é novo e **ainda não está no npm**, então por enquanto você o adiciona a partir de uma cópia deste repositório.
 
@@ -41,7 +41,7 @@ Você precisa do OpenCode 2.6 ou mais recente, e do Git. O plugin é novo e **ai
 - No app para computador, a patinha na barra de título tem comida, buscar coisas e truques.
 - No terminal são imagens de verdade onde ele consegue mostrá-las (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 ou mais recente), e caracteres de bloco nos outros.
 - Atrapalhando? **Settings › Sound**, no painel, tem um modo silencioso.
-- Prefere não ver ninguém? **Settings › Mascots › Show mascots** manda todos embora até você ligar de novo. Os níveis e as roupas ficam.
+- Prefere não ver ninguém? Desligue **Settings › Mascots › Show mascots** e todos vão embora até você ligar de novo. Os níveis e as roupas ficam.
 
 ## Atualizar e remover
 

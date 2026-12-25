@@ -2,7 +2,9 @@
 
 This is about mascots drawn in code that come with the project. For one made of pictures that people add themselves, see [starter](../starter/README.md).
 
-A mascot is a folder here with up to five plain scripts. `npm run build` finds every folder that has a `pack.js`, and nothing outside the folder has to change.
+A mascot is a folder here with up to five plain scripts. `npm run build` finds every folder that has a `pack.js` and puts it into the player.
+
+This page says what the files look like. What a mascot needs to have, how it behaves and where else it has to turn up is in [the standard for our mascots](../docs/MASCOTS.md). Read that first.
 
 | File         | What is in it                                                                                                                     |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |

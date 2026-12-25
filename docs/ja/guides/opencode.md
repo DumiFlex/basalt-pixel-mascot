@@ -6,11 +6,11 @@
 
 デスクトップアプリ:
 
-<img src="../../guides/images/opencode-desktop.gif" width="800" alt="OpenCode のデスクトップアプリ。7体全員がメッセージ入力欄の上を歩き、何体かは降りて横に立ちます">
+<img src="../../guides/images/opencode-desktop.gif" width="800" alt="OpenCode のデスクトップアプリ。質問に答えている間 Nook が紙をひもに吊るし、終わるとチェッカーフラッグを振ります。横に Bruno と Gus">
 
 ターミナル:
 
-<img src="../../guides/images/opencode-terminal.gif" width="800" alt="ターミナルの OpenCode。メッセージ入力欄の上に Bruno、Gus、Rollo、Cobble。Gus は飛び降りて戻り、Rollo は飛び降ります">
+<img src="../../guides/images/opencode-terminal.gif" width="800" alt="ターミナルの OpenCode。答えが終わると Nook がリボンを切って花火を上げます。横に Rollo">
 
 OpenCode 2.6 以降と Git が必要です。プラグインは新しく、**まだ npm にない** ため、今はこのリポジトリのコピーから追加します。
 

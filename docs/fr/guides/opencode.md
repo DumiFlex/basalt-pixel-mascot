@@ -6,11 +6,11 @@ Elles vivent sur la zone de message d'[OpenCode](https://opencode.ai), dans l'ap
 
 Dans l'app de bureau :
 
-<img src="../../guides/images/opencode-desktop.gif" width="800" alt="L'app de bureau d'OpenCode : les sept marchent sur la zone de message, et certaines descendent se tenir à côté">
+<img src="../../guides/images/opencode-desktop.gif" width="800" alt="L'app de bureau d'OpenCode : Nook suspend des feuilles à un fil pendant qu'une question reçoit sa réponse et agite un drapeau à damier quand c'est fini. Bruno et Gus sont à côté">
 
 Dans le terminal :
 
-<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode dans le terminal : Bruno, Gus, Rollo et Cobble sur la zone de message. Gus descend en volant et revient, Rollo saute en bas">
+<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode dans le terminal : Nook coupe un ruban et tire un feu d'artifice quand la réponse est prête, Rollo à côté de lui">
 
 Il te faut OpenCode 2.6 ou plus récent, et Git. Le plugin est nouveau et **pas encore sur npm**, donc pour l'instant tu l'ajoutes depuis une copie de ce dépôt.
 
@@ -41,7 +41,7 @@ Il te faut OpenCode 2.6 ou plus récent, et Git. Le plugin est nouveau et **pas 
 - Dans l'app de bureau, la patte dans la barre de titre permet de nourrir, de faire rapporter et de demander des tours.
 - Dans le terminal, ce sont de vraies images là où il sait les afficher (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 ou plus récent), et des caractères pleins partout ailleurs.
 - Elles gênent ? **Settings › Sound** dans le panneau a un mode calme.
-- Tu préfères ne voir personne ? **Settings › Mascots › Show mascots** les fait toutes partir jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
+- Tu préfères ne voir personne ? Désactive **Settings › Mascots › Show mascots** et elles partent toutes jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
 
 ## Mettre à jour et supprimer
 
