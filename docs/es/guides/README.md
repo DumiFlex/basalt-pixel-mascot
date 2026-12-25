@@ -5,6 +5,7 @@
 Cómo conseguir las mascotas, una guía para cada lugar donde pueden vivir:
 
 - [DeepSeek Harness](deepseek-harness.md), un complemento
+- [Claude](claude.md), un plugin para la pestaña Code de la app de escritorio
 - [ChatGPT](chatgpt.md), un pet flotante para la app de escritorio
 - [OpenCode](opencode.md), un plugin para la app de escritorio y el terminal
 - [Windows](windows.md), una app para el propio escritorio
