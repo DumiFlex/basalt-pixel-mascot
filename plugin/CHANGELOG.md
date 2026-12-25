@@ -5,6 +5,9 @@
 - They follow what the chat does. Thinking, using a tool, writing: they change over within a second or two, where they used to finish a whole round first and missed most of it. Tool calls that are over in a blink are seen too, somebody looks up when you send something, and winces when a tool fails.
 - Fixed: Gus, Moby, Brick and Nimbo walked on the spot while a chat was thinking. They really go up and down now.
 - Chats you are not in count as well. For each one that runs, one mascot works while the others are free, also on the page for a new chat. When it is done or needs you, they say which chat it is, and a click on that opens it.
+- They climb onto what DeepSeek Harness shows beside the chat. In the normal look that is one panel to stand on, with the Claude Style plugin each card is a place of its own, and whoever can hang does so below the last one. Switch it on or off under Settings, "Where they may go".
+- With Claude Style installed there is a second mascot on the message box. You are asked once whether to turn that one off, and there is a switch for it in the settings.
+- The Mascots page of the sidebar opens as wide as it needs, not over nearly half the window. Drag it and it remembers your width, while files and the terminal keep theirs.
 - Fixed: a chat that finished or failed while a mascot was in the air got no reaction.
 - Fixed: everybody froze when the browser no longer said how the screen is scaled, seen in Firefox. And a mistake in one mascot can't stop the others anymore: it leaves off what it was doing and carries on.
 

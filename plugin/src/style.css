@@ -55,6 +55,16 @@
 .pxm-panel.pxm-first {
   height: min(550px, calc(100% - 32px));
 }
+.pxm-panel.pxm-ask {
+  width: 340px;
+  height: auto;
+  gap: 8px;
+  padding: 16px;
+}
+.pxm-ask .pxm-row {
+  margin-top: 6px;
+  justify-content: flex-end;
+}
 .pxm-panel .pxm-scene {
   border-radius: 12px 12px 0 0;
 }
@@ -627,7 +637,7 @@
 }
 .pxm-map {
   position: relative;
-  height: 172px;
+  height: 206px;
   border: 1px solid var(--pxm-line);
   border-radius: 4px;
   overflow: hidden;
@@ -686,18 +696,24 @@
   right: 2%;
   width: 17%;
   top: 64px;
-  height: 40px;
+  height: 26px;
+}
+.pxm-map .pxm-at-panel {
+  right: 0;
+  width: 19%;
+  top: 138px;
+  height: 44px;
 }
 .pxm-map .pxm-at-sidebar {
   left: 0;
   width: 26%;
-  top: 106px;
+  top: 136px;
   height: 46px;
 }
 .pxm-map .pxm-at-box {
   left: 31%;
   width: 47%;
-  top: 116px;
+  top: 150px;
   height: 32px;
 }
 .pxm-map .pxm-at-box .pxm-pic {
