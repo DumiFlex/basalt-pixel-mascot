@@ -9,6 +9,7 @@ import { createUi } from './ui.js';
 import { rival } from './rival.js';
 import { spots, typing } from './spots.js';
 import { say } from './words.js';
+import { createTongue } from './lang.js';
 import { widths } from './width.js';
 
 const NAME = 'dsh-pixel-mascots',
@@ -56,10 +57,12 @@ window.__ModuleLoader__.load({
           },
           at: e => e.getBoundingClientRect()[e.hasAttribute('data-sidebar-scrollport') ? 'bottom' : 'top'],
         };
+        const tongue = createTongue();
         const store = createMascots({
           packs,
           key: NAME,
           t: say,
+          line: tongue.line,
           starter: true,
           homeSide,
           onOpen: id => signals?.open(id),
@@ -119,6 +122,18 @@ window.__ModuleLoader__.load({
           }, 4000);
           return () => clearTimeout(wait);
         }, `${NAME}: first mascot`);
+        ctx.inject(['locale'], scope => {
+          const follow = () => tongue.use(scope.locale.getLocale().active, store);
+          scope.effect(() => {
+            follow();
+            const away = scope.locale.subscribe(follow);
+            return () => {
+              away();
+              tongue.use('en', store);
+            };
+          }, `${NAME}: language`);
+        });
+        ctx.effect(() => store.subscribe(() => tongue.fresh(store)), `${NAME}: words of new mascots`);
         ctx.inject(['configForms'], scope => {
           scope.effect(() => profile(profileOf(scope), store), `${NAME}: profile`);
           scope.effect(() => rival(id => scope.get('configForms')?.get(id), store), `${NAME}: Claude Style's mascot`);

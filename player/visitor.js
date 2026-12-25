@@ -67,7 +67,7 @@ export class Visitor {
     if (!this.world.settings.bubbles || this.leaving) return;
     const b = (this.bubble = el('div', 'pxm-say', this.world.layer));
     b.setAttribute('role', 'status');
-    b.textContent = text;
+    b.textContent = this.world.line(text);
     setTimeout(() => {
       if (this.bubble === b) this.hush();
     }, ms);

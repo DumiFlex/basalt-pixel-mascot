@@ -1,5 +1,7 @@
 # The mascots on your Windows desktop
 
+**English** · [中文](../zh/guides/windows.md) · [日本語](../ja/guides/windows.md) · [Español](../es/guides/windows.md) · [Français](../fr/guides/windows.md) · [Deutsch](../de/guides/windows.md) · [Русский](../ru/guides/windows.md) · [Português](../pt/guides/windows.md)
+
 An app of their own: they walk along the taskbar and the top edges of your windows, whatever program you use.
 
 <img src="images/windows.gif" width="800" alt="A Windows desktop: Cobble rides on a window that moves, Rollo walks on another, Bruno jumps up from the taskbar and Gus flies onto a window">
