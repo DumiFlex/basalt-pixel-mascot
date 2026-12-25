@@ -380,7 +380,7 @@ export const installer = ({ id, name }, system) => {
     ].map(quote),
     ask = quote('Press Enter to open ChatGPT'),
     missing = quote(
-      'The ChatGPT app is not on this computer. Get it at https://chatgpt.com/download, your pet is waiting there.',
+      'The ChatGPT app is not on this computer. Get it at https://chatgpt.com/download . Your pet is already in its folder and will be there.',
     );
   if (windows)
     return [
