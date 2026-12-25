@@ -134,7 +134,14 @@ export default Plugin.define({
       setOwn: change => store(d => void Object.assign(d, change)),
     });
 
-    const care = createCare({ ctx, player, stage, shown: () => stored.quick !== false, open: id => panel.show('care', id) });
+    const care = createCare({
+      ctx,
+      player,
+      stage,
+      shown: () => stored.quick !== false,
+      hide: () => store(d => void (d.quick = false)),
+      open: id => panel.show('care', id),
+    });
 
     /* ---- what OpenCode is doing ---- */
     const { session } = ctx.data;
