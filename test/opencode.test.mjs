@@ -758,17 +758,39 @@ test('a shut sidebar is no sidebar, though the app draws what is in it', () => {
 });
 
 test('in a small window the sidebar is known from the first look', () => {
-  /* as the app shares out what is left beside the sidebar */
-  const side = (window, bar) => {
-    const room = window - bar - 24;
-    return room < 770 ? (room * 320) / 770 : room - Math.min(600, Math.max(450, room - 480));
+  /* as the app shares out what is left beside the sidebar. The chat gets less of it once somebody dragged it */
+  const side = (window, bar, dragged) => {
+    const room = window - bar - 24,
+      least = dragged ? 400 : 450;
+    if (room < least + 320) return (room * 320) / (least + 320);
+    return room - Math.min(600, Math.max(least, room - (dragged ? 320 : 480)));
   };
-  for (const window of [775, 850, 930]) {
-    const look = bar => createSidebar()({ window, side: side(window, bar), drawn: true, like: 'a' });
-    assert.equal(look(0), 0, `${window}, shut`);
-    assert.equal(look(240), 240, `${window}, open`);
+  const look = (window, bar, dragged, sidebar = createSidebar()) =>
+    sidebar({ window, side: side(window, bar, dragged), drawn: true, like: 'a' });
+  for (const window of [768, 775, 850, 930]) {
+    assert.equal(look(window, 0), 0, `${window}, shut`);
+    assert.equal(look(window, 240), 240, `${window}, open`);
   }
+  for (const window of [768, 850, 930]) assert.equal(look(window, 0, true), 0, `a dragged chat, ${window}, shut`);
+  for (const window of [768, 800, 900]) assert.equal(look(window, 240, true), 240, `a dragged chat, ${window}, open`);
+  /* a sidebar somebody made wider keeps its width in a smaller window */
+  const sidebar = createSidebar();
+  assert.equal(look(1500, 300, false, sidebar), 300);
+  assert.equal(look(900, 300, true, sidebar), 300);
+  /* another size of the window, and for a moment still the old side panel */
+  for (const [from, to] of [
+    [1500, 768],
+    [768, 1500],
+  ])
+    for (const bar of [0, 240]) {
+      const sidebar = createSidebar(),
+        at = (window, side) => sidebar({ window, side, drawn: true, like: 'a' });
+      at(from, side(from, bar, true));
+      at(to, side(from, bar, true));
+      assert.equal(at(to, side(to, bar, true)), bar, `from ${from} to ${to}, ${bar}`);
+    }
 });
+
 test('a drawing is used again wherever they stand, unless it asks how much room there is', () => {
   let drawn = 0;
   const pack = reuse({

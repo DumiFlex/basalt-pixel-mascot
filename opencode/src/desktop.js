@@ -21,6 +21,7 @@ const ID = 'pixel-mascots',
   EDGE = 12, // the app keeps this much free around the message box
   ROWS = [90, 21, 240], // how high the message box is with one line in it, each further line, and at most
   LETTER = 7.4, // how wide a letter is in it, about
+  HINT = 309, // how wide "Ask anything…" is, which an empty box says. In a small one that takes two lines
   TURN = 700, // so many ms after the page got another width the pictures of before are gone
   BRINK = 60, // so near the line to the side panel nobody is drawn on the page while that slides
   NEAR = 40, // so far a thing may still be from where it is said to be: on the way, or a word as wide as it is
@@ -183,7 +184,9 @@ module.exports = plugin.defineWindow(ctx => {
   const deep = across => {
     const text = Composer.Text() || '',
       row = Math.max(20, Math.floor((across - 32) / LETTER)),
-      lines = text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / row)), 0);
+      lines = text
+        ? text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / row)), 0)
+        : Math.ceil(HINT / Math.max(1, across - 32));
     return Math.min(ROWS[0] + ROWS[1] * (lines - 1), ROWS[2]);
   };
   /* how much of the window the side panel takes, once it is there or gone */
