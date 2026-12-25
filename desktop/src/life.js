@@ -222,6 +222,55 @@ export function createLife({ store, desk, own, say }) {
     return false;
   };
 
+  /* ---- a screen that a program had to itself ---- */
+  /* whoever was on it is with the others meanwhile, and goes back to where it was when the screen is free again */
+  const out = new Map(); // id of the mascot: { screen, x, since }
+  const on = p => desk.screenAt(p.x, p.y - 1)?.id;
+  /* before anybody has moved: d is what comes next */
+  function leaving(d) {
+    const still = new Set(d.screens.map(s => s.id));
+    for (const p of world()?.pets || []) {
+      const screen = on(p);
+      if (screen && !still.has(screen) && !out.has(p.id)) out.set(p.id, { screen, x: p.x, since: 0, fresh: true });
+    }
+  }
+  /* and right after it: they come to the nearest free spots of the screen that is left, beside each other */
+  function arrive() {
+    const w = world();
+    for (const [id, o] of out) {
+      const p = store.pet(id);
+      if (!o.fresh || !p) continue;
+      o.fresh = false;
+      w.measured = undefined; // the floors are other ones now
+      if (p.held || (!p.air && w.surface(p.on))) continue;
+      const s = w.surface('floor', p.x);
+      if (!s) continue;
+      Object.assign(p, { on: s.key, stood: '', side: 0, sink: 0, air: false, heading: '', y: s.y });
+      p.x = p.room(p.x);
+      p.go(() => p.back());
+      p.root.animate({ opacity: [0, 1] }, 350);
+    }
+  }
+  const homing = setInterval(() => {
+    if (!out.size || !ready()) return;
+    const t = now();
+    for (const [id, o] of out) {
+      const p = store.pet(id),
+        free = desk.screens().some(s => s.id === o.screen);
+      if (!p || p.held) out.delete(id);
+      if (!free) o.since = 0;
+      if (!p || p.held || !free) continue;
+      o.since ||= t;
+      if (t - o.since < 800 || p.air || p.asleep || (p.busy && p.busy !== 'moment')) continue;
+      out.delete(id);
+      const [to] = world()
+        .surfaces()
+        .filter(s => s.place === 'floor' && desk.screenAt(clamp(o.x, s.x0, s.x1), s.y - 1)?.id === o.screen)
+        .sort((a, b) => Math.abs(clamp(o.x, a.x0, a.x1) - o.x) - Math.abs(clamp(o.x, b.x0, b.x1) - o.x));
+      if (to && on(p) !== o.screen) p.go(() => p.jump(to, o.x));
+    }
+  }, 200);
+
   /* ---- music ---- */
   function dance(asked) {
     const l = world().pets.filter(p => free(p) && p.has('party'));
@@ -276,6 +325,8 @@ export function createLife({ store, desk, own, say }) {
   return {
     play,
     ride,
+    leaving,
+    arrive,
     opened(edges) {
       if (!ready() || !may('windows') || store.settings.wander === 'none' || now() - visited < MINUTE || !edges.length) return;
       visited = now();
@@ -322,6 +373,6 @@ export function createLife({ store, desk, own, say }) {
     get battery() {
       return !!battery && !(battery.charging && battery.chargingTime === 0 && battery.level === 1);
     },
-    stop: () => clearInterval(tick),
+    stop: () => (clearInterval(tick), clearInterval(homing)),
   };
 }

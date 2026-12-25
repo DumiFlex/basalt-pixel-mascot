@@ -46,6 +46,8 @@ function start() {
     cached = [],
     monitors = win.screens(),
     edges = [],
+    floors = [],
+    ceilings = [],
     count = 0,
     said = '',
     shown = null,
@@ -98,11 +100,16 @@ function start() {
       if (!app.quitting) e.preventDefault(); // Alt+F4 in the panel closes nothing but the panel
       send('panel', false);
     });
+    overlay.on('blur', () => panel && !app.quitting && typing(false));
     overlay.loadFile(path.join(here, '../page/index.html'));
   }
-  /* over the screens they can be on, or away when there is none */
+  /* Over the screens they can be on, or away when there is none. While the panel is open it stays the way it is, whatever
+     fills a screen meanwhile (a program for screenshots does, for as long as you choose): the panel would jump with it */
+  let sized = '';
   function place(free) {
-    const rect = hidden || locked ? null : around(free);
+    const now = JSON.stringify(all()),
+      rect = hidden || locked ? null : panel && shown && sized === now ? shown : around(free);
+    sized = now;
     if (!rect) {
       if (overlay.isVisible()) overlay.hide();
       shown = null;
@@ -131,20 +138,30 @@ function start() {
       o = all(),
       map = survey({ windows: cached, screens: monitors, stayOff: x => staysOff(own, x), closed: own.closed, scale: s });
     edges = name(map.edges, edges, () => `w${++count}`);
+    /* a floor belongs to its screen and keeps its name while other screens come and go, so nobody is moved along with it */
+    const named = (l, was) =>
+      name(
+        l.map(f => ({ ...f, win: f.screen, all: [0, 0] })),
+        was,
+        () => `f${++count}`,
+      );
+    floors = named(map.floors, floors);
+    ceilings = named(map.ceilings, ceilings);
     place(map.free);
+    if (shown && !map.free.length) return false; // only while the panel is open: they wait until there is room again
     const x = v => (v - o.x0) / s,
       y = v => (v - o.y0) / s,
       rect = r => ({ x0: x(r.x0), y0: y(r.y0), x1: x(r.x1), y1: y(r.y1) }),
-      line = l => ({ x0: x(l.x0), x1: x(l.x1), y: y(l.y) });
+      line = l => ({ key: l.key, x0: x(l.x0), x1: x(l.x1), y: y(l.y) });
     const desk = {
       w: (o.x1 - o.x0) / s,
       h: (o.y1 - o.y0) / s,
       at: shown ? [x(shown.x0), y(shown.y0)] : null,
       full: map.full,
       screens: map.free.map(m => ({ id: m.id, ...rect(m), work: rect(m.work) })),
-      floors: map.floors.map(line),
-      ceilings: map.ceilings.map(line),
-      edges: edges.map(e => ({ key: e.key, win: e.win, ...line(e), all: e.all.map(x) })),
+      floors: floors.map(line),
+      ceilings: ceilings.map(line),
+      edges: edges.map(e => ({ win: e.win, ...line(e), all: e.all.map(x) })),
     };
     const now = JSON.stringify(desk);
     if (now === said) return false;
@@ -247,17 +264,25 @@ function start() {
       riding = Array.isArray(l) ? l.filter(Number.isFinite) : [];
     }),
   );
-  /* the panel has a name to type in, so it takes the keyboard while it is open */
+  /* The panel has a name to type in, so it takes the keyboard when it opens and when you click into it, and leaves it again
+     as soon as you go on in another window */
+  const typing = on => {
+    overlay.setFocusable(on);
+    overlay.setSkipTaskbar(true);
+    if (on) overlay.focus();
+  };
   ipcMain.on(
     'panel',
     mine(on => {
       if (panel === !!on) return;
       panel = !!on;
-      overlay.setFocusable(panel);
-      overlay.setSkipTaskbar(true);
-      if (panel) overlay.focus();
-      else overlay.blur();
+      typing(panel);
+      if (!panel) overlay.blur();
     }),
+  );
+  ipcMain.on(
+    'type',
+    mine(() => panel && !overlay.isFocused() && typing(true)),
   );
   const set = change => {
     const { move } = own;

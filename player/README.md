@@ -48,37 +48,38 @@ mascots.world.onMoment('done');
 - **Sound**: off unless the host says `defaults: { sound: true }`, as the DSH plugin does, or somebody sets `sound: true`. Browsers keep a page silent until you have touched it, and nothing is saved up until then. `hello(id)` on the store lets you hear a mascot when somebody picks it, also while there are none on the page. `volume` goes from 0 to 10. What you see is what you hear: animations, things that fall, the ball and the little ones. Everyday things such as typing are softer when they do them by themselves, and fade the longer they go on. Whoever walks, flies or rolls about by itself is heard for a few soft steps at the start only, softer still with more of them on the page; in scenes, and when you asked for it, you hear the whole way. Standing about is silent, and one tune plays at a time. For the carol, `world.sounds.sing(pets)` gives each a part ([`carol.js`](carol.js)), and `world.sounds.jam(pets)` does the same for the band ([`band.js`](band.js)). In a scene, `s.sound(name)` makes a noise, `s.voice(pet)` lets somebody be heard while it speaks, `s.music(name)` plays under it until it is over, and `s.mute(pets)` keeps somebody silent. Nothing is heard in quiet mode, while you type (`quietTyping`), or when the page is hidden. In a page you can see but aren't using, you hear only what you asked for. The sounds are made in [`sound.js`](sound.js), without any files; which ones there are is up to each pack.
 - **Holding still**: pass `still: () => boolean` when your page has a switch of its own; it is asked every time.
 - **Progress**: `mascots.save`, `wear(id, outfit)`, `colour(id, colour)`, `pet(id)`, `subscribe(fn)`. For lists of secrets and achievements there are `secretsOf(pack, own)` and `achievementsOf(pack, own)`; `icon(pack.id, id, got)` is the picture of an achievement as an image address, `pack.badge(id, got)` the same for `paint()`.
-- **Words**: pass `t: (key, values) => string` for `found` `badge` `snack` `level` `levelCoins` `coin` `coinToday` `coinFound` `seasonNew` `rewardNew` `needsYou` `needsYouIn` `doneIn` `failedIn` `ball` and `open` (the name of the button on each mascot).
+- **Words**: pass `t: (key, values) => string` for `found` `badge` `snack` `level` `levelCoins` `coin` `coinToday` `coinFound` `seasonNew` `rewardNew` `needsYou` `needsYouIn` `doneIn` `failedIn` `ball` `ballTip` `coinTip` `thingTip` (a second line for the tag on what lies around, with the `name` of who brought it; left out when it is empty) and `open` (the name of the button on each mascot).
 - **A panel** is up to the page. `open` and `show(id, tab)` say which one was asked for; the one for DSH is in [`plugin/src/ui.js`](../plugin/src/ui.js).
 - **Somewhere else to save**: `link({ write(kind, value) })`, and `receive(kind, value)` for what comes back. Two windows are merged, and nothing found is lost.
 - **Colours**: set `--pxm-bg` `--pxm-text` `--pxm-text-soft` `--pxm-line` `--pxm-accent` `--pxm-font` on the layer.
 
 They stay out of the way: a mascot in front of a button walks aside, and turns see-through while the pointer is on that button. People who ask for less motion get still poses.
 
-| File                    | What it does                                             |
-| ----------------------- | -------------------------------------------------------- |
-| `store.js`              | Settings and progress, the front door                    |
-| `world.js`              | The layer: places, clock, what the page says             |
-| `pet.js`                | One mascot: moving, reacting, your hand                  |
-| `animator.js`           | Plays the drawings and changes smoothly between them     |
-| `scene.js`              | The stage for secrets                                    |
-| `sound.js`              | Makes the sounds and decides when one is heard           |
-| `tunes.js`              | The tunes of the easter eggs, all our own                |
-| `carol.js`              | The carol in parts, and who gets which                   |
-| `band.js`               | What the band plays, with an instrument for everybody    |
-| `voices.js`             | Ready-made voices for a mascot somebody makes            |
-| `speaker.js`            | The loudspeaker for a sound switch, as an svg path       |
-| `plays.js`, `twists.js` | More scenes for several, and other endings for secrets   |
-| `water.js`              | Water over the page                                      |
-| `together.js`           | What they do with each other                             |
-| `mischief.js`           | Tricks that are meant well                               |
-| `pail.js`               | The bucket of water, hanging from whoever carries it     |
-| `pesky.js`              | What they do to annoy each other                         |
-| `pranks.js`             | What they do to each other because of what they are like |
-| `visitor.js`            | Another mascot who comes by for a scene                  |
-| `little.js` `things.js` | Helpers, things, food and the ball                       |
-| `rules.js` `book.js`    | Levels, saving, secrets and achievements, without a page |
-| `icons.js`              | The pictures of the achievements                         |
+| File                    | What it does                                                    |
+| ----------------------- | --------------------------------------------------------------- |
+| `store.js`              | Settings and progress, the front door                           |
+| `world.js`              | The layer: places, clock, what the page says                    |
+| `pet.js`                | One mascot: moving, reacting, your hand                         |
+| `animator.js`           | Plays the drawings and changes smoothly between them            |
+| `scene.js`              | The stage for secrets                                           |
+| `sound.js`              | Makes the sounds and decides when one is heard                  |
+| `tunes.js`              | The tunes of the easter eggs, all our own                       |
+| `carol.js`              | The carol in parts, and who gets which                          |
+| `band.js`               | What the band plays, with an instrument for everybody           |
+| `voices.js`             | Ready-made voices for a mascot somebody makes                   |
+| `speaker.js`            | The loudspeaker for a sound switch, as an svg path              |
+| `plays.js`, `twists.js` | More scenes for several, and other endings for secrets          |
+| `water.js`              | Water over the page                                             |
+| `together.js`           | What they do with each other                                    |
+| `mischief.js`           | Tricks that are meant well                                      |
+| `pail.js`               | The bucket of water, hanging from whoever carries it            |
+| `pesky.js`              | What they do to annoy each other                                |
+| `pranks.js`             | What they do to each other because of what they are like        |
+| `visitor.js`            | Another mascot who comes by for a scene                         |
+| `tag.js`                | The name of a thing on the ground, when the pointer rests on it |
+| `little.js` `things.js` | Helpers, things, food and the ball                              |
+| `rules.js` `book.js`    | Levels, saving, secrets and achievements, without a page        |
+| `icons.js`              | The pictures of the achievements                                |
 
 ## Mascots people add themselves
 

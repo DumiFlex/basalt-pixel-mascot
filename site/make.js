@@ -56,7 +56,7 @@ const mascots = createMascots({
   places: [{ id: 'box', elements: () => [$('box')] }],
   quakes: () => stage,
   t: (key, v = {}) =>
-    ({ found: `Easter egg: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', open: v.name })[key] || '',
+    ({ found: `Easter egg: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, open: v.name })[key] || '',
 });
 mascots.mount($('layer'));
 sounds($('stage'), mascots);

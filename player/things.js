@@ -61,7 +61,7 @@ export class Things {
       this.lift(this.meal);
       this.meal = t;
     } else {
-      b.title = b.ariaLabel = thing.name;
+      b.ariaLabel = thing.name;
       b.onclick = () => {
         w.touched = now();
         this.press(t);
@@ -94,7 +94,7 @@ export class Things {
         h: COIN.h + 1, // as high as it lies in the drawing
       };
     paint(t.c, COIN.w, COIN.h, COIN.px);
-    b.title = b.ariaLabel = w.t('coin');
+    b.ariaLabel = w.t('coin');
     b.onclick = () => {
       w.touched = now();
       this.pick(t, true);
