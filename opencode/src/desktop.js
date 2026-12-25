@@ -12,6 +12,7 @@ const plugin = require('@opencode/plugin'),
 const ID = 'pixel-mascots',
   TALL = 300, // how high over the message box they get
   DPR = 2, // so many pixels for each point, so pictures are sharp on every screen
+  SIDE = 248, // how wide the sidebar is, which nobody says either
   BEAT = 0.028, // seconds from one look at them to the next
   REST = 0.07; // and while nothing moves, or somebody else has the screen
 
@@ -36,6 +37,8 @@ module.exports = plugin.defineWindow(ctx => {
     box = { w: 0, h: TALL }, // where they are
     window = { w: 1200, h: 800 },
     seen = 0, // when the message box was last drawn
+    beside = 0, // the sidebar
+    over = 0, // and what lies over everything
     wide = {}, // how wide it is, as the pointer found it
     draft = false,
     held = null, // what the pointer has hold of
@@ -82,10 +85,12 @@ module.exports = plugin.defineWindow(ctx => {
     lively = 0, // looks until it may go slower
     told = '';
   const onBox = () => Date.now() - seen < 400;
+  /* without a message box they walk along the bottom of the window, but not over the buttons in the sidebar */
+  const aside = () => (over - beside < 300 && window.w > 3 * SIDE ? SIDE : 0);
   const size = () => {
     const h = Math.min(TALL, window.h * 0.6);
     /* as high as on the box, or they would fall down with a yelp whenever another page opens */
-    if (!onBox()) return { w: window.w, h };
+    if (!onBox()) return { w: window.w - aside(), h };
     const w = wide[draft] || Math.min(draft ? 880 : 724, window.w - 48);
     return { w: Math.max(240, w), h };
   };
@@ -266,10 +271,11 @@ module.exports = plugin.defineWindow(ctx => {
     render: (view, p) => {
       changed.Version();
       dark = view.dark;
+      over = Date.now();
       window = { w: p.width || window.w, h: p.height || window.h };
       const l = [];
-      if (!onBox() && box.w === window.w)
-        l.push(ui.box({ key: 'stage', pin: { left: 0, bottom: 0 }, w: box.w, h: box.h }, all()));
+      if (!onBox() && box.w === window.w - aside())
+        l.push(ui.box({ key: 'stage', pin: { left: aside(), bottom: 0 }, w: box.w, h: box.h }, all()));
       if (panel.open) l.push(panel.render({ dark, window }));
       else if (panel.small && quick.Get() !== false) l.push(panel.card({ dark }));
       return l.length ? ui.box({ w: 'full', h: 'full' }, l) : null;
@@ -296,7 +302,9 @@ module.exports = plugin.defineWindow(ctx => {
         }),
         ui.box(
           { w: 0, h: 0 },
-          onBox() && box.w !== window.w ? [ui.box({ pin: { left: -box.w / 2, bottom: -gap }, w: box.w, h: box.h }, all())] : [],
+          onBox() && box.w < window.w - aside()
+            ? [ui.box({ pin: { left: -box.w / 2, bottom: -gap }, w: box.w, h: box.h }, all())]
+            : [],
         ),
       ]);
     },
@@ -307,6 +315,7 @@ module.exports = plugin.defineWindow(ctx => {
     at: 'sidebar.footer',
     render: view => {
       changed.Version();
+      beside = Date.now();
       return quick.Get() === false ? null : panel.quick({ dark: view.dark });
     },
   });
