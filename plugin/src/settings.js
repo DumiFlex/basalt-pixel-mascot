@@ -209,6 +209,7 @@ export function createSettings(kit) {
             }),
           },
           h(Field, { label: t('sound'), help: t('soundHelp') }, h(Level, { off }), h('output', null, v.sound ? v.volume : 0)),
+          pick('ears', t('ears'), undefined, t('earsHelp')),
           pick('quiet', t('quiet')),
           !kit.alone && tick('quietTyping', t('quietTyping')),
           h(
