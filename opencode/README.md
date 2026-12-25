@@ -9,10 +9,14 @@ Eight small mascots that live on OpenCode's message box, in the desktop app and 
 
 ## Install
 
-It is not on npm yet. Until then, clone the repository and add the folder to `plugins` in your `opencode.json` (`~/.config/opencode/opencode.json` for every project), then start OpenCode anew:
+```bash
+opencode plugin add opencode-pixel-mascots
+```
+
+Then start OpenCode anew. With only the desktop app, add it to `plugins` in `~/.config/opencode/opencode.json` yourself:
 
 ```json
-{ "plugins": ["/path/to/pixel-mascots/opencode"] }
+{ "plugins": ["opencode-pixel-mascots"] }
 ```
 
 It needs OpenCode 2.6 or newer. The [guide](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/opencode.md) goes through it step by step. The desktop app asks once whether to enable the plugin, and again after every update.

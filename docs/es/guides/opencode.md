@@ -12,28 +12,25 @@ En el terminal:
 
 <img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode en el terminal: Nook corta una cinta y lanza fuegos artificiales cuando la respuesta está lista, con Rollo al lado">
 
-Necesitas OpenCode 2.6 o más reciente, y Git. El plugin es nuevo y **todavía no está en npm**, así que por ahora lo añades desde una copia de este repositorio.
+Necesitas OpenCode 2.6 o más reciente.
 
 ## Instalación
 
-1. Descarga el repositorio, en una carpeta donde pueda quedarse:
+En un terminal:
 
-   ```bash
-   git clone https://github.com/DumiFlex/pixel-mascots.git
-   ```
+```bash
+opencode plugin add opencode-pixel-mascots
+```
 
-2. Abre el archivo de ajustes de OpenCode, o créalo si no existe: `~/.config/opencode/opencode.json`. En Windows, `~` es tu carpeta de usuario, `C:\Users\you`.
-3. Añade la carpeta `opencode` del repositorio a `plugins`, con su ruta completa. Si el archivo tiene otros ajustes, déjalos y añade solo esta línea:
+Si solo tienes la app de escritorio, añádelo a mano. Abre el archivo de configuración de OpenCode, o créalo si no existe: `~/.config/opencode/opencode.json`. En Windows, `~` es tu carpeta de usuario, `C:\Users\tu-usuario`. Si el archivo tiene otros ajustes, déjalos y añade solo esta línea:
 
-   ```json
-   {
-     "plugins": ["/home/you/pixel-mascots/opencode"]
-   }
-   ```
+```json
+{
+  "plugins": ["opencode-pixel-mascots"]
+}
+```
 
-   En Windows, escribe la ruta con barras normales: `"C:/Users/you/pixel-mascots/opencode"`.
-
-4. Cierra OpenCode y ábrelo de nuevo. La app de escritorio pregunta una vez si quieres activar el plugin. Luego una ventana pregunta quién se muda.
+Cierra OpenCode y ábrelo de nuevo. La app de escritorio pregunta una vez si quieres activar el plugin. Luego una ventana pregunta quién se muda.
 
 ## Primeros pasos
 
@@ -45,13 +42,23 @@ Necesitas OpenCode 2.6 o más reciente, y Git. El plugin es nuevo y **todavía n
 
 ## Actualizar y quitar
 
-Para actualizar, ejecuta `git pull` en la carpeta `pixel-mascots` y abre OpenCode de nuevo. La app de escritorio vuelve a preguntar si quieres activar el plugin.
+Para actualizar:
 
-Para quitarlo, borra la línea de `plugins` y abre OpenCode de nuevo. Después puedes borrar la carpeta.
+```bash
+opencode plugin update opencode-pixel-mascots
+```
+
+Después abre OpenCode de nuevo. La app de escritorio vuelve a preguntar si quieres activar el plugin.
+
+Para quitarlo, bórralo de `plugins` en el archivo de configuración, o ejecuta esto, y abre OpenCode de nuevo:
+
+```bash
+opencode plugin remove opencode-pixel-mascots
+```
 
 ## Si algo va mal
 
-- **No hay nadie:** revisa la ruta en `opencode.json`. Tiene que ser la ruta completa y terminar en `/opencode`.
+- **No hay nadie:** mira en `opencode.json`. `opencode-pixel-mascots` tiene que estar en `plugins`.
 - **Solo faltan en la app de escritorio:** preguntó si querías activar el plugin, y necesita un sí, también después de cada actualización.
 - **Se ven cuadradas en el terminal:** el terminal no puede mostrar imágenes, o estás dentro de tmux. **Settings › App** tiene bloques más finos.
 - **Desaparecieron tras una actualización de OpenCode:** su interfaz de plugins para la app de escritorio todavía es experimental. [Cuéntanoslo](https://github.com/DumiFlex/pixel-mascots/issues).

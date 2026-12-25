@@ -12,28 +12,25 @@
 
 <img src="../../guides/images/opencode-terminal.gif" width="800" alt="ターミナルの OpenCode。答えが終わると Nook がリボンを切って花火を上げます。横に Rollo">
 
-OpenCode 2.6 以降と Git が必要です。プラグインは新しく、**まだ npm にない** ため、今はこのリポジトリのコピーから追加します。
+OpenCode 2.6 以降が必要です。
 
 ## インストール
 
-1. 置いたままにできるフォルダーに、リポジトリを取得します。
+ターミナルで:
 
-   ```bash
-   git clone https://github.com/DumiFlex/pixel-mascots.git
-   ```
+```bash
+opencode plugin add opencode-pixel-mascots
+```
 
-2. OpenCode の設定ファイルを開きます。なければ作ります: `~/.config/opencode/opencode.json`。Windows では `~` はユーザーフォルダー `C:\Users\you` です。
-3. リポジトリの `opencode` フォルダーを、完全なパスで `plugins` に追加します。ほかの設定があればそのまま残し、この行だけを足します。
+デスクトップアプリだけを使っている場合は、手で追加します。OpenCode の設定ファイル `~/.config/opencode/opencode.json` を開きます。なければ作ってください。Windows では `~` はユーザーフォルダー `C:\Users\you` です。ほかの設定があればそのまま残し、この行だけを足します:
 
-   ```json
-   {
-     "plugins": ["/home/you/pixel-mascots/opencode"]
-   }
-   ```
+```json
+{
+  "plugins": ["opencode-pixel-mascots"]
+}
+```
 
-   Windows では、パスを普通のスラッシュで書きます: `"C:/Users/you/pixel-mascots/opencode"`。
-
-4. OpenCode を閉じて、もう一度起動します。デスクトップアプリは、プラグインを有効にするか一度たずねます。そのあと、だれが来るかをたずねるウィンドウが出ます。
+OpenCode を閉じて、もう一度起動します。デスクトップアプリは、プラグインを有効にするか一度たずねます。そのあと、だれが来るかをたずねるウィンドウが出ます。
 
 ## 最初にすること
 
@@ -45,13 +42,23 @@ OpenCode 2.6 以降と Git が必要です。プラグインは新しく、**ま
 
 ## 更新と削除
 
-更新するには、`pixel-mascots` フォルダーで `git pull` を実行し、OpenCode を起動し直します。デスクトップアプリは、プラグインを有効にするかもう一度たずねます。
+更新するには:
 
-削除するには、`plugins` からその行を消して OpenCode を起動し直します。そのあとフォルダーを消せます。
+```bash
+opencode plugin update opencode-pixel-mascots
+```
+
+そのあと OpenCode を起動し直します。デスクトップアプリは、プラグインを有効にするかもう一度たずねます。
+
+削除するには、設定ファイルの `plugins` から消すか、次を実行して、OpenCode を起動し直します:
+
+```bash
+opencode plugin remove opencode-pixel-mascots
+```
 
 ## うまくいかないとき
 
-- **だれもいない:** `opencode.json` のパスを確かめてください。完全なパスで、最後が `/opencode` になっている必要があります。
+- **だれもいない:** `opencode.json` を確かめてください。`plugins` に `opencode-pixel-mascots` が必要です。
 - **デスクトップアプリにだけいない:** プラグインを有効にするかたずねられたとき、「はい」と答える必要があります。更新のたびにも必要です。
 - **ターミナルでカクカクに見える:** ターミナルが画像を表示できないか、tmux の中です。**Settings › App** に、より細かいブロックがあります。
 - **OpenCode の更新後に消えた:** デスクトップアプリ用のプラグインの仕組みは、まだ実験的です。[知らせてください](https://github.com/DumiFlex/pixel-mascots/issues)。

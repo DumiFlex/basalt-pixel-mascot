@@ -6,22 +6,15 @@ Um app só deles: eles andam na barra de tarefas e na borda de cima das suas jan
 
 <img src="../../guides/images/windows.gif" width="800" alt="Uma área de trabalho do Windows: Cobble viaja em uma janela que se move, Rollo anda em outra, Bruno pula da barra de tarefas e Gus voa até uma janela">
 
-É uma primeira versão de teste para o Windows 10 e 11 e **ainda não foi lançada**, então não há download. Você mesmo pode compilar.
+É uma primeira versão de teste para o Windows 10 e 11.
 
-## Compilar e instalar
+## Instalação
 
-Você precisa do [Git](https://git-scm.com) e do [Node.js](https://nodejs.org) 24. No PowerShell:
+1. Abra os [downloads](https://github.com/DumiFlex/pixel-mascots/releases?q=desktop) e escolha `Pixel-Mascots-Setup-` com a versão mais recente.
+2. Execute. Ninguém o assinou, então o Windows pode avisar: **Mais informações**, depois **Executar assim mesmo**.
+3. Uma janela pergunta quem se muda.
 
-```powershell
-git clone https://github.com/DumiFlex/pixel-mascots.git
-cd pixel-mascots
-npm ci
-cd desktop
-npm ci
-npm run dist
-```
-
-O instalador fica então em `desktop\dist`, com o nome `Pixel-Mascots-Setup-` e a versão. Ninguém o assinou, então o Windows pode avisar: **Mais informações**, depois **Executar assim mesmo**. Para experimentar sem instalar, use `npm start` no lugar da última linha.
+Para experimentar sem instalar, escolha o arquivo zip, descompacte e abra o **Pixel Mascots**. Como compilar o app você mesmo está no [README dele](../../../desktop/README.md#working-on-it) (em inglês).
 
 ## Primeiros passos
 
@@ -35,7 +28,7 @@ O instalador fica então em `desktop\dist`, com o nome `Pixel-Mascots-Setup-` e 
 
 ## Atualizar e remover
 
-Para atualizar, execute `git pull` na pasta `pixel-mascots`, compile de novo e execute o novo instalador. Para remover, desinstale **Pixel Mascots** nas configurações do Windows. Níveis e roupas ficam em `%APPDATA%\Pixel Mascots`; apague essa pasta se não quiser mais.
+Para atualizar, baixe a nova versão e execute. O app não procura atualizações sozinho. Para remover, desinstale **Pixel Mascots** nas configurações do Windows. Níveis e roupas ficam em `%APPDATA%\Pixel Mascots`; apague essa pasta se não quiser mais.
 
 ## Se algo não estiver certo
 

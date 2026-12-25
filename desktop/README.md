@@ -46,4 +46,6 @@ npm run dist            # the installer and a zip, in desktop/dist
 | `try/try.mjs`     | Tries the built app on a real Windows. Runs for every pull request that changes something here        |
 | `try/look.mjs`    | Looks at it on a computer somebody works on: every screen, at its own scale, without the real pointer |
 
-The `desktop` workflow builds the installer and keeps it with the run. Nothing is published by itself.
+The `desktop` workflow builds the installer and keeps it with the run.
+
+A release: raise `version` in `package.json` and `package-lock.json`, and write what is new under that version in [CHANGELOG.md](CHANGELOG.md), on `dev`. When `dev` goes into `main`, the `desktop-release` workflow builds that version, tries it on Windows and puts it on GitHub as `desktop-v` and the version. A version that is out already is left alone.

@@ -27,6 +27,11 @@
     "appId": "io.github.dumiflex.pixel-mascots",
     "npmRebuild": false,
     "files": ["main/**", "page/**", "icons/**", "package.json"],
+    "extraFiles": [
+      { "from": "../LICENSE", "to": "LICENSE.txt" },
+      { "from": "../NOTICE.md", "to": "NOTICE.md" },
+      { "from": "../plugin/FONT-LICENSE.txt", "to": "FONT-LICENSE.txt" }
+    ],
     "asarUnpack": ["**/*.node"],
     "electronLanguages": ["en-US"],
     "win": {

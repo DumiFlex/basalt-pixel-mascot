@@ -6,22 +6,15 @@ An app of their own: they walk along the taskbar and the top edges of your windo
 
 <img src="images/windows.gif" width="800" alt="A Windows desktop: Cobble rides on a window that moves, Rollo walks on another, Bruno jumps up from the taskbar and Gus flies onto a window">
 
-It is a first test version for Windows 10 and 11 and **not released yet**, so there is no download. You can build it yourself.
+It is a first test version for Windows 10 and 11.
 
-## Build and install
+## Install
 
-You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 24. In PowerShell:
+1. Open the [downloads](https://github.com/DumiFlex/pixel-mascots/releases?q=desktop) and take `Pixel-Mascots-Setup-` with the newest version.
+2. Run it. Nobody has signed it, so Windows may warn you: **More info**, then **Run anyway**.
+3. A window asks who moves in.
 
-```powershell
-git clone https://github.com/DumiFlex/pixel-mascots.git
-cd pixel-mascots
-npm ci
-cd desktop
-npm ci
-npm run dist
-```
-
-The installer is then in `desktop\dist`, named `Pixel-Mascots-Setup-` and the version. Nobody has signed it, so Windows may warn you: **More info**, then **Run anyway**. To try them without installing, use `npm start` instead of the last line.
+To try them without installing, take the zip file instead, unpack it and start **Pixel Mascots**. How to build it yourself is in [its README](../../desktop/README.md#working-on-it).
 
 ## First steps
 
@@ -35,7 +28,7 @@ The installer is then in `desktop\dist`, named `Pixel-Mascots-Setup-` and the ve
 
 ## Update and remove
 
-To update, run `git pull` in the `pixel-mascots` folder, build it again and run the new installer. To remove it, uninstall **Pixel Mascots** in the settings of Windows. Levels and clothes stay in `%APPDATA%\Pixel Mascots`; delete that folder if you don't want them anymore.
+To update, download the new version and run it. The app doesn't look for updates by itself. To remove it, uninstall **Pixel Mascots** in the settings of Windows. Levels and clothes stay in `%APPDATA%\Pixel Mascots`; delete that folder if you don't want them anymore.
 
 ## If something is off
 
