@@ -358,7 +358,11 @@ export default Plugin.define({
       if (moves) movedAt = t0;
       /* a picture of theirs lasts longer than a beat, so one without a change is no rest yet. And OpenCode gets its share */
       const took = performance.now() - t0;
-      if (!gone) timer = setTimeout(turn, Math.max(5, took, (t0 - movedAt < CALM ? BEAT : stage.store?.settings.on === false ? AWAY : REST) - took));
+      if (!gone)
+        timer = setTimeout(
+          turn,
+          Math.max(5, took, (t0 - movedAt < CALM ? BEAT : stage.store?.settings.on === false ? AWAY : REST) - took),
+        );
     };
     const turn = () => {
       try {
@@ -400,7 +404,10 @@ export default Plugin.define({
             if (!care.feed())
               ctx.ui.toast.show({
                 title: 'Pixel mascots',
-                message: stage.store?.settings.on === false ? 'All of them are away. /mascots brings them back.' : 'No snacks left. Finished answers earn more.',
+                message:
+                  stage.store?.settings.on === false
+                    ? 'All of them are away. /mascots brings them back.'
+                    : 'No snacks left. Finished answers earn more.',
                 variant: 'info',
               });
           },
