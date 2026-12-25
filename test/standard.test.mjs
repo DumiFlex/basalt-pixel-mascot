@@ -201,3 +201,34 @@ test('everybody looks over the edge and stays behind it', () => {
     assert.ok(below(from + (long >> 1)) < 40, `${p.name} stays behind the edge`);
   }
 });
+
+/* a thing between two pixels must not be drawn a pixel wider or narrower: it would wobble all the way it is carried */
+test('a thing keeps its shape wherever it is carried', async () => {
+  const { createRequire } = await import('node:module');
+  const load = createRequire(import.meta.url);
+  // a cable hangs from a fixed spot, so its shape follows how far the plug is
+  const HANGS = { nimbo: ['plug', 'cable', 'cord'] };
+  for (const p of packs) {
+    const { ITEMS, W, H } = load(`../mascots/${p.id}/art.js`);
+    const wobbles = Object.keys(ITEMS).filter(id => {
+      if (HANGS[p.id]?.includes(id)) return false;
+      const shapes = new Set();
+      for (const [u, v] of [
+        [0, 0],
+        [0.3, 0.6],
+        [0.5, 0.2],
+        [0.8, 0.9],
+        [0.6, 0.4],
+      ]) {
+        const d = new Array(W * H).fill(null);
+        ITEMS[id](d, 30 + u, 45 + v);
+        const on = d.flatMap((c, i) => (c ? [i] : [])),
+          left = Math.min(...on.map(i => i % W)),
+          top = Math.floor(on[0] / W);
+        shapes.add(on.map(i => [(i % W) - left, Math.floor(i / W) - top, d[i]]).join(' '));
+      }
+      return shapes.size > 1;
+    });
+    assert.deepEqual(wobbles, [], p.name);
+  }
+});

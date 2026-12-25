@@ -50,6 +50,9 @@ let SC = SIZE, SX = CX * (1 - SIZE), SY = (FLOOR + 1) * (1 - SIZE);
 const PX = u => (u + .5) * SC + SX - .5, PY = v => (v + .5) * SC + SY - .5, UX = p => (p + .5 - SX) / SC - .5, UY = p => (p + .5 - SY) / SC - .5;
 const scaled = (k, x, y, fn) => { const o = [SC, SX, SY], [u, v] = at(x, y), p = Math.round(PX(u)), q = Math.round(PY(v)); SC = k; SX = 0; SY = 0; SX = p - PX(u); SY = q - PY(v); try { return fn(); } finally { [SC, SX, SY] = o; } };
 const whole = (x, y, fn) => scaled(1, x, y, fn), steady = (x, y, fn) => scaled(SC, x, y, fn);
+/* a thing always stands on whole pixels, wherever it is carried: half a pixel to the side would give it another outline, and it
+   would wobble on its way */
+const planted = (k, x, y, fn) => { const o = M, z = [SC, SX, SY], a = Math.round(x), b = Math.round(y), [u, v] = at(x, y), p = Math.round(PX(u)), q = Math.round(PY(v)); M = [...o.slice(0, 4), CX - o[0] * a - o[2] * b, FLOOR - o[1] * a - o[3] * b]; SC = k; SX = SY = 0; SX = p - PX(CX); SY = q - PY(FLOOR); try { return fn(a, b); } finally { M = o; [SC, SX, SY] = z; } };
 const still = fn => { const o = M; M = [1, 0, 0, 1, 0, 0]; fn(); M = o; };
 const rawp = (l, x, y, c) => { x = Math.round(x) + OX; y = Math.round(y) + OY; if (x >= 0 && y >= 0 && x < W && y < H) l[y * W + x] = c; };
 const raw = (l, x, y, c) => rawp(l, PX(SC === 1 ? x : Math.round(x)), PY(SC === 1 ? y : Math.round(y)), c);
@@ -175,18 +178,19 @@ const laptop = (d, x, y, k, f, glow) => {                // (x, y) front edge of
   part(d, l => rect(l, x, y - 1, 16, 2), GREY, { tidy: false }); const a = lerp(0, 104, k) * DEG, c = Math.cos(a), s = -Math.sin(a), n = 12;
   part(d, l => { for (let i = 0; i <= n; i++) { rect(l, x + 1 + c * i, y - 2 + s * i, 2, 1); } }, ['#3c3e4c', '#5a5b67', '#8a8c9c'], { tidy: false }); if (glow && k > .9) for (let i = 2; i < 11; i++) put(d, x + 3 + c * i, y - 2 + s * i, (f + i) % 12 < 6 ? '#8fd6ff' : '#5b9bec');
 };
-const book = (d, x, y, k, f) => {                        // on the floor, seen a little from above; k 0 shut to 1 open
-  const w = 11, h = 7;
-  if (k < 1) {                                          // the cover swings over from the right half to the left
-    const a = Math.PI * ease(k), u = Math.cos(a) * 12, v = Math.sin(a) * 8, C = ['#5a3fa8', '#8b62e0', '#b496f5'];
-    part(d, l => rect(l, x - 1, y - h + 3, w + 2, h - 2), C, { tidy: false }); rect(d, x + 1, y - h + 2, w - 1, h - 2, PAPER); for (let i = 0; i < 2; i++) rect(d, x + 3, y - h + 3 + i * 2, w - 5, 1, '#a9a3c9');
-    if (Math.abs(u) < 1.5) part(d, l => line(l, x, y - 1, x, y - h - v + 3, 1, 2), C, { tidy: false }); else { part(d, l => poly(l, [[x, y - h + 3], [x + u, y - h + 3 - v], [x + u, y + .9 - v], [x, y + .9]]), C, { tidy: false }); if (u < 0) poly(d, [[x - 1, y - h + 2], [x + u + 2, y - h + 2 - v], [x + u + 2, y - .1 - v], [x - 1, y - .1]], PAPER); else if (k < .3) rect(d, x + 4, y - h + 5 - v, 5, 1, GOLD[1]); }
-    return;
-  }
-  part(d, l => { poly(l, [[x - w - 1, y - h + 3], [x + w + 2, y - h + 3], [x + w + 1, y + .9], [x - w, y + .9]]); }, ['#5a3fa8', '#8b62e0', '#8b62e0'], { tidy: false });
-  for (const s of [-1, 1]) { const a = x + (s < 0 ? -w + 1 : 1); rect(d, a, y - h + 2 - (k > .8 ? 1 : 0), w - 1, h - 2, PAPER); for (let i = 0; i < 2; i++) rect(d, a + 2, y - h + 3 + i * 2, w - 5, 1, '#a9a3c9'); } line(d, x, y - h + 2, x, y, '#5a3fa8');
-  const p = (f % 24) / 9; if (k > .95 && p < 1) { const a = Math.PI * p, u = Math.cos(a) * 9, v = Math.sin(a) * 6; poly(d, [[x, y - h + 1], [x + u, y - h + 1 - v], [x + u, y - 1 - v], [x, y - 1]], WHITE); line(d, x + u, y - h + 1 - v, x + u, y - 2 - v, INK); }
-};
+/* a book on the floor, seen a little from above; k 0 shut to 1 open, f turns its pages. It is drawn column by column on whole pixels,
+   so the cover and the pages keep their size all the way over, and shut or open it is always the same book */
+const book = (d, x, y, k, f) => planted(1, x, y, (x, y) => {
+  const w = Math.round(12 * SIZE), h = 4, C = ['#5a3fa8', '#8b62e0', '#b496f5'], LINES = '#a9a3c9', a = Math.PI * ease(clamp(k));
+  const leaf = (u, v, n, tones, opt, b = 0) => { const m = Math.round(Math.abs(u)), up = c => (m ? Math.round(v * c / m) : 0); part(d, l => { if (m < 2) rect(l, x, y - b - n + 1 - v, 1, n + v); else for (let c = 0; c <= m; c++) rect(l, x + Math.sign(u) * c, y - b - n + 1 - up(c), 1, n); }, tones, { tidy: false, ...opt }); return (from, to, j, c) => { for (let i = from; i <= Math.min(to, m - 1); i++) rect(d, x + Math.sign(u) * i, y - b - j - up(i), 1, 1, c); }; };
+  const page = (on, n) => { for (let j = 2; j <= n; j++) on(1, w - 2, j, PAPER); for (let j = n - 1; j > 1; j -= 2) on(3, w - 4, j, LINES); };
+  if (k < .04) { part(d, l => rect(l, x, y - h + 1, w, h), C, { tidy: false }); rect(d, x - 1, y - h + 1, 1, h, INK); rect(d, x + Math.round(w * .35), y - (h >> 1), Math.round(w * .4), 1, GOLD[1]); return; }
+  page(leaf(w, 0, h + 1, C), h);
+  if (k >= 1) page(leaf(-w, 0, h + 1, C), h);
+  else { const u = Math.cos(a) * w, v = Math.round(Math.sin(a) * w * .66), on = leaf(u, v, h, C); if (u < -2) page(on, h - 1); else if (u > 3) on(Math.round(u * .35), Math.round(u * .75), h >> 1, GOLD[1]); }
+  rect(d, x, y - h, 1, h + 1, C[0]);
+  const p = (f % 24) / 9; if (k > .95 && p > 0 && p < 1) { const t = Math.PI * p, u = Math.cos(t) * (w - 2), on = leaf(u, Math.round(Math.sin(t) * w * .5), h - 2, ['#d9cfae', PAPER, WHITE], { ink: '#8f8bb8' }, 3); if (Math.abs(u) > 5) on(3, w - 5, 1, LINES); }
+});
 const flame = (d, f, x, y, h = 9, w = 4) => { const s = (n, o) => Math.sin(TAU * (f * n / 24 + o)); part(d, l => blob(l, [[x - w, y - 2], [x - w * .8, y - h * .5], [x - 1 + s(3, .2), y - h - s(2, 0)], [x + w * .7, y - h * .55], [x + w, y - 2], [x, y + .9]]), ['#dc3a1a', '#ff7a1f', '#ffb545'], { ink: null }); blob(d, [[x - w * .5, y - 1], [x + s(2, .4) * .6, y - h * .6 - s(3, .1)], [x + w * .5, y - 1], [x, y + .9]], '#ffe08a'); };
 
 /* what is left of something after a few bites from the right */
@@ -591,9 +595,17 @@ add('bow', 'Small moments', 'Makes a tiny rainbow', { len: 104, once: 1, pose: f
 
 // loading a model
 add('load', 'Loading a model', 'Is loading', { pose: f => ({ ...breathe(f), a1x: 8, a1y: 2, a2x: -8, a2y: 2, z1: 1, z2: 1, face: 0, show: (l, q, G, g) => { mini(-4.4, g % 48 < 3)(l, q, G); bar(l, q, G, (f % 48) / 44, 2); } }) });
-const sheetAt = (d, x, y, a, c = PAPER) => inFrame(x, y, a, 0, 0, () => { part(d, l => rect(l, -4, -4, 8, 8), ['#d9cfae', c, WHITE], { tidy: false }); for (const j of [-2, 0, 2]) rect(d, -2, j, 5, 1, '#8f8bb8'); });
-const oldPapers = (d, _, o = 0) => { for (let i = 0; i < 3; i++) { const x = -17 + Math.round(o * (1 + i * .3)); rect(d, x, 52 - i * 3, 12, 4, INK); rect(d, x + 1, 53 - i * 3, 10, 2, PAPER); rect(d, x + 1, 54 - i * 3, 10, 1, '#d9cfae'); } };
-add('zip', 'Loading a model', 'Sucks up old papers', { len: 48, intro: { len: 14, bg: (d, f) => rise(d, go(f, 0, 12), 14, oldPapers), pose: f => ({ lean: 5 * go(f, 4, 14), face: lerp(.3, .6, go(f, 4, 14)), mouth: .6 * bump(f, 0, 3, 9, 13), lx: -1, ly: 1, eye: 'open', ...mul(H1(4, 46), go(f, 6, 14)) }) },  pose: f => { const g = f % 16, s = bump(g, 10, 12, 13, 16); return { lean: 5, face: .6, mouth: 1.2 * bump(g, 1, 5, 9, 12), fat: .05 * s, sq: .05 * s, ...H1(4, 46), eye: s > .4 ? 'happy' : 'open', lx: -1, ly: 1 }; }, bg: d => oldPapers(d), held: (d, f) => { const g = f % 16, t = g / 11; if (t < 1) { const x = lerp(-11, 27, t), y = lerp(48, 43, t) - 7 * arc(t); grow(d, 1 - .8 * go(t, .62, 1), x, y, l => sheetAt(l, x, y, -.3 * Math.sin(t * 7))); }; } });
+/* a sheet of paper, h high: h 1 lies flat on the pile. In the wind it sways, but its lines stay lines */
+const sheetAt = (d, x, y, sway = 0, h = 7) => planted(1, x, y, (x, y) => { const n = Math.round(h), w = n > 4 ? 7 : n > 2 ? 8 : 9, side = j => Math.round(sway * (j / n - .5)); part(d, l => { for (let j = 0; j < n; j++) rect(l, x - 4 + side(j), y - n + 1 + j, w, 1); }, ['#d9cfae', PAPER, WHITE], { tidy: false }); for (let j = 2; j < n - 1; j += 2) rect(d, x - 2 + side(j), y - n + 1 + j, w - 3 - (j > 3 ? 1 : 0), 1, '#8f8bb8'); });
+const PILE = -11, onPile = n => 55 - n * 3 / SC, oldPapers = (d, n = 3) => { for (let i = 0; i < n; i++) sheetAt(d, PILE, onPile(i), 0, 2); };
+/* t 0 is on top of the pile of n, t 1 is in his cloud */
+const flown = (d, t, n = 3) => { const x = lerp(PILE, 27, t), y = lerp(onPile(n), 45, t) - 7 * arc(t); grow(d, 1 - .8 * go(t, .7, 1), x, y - 3, l => sheetAt(l, x, y, 2.6 * Math.sin(t * 9) * arc(t), lerp(2, 7, go(t, 0, .3)))); };
+/* he takes the pile in, sheet by sheet, holds it for a moment and puts it back in order */
+const SPILL = [3, 9, 15], SUCK = [2, 14, 26], BACK = [58, 67, 76], spilt = (d, f, at) => at.forEach((s, i) => { const t = 1 - (f - s) / 9; if (t < 1 && t > 0) flown(d, t, i); });
+add('zip', 'Loading a model', 'Sucks up old papers', { len: 96,
+  intro: { len: 26, bg: (d, f) => oldPapers(d, SPILL.filter(s => f >= s + 9).length), pose: f => ({ lean: 5 * go(f, 4, 14), face: lerp(.3, .6, go(f, 4, 14)), mouth: .6 * bump(f, 0, 3, 21, 25), lx: -1, ly: 1, eye: 'open', ...mul(H1(4, 46), go(f, 0, 10)) }), held: (d, f) => spilt(d, f, SPILL) },
+  pose: f => { const s = SUCK.reduce((a, t) => a + go(f, t + 8, t + 12), 0) / 3 - BACK.reduce((a, t) => a + go(f, t, t + 5), 0) / 3, chew = f > 38 && f < 56 ? Math.sin((f - 38) * 1.05) : 0, out = f > 54 && f < 86; return { lean: 5, face: .6, mouth: out ? .6 * bump(f, 55, 58, 80, 85) : 1.2 * Math.max(...SUCK.map(t => bump(f, t - 1, t + 3, t + 8, t + 11))), fat: .07 * s, sq: .04 * chew, ...H1(4, 46), eye: f > 38 && f < 55 ? 'happy' : 'open', lx: -1, ly: 1 }; },
+  bg: (d, f) => oldPapers(d, 3 - SUCK.filter(s => f > s).length + BACK.filter(s => f >= s + 9).length), held: (d, f) => { SUCK.forEach((s, i) => { const t = (f - s) / 11; if (t > 0 && t < 1) flown(d, t, 2 - i); }); spilt(d, f, BACK); } });
 
 // thinking
 add('think', 'Thinking', 'Thinks out loud', { pose: f => ({ ...breathe(f), ...H1(20, 45), z1: 1, face: .1, ly: -1, lx: -1, eye: f > 30 && f < 33 ? 'shut' : 'open' }), fx: (d, f) => dots(d, f) });
@@ -876,7 +888,7 @@ const seal = d => {
 
 /* what he holds is either as big as he makes it, or a small thing that looks the same with every mascot. Both sit still in his hand */
 const LONG = ['keyboard', 'tome', 'book', 'cable', 'plug', 'cord', 'bank', 'gone', 'umbrella'];
-for (const k in ITEMS) { const fn = ITEMS[k]; ITEMS[k] = (d, x, y, ...a) => (LONG.includes(k) ? steady : whole)(x, y, () => fn(d, x, y, ...a)); }
+for (const k in ITEMS) { const fn = ITEMS[k]; ITEMS[k] = Object.assign((d, x, y, ...a) => planted(LONG.includes(k) ? SC : 1, x, y, (x, y) => fn(d, x, y, ...a)), fn); }
 
 /* how far he gets in a frame, in pixels of the picture */
 for (const a of Object.values(A)) if (a.speed) a.speed = Math.round(a.speed * SIZE * 1000) / 1000;

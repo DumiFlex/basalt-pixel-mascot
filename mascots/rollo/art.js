@@ -274,6 +274,8 @@ const ITEMS = {
   star: (d, x, y) => { const l = layer(); star(l, x, y - 4, 4, GOLD); stamp(d, l, { shade: false }); }, shroom: (d, x, y) => { flat(d, x - 1, y - 3, 3, 4, PAPER); const l = layer(); ell(l, x, y - 5, 5, 3.4, '#f05a6e'); stamp(d, l); put(d, x - 2, y - 6, '#fff'); rect(d, x + 1, y - 7, 2, 1, '#fff'); put(d, x, y - 4, '#fff'); },
   coin: (d, x, y) => { const l = layer(); art(l, Math.round(x) - 4, Math.round(y) - 8, COIN, COINS); l.forEach((c, i) => { if (c) d[i] = c; }); },
 };
+/* a thing always stands on whole pixels, or it would change its outline on the way */
+for (const k in ITEMS) { const fn = ITEMS[k]; ITEMS[k] = (d, x, y, ...a) => fn(d, Math.round(x), Math.round(y), ...a); }
 const lips = {}; // how far each thing sticks out to the right of where it stands, and how high its middle is
 /* a thing between his lips: its near edge is in his mouth. A balloon hangs on its string, and what has a stick lies across, held at its end */
 const STICKS = ['umbrella', 'pinwheel', 'marsh'];
@@ -349,8 +351,8 @@ const A = {
   // searching
   'search-glass': { group: 'search', name: 'Magnifier', stash: 1, pose: f => ({ lx: -1 + .5 * wave(f), ly: 1.4, hy: 1, paw: [19 + Math.round(3 * wave(f)), 41 - Math.round(1.6 * arc(f % 24 / 24))], mouth: 'flat' }), prop: (d, f) => { const x = 10 + Math.round(3 * wave(f)), y = 35 - Math.round(1.6 * arc(f % 24 / 24)), l = layer(); ell(l, x, y, 5, 5, GOLD); line(l, x + 4, y + 4, x + 11, y + 8, '#c98a3a', 2); stamp(d, l, { shade: false }); ell(d, x, y, 3.5, 3.5, '#c9f1ff'); rect(d, x - 2, y - 1, 3, 1, '#7b9fc9'); rect(d, x - 1, y + 1, 3, 1, '#7b9fc9'); put(d, x - 1, y - 3, '#fff'); } },
   'search-book': { group: 'search', name: 'Flicking through a book', stash: 1, loose: 1, setup: 12, grip: [() => [17, 40]], setupPaw: k => k < .5 ? [8 + 9 * Math.cos(Math.PI * ease(k)), 40 - 4 * arc(k)] : [8 + 9 * ease((k - .5) * 2), 36 + 5 * ease((k - .5) * 2)], pose: f => { const k = f % 12; return { glasses: true, hx: 2, lx: -1 + (k < 6 ? 0 : 1), ly: 1.4, hy: 1, mouth: 'flat', paw: k < 7 ? [17 - 8 * ease(k / 6 > 1 ? 1 : k / 6), 41 - 5 * arc(k / 7)] : [9 + 8 * ease((k - 6) / 5), 41] }; }, prop: (d, f, P, o) => { // it comes out closed, he folds the cover over to the left
-    const u = o.open ?? 1, text = x => { for (const y of [38, 40, 42]) rect(d, x, y, y === 42 ? 3 : 5, 1, '#8b86a8'); }, page = (x, p, c) => { const l = layer(), t = 3 * (1 - Math.abs(p)); poly(l, [[11, 36], [11 + x * p, 36 - t], [11 + x * p, 47 - t], [11, 47]], c); stamp(d, l, { shade: false }); };
-    if (u < 1) { const q = Math.cos(Math.PI * ease(u)); flat(d, 11, 38, 10, 10, '#7c5cff'); flat(d, 11, 36, 9, 10, PAPER); text(13); page(10, Math.abs(q) < .12 ? .12 : q, q > 0 ? '#7c5cff' : PAPER); if (q > .7) star(d, 16, 41, 1, GOLD); return; }
+    const u = o.open ?? 1, text = x => { for (const y of [38, 40, 42]) rect(d, x, y, y === 42 ? 3 : 5, 1, '#8b86a8'); }, page = (x, p, c, y = 47) => { const l = layer(), t = 3 * (1 - Math.abs(p)); poly(l, [[11, 36], [11 + x * p, 36 - t], [11 + x * p, y - t], [11, y]], c); stamp(d, l, { shade: false }); };
+    if (u < 1) { const q = Math.cos(Math.PI * ease(u)); flat(d, 11, 38, 10, 10, '#7c5cff'); flat(d, 11, 36, 9, 10, PAPER); text(13); page(10, Math.abs(q) < .12 ? .12 : q, '#7c5cff'); if (q < -.12) page(9, q, PAPER, 45); if (q < -.85) text(4); if (q > .7) star(d, 16, 41, 1, GOLD); return; }
     flat(d, 1, 38, 20, 10, '#7c5cff'); flat(d, 2, 36, 9, 10, PAPER); text(4); flat(d, 11, 36, 9, 10, PAPER); text(13);
     const k = f % 12; if (k > 0 && k < 7) page(9, Math.cos(Math.PI * ease(k / 6)) || .1, '#efe6d2'); } },
   // building packs

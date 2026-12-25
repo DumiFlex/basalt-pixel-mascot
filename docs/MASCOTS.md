@@ -44,7 +44,10 @@ Every mascot has **one place of his own** where his things come from and go back
 - It leaves the way it came, or it is thrown, rolled or carried away and slips down behind the edge.
 - It stays in one piece while it turns. The bands on a hammer turn with the hammer: at a slant every part is drawn at a slant, also at a small one.
 
-Go through every move with a thing in it picture by picture and check these seven.
+- It moves in whole pixels. Drawn between two, its outline is a pixel wider here and narrower there, and it wobbles all the way it is carried. The drawings have `planted` for that, and a test checks every item.
+- In a mouth, what is past the lips is in front of everything, and the rest is hidden in the cheek. If it is too tall for the mouth, the mouth opens wider or it comes out lying down.
+
+Go through every move with a thing in it picture by picture and check these nine.
 
 **Nobody and nothing comes through the side of the picture.** On a page there is nothing there: whoever walks in at the side appears in mid-air. Nothing is cut off there either, and nothing dissolves.
 
