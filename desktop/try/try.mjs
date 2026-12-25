@@ -242,6 +242,32 @@ try {
     (await page.run(() => pixelMascots.store.nameOf('cobble'))) === 'Pebble',
     await page.run(() => pixelMascots.store.nameOf('cobble')),
   );
+  /* it stays where it opened, whatever goes on around it: looked at in every picture the page draws */
+  await page.run(() => {
+    window.stood = new Set();
+    window.standing = true;
+    const look = () => {
+      const r = document.querySelector('.pxm-panel')?.getBoundingClientRect();
+      stood.add(r ? [screenX + r.left, screenY + r.top, document.visibilityState].map(String).join() : 'gone');
+      if (standing) requestAnimationFrame(look);
+    };
+    look();
+  });
+  await tell('slide one 120 40 20');
+  await wait(600);
+  await tell('slide one -120 -40 20');
+  await wait(600);
+  await tell('full two');
+  await wait(900);
+  await shot('12c-panel-over-full-screen');
+  await tell('normal two');
+  await wait(900);
+  await page.run(() => pixelMascots.store.show('rollo', 'care'));
+  await wait(400);
+  await page.run(() => pixelMascots.store.show('cobble', 'care'));
+  await wait(400);
+  const stood = await page.run(() => ((standing = false), [...stood]));
+  check('the panel stays where it opened', stood.length === 1 && stood[0] !== 'gone', stood);
   /* you go on in another window while the panel is open, and come back to it */
   await tell('front two');
   await wait(500);

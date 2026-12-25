@@ -101,9 +101,13 @@ function start() {
     overlay.on('blur', () => panel && !app.quitting && typing(false));
     overlay.loadFile(path.join(here, '../page/index.html'));
   }
-  /* over the screens they can be on, or away when there is none */
+  /* Over the screens they can be on, or away when there is none. While the panel is open it stays the way it is, whatever
+     fills a screen meanwhile (a program for screenshots does, for as long as you choose): the panel would jump with it */
+  let sized = '';
   function place(free) {
-    const rect = hidden || locked ? null : around(free);
+    const now = JSON.stringify(all()),
+      rect = hidden || locked ? null : panel && shown && sized === now ? shown : around(free);
+    sized = now;
     if (!rect) {
       if (overlay.isVisible()) overlay.hide();
       shown = null;
@@ -133,6 +137,7 @@ function start() {
       map = survey({ windows: cached, screens: monitors, stayOff: x => staysOff(own, x), closed: own.closed, scale: s });
     edges = name(map.edges, edges, () => `w${++count}`);
     place(map.free);
+    if (shown && !map.free.length) return false; // only while the panel is open: they wait until there is room again
     const x = v => (v - o.x0) / s,
       y = v => (v - o.y0) / s,
       rect = r => ({ x0: x(r.x0), y0: y(r.y0), x1: x(r.x1), y1: y(r.y1) }),
