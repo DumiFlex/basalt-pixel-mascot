@@ -1,6 +1,6 @@
 # Pixel Mascots for Windows
 
-The same mascots, living on your desktop instead of in a page. They walk along the taskbar and the top edges of your windows. A first test version, for Windows 10 and 11.
+The same mascots, living on your desktop instead of in a page. They walk along the taskbar and the top edges of your windows. A first test version, for Windows 10 and 11. How to get it: [the guide](../docs/guides/windows.md).
 
 ## What they do there
 

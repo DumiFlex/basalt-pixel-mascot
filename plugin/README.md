@@ -62,9 +62,12 @@ The code and the drawings are under the MIT license. NOTICE.md says what the mas
 In DSH open **Plugins > Add plugin**, enter `dsh-pixel-mascots` and reload the window. Or from a terminal:
 
 ```bash
-dsh plugin add dsh-pixel-mascots
+dsh plugin --profile web add dsh-pixel-mascots      # in the browser
+dsh plugin --profile desktop add dsh-pixel-mascots  # in the desktop app
 ```
+
+The [guide](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/deepseek-harness.md) has every step, and what to do when something is off.
 
 DSH shows new versions on the **Plugins** page, where you can update.
 
-To run it from the repository instead, clone it and add the `plugin` folder: `dsh plugin add path/to/pixel-mascots/plugin`.
+To run it from the repository instead, clone it and add the `plugin` folder: `dsh plugin --profile web add path/to/pixel-mascots/plugin`.

@@ -15,7 +15,7 @@ It is not on npm yet. Until then, clone the repository and add the folder to `pl
 { "plugins": ["/path/to/pixel-mascots/opencode"] }
 ```
 
-It needs OpenCode 2.6 or newer. The desktop app asks once whether to enable the plugin, and again after every update.
+It needs OpenCode 2.6 or newer. The [guide](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/opencode.md) goes through it step by step. The desktop app asks once whether to enable the plugin, and again after every update.
 
 ## Use
 
