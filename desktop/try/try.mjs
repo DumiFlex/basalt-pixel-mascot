@@ -190,6 +190,36 @@ try {
   check('you can carry him to another window', (await where()).find(p => p.id === 'cobble').win === two.id, await where());
   await tell('mouse 5 5');
 
+  /* somebody heavy comes down on a window: it shakes, only when you want it, and ends where it was */
+  const drop = async on => {
+    await climb('cobble', one.id);
+    await wait(800);
+    await page.run(on => pixelMascots.store.set({ shake: on }), on);
+    const at = async () => (await ask()).forms.find(f => f.name === 'one'),
+      a = await at();
+    await tell('watch one');
+    await page.run(() => {
+      const p = pixelMascots.store.pet('cobble');
+      p.world.quake(p, 1);
+    });
+    if (on) {
+      await wait(60);
+      await shot('6d-shaken');
+    }
+    await wait(900);
+    const b = await at();
+    return {
+      way: Number(await tell('watched')),
+      same: a.x === b.x && a.y === b.y,
+      on: (await where()).find(p => p.id === 'cobble').win === one.id,
+    };
+  };
+  const off = await drop(false),
+    on = await drop(true);
+  await page.run(() => pixelMascots.store.set({ shake: false }));
+  check('no window shakes unless you want it', off.way === 0 && off.same, off);
+  check('a heavy landing shakes the window, and it ends where it was', on.way >= 6 && on.same && on.on, on);
+
   /* games */
   await climb('cobble', one.id);
   await climb('rollo', two.id);

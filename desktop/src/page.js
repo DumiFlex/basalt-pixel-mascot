@@ -47,7 +47,12 @@ async function begin() {
     screens: desk.screens,
     /* nothing to be heard over a film, or while you are away */
     heard: () => !locked && !!desk.now?.at && !desk.now.full,
-    quakes: () => null,
+    /* the real window they came down on, and only when you want it: some scenes ask for it by themselves */
+    quakes: ({ on, force }) => {
+      const l = store.settings.shake && desk.lineOf(store.world.surface(on)?.el);
+      if (l) desktop.say('shake', l.kind === 'windows' ? l.win : l.key.replace(/b$/, ''), force);
+      return null;
+    },
     defaults: { places: ['floor', 'windows', 'ceiling'], sound: true, panel: 'window' },
   });
   if (kept.settings) store.receive('settings', kept.settings);

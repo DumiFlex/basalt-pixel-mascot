@@ -6,6 +6,7 @@
 - The settings have six tabs: Mascots, Places, Behaviour, Sound, Snacks and App. Every setting is one click away, where you used to unfold one group after the other. Games, Cosy and Pranks, the kinds of outfits, and secrets and achievements look like tabs too, no longer like buttons.
 - They follow what the chat does. Thinking, using a tool, writing: they change over within a second or two, where they used to finish a whole round first and missed most of it. Tool calls that are over in a blink are seen too, somebody looks up when you send something, and winces when a tool fails.
 - You hear them from the side they are on. If you don't like that, switch to the same sound in both ears: Settings, Sound. The volume is there too, and under the loudspeaker at the top of the panel.
+- When somebody heavy lands, everybody near it wobbles, hops or flies, wherever they stand. That needs no setting anymore. The one that is left only decides whether the window shakes too.
 - They are heard when they arrive, wherever sound is allowed from the start. Most browsers only allow it after your first click on the page.
 - Rest the pointer on something that lies around and it says what it is: its name, who brought it and what a click does. The same goes for snacks, coins and the ball.
 - Fixed: Gus, Moby, Brick and Nimbo walked on the spot while a chat was thinking. They really go up and down now.

@@ -2922,26 +2922,26 @@ p.queue.unshift(s),setTimeout(next2,400);return}p.asking||p.say(s[0],s[3]===!1?n
 let own2=p.own,a2=levelOf(own2.xp);own2.xp+=XP[kind]||0;let b=levelOf(own2.xp);if(this.store(),b===a2)return;this.onLevel(p);let coins=this.settings.unlocked?0:levelCoins(b)-levelCoins(
 a2),up=(tries=0)=>{this.gone||p.dead||tries>40||(p.held||p.air||p.busy==="secret"||p.busy==="moment"?setTimeout(()=>up(tries+1),1500):p.growUp(b,coins))};setTimeout(up,1500)}ball(pet=this.
 pets[0]){this.touched=now(),this.toy?(this.toy.remove(),this.toy=null):pet&&(pet.roof&&pet.go(()=>pet.down()),this.toy=new Ball(this,pet))}quake(from,force=1,asked=!1,on=from.key){
-if(this.still)return;let px=1.5+10.5*force,all2=this.settings.shake||asked,near3=key=>all2||key===on;all2&&this.quakes()?.animate([0,px,-px*.6,px*.35,-px*.2,0].map(y=>({transform:`\
-translateY(${y}px)`})),{duration:340});let reach2=160+640*force,felt=(x,y)=>force*Math.max(0,1-Math.max(0,Math.hypot(x-from.x,y-from.y)-from.half)/reach2),yOf=key=>this.surface(key)?.
-y??from.y;for(let t of this.things.set){let k=!t.by&&near3(t.surface)?felt(t.x,yOf(t.surface)):0;k<.02||(t.alt=Math.max(1,t.alt),t.v=-(Math.min(260,520*k)+260*k*Math.random()),k>.3&&
-(t.vx=Math.sign(t.x-from.x||1)*160*k))}for(let l of this.littles){let k=near3(l.surface)?felt(l.x,yOf(l.surface)):0;!l.lift&&!l.leaving&&k>.02&&l.hop(16+26*k)}if(this.toy&&!this.toy.
-held&&near3(this.toy.surface)){let k=felt(this.toy.x,yOf(this.toy.surface));this.toy.vy=-500*k,this.toy.vx+=Math.sign(this.toy.x-from.x||1)*260*k}let weight=p=>p.pack.heavy||0,thrown=0;
-for(let p of this.pets){if(p===from||!near3(p.key)||p.held||p.air||p.silent||p.roof||p.sink||p.side||p.flat<1||weight(p)>weight(from)||from.cast&&p.cast===from.cast)continue;let k=felt(
-p.x,p.y)*(1-.6*weight(p));if(k<.01)continue;if(k<.08||k<.25&&p.busy){p.wobble(k);continue}!thrown&&!asked&&this.sounds.effect("thump",{x:from.x,loud:1,pitch:.6,asked:from.answers}),
-setTimeout(()=>this.gone||this.sounds.effect("squeak",{by:p,loud:.8}),120+130*thrown++);let slept=p.asleep,away2=k<.3?50*k:60+260*k;p.go(async()=>{await p.fall(Math.sign(p.x-from.x||
-1)*away2,-Math.min(380,160+900*k)-420*k,!1),slept&&await p.act("waking",{rate:1.3}),await p.back()},"thrown")}}meet(){let l=this.pets.filter(p=>!p.busy&&!p.roof&&p.status==="idle").
-slice(0,2).sort((a3,b2)=>a3.x-b2.x),[a2,b]=l;if(!b||a2.key!==b.key)return;let mid=(a2.x+b.x)/2,gap=(a2.half+b.half)*.6+8,there=0;l.forEach((p,i)=>p.go(async()=>{await p.walk(mid+(i?
-gap:-gap)),there++;for(let n=0;there<2&&n<80;n++)await p.wait(100);p.dir=i?-1:1;for(let n=0;n<2;n++)await p.act("meet");await p.walk(p.free(p.homeX()))}))}safely(f,pet){try{f()}catch(e2){
-let what2=String(e2?.message||e2);if(this.told.has(what2)||(this.told.add(what2),(globalThis.reportError||console.error)(e2)),!pet||pet.parting||pet.held||this.last-(pet.tripped||-5e3)<
-5e3)return;pet.tripped=this.last,Promise.resolve(pet.go(()=>pet.back())).catch(()=>{})}}step(t){let past=Math.max(0,(t-this.last)/1e3),dt=Math.min(.05,past);if(this.last=t,this.safely(
-()=>this.sounds.obey()),document.hidden)return;this.pets.length&&this.odds.step(Math.min(1,past))&&this.store();let look=this.settings.eyes&&t-this.touched<4e3?this.look:null;this.
-safely(()=>this.slide());for(let p of[...this.pets,...this.parting])this.safely(()=>p.step(t,dt,look),p);this.safely(()=>order(this.pets)),this.safely(()=>this.crew.step(t)),this.safely(
-()=>this.together.step(t));for(let l of[...this.littles])this.safely(()=>l.step(t));this.safely(()=>this.toy?.step(dt,t)),this.safely(()=>this.things.step(dt)),this.safely(()=>this.
-tag.step(t)),this.safely(()=>this.water?.step(dt));let part2=this.unit*density()%1,between=part2>.01&&part2<.99;if((between||this.between)&&sharpen(this.layer),this.between=between,
-t-this.thought<300)return;this.thought=t,this.yield();for(let p of this.pets)this.safely(()=>p.think(t),p);this.ask(),this.settings.tidy&&this.things.old(this.settings.tidy*6e4);let hidden=this.
-mode()==="hidden";hidden!==this.layer.classList.contains("pxm-hidden")&&(this.layer.classList.toggle("pxm-hidden",hidden),this.sync())}dispose(){this.water?.end(),this.sounds.close(),
-this.gone=!0,cancelAnimationFrame(this.raf);for(let f of this.offs)f();for(let p of[...this.pets,...this.parting])p.remove();this.layer.replaceChildren()}};var SLOW=45e3,same=(a2,b)=>JSON.stringify(a2)===JSON.stringify(b);function createMascots({packs:packs2,places,key="pixel-mascots",defaults={},t,line:line3,homeSide:homeSide2,onOpen,
+if(this.still)return;if(this.settings.shake){let px=1.5+10.5*force;this.quakes({on,force})?.animate([0,px,-px*.6,px*.35,-px*.2,0].map(y=>({transform:`translateY(${y}px)`})),{duration:340})}
+let reach2=160+640*force,felt=(x,y)=>force*Math.max(0,1-Math.max(0,Math.hypot(x-from.x,y-from.y)-from.half)/reach2),yOf=key=>this.surface(key)?.y??from.y;for(let t of this.things.set){
+let k=t.by?0:felt(t.x,yOf(t.surface));k<.02||(t.alt=Math.max(1,t.alt),t.v=-(Math.min(260,520*k)+260*k*Math.random()),k>.3&&(t.vx=Math.sign(t.x-from.x||1)*160*k))}for(let l of this.
+littles){let k=felt(l.x,yOf(l.surface));!l.lift&&!l.leaving&&k>.02&&l.hop(16+26*k)}if(this.toy&&!this.toy.held){let k=felt(this.toy.x,yOf(this.toy.surface));this.toy.vy=-500*k,this.
+toy.vx+=Math.sign(this.toy.x-from.x||1)*260*k}let weight=p=>p.pack.heavy||0,thrown=0;for(let p of this.pets){if(p===from||p.held||p.air||p.silent||p.roof||p.sink||p.side||p.flat<1||
+weight(p)>weight(from)||from.cast&&p.cast===from.cast)continue;let k=felt(p.x,p.y)*(1-.6*weight(p));if(k<.01)continue;if(k<.08||k<.25&&p.busy){p.wobble(k);continue}!thrown&&!asked&&
+this.sounds.effect("thump",{x:from.x,loud:1,pitch:.6,asked:from.answers}),setTimeout(()=>this.gone||this.sounds.effect("squeak",{by:p,loud:.8}),120+130*thrown++);let slept=p.asleep,
+away2=k<.3?50*k:60+260*k;p.go(async()=>{await p.fall(Math.sign(p.x-from.x||1)*away2,-Math.min(380,160+900*k)-420*k,!1),slept&&await p.act("waking",{rate:1.3}),await p.back()},"thro\
+wn")}}meet(){let l=this.pets.filter(p=>!p.busy&&!p.roof&&p.status==="idle").slice(0,2).sort((a3,b2)=>a3.x-b2.x),[a2,b]=l;if(!b||a2.key!==b.key)return;let mid=(a2.x+b.x)/2,gap=(a2.half+
+b.half)*.6+8,there=0;l.forEach((p,i)=>p.go(async()=>{await p.walk(mid+(i?gap:-gap)),there++;for(let n=0;there<2&&n<80;n++)await p.wait(100);p.dir=i?-1:1;for(let n=0;n<2;n++)await p.
+act("meet");await p.walk(p.free(p.homeX()))}))}safely(f,pet){try{f()}catch(e2){let what2=String(e2?.message||e2);if(this.told.has(what2)||(this.told.add(what2),(globalThis.reportError||
+console.error)(e2)),!pet||pet.parting||pet.held||this.last-(pet.tripped||-5e3)<5e3)return;pet.tripped=this.last,Promise.resolve(pet.go(()=>pet.back())).catch(()=>{})}}step(t){let past=Math.
+max(0,(t-this.last)/1e3),dt=Math.min(.05,past);if(this.last=t,this.safely(()=>this.sounds.obey()),document.hidden)return;this.pets.length&&this.odds.step(Math.min(1,past))&&this.store();
+let look=this.settings.eyes&&t-this.touched<4e3?this.look:null;this.safely(()=>this.slide());for(let p of[...this.pets,...this.parting])this.safely(()=>p.step(t,dt,look),p);this.safely(
+()=>order(this.pets)),this.safely(()=>this.crew.step(t)),this.safely(()=>this.together.step(t));for(let l of[...this.littles])this.safely(()=>l.step(t));this.safely(()=>this.toy?.step(
+dt,t)),this.safely(()=>this.things.step(dt)),this.safely(()=>this.tag.step(t)),this.safely(()=>this.water?.step(dt));let part2=this.unit*density()%1,between=part2>.01&&part2<.99;if((between||
+this.between)&&sharpen(this.layer),this.between=between,t-this.thought<300)return;this.thought=t,this.yield();for(let p of this.pets)this.safely(()=>p.think(t),p);this.ask(),this.settings.
+tidy&&this.things.old(this.settings.tidy*6e4);let hidden=this.mode()==="hidden";hidden!==this.layer.classList.contains("pxm-hidden")&&(this.layer.classList.toggle("pxm-hidden",hidden),
+this.sync())}dispose(){this.water?.end(),this.sounds.close(),this.gone=!0,cancelAnimationFrame(this.raf);for(let f of this.offs)f();for(let p of[...this.pets,...this.parting])p.remove();
+this.layer.replaceChildren()}};var SLOW=45e3,same=(a2,b)=>JSON.stringify(a2)===JSON.stringify(b);function createMascots({packs:packs2,places,key="pixel-mascots",defaults={},t,line:line3,homeSide:homeSide2,onOpen,
 onPanel,still,quakes,screens,heard:heard2,starter=!1,cast=[]}){packs2=[...packs2],places=[...places],defaults={...defaults,...defaults.places&&{places:[...defaults.places]}};let home=()=>packs2.
 filter(p=>!p.custom),moved2=()=>home().filter(p=>s.met.includes(p.id)).length,ears=new Set,rules={ids:packs2.map(p=>p.id),places:places.map(p=>p.id),fresh:places.filter(p=>p.fresh).
 map(p=>p.id),defaults},read4=k=>{try{return JSON.parse(localStorage.getItem(`${key}.${k}`))}catch{return null}},write=(k,v)=>{try{localStorage.setItem(`${key}.${k}`,JSON.stringify(
@@ -11190,20 +11190,20 @@ the cards beside the chat (only those who can hang)",placesHelp:"Click where the
 They need at least one place",map_box:"Message box",map_floor:"Bottom of the window",map_sidebar:"Sidebar",map_chat:"Messages",map_cards:"Start page",map_panel:"Beside the chat",map_ceiling:"\
 Title bar",wander:"How much they wander",wander_none:"Stay put",wander_little:"A little",wander_some:"Some",wander_lots:"Everywhere",side:"Home side",side_auto:"Automatic",side_left:"\
 Left",side_middle:"Middle",side_right:"Right",sideHelp:"Drag a mascot to give it its own spot.",things:"Things lying around",thingsHelp:"All mascots together.",shake:"Shake the win\
-dow when something heavy lands",shakeHelp:"And it throws everybody in the air, not only those beside it.",panel:"Open this panel in",panel_side:"The sidebar",panel_window:"A small \
-window",panelHelp:"Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their secrets",tidy:"Tidied up after",
-helpers:"Helpers for subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"Sometimes",surprises_often:"\
-Often",quiet:"Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"Quiet hours",quietHoursHelp:"\
-They peek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Look at the pointer",through:"Clicks go through them",throughHelp:"You can still op\
-en this from Plugins.",season:"Dress for the season",unlocked:"Open everything now",unlockedHelp:"Every mascot, outfit, colour and snack",hunger:"Get peckish now and then",earn:"Ea\
-rn snacks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Start over",againHelp:"Wipes level\
-, snacks, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All\
- of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep ev\
-erything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",
-credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",fromPlugin:"From the plugin {name}",addons:"From other plugins",addonsHelp:"Sw\
-itch one off and nothing of it is here. What you bought is kept.",addonTells:"Tells them what is going on.",brings_places:"places",brings_outfits:"outfits",brings_colours:"colours",
-brings_snacks:"snacks",brings_tricks:"tricks",brings_mascots:"mascots",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"Send"},other={},speak=words=>{
-other=words||{}},say=(k,v={})=>(other[k]??WORDS3[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var TABS=["care","looks","finds","settings"],MOON="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z";function createUi(React,store,marks,start,more){
+dow too when something heavy lands",shakeHelp:"The mascots are thrown in the air either way.",panel:"Open this panel in",panel_side:"The sidebar",panel_window:"A small window",panelHelp:"\
+Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their secrets",tidy:"Tidied up after",helpers:"Helpers fo\
+r subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"Sometimes",surprises_often:"Often",quiet:"\
+Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"Quiet hours",quietHoursHelp:"They pe\
+ek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Look at the pointer",through:"Clicks go through them",throughHelp:"You can still open this\
+ from Plugins.",season:"Dress for the season",unlocked:"Open everything now",unlockedHelp:"Every mascot, outfit, colour and snack",hunger:"Get peckish now and then",earn:"Earn snac\
+ks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Start over",againHelp:"Wipes level, snack\
+s, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All of the\
+m",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep everythin\
+g",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",credits:"\
+Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",fromPlugin:"From the plugin {name}",addons:"From other plugins",addonsHelp:"Switch one \
+off and nothing of it is here. What you bought is kept.",addonTells:"Tells them what is going on.",brings_places:"places",brings_outfits:"outfits",brings_colours:"colours",brings_snacks:"\
+snacks",brings_tricks:"tricks",brings_mascots:"mascots",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"Send"},other={},speak=words=>{other=words||
+{}},say=(k,v={})=>(other[k]??WORDS3[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var TABS=["care","looks","finds","settings"],MOON="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z";function createUi(React,store,marks,start,more){
 let h=React.createElement,t=say,useStore=()=>{let[,set]=React.useState(0);return React.useEffect(()=>store.subscribe(()=>set(n=>n+1)),[]),store},cue={pet:"",id:"",opts:{},n:0},trying={
 now:null},picked={looks:"",finds:"secrets",together:"games",settings:"who",sent:!1},act=(pack,id3,opts={})=>{let l=pack.anims[id3]?[id3]:pack.states[id3]||[];l.length&&Object.assign(
 cue,{pet:pack.id,id:l[Math.floor(Math.random()*l.length)],opts,n:cue.n+1})},turn=x=>{trying.now=null,store.tab=x,store.tell()},invite=()=>{Object.assign(picked,{settings:"who",sent:!0}),
@@ -11332,10 +11332,10 @@ nleiste",place_panel:"Karten neben dem Chat",place_ceiling:"Unter der Titelleist
 richten und Startseite sind für die, die fliegen, aber du kannst jeden dorthin setzen.",lastPlace:"Sie brauchen mindestens einen Platz",map_box:"Nachrichtenfeld",map_floor:"Fenste\
 rrand unten",map_sidebar:"Seitenleiste",map_chat:"Nachrichten",map_cards:"Startseite",map_panel:"Neben dem Chat",map_ceiling:"Titelleiste",wander:"Wie viel sie wandern",wander_none:"\
 Gar nicht",wander_little:"Wenig",wander_some:"Etwas",wander_lots:"Überallhin",side:"Stammseite",side_auto:"Automatisch",side_left:"Links",side_middle:"Mitte",side_right:"Rechts",sideHelp:"\
-Zieh ein Maskottchen an eine Stelle, um ihm einen eigenen Platz zu geben.",things:"Dinge, die herumliegen",thingsHelp:"Alle Maskottchen zusammen.",shake:"Fenster wackeln lassen, we\
-nn etwas Schweres landet",shakeHelp:"Und es wirft alle in die Luft, nicht nur die daneben.",panel:"Dieses Panel öffnen in",panel_side:"Seitenleiste",panel_window:"Kleines Fenster",
-panelHelp:"Ohne offenen Chat gibt es keine Seitenleiste, dann öffnet es sich als Fenster.",tabTitle:"Maskottchen",tabHelp:"Füttern, anziehen, ihre Geheimnisse ansehen",tidy:"Aufg\
-eräumt nach",helpers:"Helfer für Subagenten",min:"{n} Min.",never:"Nie",surprisesOften:"Geheimnisse passieren",surprises_never:"Nie",surprises_rarely:"Selten",surprises_sometimes:"\
+Zieh ein Maskottchen an eine Stelle, um ihm einen eigenen Platz zu geben.",things:"Dinge, die herumliegen",thingsHelp:"Alle Maskottchen zusammen.",shake:"Auch das Fenster wackeln l\
+assen, wenn etwas Schweres landet",shakeHelp:"Die Maskottchen fliegen in jedem Fall in die Luft.",panel:"Dieses Panel öffnen in",panel_side:"Seitenleiste",panel_window:"Kleines Fe\
+nster",panelHelp:"Ohne offenen Chat gibt es keine Seitenleiste, dann öffnet es sich als Fenster.",tabTitle:"Maskottchen",tabHelp:"Füttern, anziehen, ihre Geheimnisse ansehen",tidy:"\
+Aufgeräumt nach",helpers:"Helfer für Subagenten",min:"{n} Min.",never:"Nie",surprisesOften:"Geheimnisse passieren",surprises_never:"Nie",surprises_rarely:"Selten",surprises_sometimes:"\
 Manchmal",surprises_often:"Oft",quiet:"Ruhemodus",quiet_off:"Aus",quiet_calm:"Stillsitzen",quiet_peek:"Nur schauen",quiet_hidden:"Verstecken",quietTyping:"Stillhalten, während ich \
 tippe",quietHours:"Ruhezeiten",quietHoursHelp:"Zwischen diesen Uhrzeiten schauen sie nur über den Rand.",from:"Von",to:"Bis",bubbles:"Sprechblasen",eyes:"Zum Mauszeiger schauen",through:"\
 Klicks gehen durch sie hindurch",throughHelp:"Du kannst dies weiterhin unter Plugins öffnen.",season:"Zur Saison passend anziehen",unlocked:"Alles sofort öffnen",unlockedHelp:"Je\
@@ -11668,10 +11668,10 @@ n ir",place_box:"Cuadro de mensaje",place_floor:"Parte inferior de la ventana",p
 Haz clic en los sitios adonde pueden ir. Los mensajes y la página de inicio son para los que vuelan, pero puedes poner ahí a cualquiera.",lastPlace:"Necesitan al menos un sitio",
 map_box:"Cuadro de mensaje",map_floor:"Borde inferior",map_sidebar:"Barra lateral",map_chat:"Mensajes",map_cards:"Inicio",map_panel:"Junto al chat",map_ceiling:"Barra de título",wander:"\
 Cuánto pasean",wander_none:"Nada",wander_little:"Un poco",wander_some:"Algo",wander_lots:"Por todas partes",side:"Lado de casa",side_auto:"Automático",side_left:"Izquierda",side_middle:"\
-Centro",side_right:"Derecha",sideHelp:"Arrastra una mascota para darle su propio sitio.",things:"Cosas por el suelo",thingsHelp:"Todas las mascotas juntas.",shake:"Sacudir la venta\
-na cuando cae algo pesado",shakeHelp:"Y lanza por los aires a todos, no solo a los que están al lado.",panel:"Abrir este panel en",panel_side:"La barra lateral",panel_window:"Una \
-ventana pequeña",panelHelp:"Sin un chat abierto no hay barra lateral, así que se abre como ventana.",tabTitle:"Mascotas",tabHelp:"Dales de comer, vístelas, mira sus secretos",tidy:"\
-Recogido después de",helpers:"Ayudantes para subagentes",min:"{n} min",never:"Nunca",surprisesOften:"Los secretos ocurren",surprises_never:"Nunca",surprises_rarely:"Rara vez",surprises_sometimes:"\
+Centro",side_right:"Derecha",sideHelp:"Arrastra una mascota para darle su propio sitio.",things:"Cosas por el suelo",thingsHelp:"Todas las mascotas juntas.",shake:"Sacudir también \
+la ventana cuando cae algo pesado",shakeHelp:"Las mascotas saltan por los aires de todos modos.",panel:"Abrir este panel en",panel_side:"La barra lateral",panel_window:"Una ventana\
+ pequeña",panelHelp:"Sin un chat abierto no hay barra lateral, así que se abre como ventana.",tabTitle:"Mascotas",tabHelp:"Dales de comer, vístelas, mira sus secretos",tidy:"Rec\
+ogido después de",helpers:"Ayudantes para subagentes",min:"{n} min",never:"Nunca",surprisesOften:"Los secretos ocurren",surprises_never:"Nunca",surprises_rarely:"Rara vez",surprises_sometimes:"\
 A veces",surprises_often:"A menudo",quiet:"Modo silencioso",quiet_off:"Desactivado",quiet_calm:"Quietos",quiet_peek:"Solo asomarse",quiet_hidden:"Ocultar",quietTyping:"Quietos mien\
 tras escribo",quietHours:"Horas de silencio",quietHoursHelp:"Entre estas horas solo asoman por el borde.",from:"De",to:"A",bubbles:"Bocadillos de texto",eyes:"Mirar el puntero",through:"\
 Los clics los atraviesan",throughHelp:"Aún puedes abrir esto desde Complementos.",season:"Vestirse según la temporada",unlocked:"Abrirlo todo ahora",unlockedHelp:"Todas las masco\
@@ -12005,7 +12005,7 @@ vent aller. Les messages et la page d’accueil sont pour ceux qui volent, mais 
 sage",map_floor:"Bas de la fenêtre",map_sidebar:"Barre latérale",map_chat:"Messages",map_cards:"Accueil",map_panel:"À côté du chat",map_ceiling:"Barre de titre",wander:"À quel\
  point ils se baladent",wander_none:"Pas du tout",wander_little:"Un peu",wander_some:"Assez",wander_lots:"Partout",side:"Côté préféré",side_auto:"Automatique",side_left:"Gauch\
 e",side_middle:"Milieu",side_right:"Droite",sideHelp:"Fais glisser une mascotte pour lui donner sa propre place.",things:"Objets qui traînent",thingsHelp:"Toutes les mascottes ens\
-emble.",shake:"Secouer la fenêtre quand quelque chose de lourd tombe",shakeHelp:"Et tout le monde saute en l’air, pas seulement les voisins.",panel:"Ouvrir ce panneau dans",panel_side:"\
+emble.",shake:"Secouer aussi la fenêtre quand quelque chose de lourd tombe",shakeHelp:"Les mascottes sautent en l’air dans tous les cas.",panel:"Ouvrir ce panneau dans",panel_side:"\
 La barre latérale",panel_window:"Une petite fenêtre",panelHelp:"Sans chat ouvert, il n’y a pas de barre latérale : il s’ouvre donc dans une fenêtre.",tabTitle:"Mascottes",tabHelp:"\
 Les nourrir, les habiller, voir leurs secrets",tidy:"Rangé après",helpers:"Assistants pour les sous-agents",min:"{n} min",never:"Jamais",surprisesOften:"Les secrets arrivent",surprises_never:"\
 Jamais",surprises_rarely:"Rarement",surprises_sometimes:"Parfois",surprises_often:"Souvent",quiet:"Mode calme",quiet_off:"Désactivé",quiet_calm:"Rester assis",quiet_peek:"Juste d\
@@ -12351,7 +12351,7 @@ place_panel:"チャットの横のカード",place_ceiling:"タイトルバー�
 map_floor:"下端",map_sidebar:"サイドバー",map_chat:"メッセージ",map_cards:"ホーム",map_panel:"チャットの横",map_ceiling:"タイトルバー",wander:"歩き回る量",
 wander_none:"しない",wander_little:"少し",wander_some:"ほどほど",wander_lots:"どこでも",side:"定位置の側",side_auto:"自動",side_left:"左",side_middle:"中央",
 side_right:"右",sideHelp:"マスコットをドラッグすると、その子の場所を決められます。",things:"置いてあるものの数",thingsHelp:"マスコット全員の合計です。",
-shake:"重いものが落ちたらウィンドウを揺らす",shakeHelp:"隣の子だけでなく、全員が跳ね上がります。",panel:"このパネルを開く場所",panel_side:"\
+shake:"重いものが落ちたらウィンドウも揺らす",shakeHelp:"オフでも、マスコットたちは跳ね上がります。",panel:"このパネルを開く場所",panel_side:"\
 サイドバー",panel_window:"小さなウィンドウ",panelHelp:"チャットを開いていないとサイドバーがないので、ウィンドウで開きます。",tabTitle:"\
 マスコット",tabHelp:"ごはん、着せかえ、ひみつを見る",tidy:"片づけるまで",helpers:"サブエージェントの助手",min:"{n}分",never:"しない",surprisesOften:"\
 ひみつの頻度",surprises_never:"なし",surprises_rarely:"まれに",surprises_sometimes:"ときどき",surprises_often:"よく",quiet:"静かモード",quiet_off:"オフ",quiet_calm:"\
@@ -12691,10 +12691,10 @@ Embaixo da barra de título e dos cartões ao lado do chat (só os que sabem se 
 ara os que voam, mas você pode pôr qualquer um ali.",lastPlace:"Eles precisam de pelo menos um lugar",map_box:"Caixa de mensagem",map_floor:"Borda de baixo",map_sidebar:"Barra la\
 teral",map_chat:"Mensagens",map_cards:"Início",map_panel:"Ao lado do chat",map_ceiling:"Barra de título",wander:"Quanto eles passeiam",wander_none:"Nada",wander_little:"Um pouco",
 wander_some:"Médio",wander_lots:"Por toda parte",side:"Lado de casa",side_auto:"Automático",side_left:"Esquerda",side_middle:"Meio",side_right:"Direita",sideHelp:"Arraste um masc\
-ote para dar a ele o próprio lugar.",things:"Coisas espalhadas",thingsHelp:"Todos os mascotes juntos.",shake:"Tremer a janela quando algo pesado cai",shakeHelp:"E joga todo mundo \
-para o alto, não só quem está do lado.",panel:"Abrir este painel em",panel_side:"A barra lateral",panel_window:"Uma janela pequena",panelHelp:"Sem um chat aberto não há barra la\
-teral, então ele abre como janela.",tabTitle:"Mascotes",tabHelp:"Dê comida, vista-os, veja os segredos deles",tidy:"Arrumado depois de",helpers:"Ajudantes para subagentes",min:"{\
-n} min",never:"Nunca",surprisesOften:"Os segredos acontecem",surprises_never:"Nunca",surprises_rarely:"Raramente",surprises_sometimes:"Às vezes",surprises_often:"Muitas vezes",quiet:"\
+ote para dar a ele o próprio lugar.",things:"Coisas espalhadas",thingsHelp:"Todos os mascotes juntos.",shake:"Tremer também a janela quando algo pesado cai",shakeHelp:"Os mascote\
+s voam para o alto de qualquer jeito.",panel:"Abrir este painel em",panel_side:"A barra lateral",panel_window:"Uma janela pequena",panelHelp:"Sem um chat aberto não há barra latera\
+l, então ele abre como janela.",tabTitle:"Mascotes",tabHelp:"Dê comida, vista-os, veja os segredos deles",tidy:"Arrumado depois de",helpers:"Ajudantes para subagentes",min:"{n} m\
+in",never:"Nunca",surprisesOften:"Os segredos acontecem",surprises_never:"Nunca",surprises_rarely:"Raramente",surprises_sometimes:"Às vezes",surprises_often:"Muitas vezes",quiet:"\
 Modo silencioso",quiet_off:"Desligado",quiet_calm:"Ficar parados",quiet_peek:"Só espiar",quiet_hidden:"Esconder",quietTyping:"Parados enquanto eu digito",quietHours:"Horas de silê\
 ncio",quietHoursHelp:"Entre estas horas eles só espiam pela borda.",from:"De",to:"Até",bubbles:"Balões de fala",eyes:"Olhar para o ponteiro",through:"Os cliques passam por eles",
 throughHelp:"Você ainda pode abrir isto em Plug-ins.",season:"Vestir-se conforme a estação",unlocked:"Abrir tudo agora",unlockedHelp:"Todos os mascotes, roupas, cores e petiscos",
@@ -13040,7 +13040,7 @@ place_ceiling:"Под заголовком окна и карточками ря
 map_cards:"Главная",map_panel:"Рядом с чатом",map_ceiling:"Заголовок",wander:"Сколько они гуляют",wander_none:"Совсем нет",wander_little:"\
 Немного",wander_some:"Умеренно",wander_lots:"Везде",side:"Своя сторона",side_auto:"Автоматически",side_left:"Слева",side_middle:"По\
 середине",side_right:"Справа",sideHelp:"Перетащи маскота, чтобы дать ему своё место.",things:"Вещи вокруг",thingsHelp:"В\
-се маскоты вместе.",shake:"Трясти окно, когда падает что-то тяжёлое",shakeHelp:"И подбрасывать всех, а не только соседей.",
+се маскоты вместе.",shake:"Трясти и окно, когда падает что-то тяжёлое",shakeHelp:"Маскотов подбрасывает в любом случае.",
 panel:"Открывать эту панель",panel_side:"В боковой панели",panel_window:"В маленьком окне",panelHelp:"Без открытого чата боковой панел\
 и нет, поэтому откроется окно.",tabTitle:"Маскоты",tabHelp:"Корми их, наряжай, смотри их секреты",tidy:"Убирать через",
 helpers:"Помощники для субагентов",min:"{n} мин",never:"Никогда",surprisesOften:"Секреты случаются",surprises_never:"Никогда",
@@ -13439,261 +13439,262 @@ ears:"立体声还是单声道",earsHelp:"立体声时，声音从它们所在�
 （只限会倒挂的）",placesHelp:"点击它们可以去的地方。消息和首页适合会飞的，不过你想放谁都行。",lastPlace:"至少要给它们一个地方",map_box:"\
 输入框",map_floor:"底边",map_sidebar:"侧边栏",map_chat:"消息",map_cards:"首页",map_panel:"对话旁边",map_ceiling:"标题栏",wander:"溜达多少",wander_none:"不溜达",
 wander_little:"一点点",wander_some:"适中",wander_lots:"到处走",side:"常待的一侧",side_auto:"自动",side_left:"左",side_middle:"中",side_right:"右",sideHelp:"拖动一只宠物\
-，就能给它定一个自己的位置。",things:"地上的物品",thingsHelp:"所有宠物加在一起。",shake:"有重物落地时晃动窗口",shakeHelp:"而且会把所有宠物都震起来，不只是旁边的。",
-panel:"这个面板打开在",panel_side:"侧边栏",panel_window:"小窗口",panelHelp:"没有打开对话时没有侧边栏，所以会以窗口打开。",tabTitle:"宠物",tabHelp:"\
-喂食、打扮、看它们的秘密",tidy:"多久后收走",helpers:"子智能体的小帮手",min:"{n} 分钟",never:"从不",surprisesOften:"秘密出现",surprises_never:"从不",
-surprises_rarely:"很少",surprises_sometimes:"有时",surprises_often:"经常",quiet:"安静模式",quiet_off:"关闭",quiet_calm:"坐着不动",quiet_peek:"只探头",quiet_hidden:"\
-隐藏",quietTyping:"我打字时别动",quietHours:"安静时段",quietHoursHelp:"这段时间里它们只从边上探头。",from:"从",to:"到",bubbles:"对话气泡",eyes:"看向指针",
-through:"点击穿过它们",throughHelp:"你仍然可以从“插件”里打开这里。",season:"按季节打扮",unlocked:"现在全部开放",unlockedHelp:"所有宠物、服装、颜色和零食",
-hunger:"偶尔会饿",earn:"获得零食",sleep:"多久后睡着",reset:"重置设置",resetHelp:"回到最初的样子。宠物和进度会保留。",resetDo:"重置",sAgain:"从头开始",
-againHelp:"清除等级、零食、服装、秘密和成就。名字和设置会保留。全部从头开始时，钱包也会清空，你可以重新选第一只。",againAll:"全部",
-againSure:"让{name}从头开始？此操作无法撤销。",againSureAll:"让所有宠物从头开始？此操作无法撤销。",againYes:"是的，从头开始",againNo:"全部保留",
-basedOn:"{name}是以{what}为灵感的同人宠物。与{owner}没有关联。",inspiredBy:"{name}的一些绝活灵感来自{what}。与其没有关联。",credits:"许多彩蛋和服装是在向电影、\
-游戏和网络梗致敬。",creditsAll:"全部致谢",fromPlugin:"来自插件 {name}",addons:"来自其他插件",addonsHelp:"关闭后，它带来的东西都会消失。买过的会保留。",
-addonTells:"告诉它们正在发生什么。",brings_places:"地点",brings_outfits:"服装",brings_colours:"颜色",brings_snacks:"零食",brings_tricks:"把戏",brings_mascots:"\
-宠物",forget:"全员回家",forgetHelp:"拖动过它们之后",forgetDo:"送回"},texts:{"A small boulder with a big hat":"戴着大帽子的小石头","the mascot of Basalt":"Ba\
-salt 的吉祥物","the Basalt project":"Basalt 项目","Ember crystal":"火焰水晶","Frost crystal":"冰霜水晶",Amethyst:"紫水晶","Slice of cake":"一块蛋糕","Mug of la\
-va":"一杯岩浆",Scroll:"卷轴",Marshmallow:"棉花糖",Star:"星星",Present:"礼物",Book:"书","Strange mushroom":"奇怪的蘑菇","Sleeping pebble":"睡着的小石子","Or\
-ange hat":"橙色帽子","Woolly hat":"毛线帽","Frost hat":"冰霜帽","Santa hat":"圣诞帽","Straw hat":"草帽","Party hat":"派对帽","Apprentice hat":"学徒帽","Top hat":"\
-礼帽","Miner helmet":"矿工头盔","Pilgrim hat":"旅人帽",Flowers:"花",Crown:"王冠","No hat":"不戴帽子","Midnight hat":"午夜帽","Meadow hat":"草地帽","Hat with e\
-ars":"带耳朵的帽子","Hat of leaves":"树叶帽","Pumpkin head":"南瓜头","Blue scarf":"蓝围巾","Bow tie":"领结",Amulet:"护身符","Long beard":"长胡子","Ember staf\
-f":"火焰法杖","Lantern staff":"灯笼法杖","Ice staff":"冰法杖","Candy cane":"拐杖糖","Living staff":"活法杖","Amethyst staff":"紫水晶法杖","Moon staff":"月亮法杖",
-"Heart staff":"爱心法杖","Ice lolly staff":"冰棍法杖",Overgrown:"长满草","Hooded knight":"兜帽骑士","Rock hero":"岩石英雄","Disco ball":"迪斯科球","Rose crys\
-tal":"粉水晶","Cactus in bloom":"开花的仙人掌","Fresh from the egg":"刚破壳","Beach ball":"沙滩球",Acorn:"橡果","Bubbling cauldron":"冒泡的大锅",Snowman:"雪人",
-"Christmas pudding":"圣诞布丁","Star postie":"送星星的邮差",Lava:"熔岩","Blue flame":"蓝火","Green flame":"绿火","Violet flame":"紫火","Shake the ground":"震动地面",
-"Roll along":"滚来滚去","Be the boulder":"变成石头","Load a model":"加载模型","Juggle sparks":"抛火花","Light a campfire":"点篝火","You shall not pass":"你不能通过",
-"On a bridge, long ago":"很久以前的一座桥上","Went the distance":"坚持到底","All those stairs":"那么多台阶","From an island":"来自一座岛","It is, after all, \
-an easter egg":"毕竟是个彩蛋","The sword in the stone":"石中剑","Only one can pull it out":"只有一个人拔得出来","The temple of the boulder":"石头神殿",Run:"快跑",
-"The apprentice":"学徒","He asked for help with the cleaning":"它找人帮忙打扫","An elegant staff":"一根优雅的法杖","From a more civilized age":"来自更文明的年代",
-"All six stones":"六颗宝石","Perfectly balanced":"完美平衡","One must imagine him happy":"应当想象它是幸福的","Almost at the top":"快到山顶了","Flew past the \
-moon":"从月亮前飞过","He phones home":"它给家里打电话","Made a wish":"许了个愿","Catch it before it is gone":"趁它消失前抓住","Rock meets wall":"石头撞上墙",
-"Throw him at the side of the window, hard":"用力把它扔向窗口侧边","Went to space":"去了太空","Throw him straight up, out of sight":"把它笔直往上扔，直到看不见",
-"Stop, thief":"抓小偷","Somebody wants his star":"有人想要它的星星","Met the lodger":"见到了房客","Something lives in the hat":"帽子里住着什么","Too hot":"太热\
-了","It gets warm in there":"里面很暖和","Hit by a snowball":"挨了一雪球","He needs a winter hat":"它需要一顶冬帽","Threw a party":"开了场派对","Everybody is\
- invited":"大家都受邀了","Really big":"真的很大","He heard you call him small":"它听见你说它小了","The scarf trick":"围巾戏法","There is always more":"总是还有更多",
-"Heard a rock joke":"听了个石头笑话","He has been practising":"它一直在练习","Raining pebbles":"下小石子雨","Look up":"往上看","What is inside":"里面有什么",
-"A crack in the rock":"石头上的裂缝","The floor is lava":"地板是岩浆","Everybody else would mind":"换谁都会难受","Behind you":"在你身后","Do you hear a fuse?":"\
-听见引线声了吗？","Always the same":"总是一样","Rock, paper, scissors":"石头剪刀布","The fifth one":"第五位","There is still room in the mountain":"山上还有位置",
-"Under pressure":"压力之下","What coal turns into":"煤会变成什么","First secret":"第一个秘密","Find one secret":"找到一个秘密","Halfway there":"走了一半","\
-Find half of the secrets":"找到一半的秘密","Nothing left to hide":"再没什么可藏","Find every secret":"找到所有秘密","First meal":"第一餐","Give one snack":"喂一\
-次零食","Good cook":"好厨师","Give 50 snacks":"喂 50 次零食","Tried everything":"全都尝过","Give every kind of snack":"每种零食都喂一次","Show and tell":"看我带了\
-什么","Use every kind of thing it brings":"它带来的每种东西都用一次","Tickle fight":"挠痒大战","Click it 100 times":"点它 100 次","Good throw":"扔得好","Pas\
-s the ball 10 times":"和它玩球 10 次","Rude awakening":"粗鲁的叫醒","Wake it up 10 times":"叫醒它 10 次","Full house":"满屋子","See five little helpers at once":"同\
-时看到五个小帮手","A hundred answers":"一百个回答","Finish 100 answers together":"一起完成 100 个回答","Party animal":"派对达人","Be at 5 parties with the o\
-thers":"和大家参加 5 次派对","Best friends":"最好的朋友","Become friends with one of the others":"和其中一位成为朋友","Thank you, thank you":"谢谢，谢谢",
-"Steal the show in somebody else's secret":"在别人的秘密里抢风头","Everybody say cheese":"说茄子","Be in 3 group photos":"出现在 3 张合照里","Ready or not":"准备好\
-了没","Be the last one found at hide and seek":"捉迷藏时最后一个被找到","Top scorer":"最佳射手","Score 5 goals":"进 5 个球","Did not see it coming":"没看见它来",
-"Get bowled over by something big":"被大家伙撞倒","Good company":"好伙伴","Meet on 7 days in a row":"连续 7 天见面","Dressed for everything":"什么都有得穿","Try\
- on every outfit that is there all year":"试穿全年都有的每一套服装","Finders keepers":"谁捡到归谁","Bring you 10 coins":"给你带来 10 枚金币","All grown up":"\
-长大了","Reach level 20":"升到 20 级","Film night":"电影之夜","See all nine famous scenes":"看完九个名场面","Served hot":"趁热喝","Give him 10 mugs of lava":"给它\
- 10 杯岩浆","Campfire stories":"篝火故事","Toast 5 marshmallows":"烤 5 个棉花糖","Pebble whisperer":"小石子低语者","Wake 5 sleeping pebbles":"叫醒 5 颗睡着的小石子",
-"Patience of a stone":"石头般的耐心","Watch him stack stones 3 times":"看它叠石头 3 次","Rock and throw":"扔石头","Throw him into a wall and into space":"把它扔向墙和太空",
-"Whoever reads this is warm-hearted.":"读到这句话的人有颗温暖的心。","Water the moss one. It gets grumpy.":"给长苔藓的那只浇水，它会不高兴。","A small\
-er model that fits beats a bigger one that swaps.":"装得下的小模型胜过装不下的大模型。","Good answers cool slowly.":"好答案凉得慢。","Commit before you expe\
-riment.":"实验之前先提交。","The bug is in the line you are sure about.":"错误就在你很有把握的那一行。","It is a shopping list. Hats, mostly.":"这是购物清单。大多是帽子。",
-"Rocks do not float.":"石头浮不起来。","The Wildcard Pipeline chameleon":"Wildcard Pipeline 的变色龙",Apple:"苹果",Cookie:"饼干",Strawberry:"草莓",Chilli:"辣椒",
-"Mug of coffee":"一杯咖啡","Pot of paint":"油漆桶",Radio:"收音机",Dice:"骰子",Wildcard:"小丑牌","Snow globe":"雪花球",Balloon:"气球",Mushroom:"蘑菇",Leaf:"树叶",
-"Just scales":"只有鳞片","Striped scarf":"条纹围巾",Bandana:"头巾",Bumblebee:"大黄蜂","Propeller cap":"螺旋桨帽","Gold medal":"金牌",Ninja:"忍者","Spider suit":"\
-蜘蛛装","Star glasses":"星星眼镜",Cupid:"丘比特",Ladybird:"瓢虫","Bunny ears":"兔耳朵","On holiday":"度假中",Toadstool:"毒蘑菇","Bare bones":"一身骨头",Fireworks:"\
-烟花","Heart glasses":"爱心眼镜","Flower wreath":"花环头冠","Freshly hatched":"刚孵出来","Flower necklace":"花环项链","Autumn leaves":"秋叶","Witch hat":"女巫帽",
-Reindeer:"驯鹿",Green:"绿色",Teal:"青色",Amber:"琥珀色",Pink:"粉色",Violet:"紫罗兰",Coral:"珊瑚色",Blue:"蓝色","Hang from the top":"挂在上面","Lose the yarn":"\
-弄丢毛线球","Blow a bubble":"吹泡泡","Paint something":"画点什么","Go fishing":"去钓鱼","Party blower":"派对吹卷",Glasses:"眼镜","Swings by":"荡着过去","So\
-meone has been practising on his tail":"有谁一直在练尾巴功","Late for something":"什么事迟到了","He was in a hurry":"它很赶时间","Taken for a ride":"被带去兜风",
-"They only wanted to say hello":"它们只是想打个招呼","A family outing":"全家出游","The last one is always late":"最后一个总是迟到","Built on his back":"盖在它背上",
-"It was never going to hold":"怎么可能撑得住",Boo:"哇","Something creeps up behind him":"有东西从背后靠近","Not a fly":"不是苍蝇","Keep your pointer close to hi\
-m":"把指针停在它附近","A strange egg":"奇怪的蛋","Who is in there?":"里面是谁？","Runaway yarn":"逃跑的毛线球","It is much bigger than he is":"比它大多了",
-"Snowed under":"被雪盖住","Give him the Santa hat first":"先给它戴上圣诞帽","Shark?":"鲨鱼？","Look closer":"再仔细看看","Out of the hat":"帽子里变出来的",
-"He does not know how either":"它自己也不知道怎么变的","Lights out":"熄灯","Something shiny comes down":"有个亮闪闪的东西降下来","Paper plane":"纸飞机","\
-Two of them found your notes":"有两只发现了你的笔记","In a soap bubble":"在肥皂泡里","Up he goes":"飘上去了","Rollo Claus":"圣诞 Rollo","The Santa hat on, and \
-presents to bring":"戴着圣诞帽，带着要送的礼物","Eyes in the dark":"黑暗中的眼睛","Someone is watching you":"有谁在看你","Solid gold":"纯金","He is worth \
-more today":"它今天更值钱","That was not a fly":"那不是苍蝇","He should look before he eats":"吃之前应该先看看","That was not a rabbit":"那不是兔子","Never \
-trust the hat (1 of 3)":"别相信帽子（1／3）","It has arms":"它有手臂","Never trust the hat (2 of 3)":"别相信帽子（2／3）","On a spring":"装了弹簧","Never tr\
-ust the hat (3 of 3)":"别相信帽子（3／3）","Takes his time":"慢慢来","Everything gets very slow":"一切都变得很慢","Something enormous":"巨大的东西","The grou\
-nd shakes":"地面在抖","Through the pipe":"钻进管道","It comes out somewhere else":"它从别处出来","Eats all the dots":"吃光所有豆子","Round and hungry":"圆圆的，很饿",
-"No internet":"没有网络","What he does when the connection is gone":"断网时它做什么","Secret agent":"秘密特工","Nobody touches the floor":"谁都不碰地","Well dre\
-ssed":"穿得体面","Try on every hat":"试戴每一顶帽子","Never trust the hat":"别相信帽子","See all three things that live in it":"看看住在里面的三样东西","\
-Coffee break":"咖啡时间","Give him 10 coffees":"给它 10 杯咖啡","Something bit":"上钩了","See him catch a fish":"看它钓到一条鱼","Not his day":"今天不走运",
-"See him catch nothing 5 times":"看它空手而归 5 次","Every colour":"所有颜色","Try on all of his colours":"试遍它的所有颜色","Every wildcard is a small surprise.":"\
-每张小丑牌都是个小惊喜。","If in doubt, change colour.":"拿不准，就换个颜色。","Patience catches the fly.":"有耐心才抓得到苍蝇。","A capybara, and t\
-he bird that lives on him":"一只水豚，和住在它身上的鸟","Slice of melon":"一片甜瓜","Corn cob":"玉米棒",Grass:"青草",Yuzu:"柚子","Bowl of tea":"一碗茶","\
-Bucket for a bath":"泡澡桶","Sheet of music":"乐谱",Ball:"球","Water lily":"睡莲叶",Basket:"篮子","Just the bird":"只有鸟","Yuzu on top":"头顶柚子","Woolly hats":"\
-毛线帽",Scarf:"围巾","Santa hats":"圣诞帽","Straw hats":"草帽","Bath towels":"浴巾","Garland of flowers":"花串","Flower crowns":"花环","Top hats":"礼帽","Little b\
-ell":"小铃铛","Party hats":"派对帽","Cowboy hats":"牛仔帽",Crowns:"王冠","Golden bow tie":"金色领结","A rose for two":"两位一枝玫瑰","Bird's nest":"鸟窝","Ea\
-ster basket":"复活节篮子","Swimming ring":"游泳圈","Cape of leaves":"树叶披风","Mummy and ghost":"木乃伊和幽灵","Frog suits":"青蛙装","Iron suits":"钢铁装",
-"Little horns":"小犄角","Lucky pig":"幸运小猪","A present for you":"送你的礼物",Butterfly:"蝴蝶",Bunny:"小兔子",Watermelon:"西瓜",Hedgehog:"刺猬",Sheep:"绵羊",
-Brown:"棕色",Sand:"沙色",Cocoa:"可可色",Slate:"石板灰",Mint:"薄荷色",Rose:"玫瑰色",Snow:"雪白","Run a bath":"放洗澡水","Let the bird sing":"让鸟唱歌","Bal\
-ance oranges":"顶橘子","Do nothing":"什么都不做","Build a tower":"搭高塔","The bus is late":"公交车晚点了","Two of them wait in the rain":"有两只在雨里等","\
-A box of chocolates":"一盒巧克力","You never know what you are going to get":"你永远不知道会拿到哪一颗","The big one":"大浪","He has waited for this wave all his\
- life":"它等这道浪等了一辈子","What is he thinking":"它在想什么","Everybody comes to Paris to see him":"大家都来巴黎看它","Adventure is up there":"冒险就在那边",
-"The bird bought a few balloons":"鸟买了几个气球","Two lines at once":"一次消两行","Somebody drops things on him, in the right order":"有人按正确的顺序往它身上丢东西",
-"A visitor from far away":"远方来客","It is black, it is tall and it says nothing":"它又黑又高，一言不发","Pulls up":"停在门口","He has a car now":"它现在有车了",
-"One noodle, two ends":"一根面，两个头","A beautiful night for a plate of spaghetti":"吃一盘意面的美好夜晚","Something is coming":"有东西要来了","Watch the w\
-ater in the glass":"看杯子里的水","A present for the city":"送给全城的礼物","Do not look inside":"别往里看","An ancient wonder":"古代奇迹","He has been lying t\
-here for a very long time":"它在那里躺了很久很久","Never looks back":"从不回头","Cool capybaras do not":"酷水豚从不回头","Everything is fine":"一切都好","I\
-t is a bit warm in here":"这里有点热","King of the pond":"池塘之王","On the front of a very big ship":"在一艘很大的船的船头","Everything the light touches":"阳光照到\
-的一切","One day all this will belong to the bird":"总有一天这些都归鸟",Enlightened:"觉悟","He has let go of everything":"它放下了一切","Slow motion at the beac\
-h":"海滩上的慢动作","He is on duty today":"它今天值班","High noon":"正午决斗","This pond is not big enough for both":"这个池塘容不下两只","Dive, dive, dive":"\
-下潜，下潜","He goes below":"它沉下去了","The tower of yuzus":"柚子塔","The bird has a plan and he holds still":"鸟有个计划，而它不会动",Popular:"受欢迎",
-"The bird told its friends":"鸟告诉了它的朋友们","High water":"涨水了","He does not mind at all":"它一点也不在意","One in a hundred":"百里挑一","It rains fru\
-it. Catch the golden one":"天上掉水果。接住金色的","Made friends with the wall":"和墙交了朋友","Did not come back alone":"不是独自回来的","A snowflake on hi\
-s nose":"鼻子上的一片雪花","He needs something warm to wear":"它需要暖和的东西","Snowed in":"被雪埋了","Dress him for a whole day in the snow":"给它穿好，在雪里待上一整天",
-"Squeaky clean":"干干净净","Run him 10 baths":"给它放 10 次洗澡水","Tea time":"茶点时间","Give him 10 bowls of tea":"给它 10 碗茶","Room for one more":"再坐一位",
-"Open 5 baskets":"打开 5 个篮子","End of discussion":"讨论结束","Make him sit down 5 times":"让它坐下 5 次","Did not mind":"没放在心上","Star of the show":"全场主角",
-"See five of his famous scenes":"看它的五个名场面","Every coat":"各种毛色","Hats for two":"两位的帽子","It will compile when it compiles.":"编译好的时候就编译好了。",
-"Have you tried sitting in warm water?":"试过泡在热水里吗？","The bird says hi.":"鸟向你问好。","No rush.":"不着急。","Everyone is welcome here.":"这里欢迎每一位。",
-"He is not asleep. He is reviewing.":"它没睡着。它在审代码。","A goose. He knows what he did":"一只鹅。它知道自己干了什么","Desktop Goose and Untitled Goose\
- Game":"Desktop Goose 和 Untitled Goose Game",Bread:"面包",Fish:"鱼","Somebody's shoe":"谁的鞋","A note":"一张纸条",Feather:"羽毛","An egg":"一个蛋","Bucket of wate\
-r":"一桶水","Your key":"你的钥匙","Just feathers":"只有羽毛","Office tie":"上班领带","Winter scarf":"冬围巾","Sailor hat":"水手帽","Glitter top hat":"闪亮礼帽",
-"Love letters":"情书","Rain hat and boots":"雨帽和雨靴","Egg shell":"蛋壳","Cap and sunglasses":"鸭舌帽和墨镜","Flat cap and scarf":"报童帽和围巾","Vampire cap\
-e":"吸血鬼披风","Bee suit":"蜜蜂装","Hero of the night":"暗夜英雄",Peacock:"孔雀","Dipped strawberry":"巧克力草莓",Daisy:"雏菊","Mother hen":"鸡妈妈",Flamingo:"\
-火烈鸟","Fox in disguise":"伪装的狐狸","Bed sheet ghost":"床单幽灵",Penguin:"企鹅","Christmas tree":"圣诞树",White:"白色",Greylag:"灰雁",Blossom:"樱花",Lilac:"\
-丁香紫","Black swan":"黑天鹅","Golden goose":"金鹅","Fly a round":"飞一圈","Fly into the window":"撞上窗户",HONK:"HONK",Dance:"跳舞","Jump in a puddle":"跳进水坑",
-"Chase somebody":"追着谁跑","Honk somebody awake":"大叫把谁叫醒","Steal a fish":"偷鱼","Somebody's father":"某人的父亲","He breathes a bit heavily today":"它今天呼吸声有点\
-大","All the way to the north":"一路向北","A very small boy wants to see the country":"一个很小的男孩想看看这个国家","Never going to give you up":"Never gonna gi\
-ve you up","You know the rules, and so does he":"你懂规矩，它也懂","Here is Gus":"Gus 来了","The door is locked. That will not stop him":"门锁着。那拦不住它","Th\
-e crane kick":"鹤踢","If he does it right, nobody can defend":"做对了，谁也挡不住","His precious":"它的宝贝","One ring to honk them all":"一枚戒指，把大家都嘎一遍",
-"One more try":"再试一次","Mind the gap":"小心空隙","Singing in the puddles":"水坑里歌唱","What a glorious feeling":"多么美妙的感觉","Make way":"让一让","Som\
-ebody small has to cross the road":"有个小家伙要过马路","King of the skyline":"摩天楼之王","He climbed the tallest building he could find":"它爬上了能找到的最高的楼",
-"A very famous painting":"一幅很有名的画","It hangs in Oslo, usually without a goose":"挂在奥斯陆，平时没有鹅","He has your pointer":"它拿了你的指针","Do n\
-ot leave things lying around":"别乱放东西","Home delivery":"送货上门","He found it on the internet":"它在网上找到的","Nobody knows where he got it":"没人知道它从哪儿弄来的",
-"Everybody stay calm":"大家保持冷静","Just a box":"只是个箱子","Nothing to see here":"这里没什么好看的","What he sees in the mirror":"它在镜子里看到的","\
-He is very sure of himself":"它对自己很有信心","Swan for a day":"当一天天鹅","He has always wanted to dance":"它一直想跳舞","Talk to me, goose":"和我说话，Goose",
-"He has a need for speed":"它需要速度","Launched at the pigs":"朝猪发射","They took the eggs":"它们拿走了蛋","It is laughing at you":"它在笑你","Something hides \
-in the reeds":"芦苇丛里藏着什么","The golden egg":"金蛋","An old story, and he is in it":"一个老故事，它就在里面","Wrong flock":"飞错了队","Every autumn th\
-ey fly past":"它们每年秋天飞过","The choir":"合唱团","They have been practising":"它们排练过了","A feather for you":"送你一根羽毛","Catch it before it lands":"\
-趁它落地前接住","Goose meets wall":"鹅撞上墙","Higher than geese go":"比鹅能飞的还高","First snow":"第一场雪","A friend made of snow":"雪做的朋友",Honk:"\
-嘎","Hear him honk 25 times":"听它叫 25 次","Shoe collection":"鞋子收藏","Give him 5 shoes":"给它 5 只鞋","Mother goose":"鹅妈妈","Hatch 5 eggs":"孵出 5 个蛋","\
-Where are my keys":"我的钥匙呢","Let him bury your key 5 times":"让它埋你的钥匙 5 次","Not that kind of flying":"不是那种飞","A horrible day":"糟糕的一天","S\
-ee him steal, sneak and wave a knife":"看它偷东西、蹑手蹑脚、挥舞刀子","Every feather":"所有羽毛","Honk.":"嘎。","Your bread or your semicolons.":"交出面包，不然就交出分号\
-。","I moved one of your brackets. Good luck.":"我挪动了你的一个括号。祝你好运。","It was like that when I got here.":"我来的时候就这样了。","Peace was n\
-ever an option in this meeting.":"这场会议从来没有和平这个选项。","This desk is mine now.":"这张桌子现在归我了。","Oh. Right. Wings.":"啊。对。翅膀。",
-"I can FLY?":"我会飞？！","Meant to do that.":"我是故意的。","Nearly forgot.":"差点忘了。","Who put that there?":"谁把那个放那儿的？","I meant to do that.":"\
-我本来就想这样。","That air was hard.":"那团空气很硬。","HONK. Move it.":"嘎。让开。","Nobody saw that.":"没人看见。","A small whale. Everything you lose i\
-s probably in him":"一头小鲸鱼。你弄丢的东西大概都在它肚子里","the DeepSeek whale":"DeepSeek 的鲸鱼",DeepSeek:"DeepSeek","Docker's whale":"Docker 的鲸鱼",
-Shrimp:"虾","Bowl of krill":"一碗磷虾",Kelp:"海带",Sushi:"寿司","Ice cream":"冰淇淋",Seashell:"贝壳","Message in a bottle":"漂流瓶","Toy boat":"玩具船","Rubber \
-duck":"橡皮鸭",Starfish:"海星",Anchor:"锚",Umbrella:"雨伞","A clam":"蛤蜊","Just whale":"只有鲸鱼","Bow on his tail":"尾巴蝴蝶结",Snorkel:"潜水呼吸管","Tail\
- scarf":"尾巴围巾","Bobble hat":"毛球帽",Monocle:"单片眼镜","Life ring":"救生圈","Flowers on his tail":"尾巴上的花","Pirate hat":"海盗帽",Octopus:"章鱼","Vi\
-king helmet":"维京头盔","King of whales":"鲸鱼之王","Night of fireworks":"烟花之夜","Cupid, hit by his own arrow":"被自己的箭射中的丘比特","Meadow with a bee":"\
-有蜜蜂的草地","Painted egg":"彩蛋","Desert island":"荒岛","Toadstool with a snail":"毒蘑菇和蜗牛",Skeleton:"骷髅","New Year rocket":"新年火箭","Three heart ba\
-lloons":"三个爱心气球","Giant tulip":"巨型郁金香","Straw hat with a cocktail umbrella":"草帽和鸡尾酒伞","Autumn umbrella":"秋天的伞",Gingerbread:"姜饼","Big\
- green smasher":"绿色大块头","Yellow submarine":"黄色潜水艇",Orca:"虎鲸",Beluga:"白鲸",Narwhal:"独角鲸",Lagoon:"潟湖","Deep sea":"深海","There he blows":"喷水了",
-"Belly flop":"肚皮入水","Sing something":"唱点什么","Face and tail":"脸和尾巴","Call him Ishmael":"叫它以实玛利","Somebody has been looking for him for years":"有人\
-找它找了好多年","So that is where it went":"原来跑这儿来了","He has eaten something large":"它吃了个大东西","Somebody lives in there":"里面住着人","There \
-is a light on":"有盏灯亮着","Oh no, not again":"哦不，又来了","He gets to think about life, briefly":"它有一小会儿可以思考人生","Free at last":"终于自由",
-"One big jump, one small friend":"大大一跃，小小朋友","Over capacity":"超出容量","Too many people came at once":"一下子来了太多人","Too much air":"空气太多",
-"He holds his breath for too long":"它憋气憋太久了","A song you cannot get rid of":"一首忘不掉的歌","It was everywhere in 2011":"2011 年到处都是它","It was this\
- big":"有这么大","He went fishing":"它去钓鱼了","The deepest voice":"最低沉的嗓音","A great evening at the opera":"歌剧院的盛大夜晚","Somebody answers":"有谁在回\
-应","He sings every night, to nobody":"它每晚都唱，却没人在听","You would not like him hungry":"它饿的时候你不会喜欢它","Somebody took the last shrimp":"有人拿走\
-了最后一只虾","It works on his back":"在它背上运行","Somebody needed a place to stack things":"有人需要地方堆东西","The long one":"长的那根","He is waiting\
- for one special piece":"它在等某一块特定的方块","Big in the city":"城里的巨兽","People run, and one helicopter comes":"人们在跑，直升机来了","Somebody sp\
-eaks whale":"有人会说鲸语","A small fish with a big accent":"一条口音很重的小鱼","He used to be a lamp":"它以前是盏灯","It happens right before the film":"电影开场\
-前就会这样","One move":"只有一招","An old master taught him to stand on one leg. He has none":"一位老师傅教它单脚站立。它没有脚","The night bus is late":"夜\
-班车晚点了","It rains, and he is not waiting alone":"下着雨，它不是独自在等","One noodle for two":"两位共一根面","A dinner by candlelight, without the candle":"\
-烛光晚餐，没有蜡烛","Walk without rhythm":"走路不踩节拍","Something moves under the sand":"沙子下面有东西在动","The call was for him":"电话是找它的","\
-Something up there waits for an answer":"上面有谁在等回音","The night whales fly":"鲸鱼飞翔的夜晚","It happens once a year, when nobody looks":"一年一次，在没人看的时候",
-"Every last bubble":"直到最后一个泡泡","Do not let one of them get away":"一个也别放过","Whale meets glass":"鲸鱼撞上玻璃","The sea above the sea":"海上之海",
-"It was colder than he thought":"比它想的更冷","A whale made of snow":"雪做的鲸鱼","Thar he blows":"它喷水了","See his fountain 25 times":"看它喷水 25 次","Only\
- 40 million to go":"还差 4000 万","Give him 10 bowls of krill":"给它 10 碗磷虾","Pen pals":"笔友","Give him 5 bottles":"给它 5 个瓶子","A whole pod":"一大群","Ope\
-n 5 clams":"打开 5 个蛤蜊","A hat for every wave":"每道浪都有帽子","Bath time":"洗澡时间","Give him the duck, the boat and the ball":"给它鸭子、小船和球","\
-Not a flying fish":"不是飞鱼","Throw him into the glass and into space":"把它扔向玻璃和太空","What is in there?":"里面有什么？","Find out what he has swallowed":"\
-弄清它吞了什么","Seven seas":"七大洋","It says: send shrimp.":"上面写着：请寄虾来。","I ate it. By accident.":"我把它吃了。不小心的。","It is your ow\
-n message. You wrote it on Tuesday.":"这是你自己的消息。你星期二写的。","Dear whale, please give the boat back.":"亲爱的鲸鱼，请把船还给我们。","It is\
- empty. That is also an answer.":"是空的。这也是一种答案。","I looked into it, deeply. It is deep.":"我深入研究过了。很深。","Finally.":"终于。","Our take\
- on Claude: a small block of clay, solid in every sense":"我们版本的 Claude：一小块黏土，怎么看都很结实","Claude, and on Clawd, the mascot of Claude Code":"Claud\
-e 和 Claude Code 的吉祥物 Clawd",Anthropic:"Anthropic","Loaf of bread":"一条面包","Glass of water":"一杯水",Cheese:"奶酪",Waffle:"华夫饼","Hot soup":"热汤","Lump\
- of clay":"一团黏土","Small bricks":"小砖块",Dumbbell:"哑铃","Spirit level":"水平仪","Cup of tea":"一杯茶","Yo-yo":"溜溜球",Cactus:"仙人掌","Jar of notes":"纸条罐",
-"Crooked bowl":"歪歪的碗","Just clay":"只有黏土","Hard hat":"安全帽","Traffic cone":"交通锥","Chef hat":"厨师帽","Tungsten cube":"钨立方",Sunglasses:"墨镜",Moustache:"\
-小胡子",Medal:"奖牌","String of lights":"彩灯串","Two bouncing hearts":"两颗晃动的爱心","Nest with a robin":"有知更鸟的窝","Bitten chocolate bunny":"被咬过的巧克力兔",
-"Dropped ice cream":"掉了的冰淇淋","Squirrel with an acorn":"抱橡果的松鼠","Dripping candle":"滴蜡的蜡烛","Two minutes to midnight":"差两分午夜","Love letter":"\
-情书","Window box":"花箱","Box of eggs":"鸡蛋盒",Sandcastle:"沙堡","Harvest crate":"丰收木箱","Haunted television":"闹鬼的电视","Chimney with a visitor":"有客人的烟囱",
-"Slice of toast":"一片吐司",Shopkeeper:"店主","Giant robot":"巨型机器人","Shield captain":"持盾队长",Clay:"黏土",Sandstone:"砂岩",Moss:"苔藓",Berry:"浆果","B\
-lue china":"青花瓷","Glowing coal":"烧红的炭","Drop like a brick":"像砖头一样掉下去","Dance sideways":"横着跳舞","Go and get glazed":"去上釉","Argue with Nimb\
-o":"和 Nimbo 争论","Face and front":"脸和正面","Wonder number eight":"第八大奇迹","One stone was still missing at the top":"最顶上还差一块石头","The steady han\
-d":"手要稳","He only takes one. It is always the wrong one":"它只抽一块。总是抽错","One star, bad copper":"一星，铜太差","The oldest complaint in the world has r\
-eached him":"世界上最古老的投诉找上了它","Guarded for two thousand years":"守卫了两千年","He has a lot of cousins under a field":"它有很多亲戚埋在一片田下",
-"The claw has chosen":"爪子选中了","He looks up, and is full of hope":"它抬头望着，满怀希望","The crabs are gone":"螃蟹都走了","Somebody has to keep the beach d\
-ancing":"总得有人让沙滩继续跳舞","His best friend floats away":"它最好的朋友漂走了","He has been on the island for too long":"它在岛上待太久了","Four re\
-d shoes":"四只红鞋","Follow the road. He has the shoes for it":"沿着路走。它有合适的鞋","Just another one":"就再来一个","He did not need any education":"它不需要教育",
-"Good for one coin":"值一枚金币","He hangs around until somebody jumps":"它一直待着，直到有谁跳起来","The word on his forehead":"它额头上的字","An old story\
- from Prague":"布拉格的一个老故事","Thinking since 1904":"从 1904 年思考到现在","He sits down and turns into art":"它一坐下就成了艺术","You cannot touch th\
-is":"这个不能碰","The trousers came first":"裤子先到了","Forty-three quintillion ways":"四千三百二十五亿亿种","And only one of them is right":"只有一种是对的",
-"The cube is his friend":"魔方是它的朋友","Speedy thing goes in, speedy thing comes out":"进得快，出得也快","Two thousand years later":"两千年以后","Dig careful\
-ly, he is asleep":"轻点挖，它在睡觉","Who pushed the first one?":"谁推了第一块？","It started a long way from here":"是从很远的地方开始的","Harder than it \
-looks":"比看起来难","In cartoons it always hits somebody":"动画片里它总会砸到谁","A thousand degrees":"一千度","He goes in dull and comes out shiny":"进去灰扑扑，出来亮晶晶",
-"The one with the screen":"带屏幕的那位","There is somebody he does not like to talk about":"有一位它不爱提起","A straight tower":"笔直的塔","Help him, with a ste\
-ady finger":"用稳稳的手指帮帮它","Among friends":"朋友之间","Seen from very far away":"从很远处看","Bricks of snow":"雪砖","A snowman with corners":"有棱有角的雪人",
-"He never says no":"它从不说不","Tell him that two and two is five":"告诉它二加二等于五","Management of a very small shop":"一家很小的店的店长","He sells one\
- thing, and it is heavy":"它只卖一样东西，还很重","For one day he was a bridge":"有一天它当了桥","It is long, it is orange, and it is often in the fog":"它很长，是橙色的，\
-常常在雾里","Click, click":"咔嗒咔嗒","See him snap his pincers 25 times":"看它夹钳子 25 次","You are what you eat":"吃什么像什么","Give him 5 lumps of clay":"\
-给它 5 团黏土","Building permit":"施工许可","Give him small bricks 10 times":"给它小砖块 10 次","Free hugs":"免费拥抱","Give him the cactus 5 times":"给它仙人掌 5 次",
-"A flat place for a hat":"正好放帽子的平地方","Flies like a brick":"飞得像砖头","Throw him into the wall and into space":"把它扔向墙和太空","Museum piece":"博物\
-馆藏品","Find the pyramid, the army, the thinker and the dig":"找到金字塔、军团、思想者和考古现场","Every glaze":"所有釉色","It says: this side up.":"上面写着：此\
-面朝上。","I kept this one. It is flat.":"这张我留着了。它很平。","Measure twice. Then ask somebody.":"量两次。然后问问别人。","A list of walls I like. It\
- is long.":"我喜欢的墙的清单。很长。","Good corners. That is all it says.":"棱角不错。上面就写了这些。","Dear Brick, please get off my foot.":"亲爱的 Brick，请从\
-我脚上下来。","I do not float.":"我浮不起来。","Our take on ChatGPT: a small cloud with a screen for a face":"我们版本的 ChatGPT：一朵用屏幕当脸的小云",
-"ChatGPT, and on the companion in the Codex app":"ChatGPT 和 Codex 应用里的宠物",OpenAI:"OpenAI",Battery:"电池","Charging cable":"充电线","Big drop of water":"大水滴",
-Doughnut:"甜甜圈","A very small cloud":"很小的一朵云","Bottled lightning":"瓶装闪电","Game pad":"手柄","Power bank":"充电宝",Pinwheel:"风车","Thirsty plant":"口渴\
-的植物",Camera:"相机","Old chip":"旧芯片","Lost USB stick":"丢失的 U 盘","Just cloud":"只有云","Satellite dish":"卫星天线","Bright idea":"好点子","Wizard hat":"\
-巫师帽","Certainly not a goblin":"绝对不是哥布林",Headset:"耳麦","Sticky notes":"便利贴","Lightning earrings":"闪电耳环","Decorated antlers":"装饰鹿角","Hit \
-by an arrow":"中了一箭","Weather frog":"天气青蛙","Three chicks":"三只小鸡","Flamingo on one leg":"单脚站的火烈鸟","Sleepy owl":"瞌睡的猫头鹰","A very smal\
-l ghost":"很小的幽灵","Paper lantern":"纸灯笼","Candy floss":"棉花糖","End of the rainbow":"彩虹的尽头","Bush with hidden eggs":"藏着蛋的灌木","Scoop of ice c\
-ream":"一球冰淇淋","Autumn gale":"秋日狂风","All brain, no jar":"全是大脑，没有罐子","Father Christmas":"圣诞老人","King of disco":"迪斯科之王","Still in\
- the box":"还在盒子里","Hero of lightning":"闪电英雄",Sky:"天空","Fair weather":"晴天",Storm:"风暴",Dusk:"黄昏",Terminal:"终端","Make it rain":"下雨","One thun\
-derclap":"打一声雷","Argue with Brick":"和 Brick 争论","It only wants to help":"它只是想帮忙","It looks like you are looking for a secret":"看起来你在找一个秘密",
-"The oldest colour of trouble":"麻烦最古老的颜色","Have you tried turning him off and on again?":"试过关掉再打开吗？","Get off the phone":"把电话挂掉","A song\
- from before the internet was quiet":"网络还会吵的年代的一首歌","A very personal question":"一个很私人的问题","He has to prove that he is not one":"它得证明自己不是机器人",
-"The calmest voice on board":"船上最平静的声音","There is a door he would rather not open":"有扇门它不想开","He will be back":"它会回来的","It gets very hot at \
-the end of the film":"电影结尾非常热","Somebody small needs a lift":"有个小家伙想搭车","Only the pure of heart can ride him":"只有心地纯净的才能骑它","The\
- management":"管理层","He gets a promotion, and a beard":"它升职了，还得了把胡子","A man, a kite and a key":"一个人、一只风筝和一把钥匙","A bad day to be\
- outside, a good day for science":"出门的坏日子，科学的好日子","Four minutes past ten":"十点零四分","Somebody needs exactly one bolt of lightning":"有人正好需要一道闪电",
-"There goes the farm":"再见，农场","He turns round too fast":"它转身太快了","And tomorrow, more of him":"明天还有它","It is right after the news":"就在新闻之后",
-"The wind is from the east":"风从东边来","Somebody comes down with a bag and an umbrella":"有人带着包和伞降下来","One of the flock":"羊群中的一只","Are they re\
-al, or do they run on batteries?":"它们是真的，还是装电池的？","What do you see in him?":"你看它像什么？","Lie on the grass and look up":"躺在草地上往上看",
-"What he runs on":"它靠什么运转","Look behind the screen":"看看屏幕后面","The smallest garden":"最小的花园","Everybody played it on the bus":"大家都在公交车上玩过",
-"That famous night":"那个著名的夜晚","The sky over a small town, in thick paint":"小镇上空的天，厚厚的颜料","Exactly in the corner":"正中角落","Everybody has\
- waited for this in front of a television":"大家都在电视前等过这一刻","The one with the corners":"有角落的那个","You have won nothing":"你什么都没赢","Close\
- them all, quickly":"快，全部关掉","Not a scratch":"毫发无伤","Higher than weather goes":"比天气还高","It comes out white":"它出来时白白的","An angel with no \
-shoulders":"没有肩膀的天使","A hard question about a berry":"关于一种水果的难题","He can count. Letters are something else":"它会数数。字母是另一回事","\
-A word he may not say":"一个它不能说的词","He was asked never to talk about them":"有人叫它永远别提它们","Bigger is a feeling":"更大是一种感觉","He has pre\
-pared a slide":"它准备了一页幻灯片","Chance of rain":"可能有雨","See him drizzle 25 times":"看它下毛毛雨 25 次","Accept all":"全部接受","Give him 10 cookies":"\
-给它 10 块饼干","Green fingers":"绿手指","Give him the plant 5 times":"给它植物 5 次","High score":"最高分","Give him the game pad 5 times":"给它手柄 5 次","He\
-ad in the clouds":"脑袋在云里","Cloud storage":"云存储","Born in the nineties":"九十年代出生","Find the paperclip, the blue screen, the phone line and the snake":"找到回\
-形针、蓝屏、电话线和贪吃蛇","Every kind of weather":"各种天气","It says: out of memory.":"上面写着：内存不足。","Holiday pictures. None of them is mine.":"\
-度假照片。没有一张是我的。",'A password. It is "password".':"一个密码。就是“密码”。","Final version 2, really final.":"最终版 2，真的最终。","It\
- is empty, but it feels backed up.":"是空的，但感觉有备份了。","One file: read me. I did.":"一个文件：读我。读完了。","I made this.":"这是我做的。","N\
-o.":"不。","It was blinking.":"它在闪。","And now there are none.":"现在一个都不剩了。","WHO is small?":"谁小？","Wish received. I put it at the top of the queue.":"\
-愿望已收到。我把它排到最前面。","Granted. Allow three to five eons for delivery.":"已实现。送达需要三到五个宙。","Game over. 00288":"Game over. 00288",
-"A five!":"击个掌！","He is teething.":"它在长牙。","Good wall.":"好墙。","He was up there too.":"它也在上面。","That one was a copy. Yours is boring.":"那个是副本。你的很\
-无聊。","Wrong flock.":"飞错了队。","You can keep it. I have hundreds.":"送你了。我有几百根。","Houston, honk.":"休斯顿，嘎。","Somebody ate my last shrimp.":"\
-有人吃了我最后一只虾。","MOBY SMASH.":"MOBY 要砸。","It was me. I ate it.":"是我。我吃的。","It only wanted to hear the song.":"它只是想听那首歌。","D\
-o not tell the goose.":"别告诉那只鹅。","# of #. The rest got away.":"#／#。其余的跑了。","Those were my best bubbles.":"那可是我最好的泡泡。","All of them\
-. I am a little bit proud.":"全部。我有一点点骄傲。","There is glass here. There is always glass.":"这里有玻璃。总是有玻璃。","It is just like the sea. But n\
-obody has shrimp.":"这里和大海一模一样。只是没人有虾。","Left a bit. No, the other left.":"往左一点。不，另一个左。","And I am the last stone.":"而我就是最后\
-一块石头。","Nobody told me that it was taken.":"没人告诉我有人了。","Four thousand years, and he still pays no rent.":"四千年了，它还是不交房租。","It i\
-s coming. Look happy.":"来了。大家笑一个。","Careful. I am not a prize. Not yet.":"小心。我不是奖品。暂时不是。","It has chosen the floor.":"它选了地板。",
-"He goes to a better place.":"它要去更好的地方了。","My turn.":"轮到我了。","I weigh more than the machine. Everybody is free.":"我比机器还重。大家自由了。",
-"I weigh more than the machine.":"我比机器还重。","The music has stopped.":"音乐停了。","He has not noticed.":"它没发现。","Fine. One more.":"好吧。再来一个。",
-"Do not touch anything.":"什么都别碰。","Who was that?":"那是谁？","It was never anybody.":"从来就没有谁。","One of them moved.":"有一个动了。","Click, and i\
-t falls. Stack them straight.":"点一下它就掉。要叠直。","# of #. I would not live in it.":"#／#。我可不住那儿。","That is not a tower. That is gravel.":"那不是塔。那是\
-碎石。","Good enough to live in.":"够住了。","Straight. I am moving in.":"很直。我搬进去了。","It leans. People will come and take pictures.":"它歪了。人们会来拍照的。",
-"He is not even here. That is so like him.":"它都不在这儿。真像它。","I was here first.":"我先来的。","Same time?":"老时间？","This changes nothing.":"这什么也改变不了。",
-"Hello, wall. You look well.":"你好，墙。你气色不错。","From up there you can see one thing that people built. It was me.":"从上面能看到一样人造的东西。就是我。",
-"It got out.":"它跑了。","It bit me. New high score, though.":"它咬了我。不过是新纪录。","I feel fast today.":"今天感觉自己很快。","Do not ask who does the\
- work.":"别问是谁在干活。","Turned me off and on again. A classic.":"把我关掉又打开。老办法。","And what do you want?":"那你想要什么？","Promoted.":"升职了。",
-"I only clicked on one thing.":"我只是点了一个东西。","# of #. I have a new toolbar now.":"#／#。我现在多了条工具栏。","I have won eleven telephones.":"我赢了十一部\
-手机。","All closed. You are my firewall.":"全关了。你是我的防火墙。","The corner!":"角落！","He is offline. Typical.":"它离线了。真像它。","Nice corners\
-.":"棱角不错。","Nice weather.":"天气不错。","That tickled.":"好痒。","We never speak of this.":"我们不谈这个。","My screen is fine. Nobody asked, but it is fin\
-e.":"我的屏幕很好。没人问，不过很好。","Up there I am just fog.":"在上面我只是雾。","Why did the magma leave the volcano? It needed to vent.":"岩浆为什么离开火山？它需要\
-发泄一下。","I would tell you a joke about sediment, but it takes ages to settle.":"我想讲个沉积物的笑话，可它要很久才能沉淀下来。","What does a rock ca\
-ll its best friend? A boulder brother.":"石头管最好的朋友叫什么？铁石哥们。","My favourite music? Rock. My second favourite? Slower rock.":"我最爱的音乐？摇滚。第二爱？慢摇滚。",
-"I am not lazy. I am igneously resting.":"我不是懒。我是石化了。","Typical.":"真像它。","I knew it.":"我就知道。","Again?":"又来？","Hm.":"嗯。","Oh.":"哦。",
-"Hey!":"嘿！","Not me!":"不是我！","Ha!":"哈！","Ohhh!":"哇哦！","Aha!":"啊哈！","Really?":"认真的？","Case closed.":"结案。","Need help?":"需要帮忙吗？",
-"Sorry!":"对不起！","Oops!":"哎呀！","Oh no!":"哦不！","Good morning…":"早上好…","Yum!":"好吃！","BOO!":"哇！","That is two coins.":"两枚金币。","I nearl\
-y had it. Since 1904.":"我差点就想出来了。从 1904 年到现在。","The moon is a lamp.":"月亮是一盏灯。","You owe me ten coins.":"你欠我十枚金币。","You a\
-re always wrong.":"你总是错的。","Three.":"三。","Two.":"二。","Only for the pure of heart.":"只有心地纯净的才行。","Four.":"四。","Five.":"五。","That one \
-is a bin.":"那个是垃圾桶。","It has a hat.":"它有帽子。","It was never three.":"从来就不是三。","Finally we agree.":"我们终于一致了。","I am a brick.":"我\
-是砖头。","I am the weather.":"我是天气。","Was that the second one?":"那是第二下吗？","Missed again.":"又没中。","Missed.":"没中。","Got it!":"抓到了！",
-"It was THIS big!":"有这——么大！","Me?!":"我？！","It was YOU!":"是你！"}};var LANGS={zh:zh_default,ja:ja_default,es:es_default,fr:fr_default,de:de_default,ru:ru_default,pt:pt_default};function*readable(p){yield*[[p,"about"],[p,"inspiredBy"],[p.basedOn,"w\
+，就能给它定一个自己的位置。",things:"地上的物品",thingsHelp:"所有宠物加在一起。",shake:"有重物落地时，窗口也跟着晃动",shakeHelp:"无论是否开启，宠\
+物都会被震起来。",panel:"这个面板打开在",panel_side:"侧边栏",panel_window:"小窗口",panelHelp:"没有打开对话时没有侧边栏，所以会以窗口打开。",
+tabTitle:"宠物",tabHelp:"喂食、打扮、看它们的秘密",tidy:"多久后收走",helpers:"子智能体的小帮手",min:"{n} 分钟",never:"从不",surprisesOften:"秘密出现",
+surprises_never:"从不",surprises_rarely:"很少",surprises_sometimes:"有时",surprises_often:"经常",quiet:"安静模式",quiet_off:"关闭",quiet_calm:"坐着不动",quiet_peek:"\
+只探头",quiet_hidden:"隐藏",quietTyping:"我打字时别动",quietHours:"安静时段",quietHoursHelp:"这段时间里它们只从边上探头。",from:"从",to:"到",bubbles:"\
+对话气泡",eyes:"看向指针",through:"点击穿过它们",throughHelp:"你仍然可以从“插件”里打开这里。",season:"按季节打扮",unlocked:"现在全部开放",
+unlockedHelp:"所有宠物、服装、颜色和零食",hunger:"偶尔会饿",earn:"获得零食",sleep:"多久后睡着",reset:"重置设置",resetHelp:"回到最初的样子。宠物和进度会保留。",
+resetDo:"重置",sAgain:"从头开始",againHelp:"清除等级、零食、服装、秘密和成就。名字和设置会保留。全部从头开始时，钱包也会清空，你可以重新选第一只。",
+againAll:"全部",againSure:"让{name}从头开始？此操作无法撤销。",againSureAll:"让所有宠物从头开始？此操作无法撤销。",againYes:"是的，从头开始",
+againNo:"全部保留",basedOn:"{name}是以{what}为灵感的同人宠物。与{owner}没有关联。",inspiredBy:"{name}的一些绝活灵感来自{what}。与其没有关联。",
+credits:"许多彩蛋和服装是在向电影、游戏和网络梗致敬。",creditsAll:"全部致谢",fromPlugin:"来自插件 {name}",addons:"来自其他插件",addonsHelp:"关闭后，\
+它带来的东西都会消失。买过的会保留。",addonTells:"告诉它们正在发生什么。",brings_places:"地点",brings_outfits:"服装",brings_colours:"颜色",brings_snacks:"\
+零食",brings_tricks:"把戏",brings_mascots:"宠物",forget:"全员回家",forgetHelp:"拖动过它们之后",forgetDo:"送回"},texts:{"A small boulder with a big hat":"戴着大帽子的小石\
+头","the mascot of Basalt":"Basalt 的吉祥物","the Basalt project":"Basalt 项目","Ember crystal":"火焰水晶","Frost crystal":"冰霜水晶",Amethyst:"紫水晶","Slice of \
+cake":"一块蛋糕","Mug of lava":"一杯岩浆",Scroll:"卷轴",Marshmallow:"棉花糖",Star:"星星",Present:"礼物",Book:"书","Strange mushroom":"奇怪的蘑菇","Sleeping p\
+ebble":"睡着的小石子","Orange hat":"橙色帽子","Woolly hat":"毛线帽","Frost hat":"冰霜帽","Santa hat":"圣诞帽","Straw hat":"草帽","Party hat":"派对帽","Appre\
+ntice hat":"学徒帽","Top hat":"礼帽","Miner helmet":"矿工头盔","Pilgrim hat":"旅人帽",Flowers:"花",Crown:"王冠","No hat":"不戴帽子","Midnight hat":"午夜帽","M\
+eadow hat":"草地帽","Hat with ears":"带耳朵的帽子","Hat of leaves":"树叶帽","Pumpkin head":"南瓜头","Blue scarf":"蓝围巾","Bow tie":"领结",Amulet:"护身符","L\
+ong beard":"长胡子","Ember staff":"火焰法杖","Lantern staff":"灯笼法杖","Ice staff":"冰法杖","Candy cane":"拐杖糖","Living staff":"活法杖","Amethyst staff":"紫水晶\
+法杖","Moon staff":"月亮法杖","Heart staff":"爱心法杖","Ice lolly staff":"冰棍法杖",Overgrown:"长满草","Hooded knight":"兜帽骑士","Rock hero":"岩石英雄","D\
+isco ball":"迪斯科球","Rose crystal":"粉水晶","Cactus in bloom":"开花的仙人掌","Fresh from the egg":"刚破壳","Beach ball":"沙滩球",Acorn:"橡果","Bubbling cauld\
+ron":"冒泡的大锅",Snowman:"雪人","Christmas pudding":"圣诞布丁","Star postie":"送星星的邮差",Lava:"熔岩","Blue flame":"蓝火","Green flame":"绿火","Violet fla\
+me":"紫火","Shake the ground":"震动地面","Roll along":"滚来滚去","Be the boulder":"变成石头","Load a model":"加载模型","Juggle sparks":"抛火花","Light a campfi\
+re":"点篝火","You shall not pass":"你不能通过","On a bridge, long ago":"很久以前的一座桥上","Went the distance":"坚持到底","All those stairs":"那么多台阶",
+"From an island":"来自一座岛","It is, after all, an easter egg":"毕竟是个彩蛋","The sword in the stone":"石中剑","Only one can pull it out":"只有一个人拔得出来",
+"The temple of the boulder":"石头神殿",Run:"快跑","The apprentice":"学徒","He asked for help with the cleaning":"它找人帮忙打扫","An elegant staff":"一根优雅的法杖",
+"From a more civilized age":"来自更文明的年代","All six stones":"六颗宝石","Perfectly balanced":"完美平衡","One must imagine him happy":"应当想象它是幸福的",
+"Almost at the top":"快到山顶了","Flew past the moon":"从月亮前飞过","He phones home":"它给家里打电话","Made a wish":"许了个愿","Catch it before it is gone":"\
+趁它消失前抓住","Rock meets wall":"石头撞上墙","Throw him at the side of the window, hard":"用力把它扔向窗口侧边","Went to space":"去了太空","Throw him st\
+raight up, out of sight":"把它笔直往上扔，直到看不见","Stop, thief":"抓小偷","Somebody wants his star":"有人想要它的星星","Met the lodger":"见到了房客",
+"Something lives in the hat":"帽子里住着什么","Too hot":"太热了","It gets warm in there":"里面很暖和","Hit by a snowball":"挨了一雪球","He needs a winter hat":"\
+它需要一顶冬帽","Threw a party":"开了场派对","Everybody is invited":"大家都受邀了","Really big":"真的很大","He heard you call him small":"它听见你说它小了",
+"The scarf trick":"围巾戏法","There is always more":"总是还有更多","Heard a rock joke":"听了个石头笑话","He has been practising":"它一直在练习","Raining pebb\
+les":"下小石子雨","Look up":"往上看","What is inside":"里面有什么","A crack in the rock":"石头上的裂缝","The floor is lava":"地板是岩浆","Everybody else wou\
+ld mind":"换谁都会难受","Behind you":"在你身后","Do you hear a fuse?":"听见引线声了吗？","Always the same":"总是一样","Rock, paper, scissors":"石头剪刀布",
+"The fifth one":"第五位","There is still room in the mountain":"山上还有位置","Under pressure":"压力之下","What coal turns into":"煤会变成什么","First secret":"第\
+一个秘密","Find one secret":"找到一个秘密","Halfway there":"走了一半","Find half of the secrets":"找到一半的秘密","Nothing left to hide":"再没什么可藏","\
+Find every secret":"找到所有秘密","First meal":"第一餐","Give one snack":"喂一次零食","Good cook":"好厨师","Give 50 snacks":"喂 50 次零食","Tried everything":"\
+全都尝过","Give every kind of snack":"每种零食都喂一次","Show and tell":"看我带了什么","Use every kind of thing it brings":"它带来的每种东西都用一次",
+"Tickle fight":"挠痒大战","Click it 100 times":"点它 100 次","Good throw":"扔得好","Pass the ball 10 times":"和它玩球 10 次","Rude awakening":"粗鲁的叫醒","Wake\
+ it up 10 times":"叫醒它 10 次","Full house":"满屋子","See five little helpers at once":"同时看到五个小帮手","A hundred answers":"一百个回答","Finish 100 answe\
+rs together":"一起完成 100 个回答","Party animal":"派对达人","Be at 5 parties with the others":"和大家参加 5 次派对","Best friends":"最好的朋友","Become fri\
+ends with one of the others":"和其中一位成为朋友","Thank you, thank you":"谢谢，谢谢","Steal the show in somebody else's secret":"在别人的秘密里抢风头","Eve\
+rybody say cheese":"说茄子","Be in 3 group photos":"出现在 3 张合照里","Ready or not":"准备好了没","Be the last one found at hide and seek":"捉迷藏时最后一个被找到",
+"Top scorer":"最佳射手","Score 5 goals":"进 5 个球","Did not see it coming":"没看见它来","Get bowled over by something big":"被大家伙撞倒","Good company":"好伙伴",
+"Meet on 7 days in a row":"连续 7 天见面","Dressed for everything":"什么都有得穿","Try on every outfit that is there all year":"试穿全年都有的每一套服装","Fi\
+nders keepers":"谁捡到归谁","Bring you 10 coins":"给你带来 10 枚金币","All grown up":"长大了","Reach level 20":"升到 20 级","Film night":"电影之夜","See all n\
+ine famous scenes":"看完九个名场面","Served hot":"趁热喝","Give him 10 mugs of lava":"给它 10 杯岩浆","Campfire stories":"篝火故事","Toast 5 marshmallows":"烤 5 个\
+棉花糖","Pebble whisperer":"小石子低语者","Wake 5 sleeping pebbles":"叫醒 5 颗睡着的小石子","Patience of a stone":"石头般的耐心","Watch him stack stones 3 t\
+imes":"看它叠石头 3 次","Rock and throw":"扔石头","Throw him into a wall and into space":"把它扔向墙和太空","Whoever reads this is warm-hearted.":"读到这句话的人有颗温暖的心。",
+"Water the moss one. It gets grumpy.":"给长苔藓的那只浇水，它会不高兴。","A smaller model that fits beats a bigger one that swaps.":"装得下的小模型胜过装不下的大模型。",
+"Good answers cool slowly.":"好答案凉得慢。","Commit before you experiment.":"实验之前先提交。","The bug is in the line you are sure about.":"错误就在你很有把握的那一行。",
+"It is a shopping list. Hats, mostly.":"这是购物清单。大多是帽子。","Rocks do not float.":"石头浮不起来。","The Wildcard Pipeline chameleon":"Wildcard Pipeline \
+的变色龙",Apple:"苹果",Cookie:"饼干",Strawberry:"草莓",Chilli:"辣椒","Mug of coffee":"一杯咖啡","Pot of paint":"油漆桶",Radio:"收音机",Dice:"骰子",Wildcard:"\
+小丑牌","Snow globe":"雪花球",Balloon:"气球",Mushroom:"蘑菇",Leaf:"树叶","Just scales":"只有鳞片","Striped scarf":"条纹围巾",Bandana:"头巾",Bumblebee:"大黄蜂",
+"Propeller cap":"螺旋桨帽","Gold medal":"金牌",Ninja:"忍者","Spider suit":"蜘蛛装","Star glasses":"星星眼镜",Cupid:"丘比特",Ladybird:"瓢虫","Bunny ears":"兔耳朵",
+"On holiday":"度假中",Toadstool:"毒蘑菇","Bare bones":"一身骨头",Fireworks:"烟花","Heart glasses":"爱心眼镜","Flower wreath":"花环头冠","Freshly hatched":"刚孵出来",
+"Flower necklace":"花环项链","Autumn leaves":"秋叶","Witch hat":"女巫帽",Reindeer:"驯鹿",Green:"绿色",Teal:"青色",Amber:"琥珀色",Pink:"粉色",Violet:"紫罗兰",
+Coral:"珊瑚色",Blue:"蓝色","Hang from the top":"挂在上面","Lose the yarn":"弄丢毛线球","Blow a bubble":"吹泡泡","Paint something":"画点什么","Go fishing":"去钓鱼",
+"Party blower":"派对吹卷",Glasses:"眼镜","Swings by":"荡着过去","Someone has been practising on his tail":"有谁一直在练尾巴功","Late for something":"什么事迟到了",
+"He was in a hurry":"它很赶时间","Taken for a ride":"被带去兜风","They only wanted to say hello":"它们只是想打个招呼","A family outing":"全家出游","The last \
+one is always late":"最后一个总是迟到","Built on his back":"盖在它背上","It was never going to hold":"怎么可能撑得住",Boo:"哇","Something creeps up behind him":"\
+有东西从背后靠近","Not a fly":"不是苍蝇","Keep your pointer close to him":"把指针停在它附近","A strange egg":"奇怪的蛋","Who is in there?":"里面是谁？",
+"Runaway yarn":"逃跑的毛线球","It is much bigger than he is":"比它大多了","Snowed under":"被雪盖住","Give him the Santa hat first":"先给它戴上圣诞帽","Shark?":"\
+鲨鱼？","Look closer":"再仔细看看","Out of the hat":"帽子里变出来的","He does not know how either":"它自己也不知道怎么变的","Lights out":"熄灯","Somethi\
+ng shiny comes down":"有个亮闪闪的东西降下来","Paper plane":"纸飞机","Two of them found your notes":"有两只发现了你的笔记","In a soap bubble":"在肥皂泡里",
+"Up he goes":"飘上去了","Rollo Claus":"圣诞 Rollo","The Santa hat on, and presents to bring":"戴着圣诞帽，带着要送的礼物","Eyes in the dark":"黑暗中的眼睛",
+"Someone is watching you":"有谁在看你","Solid gold":"纯金","He is worth more today":"它今天更值钱","That was not a fly":"那不是苍蝇","He should look before he eat\
+s":"吃之前应该先看看","That was not a rabbit":"那不是兔子","Never trust the hat (1 of 3)":"别相信帽子（1／3）","It has arms":"它有手臂","Never trust the ha\
+t (2 of 3)":"别相信帽子（2／3）","On a spring":"装了弹簧","Never trust the hat (3 of 3)":"别相信帽子（3／3）","Takes his time":"慢慢来","Everything gets very\
+ slow":"一切都变得很慢","Something enormous":"巨大的东西","The ground shakes":"地面在抖","Through the pipe":"钻进管道","It comes out somewhere else":"它从别处出来",
+"Eats all the dots":"吃光所有豆子","Round and hungry":"圆圆的，很饿","No internet":"没有网络","What he does when the connection is gone":"断网时它做什么","Se\
+cret agent":"秘密特工","Nobody touches the floor":"谁都不碰地","Well dressed":"穿得体面","Try on every hat":"试戴每一顶帽子","Never trust the hat":"别相信帽子",
+"See all three things that live in it":"看看住在里面的三样东西","Coffee break":"咖啡时间","Give him 10 coffees":"给它 10 杯咖啡","Something bit":"上钩了","Se\
+e him catch a fish":"看它钓到一条鱼","Not his day":"今天不走运","See him catch nothing 5 times":"看它空手而归 5 次","Every colour":"所有颜色","Try on all of \
+his colours":"试遍它的所有颜色","Every wildcard is a small surprise.":"每张小丑牌都是个小惊喜。","If in doubt, change colour.":"拿不准，就换个颜色。",
+"Patience catches the fly.":"有耐心才抓得到苍蝇。","A capybara, and the bird that lives on him":"一只水豚，和住在它身上的鸟","Slice of melon":"一片甜瓜",
+"Corn cob":"玉米棒",Grass:"青草",Yuzu:"柚子","Bowl of tea":"一碗茶","Bucket for a bath":"泡澡桶","Sheet of music":"乐谱",Ball:"球","Water lily":"睡莲叶",Basket:"\
+篮子","Just the bird":"只有鸟","Yuzu on top":"头顶柚子","Woolly hats":"毛线帽",Scarf:"围巾","Santa hats":"圣诞帽","Straw hats":"草帽","Bath towels":"浴巾","Gar\
+land of flowers":"花串","Flower crowns":"花环","Top hats":"礼帽","Little bell":"小铃铛","Party hats":"派对帽","Cowboy hats":"牛仔帽",Crowns:"王冠","Golden bow tie":"\
+金色领结","A rose for two":"两位一枝玫瑰","Bird's nest":"鸟窝","Easter basket":"复活节篮子","Swimming ring":"游泳圈","Cape of leaves":"树叶披风","Mummy and \
+ghost":"木乃伊和幽灵","Frog suits":"青蛙装","Iron suits":"钢铁装","Little horns":"小犄角","Lucky pig":"幸运小猪","A present for you":"送你的礼物",Butterfly:"\
+蝴蝶",Bunny:"小兔子",Watermelon:"西瓜",Hedgehog:"刺猬",Sheep:"绵羊",Brown:"棕色",Sand:"沙色",Cocoa:"可可色",Slate:"石板灰",Mint:"薄荷色",Rose:"玫瑰色",Snow:"\
+雪白","Run a bath":"放洗澡水","Let the bird sing":"让鸟唱歌","Balance oranges":"顶橘子","Do nothing":"什么都不做","Build a tower":"搭高塔","The bus is late":"公\
+交车晚点了","Two of them wait in the rain":"有两只在雨里等","A box of chocolates":"一盒巧克力","You never know what you are going to get":"你永远不知道会拿到哪一颗",
+"The big one":"大浪","He has waited for this wave all his life":"它等这道浪等了一辈子","What is he thinking":"它在想什么","Everybody comes to Paris to see him":"大家\
+都来巴黎看它","Adventure is up there":"冒险就在那边","The bird bought a few balloons":"鸟买了几个气球","Two lines at once":"一次消两行","Somebody drops thin\
+gs on him, in the right order":"有人按正确的顺序往它身上丢东西","A visitor from far away":"远方来客","It is black, it is tall and it says nothing":"它又黑又高，一言不发",
+"Pulls up":"停在门口","He has a car now":"它现在有车了","One noodle, two ends":"一根面，两个头","A beautiful night for a plate of spaghetti":"吃一盘意面的美好夜晚",
+"Something is coming":"有东西要来了","Watch the water in the glass":"看杯子里的水","A present for the city":"送给全城的礼物","Do not look inside":"别往里看",
+"An ancient wonder":"古代奇迹","He has been lying there for a very long time":"它在那里躺了很久很久","Never looks back":"从不回头","Cool capybaras do not":"酷水豚从不回\
+头","Everything is fine":"一切都好","It is a bit warm in here":"这里有点热","King of the pond":"池塘之王","On the front of a very big ship":"在一艘很大的船的船头",
+"Everything the light touches":"阳光照到的一切","One day all this will belong to the bird":"总有一天这些都归鸟",Enlightened:"觉悟","He has let go of everything":"\
+它放下了一切","Slow motion at the beach":"海滩上的慢动作","He is on duty today":"它今天值班","High noon":"正午决斗","This pond is not big enough for both":"这个\
+池塘容不下两只","Dive, dive, dive":"下潜，下潜","He goes below":"它沉下去了","The tower of yuzus":"柚子塔","The bird has a plan and he holds still":"鸟有个计划，而它不会动",
+Popular:"受欢迎","The bird told its friends":"鸟告诉了它的朋友们","High water":"涨水了","He does not mind at all":"它一点也不在意","One in a hundred":"百里挑一",
+"It rains fruit. Catch the golden one":"天上掉水果。接住金色的","Made friends with the wall":"和墙交了朋友","Did not come back alone":"不是独自回来的","A sn\
+owflake on his nose":"鼻子上的一片雪花","He needs something warm to wear":"它需要暖和的东西","Snowed in":"被雪埋了","Dress him for a whole day in the snow":"给它穿\
+好，在雪里待上一整天","Squeaky clean":"干干净净","Run him 10 baths":"给它放 10 次洗澡水","Tea time":"茶点时间","Give him 10 bowls of tea":"给它 10 碗茶",
+"Room for one more":"再坐一位","Open 5 baskets":"打开 5 个篮子","End of discussion":"讨论结束","Make him sit down 5 times":"让它坐下 5 次","Did not mind":"没放在心上",
+"Star of the show":"全场主角","See five of his famous scenes":"看它的五个名场面","Every coat":"各种毛色","Hats for two":"两位的帽子","It will compile when it c\
+ompiles.":"编译好的时候就编译好了。","Have you tried sitting in warm water?":"试过泡在热水里吗？","The bird says hi.":"鸟向你问好。","No rush.":"不着急。",
+"Everyone is welcome here.":"这里欢迎每一位。","He is not asleep. He is reviewing.":"它没睡着。它在审代码。","A goose. He knows what he did":"一只鹅。它知道自己干了什么",
+"Desktop Goose and Untitled Goose Game":"Desktop Goose 和 Untitled Goose Game",Bread:"面包",Fish:"鱼","Somebody's shoe":"谁的鞋","A note":"一张纸条",Feather:"羽毛","An\
+ egg":"一个蛋","Bucket of water":"一桶水","Your key":"你的钥匙","Just feathers":"只有羽毛","Office tie":"上班领带","Winter scarf":"冬围巾","Sailor hat":"水手帽",
+"Glitter top hat":"闪亮礼帽","Love letters":"情书","Rain hat and boots":"雨帽和雨靴","Egg shell":"蛋壳","Cap and sunglasses":"鸭舌帽和墨镜","Flat cap and scarf":"\
+报童帽和围巾","Vampire cape":"吸血鬼披风","Bee suit":"蜜蜂装","Hero of the night":"暗夜英雄",Peacock:"孔雀","Dipped strawberry":"巧克力草莓",Daisy:"雏菊",
+"Mother hen":"鸡妈妈",Flamingo:"火烈鸟","Fox in disguise":"伪装的狐狸","Bed sheet ghost":"床单幽灵",Penguin:"企鹅","Christmas tree":"圣诞树",White:"白色",Greylag:"\
+灰雁",Blossom:"樱花",Lilac:"丁香紫","Black swan":"黑天鹅","Golden goose":"金鹅","Fly a round":"飞一圈","Fly into the window":"撞上窗户",HONK:"HONK",Dance:"跳舞",
+"Jump in a puddle":"跳进水坑","Chase somebody":"追着谁跑","Honk somebody awake":"大叫把谁叫醒","Steal a fish":"偷鱼","Somebody's father":"某人的父亲","He breat\
+hes a bit heavily today":"它今天呼吸声有点大","All the way to the north":"一路向北","A very small boy wants to see the country":"一个很小的男孩想看看这个国家",
+"Never going to give you up":"Never gonna give you up","You know the rules, and so does he":"你懂规矩，它也懂","Here is Gus":"Gus 来了","The door is locked. That will not\
+ stop him":"门锁着。那拦不住它","The crane kick":"鹤踢","If he does it right, nobody can defend":"做对了，谁也挡不住","His precious":"它的宝贝","One ring to\
+ honk them all":"一枚戒指，把大家都嘎一遍","One more try":"再试一次","Mind the gap":"小心空隙","Singing in the puddles":"水坑里歌唱","What a glorious feeli\
+ng":"多么美妙的感觉","Make way":"让一让","Somebody small has to cross the road":"有个小家伙要过马路","King of the skyline":"摩天楼之王","He climbed the tall\
+est building he could find":"它爬上了能找到的最高的楼","A very famous painting":"一幅很有名的画","It hangs in Oslo, usually without a goose":"挂在奥斯陆，平时没有鹅",
+"He has your pointer":"它拿了你的指针","Do not leave things lying around":"别乱放东西","Home delivery":"送货上门","He found it on the internet":"它在网上找到的",
+"Nobody knows where he got it":"没人知道它从哪儿弄来的","Everybody stay calm":"大家保持冷静","Just a box":"只是个箱子","Nothing to see here":"这里没什么好看的",
+"What he sees in the mirror":"它在镜子里看到的","He is very sure of himself":"它对自己很有信心","Swan for a day":"当一天天鹅","He has always wanted to dance":"\
+它一直想跳舞","Talk to me, goose":"和我说话，Goose","He has a need for speed":"它需要速度","Launched at the pigs":"朝猪发射","They took the eggs":"它们拿走了蛋",
+"It is laughing at you":"它在笑你","Something hides in the reeds":"芦苇丛里藏着什么","The golden egg":"金蛋","An old story, and he is in it":"一个老故事，它就在里面",
+"Wrong flock":"飞错了队","Every autumn they fly past":"它们每年秋天飞过","The choir":"合唱团","They have been practising":"它们排练过了","A feather for you":"送\
+你一根羽毛","Catch it before it lands":"趁它落地前接住","Goose meets wall":"鹅撞上墙","Higher than geese go":"比鹅能飞的还高","First snow":"第一场雪","A \
+friend made of snow":"雪做的朋友",Honk:"嘎","Hear him honk 25 times":"听它叫 25 次","Shoe collection":"鞋子收藏","Give him 5 shoes":"给它 5 只鞋","Mother goose":"\
+鹅妈妈","Hatch 5 eggs":"孵出 5 个蛋","Where are my keys":"我的钥匙呢","Let him bury your key 5 times":"让它埋你的钥匙 5 次","Not that kind of flying":"不是那种飞",
+"A horrible day":"糟糕的一天","See him steal, sneak and wave a knife":"看它偷东西、蹑手蹑脚、挥舞刀子","Every feather":"所有羽毛","Honk.":"嘎。","Your bre\
+ad or your semicolons.":"交出面包，不然就交出分号。","I moved one of your brackets. Good luck.":"我挪动了你的一个括号。祝你好运。","It was like that wh\
+en I got here.":"我来的时候就这样了。","Peace was never an option in this meeting.":"这场会议从来没有和平这个选项。","This desk is mine now.":"这张桌子现在归我了。",
+"Oh. Right. Wings.":"啊。对。翅膀。","I can FLY?":"我会飞？！","Meant to do that.":"我是故意的。","Nearly forgot.":"差点忘了。","Who put that there?":"谁把那个放那\
+儿的？","I meant to do that.":"我本来就想这样。","That air was hard.":"那团空气很硬。","HONK. Move it.":"嘎。让开。","Nobody saw that.":"没人看见。","A \
+small whale. Everything you lose is probably in him":"一头小鲸鱼。你弄丢的东西大概都在它肚子里","the DeepSeek whale":"DeepSeek 的鲸鱼",DeepSeek:"DeepSeek","D\
+ocker's whale":"Docker 的鲸鱼",Shrimp:"虾","Bowl of krill":"一碗磷虾",Kelp:"海带",Sushi:"寿司","Ice cream":"冰淇淋",Seashell:"贝壳","Message in a bottle":"漂流瓶",
+"Toy boat":"玩具船","Rubber duck":"橡皮鸭",Starfish:"海星",Anchor:"锚",Umbrella:"雨伞","A clam":"蛤蜊","Just whale":"只有鲸鱼","Bow on his tail":"尾巴蝴蝶结",
+Snorkel:"潜水呼吸管","Tail scarf":"尾巴围巾","Bobble hat":"毛球帽",Monocle:"单片眼镜","Life ring":"救生圈","Flowers on his tail":"尾巴上的花","Pirate hat":"\
+海盗帽",Octopus:"章鱼","Viking helmet":"维京头盔","King of whales":"鲸鱼之王","Night of fireworks":"烟花之夜","Cupid, hit by his own arrow":"被自己的箭射中的丘比特",
+"Meadow with a bee":"有蜜蜂的草地","Painted egg":"彩蛋","Desert island":"荒岛","Toadstool with a snail":"毒蘑菇和蜗牛",Skeleton:"骷髅","New Year rocket":"新年火箭",
+"Three heart balloons":"三个爱心气球","Giant tulip":"巨型郁金香","Straw hat with a cocktail umbrella":"草帽和鸡尾酒伞","Autumn umbrella":"秋天的伞",Gingerbread:"\
+姜饼","Big green smasher":"绿色大块头","Yellow submarine":"黄色潜水艇",Orca:"虎鲸",Beluga:"白鲸",Narwhal:"独角鲸",Lagoon:"潟湖","Deep sea":"深海","There he b\
+lows":"喷水了","Belly flop":"肚皮入水","Sing something":"唱点什么","Face and tail":"脸和尾巴","Call him Ishmael":"叫它以实玛利","Somebody has been looking for \
+him for years":"有人找它找了好多年","So that is where it went":"原来跑这儿来了","He has eaten something large":"它吃了个大东西","Somebody lives in there":"里面\
+住着人","There is a light on":"有盏灯亮着","Oh no, not again":"哦不，又来了","He gets to think about life, briefly":"它有一小会儿可以思考人生","Free at la\
+st":"终于自由","One big jump, one small friend":"大大一跃，小小朋友","Over capacity":"超出容量","Too many people came at once":"一下子来了太多人","Too much\
+ air":"空气太多","He holds his breath for too long":"它憋气憋太久了","A song you cannot get rid of":"一首忘不掉的歌","It was everywhere in 2011":"2011 年到处都是它",
+"It was this big":"有这么大","He went fishing":"它去钓鱼了","The deepest voice":"最低沉的嗓音","A great evening at the opera":"歌剧院的盛大夜晚","Somebody an\
+swers":"有谁在回应","He sings every night, to nobody":"它每晚都唱，却没人在听","You would not like him hungry":"它饿的时候你不会喜欢它","Somebody took th\
+e last shrimp":"有人拿走了最后一只虾","It works on his back":"在它背上运行","Somebody needed a place to stack things":"有人需要地方堆东西","The long one":"\
+长的那根","He is waiting for one special piece":"它在等某一块特定的方块","Big in the city":"城里的巨兽","People run, and one helicopter comes":"人们在跑，直升机来了",
+"Somebody speaks whale":"有人会说鲸语","A small fish with a big accent":"一条口音很重的小鱼","He used to be a lamp":"它以前是盏灯","It happens right before the\
+ film":"电影开场前就会这样","One move":"只有一招","An old master taught him to stand on one leg. He has none":"一位老师傅教它单脚站立。它没有脚","The n\
+ight bus is late":"夜班车晚点了","It rains, and he is not waiting alone":"下着雨，它不是独自在等","One noodle for two":"两位共一根面","A dinner by candleligh\
+t, without the candle":"烛光晚餐，没有蜡烛","Walk without rhythm":"走路不踩节拍","Something moves under the sand":"沙子下面有东西在动","The call was for him":"\
+电话是找它的","Something up there waits for an answer":"上面有谁在等回音","The night whales fly":"鲸鱼飞翔的夜晚","It happens once a year, when nobody looks":"\
+一年一次，在没人看的时候","Every last bubble":"直到最后一个泡泡","Do not let one of them get away":"一个也别放过","Whale meets glass":"鲸鱼撞上玻璃",
+"The sea above the sea":"海上之海","It was colder than he thought":"比它想的更冷","A whale made of snow":"雪做的鲸鱼","Thar he blows":"它喷水了","See his fountai\
+n 25 times":"看它喷水 25 次","Only 40 million to go":"还差 4000 万","Give him 10 bowls of krill":"给它 10 碗磷虾","Pen pals":"笔友","Give him 5 bottles":"给它 5 个瓶子",
+"A whole pod":"一大群","Open 5 clams":"打开 5 个蛤蜊","A hat for every wave":"每道浪都有帽子","Bath time":"洗澡时间","Give him the duck, the boat and the ball":"\
+给它鸭子、小船和球","Not a flying fish":"不是飞鱼","Throw him into the glass and into space":"把它扔向玻璃和太空","What is in there?":"里面有什么？","Fi\
+nd out what he has swallowed":"弄清它吞了什么","Seven seas":"七大洋","It says: send shrimp.":"上面写着：请寄虾来。","I ate it. By accident.":"我把它吃了。不小心的。",
+"It is your own message. You wrote it on Tuesday.":"这是你自己的消息。你星期二写的。","Dear whale, please give the boat back.":"亲爱的鲸鱼，请把船还给我们。",
+"It is empty. That is also an answer.":"是空的。这也是一种答案。","I looked into it, deeply. It is deep.":"我深入研究过了。很深。","Finally.":"终于。","Ou\
+r take on Claude: a small block of clay, solid in every sense":"我们版本的 Claude：一小块黏土，怎么看都很结实","Claude, and on Clawd, the mascot of Claude Code":"\
+Claude 和 Claude Code 的吉祥物 Clawd",Anthropic:"Anthropic","Loaf of bread":"一条面包","Glass of water":"一杯水",Cheese:"奶酪",Waffle:"华夫饼","Hot soup":"热汤",
+"Lump of clay":"一团黏土","Small bricks":"小砖块",Dumbbell:"哑铃","Spirit level":"水平仪","Cup of tea":"一杯茶","Yo-yo":"溜溜球",Cactus:"仙人掌","Jar of notes":"\
+纸条罐","Crooked bowl":"歪歪的碗","Just clay":"只有黏土","Hard hat":"安全帽","Traffic cone":"交通锥","Chef hat":"厨师帽","Tungsten cube":"钨立方",Sunglasses:"\
+墨镜",Moustache:"小胡子",Medal:"奖牌","String of lights":"彩灯串","Two bouncing hearts":"两颗晃动的爱心","Nest with a robin":"有知更鸟的窝","Bitten chocolate\
+ bunny":"被咬过的巧克力兔","Dropped ice cream":"掉了的冰淇淋","Squirrel with an acorn":"抱橡果的松鼠","Dripping candle":"滴蜡的蜡烛","Two minutes to midnig\
+ht":"差两分午夜","Love letter":"情书","Window box":"花箱","Box of eggs":"鸡蛋盒",Sandcastle:"沙堡","Harvest crate":"丰收木箱","Haunted television":"闹鬼的电视",
+"Chimney with a visitor":"有客人的烟囱","Slice of toast":"一片吐司",Shopkeeper:"店主","Giant robot":"巨型机器人","Shield captain":"持盾队长",Clay:"黏土",Sandstone:"\
+砂岩",Moss:"苔藓",Berry:"浆果","Blue china":"青花瓷","Glowing coal":"烧红的炭","Drop like a brick":"像砖头一样掉下去","Dance sideways":"横着跳舞","Go and g\
+et glazed":"去上釉","Argue with Nimbo":"和 Nimbo 争论","Face and front":"脸和正面","Wonder number eight":"第八大奇迹","One stone was still missing at the top":"最顶上还差\
+一块石头","The steady hand":"手要稳","He only takes one. It is always the wrong one":"它只抽一块。总是抽错","One star, bad copper":"一星，铜太差","The oldest\
+ complaint in the world has reached him":"世界上最古老的投诉找上了它","Guarded for two thousand years":"守卫了两千年","He has a lot of cousins under a field":"它有\
+很多亲戚埋在一片田下","The claw has chosen":"爪子选中了","He looks up, and is full of hope":"它抬头望着，满怀希望","The crabs are gone":"螃蟹都走了","\
+Somebody has to keep the beach dancing":"总得有人让沙滩继续跳舞","His best friend floats away":"它最好的朋友漂走了","He has been on the island for too long":"它在\
+岛上待太久了","Four red shoes":"四只红鞋","Follow the road. He has the shoes for it":"沿着路走。它有合适的鞋","Just another one":"就再来一个","He did not \
+need any education":"它不需要教育","Good for one coin":"值一枚金币","He hangs around until somebody jumps":"它一直待着，直到有谁跳起来","The word on his for\
+ehead":"它额头上的字","An old story from Prague":"布拉格的一个老故事","Thinking since 1904":"从 1904 年思考到现在","He sits down and turns into art":"它一坐下就成了艺\
+术","You cannot touch this":"这个不能碰","The trousers came first":"裤子先到了","Forty-three quintillion ways":"四千三百二十五亿亿种","And only one of them is \
+right":"只有一种是对的","The cube is his friend":"魔方是它的朋友","Speedy thing goes in, speedy thing comes out":"进得快，出得也快","Two thousand years later":"\
+两千年以后","Dig carefully, he is asleep":"轻点挖，它在睡觉","Who pushed the first one?":"谁推了第一块？","It started a long way from here":"是从很远的地方开始的",
+"Harder than it looks":"比看起来难","In cartoons it always hits somebody":"动画片里它总会砸到谁","A thousand degrees":"一千度","He goes in dull and comes out shin\
+y":"进去灰扑扑，出来亮晶晶","The one with the screen":"带屏幕的那位","There is somebody he does not like to talk about":"有一位它不爱提起","A straight towe\
+r":"笔直的塔","Help him, with a steady finger":"用稳稳的手指帮帮它","Among friends":"朋友之间","Seen from very far away":"从很远处看","Bricks of snow":"雪砖",
+"A snowman with corners":"有棱有角的雪人","He never says no":"它从不说不","Tell him that two and two is five":"告诉它二加二等于五","Management of a very small \
+shop":"一家很小的店的店长","He sells one thing, and it is heavy":"它只卖一样东西，还很重","For one day he was a bridge":"有一天它当了桥","It is long, it \
+is orange, and it is often in the fog":"它很长，是橙色的，常常在雾里","Click, click":"咔嗒咔嗒","See him snap his pincers 25 times":"看它夹钳子 25 次","You \
+are what you eat":"吃什么像什么","Give him 5 lumps of clay":"给它 5 团黏土","Building permit":"施工许可","Give him small bricks 10 times":"给它小砖块 10 次","F\
+ree hugs":"免费拥抱","Give him the cactus 5 times":"给它仙人掌 5 次","A flat place for a hat":"正好放帽子的平地方","Flies like a brick":"飞得像砖头","Throw \
+him into the wall and into space":"把它扔向墙和太空","Museum piece":"博物馆藏品","Find the pyramid, the army, the thinker and the dig":"找到金字塔、军团、思想者和考古现场",
+"Every glaze":"所有釉色","It says: this side up.":"上面写着：此面朝上。","I kept this one. It is flat.":"这张我留着了。它很平。","Measure twice. Then ask s\
+omebody.":"量两次。然后问问别人。","A list of walls I like. It is long.":"我喜欢的墙的清单。很长。","Good corners. That is all it says.":"棱角不错。上面就写了这些。",
+"Dear Brick, please get off my foot.":"亲爱的 Brick，请从我脚上下来。","I do not float.":"我浮不起来。","Our take on ChatGPT: a small cloud with a screen for a fa\
+ce":"我们版本的 ChatGPT：一朵用屏幕当脸的小云","ChatGPT, and on the companion in the Codex app":"ChatGPT 和 Codex 应用里的宠物",OpenAI:"OpenAI",Battery:"电池",
+"Charging cable":"充电线","Big drop of water":"大水滴",Doughnut:"甜甜圈","A very small cloud":"很小的一朵云","Bottled lightning":"瓶装闪电","Game pad":"手柄","\
+Power bank":"充电宝",Pinwheel:"风车","Thirsty plant":"口渴的植物",Camera:"相机","Old chip":"旧芯片","Lost USB stick":"丢失的 U 盘","Just cloud":"只有云","Sate\
+llite dish":"卫星天线","Bright idea":"好点子","Wizard hat":"巫师帽","Certainly not a goblin":"绝对不是哥布林",Headset:"耳麦","Sticky notes":"便利贴","Lightnin\
+g earrings":"闪电耳环","Decorated antlers":"装饰鹿角","Hit by an arrow":"中了一箭","Weather frog":"天气青蛙","Three chicks":"三只小鸡","Flamingo on one leg":"单脚\
+站的火烈鸟","Sleepy owl":"瞌睡的猫头鹰","A very small ghost":"很小的幽灵","Paper lantern":"纸灯笼","Candy floss":"棉花糖","End of the rainbow":"彩虹的尽头",
+"Bush with hidden eggs":"藏着蛋的灌木","Scoop of ice cream":"一球冰淇淋","Autumn gale":"秋日狂风","All brain, no jar":"全是大脑，没有罐子","Father Christmas":"\
+圣诞老人","King of disco":"迪斯科之王","Still in the box":"还在盒子里","Hero of lightning":"闪电英雄",Sky:"天空","Fair weather":"晴天",Storm:"风暴",Dusk:"黄昏",
+Terminal:"终端","Make it rain":"下雨","One thunderclap":"打一声雷","Argue with Brick":"和 Brick 争论","It only wants to help":"它只是想帮忙","It looks like you are\
+ looking for a secret":"看起来你在找一个秘密","The oldest colour of trouble":"麻烦最古老的颜色","Have you tried turning him off and on again?":"试过关掉再打开吗？",
+"Get off the phone":"把电话挂掉","A song from before the internet was quiet":"网络还会吵的年代的一首歌","A very personal question":"一个很私人的问题","He h\
+as to prove that he is not one":"它得证明自己不是机器人","The calmest voice on board":"船上最平静的声音","There is a door he would rather not open":"有扇门它不想开",
+"He will be back":"它会回来的","It gets very hot at the end of the film":"电影结尾非常热","Somebody small needs a lift":"有个小家伙想搭车","Only the pure of hea\
+rt can ride him":"只有心地纯净的才能骑它","The management":"管理层","He gets a promotion, and a beard":"它升职了，还得了把胡子","A man, a kite and a key":"\
+一个人、一只风筝和一把钥匙","A bad day to be outside, a good day for science":"出门的坏日子，科学的好日子","Four minutes past ten":"十点零四分","Some\
+body needs exactly one bolt of lightning":"有人正好需要一道闪电","There goes the farm":"再见，农场","He turns round too fast":"它转身太快了","And tomorrow, mor\
+e of him":"明天还有它","It is right after the news":"就在新闻之后","The wind is from the east":"风从东边来","Somebody comes down with a bag and an umbrella":"有人带着包和\
+伞降下来","One of the flock":"羊群中的一只","Are they real, or do they run on batteries?":"它们是真的，还是装电池的？","What do you see in him?":"你看它像什么？",
+"Lie on the grass and look up":"躺在草地上往上看","What he runs on":"它靠什么运转","Look behind the screen":"看看屏幕后面","The smallest garden":"最小的花园",
+"Everybody played it on the bus":"大家都在公交车上玩过","That famous night":"那个著名的夜晚","The sky over a small town, in thick paint":"小镇上空的天，厚厚的颜料",
+"Exactly in the corner":"正中角落","Everybody has waited for this in front of a television":"大家都在电视前等过这一刻","The one with the corners":"有角落的那个",
+"You have won nothing":"你什么都没赢","Close them all, quickly":"快，全部关掉","Not a scratch":"毫发无伤","Higher than weather goes":"比天气还高","It comes out\
+ white":"它出来时白白的","An angel with no shoulders":"没有肩膀的天使","A hard question about a berry":"关于一种水果的难题","He can count. Letters are someth\
+ing else":"它会数数。字母是另一回事","A word he may not say":"一个它不能说的词","He was asked never to talk about them":"有人叫它永远别提它们","Bigger\
+ is a feeling":"更大是一种感觉","He has prepared a slide":"它准备了一页幻灯片","Chance of rain":"可能有雨","See him drizzle 25 times":"看它下毛毛雨 25 次",
+"Accept all":"全部接受","Give him 10 cookies":"给它 10 块饼干","Green fingers":"绿手指","Give him the plant 5 times":"给它植物 5 次","High score":"最高分","Give\
+ him the game pad 5 times":"给它手柄 5 次","Head in the clouds":"脑袋在云里","Cloud storage":"云存储","Born in the nineties":"九十年代出生","Find the paperclip, \
+the blue screen, the phone line and the snake":"找到回形针、蓝屏、电话线和贪吃蛇","Every kind of weather":"各种天气","It says: out of memory.":"上面写着：内存不足。",
+"Holiday pictures. None of them is mine.":"度假照片。没有一张是我的。",'A password. It is "password".':"一个密码。就是“密码”。","Final version 2, really \
+final.":"最终版 2，真的最终。","It is empty, but it feels backed up.":"是空的，但感觉有备份了。","One file: read me. I did.":"一个文件：读我。读完了。",
+"I made this.":"这是我做的。","No.":"不。","It was blinking.":"它在闪。","And now there are none.":"现在一个都不剩了。","WHO is small?":"谁小？","Wish recei\
+ved. I put it at the top of the queue.":"愿望已收到。我把它排到最前面。","Granted. Allow three to five eons for delivery.":"已实现。送达需要三到五个宙。",
+"Game over. 00288":"Game over. 00288","A five!":"击个掌！","He is teething.":"它在长牙。","Good wall.":"好墙。","He was up there too.":"它也在上面。","That one wa\
+s a copy. Yours is boring.":"那个是副本。你的很无聊。","Wrong flock.":"飞错了队。","You can keep it. I have hundreds.":"送你了。我有几百根。","Houston, h\
+onk.":"休斯顿，嘎。","Somebody ate my last shrimp.":"有人吃了我最后一只虾。","MOBY SMASH.":"MOBY 要砸。","It was me. I ate it.":"是我。我吃的。","It only\
+ wanted to hear the song.":"它只是想听那首歌。","Do not tell the goose.":"别告诉那只鹅。","# of #. The rest got away.":"#／#。其余的跑了。","Those were my b\
+est bubbles.":"那可是我最好的泡泡。","All of them. I am a little bit proud.":"全部。我有一点点骄傲。","There is glass here. There is always glass.":"这里有玻璃。总是有玻\
+璃。","It is just like the sea. But nobody has shrimp.":"这里和大海一模一样。只是没人有虾。","Left a bit. No, the other left.":"往左一点。不，另一个左。",
+"And I am the last stone.":"而我就是最后一块石头。","Nobody told me that it was taken.":"没人告诉我有人了。","Four thousand years, and he still pays no rent.":"\
+四千年了，它还是不交房租。","It is coming. Look happy.":"来了。大家笑一个。","Careful. I am not a prize. Not yet.":"小心。我不是奖品。暂时不是。",
+"It has chosen the floor.":"它选了地板。","He goes to a better place.":"它要去更好的地方了。","My turn.":"轮到我了。","I weigh more than the machine. Everybody\
+ is free.":"我比机器还重。大家自由了。","I weigh more than the machine.":"我比机器还重。","The music has stopped.":"音乐停了。","He has not noticed.":"它没发现\
+。","Fine. One more.":"好吧。再来一个。","Do not touch anything.":"什么都别碰。","Who was that?":"那是谁？","It was never anybody.":"从来就没有谁。","One \
+of them moved.":"有一个动了。","Click, and it falls. Stack them straight.":"点一下它就掉。要叠直。","# of #. I would not live in it.":"#／#。我可不住那儿。",
+"That is not a tower. That is gravel.":"那不是塔。那是碎石。","Good enough to live in.":"够住了。","Straight. I am moving in.":"很直。我搬进去了。","It leans\
+. People will come and take pictures.":"它歪了。人们会来拍照的。","He is not even here. That is so like him.":"它都不在这儿。真像它。","I was here first.":"我\
+先来的。","Same time?":"老时间？","This changes nothing.":"这什么也改变不了。","Hello, wall. You look well.":"你好，墙。你气色不错。","From up there you\
+ can see one thing that people built. It was me.":"从上面能看到一样人造的东西。就是我。","It got out.":"它跑了。","It bit me. New high score, though.":"它咬了我。不\
+过是新纪录。","I feel fast today.":"今天感觉自己很快。","Do not ask who does the work.":"别问是谁在干活。","Turned me off and on again. A classic.":"把我关掉又打开。\
+老办法。","And what do you want?":"那你想要什么？","Promoted.":"升职了。","I only clicked on one thing.":"我只是点了一个东西。","# of #. I have a new toolb\
+ar now.":"#／#。我现在多了条工具栏。","I have won eleven telephones.":"我赢了十一部手机。","All closed. You are my firewall.":"全关了。你是我的防火墙。",
+"The corner!":"角落！","He is offline. Typical.":"它离线了。真像它。","Nice corners.":"棱角不错。","Nice weather.":"天气不错。","That tickled.":"好痒。","W\
+e never speak of this.":"我们不谈这个。","My screen is fine. Nobody asked, but it is fine.":"我的屏幕很好。没人问，不过很好。","Up there I am just fog.":"在上面\
+我只是雾。","Why did the magma leave the volcano? It needed to vent.":"岩浆为什么离开火山？它需要发泄一下。","I would tell you a joke about sediment, but it \
+takes ages to settle.":"我想讲个沉积物的笑话，可它要很久才能沉淀下来。","What does a rock call its best friend? A boulder brother.":"石头管最好的朋友叫什么？铁石哥们。",
+"My favourite music? Rock. My second favourite? Slower rock.":"我最爱的音乐？摇滚。第二爱？慢摇滚。","I am not lazy. I am igneously resting.":"我不是懒。我是石化了。",
+"Typical.":"真像它。","I knew it.":"我就知道。","Again?":"又来？","Hm.":"嗯。","Oh.":"哦。","Hey!":"嘿！","Not me!":"不是我！","Ha!":"哈！","Ohhh!":"哇哦！",
+"Aha!":"啊哈！","Really?":"认真的？","Case closed.":"结案。","Need help?":"需要帮忙吗？","Sorry!":"对不起！","Oops!":"哎呀！","Oh no!":"哦不！","Good morn\
+ing…":"早上好…","Yum!":"好吃！","BOO!":"哇！","That is two coins.":"两枚金币。","I nearly had it. Since 1904.":"我差点就想出来了。从 1904 年到现在。",
+"The moon is a lamp.":"月亮是一盏灯。","You owe me ten coins.":"你欠我十枚金币。","You are always wrong.":"你总是错的。","Three.":"三。","Two.":"二。","Onl\
+y for the pure of heart.":"只有心地纯净的才行。","Four.":"四。","Five.":"五。","That one is a bin.":"那个是垃圾桶。","It has a hat.":"它有帽子。","It was \
+never three.":"从来就不是三。","Finally we agree.":"我们终于一致了。","I am a brick.":"我是砖头。","I am the weather.":"我是天气。","Was that the second on\
+e?":"那是第二下吗？","Missed again.":"又没中。","Missed.":"没中。","Got it!":"抓到了！","It was THIS big!":"有这——么大！","Me?!":"我？！","It was YOU!":"\
+是你！"}};var LANGS={zh:zh_default,ja:ja_default,es:es_default,fr:fr_default,de:de_default,ru:ru_default,pt:pt_default};function*readable(p){yield*[[p,"about"],[p,"inspiredBy"],[p.basedOn,"w\
 hat"],[p.basedOn,"owner"],[p.swim,"say"]];for(let k of["foods","things","wear","colours","acts"])for(let x of p[k]||[])yield[x,"name"];for(let x of p.secrets||[])yield*["name","hin\
 t"].map(k=>[x,k]);for(let x of p.achievements||[])yield*["name","how"].map(k=>[x,k]);for(let l of[p.slotNames,p.sayings,p.recalls?.lines,p.pane?.lines])if(l)for(let k of Object.keys(
 l))yield[l,k]}function createTongue(langs=LANGS){let id3="en",texts={},english=new WeakMap,line3=s=>{if(typeof s!="string")return s;if(Object.hasOwn(texts,s))return texts[s];let n=s.
