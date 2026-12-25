@@ -213,6 +213,7 @@ async function begin() {
     }, 120);
   };
   desktop.on('desk', d => {
+    life?.leaving(d);
     const { moved, fresh } = desk.take(d);
     if (!life) start();
     else {

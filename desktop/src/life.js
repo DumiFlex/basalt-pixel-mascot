@@ -222,6 +222,38 @@ export function createLife({ store, desk, own, say }) {
     return false;
   };
 
+  /* ---- a screen that a program had to itself ---- */
+  /* whoever was on it is with the others meanwhile, and goes back to where it was when the screen is free again */
+  const out = new Map(); // id of the mascot: { screen, x, since }
+  const on = p => desk.screenAt(p.x, p.y - 1)?.id;
+  /* before anybody has moved: d is what comes next */
+  function leaving(d) {
+    const still = new Set(d.screens.map(s => s.id));
+    for (const p of world()?.pets || []) {
+      const screen = on(p);
+      if (screen && !still.has(screen) && !out.has(p.id)) out.set(p.id, { screen, x: p.x, since: 0 });
+    }
+  }
+  const homing = setInterval(() => {
+    if (!out.size || !ready()) return;
+    const t = now();
+    for (const [id, o] of out) {
+      const p = store.pet(id),
+        free = desk.screens().some(s => s.id === o.screen);
+      if (!p || p.held) out.delete(id);
+      if (!free) o.since = 0;
+      if (!p || p.held || !free) continue;
+      o.since ||= t;
+      if (t - o.since < 800 || p.air || p.asleep || (p.busy && p.busy !== 'moment')) continue;
+      out.delete(id);
+      const [to] = world()
+        .surfaces()
+        .filter(s => s.place === 'floor' && desk.screenAt(clamp(o.x, s.x0, s.x1), s.y - 1)?.id === o.screen)
+        .sort((a, b) => Math.abs(clamp(o.x, a.x0, a.x1) - o.x) - Math.abs(clamp(o.x, b.x0, b.x1) - o.x));
+      if (to && on(p) !== o.screen) p.go(() => p.jump(to, o.x));
+    }
+  }, 200);
+
   /* ---- music ---- */
   function dance(asked) {
     const l = world().pets.filter(p => free(p) && p.has('party'));
@@ -276,6 +308,7 @@ export function createLife({ store, desk, own, say }) {
   return {
     play,
     ride,
+    leaving,
     opened(edges) {
       if (!ready() || !may('windows') || store.settings.wander === 'none' || now() - visited < MINUTE || !edges.length) return;
       visited = now();
@@ -322,6 +355,6 @@ export function createLife({ store, desk, own, say }) {
     get battery() {
       return !!battery && !(battery.charging && battery.chargingTime === 0 && battery.level === 1);
     },
-    stop: () => clearInterval(tick),
+    stop: () => (clearInterval(tick), clearInterval(homing)),
   };
 }

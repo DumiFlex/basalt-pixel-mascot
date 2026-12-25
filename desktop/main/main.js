@@ -46,6 +46,8 @@ function start() {
     cached = [],
     monitors = win.screens(),
     edges = [],
+    floors = [],
+    ceilings = [],
     count = 0,
     said = '',
     shown = null,
@@ -136,21 +138,30 @@ function start() {
       o = all(),
       map = survey({ windows: cached, screens: monitors, stayOff: x => staysOff(own, x), closed: own.closed, scale: s });
     edges = name(map.edges, edges, () => `w${++count}`);
+    /* a floor belongs to its screen and keeps its name while other screens come and go, so nobody is moved along with it */
+    const named = (l, was) =>
+      name(
+        l.map(f => ({ ...f, win: f.screen, all: [0, 0] })),
+        was,
+        () => `f${++count}`,
+      );
+    floors = named(map.floors, floors);
+    ceilings = named(map.ceilings, ceilings);
     place(map.free);
     if (shown && !map.free.length) return false; // only while the panel is open: they wait until there is room again
     const x = v => (v - o.x0) / s,
       y = v => (v - o.y0) / s,
       rect = r => ({ x0: x(r.x0), y0: y(r.y0), x1: x(r.x1), y1: y(r.y1) }),
-      line = l => ({ x0: x(l.x0), x1: x(l.x1), y: y(l.y) });
+      line = l => ({ key: l.key, x0: x(l.x0), x1: x(l.x1), y: y(l.y) });
     const desk = {
       w: (o.x1 - o.x0) / s,
       h: (o.y1 - o.y0) / s,
       at: shown ? [x(shown.x0), y(shown.y0)] : null,
       full: map.full,
       screens: map.free.map(m => ({ id: m.id, ...rect(m), work: rect(m.work) })),
-      floors: map.floors.map(line),
-      ceilings: map.ceilings.map(line),
-      edges: edges.map(e => ({ key: e.key, win: e.win, ...line(e), all: e.all.map(x) })),
+      floors: floors.map(line),
+      ceilings: ceilings.map(line),
+      edges: edges.map(e => ({ win: e.win, ...line(e), all: e.all.map(x) })),
     };
     const now = JSON.stringify(desk);
     if (now === said) return false;
