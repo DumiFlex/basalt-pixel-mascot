@@ -494,18 +494,15 @@
       stare: { 22: 'hm', 70: 'hm' },
       think: { 14: 'bubbles' },
       ponder: { 19: 'bubbles', 46: 'hm' },
-      pace: { 9: 'slap', 25: 'slap', 41: 'slap' },
       work: { 3: 'keys', 14: 'keys', 24: 'keys', 36: 'keys', 47: 'keys' },
       rush: { 3: 'keys', 12: 'keys', 24: 'keys', 36: 'keys', 47: 'keys' },
       scribe: { 3: 'scribble', 15: 'scribble', 32: 'scribble', 47: 'scribble' },
       read: { 18: 'page', 33: 'hm' },
       dig: { 18: 'clang', 34: 'clang', 46: 'clang', 59: 'clang', 78: 'clang' },
       sleep: { 27: 'snore', 50: 'bubbles', 75: 'snore' },
-      walk: { 8: 'step', 24: 'step', 40: 'step' },
       sneak: { 13: 'slide' },
       roof: { 22: 'hm', 70: 'hm' },
       peek: { 19: 'hm', 60: 'hm' },
-      carry: { 8: 'step', 24: 'step', 40: 'step' },
     },
   };
 }
