@@ -219,17 +219,6 @@ try {
   await page.run(() => pixelMascots.store.set({ shake: false }));
   check('no window shakes unless you want it', off.way === 0 && off.same, off);
   check('a heavy landing shakes the window, and it ends where it was', on.way >= 6 && on.same && on.on, on);
-  /* one that is snapped to a half of the screen stays snapped */
-  await tell('snap one');
-  await wait(1500);
-  const snapped = await tell('arranged one');
-  await page.run(() => pixelMascots.store.set({ shake: true }));
-  const half = await drop(true);
-  console.log('snapped window:', snapped, JSON.stringify(half), await tell('arranged one'));
-  await page.run(() => pixelMascots.store.set({ shake: false }));
-  await tell('normal one');
-  await tell(`at one ${one.x} ${one.y}`);
-  await wait(500);
 
   /* games */
   await climb('cobble', one.id);

@@ -14,8 +14,6 @@ public static class Win {
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint f);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t);
   [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
-  [DllImport("user32.dll")] public static extern bool IsWindowArranged(IntPtr h);
-  [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint f, IntPtr e);
   [StructLayout(LayoutKind.Sequential)] public struct Last { public uint size; public uint time; }
   [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref Last l);
   public static uint Idle() { var l = new Last { size = 8 }; GetLastInputInfo(ref l); return unchecked((uint)Environment.TickCount - l.time) / 1000; }
@@ -76,11 +74,6 @@ $timer.Add_Tick({
       'at' { [void][Win]::SetWindowPos($forms[$c[1]].Handle, [IntPtr]::Zero, [int]$c[2], [int]$c[3], 0, 0, 0x15) }
       'watch' { $script:watched = $true; $script:tops = @($forms[$c[1]].Top) }
       'watched' { $script:watched = $false; $m = $script:tops | Measure-Object -Minimum -Maximum; $out = "$($m.Maximum - $m.Minimum)" }
-      'snap' { # Windows and the left arrow, and Escape for the choice it offers next
-        [void][Win]::SetForegroundWindow($forms[$c[1]].Handle)
-        foreach ($k in @(@(0x5B, 0), @(0x25, 1), @(0x25, 3), @(0x5B, 2), @(0x1B, 0), @(0x1B, 2))) { [Win]::keybd_event($k[0], 0, $k[1], [IntPtr]::Zero) }
-      }
-      'arranged' { $out = "$([Win]::IsWindowArranged($forms[$c[1]].Handle))" }
       'corner' { $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $out = "$($b.X) $($b.Y)" }
       'picked' { # would a screenshot program offer the app's window? They leave out tool windows that take no keyboard
         $h = [Win]::FindWindow('Chrome_WidgetWin_1', 'Pixel Mascots')
