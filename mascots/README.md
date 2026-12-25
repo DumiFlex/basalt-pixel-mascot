@@ -23,7 +23,7 @@ npm test                          # is everything there, can every picture be dr
 node tools/check.js <id>          # jumps, pop-ins and clipping, per animation
 ```
 
-To see it move, serve the repository (`python -m http.server`) and open `tools/play.html`.
+To see it move, run `npm start` and open `/tools/play.html` there.
 
 ## The pack
 
