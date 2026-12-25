@@ -2,7 +2,7 @@
 
 An app of their own: they walk along the taskbar and the top edges of your windows, whatever program you use.
 
-<img src="images/windows.png" width="320" alt="The app's panel: Cobble as a Christmas pudding, and hats to try on">
+<img src="images/windows.gif" width="800" alt="A Windows desktop: Cobble rides on a window that moves, Rollo walks on another, Bruno jumps up from the taskbar and Gus flies onto a window">
 
 It is a first test version for Windows 10 and 11 and **not released yet**, so there is no download. You can build it yourself.
 
@@ -27,6 +27,8 @@ The installer is then in `desktop\dist`, named `Pixel-Mascots-Setup-` and the ve
 - **Settings › Programs** says for each program whether they may stand on its windows. DeepSeek Harness is left out from the start, because it can have mascots of its own.
 - **Settings › Desktop** has the screens they may use and whether they start with Windows.
 - When something fills the screen, a game or a film, they leave it and come back afterwards.
+
+<img src="images/windows.png" width="320" alt="The app's panel: Cobble as a Christmas pudding, and hats to try on">
 
 ## Update and remove
 
