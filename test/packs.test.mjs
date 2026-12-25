@@ -374,3 +374,23 @@ test('the bucket hangs from everybody who can carry it, and never goes into the 
       );
     }
 });
+
+test("no line of mortar gets lost while Brick breathes in his chimney's bricks", () => {
+  const p = packs.find(q => q.id === 'brick'),
+    lines = f => {
+      const px = p.draw('idle', f, { outfit: 'chimney', dir: 1 }),
+        rows = [];
+      for (let y = 0; y < p.H; y++) {
+        const n = px.slice(y * p.W, (y + 1) * p.W).filter(c => c === '#e3c3b4').length;
+        if (n > 9) rows.push(y);
+      }
+      return rows;
+    },
+    was = lines(0);
+  assert.ok(was.length > 3);
+  for (let f = 1; f < 48; f++) {
+    const now = lines(f);
+    assert.equal(now.length, was.length, `picture ${f}`);
+    now.forEach((y, i) => assert.ok(Math.abs(y - was[i]) < 2, `line ${i} of picture ${f}`));
+  }
+});

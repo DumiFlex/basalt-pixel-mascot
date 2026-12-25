@@ -3,6 +3,8 @@
 ## Unreleased
 
 - They follow what the chat does. Thinking, using a tool, writing: they change over within a second or two, where they used to finish a whole round first and missed most of it. Tool calls that are over in a blink are seen too, somebody looks up when you send something, and winces when a tool fails.
+- You hear them from the side they are on. If you don't like that, switch to the same sound in both ears: Settings, "Quiet and sound". The volume is there too, and under the loudspeaker at the top of the panel.
+- They are heard when they arrive, wherever sound is allowed from the start. Most browsers only allow it after your first click on the page.
 - Rest the pointer on something that lies around and it says what it is: its name, who brought it and what a click does. The same goes for snacks, coins and the ball.
 - Fixed: Gus, Moby, Brick and Nimbo walked on the spot while a chat was thinking. They really go up and down now.
 - Chats you are not in count as well. For each one that runs, one mascot works while the others are free, also on the page for a new chat. When it is done or needs you, they say which chat it is, and a click on that opens it.
@@ -19,6 +21,7 @@
 - Fixed: with everybody sent away, the small window closed at every click in the settings. It stays open now, so you can bring them back.
 - Fixed: buttons beside each other in the settings moved a little when you picked one.
 - Everything you can press in the small window shows it when you point at it, also what is chosen already, switches and links. The words sit in the middle of their buttons.
+- Fixed: the bricks of Brick's chimney costume jumped about whenever he breathed. They hold still now, and so do the patterns of his and Nimbo's other costumes.
 
 ## 1.2.1
 

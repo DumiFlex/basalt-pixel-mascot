@@ -1,10 +1,10 @@
 /* The panel in the desktop app: a card at the right of the window, with a stage and the mascot on it, and under it care,
    outfits, finds and settings. It is the "Stage" look of the DSH plugin (plugin/src), out of what OpenCode draws.
 
-   createPanel({ ui, shelf, ask, onChange })
+   createPanel({ ui, shelf, ask, onChange, quick, menu })
      open, toggle(tab, pet), render({ dark, window })
-     quick({ dark })                  a few buttons, for the sidebar
-     button({ dark }), card({ dark }) and the same for a window without one: what opens them, and a small card with them
+     quick({ dark })                  a few buttons, for the menu in the title bar
+     button({ dark })                 what opens that menu
      actor(), wants(), hear(answer)   what goes over to the server with a beat, and what came back (wire.js) */
 const PAD = 16,
   STAGE = 184, // how high the stage is, in px
@@ -32,10 +32,9 @@ const NAMES = {
   quiet: { off: 'Off', calm: 'Sit still', peek: 'Only peek', hidden: 'Hide' },
 };
 
-export function createPanel({ ui, shelf, ask, onChange, quick }) {
+export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
   let across = 440; // how wide it is, in px
   let open = false,
-    little = false, // the small card is there
     sliding = null, // the volume, from when it is being dragged until it has come back from the server
     dragged = false,
     menu = null,
@@ -100,7 +99,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
   };
   /* One of them in a place where somebody else, or another outfit, may have been before: that one stays until the new one is
      here, so the place is never empty */
-  const portrait = (where, name, w, h) => {
+  const portrait = (where, name, w, h, sit = 1) => {
     let n = name,
       size = null;
     if (has(name)) {
@@ -113,7 +112,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
     return ui.box(
       { w, h, shrink: false },
       l.map(([image, [a, b], opacity]) =>
-        ui.image({ key: `${image}`, image, w: a, h: b, fit: 'fill', opacity, pin: { left: (w - a) / 2, top: h - b } }),
+        ui.image({ key: `${image}`, image, w: a, h: b, fit: 'fill', opacity, pin: { left: (w - a) / 2, top: (h - b) * sit } }),
       ),
     );
   };
@@ -125,6 +124,22 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
     return image != null
       ? ui.image({ image, w: w * k, h: h * k, fit: 'fill', label: text, ...more })
       : say(text, { weight: 'bold', ...more });
+  };
+  /* words that change where they are: the ones before stay until these are here */
+  const named = (where, text, k, colour, edge = '-') => {
+    const name = `text ${colour} ${edge} ${text}`;
+    if (!has(name)) return pixels(text, k, colour, edge);
+    const [w, h] = sizes.get(name).map(v => v * k),
+      n = `${Math.ceil(k * 2)}:${name}`;
+    if (!shelf.has(n)) missing.add(n);
+    return ui.box(
+      { w, h, shrink: false, label: text },
+      shelf
+        .show(where, n, [w, h])
+        .map(([image, [a, b], opacity]) =>
+          ui.image({ key: `${image}`, image, w: a, h: b, fit: 'fill', opacity, pin: { left: 0, top: 0 } }),
+        ),
+    );
   };
   const heading = text => pixels(text, 1.5, dark ? '#f2f2f2' : '#1c1c1c');
   const coin = () => {
@@ -151,7 +166,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
           ? { fill: 'accent', hover: 'accent-hover' }
           : variant === 'on'
             ? { fill: 'text-strong', hover: 'text-base' }
-            : variant === 'link'
+            : variant === 'link' || variant === 'bare'
               ? { hover: 'surface-hover' }
               : { fill: 'surface-1', hover: 'surface-3', press: 'surface-press' }),
         onPress: run,
@@ -216,12 +231,19 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
     ]);
   const looksOf = x => `wear ${x.id} ${x.looks[0]} ${x.looks[1]}`;
   /* a small picture for a button, drawn out of boxes, so it is as square as the rest */
+  const PAW = ['..##.##..', '..##.##..', '##.....##', '##.###.##', '..#####..', '.#######.', '.#######.', '..##.##..'];
   const ICON = {
     close: ['#.....#', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '#.....#'],
     sound: ['...#...', '..##..#', '####.#.', '####.#.', '####.#.', '..##..#', '...#...'],
     mute: ['...#...', '..##...', '####.#.', '####..#', '####.#.', '..##...', '...#...'],
     moon: ['..###..', '.##....', '##.....', '##.....', '##....#', '.#####.', '..###..'],
   };
+  const dots = (lines, fill, at = 0) =>
+    lines.flatMap((l, y) =>
+      [...l]
+        .map((c, x) => c === '#' && ui.box({ key: `${x} ${y}`, pin: { left: at + x * 2, top: at + y * 2 }, w: 2, h: 2, fill }))
+        .filter(Boolean),
+    );
   const icon = (key, name, label, run) =>
     ui.box(
       {
@@ -237,14 +259,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
         cursor: 'pointer',
         onPress: run,
       },
-      ICON[name].flatMap((l, y) =>
-        [...l]
-          .map(
-            (c, x) =>
-              c === '#' && ui.box({ key: `${x} ${y}`, pin: { left: 9 + x * 2, top: 9 + y * 2 }, w: 2, h: 2, fill: '#ffffff' }),
-          )
-          .filter(Boolean),
-      ),
+      dots(ICON[name], '#ffffff', 9),
     );
 
   /* ---- the stage ---- */
@@ -293,9 +308,9 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
         { key: 'plate', pin: { left: PAD, top: 12 }, gap: 5 },
         p
           ? [
-              pixels(p.name, 2, '#ffffff', INK),
+              named('name', p.name, 2, '#ffffff', INK),
               ui.box({ w: 108, h: 8, fill: `${INK}99` }, [ui.box({ w: Math.round(108 * (p.part || 0)), h: 6, fill: '#ffc04d' })]),
-              p.level && pixels(`Level ${p.level}`, 1.25, '#ffffff', INK),
+              p.level && named('level', `Level ${p.level}`, 1.25, '#ffffff', INK),
             ].filter(Boolean)
           : [pixels('Who moves in first?', 2, '#ffffff', INK)],
       ),
@@ -471,7 +486,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
         ),
       ]),
       col([
-        heading(`With ${p.name}`),
+        named('with', `With ${p.name}`, 1.5, dark ? '#f2f2f2' : '#1c1c1c'),
         row(
           [
             press('fetch', 'Bring me something', () => show(null, 'fetch', p.id)),
@@ -769,10 +784,10 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
           tick('hunger', 'Get peckish now and then'),
           tick('unlocked', 'Open everything now'),
           ui.row({ key: 'quick', justify: 'between', align: 'center', w: 'full', h: 28 }, [
-            say('Quick buttons'),
+            say('Button in the title bar'),
             ui.switch({
               checked: quick.get(),
-              label: 'Quick buttons',
+              label: 'Button in the title bar',
               onChange: () => (quick.set(!quick.get()), onChange()),
             }),
           ]),
@@ -834,7 +849,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
     },
     toggle(tab, pet) {
       open = tab ? true : !open;
-      if (open) little = false;
+      if (open) tray.close();
       see.trying = null;
       if (tab) Object.assign(see, { tab: TABS.includes(tab) ? tab : 'care', pet: pet || see.pet, page: 0 });
       onChange();
@@ -867,7 +882,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
       }
       if (x.open) this.toggle(x.open[1], x.open[0]);
     },
-    /* who the menu is about while only the sidebar shows something of it */
+    /* who the menu in the title bar is about */
     get who() {
       return see.pet || menu?.pets[0]?.id || '';
     },
@@ -879,7 +894,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
       const has = q.foods.filter(f => !f.price && f.left),
         best = [...has].sort((a, b) => b.left - a.left).slice(0, 4),
         next = menu.pets[(menu.pets.indexOf(q) + 1) % menu.pets.length],
-        fill = 'surface-2', // the sidebar has the colour buttons have elsewhere
+        fill = 'surface-2',
         low = { h: 28, px: 10, fill };
       return ui.col({ key: 'mascot care', w: 'full', px: 8, py: 10, gap: 8 }, [
         ui.row({ w: 'full', align: 'center', gap: 6 }, [
@@ -893,7 +908,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
           best.length
             ? has
                 .filter(f => best.includes(f))
-                .map(f =>
+                .map((f, i) =>
                   press(`feed-${f.id}`, `Feed ${q.name}: ${f.name}, ${f.left} left`, () => ask('feed', q.id, f.id), {
                     h: 32,
                     px: 8,
@@ -901,7 +916,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
                     help: f.name,
                     helpSide: 'top',
                     children: [
-                      pic(`thing ${q.id} ${f.id}`, 22, 22, 0, 'center'),
+                      portrait(`snack ${i}`, `thing ${q.id} ${f.id}`, 22, 22, 0.5),
                       say(`×${f.left}`, { size: 12, lineHeight: 16 }),
                     ],
                   }),
@@ -914,44 +929,18 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
         ]),
       ]);
     },
-    get small() {
-      return little && !open;
-    },
     button(at) {
       dark = at.dark;
-      const q = menu?.pets.find(x => x.foods);
-      if (q) ready();
-      return (
-        q &&
-        press('mascot button', `Look after ${q.name}`, () => ((little = open || !little), (open = false), onChange()), {
-          w: 32,
-          h: 28,
-          px: 0,
-          help: 'Snacks and tricks',
-          fill: little && !open ? 'surface-2' : undefined,
-          children: [portrait('button', looksOf(q), 26, 24)],
-        })
-      );
-    },
-    card(at) {
-      return ui.col(
-        {
-          key: 'mascot card',
-          role: 'dialog',
-          label: 'Snacks and tricks',
-          pin: { right: 12, top: 44 },
-          w: 288,
-          px: 4,
-          py: 2,
-          fill: 'bg-base',
-          border: 'border-base',
-          radius: 6,
-          shadow: 'overlay',
-          onPress: () => {},
-          cursor: 'default',
-        },
-        [this.quick(at)].filter(Boolean),
-      );
+      ready();
+      /* A paw that is always the same: with the tabs in the sidebar the app draws its title bar once and then keeps it */
+      return press('mascot-button', 'Look after the mascots', () => (open && ((open = false), onChange()), tray.toggle()), {
+        w: 32,
+        h: 28,
+        px: 0,
+        help: 'Snacks and tricks',
+        variant: 'bare',
+        children: [ui.box({ w: 18, h: 16, shrink: false }, dots(PAW, 'text-base'))],
+      });
     },
     render(at) {
       dark = at.dark;
@@ -961,12 +950,10 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
       ready();
       const trying = tryingOf(),
         body = !menu ? [dim('One moment')] : !p ? first() : p.foods ? { care, looks, finds, settings }[see.tab]() : [];
-      return ui.col(
+      const card = ui.col(
         {
-          key: 'mascot panel',
           role: 'dialog',
           label: 'Pixel mascots',
-          pin: { right: 12, top: 52 },
           w: across,
           h: Math.min(760, at.window.h - 64),
           fill: 'bg-base',
@@ -986,6 +973,10 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
           ]),
           ...(trying ? [offer(trying)] : []),
         ],
+      );
+      return ui.frame(
+        { key: 'mascot panel', pin: { right: 12, top: 52 }, keys: ['Escape'], onKey: () => ((open = false), look({})) },
+        [card],
       );
     },
   };

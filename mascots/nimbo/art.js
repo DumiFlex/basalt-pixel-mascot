@@ -324,7 +324,10 @@ const inFront = (P, i) => { const [x, y] = hand9(P, i), w = CLAY ? 17 : 21; if (
    tone is 0 in the shade, 1 flat, 2 in the light */
 const repaint = (d, s, P, SKIN, fn) => {
   const [a, b, c, e, tx, ty] = M, q = a * e - b * c, [w, h, t] = shape(P);
-  for (let i = 0; i < s.length; i++) if (s[i]) { const n = SKIN.indexOf(d[i]); if (n < 0) continue; const X = UX(i % W - OX) - tx, Y = UY((i / W | 0) - OY) - ty, u = (e * X - c * Y) / q, v = (a * Y - b * X) / q, k = (LOW + P.by - v), y = LOW - k / h, x = CX + (u + k * t - CX) / w, r = fn(x, y, n); if (r) d[i] = Array.isArray(r) ? r[n] : r; }
+  /* Upright, his patterns move with him by whole pixels, the upper half with his top and the lower half with his feet. Stretched
+     along with every breath, a line one pixel thin would come and go */
+  const firm = !turned(), step = n => Math.round(n * SC) / SC, up = step(P.by + (LOW - TOPY) * (1 - h)), low = step(P.by), waist = (TOPY + LOW) / 2;
+  for (let i = 0; i < s.length; i++) if (s[i]) { const n = SKIN.indexOf(d[i]); if (n < 0) continue; const X = UX(i % W - OX) - tx, Y = UY((i / W | 0) - OY) - ty, u = (e * X - c * Y) / q, v = (a * Y - b * X) / q, k = (LOW + P.by - v), y0 = LOW - k / h, y = firm ? v - (y0 < waist ? up : low) : y0, x = firm && Math.abs(w - 1) < .05 ? u + step(k * t) : CX + (u + k * t - CX) / w, r = fn(x, y, n); if (r) d[i] = Array.isArray(r) ? r[n] : r; }
 };
 /* a shopkeeper's blue blazer, white shirt and red tie; k: how far it is on, from the bottom up */
 const SLEEVE = ['#1c2a5c', '#2f438c', '#5a70c0'];
