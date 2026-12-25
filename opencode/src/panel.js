@@ -791,7 +791,6 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
               onChange: () => (quick.set(!quick.get()), onChange()),
             }),
           ]),
-          dim('With the tabs in the sidebar, it changes when you open another chat.'),
         ],
         { gap: 4 },
       ),
