@@ -447,6 +447,12 @@ export class Sounds {
     if (v === this.tune) this.tune = null;
     this.fade(v, 0.12);
   }
+  /* Asked on every picture: when quiet mode begins or you go to another tab, what is sounding stops too */
+  obey() {
+    const was = this.silent;
+    this.silent = !this.on || !!this.world.calm(true) || document.hidden;
+    if (this.silent && was === false) this.hush();
+  }
   /* a scene was cut short, and what it sounded like goes with it */
   cut(scene) {
     for (const v of this.voices) if (v.scene === scene) this.leave(v, 0.2);
@@ -837,7 +843,7 @@ export class Sounds {
     this.soon = setTimeout(() => {
       const pet = one(this.world.pets.filter(p => p.pack.sounds)),
         pack = pet?.pack || this.world.packs.find(p => p.sounds);
-      if (!this.on || !pack) return;
+      if (!this.on || !pack || this.world.calm(true)) return;
       this.hush();
       this.play(pack, pack.sounds.hello, pet ? this.side(pet) : 0); // from where it is, so you hear what stereo is
     }, 150);

@@ -142,7 +142,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
     clear: async () => null, // a choir and a band need more than one voice at a time
     settle() {},
     hush() {
-      if (tune) sounds.push(null);
+      if (tune || !this.on) sounds.push(null); // switched off, so also what is short stops
       tune = null;
     },
     end() {
