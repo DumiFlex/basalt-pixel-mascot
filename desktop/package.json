@@ -26,33 +26,14 @@
   "build": {
     "appId": "io.github.dumiflex.pixel-mascots",
     "npmRebuild": false,
-    "files": [
-      "main/**",
-      "page/**",
-      "icons/**",
-      "package.json"
-    ],
-    "asarUnpack": [
-      "**/*.node"
-    ],
-    "electronLanguages": [
-      "en-US"
-    ],
+    "files": ["main/**", "page/**", "icons/**", "package.json"],
+    "asarUnpack": ["**/*.node"],
+    "electronLanguages": ["en-US"],
     "win": {
       "icon": "icons/app.ico",
       "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "x64"
-          ]
-        }
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "zip", "arch": ["x64"] }
       ],
       "artifactName": "Pixel-Mascots-${version}-${arch}.${ext}"
     },
