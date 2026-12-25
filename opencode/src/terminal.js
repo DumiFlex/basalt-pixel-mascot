@@ -276,6 +276,10 @@ export default Plugin.define({
     const lay = (box, from = 0) => {
       const l = player.hits().filter(q => (q.x + q.w) / grain()[0] > from),
         [w, h] = grain();
+      /* moving them makes OpenCode draw everything again, even to where they are */
+      const now = `${l.map(q => [q.x, q.y, q.w, q.h, q.dots].map(v => (v > 0 ? Math.round(v) : v)))} ${page.x} ${page.y} ${box.x} ${box.y} ${[w, h]} ${look()}`;
+      if (box.laid === now) return;
+      box.laid = now;
       l.forEach((q, i) => {
         const g = box.grips[i] || grip(box),
           written = q.dots && look() !== 'pictures',
