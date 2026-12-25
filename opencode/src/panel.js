@@ -42,6 +42,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
     sliding = null, // the volume, from when it is being dragged until it has come back from the server
     dragged = false,
     menu = null,
+    about = null, // which version this is
     onStage = null,
     wear = null, // what the one on the stage has on
     none = new Set(), // pictures there are none of
@@ -957,6 +958,21 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
           press('reset', t('resetDo'), () => ask('reset')),
         ),
         field('again', t('sAgain'), t('againHelp'), again()),
+        ...(about
+          ? [
+              field(
+                'version',
+                'Version',
+                '',
+                dim(
+                  `${about.version}${about.at ? ` from ${about.at}` : ''}. ` +
+                    (about.newer
+                      ? 'A newer one is there: restart OpenCode to use it.'
+                      : 'This is the newest one on this computer.'),
+                ),
+              ),
+            ]
+          : []),
         field(
           'credits',
           t('sCredits'),
@@ -1045,6 +1061,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
     hear(x) {
       if (x.fresh) none.clear();
       if (x.menu) menu = x.menu;
+      if (x.about) about = x.about;
       if (x.menu && !dragged) sliding = null;
       if (x.menu && !pulled?.held) pulled = null;
       if (x.actor) onStage = x.actor;
