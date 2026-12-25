@@ -231,10 +231,14 @@ export function createLife({ store, desk, own, say }) {
     const still = new Set(d.screens.map(s => s.id));
     for (const p of world()?.pets || []) {
       const screen = on(p);
-      if (screen && !still.has(screen) && !out.has(p.id)) out.set(p.id, { screen, x: p.x, since: 0, fresh: true });
+      if (!screen || still.has(screen)) continue;
+      /* still waiting to go home when the next screen goes: home stays where it was */
+      if (!out.has(p.id)) out.set(p.id, { screen, x: p.x, since: 0 });
+      out.get(p.id).fresh = true;
     }
   }
-  /* and right after it: they come to the nearest free spots of the screen that is left, beside each other */
+  /* and right after it: they come to the nearest free spots of the screen that is left, beside each other. Is that their own,
+     then to where they were */
   function arrive() {
     const w = world();
     for (const [id, o] of out) {
@@ -243,16 +247,18 @@ export function createLife({ store, desk, own, say }) {
       o.fresh = false;
       w.measured = undefined; // the floors are other ones now
       if (p.held || (!p.air && w.surface(p.on))) continue;
-      const s = w.surface('floor', p.x);
+      const x = desk.screens().some(s => s.id === o.screen) ? o.x : p.x,
+        s = w.surface('floor', x);
       if (!s) continue;
       Object.assign(p, { on: s.key, stood: '', side: 0, sink: 0, air: false, heading: '', y: s.y });
-      p.x = p.room(p.x);
+      p.x = p.room(clamp(x, ...p.range(s)));
       p.go(() => p.back());
       p.root.animate({ opacity: [0, 1] }, 350);
     }
   }
+  /* also while you type, and when they hold still: it is where they belong */
   const homing = setInterval(() => {
-    if (!out.size || !ready()) return;
+    if (!out.size || !world() || world().gone || world().mode() !== 'off') return;
     const t = now();
     for (const [id, o] of out) {
       const p = store.pet(id),

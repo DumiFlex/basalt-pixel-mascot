@@ -195,7 +195,10 @@ async function begin() {
   setInterval(touch, 100); // somebody walked under a pointer that stands still
   desktop.on('pointer', p => {
     at = p;
-    dispatchEvent(new PointerEvent('pointermove', { clientX: p.x, clientY: p.y, pointerType: 'mouse', isPrimary: true }));
+    /* on what it is over, so that things say what they are */
+    (document.elementFromPoint(p.x, p.y) || document.documentElement).dispatchEvent(
+      new PointerEvent('pointermove', { clientX: p.x, clientY: p.y, pointerType: 'mouse', isPrimary: true, bubbles: true }),
+    );
     touch();
   });
 

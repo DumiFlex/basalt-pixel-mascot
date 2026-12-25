@@ -27,4 +27,4 @@ jobs:
       - if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: |
           git fetch -q --depth=1 origin main
-          node tools/release.mjs --check FETCH_HEAD
+          node tools/stamp.mjs --check FETCH_HEAD

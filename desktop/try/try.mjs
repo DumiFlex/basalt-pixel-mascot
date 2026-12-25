@@ -111,6 +111,19 @@ try {
   await tell('up');
   await wait(400);
   check('a click beside him goes to the window', (await ask()).clicks === was.clicks + 1, [was.clicks, (await ask()).clicks]);
+  /* something lying beside him says what it is, with the pointer resting on it */
+  const coin = await page.run(() => {
+    const p = pixelMascots.store.pet('cobble'),
+      t = (window.coin = p.world.things.coin(p, p.x + 90)),
+      r = t.el.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2].map(v => Math.round(v * devicePixelRatio));
+  });
+  await tell(`mouse ${coin.join(' ')}`);
+  await wait(1200);
+  const tag = await page.run(() => document.querySelector('.pxm-tag')?.textContent);
+  await shot('6a-coin');
+  await page.run(() => window.coin.live && pixelMascots.store.world.things.lift(window.coin));
+  check('a coin says what it is when the pointer rests on it', /coin/i.test(tag || ''), [coin, tag]);
   /* carried over to the other window */
   await tell(`mouse ${Math.round(px.x * px.dpr)} ${Math.round(px.y * px.dpr)}`);
   await wait(500);
