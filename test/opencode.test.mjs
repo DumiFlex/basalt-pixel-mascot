@@ -9,6 +9,7 @@ import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from '../o
 import { feedAll } from '../opencode/src/menu.js';
 import { png } from '../opencode/src/png.js';
 import { createSignals } from '../opencode/src/signals.js';
+import { sign, straight, turned } from '../opencode/src/view.js';
 
 const root = new URL('../opencode/', import.meta.url),
   read = f => readFileSync(new URL(f, root), 'utf8');
@@ -230,6 +231,32 @@ test('the three dots are in the middle of their button', () => {
       assert.equal(px[(y - j) * w + i], v, `${size}: the same above and below`);
     }
   }
+});
+test('they glide in steps smaller than a drawn pixel', () => {
+  const sheet = createSheet({ straight, turned, ink: () => RED }),
+    e = { width: 2, height: 1, px: Uint32Array.from([RED, BLUE]) };
+  e.whole = e.px;
+  const at = (x, steps) => {
+    sheet.clear(4, 1, [2, 4], steps);
+    sheet.scene([{ kind: 'picture', e, m: [1, 0, 0, 1, x, 1], w: 2, h: 1, o: 1 }], true);
+    const { px, w, rows } = sheet.painted;
+    return [px.findIndex(Boolean) % w, px.filter(v => v === RED).length, rows];
+  };
+  assert.deepEqual(at(1, 3), [3, 9, [3, 6]], 'three by three on the screen');
+  assert.deepEqual(at(4 / 3, 3), [4, 9, [3, 6]], 'one third further');
+  assert.deepEqual(at(4 / 3, 1), [1, 1, [1, 2]], 'and in whole ones where there is nothing finer');
+  const scene = x => [{ kind: 'picture', e, m: [1, 0, 0, 1, x, 1], w: 2, h: 1, o: 1 }];
+  assert.equal(sign(scene(1), 3), sign(scene(1.1), 3), 'nothing to be seen');
+  assert.notEqual(sign(scene(1), 3), sign(scene(4 / 3), 3));
+  const was = sign(scene(1), 3);
+  e.px = e.whole = Uint32Array.from([BLUE, RED]);
+  assert.notEqual(sign(scene(1), 3), was, 'another picture');
+});
+test('nobody stands at the edge of the window', () => {
+  const page = { x: 0, y: 1, w: 120, h: 29 },
+    ground = createGround({ size: () => [2, 4], page: () => page, edge: 5 });
+  assert.deepEqual(ground.element(() => ({ x: 2, y: 22, w: 90, h: 3 })).pad, [6, 0]);
+  assert.equal(ground.element(() => null).pad, null);
 });
 test('in the sidebar they stand on what comes next', () => {
   const host = { y: 40, height: 1 },

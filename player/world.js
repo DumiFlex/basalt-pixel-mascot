@@ -245,7 +245,20 @@ export class World {
       add = (place, key, x0, x1, y, { hang, high, of, apart } = {}, e = null) => {
         const all = e && of?.(e),
           part = all ? { key, x0: all.x0 - b.left, x1: all.x1 - b.left, y } : { key, x0, x1, y };
-        out.push({ place, key, x0, x1, y, hang: !!hang, high: !!high, cut: !!all, apart: !!apart, el: e, parts: [part] });
+        out.push({
+          place,
+          key,
+          x0,
+          x1,
+          y,
+          hang: !!hang,
+          high: !!high,
+          cut: !!all,
+          apart: !!apart,
+          el: e,
+          pad: e?.pad,
+          parts: [part],
+        });
       };
     for (const p of this.places)
       for (const e of p.elements?.() || []) {

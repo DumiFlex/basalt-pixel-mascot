@@ -5,10 +5,22 @@ const MOST = 700,
 /* these few don't come back to the same picture after a round */
 const WANDERS = { cobble: ['marshmallow'], moby: ['shower', 'ponder', 'rush', 'proud', 'sulk', 'shaken'] };
 
-/* Everybody draws, and then waits for as long as that took, times two, times how many they are: so the drawing takes half of
-   the time at most, and nobody is left out. Meanwhile they keep the picture they had, and still walk on. With `every` 2 only
-   every second frame is drawn, which also finds more of them in the drawer. */
-export const thrift = { every: 1, together: 1 };
+/* Drawing takes half of the time at most: what isn't used is saved up, for a moment. While there is some left, everybody
+   draws as they please, only not all in the same turn (`spent`, set back to 0 with each). When there is none, everybody waits
+   after drawing for as long as that took, times two, times how many they are, so nobody is left out. Meanwhile they keep the
+   picture they had, and still walk on. With `every` 2 only every second frame is drawn, which also finds more of them in the
+   drawer. */
+export const thrift = { every: 1, together: 1, spent: 0 };
+const TURN = 8, // ms
+  SAVED = 250;
+let purse = SAVED,
+  counted = performance.now();
+const left = () => {
+  const t = performance.now();
+  purse = Math.min(SAVED, purse + (t - counted) / 2);
+  counted = t;
+  return purse;
+};
 export function reuse(pack) {
   let had = null, // the newest picture, and of which animation
     next = 0;
@@ -21,11 +33,14 @@ export function reuse(pack) {
     [pack.states?.idle?.[0], 24],
     [pack.hang?.states?.idle?.[0], 24],
   ]);
-  const waits = (id, o) => runs(o) && had?.id === id && performance.now() < next;
+  const waits = (id, o) => runs(o) && had?.id === id && (thrift.spent > TURN || (left() <= 0 && performance.now() < next));
   const make = (id, f, o) => {
     const t0 = performance.now(),
       px = draw(id, f, o),
       t1 = performance.now();
+    left();
+    purse -= t1 - t0;
+    thrift.spent += t1 - t0;
     if (runs(o)) next = t1 + (t1 - t0) * (2 * thrift.together - 1);
     return px;
   };

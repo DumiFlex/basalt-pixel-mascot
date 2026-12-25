@@ -62,6 +62,23 @@ export function scene(t) {
   return out;
 }
 
+/* What tells one such scene from another without painting it. steps: how finely things are placed */
+const known = new WeakMap();
+let count = 0;
+const name = e => {
+  if (e.px !== e.whole) return ++count; // still being painted on
+  if (!known.has(e.px)) known.set(e.px, ++count);
+  return known.get(e.px);
+};
+export const sign = (list, steps = 1) =>
+  list
+    .map(q => {
+      const m = q.m || [1, 0, 0, 1, q.x, q.y],
+        [x, y] = [Math.round(m[4] * steps), Math.round(m[5] * steps)];
+      return `${q.kind} ${q.e ? name(q.e) : ''} ${x} ${y} ${m.slice(0, 4).map(v => v.toFixed(3))} ${q.cut?.map(Math.round) || ''} ${q.w || 0} ${q.h || 0} ${q.size || ''} ${(q.o ?? 1).toFixed(2)} ${q.color || ''} ${q.lines || q.text || ''}`;
+    })
+    .join('|');
+
 export const straight = m => Math.abs(m[1]) < 1e-3 && Math.abs(m[2]) < 1e-3;
 /* A picture that is turned is painted anew, straight, in dots of the size it has anyway: turned pixel art as in an old game */
 export function turned(e, m) {
