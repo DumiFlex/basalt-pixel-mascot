@@ -1,5 +1,7 @@
 # The mascots in DeepSeek Harness
 
+**English** · [中文](../zh/guides/deepseek-harness.md) · [日本語](../ja/guides/deepseek-harness.md) · [Español](../es/guides/deepseek-harness.md) · [Français](../fr/guides/deepseek-harness.md) · [Deutsch](../de/guides/deepseek-harness.md) · [Русский](../ru/guides/deepseek-harness.md) · [Português](../pt/guides/deepseek-harness.md)
+
 They stand on the message box, show what your chats are doing, bring you things, eat, grow and play. This is the place where they can do the most.
 
 <img src="images/deepseek-harness.gif" width="800" alt="Moby on the message box of DeepSeek Harness: he drops onto it when a question is sent, blows a fountain while the answer is written and sings when it is done">

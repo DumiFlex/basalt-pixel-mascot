@@ -2,6 +2,8 @@
 
 # Pixel mascots
 
+**English** · [中文](docs/zh/README.md) · [日本語](docs/ja/README.md) · [Español](docs/es/README.md) · [Français](docs/fr/README.md) · [Deutsch](docs/de/README.md) · [Русский](docs/ru/README.md) · [Português](docs/pt/README.md)
+
 Small living mascots, drawn in code. No images, no libraries. They live in the tools you work with:
 
 <p>
