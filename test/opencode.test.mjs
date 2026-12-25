@@ -413,6 +413,17 @@ test('a mascot gets on without waiting for its next picture', () => {
   assert.deepEqual(look(2, [900, 40, 30, 30]), [[1, [100, 50, 20, 20]]], 'nobody walks that far in one go');
 });
 
+test('new clothes whose size nobody knows yet leave the old picture where it is', () => {
+  const { shelf, file, look } = app();
+  shelf.take(file(1));
+  for (let i = 0; i < 10; i++) look(1, [20, 20]);
+  assert.deepEqual(look('santa', null), [[1, [20, 20]]]);
+  shelf.take(file('2:santa'));
+  let seen;
+  for (let i = 0; i < 10; i++) seen = look('2:santa', [30, 30]);
+  assert.deepEqual(seen, [[2, [30, 30]]]);
+});
+
 test('between two beats they are seen on the way', () => {
   let t = 1000;
   const glide = createGlide(() => t);
