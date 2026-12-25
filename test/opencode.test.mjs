@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { beat } from '../opencode/server.mjs';
 import { createSheet, quarters } from '../opencode/src/blocks.js';
-import { held, stamp } from '../opencode/src/cut.js';
+import { filled, held, stamp } from '../opencode/src/cut.js';
+import { createGround, messagesOf, pageOf, sidebarOf } from '../opencode/src/ground.js';
 import { png } from '../opencode/src/png.js';
 import { createSignals } from '../opencode/src/signals.js';
 
@@ -153,6 +154,64 @@ test('every window has mascots of its own', async () => {
     await new Promise(r => setTimeout(r, 30));
   }
   assert.notEqual(seen.one, seen.two);
+});
+test('letters built out of blocks are known', () => {
+  const quarters = c => [filled(c, 0.2, 0.2), filled(c, 0.8, 0.2), filled(c, 0.2, 0.8), filled(c, 0.8, 0.8)].map(Number).join('');
+  const all = {
+    '█': '1111',
+    '▀': '1100',
+    '▄': '0011',
+    '▌': '1010',
+    '▐': '0101',
+    '▖': '0010',
+    '▘': '1000',
+    '▚': '1001',
+    '▟': '0111',
+  };
+  for (const [c, is] of Object.entries(all)) assert.equal(quarters(c.codePointAt(0)), is, c);
+  assert.equal(filled('a'.codePointAt(0), 0, 0), null);
+});
+test('no picture goes across the edge of the sidebar', () => {
+  const px = new Uint32Array(8 * 2).fill(1);
+  assert.deepEqual(held({ w: 8, h: 2, px }, 1, [1, 1], 0, 5), [
+    [0, 0, 5, 2],
+    [5, 0, 3, 2],
+  ]);
+  assert.deepEqual(held({ w: 8, h: 2, px }, 1, [1, 1]), [[0, 0, 8, 2]]);
+});
+test('the places in the terminal are found in what OpenCode draws', () => {
+  const box = (at, o = {}, ...kids) => {
+    const [x, y, width, height] = at,
+      b = { x, y, width, height, visible: true, getChildren: () => kids, ...o };
+    if (o.grey) b.backgroundColor = { toInts: () => [20, 20, 20, 255] };
+    for (const k of kids) k.parent = b;
+    return b;
+  };
+  const host = box([2, 37, 114, 1]),
+    foot = box([120, 42, 38, 1]),
+    asked = box([2, 2, 114, 3], { grey: true }),
+    list = box(
+      [2, 1, 114, 35],
+      { overflow: 'hidden' },
+      box([2, 2, 114, 40], {}, box([2, 2, 114, 3], { id: 'msg_1' }, asked), box([2, 6, 114, 3], { id: 'msg_2' })),
+    ),
+    bar = box([118, 1, 42, 43], { grey: true }, foot);
+  box(
+    [0, 0, 160, 44],
+    { grey: true },
+    box([0, 0, 160, 1]),
+    box([0, 1, 160, 43], {}, box([0, 1, 118, 43], {}, list, box([2, 37, 114, 6], {}, host)), bar),
+  );
+  assert.deepEqual(pageOf(host, 160, 44), { x: 0, y: 1, w: 160, h: 43 });
+  assert.equal(messagesOf(host).list, list);
+  assert.deepEqual(messagesOf(host).cards, [asked], 'an answer has no edge to stand on');
+  assert.equal(sidebarOf(foot), bar);
+  const page = { x: 0, y: 1, w: 160, h: 43 },
+    ground = createGround({ size: () => [3, 5], page: () => page });
+  assert.equal(ground.of(asked), ground.of(asked), 'the same one every time');
+  assert.equal(ground.of(asked).getBoundingClientRect().top, 5);
+  asked.y = 12;
+  assert.equal(ground.of(asked).getBoundingClientRect().top, 55, 'it scrolled');
 });
 test('who is here is always listed in the same order', async () => {
   const list = async pets => {

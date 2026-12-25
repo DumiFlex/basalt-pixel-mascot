@@ -25,6 +25,12 @@ const PAGES = [
     surprises: { never: 'Never', rarely: 'Rarely', sometimes: 'Sometimes', often: 'Often' },
     quiet: { off: 'Off', calm: 'Sit still', peek: 'Only peek', hidden: 'Hide' },
   },
+  PLACES = [
+    ['box', 'Message box'],
+    ['sidebar', 'Sidebar'],
+    ['chat', 'Messages (those who fly, or where you put them)'],
+    ['ceiling', 'Under the tabs (those who can hang)'],
+  ],
   BLOCKS = [
     ['auto', 'Automatic'],
     ['fine', 'Fine blocks'],
@@ -437,6 +443,23 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
                 : 'They look the same in every font.',
             { dim: true },
           ),
+        ),
+        col(
+          [
+            say('Where they may go'),
+            ...PLACES.map(([id, name]) =>
+              press(
+                `at-${id}`,
+                `${v.places.includes(id) ? '[x]' : '[ ]'} ${name}`,
+                () => {
+                  const l = v.places.includes(id) ? v.places.filter(x => x !== id) : [...v.places, id];
+                  if (l.length) set('places', l); // they need one
+                },
+                { plain: true },
+              ),
+            ),
+          ],
+          { marginBottom: 1 },
         ),
         pick('wander', 'How much they wander'),
         pick('side', 'Home side'),

@@ -4,6 +4,7 @@ Seven small mascots that live on OpenCode's message box, in the desktop app and 
 
 <p><img src="docs/app.png" width="800" alt="The desktop app: four mascots on the message box, and the panel with Cobble on his stage"></p>
 <p><img src="docs/terminal.png" width="800" alt="The terminal: four mascots on the message box after an answer"></p>
+<p><img src="docs/terminal-places.png" width="800" alt="The terminal: Gus on a message, Rollo hanging under the tabs, Cobble in the sidebar and Bruno on the message box"></p>
 <p><img src="docs/terminal-panel.png" width="800" alt="The terminal: the panel with Cobble on his stage, portraits, snacks and things to do"></p>
 
 ## Install
@@ -26,6 +27,7 @@ It needs OpenCode 2.6 or newer. The desktop app asks once whether to enable the 
 
 ## In the terminal
 
+- They walk on the message box and in the sidebar. Rollo can hang under the tabs, and Gus flies up to your messages; the others stay there when you put them there. Settings › Where they may go turns places off. In the desktop app they have the message box, because OpenCode doesn't tell a plugin there where anything else is.
 - Where the terminal can show pictures, they are pictures: every pixel, small and sharp, and the panel looks like the one of the app. That takes Kitty's or Sixel graphics, which Kitty, Ghostty, WezTerm, foot and Windows Terminal (1.22 or newer) have, for example.
 - Anywhere else, and inside tmux, they are drawn with block characters, so any terminal with 24-bit colour will do. Settings › Drawn as has finer ones, if your font knows them (Cascadia Code does since 2404.23).
 - Small is the usual size. Large is twice as big, for a large window.
