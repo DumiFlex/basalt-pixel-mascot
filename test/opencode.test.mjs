@@ -8,7 +8,9 @@ import { filled, held, stamp } from '../opencode/src/cut.js';
 import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from '../opencode/src/ground.js';
 import { feedAll } from '../opencode/src/menu.js';
 import { png } from '../opencode/src/png.js';
+import { createShelf } from '../opencode/src/shelf.js';
 import { createSignals } from '../opencode/src/signals.js';
+import { createSlots } from '../opencode/src/slots.js';
 import { sign, straight, turned } from '../opencode/src/view.js';
 
 const root = new URL('../opencode/', import.meta.url),
@@ -324,4 +326,68 @@ test('what OpenCode wants of the files', () => {
   /* the app's interpreter has neither */
   assert.doesNotMatch(read('gui/init.js'), /\bglobalThis\b|\bperformance\b/);
   assert.match(read('gui/plugin.toml'), new RegExp(`^version = "${pack.version}"$`, 'm'));
+});
+
+/* An app whose pictures are decoded after a while, and drawn only a while after that */
+const app = () => {
+  Uint8Array.fromBase64 ||= s => new Uint8Array(Buffer.from(s, 'base64')); // the app has it, an older Node hasn't
+  let t = 1000,
+    ids = 0;
+  const loaded = new Map(),
+    painted = new Map(),
+    shelf = createShelf(
+      {
+        FromEncoded: () => (loaded.set(++ids, t + 20), ids),
+        State: id => ({ status: t >= loaded.get(id) ? 'loaded' : 'loading' }),
+        Release: id => (loaded.delete(id), painted.delete(id)),
+      },
+      () => t,
+    );
+  const file = n => ({ [n]: [10, 10, 'AAAA'] });
+  /* draws picture n and gives what is really seen of it, as [id, place] */
+  const look = (n, place) => {
+    t += 28;
+    return shelf.show('gus', n, place).flatMap(([id, at, opacity]) => {
+      if (!painted.has(id) && t >= loaded.get(id)) painted.set(id, t + 38);
+      return opacity === 1 && t >= painted.get(id) ? [[id, at]] : [];
+    });
+  };
+  return { shelf, file, look };
+};
+
+test('a mascot never blinks away while its next picture is on the way', () => {
+  const { shelf, file, look } = app(),
+    seen = [];
+  for (let i = 0; i < 90; i++) {
+    const n = 1 + Math.floor(i / 2); // quicker than a picture gets there
+    shelf.take(file(n));
+    seen.push(look(n, [n]));
+  }
+  const first = seen.findIndex(l => l.length);
+  assert.ok(first > 0 && first < 8, `the first after ${first}`);
+  for (const l of seen.slice(first)) assert.equal(l.length, 1);
+  assert.ok(new Set(seen.flat().map(l => l[0])).size > 30, 'and it still moves');
+  /* each lies where it belongs, also when somebody else is next */
+  for (const [id, [n]] of seen.flat()) assert.equal(id, n);
+});
+
+test('a place of the app is gone only when it misses something new', () => {
+  let t = 0;
+  const slots = createSlots(() => t);
+  slots.drew('box');
+  t = 60000;
+  slots.all();
+  assert.ok(slots.has('box'), "nothing new, so it needn't be drawn");
+  slots.news();
+  t += 900;
+  assert.ok(slots.has('box'), 'the window is hidden, so nothing is drawn');
+  slots.all();
+  slots.drew('box');
+  slots.news();
+  t += 200;
+  slots.all();
+  assert.ok(slots.has('box'));
+  t += 300;
+  slots.all();
+  assert.ok(!slots.has('box'), 'the window is drawn again and again without it');
 });

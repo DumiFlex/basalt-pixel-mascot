@@ -42,7 +42,6 @@ export function createPlay({ kept = {}, options = {} } = {}) {
     sent = 0;
   const turnedOnes = new Map(),
     named = new Set(); // the pictures of the panel that went over
-  let onStage = null; // the one on the panel's stage
   const file = (px, w, k, flip) => [w * k, (px.length / w) * k, png(px, w, k, flip).toString('base64')];
   const send = (px, w, k, flip) => {
     out.pictures ||= {};
@@ -69,7 +68,6 @@ export function createPlay({ kept = {}, options = {} } = {}) {
     turnedOnes.clear();
     sent = 0;
     lastThings = lastHits = lastMenu = '';
-    onStage = null;
     named.clear();
     voices.clear();
   };
@@ -278,8 +276,8 @@ export function createPlay({ kept = {}, options = {} } = {}) {
           actor.set(x.panel);
           const a = actor.step(t);
           if (a) {
-            if (onStage?.px !== a.px) onStage = { px: a.px, n: send(a.px, a.pack.W, large(3), false) };
-            out.actor = [onStage.n, a.pack.W, a.pack.H, a.pack.feet.x, a.pack.feet.y];
+            const n = numberOf({ px: a.px, whole: a.px, width: a.pack.W }, large(3), false);
+            out.actor = [n, a.pack.W, a.pack.H, a.pack.feet.x, a.pack.feet.y];
           }
         }
         const t0 = performance.now();

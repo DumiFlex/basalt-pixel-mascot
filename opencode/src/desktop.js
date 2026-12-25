@@ -5,6 +5,7 @@
    they walk along the bottom of the window. */
 import { createSignals } from './signals.js';
 import { createShelf } from './shelf.js';
+import { createSlots } from './slots.js';
 import { createPanel } from './panel.js';
 
 const plugin = require('@opencode/plugin'),
@@ -14,6 +15,7 @@ const ID = 'pixel-mascots',
   DPR = 2, // so many pixels for each point, so pictures are sharp on every screen
   SIDE = 248, // how wide the sidebar is, which nobody says either
   BEAT = 0.028, // seconds from one look at them to the next
+  LOOK = 500, // ms after which all is drawn again though nothing is new, to see what places there are
   REST = 0.07; // and while nothing moves, or somebody else has the screen
 
 module.exports = plugin.defineWindow(ctx => {
@@ -25,6 +27,7 @@ module.exports = plugin.defineWindow(ctx => {
     App = service('App'),
     Store = service('Store');
   const changed = ctx.CreateSignal(),
+    slots = createSlots(),
     shelf = createShelf(service('Images')),
     kept = { save: Store.Value('save', null), settings: Store.Value('settings', null) },
     greeted = Store.Value('greeted', false),
@@ -36,13 +39,17 @@ module.exports = plugin.defineWindow(ctx => {
     hits = [],
     box = { w: 0, h: TALL }, // where they are
     window = { w: 1200, h: 800 },
-    seen = 0, // when the message box was last drawn
-    beside = 0, // the sidebar
-    over = 0, // and what lies over everything
+    drawnAt = 0, // when there was something new to draw
     wide = {}, // how wide it is, as the pointer found it
     draft = false,
     held = null, // what the pointer has hold of
     dark = true;
+
+  const draw = () => {
+    slots.news();
+    drawnAt = Date.now();
+    changed.Fire();
+  };
 
   /* ---- what OpenCode is doing ---- */
   let moments = [];
@@ -75,7 +82,7 @@ module.exports = plugin.defineWindow(ctx => {
       ui,
       shelf,
       ask: (...a) => asks.push(a),
-      onChange: () => changed.Fire(),
+      onChange: draw,
       quick: { get: () => quick.Get() !== false, set: v => quick.Set(v) },
     });
 
@@ -84,9 +91,9 @@ module.exports = plugin.defineWindow(ctx => {
     fresh = true,
     lively = 0, // looks until it may go slower
     told = '';
-  const onBox = () => Date.now() - seen < 400;
+  const onBox = () => slots.has('box');
   /* without a message box they walk along the bottom of the window, but not over the buttons in the sidebar */
-  const aside = () => (over - beside < 300 && window.w > 3 * SIDE ? SIDE : 0);
+  const aside = () => (slots.has('side') && window.w > 3 * SIDE ? SIDE : 0);
   const size = () => {
     const h = Math.min(TALL, window.h * 0.6);
     /* as high as on the box, or they would fall down with a yelp whenever another page opens */
@@ -131,7 +138,7 @@ module.exports = plugin.defineWindow(ctx => {
       fresh = true;
       if (!x) {
         things = hits = [];
-        changed.Fire();
+        draw();
         await task.wait(3); // the server's part isn't there, or not yet
       }
       return;
@@ -157,7 +164,8 @@ module.exports = plugin.defineWindow(ctx => {
     const moved = box.w !== to.w || box.h !== to.h;
     box = to;
     panel.hear(x);
-    if (x.things || x.hits || moved || x.menu || x.named || x.actor || x.open) changed.Fire();
+    if (x.things || x.hits || moved || x.menu || x.named || x.actor || x.open || shelf.waits() || Date.now() - drawnAt > LOOK)
+      draw();
     shelf.tidy();
   };
   task.spawn(async () => {
@@ -183,14 +191,15 @@ module.exports = plugin.defineWindow(ctx => {
     const [kind, ...v] = q;
     if (kind === 'p') {
       const [n, id, ...place] = v,
-        it = shelf.show(n, id, place);
-      if (!it) return null;
-      const [image, [left, top, w, h, opacity, cut]] = it;
-      return cut
-        ? ui.box({ pin: { left: left + cut[0], top: top + cut[1] }, w: cut[2] - cut[0], h: cut[3] - cut[1], clip: true }, [
-            ui.image({ image, w, h, fit: 'fill', opacity, pin: { left: -cut[0], top: -cut[1] } }),
-          ])
-        : ui.image({ image, w, h, fit: 'fill', opacity, pin: { left, top } });
+        l = shelf.show(n, id, place).map(([image, [left, top, w, h, opacity, cut], seen]) => {
+          const look = { image, w, h, fit: 'fill', opacity: opacity * seen };
+          return cut
+            ? ui.box({ pin: { left: left + cut[0], top: top + cut[1] }, w: cut[2] - cut[0], h: cut[3] - cut[1], clip: true }, [
+                ui.image({ ...look, pin: { left: -cut[0], top: -cut[1] } }),
+              ])
+            : ui.image({ ...look, pin: { left, top } });
+        });
+      return l.length > 1 ? ui.box({ w: 0, h: 0, pin: { left: 0, top: 0 } }, l) : l[0];
     }
     if (kind === 'b') return ui.box({ pin: { left: v[0], top: v[1] }, w: v[2], h: v[3], fill: v[4], opacity: v[5] });
     if (kind === 's')
@@ -271,7 +280,7 @@ module.exports = plugin.defineWindow(ctx => {
     render: (view, p) => {
       changed.Version();
       dark = view.dark;
-      over = Date.now();
+      slots.all();
       window = { w: p.width || window.w, h: p.height || window.h };
       const l = [];
       if (!onBox() && box.w === window.w - aside())
@@ -287,7 +296,7 @@ module.exports = plugin.defineWindow(ctx => {
     render: (view, p) => {
       changed.Version();
       draft = !!p.draft;
-      seen = Date.now();
+      slots.drew('box');
       /* the slot keeps a little distance to the box */
       const gap = draft ? 12 : 4;
       return ui.row({ w: 'full', h: 0, mb: -8, justify: 'center' }, [
@@ -315,7 +324,7 @@ module.exports = plugin.defineWindow(ctx => {
     at: 'sidebar.footer',
     render: view => {
       changed.Version();
-      beside = Date.now();
+      slots.drew('side');
       return quick.Get() === false ? null : panel.quick({ dark: view.dark });
     },
   });

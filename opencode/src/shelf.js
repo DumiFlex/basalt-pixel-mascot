@@ -1,11 +1,16 @@
 /* The pictures of the app. They come from the server as PNGs, each with a name or a number, and the app decodes them on the
    side. Only so many stay decoded; one that is needed again is decoded again. */
-const ROOM = 48e6; // bytes of decoded pictures at most
-export function createShelf(Images) {
+const ROOM = 48e6, // bytes of decoded pictures at most
+  LINE = 6, // pictures on their way at most
+  WARM = 45, // ms until a picture is on the screen after it was asked for the first time
+  COLD = 2000, // and after so long without it that starts anew
+  CLEAR = 0.01; // so clear that nobody sees it, and still it is painted
+export function createShelf(Images, now = Date.now) {
   const files = new Map(), // name -> [w, h, png as text], w and h in pixels
     there = new Map(), // name -> { id, size, ready }, the one that was shown last at the end
-    last = new Map(); // who -> [name, what else] it showed last
-  let used = 0;
+    lines = new Map(); // who -> the picture it shows and those on their way, as [name, place, whether it was seen]
+  let used = 0,
+    waiting = false; // a picture is about to take over
   const drop = name => {
     const p = there.get(name);
     if (!p) return;
@@ -21,12 +26,21 @@ export function createShelf(Images) {
       if (!file) return null;
       const id = Images.FromEncoded(Uint8Array.fromBase64(file[2]));
       if (id == null) return null;
-      p = { id, size: file[0] * file[1] * 4, ready: false };
+      p = { id, size: file[0] * file[1] * 4, ready: false, from: 0, at: 0, times: 0 };
       used += p.size;
     }
     there.set(name, p);
-    p.ready ||= Images.State(p.id).status === 'loaded';
+    /* the app may put a picture away and decode it anew, so ask every time */
+    p.ready = Images.State(p.id).status === 'loaded';
     return p;
+  };
+  /* A picture that is decoded still isn't there when it is drawn for the first time: the app leaves it out for a frame. So it
+     is drawn where nobody sees it before it counts */
+  const warm = p => {
+    const t = now();
+    if (!p.ready || t - p.at > COLD) Object.assign(p, { from: t, times: 0 });
+    p.at = t;
+    return p.ready && ++p.times > 2 && t - p.from >= WARM;
   };
   return {
     take(l) {
@@ -38,17 +52,35 @@ export function createShelf(Images) {
       const p = get(name);
       return p?.ready ? p.id : null;
     },
-    /* who shows picture n now, at that place: gives [image, place]. While n is being decoded, the one before stays where it was */
+    /* Who shows picture n now, at that place: gives what to draw, as [image, place, opacity]. While n is on its way, the one
+       before stays where it was, and n lies over it, unseen. When the next one is wanted before n is there, both are on their
+       way, so quick ones follow each other just as quickly */
     show(who, n, place) {
       n = String(n);
-      const p = get(n);
-      if (p?.ready) {
-        last.set(who, [n, place]);
-        return [p.id, place];
-      }
-      const old = last.get(who),
-        q = old && get(old[0]);
-      return q?.ready ? [q.id, old[1]] : null;
+      const l = lines.get(who) || [];
+      lines.set(who, l);
+      if (l.at(-1)?.[0] === n) l.at(-1)[1] = place;
+      else l.push([n, place]);
+      if (l.length > LINE) l.splice(1, l.length - LINE);
+      const seen = l.map(q => get(q[0]));
+      let i = l.length - 1;
+      const done = seen.map(p => !!p && warm(p));
+      while (i > 0 && !done[i]) i--;
+      l.splice(0, i);
+      if (done[i]) l[0][2] = true; // it was on the screen
+      if (l.length > 1 || !done[i]) waiting = true;
+      return l
+        .map(([, at, shown], j) => {
+          const p = seen[i + j];
+          return p && [p.id, at, j === 0 && shown && p.ready ? 1 : CLEAR];
+        })
+        .filter(Boolean);
+    },
+    /* whether to draw again although nothing else is new */
+    waits() {
+      const is = waiting;
+      waiting = false;
+      return is;
     },
     tidy() {
       for (const name of [...there.keys()]) {
@@ -60,7 +92,7 @@ export function createShelf(Images) {
     forget: () => files.clear(),
     clear() {
       files.clear();
-      last.clear();
+      lines.clear();
       for (const name of [...there.keys()]) drop(name);
     },
   };

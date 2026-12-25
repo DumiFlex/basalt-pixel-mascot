@@ -2278,23 +2278,23 @@ c&255,c>>8&255,c>>16&255]))),chunk("tRNS",Buffer.from(list.map(c=>c>>>24)))]:[],
 1,22),b.writeUInt32LE(22050,24),b.writeUInt32LE(22050*2,28),b.writeUInt16LE(2,32),b.writeUInt16LE(16,34),b.write("data",36),b.writeUInt32LE(n*2,40);for(let i=0;i<n;i++)b.writeInt16LE(
 Math.round(Math.max(-1,Math.min(1,(x[2*i]+x[2*i+1])/2))*32767),44+i*2);return b}var all=[require("./pack-cobble.cjs"),require("./pack-rollo.cjs"),require("./pack-bruno.cjs"),require("./pack-gus.cjs"),require("./pack-moby.cjs"),require("./pack-brick.cjs"),require("./pack-nimbo.cjs")],
 packs=all.map(({pack:p,clock})=>(clock(setTimeout),p.colours||=[],p.achievements=achievementsFor(p),p.badge=(a,got)=>badge(p.id,a,got),p));var TUNE3=2.4,MOST=3e3,packs2=packs.map(reuse);function createPlay({kept:kept2={},options={}}={}){let dpr=2,still=!1,lastThings="",lastHits="",lastMenu="",menuAt=0,keptAt=0,saved=null,
-ids2=Date.now(),sounds=[],out={},half=v=>Math.round(v*dpr)/dpr,known5=new WeakMap,sent=0,turnedOnes=new Map,named2=new Set,onStage=null,file=(px,w,k,flip)=>[w*k,px.length/w*k,png(px,
-w,k,flip).toString("base64")],send=(px,w,k,flip)=>(out.pictures||={},out.pictures[++ids2]=file(px,w,k,flip),sent++,ids2),large=v=>Math.max(1,Math.min(8,Math.round(v*dpr))),numberOf=(e,k,flip)=>{
-let way=`${k} ${flip}`,l;return e.whole===e.px?(l=known5.get(e.px),l||known5.set(e.px,l={})):((e.sent?.known!==known5||e.sent.turn!==e.turn)&&(e.sent={known:known5,turn:e.turn,l:{}}),
-l=e.sent.l),l[way]||=send(e.px,e.width,k,flip)},forget=()=>{known5=new WeakMap,turnedOnes.clear(),sent=0,lastThings=lastHits=lastMenu="",onStage=null,named2.clear(),voices.clear()},
-voices=new Set,tune2=null,lengths=new Map,sound=(pack,name2,volume,asked)=>{let k=`${pack.id} ${name2}`,t=performance.now();if(!lengths.has(k)){let make=recipe(pack,name2);lengths.
-set(k,make?make(KIT):null)}let x=lengths.get(k);if(!x||volume<.02)return 0;let long=x.length/44100;return tune2&&t<tune2.until&&!asked?0:(long>TUNE3?tune2={until:t+long*1e3}:asked&&
-(tune2=null),sounds.push({k,volume:Math.min(1,Math.round(volume*100)/100)}),long)};Object.defineProperty(Sounds.prototype,"on",{configurable:!0,get(){return!stage2.arriving&&this.world.
-settings.sound&&this.world.settings.volume>0}}),Object.defineProperty(Sounds.prototype,"may",{configurable:!0,get:()=>!0}),Object.assign(Sounds.prototype,{samples:()=>null,prepare(){},
-wake:()=>null,clear:async()=>null,settle(){},hush(){tune2&&sounds.push(null),tune2=null},end(){this.hush()},close(){this.hush()},score(name2,{loud=.7,asked}={}){let none={stop(){},
-slow(){}};if(!this.on||this.quiet({answers:asked})||!sound({id:""},name2,loud*gainOf(this.world.settings.volume),!0))return none;let mine=tune2||={until:performance.now()+1e3};return{
-slow(){},stop:()=>tune2===mine&&this.hush()}},play(pack,name2,side,{loud=1,ease:ease3=1,pet}={}){return sound(pack,name2,loud*ease3*gainOf(this.world.settings.volume),!!pet?.answers)}});
-let stage2=createStage({packs:packs2,key:"opencode-pixel-mascots",kept:kept2,letters:{w:7,h:17,most:30},density:dpr,still:()=>still,places:[{id:"box"},{id:"floor"}],defaults:{sound:!0,
-size:"medium"},onKeep:(kind,v)=>{saved={...saved,[kind]:JSON.parse(v)},menuAt=0},onOpen(){},onPanel:(id,tab)=>(out.open=[id,tab||"care"],!0),...options}),things=list=>{let l=[];for(let q of list){
-let o=Math.round(q.o*50)/50;if(q.kind==="picture"){let{e,m}=q;if(straight(m)){let W2=half(Math.abs(m[0])*e.width),H3=half(Math.abs(m[3])*e.height),flip=m[0]<0,sx=W2/q.w,sy=H3/q.h;if(!W2||
-!H3)continue;let c=q.cut;l.push(["p",e.n,numberOf(e,large(W2/e.width),flip),half(flip?m[4]-W2:m[4]),half(m[3]<0?m[5]-H3:m[5]),W2,H3,o,...c?[[flip?W2-c[2]*sx:c[0]*sx,c[1]*sy,flip?W2-
-c[0]*sx:c[2]*sx,c[3]*sy].map(half)]:[]])}else{let k=`${numberOf(e,1,!1)} ${m.slice(0,4).map(v=>v.toFixed(1))}`,p=turnedOnes.get(k);if(!p){if(p=turned(e,m),!p)continue;p={w:p.w,h:p.
-h,cell:p.cell,dx:p.x-m[4],dy:p.y-m[5],n:send(p.px,p.w,large(p.cell),!1)},turnedOnes.set(k,p)}l.push(["p",e.n,p.n,half(m[4]+p.dx),half(m[5]+p.dy),half(p.w*p.cell),half(p.h*p.cell),o])}}else if(q.
+ids2=Date.now(),sounds=[],out={},half=v=>Math.round(v*dpr)/dpr,known5=new WeakMap,sent=0,turnedOnes=new Map,named2=new Set,file=(px,w,k,flip)=>[w*k,px.length/w*k,png(px,w,k,flip).toString(
+"base64")],send=(px,w,k,flip)=>(out.pictures||={},out.pictures[++ids2]=file(px,w,k,flip),sent++,ids2),large=v=>Math.max(1,Math.min(8,Math.round(v*dpr))),numberOf=(e,k,flip)=>{let way=`${k}\
+ ${flip}`,l;return e.whole===e.px?(l=known5.get(e.px),l||known5.set(e.px,l={})):((e.sent?.known!==known5||e.sent.turn!==e.turn)&&(e.sent={known:known5,turn:e.turn,l:{}}),l=e.sent.l),
+l[way]||=send(e.px,e.width,k,flip)},forget=()=>{known5=new WeakMap,turnedOnes.clear(),sent=0,lastThings=lastHits=lastMenu="",named2.clear(),voices.clear()},voices=new Set,tune2=null,
+lengths=new Map,sound=(pack,name2,volume,asked)=>{let k=`${pack.id} ${name2}`,t=performance.now();if(!lengths.has(k)){let make=recipe(pack,name2);lengths.set(k,make?make(KIT):null)}
+let x=lengths.get(k);if(!x||volume<.02)return 0;let long=x.length/44100;return tune2&&t<tune2.until&&!asked?0:(long>TUNE3?tune2={until:t+long*1e3}:asked&&(tune2=null),sounds.push({
+k,volume:Math.min(1,Math.round(volume*100)/100)}),long)};Object.defineProperty(Sounds.prototype,"on",{configurable:!0,get(){return!stage2.arriving&&this.world.settings.sound&&this.
+world.settings.volume>0}}),Object.defineProperty(Sounds.prototype,"may",{configurable:!0,get:()=>!0}),Object.assign(Sounds.prototype,{samples:()=>null,prepare(){},wake:()=>null,clear:async()=>null,
+settle(){},hush(){tune2&&sounds.push(null),tune2=null},end(){this.hush()},close(){this.hush()},score(name2,{loud=.7,asked}={}){let none={stop(){},slow(){}};if(!this.on||this.quiet(
+{answers:asked})||!sound({id:""},name2,loud*gainOf(this.world.settings.volume),!0))return none;let mine=tune2||={until:performance.now()+1e3};return{slow(){},stop:()=>tune2===mine&&
+this.hush()}},play(pack,name2,side,{loud=1,ease:ease3=1,pet}={}){return sound(pack,name2,loud*ease3*gainOf(this.world.settings.volume),!!pet?.answers)}});let stage2=createStage({packs:packs2,
+key:"opencode-pixel-mascots",kept:kept2,letters:{w:7,h:17,most:30},density:dpr,still:()=>still,places:[{id:"box"},{id:"floor"}],defaults:{sound:!0,size:"medium"},onKeep:(kind,v)=>{
+saved={...saved,[kind]:JSON.parse(v)},menuAt=0},onOpen(){},onPanel:(id,tab)=>(out.open=[id,tab||"care"],!0),...options}),things=list=>{let l=[];for(let q of list){let o=Math.round(
+q.o*50)/50;if(q.kind==="picture"){let{e,m}=q;if(straight(m)){let W2=half(Math.abs(m[0])*e.width),H3=half(Math.abs(m[3])*e.height),flip=m[0]<0,sx=W2/q.w,sy=H3/q.h;if(!W2||!H3)continue;
+let c=q.cut;l.push(["p",e.n,numberOf(e,large(W2/e.width),flip),half(flip?m[4]-W2:m[4]),half(m[3]<0?m[5]-H3:m[5]),W2,H3,o,...c?[[flip?W2-c[2]*sx:c[0]*sx,c[1]*sy,flip?W2-c[0]*sx:c[2]*
+sx,c[3]*sy].map(half)]:[]])}else{let k=`${numberOf(e,1,!1)} ${m.slice(0,4).map(v=>v.toFixed(1))}`,p=turnedOnes.get(k);if(!p){if(p=turned(e,m),!p)continue;p={w:p.w,h:p.h,cell:p.cell,
+dx:p.x-m[4],dy:p.y-m[5],n:send(p.px,p.w,large(p.cell),!1)},turnedOnes.set(k,p)}l.push(["p",e.n,p.n,half(m[4]+p.dx),half(m[5]+p.dy),half(p.w*p.cell),half(p.h*p.cell),o])}}else if(q.
 kind==="box"){let{m,w,h,color}=q;if(straight(m))l.push(["b",half(m[4]+Math.min(0,m[0]*w)),half(m[5]+Math.min(0,m[3]*h)),half(Math.abs(m[0]*w)),half(Math.abs(m[3]*h)),color,o]);else{
 let thick=Math.max(1,h*Math.hypot(m[2],m[3])),n=Math.min(120,Math.ceil(w*Math.hypot(m[0],m[1])/thick));for(let i=0;i<n;i++){let p=(i+.5)/n*w;l.push(["b",half(m[4]+m[0]*p+m[2]*h/2-thick/
 2),half(m[5]+m[1]*p+m[3]*h/2-thick/2),thick,thick,color,o])}}}else q.kind==="say"?l.push(["s",half(q.x),half(q.y),q.w,q.h,q.lines,q.press?1:0,o]):q.kind==="word"?l.push(["w",half(q.
@@ -2304,7 +2304,7 @@ moments||[])stage2.moment(m);let list=stage2.beat({width:x.w,height:x.h,focused:
 what==="tap"?actor.tap():ask(s,what,...rest),menuAt=0}catch(e){out.error=String(e?.stack||e)}let l=things(list),looks=JSON.stringify(l);looks!==lastThings&&(lastThings=looks,out.things=
 l);let h=hits().map(q=>[q.n,half(q.x),half(q.y),Math.ceil(q.w),Math.ceil(q.h)]),holds2=JSON.stringify(h);if(holds2!==lastHits&&(lastHits=holds2,out.hits=h),x.panel&&s?.world){if(t-
 menuAt>400){menuAt=t;let menu=menuOf(s,x.panel.pet),is=JSON.stringify(menu);is!==lastMenu&&(lastMenu=is,out.menu=menu)}if(x.panel.pet&&!x.panel.quick){actor.set(x.panel);let a=actor.
-step(t);a&&(onStage?.px!==a.px&&(onStage={px:a.px,n:send(a.px,a.pack.W,large(3),!1)}),out.actor=[onStage.n,a.pack.W,a.pack.H,a.pack.feet.x,a.pack.feet.y])}let t0=performance.now();
-for(let name2 of x.wants||[]){if(named2.has(name2))continue;named2.add(name2);let[,k,what]=name2.match(/^(?:(\d+):)?(.*)$/),p=picture3(packs2,what);if((out.named||={})[name2]=p&&(k?
-file(p.px,p.w,Math.min(8,+k),!1):[p.w,p.h]),performance.now()-t0>12)break}}if(sounds.length){let last=sounds[sounds.length-1];out.sound=last?{...last,...voices.has(last.k)?{}:{wav:wav(
-lengths.get(last.k)).toString("base64")}}:{stop:!0},last&&voices.add(last.k),sounds=[]}return saved&&t-keptAt>1e3&&(out.kept=saved,saved=null,keptAt=t),out},stop:()=>stage2.stop()}}
+step(t);if(a){let n=numberOf({px:a.px,whole:a.px,width:a.pack.W},large(3),!1);out.actor=[n,a.pack.W,a.pack.H,a.pack.feet.x,a.pack.feet.y]}}let t0=performance.now();for(let name2 of x.
+wants||[]){if(named2.has(name2))continue;named2.add(name2);let[,k,what]=name2.match(/^(?:(\d+):)?(.*)$/),p=picture3(packs2,what);if((out.named||={})[name2]=p&&(k?file(p.px,p.w,Math.
+min(8,+k),!1):[p.w,p.h]),performance.now()-t0>12)break}}if(sounds.length){let last=sounds[sounds.length-1];out.sound=last?{...last,...voices.has(last.k)?{}:{wav:wav(lengths.get(last.
+k)).toString("base64")}}:{stop:!0},last&&voices.add(last.k),sounds=[]}return saved&&t-keptAt>1e3&&(out.kept=saved,saved=null,keptAt=t),out},stop:()=>stage2.stop()}}
