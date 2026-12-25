@@ -604,3 +604,71 @@ test('with sounds off, at no volume or in quiet mode the app gets no sound, also
   }
   play.stop();
 });
+
+test('they come and go at the edge of the window, never at the one of the message box', async () => {
+  const { createPlay } = createRequire(import.meta.url)('../opencode/packs/stage.cjs'),
+    ids = ['rollo', 'gus'], // one that walks and one that flies
+    settings = {
+      pets: ids,
+      places: ['box', 'beside'],
+      knows: ['box', 'beside', 'ceiling', 'floor'],
+      wander: 'none',
+      sound: false,
+    };
+  const sides = (a, b) => [[0, a, 700], [b, 1000, 700]]; // prettier-ignore
+  const lands = {
+    'a small window': { box: [12, 988, 600], gaps: sides(12, 988) },
+    'a little room beside it': { box: [50, 950, 600], gaps: sides(50, 950) },
+    'before the first message': { box: [100, 900, 300], gaps: sides(100, 900) },
+    'a large window': { box: [200, 800, 600], beside: sides(200, 800) },
+  };
+  await Promise.all(
+    Object.entries(lands).map(async ([name, land]) => {
+      const play = createPlay({ kept: { save: { met: ids }, settings } });
+      const beats = async (done, most = 700) => {
+        for (let i = 0; i < most; i++) {
+          play.beat({ w: 1000, h: 700, dpr: 2, land, state: { state: 'idle', helpers: [], waiting: null } });
+          if (done()) return;
+          await new Promise(r => setTimeout(r, 15));
+        }
+        assert.fail(`${name}: that took too long`);
+      };
+      let start = 0;
+      await beats(() => ++start > 10);
+      const { world } = play.stage.store,
+        places = world.surfaces().filter(s => s.place === 'box' || s.place === 'beside');
+      assert.equal(places.length, land.beside ? 3 : 1);
+      /* nothing else comes in between */
+      const go = world.pets.map(p => p.go.bind(p));
+      for (const p of world.pets) p.go = async () => {};
+      /* less than a step of it is still to be seen */
+      const seen = q => q.x + q.half > 14 && q.x - q.half < 986 && q.y - q.high < 686;
+      for (const place of land.beside ? ['box', 'beside'] : ['box']) {
+        const at = world.pets.map(() => []),
+          last = [];
+        world.pets.forEach((p, i) =>
+          go[i](async () => {
+            const l = places.filter(s => s.place === place),
+              s = l[i] || l[0],
+              [a, b] = p.range(s);
+            Object.assign(p, { air: false, side: 0, sink: 0, gone: false, on: s.key, y: s.y });
+            /* one at each end of the box, and beside it nearer to the box, where it is no way out */
+            p.x = place === 'box' ? [a, b][i] : (s.x0 + s.x1) / 2 + [5, -5][i];
+            await p.exit();
+            at[i].push(seen(last[i]) && `gone at ${last[i].x}, ${last[i].y}`);
+            p.enter();
+            at[i].push(seen(p) && `back at ${p.x}, ${p.y}`);
+          }, 'test'),
+        );
+        await beats(() => {
+          world.pets.forEach((p, i) => {
+            if (!p.gone) last[i] = { x: p.x, y: p.y, half: p.half, high: p.high };
+          });
+          return at.every(l => l.length > 1);
+        });
+        assert.deepEqual(at.flat(), [false, false, false, false], `${name}: ${place}`);
+      }
+      play.stop();
+    }),
+  );
+});
