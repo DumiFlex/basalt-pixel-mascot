@@ -309,6 +309,13 @@ module.exports = plugin.defineWindow(ctx => {
       if (seen() && glide.moving && Date.now() - drawnAt >= FRAME * 700) draw();
     }
   });
+  /* while somebody is on the way there is something to see between two beats */
+  task.spawn(async () => {
+    while (!gone) {
+      await task.wait(FRAME);
+      if (focused && glide.moving && Date.now() - drawnAt >= FRAME * 700) draw();
+    }
+  });
   ctx.Disposing?.Connect(() => {
     gone = true;
     Server.RpcAsync(ID, 'leave', { window: me }, { server: 'local' }).catch(() => {});

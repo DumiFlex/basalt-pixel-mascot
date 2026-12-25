@@ -49,12 +49,13 @@ test('without a word about it a mascot still has a voice, always the same', asyn
   assert.ok(voiceFor('') in VOICES);
   const mute = (await change(m => (m.sound = { voice: 'none' }))).pack;
   assert.equal(mute.sounds.cues.wave, undefined, 'it says nothing');
-  assert.ok(Object.values(mute.sounds.cues.run).includes('step'), 'and its feet are still heard');
+  assert.deepEqual(mute.sounds.cues.run || {}, {}, 'and nobody hears its feet');
 });
 test('sounds find their picture by themselves', () => {
   const shot = (top, bottom = 20, mouth = 'aaaaaaaaa') => ({ top, bottom, mouth: [...mouth] });
   const walk = [shot(5), shot(4), shot(5), shot(5), shot(4), shot(5)];
-  assert.deepEqual(auto(walk, { name: 'walk', floor: 20 }), { 2: 'step', 5: 'step' });
+  for (const name of ['walk', 'run', 'carry']) assert.deepEqual(auto(walk, { name, floor: 20 }), {}, 'no footsteps all day');
+  assert.deepEqual(auto(walk, { name: 'sneak', floor: 20 }), { 2: 'step', 5: 'step' });
   const hop = [shot(5), shot(1, 15), shot(0, 14, 'abbbbaaaa'), shot(5)];
   assert.deepEqual(auto(hop, { name: 'happy', floor: 20 }), { 1: 'hop', 2: 'happy', 3: 'step' });
   assert.equal(auto(hop, { name: 'happy', floor: 20, heavy: true })[3], 'thump');
@@ -70,7 +71,8 @@ test('every drawing and stand-in of the starter that moves is heard, and only th
       assert.ok(+f < pack.total(id) - pack.intro(id) - pack.outro(id), `${id} is over before ${f}`);
       assert.ok(recipe(pack, n), `${id} ${n}`);
     }
-    if (pack.anims[id].group === 'Drawn' && id !== 'idle') assert.ok(Object.keys(l).length || ends[id], `${id} is silent`);
+    if (pack.anims[id].group === 'Drawn' && !['idle', 'walk', 'run', 'carry'].includes(id))
+      assert.ok(Object.keys(l).length || ends[id], `${id} is silent`);
   }
 });
 test('sounds that somebody put there stay there, also while it takes something out', async () => {
