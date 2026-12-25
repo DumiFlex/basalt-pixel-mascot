@@ -1817,9 +1817,10 @@ export const PLAYS = {
         [g] = s.invite(true, q);
       if (!g) return;
       const side = p.x < q.x ? -1 : 1;
+      let music;
       if (s.world.together.tie(p.id, q.id) === 'rivals') {
         s.mute([p, q]); // not a word
-        s.music('showdown');
+        music = s.music('showdown', { loop: true }); // they may be far apart
       }
       if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
       g.do(x => x.loop(x.idle()));
@@ -1834,6 +1835,7 @@ export const PLAYS = {
       await s.wait(1100);
       const sulk = x => x.act(has(x, 'snubbed') ? 'snubbed' : 'waiting', { rate: 1.2 });
       await s.all([s._(sulk(p)), g.do(sulk)]);
+      music?.stop();
       g.do(x => x.walk(x.x - side * rnd(50, 110) * s.u));
       await s.walk(p.x + side * rnd(60, 130) * s.u);
     },
