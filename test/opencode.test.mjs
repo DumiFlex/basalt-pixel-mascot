@@ -329,7 +329,7 @@ test('what OpenCode wants of the files', () => {
 });
 
 /* An app whose pictures are decoded after a while, and drawn only a while after that */
-const app = () => {
+const app = (decode = 20) => {
   Uint8Array.fromBase64 ||= s => new Uint8Array(Buffer.from(s, 'base64')); // the app has it, an older Node hasn't
   let t = 1000,
     ids = 0;
@@ -337,7 +337,7 @@ const app = () => {
     painted = new Map(),
     shelf = createShelf(
       {
-        FromEncoded: () => (loaded.set(++ids, t + 20), ids),
+        FromEncoded: () => (loaded.set(++ids, t + decode), ids),
         State: id => ({ status: t >= loaded.get(id) ? 'loaded' : 'loading' }),
         Release: id => (loaded.delete(id), painted.delete(id)),
       },
@@ -369,6 +369,23 @@ test('a mascot never blinks away while its next picture is on the way', () => {
   assert.ok(new Set(seen.flat().map(l => l[0])).size > 30, 'and it still moves');
   /* each lies where it belongs, also when somebody else is next */
   for (const [id, [n]] of seen.flat()) assert.equal(id, n);
+});
+
+test('a mascot keeps moving while its pictures take long to load', () => {
+  const { shelf, file, look } = app(600),
+    seen = [];
+  for (let i = 0; i < 200; i++) {
+    const n = 1 + Math.floor(i / 2);
+    shelf.take(file(n));
+    seen.push(look(n, [n]).map(l => l[0])[0]);
+  }
+  let since = 0,
+    longest = 0;
+  seen.slice(30).forEach((n, i, l) => {
+    if (n !== l[i - 1]) since = i;
+    longest = Math.max(longest, i - since);
+  });
+  assert.ok(longest * 28 < 1000, `stood still for ${longest * 28} ms`);
 });
 
 test('a picture that comes back after a while is painted unseen first', () => {

@@ -9,13 +9,14 @@ on.interrupted":id=>over(id,"stopped"),deleted:id=>{busy.delete(id),packing.dele
 length?"waiting":[...packing].some(mine)?"compacting":helpers.length?"subagents":top.length?here?busy.get(top[0]):"writing":"idle",helpers,waiting:waits[0]||null,here:!!waits.length&&
 waits[0]===here}}}}function createShelf(Images,now=Date.now){let files=new Map,there=new Map,lines=new Map,used=0,waiting=!1,drop=name=>{let p=there.get(name);p&&(Images.Release(p.id),used-=p.size,there.
 delete(name))},get=name=>{let p=there.get(name);if(p)there.delete(name);else{let file=files.get(name);if(!file)return null;let id=Images.FromEncoded(Uint8Array.fromBase64(file[2]));
-if(id==null)return null;p={id,size:file[0]*file[1]*4,ready:!1,from:0,at:0,times:0},used+=p.size}return there.set(name,p),p.ready=Images.State(p.id).status==="loaded",p},warm=(p,waited)=>{
-let t=now();return(!p.ready||!waited&&t-p.at>100)&&Object.assign(p,{from:t,times:0}),p.at=t,p.ready&&++p.times>2&&t-p.from>=45};return{take(l){for(let n in l)files.set(n,l[n])},has:name=>files.
-has(name)||there.has(name),still(name){let p=get(name);return p?.ready?p.id:null},show(who,n,place){n=String(n);let l=lines.get(who)||[];lines.set(who,l);let fresh=null;l.at(-1)?.[0]===
-n?l.at(-1)[1]=place:l.push(fresh=[n,place]),l.length>6&&l.splice(1,l.length-6);let seen=l.map(q=>get(q[0])),i=l.length-1,done=seen.map((p,j)=>!!p&&warm(p,l[j]!==fresh));for(;i>0&&!done[i];)
-i--;return l.splice(0,i),done[i]&&(l[0][2]=!0),(l.length>1||!done[i])&&(waiting=!0),l.map(([,at,shown],j)=>{let p=seen[i+j];return p&&[p.id,at,j===0&&shown&&p.ready?1:.01]}).filter(
-Boolean)},waits(){let is=waiting;return waiting=!1,is},tidy(){for(let name of[...there.keys()]){if(used<48e6)break;drop(name)}},forget:()=>files.clear(),clear(){files.clear(),lines.
-clear();for(let name of[...there.keys()])drop(name)}}}function createSlots(now=Date.now){let there=new Map;return{news(){for(let[name,late]of there)late||there.set(name,[now(),0])},drew:name=>void there.set(name,null),all(){for(let[name,
+if(id==null)return null;p={id,size:file[0]*file[1]*4,ready:!1,from:0,at:0,times:0},used+=p.size}there.set(name,p);let{status}=Images.State(p.id);return p.ready=status==="loaded",p.
+failed=status==="failed",p},warm=(p,waited)=>{let t=now();return(!p.ready||!waited&&t-p.at>100)&&Object.assign(p,{from:t,times:0}),p.at=t,p.ready&&++p.times>2&&t-p.from>=45};return{
+take(l){for(let n in l)files.set(n,l[n])},has:name=>files.has(name)||there.has(name),still(name){let p=get(name);return p?.ready?p.id:null},show(who,n,place){n=String(n);let l=lines.
+get(who)||[];lines.set(who,l);let fresh=null;l.at(-1)?.[0]===n?l.at(-1)[1]=place:l.push(fresh=[n,place]);for(let j=l.length-2;j>0;j--)(!get(l[j][0])||there.get(l[j][0]).failed)&&l.
+splice(j,1);l.length>6&&l.splice(-2,1);let seen=l.map(q=>get(q[0])),i=l.length-1,done=seen.map((p,j)=>!!p&&warm(p,l[j]!==fresh));for(;i>0&&!done[i];)i--;return l.splice(0,i),done[i]&&
+(l[0][2]=!0),(l.length>1||!done[i])&&(waiting=!0),l.map(([,at,shown],j)=>{let p=seen[i+j];return p&&[p.id,at,j===0&&shown&&p.ready?1:.01]}).filter(Boolean)},waits(){let is=waiting;
+return waiting=!1,is},tidy(){for(let name of[...there.keys()]){if(used<48e6)break;drop(name)}},forget:()=>files.clear(),clear(){files.clear(),lines.clear();for(let name of[...there.
+keys()])drop(name)}}}function createSlots(now=Date.now){let there=new Map;return{news(){for(let[name,late]of there)late||there.set(name,[now(),0])},drew:name=>void there.set(name,null),all(){for(let[name,
 late]of there)late&&++late[1]>1&&now()-late[0]>400&&there.delete(name)},has:name=>there.has(name)}}var INK="#17132b",TABS=["care","looks","finds","settings"],RACKS=["head","neck","hand","full","colours"],KINDS=["games","cosy","pranks","yours"],GROWS={small:.5,compact:.75,medium:1,
 large:1.5,huge:2},NAMES={care:"Care",looks:"Outfits",finds:"Finds",settings:"Settings",games:"Games",cosy:"Cosy",pranks:"Pranks",yours:"Your own",size:{small:"Tiny",compact:"Small",
 medium:"Medium",large:"Large",huge:"Huge"},wander:{none:"Stay put",little:"A little",some:"Some",lots:"Everywhere"},side:{auto:"Automatic",left:"Left",middle:"Middle",right:"Right"},

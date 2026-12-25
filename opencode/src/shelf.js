@@ -31,7 +31,9 @@ export function createShelf(Images, now = Date.now) {
     }
     there.set(name, p);
     /* the app may put a picture away and decode it anew, so ask every time */
-    p.ready = Images.State(p.id).status === 'loaded';
+    const { status } = Images.State(p.id);
+    p.ready = status === 'loaded';
+    p.failed = status === 'failed';
     return p;
   };
   /* A picture that is decoded still isn't there when it is drawn for the first time: the app leaves it out for a frame. So it
@@ -62,7 +64,10 @@ export function createShelf(Images, now = Date.now) {
       let fresh = null; // nobody waited for this one yet, the others are drawn since they came
       if (l.at(-1)?.[0] === n) l.at(-1)[1] = place;
       else l.push((fresh = [n, place]));
-      if (l.length > LINE) l.splice(1, l.length - LINE);
+      /* One that never comes holds nobody up. Of too many the newest but one goes: those that wait longest are nearly there, and
+         without them nothing would ever arrive while loading is slow */
+      for (let j = l.length - 2; j > 0; j--) if (!get(l[j][0]) || there.get(l[j][0]).failed) l.splice(j, 1);
+      if (l.length > LINE) l.splice(-2, 1);
       const seen = l.map(q => get(q[0]));
       let i = l.length - 1;
       const done = seen.map((p, j) => !!p && warm(p, l[j] !== fresh));
