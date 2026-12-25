@@ -19,6 +19,13 @@ for (const p of packs)
   for (const a of p.achievements)
     if (a.id === 'answers-100') Object.assign(a, { name: 'By your side', how: 'Keep you company for 40 hours' });
 
+/* About 60 pictures a second are enough for them, also on a screen that shows 180: every one of them costs something, and
+   this app is always open */
+const LEAST = 12, // ms, and then the next picture the screen shows
+  picture = window.requestAnimationFrame.bind(window);
+window.requestAnimationFrame = fn => setTimeout(() => picture(fn), LEAST);
+window.cancelAnimationFrame = clearTimeout;
+
 async function begin() {
   const kept = await desktop.begin(),
     layer = $('mascots'),
