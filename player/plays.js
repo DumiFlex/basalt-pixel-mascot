@@ -15,6 +15,9 @@ import { carolFor } from './carol.js';
 import { holds } from './hands.js';
 import { PAIL, pail } from './pail.js';
 import { carried, wide } from './order.js';
+import { cast, outline, room } from './shadow.js';
+
+const SWAY = 3; // how far the head of a shadow goes from side to side, as the fire does
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -1381,19 +1384,25 @@ export const PLAYS = {
       else await s.wait(900);
 
       const BAR = (ROUND * 1000) / 4,
-        playing = new Set(),
+        playing = new Map(), // and what it looks like when they do
         t0 = now() + 50,
+        at = q => q.player.id === playing.get(q),
         /* until just before a bar, and then exactly on it */
         bar = async (n, q) => {
           await s.wait(Math.max(0, t0 + n * BAR - 90 - now()));
           music?.join(q);
           await s.wait(Math.max(0, t0 + n * BAR - now()));
-          playing.add(q);
-          return tell(q, x => x.loop(x.pick(has(x, 'music') ? 'music' : 'party')));
+          const id = q.pick(has(q, 'music') ? 'music' : 'party');
+          playing.set(q, id);
+          return tell(q, x => x.loop(id));
         };
       music?.again();
       s.every(380, () => {
-        for (const q of playing) if (Math.random() < 0.7) note(s, q);
+        for (const q of playing.keys()) if (at(q) && Math.random() < 0.7) note(s, q);
+      });
+      /* you took somebody away from it: nothing is heard of an instrument nobody plays */
+      s.every(120, () => {
+        for (const q of playing.keys()) at(q) ? music?.join(q) : music?.rest(q);
       });
       /* a new one every bar */
       for (let i = 0; i < others.length; i++) {
@@ -1499,7 +1508,7 @@ export const PLAYS = {
         u = s.u,
         { x1, y } = s.ground;
       await s.walk(Math.min(p.x, x1 - p.half - 56 * u), 'run');
-      await s.gather(l, 52 * u);
+      await s.gather(l, 52 * u, -22 * u); // and with room for what is behind him
       p.dir = 1;
       const watch = g => g.do(x => (face(x, p.x), x.loop(x.pick('quiet'))));
       l.forEach(watch);
@@ -1507,37 +1516,38 @@ export const PLAYS = {
       const dim = s.glow(p.x + 8 * u, y); // for a shadow to be seen in
       await s.play('marshmallow', { rate: 1.8 });
       p.loop(p.pick(has(p, 'tale') ? 'tale' : 'asleep'));
-      /* its own shadow, and it grows */
-      const P = p.pack,
-        shape = {
-          w: P.W,
-          h: P.H,
-          px: P.draw(P.states.scared?.[0] || P.states.idle[0], 6, { ...P.dress(p.wears, p.colour), shadow: false }).map(c =>
-            c ? '#05030c' : null,
-          ),
-        },
-        dark = s.prop(shape, p.x, y, 'pxm-back');
-      let big = 0.2;
+      /* its own shadow, and it grows. It starts right behind him, as large as he is, so nothing appears out of nowhere */
+      const shape = outline(p.pack, p.pick('party'), 8, p.pack.dress(p.wears, p.colour)),
+        left = (p.x - p.view.x0) / u,
+        max = Math.max(1.2, Math.min(3, (y - p.view.y0 - 10) / (shape.h * u))),
+        lean = clamp(shape.foot * max - left, 0, 24), // near the edge of the page it leans in, and none of its face is cut off
+        size = room(shape, max, lean + SWAY),
+        wall = { ...size, px: cast(shape, size, { size: 1 }) },
+        dark = s.prop(wall, p.x, y, 'pxm-back');
+      let big = 1,
+        open = 0,
+        x = p.x,
+        drawn = 0;
       const st = dark.el.style;
-      st.transformOrigin = `${(P.feet.x / P.W) * 100}% ${(P.feet.y / P.H) * 100}%`;
-      st.opacity = 0;
-      const eyes = [-1, 1].map(k => s.box(0, 0, 4 * u, 3 * u, 'background:#ff4a2a;opacity:0'));
-      s.tick(() => {
-        const z = big + 0.03 * Math.sin(now() / 160);
-        st.transform = `translate(${p.x - P.feet.x * u}px,${y - P.feet.y * u}px) scale(${z})`;
-        eyes.forEach((e, i) => e.at(p.x + (i ? 5 : -9) * u * z, y - P.body.h * 0.42 * z * u));
+      s.tick(t => {
+        dark.at(x, y);
+        if (t - drawn < 66) return true; // as often as the others are drawn, or its edge would swim
+        drawn = t;
+        const k = (big - 1) / Math.max(0.1, max - 1);
+        paint(dark.el, size.w, size.h, cast(shape, size, { size: big, lean: k * (lean + SWAY * Math.sin(t / 620)), open }));
         return true;
       });
+      st.opacity = 0;
       st.transition = 'opacity .8s';
-      st.opacity = 0.85;
-      const max = Math.min(3, (y - 10) / (P.body.h * 1.25 * u));
+      void dark.el.offsetWidth;
+      st.opacity = 0.88;
       for (const [k, g] of [
-        [0.45, null],
-        [0.75, one(l)],
+        [0.35, null],
+        [0.7, one(l)],
         [1, one(l)],
       ]) {
         const from = big,
-          to = 0.4 + (max - 0.4) * k;
+          to = 1 + (max - 1) * k;
         g?.do(async x => {
           await x.act('scared', { rate: 1.2 });
           x.loop(x.pick('quiet'));
@@ -1545,10 +1555,10 @@ export const PLAYS = {
         await s.carry(1500, t => (big = lerp(from, to, ease(t))));
         await s.wait(500);
       }
-      for (const e of eyes) e.el.style.opacity = 1;
+      await s.carry(260, t => (open = lerp(0.4, 1, t)));
       for (const g of l) g.do(x => x.loop(x.pick('scared')));
       await s.wait(1100);
-      s.says({ x: p.x, y: y - P.body.h * u * 1.7 }, 'BOO!', 1300);
+      s.says({ x: p.x + (lean / 2) * u, y: y - 33 * max * u }, 'BOO!', 1300); // over its eyes
       /* into the arms of the one who never minds, or of the biggest */
       const brave = l.find(g => has(g.pet, 'unmoved')) || l.reduce((m, g) => (size(g.pet) > size(m.pet) ? g : m)),
         rest = l.filter(g => g !== brave);
@@ -1575,14 +1585,19 @@ export const PLAYS = {
       );
       await s.wait(1600);
       /* and then it was only one of the little ones */
-      const from = big;
+      const from = big,
+        there = s.inside(p.x - (p.half + 14 * u));
       s.shade(0.25);
-      for (const e of eyes) e.el.style.opacity = 0;
       dim();
-      await s.carry(700, t => (big = lerp(from, 0.3, ease(t))));
-      st.opacity = 0;
-      const kid = s.little({ x: s.inside(p.x - (p.half + 14 * u)) });
+      await s.carry(700, t => {
+        const k = ease(t);
+        big = lerp(from, 0.4, k);
+        x = lerp(p.x, there, k);
+        open = Math.max(0, 1 - 3 * t);
+      });
+      const kid = s.little({ x: there });
       kid.rise().then(() => kid.alive && kid.set('happy'));
+      dark.away(400);
       await s._(p.act('tickle'));
       s.shade(0);
       await s.all(pile);
@@ -1603,7 +1618,7 @@ export const PLAYS = {
         all = everyone(s, l),
         [a, b] = p.range(),
         d = p.x - a < b - p.x ? -1 : 1;
-      await s.gather(l);
+      await s.gather(l, 0, d * 30 * u); // with room for the camera
       const own = p.x,
         x = clamp(
           d < 0 ? Math.min(...all.map(q => q.x - q.half)) - 34 * u : Math.max(...all.map(q => q.x + q.half)) + 34 * u,

@@ -1,4 +1,4 @@
-/* What you can ask Cobble for: { id, name, play }. play is an animation or a scene like the ones in secrets.js. */
+/* What you can ask Salty for: { id, name, play }. play is an animation or a scene like the ones in secrets.js. */
 PIXEL_MASCOTS.cobble.acts = [
   { id: 'quake', name: 'Shake the ground', play: async s => {
     const p = s.pet, on = s.ground, y = p.y, x = p.x, high = Math.min(110 * s.u, y - p.high - 8); s.show(x, y); s.set('fall');

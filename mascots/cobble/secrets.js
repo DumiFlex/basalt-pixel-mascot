@@ -1,4 +1,4 @@
-/* Cobble's secrets that need more than one animation. Each gets the stage described in player/scene.js. */
+/* Salty's secrets that need more than one animation. Each gets the stage described in player/scene.js. */
 const one = l => l[Math.random() * l.length | 0];
 const FIRE = [L0, L1, L2, '#ffe9b0'], PARTY = [L1, L2, '#5fd0c0', '#c39bff', '#ff8fa3'];
 const JOKES = ['Why did the magma leave the volcano? It needed to vent.', 'I would tell you a joke about sediment, but it takes ages to settle.', 'What does a rock call its best friend? A boulder brother.', 'My favourite music? Rock. My second favourite? Slower rock.', 'I am not lazy. I am igneously resting.'];

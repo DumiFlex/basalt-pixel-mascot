@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="七只吉祥物排成一排，正打着坏主意"></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="八只吉祥物排成一排，正打着坏主意"></a>
 
 # DeepSeek Harness 的像素吉祥物
 
@@ -27,16 +27,16 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # 桌面应用版
 
 ## 谁会搬进来
 
-|                                                                                        |                                                                  |                                               |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------- |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Cobble**](https://dumiflex.github.io/pixel-mascots/)          | 一块戴着大帽子的小石头                        |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | 一只还会挂在标题栏上的变色龙                  |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | 一只水豚，和包揽所有活儿的小鸟                |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | 一只爱拿别人东西的鹅                          |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | 一只小鲸鱼，你弄丢的东西大多被他吞了          |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | 我们版本的 Claude：一小块黏土                 |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | 我们版本的 ChatGPT：一朵屏幕上有脸的云        |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | 我们版本的 OpenCode：一座小房子，而且有人在家 |
+|                                                                                        |                                                                  |                                                           |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Salty**](https://dumiflex.github.io/pixel-mascots/)           | 一块戴着大帽子的小石头                                    |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | 一只还会挂在标题栏上的变色龙                              |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | 一只水豚，和包揽所有活儿的小鸟                            |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | 一只爱拿别人东西的鹅                                      |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | 我们版本的 DeepSeek：一只小鲸鱼，你弄丢的东西大多被他吞了 |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | 我们版本的 Claude：一小块黏土                             |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | 我们版本的 ChatGPT：一朵屏幕上有脸的云                    |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | 我们版本的 OpenCode：一座小房子，而且有人在家             |
 
 第一只由你来选。它升级后，其他伙伴会陆续搬来，也可以在设置里让大家一次到齐。
 
@@ -60,11 +60,11 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # 桌面应用版
 <summary><b>它们会做的一切</b></summary>
 
 - **状态。** 它们随着回答一起思考、写作、使用工具。子代理会以小帮手的样子出现。有对话需要你时，吉祥物会告诉你，点它就能打开那个对话。
-- **照顾。** 完成的回答会换来零食。喂食和玩耍能获得经验。帽子、颈饰，以及 Cobble 的法杖可以混搭。没有谁会饿坏，也不会丢失任何东西。
+- **照顾。** 完成的回答会换来零食。喂食和玩耍能获得经验。帽子、颈饰，以及 Salty 的法杖可以混搭。没有谁会饿坏，也不会丢失任何东西。
 - **玩耍。** 扔它们、挠它们痒痒、给它们传球。它们带给你的东西，点一下就会发生点什么；如果放着不管，它们会自己用。
 - **注视。** 指针靠近时它们会看过来，有的转眼睛，有的转整个脑袋。可以在设置里关掉。
-- **在一起。** 它们开派对、赛跑、打雪仗、扮成英雄，躲开 Cobble 的大石头和 Rollo 的毛线球，还会用、踢或偷彼此的东西。它们也玩捉迷藏和足球，泡澡、拍合影、交换帽子，围观彼此的秘密并抢走风头，最后成为朋友或对手。赛跑和足球由 Bruno 的小鸟当裁判，有黄牌也有红牌。乐队里每只都有一件乐器，Gus 负责话筒。当间谍吊在钢丝上时，总会有谁把它剪断。
-- **性格。** Gus 追着别人跑，嘎嘎地叫醒睡着的伙伴，还偷鱼（Cobble 钓的是岩浆鱼）。Bruno 毫不在意，Rollo 会隐身，Cobble 会还手。Moby 唱歌哄大家睡觉，站在 Bruno 身上很舒服，谁从冰上滑过，就会留下一些冰让别人滑倒。
+- **在一起。** 它们开派对、赛跑、打雪仗、扮成英雄，躲开 Salty 的大石头和 Rollo 的毛线球，还会用、踢或偷彼此的东西。它们也玩捉迷藏和足球，泡澡、拍合影、交换帽子，围观彼此的秘密并抢走风头，最后成为朋友或对手。赛跑和足球由 Bruno 的小鸟当裁判，有黄牌也有红牌。乐队里每只都有一件乐器，Gus 负责话筒。当间谍吊在钢丝上时，总会有谁把它剪断。
+- **性格。** Gus 追着别人跑，嘎嘎地叫醒睡着的伙伴，还偷鱼（Salty 钓的是岩浆鱼）。Bruno 毫不在意，Rollo 会隐身，Salty 会还手。Moby 唱歌哄大家睡觉，站在 Bruno 身上很舒服，谁从冰上滑过，就会留下一些冰让别人滑倒。
 - **节奏。** 彩蛋、游戏和其他大场面要排队，稀有的笑料始终稀有。
 - **金币。** 每升一级得一枚金币，你们见面的每一天也有一枚，极少数时候吉祥物会自己找到一枚。服装、颜色和新种类的零食要 1 到 5 枚。
 - **季节。** 新年、情人节、春天、复活节、夏天、秋天、万圣节、圣诞节和冬天，都会给每只带来能穿的东西。到了季节就免费，而且永久归它们，也可以提前买。节日期间它们会自己戴上小东西，每天不同，到了当天就穿上整套。
@@ -91,13 +91,13 @@ Gus、Moby、Brick 和 Nimbo 会飞到你的消息和侧边栏的卡片上，Rol
 
 ## 更多
 
-[更新内容](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md)（英文） · [看看活生生的它们](https://dumiflex.github.io/pixel-mascots/together.html) · [ChatGPT、OpenCode 和 Windows 上的吉祥物](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/README.md) · [报告问题](https://github.com/DumiFlex/pixel-mascots/issues)
+[更新内容](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md)（英文） · [看看活生生的它们](https://dumiflex.github.io/pixel-mascots/together.html) · [Claude、ChatGPT、OpenCode 和 Windows 上的吉祥物](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/README.md) · [报告问题](https://github.com/DumiFlex/pixel-mascots/issues)
 
 想从仓库运行，请克隆仓库并添加 `plugin` 文件夹：`dsh plugin --profile web add path/to/pixel-mascots/plugin`。
 
 ## 致谢
 
-Cobble 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。
+Salty 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。
 
 Gus 的一些把戏受 Desktop Goose 和 Untitled Goose Game 启发，与它们无关。Moby 的一些把戏受 Docker 的鲸鱼启发，与 Docker 无关。许多彩蛋和服装是在向电影、游戏和梗致敬，全部由我们自己绘制：见 [致谢](https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md)（英文）。
 

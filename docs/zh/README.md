@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="七只吉祥物排成一排。Rollo 吊着钢丝下来拿饼干，Brick 剪断钢丝，Gus 背了黑锅，还吃掉了饼干。一块大石头从大多数伙伴身上滚过，最后大家拍了一张合影。"></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="八只吉祥物排成一排。Rollo 吊着钢丝下来拿饼干，Brick 剪断钢丝，Gus 背了黑锅，还吃掉了饼干。一块大石头从大多数伙伴身上滚过，最后大家拍了一张合影。"></a>
 
 # 像素吉祥物
 
@@ -8,18 +8,20 @@
 
 <p>
 <a href="guides/deepseek-harness.md" title="DeepSeek Harness"><img src="../icons/deepseek.svg" height="30" alt="DeepSeek Harness"></a>&nbsp;&nbsp;&nbsp;
+<a href="guides/claude.md" title="Claude"><img src="../icons/claude.svg" height="30" alt="Claude"></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="30" alt="ChatGPT"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="30" alt="OpenCode"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
 </p>
 
-来看看活生生的 **[Cobble](https://dumiflex.github.io/pixel-mascots/)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**和**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)**，或者 **[大家一起](https://dumiflex.github.io/pixel-mascots/together.html)**：点一点、扔一扔、发条消息、点它们带给你的东西，或者什么都不做，看着就好。
+来看看活生生的 **[Salty](https://dumiflex.github.io/pixel-mascots/)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**和**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)**，或者 **[大家一起](https://dumiflex.github.io/pixel-mascots/together.html)**：点一点、扔一扔、发条消息、点它们带给你的东西，或者什么都不做，看着就好。
 
 ## 它们住在哪里
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                               | 位置                 | 它们在那里做什么                                                     | 状态               |                                    |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- | -------------------------------------------------------------------- | ------------------ | ---------------------------------- |
 | <a href="guides/deepseek-harness.md" title="DeepSeek Harness"><img src="../icons/deepseek.svg" height="22" alt="DeepSeek Harness"></a>                                                                                   | **DeepSeek Harness** | 在消息框上。它们会关注你的对话，吃东西、成长、玩耍，还有秘密等你发现 | 可用，已上 npm     | [指南](guides/deepseek-harness.md) |
+| <a href="guides/claude.md" title="Claude"><img src="../icons/claude.svg" height="22" alt="Claude"></a>                                                                                                                   | **Claude**           | 在桌面应用 Code 标签页的消息框上，会对 Claude 正在做的事作出反应     | 可用，一条命令安装 | [指南](guides/claude.md)           |
 | <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="22" alt="ChatGPT"></picture></a>        | **ChatGPT**          | 其中一只由你打扮，浮在窗口上方，对你的对话作出反应                   | 可用，在网站上制作 | [指南](guides/chatgpt.md)          |
 | <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="22" alt="OpenCode"></picture></a> | **OpenCode**         | 在消息框上，桌面应用和终端里都有                                     | 可用，在 npm 上    | [指南](guides/opencode.md)         |
 | <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="22" alt="Windows"></a>                                                                                                               | **Windows**          | 沿着任务栏和窗口边缘走，任何程序都行                                 | 测试版，可下载     | [指南](guides/windows.md)          |
@@ -28,9 +30,9 @@
 
 在 DeepSeek Harness 里工作的 Moby。你自己的吉祥物也能加入。想放到自己的网页上，请看 [在网页上使用](#在网页上使用)。
 
-## Cobble
+## Salty
 
-[Basalt](https://github.com/jesdga95/basalt)（一个本地推理引擎）吉祥物的像素活动版。“Cobble”只是这个版本的昵称。
+[Basalt](https://github.com/jesdga95/basalt)（一个本地推理引擎）吉祥物的像素活动版。“Salty”是它的作者对它的称呼。
 
 <p><img src="../../mascots/cobble/gifs/hello.gif" width="212" alt="挥手打招呼"> <img src="../../mascots/cobble/gifs/crew.gif" width="277" alt="指挥小石子队"> <img src="../../mascots/cobble/gifs/slam.gif" width="290" alt="震动地面"></p>
 
@@ -62,7 +64,7 @@
 
 ## Moby
 
-一只小鲸鱼，原型是 DeepSeek 的鲸鱼。你弄丢的东西大概都在他肚子里。
+我们版本的 DeepSeek：一只小鲸鱼。你弄丢的东西大概都在他肚子里。
 
 <p><img src="../../mascots/moby/gifs/spout.gif" width="205" alt="喷水"> <img src="../../mascots/moby/gifs/sonar.gif" width="286" alt="用声呐找东西"> <img src="../../mascots/moby/gifs/crew.gif" width="289" alt="和他的鲸群"></p>
 
@@ -104,7 +106,7 @@
 
 还有贴纸，128 x 128 像素，每只吉祥物 22 张。各页面可以单张下载，也可以下载 zip。
 
-<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble 拿着法杖，谁也不让过"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="变成石头脑袋的 Cobble"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="惊叹的 Rollo"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="彩虹色的 Rollo，在大笑"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="思考的 Bruno"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="头顶柚子的 Bruno"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="拿着刀的 Gus"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="嘎嘎叫的 Gus"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="哭泣的 Moby"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby 拿着杯子，四周是火"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="夹着钳子的 Brick"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="砖墙前的 Brick"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="下雨的 Nimbo"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="屏幕崩溃的 Nimbo"> <img src="../../mascots/nook/emojis/nook_home.png" width="64" alt="放下百叶窗的 Nook"> <img src="../../mascots/nook/emojis/nook_move.png" width="64" alt="提着行李箱跑掉的 Nook"></p>
+<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Salty 拿着法杖，谁也不让过"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="变成石头脑袋的 Salty"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="惊叹的 Rollo"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="彩虹色的 Rollo，在大笑"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="思考的 Bruno"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="头顶柚子的 Bruno"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="拿着刀的 Gus"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="嘎嘎叫的 Gus"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="哭泣的 Moby"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby 拿着杯子，四周是火"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="夹着钳子的 Brick"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="砖墙前的 Brick"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="下雨的 Nimbo"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="屏幕崩溃的 Nimbo"> <img src="../../mascots/nook/emojis/nook_home.png" width="64" alt="放下百叶窗的 Nook"> <img src="../../mascots/nook/emojis/nook_move.png" width="64" alt="提着行李箱跑掉的 Nook"></p>
 
 ## 在网页上使用
 
@@ -136,6 +138,7 @@
 | [`mascots/`](../../mascots)   | 每只吉祥物一个文件夹：`art.js`（图画）、`pack.js`（播放器需要知道的内容）、`secrets.js`、`gifs/`、`emojis/`。[如何添加](../MASCOTS.md) |
 | [`player/`](../../player)     | 让它们在网页上活起来的部分：移动、反应、等级、保存。没有依赖库                                                                         |
 | [`plugin/`](../../plugin)     | DeepSeek Harness 插件                                                                                                                  |
+| [`claude/`](../../claude)     | Claude 插件，用于桌面应用的 Code 标签页                                                                                                |
 | [`opencode/`](../../opencode) | OpenCode 插件，用于桌面应用和终端                                                                                                      |
 | [`desktop/`](../../desktop)   | Windows 桌面应用                                                                                                                       |
 | [`docs/`](..)                 | 它们居住的每个地方的 [指南](guides/README.md)，[吉祥物的标准](../MASCOTS.md)（英文），以及版本如何发布                                 |
@@ -164,7 +167,7 @@ node tools/film/edit.mjs takes out              # 并剪辑: banner.gif（放进
 
 ## 致谢
 
-Cobble 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。
+Salty 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。
 
 Gus 的一些把戏受 Desktop Goose 和 Untitled Goose Game 启发，与它们无关。Moby 的一些把戏受 Docker 的鲸鱼启发，与 Docker 无关。许多彩蛋和服装是在向电影、游戏和梗致敬，全部由我们自己绘制：见 [致谢](../../CREDITS.md)（英文）。
 

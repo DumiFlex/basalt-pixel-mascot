@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="Все семь маскотов в ряд, явно что-то замышляют"></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="Все восемь маскотов в ряд, явно что-то замышляют"></a>
 
 # Пиксельные маскоты для DeepSeek Harness
 
@@ -27,16 +27,16 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # в приложении д
 
 ## Кто вселяется
 
-|                                                                                        |                                                                  |                                                       |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------- |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Cobble**](https://dumiflex.github.io/pixel-mascots/)          | маленький валун в большой шляпе                       |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | хамелеон, который умеет висеть и на строке заголовка  |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | капибара и птичка, которая делает всю работу          |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | гусь, который берёт чужие вещи                        |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | маленький кит, проглотивший почти всё, что ты потерял |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | наша версия Claude: маленький глиняный кирпичик       |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | наша версия ChatGPT: облако с лицом на экране         |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | наша версия OpenCode: домик, и дома кто-то есть       |
+|                                                                                        |                                                                  |                                                                             |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Salty**](https://dumiflex.github.io/pixel-mascots/)           | маленький валун в большой шляпе                                             |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | хамелеон, который умеет висеть и на строке заголовка                        |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | капибара и птичка, которая делает всю работу                                |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | гусь, который берёт чужие вещи                                              |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | наша версия DeepSeek: маленький кит, проглотивший почти всё, что ты потерял |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | наша версия Claude: маленький глиняный кирпичик                             |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | наша версия ChatGPT: облако с лицом на экране                               |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | наша версия OpenCode: домик, и дома кто-то есть                             |
 
 Первого выбираешь ты. Остальные приходят, когда он набирает уровни, или все сразу, если включить настройку.
 
@@ -60,11 +60,11 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # в приложении д
 <summary><b>Всё, что они делают</b></summary>
 
 - **Состояние.** Они думают, пишут и пользуются инструментами вместе с ответом. Субагенты появляются как маленькие помощники. Когда ты нужен чату, маскот об этом говорит, и нажатие на него открывает этот чат.
-- **Забота.** За готовые ответы дают угощения. Кормёжка и игры дают опыт. Можно сочетать шляпу, что-нибудь на шею и, у Cobble, посох. Никто не голодает, и ничего никогда не пропадает.
+- **Забота.** За готовые ответы дают угощения. Кормёжка и игры дают опыт. Можно сочетать шляпу, что-нибудь на шею и, у Salty, посох. Никто не голодает, и ничего никогда не пропадает.
 - **Игры.** Бросай их, щекочи, передавай мяч. То, что они приносят, что-то делает, если нажать; если оставить лежать, они воспользуются этим сами.
 - **Взгляд.** Когда указатель рядом, они смотрят на него: кто глазами, кто всей головой. Это отключается в настройках.
-- **Вместе.** Они устраивают вечеринки, гонки и бои снежками, наряжаются героями, убегают от валуна Cobble и клубка Rollo, берут, пинают и крадут вещи друг друга. Ещё они играют в прятки и футбол, купаются и делают общие фото, меняются шляпами, смотрят секреты друг друга и перетягивают внимание на себя, а в итоге становятся друзьями или соперниками. На гонках и в футболе судит птичка Bruno, с жёлтыми и красными карточками. В оркестре у каждого свой инструмент, а Gus у микрофона. А когда шпион висит на тросе, кто-нибудь его перерезает.
-- **Характеры.** Gus гоняется за другими, будит спящих гоготом и крадёт рыбу (Cobble ловит лавовых рыб). Bruno всё равно, Rollo становится невидимым, Cobble даёт сдачи. Moby усыпляет всех песней, на Bruno удобно стоять, а кто скользит по льду, оставляет немного льда, чтобы поскользнулись другие.
+- **Вместе.** Они устраивают вечеринки, гонки и бои снежками, наряжаются героями, убегают от валуна Salty и клубка Rollo, берут, пинают и крадут вещи друг друга. Ещё они играют в прятки и футбол, купаются и делают общие фото, меняются шляпами, смотрят секреты друг друга и перетягивают внимание на себя, а в итоге становятся друзьями или соперниками. На гонках и в футболе судит птичка Bruno, с жёлтыми и красными карточками. В оркестре у каждого свой инструмент, а Gus у микрофона. А когда шпион висит на тросе, кто-нибудь его перерезает.
+- **Характеры.** Gus гоняется за другими, будит спящих гоготом и крадёт рыбу (Salty ловит лавовых рыб). Bruno всё равно, Rollo становится невидимым, Salty даёт сдачи. Moby усыпляет всех песней, на Bruno удобно стоять, а кто скользит по льду, оставляет немного льда, чтобы поскользнулись другие.
 - **Темп.** Пасхалки, игры и другие большие сцены ждут своей очереди, а редкие шутки остаются редкими.
 - **Монеты.** Монету приносит каждый новый уровень и каждый день, когда вы видитесь, и очень редко маскот находит её сам. Наряды, цвета и новые угощения стоят от 1 до 5.
 - **Сезоны.** Новый год, День святого Валентина, весна, Пасха, лето, осень, Хэллоуин, Рождество и зима приносят каждому что-нибудь из одежды. Когда сезон наступил, это бесплатно и остаётся навсегда, а раньше можно купить. В праздники они сами надевают что-нибудь небольшое, каждый день другое, а в сам день — весь костюм.
@@ -91,13 +91,13 @@ Gus, Moby, Brick и Nimbo взлетают к сообщениям и к кар�
 
 ## Ещё
 
-[Что нового](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (на английском) · [Посмотреть всех вживую](https://dumiflex.github.io/pixel-mascots/together.html) · [Маскоты в ChatGPT, OpenCode и на Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ru/guides/README.md) · [Сообщить о проблеме](https://github.com/DumiFlex/pixel-mascots/issues)
+[Что нового](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (на английском) · [Посмотреть всех вживую](https://dumiflex.github.io/pixel-mascots/together.html) · [Маскоты в Claude, ChatGPT, OpenCode и на Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ru/guides/README.md) · [Сообщить о проблеме](https://github.com/DumiFlex/pixel-mascots/issues)
 
 Чтобы запустить его из репозитория, склонируй его и добавь папку `plugin`: `dsh plugin --profile web add path/to/pixel-mascots/plugin`.
 
 ## Благодарности
 
-Cobble — фанатский маскот по мотивам маскота [Basalt](https://github.com/jesdga95/basalt). Не связан с проектом Basalt. Moby — фанатский маскот по мотивам кита DeepSeek. Не связан с DeepSeek. Brick — фанатский маскот по мотивам Claude и Clawd, маскота Claude Code. Не связан с Anthropic. Nimbo — фанатский маскот по мотивам ChatGPT и компаньона из приложения Codex. Не связан с OpenAI. Nook — фанатский маскот по мотивам логотипа OpenCode. Не связан с проектом OpenCode.
+Salty — фанатский маскот по мотивам маскота [Basalt](https://github.com/jesdga95/basalt). Не связан с проектом Basalt. Moby — фанатский маскот по мотивам кита DeepSeek. Не связан с DeepSeek. Brick — фанатский маскот по мотивам Claude и Clawd, маскота Claude Code. Не связан с Anthropic. Nimbo — фанатский маскот по мотивам ChatGPT и компаньона из приложения Codex. Не связан с OpenAI. Nook — фанатский маскот по мотивам логотипа OpenCode. Не связан с проектом OpenCode.
 
 Некоторые выходки Gus вдохновлены Desktop Goose и Untitled Goose Game. Мы с ними не связаны. Некоторые трюки Moby вдохновлены китом Docker. Мы с ними не связаны. Многие пасхалки и костюмы отсылают к фильмам, играм и мемам, и всё нарисовано нами: смотри [благодарности](https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md) (на английском).
 

@@ -8,7 +8,7 @@ The same mascots, living on your desktop instead of in a page. They walk along t
 - **Play catch** from one window to another, and **hide behind** one.
 - **Have a look** at a window you have just opened.
 - **Leave a screen** that shows something in full screen, a game or a film, and come back afterwards.
-- **Shake a window** they come down on, if they are heavy and you switch it on: Cobble most, then Brick and Moby. It moves a few pixels for a third of a second and ends where it was. On the taskbar it is the window in front. Maximised windows and programs that are left alone never shake.
+- **Shake a window** they come down on, if they are heavy and you switch it on: Salty most, then Brick and Moby. It moves a few pixels for a third of a second and ends where it was. On the taskbar it is the window in front. Maximised windows and programs that are left alone never shake.
 - **Gus takes your pointer**, if you let him (Settings › Behaviour, off from the start): now and then he flies a round with it. Pull the mouse and he pulls back; a firm pull has it back in about half a second, and he never holds on for longer than two and a half. Never while you drag, type or have something in full screen.
 - **Dance** while music plays, get hungry with a low battery, go to bed early at night, and welcome you back.
 

@@ -246,8 +246,8 @@ export class Scene {
         });
       });
   }
-  gather(guests, free) {
-    return this._(this.world.together.gather(this, guests, free));
+  gather(guests, free, edge) {
+    return this._(this.world.together.gather(this, guests, free, edge));
   }
   /* Another mascot who isn't here (one of `packs` or `cast`) comes by for this scene, see visitor.js. It stops beside this one, on the side
      with more room, and leaves when the scene ends. free: room between them, in drawn pixels, less when there is little. Null when it can't come. */

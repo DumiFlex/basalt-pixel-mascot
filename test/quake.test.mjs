@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World } from '../player/world.js';
+import { Pet } from '../player/pet.js';
+import { packs } from '../dist/pixel-mascots.mjs';
 
 const land = (shake, { asked = false, still = false } = {}) => {
   const log = [],
@@ -38,3 +40,18 @@ test('the page shakes only when you want it, also in a scene', () => {
   assert.deepEqual(land(false, { asked: true }), felt);
 });
 test('nobody is thrown while they hold still', () => assert.deepEqual(land(true, { still: true }), []));
+test('when Salty shakes the ground, the others feel it at the moment he hits it', () => {
+  const salty = packs.find(p => p.id === 'cobble'),
+    seen = [],
+    pet = (id, o = {}) => ({ pack: salty, player: { id }, world: { quake: (_, force) => seen.push(force) }, ...o }),
+    at = (p, a, b) => Pet.prototype.strikes.call(p, a, b);
+  const f = salty.quakes.slam;
+  assert.ok(f > 0 && f < salty.total('slam'));
+  for (let i = 0; i < salty.total('slam'); i++) at(pet('slam'), i, i);
+  assert.deepEqual(seen, [1], 'once');
+  at(pet('slam'), f - 3, f + 3); // a slow browser leaves frames out
+  assert.equal(seen.length, 2);
+  at(pet('idle'), 0, 99);
+  at(pet('slam', { roof: true }), f, f);
+  assert.equal(seen.length, 2);
+});

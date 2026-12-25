@@ -1,9 +1,9 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
 import { createMascots, css, packs, paint, putOn } from '../dist/pixel-mascots.mjs';
-import { portrait } from './wardrobe.js?v=129';
-import { tabs } from './tabs.js?v=129';
-import { sameLevel, sounds } from './sounds.js?v=129';
-import { TOGETHER } from './friends.js?v=129';
+import { portrait } from './wardrobe.js?v=131';
+import { tabs } from './tabs.js?v=131';
+import { sameLevel, sounds } from './sounds.js?v=131';
+import { TOGETHER } from './friends.js?v=131';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -218,19 +218,19 @@ const WHO = {
     rollo: ['rollo.html', 'A chameleon with a long tongue. Turns invisible when somebody is after him.'],
     bruno: ['bruno.html', 'A capybara, and the bird that lives on him. Nothing upsets either of them.'],
     gus: ['gus.html', 'A goose. Most of the trouble below is his.'],
-    moby: ['moby.html', 'A small whale who has swallowed most of what you lost. He sings.'],
+    moby: ['moby.html', 'Our take on DeepSeek: a small whale who has swallowed most of what you lost. He sings.'],
     brick: ['brick.html', 'Our take on Claude: a block of clay. He was here first.'],
     nimbo: ['nimbo.html', 'Our take on ChatGPT: a cloud with a face on a screen. He was here first, too.'],
     nook: ['nook.html', 'Our take on OpenCode: a small house, and somebody is home. The others keep dropping in.'],
   },
   TIES = [
-    ['Gus chases people', 'Rollo turns invisible, Cobble stomps, and Bruno does not move at all.', 'chase'],
+    ['Gus chases people', 'Rollo turns invisible, Salty stomps, and Bruno does not move at all.', 'chase'],
     ['Gus cannot stand sleepers', 'One honk, right next to the ear.', 'wake'],
-    ['Gus steals fish', 'He swallows them whole. Cobble fishes in lava, which Gus finds out too late.', 'fish'],
+    ['Gus steals fish', 'He swallows them whole. Salty fishes in lava, which Gus finds out too late.', 'fish'],
     ['Somebody left ice behind', 'One of them slides, and the next one slips on it.', 'ice'],
     ['Moby sings', 'The others lie down one by one.', 'lullaby'],
     ['Bruno is a good place to sit', 'They climb up on him until it is a tower.', 'tower'],
-    ['Cobble makes a fire', 'Everybody comes to sit around it.', 'campfire'],
+    ['Salty makes a fire', 'Everybody comes to sit around it.', 'campfire'],
     ['Nobody has a secret to themselves', 'Halfway through one, somebody else walks in and takes the bow.', 'steal'],
     [
       'They remember',
@@ -238,12 +238,12 @@ const WHO = {
       'revenge',
     ],
     ['Moby gives lifts', 'Up on his fountain, all but the one made of rock.', 'fountain'],
-    ['Bruno runs the bath', 'Room for everybody, and it gets warmer when Cobble sits in it.', 'bath'],
+    ['Bruno runs the bath', 'Room for everybody, and it gets warmer when Salty sits in it.', 'bath'],
     ['Gus likes your hat', 'It is his hat now.', 'hat'],
-    ['Cobble tells stories', 'He falls asleep before the scary part. His shadow does not.', 'story'],
+    ['Salty tells stories', 'He falls asleep before the scary part. His shadow does not.', 'story'],
     ['Brick and Nimbo were both here first', 'They argue, they sulk, and then they dance. It changes nothing.', 'rival', true],
     ['Brick pulls the plug', 'Nimbo is charging. Then he is not.', 'unplug'],
-    ['Brick stands in the way', 'There is no way round him, and no way over him either. Cobble does not ask.', 'block'],
+    ['Brick stands in the way', 'There is no way round him, and no way over him either. Salty does not ask.', 'block'],
     ['Nimbo rains on people', 'Most of them run. Brick goes soft, and the ones who love water spoil it.', 'soak'],
     ['Nimbo shakes hands', 'It is a shock, unless you are made of stone or clay.', 'shock'],
     [
@@ -252,7 +252,7 @@ const WHO = {
       'peck',
     ],
     ['A hat is a good nest', 'The bird moves in, and Bruno has to talk it out of there.', 'nest'],
-    ['Cobble helps with the snacks', 'One wave of the staff. What comes out is never what anybody ordered.', 'spell'],
+    ['Salty helps with the snacks', 'One wave of the staff. What comes out is never what anybody ordered.', 'spell'],
     ['Moby lets the fish go', 'Somebody sat there all day for it. They get a shell instead.', 'setfree'],
     ['Moby is up early', 'He has a foghorn, and he wishes everybody a good morning.', 'morning'],
     ['Moby juggles hats', 'Up it goes on his fountain, with everybody watching but its owner.', 'hatjet'],
@@ -275,7 +275,7 @@ $('faces').append(
   make(
     'a',
     { href: 'make.html' },
-    make('img', { src: 'site/morel.svg?v=129', alt: '' }),
+    make('img', { src: 'site/morel.svg?v=131', alt: '' }),
     make('h3', { textContent: 'Yours' }),
     make('p', { textContent: 'Draw a few pictures, and it lives here with the others.' }),
   ),

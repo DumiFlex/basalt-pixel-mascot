@@ -10,7 +10,7 @@ Nobody pushes to either of them, and neither is ever deleted.
 ## A change
 
 1. Branch off `dev`: `feat/…`, `fix/…`, `docs/…`, `refactor/…`, `test/…` or `chore/…`.
-2. Change the sources, then `npm run build` and commit the built files too (`dist/`, `plugin/client.js`, those in `opencode/` and the others it writes).
+2. Change the sources, then `npm run build` and commit the built files too (`dist/`, `plugin/client.js`, those in `opencode/` and `claude/hooks/` and the others it writes).
 3. If people who use the plugin will notice it, say so in their words under `## Unreleased` at the top of [plugin/CHANGELOG.md](../plugin/CHANGELOG.md).
 4. `npm run lint && npm test`, then a pull request into `dev`. Its title is a [Conventional Commit](https://www.conventionalcommits.org) (`feat: …`, `fix: …`), because it becomes the commit.
 5. When `check` and `pr-title` are green, squash-merge it.
@@ -45,7 +45,7 @@ A mascot says something with `say()`, which looks it up. Mascots people add keep
 3. Pull request from `dev` into `main`, merged with a merge commit. [site.yml](../.github/workflows/site.yml) puts the website online.
 4. [npm.yml](../.github/workflows/npm.yml) does the rest: version, tag, GitHub release, and the package on npm, where a maintainer approves it.
 
-The Windows app has its own version in `desktop/package.json`. When `main` holds a new one, [desktop-release.yml](../.github/workflows/desktop-release.yml) puts it on GitHub ([its README](../desktop/README.md)). The OpenCode plugin has its own in `opencode/package.json`, and a maintainer uploads it by hand from `main`: `cd opencode && npm stage publish --access public`.
+The Windows app has its own version in `desktop/package.json`. When `main` holds a new one, [desktop-release.yml](../.github/workflows/desktop-release.yml) puts it on GitHub ([its README](../desktop/README.md)). The OpenCode plugin has its own in `opencode/package.json`, and a maintainer uploads it by hand from `main`: `cd opencode && npm stage publish --access public`. The Claude Code plugin has no version: whatever is in `claude/` on `main` is what people get ([its README](../claude/README.md)).
 
 The website can't go out alone while `dev` has a `feat` or `fix` for the plugin: its new version then waits for notes, or is released too. Leave a release pull request open to hold the plugin back.
 

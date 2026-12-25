@@ -1,4 +1,4 @@
-/* Cobble, a wizard's hat and a rock with fire inside. Drawn after the Basalt mascot, with its author's permission. */
+/* Salty, a wizard's hat and a rock with fire inside. Drawn after the Basalt mascot, with its author's permission. */
 const { path, oval, group, solid, only, NONE, mix, spark } = require('./kit');
 const { face, posed, look } = require('./moods');
 const SKIN = ['#50515f', '#7b7e90', '#a5a8b8'],

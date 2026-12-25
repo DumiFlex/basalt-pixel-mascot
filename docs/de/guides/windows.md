@@ -4,7 +4,7 @@
 
 Eine eigene App: Sie laufen auf der Taskleiste und den Oberkanten deiner Fenster, egal welches Programm du benutzt.
 
-<img src="../../guides/images/windows.gif" width="800" alt="Ein Windows-Desktop: Cobble fährt auf einem Fenster mit, das sich bewegt, Rollo läuft auf einem anderen, Bruno springt von der Taskleiste hoch, und Gus fliegt auf ein Fenster">
+<img src="../../guides/images/windows.gif" width="800" alt="Ein Windows-Desktop: Salty fährt auf einem Fenster mit, das sich bewegt, Rollo läuft auf einem anderen, Bruno springt von der Taskleiste hoch, und Gus fliegt auf ein Fenster">
 
 Es ist eine erste Testversion für Windows 10 und 11.
 
@@ -24,7 +24,7 @@ Um sie ohne Installation auszuprobieren, nimm stattdessen die Zip-Datei, entpack
 - Wenn etwas den Bildschirm füllt, ein Spiel oder ein Film, gehen sie weg und kommen danach zurück.
 - Lieber gar niemand? Schalte **Settings › Mascots › Show mascots** aus, dann gehen alle weg, bis du es wieder einschaltest. Level und Kleidung bleiben.
 
-<img src="../../guides/images/windows.png" width="320" alt="Das Panel der App: Cobble als Plumpudding, und Hüte zum Anprobieren">
+<img src="../../guides/images/windows.png" width="320" alt="Das Panel der App: Salty als Plumpudding, und Hüte zum Anprobieren">
 
 ## Aktualisieren und entfernen
 

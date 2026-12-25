@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="site/banner.gif" width="100%" alt="All seven mascots in a row. Rollo comes down on a wire for a cookie, Brick cuts it, Gus gets the blame and eats the cookie. A boulder rolls over most of them, and at the end there is a group photo."></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="site/banner.gif" width="100%" alt="All eight mascots in a row. Rollo comes down on a wire for a cookie, Brick cuts it, Gus gets the blame and eats the cookie. A boulder rolls over most of them, and at the end there is a group photo."></a>
 
 # Pixel mascots
 
@@ -8,29 +8,31 @@ Small living mascots, drawn in code. No images, no libraries. They live in the t
 
 <p>
 <a href="docs/guides/deepseek-harness.md" title="DeepSeek Harness"><img src="docs/icons/deepseek.svg" height="30" alt="DeepSeek Harness"></a>&nbsp;&nbsp;&nbsp;
+<a href="docs/guides/claude.md" title="Claude"><img src="docs/icons/claude.svg" height="30" alt="Claude"></a>&nbsp;&nbsp;&nbsp;
 <a href="docs/guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/openai-dark.svg"><img src="docs/icons/openai-light.svg" height="30" alt="ChatGPT"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="docs/guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/opencode-dark.svg"><img src="docs/icons/opencode-light.svg" height="30" alt="OpenCode"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="docs/guides/windows.md" title="Windows"><img src="docs/icons/windows.svg" height="30" alt="Windows"></a>
 </p>
 
-See **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** and **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** live, or **[everybody at once](https://dumiflex.github.io/pixel-mascots/together.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
+See **[Salty](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** and **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** live, or **[everybody at once](https://dumiflex.github.io/pixel-mascots/together.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
 
 ## Where they live
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                                        | Where                | What they do there                                                                   | State                      |                                          |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------ | -------------------------- | ---------------------------------------- |
-| <a href="docs/guides/deepseek-harness.md" title="DeepSeek Harness"><img src="docs/icons/deepseek.svg" height="22" alt="DeepSeek Harness"></a>                                                                                     | **DeepSeek Harness** | On the message box. They follow your chats, eat, grow, play and have secrets to find | Ready, on npm              | [Guide](docs/guides/deepseek-harness.md) |
-| <a href="docs/guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/openai-dark.svg"><img src="docs/icons/openai-light.svg" height="22" alt="ChatGPT"></picture></a>        | **ChatGPT**          | One of them, dressed by you, floats over your windows and reacts to your chats       | Ready, made on the website | [Guide](docs/guides/chatgpt.md)          |
-| <a href="docs/guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/opencode-dark.svg"><img src="docs/icons/opencode-light.svg" height="22" alt="OpenCode"></picture></a> | **OpenCode**         | On the message box, in the desktop app and in the terminal                           | Ready, on npm              | [Guide](docs/guides/opencode.md)         |
-| <a href="docs/guides/windows.md" title="Windows"><img src="docs/icons/windows.svg" height="22" alt="Windows"></a>                                                                                                                 | **Windows**          | Along the taskbar and the edges of your windows, with any program                    | Test version, to download  | [Guide](docs/guides/windows.md)          |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                                        | Where                | What they do there                                                                   | State                             |                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------ | --------------------------------- | ---------------------------------------- |
+| <a href="docs/guides/deepseek-harness.md" title="DeepSeek Harness"><img src="docs/icons/deepseek.svg" height="22" alt="DeepSeek Harness"></a>                                                                                     | **DeepSeek Harness** | On the message box. They follow your chats, eat, grow, play and have secrets to find | Ready, on npm                     | [Guide](docs/guides/deepseek-harness.md) |
+| <a href="docs/guides/claude.md" title="Claude"><img src="docs/icons/claude.svg" height="22" alt="Claude"></a>                                                                                                                     | **Claude**           | On the message box of the desktop app's Code tab. They react to what Claude does     | Ready, installed with one command | [Guide](docs/guides/claude.md)           |
+| <a href="docs/guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/openai-dark.svg"><img src="docs/icons/openai-light.svg" height="22" alt="ChatGPT"></picture></a>        | **ChatGPT**          | One of them, dressed by you, floats over your windows and reacts to your chats       | Ready, made on the website        | [Guide](docs/guides/chatgpt.md)          |
+| <a href="docs/guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/opencode-dark.svg"><img src="docs/icons/opencode-light.svg" height="22" alt="OpenCode"></picture></a> | **OpenCode**         | On the message box, in the desktop app and in the terminal                           | Ready, on npm                     | [Guide](docs/guides/opencode.md)         |
+| <a href="docs/guides/windows.md" title="Windows"><img src="docs/icons/windows.svg" height="22" alt="Windows"></a>                                                                                                                 | **Windows**          | Along the taskbar and the edges of your windows, with any program                    | Test version, to download         | [Guide](docs/guides/windows.md)          |
 
 <p><img src="docs/guides/images/deepseek-harness.gif" width="640" alt="Moby on the message box of DeepSeek Harness: he drops onto it when a question is sent, blows a fountain while the answer is written and sings when it is done"></p>
 
 Moby at work in DeepSeek Harness. Your own mascots can join in there. For a page of your own, see [Use one on a page](#use-one-on-a-page).
 
-## Cobble
+## Salty
 
-A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95/basalt), a local inference engine. "Cobble" is a nickname for this version only.
+A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95/basalt), a local inference engine. "Salty" is what its author calls him.
 
 <p><img src="mascots/cobble/gifs/hello.gif" width="212" alt="Waving hello"> <img src="mascots/cobble/gifs/crew.gif" width="277" alt="Running the pebble crew"> <img src="mascots/cobble/gifs/slam.gif" width="290" alt="Shaking the ground"></p>
 
@@ -62,7 +64,7 @@ There are 133 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/g
 
 ## Moby
 
-A small whale, based on the DeepSeek whale. Everything you lose is probably in him.
+Our take on DeepSeek: a small whale. Everything you lose is probably in him.
 
 <p><img src="mascots/moby/gifs/spout.gif" width="205" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="286" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="289" alt="With his pod"></p>
 
@@ -104,7 +106,7 @@ Every animation is there as a GIF in `gifs/`, and once more in `gifs/emoji/` for
 
 There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have them one by one or as a zip.
 
-<p><img src="mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble with his staff, letting nobody pass"> <img src="mascots/cobble/emojis/cobble_moai.png" width="64" alt="Cobble as a stone head"> <img src="mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo amazed"> <img src="mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in rainbow colours, laughing"> <img src="mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno thinking"> <img src="mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno with a yuzu on his head"> <img src="mascots/gus/emojis/gus_knife.png" width="64" alt="Gus with a knife"> <img src="mascots/gus/emojis/gus_honk.png" width="64" alt="Gus honking"> <img src="mascots/moby/emojis/moby_cry.png" width="64" alt="Moby crying"> <img src="mascots/moby/emojis/moby_fine.png" width="64" alt="Moby with a mug, surrounded by fire"> <img src="mascots/brick/emojis/brick_snap.png" width="64" alt="Brick snapping his pincers"> <img src="mascots/brick/emojis/brick_wall.png" width="64" alt="Brick in front of a brick wall"> <img src="mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="Nimbo raining"> <img src="mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="Nimbo with a crashed screen"> <img src="mascots/nook/emojis/nook_home.png" width="64" alt="Nook with the blinds down"> <img src="mascots/nook/emojis/nook_move.png" width="64" alt="Nook running off with his suitcase"></p>
+<p><img src="mascots/cobble/emojis/cobble_nope.png" width="64" alt="Salty with his staff, letting nobody pass"> <img src="mascots/cobble/emojis/cobble_moai.png" width="64" alt="Salty as a stone head"> <img src="mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo amazed"> <img src="mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in rainbow colours, laughing"> <img src="mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno thinking"> <img src="mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno with a yuzu on his head"> <img src="mascots/gus/emojis/gus_knife.png" width="64" alt="Gus with a knife"> <img src="mascots/gus/emojis/gus_honk.png" width="64" alt="Gus honking"> <img src="mascots/moby/emojis/moby_cry.png" width="64" alt="Moby crying"> <img src="mascots/moby/emojis/moby_fine.png" width="64" alt="Moby with a mug, surrounded by fire"> <img src="mascots/brick/emojis/brick_snap.png" width="64" alt="Brick snapping his pincers"> <img src="mascots/brick/emojis/brick_wall.png" width="64" alt="Brick in front of a brick wall"> <img src="mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="Nimbo raining"> <img src="mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="Nimbo with a crashed screen"> <img src="mascots/nook/emojis/nook_home.png" width="64" alt="Nook with the blinds down"> <img src="mascots/nook/emojis/nook_move.png" width="64" alt="Nook running off with his suitcase"></p>
 
 ## Use one on a page
 
@@ -136,6 +138,7 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 | [`mascots/`](mascots)   | One folder per mascot: `art.js` (drawings), `pack.js` (what the player needs to know), `secrets.js`, `gifs/`, `emojis/`. [How to add one](docs/MASCOTS.md) |
 | [`player/`](player)     | What makes them live on a page: moving, reacting, levels, saving. No libraries                                                                             |
 | [`plugin/`](plugin)     | The DeepSeek Harness plugin                                                                                                                                |
+| [`claude/`](claude)     | The Claude plugin, for the desktop app's Code tab                                                                                                          |
 | [`opencode/`](opencode) | The OpenCode plugin, for the desktop app and the terminal                                                                                                  |
 | [`desktop/`](desktop)   | The app for the Windows desktop                                                                                                                            |
 | [`docs/`](docs)         | [Guides](docs/guides/README.md) for every place they live in, [the standard for our mascots](docs/MASCOTS.md), and how releases work                       |
@@ -164,7 +167,7 @@ How to work on this repository, and how a new version comes out: [CONTRIBUTING.m
 
 ## Credits
 
-Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI. Nook is a fan-made mascot based on the OpenCode logo. Not affiliated with the OpenCode project.
+Salty is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI. Nook is a fan-made mascot based on the OpenCode logo. Not affiliated with the OpenCode project.
 
 Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. Many easter eggs and costumes are a nod to films, games and memes, all in our own drawings: see the [credits](CREDITS.md).
 

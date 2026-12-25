@@ -120,8 +120,7 @@ export function createStage({ packs, key, kept = {}, letters, density = 2, place
       }
       const { store } = stage,
         { world } = store;
-      thrift.together = Math.max(1, world.pets.length);
-      thrift.spent = 0;
+      thrift.turn(world.pets.length);
       layer.focused = focused;
       const s = JSON.stringify(told);
       if (told && s !== seen.state) {

@@ -183,7 +183,13 @@ test('a hat and a scarf go together, a costume goes alone', () => {
   assert.equal(keep('bow+nonsense'), '');
 });
 
-test('Cobble wears one of each: a hat, something round the neck and a staff', () => {
+test('the boulder is called Salty, and saves still know him as cobble', () => {
+  assert.equal(packs.find(p => p.id === 'cobble').name, 'Salty');
+  const { cobble } = cleanSave({ pets: { cobble: { xp: 900, name: 'Pebbles' } } }, packs).pets;
+  assert.deepEqual([cobble.xp, cobble.name], [900, 'Pebbles']);
+});
+
+test('Salty wears one of each: a hat, something round the neck and a staff', () => {
   const cobble = packs.find(p => p.id === 'cobble'),
     all = ['tophat', 'scarf', 'moon'].reduce((now, id) => putOn(cobble, now, id), 'plain');
   assert.equal(all, 'scarf+tophat+moon');

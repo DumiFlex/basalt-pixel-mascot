@@ -2,11 +2,11 @@ Pequeñas mascotas de píxeles que viven en tu ventana. Están sobre el cuadro d
 
 ## Quiénes son
 
-- **Cobble**, una pequeña roca con un sombrero grande
+- **Salty**, una pequeña roca con un sombrero grande
 - **Rollo**, un camaleón que también puede colgarse de la barra de título
 - **Bruno**, un capibara con un pájaro en la cabeza que hace todo el trabajo
 - **Gus**, un ganso que se lleva cosas que no son suyas
-- **Moby**, una ballena pequeña que se ha tragado casi todo lo que perdiste
+- **Moby**, nuestra versión de DeepSeek: una ballena pequeña que se ha tragado casi todo lo que perdiste
 - **Brick**, nuestra versión de Claude: un pequeño bloque de arcilla, sólido en todos los sentidos
 - **Nimbo**, nuestra versión de ChatGPT: una nube con una cara en una pantalla, y un tiempo a juego con su humor
 - **Nook**, nuestra versión de OpenCode: una casita con dos piernas, y el que vive en ella
@@ -18,7 +18,7 @@ Empieza con una y acaba con todas a la vez.
 - **Estado.** Piensan, escriben y usan herramientas a la vez que la respuesta. Los subagentes aparecen como pequeños ayudantes. Cuando un chat te necesita, una mascota lo dice, y al hacer clic en ella se abre ese chat.
 - **Cuidados.** Las respuestas terminadas dan bocaditos. Dar de comer y jugar da experiencia. Nadie pasa hambre y nunca se pierde nada.
 - **Jugar.** Lánzalas, hazles cosquillas, pásales el balón. Lo que te traen hace algo cuando haces clic.
-- **Juntas.** Hacen fiestas y carreras, se disfrazan de héroes, huyen de la roca de Cobble, se roban el protagonismo y a veces un pez.
+- **Juntas.** Hacen fiestas y carreras, se disfrazan de héroes, huyen de la roca de Salty, se roban el protagonismo y a veces un pez.
 - **Monedas y temporadas.** Los niveles y los días juntos dan monedas para atuendos, colores y bocaditos. Cada temporada tiene su propia ropa, gratis cuando llega.
 - **Hallazgos.** Cada mascota tiene sus propios secretos y logros.
 - **Las tuyas.** En los ajustes puedes añadir una mascota desde un archivo, un pet de Codex o una hoja de Aseprite, o [hacer una](https://dumiflex.github.io/pixel-mascots/make.html) sin programar.
@@ -39,6 +39,6 @@ Funciona por su cuenta y junto al complemento Claude Code Style.
 
 Lee el estado de tus chats en esta ventana (en marcha, en espera, listo), no lo que hay escrito en ellos. Los ajustes y el progreso se guardan en tu perfil de DSH y en este navegador. No envía nada a ninguna parte. Las mascotas que añades se guardan en `pixel-mascots`, dentro de tu carpeta de DSH, o en este navegador.
 
-Cobble es una mascota hecha por fans y basada en la mascota de [Basalt](https://github.com/jesdga95/basalt). Sin relación con el proyecto Basalt. Moby es una mascota hecha por fans y basada en la ballena de DeepSeek. Sin relación con DeepSeek. Brick es una mascota hecha por fans y basada en Claude, y en Clawd, la mascota de Claude Code. Sin relación con Anthropic. Nimbo es una mascota hecha por fans y basada en ChatGPT, y en el compañero de la app Codex. Sin relación con OpenAI. Nook es una mascota hecha por fans y basada en el logotipo de OpenCode. Sin relación con el proyecto OpenCode.
+Salty es una mascota hecha por fans y basada en la mascota de [Basalt](https://github.com/jesdga95/basalt). Sin relación con el proyecto Basalt. Moby es una mascota hecha por fans y basada en la ballena de DeepSeek. Sin relación con DeepSeek. Brick es una mascota hecha por fans y basada en Claude, y en Clawd, la mascota de Claude Code. Sin relación con Anthropic. Nimbo es una mascota hecha por fans y basada en ChatGPT, y en el compañero de la app Codex. Sin relación con OpenAI. Nook es una mascota hecha por fans y basada en el logotipo de OpenCode. Sin relación con el proyecto OpenCode.
 
 Algunos trucos de Gus se inspiran en Desktop Goose y Untitled Goose Game. Sin relación con ellos. Algunos trucos de Moby se inspiran en la ballena de Docker. Sin relación con ellos.

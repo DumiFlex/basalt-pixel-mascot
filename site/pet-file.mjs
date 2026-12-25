@@ -1,7 +1,7 @@
 /* The file of a pet (pet.mjs) for the ChatGPT app: a zip with its folder, made in the browser.
    The app only pushes a sheet along behind a window. But the sheet may itself be a moving picture, an animated PNG on which
    all pictures of a row show the same moment, so it doesn't matter which one the app is at and the mascot really moves. */
-import { CELL, ROWS, SCALE, manifest, petOf } from './pet.mjs?v=129';
+import { CELL, ROWS, SCALE, manifest, petOf } from './pet.mjs?v=131';
 
 const FPS = 16,
   W = CELL.w * CELL.columns,

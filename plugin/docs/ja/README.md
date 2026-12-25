@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="一列に並んで何かたくらんでいる7体のマスコット"></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="一列に並んで何かたくらんでいる8体のマスコット"></a>
 
 # DeepSeek Harness のピクセルマスコット
 
@@ -27,16 +27,16 @@ DSH 0.2.2 以降が必要です。更新は **プラグイン** ページに表�
 
 ## だれが来るか
 
-|                                                                                        |                                                                  |                                                     |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------- |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Cobble**](https://dumiflex.github.io/pixel-mascots/)          | 大きな帽子をかぶった小さな岩                        |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | タイトルバーにもぶら下がるカメレオン                |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | カピバラと、仕事を全部こなす鳥                      |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | 人のものを持っていくガチョウ                        |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | なくしたもののほとんどを飲み込んだ小さなクジラ      |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | 私たちが考えた Claude。小さな粘土のブロック         |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | 私たちが考えた ChatGPT。画面に顔が映る雲            |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | 私たちが考えた OpenCode。小さな家で、中に誰かいます |
+|                                                                                        |                                                                  |                                                                         |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Salty**](https://dumiflex.github.io/pixel-mascots/)           | 大きな帽子をかぶった小さな岩                                            |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | タイトルバーにもぶら下がるカメレオン                                    |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | カピバラと、仕事を全部こなす鳥                                          |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | 人のものを持っていくガチョウ                                            |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | 私たちが考えた DeepSeek。なくしたもののほとんどを飲み込んだ小さなクジラ |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | 私たちが考えた Claude。小さな粘土のブロック                             |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | 私たちが考えた ChatGPT。画面に顔が映る雲                                |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | 私たちが考えた OpenCode。小さな家で、中に誰かいます                     |
 
 最初の1体はあなたが選びます。ほかのみんなは、その子のレベルが上がるとやってきます。設定で一度に全員を呼ぶこともできます。
 
@@ -60,11 +60,11 @@ DSH 0.2.2 以降が必要です。更新は **プラグイン** ページに表�
 <summary><b>すること全部</b></summary>
 
 - **ようす。** 回答に合わせて考え、書き、ツールを使います。サブエージェントは小さな助手として現れます。チャットがあなたを必要としているときはマスコットが知らせ、クリックするとそのチャットが開きます。
-- **お世話。** 回答が終わるとおやつがもらえます。ごはんと遊びで経験値が入ります。帽子、首に着けるもの、Cobble なら杖も組み合わせられます。おなかをすかせて倒れることも、何かが失われることもありません。
+- **お世話。** 回答が終わるとおやつがもらえます。ごはんと遊びで経験値が入ります。帽子、首に着けるもの、Salty なら杖も組み合わせられます。おなかをすかせて倒れることも、何かが失われることもありません。
 - **遊ぶ。** 投げる、くすぐる、ボールをパスする。持ってきたものはクリックすると何かが起きます。置いたままにすると、自分たちで使います。
 - **見る。** ポインターが近づくとそちらを見ます。目で追う子も、頭ごと向ける子もいます。設定で切れます。
-- **みんなで。** パーティー、かけっこ、雪合戦をし、ヒーローに変装し、Cobble の岩や Rollo の毛糸玉から逃げ、おたがいのものを使ったり、けったり、盗んだりします。かくれんぼやサッカーもするし、お風呂に入り、集合写真を撮り、帽子を取りかえ、ほかの子の秘密を見物して見せ場を奪い、最後は友だちかライバルになります。かけっことサッカーの審判は Bruno の鳥で、イエローカードもレッドカードも出します。バンドではそれぞれに楽器があり、マイクは Gus です。そしてスパイがワイヤーにぶら下がっていると、だれかが切ります。
-- **性格。** Gus はみんなを追いかけ、寝ている子を鳴き声で起こし、魚を盗みます（Cobble が釣るのは溶岩の魚）。Bruno は気にせず、Rollo は透明になり、Cobble はやり返します。Moby は歌でみんなを眠らせ、Bruno の上は立ち心地がよく、氷の上をすべった子は、ほかの子がすべる氷を残していきます。
+- **みんなで。** パーティー、かけっこ、雪合戦をし、ヒーローに変装し、Salty の岩や Rollo の毛糸玉から逃げ、おたがいのものを使ったり、けったり、盗んだりします。かくれんぼやサッカーもするし、お風呂に入り、集合写真を撮り、帽子を取りかえ、ほかの子の秘密を見物して見せ場を奪い、最後は友だちかライバルになります。かけっことサッカーの審判は Bruno の鳥で、イエローカードもレッドカードも出します。バンドではそれぞれに楽器があり、マイクは Gus です。そしてスパイがワイヤーにぶら下がっていると、だれかが切ります。
+- **性格。** Gus はみんなを追いかけ、寝ている子を鳴き声で起こし、魚を盗みます（Salty が釣るのは溶岩の魚）。Bruno は気にせず、Rollo は透明になり、Salty はやり返します。Moby は歌でみんなを眠らせ、Bruno の上は立ち心地がよく、氷の上をすべった子は、ほかの子がすべる氷を残していきます。
 - **ペース。** イースターエッグやゲームなどの大きな場面は順番を待ち、めったに見られないネタはめったに出ません。
 - **コイン。** レベルが上がるたびに1枚、会った日ごとにも1枚。ごくまれにマスコットが見つけることもあります。衣装、色、新しい種類のおやつは 1 から 5 枚です。
 - **季節。** 新年、バレンタイン、春、イースター、夏、秋、ハロウィン、クリスマス、冬には、それぞれに着るものが届きます。季節が来れば無料でそのまま持っていられ、早くほしければ買えます。お祝いの時期には小さなものを自分で身に着け、毎日ちがうものになり、当日は衣装をまるごと着ます。
@@ -91,13 +91,13 @@ Gus、Moby、Brick、Nimbo はメッセージやサイドバーのカードま�
 
 ## もっと
 
-[新着情報](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md)（英語） · [全員をライブで見る](https://dumiflex.github.io/pixel-mascots/together.html) · [ChatGPT、OpenCode、Windows のマスコット](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ja/guides/README.md) · [問題を報告する](https://github.com/DumiFlex/pixel-mascots/issues)
+[新着情報](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md)（英語） · [全員をライブで見る](https://dumiflex.github.io/pixel-mascots/together.html) · [Claude、ChatGPT、OpenCode、Windows のマスコット](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ja/guides/README.md) · [問題を報告する](https://github.com/DumiFlex/pixel-mascots/issues)
 
 リポジトリから使うには、クローンして `plugin` フォルダーを追加します: `dsh plugin --profile web add path/to/pixel-mascots/plugin`。
 
 ## クレジット
 
-Cobble は [Basalt](https://github.com/jesdga95/basalt) のマスコットをもとにしたファンメイドのマスコットです。Basalt プロジェクトとは関係ありません。Moby は DeepSeek のクジラをもとにしたファンメイドのマスコットです。DeepSeek とは関係ありません。Brick は Claude と、Claude Code のマスコット Clawd をもとにしたファンメイドのマスコットです。Anthropic とは関係ありません。Nimbo は ChatGPT と、Codex アプリの相棒をもとにしたファンメイドのマスコットです。OpenAI とは関係ありません。Nook は OpenCode のロゴをもとにしたファンメイドのマスコットです。OpenCode プロジェクトとは関係ありません。
+Salty は [Basalt](https://github.com/jesdga95/basalt) のマスコットをもとにしたファンメイドのマスコットです。Basalt プロジェクトとは関係ありません。Moby は DeepSeek のクジラをもとにしたファンメイドのマスコットです。DeepSeek とは関係ありません。Brick は Claude と、Claude Code のマスコット Clawd をもとにしたファンメイドのマスコットです。Anthropic とは関係ありません。Nimbo は ChatGPT と、Codex アプリの相棒をもとにしたファンメイドのマスコットです。OpenAI とは関係ありません。Nook は OpenCode のロゴをもとにしたファンメイドのマスコットです。OpenCode プロジェクトとは関係ありません。
 
 Gus のいたずらの一部は Desktop Goose と Untitled Goose Game から着想を得ています。どちらとも関係ありません。Moby の芸の一部は Docker のクジラから着想を得ています。Docker とは関係ありません。イースターエッグや衣装の多くは映画、ゲーム、ミームへのオマージュで、絵はすべて自分たちで描いています。[クレジット](https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md)（英語）を見てください。
 

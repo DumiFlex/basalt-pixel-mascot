@@ -4,7 +4,7 @@
 
 Una app propia: caminan por la barra de tareas y el borde superior de tus ventanas, uses el programa que uses.
 
-<img src="../../guides/images/windows.gif" width="800" alt="Un escritorio de Windows: Cobble viaja sobre una ventana que se mueve, Rollo camina por otra, Bruno salta desde la barra de tareas y Gus vuela hasta una ventana">
+<img src="../../guides/images/windows.gif" width="800" alt="Un escritorio de Windows: Salty viaja sobre una ventana que se mueve, Rollo camina por otra, Bruno salta desde la barra de tareas y Gus vuela hasta una ventana">
 
 Es una primera versión de prueba para Windows 10 y 11.
 
@@ -24,7 +24,7 @@ Para probarlas sin instalar, elige el archivo zip, descomprímelo y abre **Pixel
 - Cuando algo llena la pantalla, un juego o una película, se van y vuelven después.
 - ¿Mejor que no haya nadie? Desactiva **Settings › Mascots › Show mascots** y se irán todas hasta que lo vuelvas a activar. Los niveles y la ropa se quedan.
 
-<img src="../../guides/images/windows.png" width="320" alt="El panel de la app: Cobble de pudin de Navidad, y sombreros para probar">
+<img src="../../guides/images/windows.png" width="320" alt="El panel de la app: Salty de pudin de Navidad, y sombreros para probar">
 
 ## Actualizar y quitar
 

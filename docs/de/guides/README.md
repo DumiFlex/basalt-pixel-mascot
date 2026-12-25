@@ -5,6 +5,7 @@
 So bekommst du die Maskottchen, eine Anleitung für jeden Ort, an dem sie leben können:
 
 - [DeepSeek Harness](deepseek-harness.md), ein Plugin
+- [Claude](claude.md), ein Plugin für den Code-Tab der Desktop-App
 - [ChatGPT](chatgpt.md), ein schwebendes Pet für die Desktop-App
 - [OpenCode](opencode.md), ein Plugin für die Desktop-App und das Terminal
 - [Windows](windows.md), eine App für den Desktop selbst

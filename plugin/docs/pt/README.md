@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="Os sete mascotes em fila, aprontando alguma"></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="Os oito mascotes em fila, aprontando alguma"></a>
 
 # Mascotes de pixel para o DeepSeek Harness
 
@@ -27,16 +27,16 @@ Você precisa do DSH 0.2.2 ou mais recente. As atualizações aparecem na págin
 
 ## Quem se muda
 
-|                                                                                        |                                                                  |                                                               |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Cobble**](https://dumiflex.github.io/pixel-mascots/)          | uma pedrinha com um chapéu grande                             |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | um camaleão que também se pendura na barra de título          |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | uma capivara, e o passarinho que faz todo o trabalho          |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | um ganso que pega coisas que não são dele                     |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | uma baleia pequena que engoliu quase tudo o que você perdeu   |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | a nossa versão do Claude: um pequeno bloco de argila          |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | a nossa versão do ChatGPT: uma nuvem com um rosto em uma tela |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | a nossa versão do OpenCode: uma casinha, e tem alguém em casa |
+|                                                                                        |                                                                  |                                                                                         |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Salty**](https://dumiflex.github.io/pixel-mascots/)           | uma pedrinha com um chapéu grande                                                       |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | um camaleão que também se pendura na barra de título                                    |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | uma capivara, e o passarinho que faz todo o trabalho                                    |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | um ganso que pega coisas que não são dele                                               |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | a nossa versão do DeepSeek: uma baleia pequena que engoliu quase tudo o que você perdeu |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | a nossa versão do Claude: um pequeno bloco de argila                                    |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | a nossa versão do ChatGPT: uma nuvem com um rosto em uma tela                           |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | a nossa versão do OpenCode: uma casinha, e tem alguém em casa                           |
 
 Você escolhe o primeiro. Os outros chegam conforme ele sobe de nível, ou todos de uma vez com uma configuração.
 
@@ -60,11 +60,11 @@ Funciona sozinho e ao lado do plug-in Claude Code Style.
 <summary><b>Tudo o que eles fazem</b></summary>
 
 - **Situação.** Eles pensam, escrevem e usam ferramentas junto com a resposta. Os subagentes aparecem como pequenos ajudantes. Quando um chat precisa de você, um mascote avisa, e clicar nele abre esse chat.
-- **Cuidados.** Respostas prontas rendem petiscos. Alimentar e brincar dá experiência. Dá para misturar um chapéu, algo no pescoço e, no caso do Cobble, um cajado. Ninguém passa fome e nada nunca se perde.
+- **Cuidados.** Respostas prontas rendem petiscos. Alimentar e brincar dá experiência. Dá para misturar um chapéu, algo no pescoço e, no caso do Salty, um cajado. Ninguém passa fome e nada nunca se perde.
 - **Brincar.** Arremesse, faça cócegas, passe a bola. O que eles trazem faz alguma coisa quando você clica; se você deixar por aí, eles mesmos usam.
 - **Olhar.** Quando o seu ponteiro chega perto, eles olham para ele, uns com os olhos, outros com a cabeça inteira. Uma configuração desliga isso.
-- **Juntos.** Eles fazem festas, apostam corrida, fazem guerra de bolas de neve, se vestem de heróis, fogem da pedra do Cobble e do novelo do Rollo, e usam, chutam ou roubam as coisas uns dos outros. Também brincam de esconde-esconde e jogam futebol, tomam banho e tiram fotos em grupo, trocam de chapéu, assistem aos segredos dos outros e roubam a cena, e acabam amigos ou rivais. Nas corridas e no futebol, o passarinho do Bruno é o juiz, com cartões amarelos e vermelhos. A banda tem um instrumento para cada um e Gus no microfone. E quando o espião está pendurado no cabo, alguém corta.
-- **Personalidades.** Gus persegue os outros, acorda quem dorme com um grasnado e rouba peixe (Cobble pesca peixes de lava). Bruno nem liga, Rollo fica invisível, Cobble revida. Moby faz todo mundo dormir cantando, Bruno é bom para ficar em cima, e quem escorrega no gelo deixa um pouco para os outros escorregarem.
+- **Juntos.** Eles fazem festas, apostam corrida, fazem guerra de bolas de neve, se vestem de heróis, fogem da pedra do Salty e do novelo do Rollo, e usam, chutam ou roubam as coisas uns dos outros. Também brincam de esconde-esconde e jogam futebol, tomam banho e tiram fotos em grupo, trocam de chapéu, assistem aos segredos dos outros e roubam a cena, e acabam amigos ou rivais. Nas corridas e no futebol, o passarinho do Bruno é o juiz, com cartões amarelos e vermelhos. A banda tem um instrumento para cada um e Gus no microfone. E quando o espião está pendurado no cabo, alguém corta.
+- **Personalidades.** Gus persegue os outros, acorda quem dorme com um grasnado e rouba peixe (Salty pesca peixes de lava). Bruno nem liga, Rollo fica invisível, Salty revida. Moby faz todo mundo dormir cantando, Bruno é bom para ficar em cima, e quem escorrega no gelo deixa um pouco para os outros escorregarem.
 - **Ritmo.** Easter eggs, jogos e outras cenas grandes esperam a sua vez, e as piadas raras continuam raras.
 - **Moedas.** Cada nível novo traz uma moeda, cada dia em que vocês se veem também, e muito raramente um mascote encontra uma. Roupas, cores e novos tipos de petisco custam de 1 a 5.
 - **Estações.** Ano-Novo, Dia dos Namorados, primavera, Páscoa, verão, outono, Halloween, Natal e inverno trazem algo para cada um vestir. É grátis quando a estação chega e fica com eles, ou você compra antes. Em épocas de festa eles vestem sozinhos algo pequeno, cada dia uma coisa, e a fantasia inteira no próprio dia.
@@ -91,13 +91,13 @@ Os mascotes que você adiciona são arquivos em `pixel-mascots`, na sua pasta do
 
 ## Mais
 
-[Novidades](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (em inglês) · [Ver todos ao vivo](https://dumiflex.github.io/pixel-mascots/together.html) · [Mascotes no ChatGPT, no OpenCode e no Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/pt/guides/README.md) · [Relatar um problema](https://github.com/DumiFlex/pixel-mascots/issues)
+[Novidades](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (em inglês) · [Ver todos ao vivo](https://dumiflex.github.io/pixel-mascots/together.html) · [Mascotes no Claude, no ChatGPT, no OpenCode e no Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/pt/guides/README.md) · [Relatar um problema](https://github.com/DumiFlex/pixel-mascots/issues)
 
 Para usá-lo a partir do repositório, clone-o e adicione a pasta `plugin`: `dsh plugin --profile web add path/to/pixel-mascots/plugin`.
 
 ## Créditos
 
-Cobble é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI. Nook é um mascote feito por fãs e baseado no logotipo do OpenCode. Sem ligação com o projeto OpenCode.
+Salty é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI. Nook é um mascote feito por fãs e baseado no logotipo do OpenCode. Sem ligação com o projeto OpenCode.
 
 Alguns truques do Gus são inspirados em Desktop Goose e Untitled Goose Game. Sem ligação com eles. Alguns truques do Moby são inspirados na baleia do Docker. Sem ligação com eles. Muitos easter eggs e fantasias são uma homenagem a filmes, jogos e memes, todos com desenhos nossos: veja os [créditos](https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md) (em inglês).
 

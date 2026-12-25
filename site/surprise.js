@@ -11,7 +11,7 @@ const SURPRISES = (() => {
   };
   const sparks = (p, cols, cx, cy) => { if (p.pop < 0) return; const q = p.pop; for (let i = 0; i < 9; i++) { const a = Math.PI * (i + .5) / 9, r = 6 + q * 2.6, d = q < 6 ? 2 : 1; p.box(cx - Math.cos(a) * r * 1.4, cy - Math.sin(a) * r * .7 + q * q * .08, d, d, cols[i % cols.length]); } };
 
-  /* Cobble: a present that cannot wait */
+  /* Salty: a present that cannot wait */
   const cobble = p => {
     const { w, h, box } = p, top = 20, up = Math.round(9 * p.up), s = p.wig > 0 ? Math.round(Math.sin(p.wig * 1.6)) : 0;
     const slab = (x, y, a, d, base, light, dark) => { box(x + 1, y, a - 2, d, INK); box(x, y + 1, a, d - 2, INK); box(x + 1, y + 1, a - 2, d - 2, base); box(x + 1, y + 1, a - 2, 1, light); box(x + 1, y + d - 3, a - 2, 2, dark); };

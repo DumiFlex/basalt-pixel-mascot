@@ -1,4 +1,4 @@
-/* What the player needs to know about Cobble: which animation fits which moment, what he eats, what he brings, what he
+/* What the player needs to know about Salty: which animation fits which moment, what he eats, what he brings, what he
    can earn. The drawing is in art.js and the longer secrets are in secrets.js; the three run in one scope.
    The format is described in ../README.md. */
 /* a small picture of its own */
@@ -42,7 +42,7 @@ const THINGS = [
 ];
 const JOBS = ['hammer', 'read', 'think'];
 PIXEL_MASCOTS.cobble = {
-  id: 'cobble', name: 'Cobble', about: 'A small boulder with a big hat', basedOn: { what: 'the mascot of Basalt', owner: 'the Basalt project' }, W, H, feet: { x: 26 + OX, y: FLOOR + 1 + OY }, body: { w: 34, h: 44, over: 10, lays: 25 }, turn: 'dir', heavy: 1,
+  id: 'cobble', name: 'Salty', about: 'A small boulder with a big hat', basedOn: { what: 'the mascot of Basalt', owner: 'the Basalt project' }, W, H, feet: { x: 26 + OX, y: FLOOR + 1 + OY }, body: { w: 34, h: 44, over: 10, lays: 25 }, turn: 'dir', heavy: 1, quakes: { slam: 23 },
   anims: { ...Object.fromEntries([...ANIMS, ...Object.keys(SOLO)].map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])) },
   draw: frame, total: (id, cycles = 1) => (id === 'star-alone' ? 48 : total(id, cycles)), intro: id => (A[id]?.item ? PULL : 0), outro: id => (A[id]?.item ? PULL : 0), fps: id => (A[id] ? fpsOf(id) : FPS),
   gaze: { speed: 4.5, patience: 16, turns: false }, // how it looks at the pointer, see player/gaze.js

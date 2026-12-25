@@ -6,12 +6,17 @@
 - The settings have six tabs: Mascots, Places, Behaviour, Sound, Progress and App. Every setting is one click away, where you used to unfold one group after the other, and each is where you would look for it: opening everything and starting over are both under Progress, dressing for the season is under Mascots. Games, Cosy and Pranks, the kinds of outfits, and secrets and achievements look like tabs too, no longer like buttons.
 - New: Nook, our take on OpenCode. A small house on two legs, and somebody is home: everything he needs comes out through the window and goes back in. He has 28 secrets, plays the accordion in the band, and lets the others in, up on the roof, and now and then into the wrong room.
 - Nothing comes out of thin air anymore. Everybody takes out what they need, opens it, uses it and puts it away, each in their own way: Bruno's bird fetches it, Gus has it under his wing or has just stolen it, Moby had it in his mouth all along, Brick has a drawer and Nimbo a lot of fluff. Things keep their shape and size while they are held, books open, turn their pages and close without changing into another book, hands really touch what they use, and stripes stay on the hammer when it swings. Visitors climb up over the edge instead of appearing beside them.
-- In quiet hours everybody peeks over the edge in a way of their own. From Cobble you mostly see the hat, Moby comes up for air, Brick has to pull himself up, and Nook opens the roof and looks out.
+- Moby says who he is, like Brick, Nimbo and Nook: our take on DeepSeek.
+- Cobble is called Salty now, the name Basalt's author has for him. It is the same mascot: his level, outfits and finds stay, and so does a name you gave him yourself.
+- In quiet hours everybody peeks over the edge in a way of their own. From Salty you mostly see the hat, Moby comes up for air, Brick has to pull himself up, and Nook opens the roof and looks out.
 - They follow what the chat does. Thinking, using a tool, writing: they change over within a second or two, where they used to finish a whole round first and missed most of it. Tool calls that are over in a blink are seen too, somebody looks up when you send something, and winces when a tool fails.
 - You can switch all of them off without removing the plugin: **Show mascots**, the first setting. Nobody is drawn or heard then and nothing runs, also after a restart, and levels and finds stay. The switch is on the **Plugins** page too, under Pixel mascots, so you find it again. Sending the last one out does the same.
 - "Clicks go through them" is a button at the top of the panel now, beside the moon.
 - You hear them from the side they are on. If you don't like that, switch to the same sound in both ears: Settings, Sound. The volume is there too, and under the loudspeaker at the top of the panel.
+- Fixed: music stops when the instrument or the hat is put away. In two of Rollo's secrets it began once more at that moment. And whoever you pull out of the band is not heard in it anymore.
+- Fixed: when all of them line up for a group photo, there is room for the camera. It used to stand in front of the last one.
 - When somebody heavy lands, everybody near it wobbles, hops or flies, wherever they stand. That needs no setting anymore. The one that is left only decides whether the window shakes too.
+- Nimbo lands softly, with a puff of air. It used to ring when somebody heavy threw him into the air.
 - They are heard when they arrive, wherever sound is allowed from the start. Most browsers only allow it after your first click on the page.
 - Rest the pointer on something that lies around and it says what it is: its name, who brought it and what a click does. The same goes for snacks, coins and the ball.
 - Fixed: Gus, Moby, Brick and Nimbo walked on the spot while a chat was thinking. They really go up and down now.
@@ -22,7 +27,8 @@
 - The panel is tidier. The three dots sit in the middle of their button on every screen, and so do the moon and the loudspeaker. Buttons go down when you press them, sliders and times answer to the pointer, and the mascot on the stage gets up a little when you are about to tickle it.
 - In a narrow sidebar the mascots take a second row, they used to run off the side, and sliders get a line of their own. Headings look the same with and without the Claude Style plugin.
 - No two secrets of a mascot share the same hint anymore.
-- Fixed: Cobble ate a mushroom whatever crystal you gave him. He eats that crystal now, and Nimbo charges with the very cable he was given. Everybody else already ate the right thing.
+- Nook, Brick and Nimbo take a third to half less of your processor to draw, and look exactly the same.
+- Fixed: Salty ate a mushroom whatever crystal you gave him. He eats that crystal now, and Nimbo charges with the very cable he was given. Everybody else already ate the right thing.
 - Fixed: with sounds switched off you still heard a little hop whenever a mascot jumped, for example back onto the message box after you dropped it beside it. Off is silent now.
 - Fixed: in quiet mode moving the volume still played a sample, and what was sounding when you switched quiet mode on or went to another tab went on for a moment. Quiet is silent now.
 - Putting Rollo under an edge is easier: drop him on it, a little above or a little below, and he hangs there.
@@ -36,7 +42,9 @@
 - Music no longer stops midway. A tune goes on until the scene is over, however wide your screen is, also when others make a noise or you type in between.
 - Fixed: with "Clicks go through them" on, the three dots still came up beside a mascot, though no click could reach them. They stay away now, and you open the panel from Plugins.
 - Other plugins can join in: they bring outfits, colours, snacks, tricks, animations and whole mascots, places to stand on, and news the mascots react to. A badge says which plugin a thing is from, and each plugin has a switch under Settings, Mascots. Hardware Monitor, Comfy Chat and Clean Paste are the first. How it works for your own plugin: [Mascots in your own DSH plugin](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/other-plugins.md).
-- Fixed: with another flame colour, the glow in Cobble's cracks and gem kept a little of the old one.
+- Fixed: with another flame colour, the glow in Salty's cracks and gem kept a little of the old one.
+- The shadow in Salty's scary story is really scary now. It rises slowly from behind him, has eyes and a grin, and all of its face stays on the page. It used to pop up at once, flicker while it grew, and end as a black blob with one eye.
+- When Salty shakes the ground, whoever stands near him is thrown in the air, and those further away feel it too. Until now only his landings did that.
 
 ## 1.2.1
 
