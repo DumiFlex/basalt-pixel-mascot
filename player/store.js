@@ -272,7 +272,7 @@ export function createMascots({
       s.push();
     },
     reset() {
-      s.set({ ...cleanSettings({}, rules), pets: s.settings.pets });
+      s.set({ ...cleanSettings({}, rules), pets: s.settings.pets, rival: s.settings.rival });
     },
     edit(fn) {
       fn(s.save);

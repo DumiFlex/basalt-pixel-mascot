@@ -1,20 +1,23 @@
 /* The mascots in OpenCode's terminal. The whole player runs here, in the terminal's own process, and is drawn as real pictures (pixels.js), or in
    blocks where the terminal can't show any (blocks.js).
 
-   They live on the message box. A plugin can put something next to it (a slot), and from there the drawing finds out where
-   the box is. It is drawn where that something stands in the row of things, so lists and windows that open lie over it. */
+   The whole screen under the tabs is their page. A plugin can put something next to the message box and into the sidebar (a
+   slot), and from there it finds out where the box, the messages and the sidebar are (ground.js). They are drawn where that
+   something stands in the row of things, so lists and windows that open lie over them. */
 import { BoxRenderable } from '@opentui/core';
 import { Plugin } from '@opencode/plugin/tui';
 import { createSheet } from './blocks.js';
+import { createGround, messagesOf, pageOf, sidebarOf } from './ground.js';
 import { player as load } from './load.js';
 import { createSignals } from './signals.js';
 import { painter } from './paint.js';
 import { createPixels } from './pixels.js';
 import { createPanel } from './terminal-panel.js';
 
-const TALL = { small: 16, large: 28 }, // rows over the message box
-  BEAT = 40, // ms from one look at them to the next
+const BEAT = 40, // ms from one look at them to the next
   REST = 120, // and while nothing moves
+  FIND = 300, // and from one look for messages to the next
+  ROOM = 6, // how many rows of the list have to be over a message, for somebody on it
   FINE = /kitty|ghostty|foot/i; // these draw all eight parts of a cell themselves, whatever the font
 
 export default Plugin.define({
@@ -33,7 +36,11 @@ export default Plugin.define({
       keptAt = 0,
       focused = true,
       last = '',
+      page = null, // the part of the screen they live on: x, y, w, h in cells
       place = null, // where the message box is: x, y, w in cells
+      side = null, // what stands in the sidebar
+      list = { list: null, cards: [] }, // the messages
+      foundAt = 0,
       pieces = [], // the pictures over it
       timer = null,
       gone = false;
@@ -50,8 +57,22 @@ export default Plugin.define({
     const scale = () => Math.max(1, Math.round(pixels.cell()[1] / (stored.large ? 2.5 : 5)));
     /* drawn pixels in a cell, across and down, and how high the world is */
     const grain = () => (look() === 'pictures' ? pixels.cell().map(x => x / scale()) : stored.large ? [1, 2] : [2, 4]),
-      rows = () => TALL[stored.large ? 'large' : 'small'],
       letters = () => ({ w: grain()[0], h: grain()[1], most: 30 });
+    const ground = createGround({ size: grain, page: () => page }),
+      box = ground.element(() => place && { ...place, h: 3 }),
+      /* the sidebar is as high as the screen: they stand on its last lines */
+      foot = ground.element(() => {
+        const b = bar();
+        return b && { x: b.x, y: side.y, w: b.width, h: 1 };
+      }),
+      bar = () => (side && !side.isDestroyed ? sidebarOf(side) : null),
+      /* those you can see */
+      messages = () => {
+        const { list: l, cards } = list;
+        return l && !l.isDestroyed
+          ? cards.filter(b => !b.isDestroyed && b.y >= l.y + ROOM && b.y < l.y + l.height - 1).map(ground.of)
+          : [];
+      };
     const stage = player.createStage({
       packs: player.packs,
       key: 'opencode-pixel-mascots',
@@ -59,8 +80,13 @@ export default Plugin.define({
       letters: letters(),
       density: 1,
       still: () => false,
-      places: [{ id: 'box' }],
-      defaults: { sound: false, size: 'small' },
+      places: [
+        { id: 'box', elements: () => (place ? [box] : []) },
+        { id: 'sidebar', fresh: true, elements: () => (bar() ? [foot] : []) },
+        { id: 'chat', fresh: true, high: true, elements: messages },
+        { id: 'ceiling', fresh: true, hang: true },
+      ],
+      defaults: { sound: false, size: 'small', places: ['box', 'sidebar', 'chat', 'ceiling'] },
       onKeep(kind, v) {
         saved = { ...saved, [kind]: JSON.parse(v) };
       },
@@ -110,6 +136,22 @@ export default Plugin.define({
       return ((b << 16) | (g << 8) | r | 0xff000000) >>> 0;
     };
 
+    /* ---- on the screen. from: only from this column on, for what lies in the sidebar, which is drawn later ---- */
+    const draw = (buf, from = 0) => {
+      const { x, y } = page,
+        pictures = look() === 'pictures',
+        wall = bar()?.x || 0,
+        [cell, text] = painter(buf, x, y, from);
+      if (pictures) {
+        pixels.show(
+          buf,
+          pieces.filter(q => (from ? q.x >= from : !wall || q.x < wall)),
+          x,
+          y,
+        );
+        if (!covered()) sheet.words(text);
+      } else sheet.show(cell, text, behind(), look() === 'fine');
+    };
     /* ---- next to the message box ---- */
     const host = (id, find) => () => {
       const box = new BoxRenderable(renderer, {
@@ -123,11 +165,8 @@ export default Plugin.define({
           if (box !== hosts.at(-1)) return;
           place = find(box);
           if (!place) return;
-          const [cell, text] = painter(buf, place.x, place.y - rows());
-          if (look() === 'pictures') {
-            pixels.show(buf, pieces, place.x, place.y - rows());
-            if (!covered()) sheet.words(text);
-          } else sheet.show(cell, text, behind(), look() === 'fine');
+          page = pageOf(box, renderer.width, renderer.height);
+          draw(buf);
         },
       });
       box.grips = [];
@@ -152,12 +191,32 @@ export default Plugin.define({
           })();
         },
       }),
+      ctx.ui.slot({
+        prepend: 'sidebar.footer',
+        render() {
+          const box = (side = new BoxRenderable(renderer, {
+            id: 'pixel-mascots-sidebar',
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: '100%',
+            height: 1,
+            renderAfter(buf) {
+              if (box === side && page && place && bar()) draw(buf, bar().x);
+            },
+          }));
+          box.grips = [];
+          const flat = new BoxRenderable(renderer, { width: '100%', height: 0 });
+          flat.add(box);
+          return flat;
+        },
+      }),
     );
 
     /* ---- the pointer: something clear lies over each mascot and moves along ---- */
     let held = null;
     const point = (type, e, button = 0) =>
-      place && stage.point(type, (e.x - place.x + 0.5) * grain()[0], (e.y - place.y + rows() + 0.5) * grain()[1], button);
+      place && stage.point(type, (e.x - page.x + 0.5) * grain()[0], (e.y - page.y + 0.5) * grain()[1], button);
     const grip = box => {
       const g = new BoxRenderable(renderer, {
         position: 'absolute',
@@ -183,15 +242,15 @@ export default Plugin.define({
       box.grips.push(g);
       return g;
     };
-    const lay = box => {
-      const l = player.hits(),
+    const lay = (box, from = 0) => {
+      const l = player.hits().filter(q => (q.x + q.w) / grain()[0] > from),
         [w, h] = grain();
       l.forEach((q, i) => {
         const g = box.grips[i] || grip(box),
           [x, y] = q.dots ? sheet.dots({ x: q.x + 4, y: q.y + 4, size: q.w - 8 }) : [Math.floor(q.x / w), Math.floor(q.y / h)];
         g.visible = true;
-        g.left = place.x - box.x + x;
-        g.top = place.y - box.y - rows() + y;
+        g.left = page.x - box.x + x;
+        g.top = page.y - box.y + y;
         g.width = q.dots ? 3 : Math.max(1, Math.ceil((q.x + q.w) / w) - x);
         g.height = q.dots ? 1 : Math.max(1, Math.ceil((q.y + q.h) / h) - y);
       });
@@ -200,32 +259,43 @@ export default Plugin.define({
 
     /* A window of OpenCode's own darkens everything behind it, but not a picture, which leaves a hole. So they wait */
     const covered = () => ctx.keymap.mode.current() === 'modal';
-    /* they stand on the lower edge, so what is left over is at the top */
-    const cut = () =>
-      pixels.cut(
+    /* a cell isn't a whole number of drawn pixels high: moved so that their feet end right on the message box */
+    const cut = () => {
+      const y = place.y - page.y,
+        back = pixels.under(page.x, page.y, page.w, page.h, behind(), `${page.w} ${page.y} ${place.y} ${list.list?.scrollTop}`);
+      return pixels.cut(
         sheet.painted,
         scale(),
-        Math.round(rows() * pixels.cell()[1] - sheet.painted.h * scale()),
-        pixels.under(place.x, place.y - rows(), place.w, rows(), behind()),
+        Math.round(y * pixels.cell()[1] - Math.floor(y * grain()[1]) * scale()),
+        back,
+        bar()?.x,
       );
+    };
     const beat = () => {
       const t0 = performance.now();
       hosts = hosts.filter(b => !b.isDestroyed);
       const box = hosts.at(-1);
       let moves = false;
+      if (!box) place = null;
+      if (side?.isDestroyed) side = null;
       if (box && !place) box.requestRender();
-      if (box && place?.w > 10) {
+      if (box && t0 - foundAt > FIND) {
+        foundAt = t0;
+        list = messagesOf(box);
+      }
+      if (box && page && place?.w > 10) {
         stage.state(signals.read());
         const size = grain();
         stage.letters(letters());
-        const list = stage.beat({ width: Math.floor(place.w * size[0]), height: Math.floor(rows() * size[1]), focused });
-        sheet.clear(place.w, rows(), size);
+        const list = stage.beat({ width: Math.floor(page.w * size[0]), height: Math.floor(page.h * size[1]), focused });
+        sheet.clear(page.w, page.h, size);
         sheet.scene(list);
         pieces = look() === 'pictures' && !covered() ? cut() : [];
-        const looks = `${sheet.sum()} ${place.x} ${place.y} ${look()} ${pieces.map(q => [q.x, q.y, q.key])}`;
+        const looks = `${sheet.sum()} ${page.y} ${place.x} ${place.y} ${look()} ${pieces.map(q => [q.x, q.y, q.key])}`;
         moves = looks !== last;
         last = looks;
         lay(box);
+        if (side) lay(side, bar()?.x || 0);
         if (moves) box.requestRender();
         if (!stored.greeted && stage.store && !stored.settings?.pets?.length) {
           /* new here: the panel asks who moves in. Only once, and after that there is /mascots */

@@ -18,7 +18,7 @@ export function createSettings(kit) {
       left = [...here];
     const sits = {};
     /* the difficult places choose first */
-    for (const id of ['ceiling', 'cards', 'chat', 'windows', 'box', 'sidebar', 'floor']) {
+    for (const id of ['ceiling', 'cards', 'chat', 'windows', 'panel', 'box', 'sidebar', 'floor']) {
       if (!on.includes(id)) continue;
       const i = left.findIndex(p => (id === 'ceiling' ? p.hang : ['chat', 'cards'].includes(id) ? p.moves.fly : true));
       if (i >= 0) sits[id] = left.splice(i, 1)[0];
@@ -196,6 +196,7 @@ export function createSettings(kit) {
           tick('eyes', t('eyes')),
           tick('through', t('through'), t('throughHelp')),
           tick('shake', t('shake'), t('shakeHelp')),
+          s.rival?.here && h(Switch, { label: t('rival'), help: t('rivalHelp'), off, on: s.rival.on, set: x => s.rival.turn(x) }),
         ),
         h(
           Group,

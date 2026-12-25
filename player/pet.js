@@ -1482,7 +1482,9 @@ export class Pet {
         others.length &&
         Math.random() < (k === 1 ? 0.4 : k > 0.4 ? Math.max(0.24, far) : 0.08) + (now() - this.since > 60000 ? k * 0.8 : 0)
       ) {
-        const s = one(up.length && Math.random() < 0.6 ? up : others);
+        const l = up.length && Math.random() < 0.6 ? up : others,
+          to = one([...new Set(l.map(s => s.place))]), // four cards are no better than one message box
+          s = one(l.filter(s => s.place === to));
         if (this.has('edge') && !s.hang && s.y > this.ground.y + 40) await this.peer(s);
         await this.jump(s, clamp(this.x, s.x0, s.x1));
         if (s.high || s.hang) this.perched = now() + 90000 + Math.random() * 180000;

@@ -25,6 +25,12 @@ const PAGES = [
     surprises: { never: 'Never', rarely: 'Rarely', sometimes: 'Sometimes', often: 'Often' },
     quiet: { off: 'Off', calm: 'Sit still', peek: 'Only peek', hidden: 'Hide' },
   },
+  PLACES = [
+    ['box', 'Message box'],
+    ['sidebar', 'Sidebar'],
+    ['chat', 'Messages (those who fly, or where you put them)'],
+    ['ceiling', 'Under the tabs (those who can hang)'],
+  ],
   BLOCKS = [
     ['auto', 'Automatic'],
     ['fine', 'Fine blocks'],
@@ -44,7 +50,12 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
     see = { tab: 'care', pet: '', rack: 'head', kind: '', finds: 'secrets', trying: null, cue: null, sure: false, at: '' };
   let open = false,
     root = null,
+    top = null, // who is here, and the pages
     body = null, // what scrolls
+    foot = null, // what something costs
+    frame = '', // how these stand. They stay while only what is in them changes
+    over = '', // the button under the pointer
+    down = 0, // when one was pressed that isn't let go of yet
     canvas = null,
     menu = null,
     menuAt = 0,
@@ -162,7 +173,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
   const press = (key, label, run, { on, dim, plain, main, children, w, h = 1 } = {}) => {
     const { text, background } = theme(),
       base = main ? background.action.primary.focused : plain ? undefined : on ? background.raised.max : background.raised.high,
-      over = main ? base : background.raised.max,
+      lit = main ? base : background.raised.max,
       word = say(label, {
         fg: main ? text.action.primary.focused : on ? text.action.primary.selected : dim ? text.muted : text.base,
         bold: on || main,
@@ -175,11 +186,19 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
       paddingRight: 1,
       height: h,
       ...(w ? { width: w } : {}),
-      backgroundColor: see.at === key ? over : base,
-      onMouseOver: () => (b.backgroundColor = over),
-      onMouseOut: () => (b.backgroundColor = see.at === key ? over : base),
+      backgroundColor: see.at === key || over === key ? lit : base,
+      onMouseOver() {
+        over = key;
+        b.backgroundColor = lit;
+      },
+      onMouseOut() {
+        if (over === key) over = '';
+        b.backgroundColor = see.at === key ? lit : base;
+      },
+      onMouseDown: () => (down = performance.now()),
       onMouseUp(e) {
         e.stopPropagation();
+        down = 0;
         go(key, run);
       },
     });
@@ -243,10 +262,11 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
         section(
           head(`With ${p.name}`),
           row([
-            press('ball', menu.ball ? 'Put the ball away' : 'Play ball', () => (ask('ball', p.id), menu.ball || act('kick'))),
             press('fetch', 'Bring me something', () => ask('fetch', p.id)),
             press('trick', 'Show a trick', () => (ask('trick', p.id), act('moment'))),
             ...p.acts.map(([id, name, play]) => press(`act-${id}`, name, () => (ask('act', p.id, id), act(play)))),
+            /* both words are as long, so nothing else moves */
+            press('ball', menu.ball ? 'Stop ball' : 'Play ball', () => (ask('ball', p.id), menu.ball || act('kick'))),
           ]),
           say(p.mood, { dim: true }),
         ),
@@ -330,10 +350,15 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
                             'Play',
                             () => (ask('secret', p.id, x.id), x.drawn && act(x.id, { wear: x.wear })),
                           ),
-                        press(`mute-${x.id}`, x.off ? 'By itself: off' : 'By itself: on', () => ask('mute', p.id, x.id, !x.off), {
-                          dim: true,
-                          plain: true,
-                        }),
+                        press(
+                          `mute-${x.id}`,
+                          x.off ? 'By itself: off' : 'By itself: on ',
+                          () => ask('mute', p.id, x.id, !x.off),
+                          {
+                            dim: true,
+                            plain: true,
+                          },
+                        ),
                       ]),
                       say(x.hint, { dim: true }),
                     )
@@ -372,24 +397,24 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           head('Who is here'),
           row(
             [
-              ...menu.pets.map(x => {
-                const run = () =>
-                  menu.pets.length > 1 &&
-                  set(
-                    'pets',
-                    v.pets.filter(y => y !== x.id),
-                  );
-                return rich
-                  ? card(`out-${x.id}`, x.name, run, { on: true, image: looksOf(x), note: 'Here' })
-                  : press(`out-${x.id}`, x.name, run, { on: true });
-              }),
-              ...menu.others.map(x => {
-                const free = x.met || v.unlocked,
-                  run = () => (free ? set('pets', [...v.pets, x.id]) : ask('choose', x.id)),
+              ...menu.all.map(id => {
+                const here = menu.pets.find(x => x.id === id),
+                  x = here || menu.others.find(q => q.id === id),
+                  free = here || x.met || v.unlocked,
                   cost = menu.roomPrice ? coins(menu.roomPrice) : 'can move in';
+                const run = () => {
+                  if (!free) ask('choose', id);
+                  else if (!here) set('pets', [...v.pets, id]);
+                  else if (menu.pets.length > 1)
+                    set(
+                      'pets',
+                      v.pets.filter(y => y !== id),
+                    );
+                };
+                const more = here ? { on: true } : { dim: true };
                 return rich
-                  ? card(`in-${x.id}`, x.name, run, { dim: true, image: looksOf(x), note: free ? 'Out' : cost })
-                  : press(`in-${x.id}`, free ? x.name : `${x.name}, ${cost}`, run, { dim: true });
+                  ? card(`who-${id}`, x.name, run, { ...more, image: looksOf(x), note: here ? 'Here' : free ? 'Out' : cost })
+                  : press(`who-${id}`, free ? x.name : `${x.name}, ${cost}`, run, more);
               }),
             ],
             GRID(),
@@ -418,6 +443,23 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
                 : 'They look the same in every font.',
             { dim: true },
           ),
+        ),
+        col(
+          [
+            say('Where they may go'),
+            ...PLACES.map(([id, name]) =>
+              press(
+                `at-${id}`,
+                `${v.places.includes(id) ? '[x]' : '[ ]'} ${name}`,
+                () => {
+                  const l = v.places.includes(id) ? v.places.filter(x => x !== id) : [...v.places, id];
+                  if (l.length) set('places', l); // they need one
+                },
+                { plain: true },
+              ),
+            ),
+          ],
+          { marginBottom: 1 },
         ),
         pick('wander', 'How much they wander'),
         pick('side', 'Home side'),
@@ -504,32 +546,22 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
   const high = () => Math.max(12, Math.min(rich ? 38 : 26, renderer.height - 6)),
     tall = () => (high() > 24 ? 10 : 7), // the wide stage
     wide = () => renderer.width >= 84;
+  const empty = b => {
+    for (const c of b.getChildren()) c.destroyRecursively();
+  };
   const build = () => {
-    const top = body && !body.isDestroyed ? body.scrollTop : 0,
-      same = drawn && see.page === `${see.tab} ${see.pet}`;
-    see.page = `${see.tab} ${see.pet}`;
-    for (const c of root.getChildren()) c.destroyRecursively();
+    const now = `${rich} ${wide()} ${high()} ${renderer.width}`,
+      page = `${see.tab} ${see.pet}`;
+    if (now !== frame) {
+      frame = now;
+      empty(root);
+      setUp();
+    } else [top, body.content, foot].forEach(empty);
+    /* a list stays where it was when something in it was clicked, and another page starts at its top */
+    if (see.page !== page) body.scrollTop = 0;
+    see.page = page;
     items = [];
     const x = trying();
-    canvas =
-      rich || wide()
-        ? new BoxRenderable(renderer, {
-            width: rich ? '100%' : STAGE,
-            height: rich ? tall() : high(),
-            flexShrink: 0,
-            renderAfter: buf => (rich ? paintWide(buf) : paint(buf)),
-            onMouseUp(e) {
-              e.stopPropagation();
-              if (p) (actor.tap(), ask('hello', p.id));
-            },
-          })
-        : null;
-    body = new ScrollBoxRenderable(renderer, {
-      flexGrow: 1,
-      flexShrink: 1,
-      scrollY: true,
-      contentOptions: { flexDirection: 'column', paddingRight: 1 },
-    });
     /* everybody beside each other, and what brings in more */
     const room = Math.min(10, Math.floor((Math.min(88, renderer.width - 2) - 8) / (menu?.pets.length || 1)) - 1);
     const pagesBar = p && [
@@ -573,22 +605,44 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
       ),
     ];
     for (const c of !menu ? [say('One moment')] : !p ? first() : p.foods ? pages[see.tab]() : []) if (c) body.add(c);
-    const all = [
+    for (const c of [
       !canvas && p && say(`${p.name}, level ${p.level || 1}, ${coins(menu.coins)}`, { bold: true }),
       ...(pagesBar || []),
-      body,
-      x && offer(x),
-    ];
+    ])
+      if (c) top.add(c);
+    if (x) foot.add(offer(x));
+  };
+  const setUp = () => {
+    canvas =
+      rich || wide()
+        ? new BoxRenderable(renderer, {
+            width: rich ? '100%' : STAGE,
+            height: rich ? tall() : high(),
+            flexShrink: 0,
+            renderAfter: buf => (rich ? paintWide(buf) : paint(buf)),
+            onMouseUp(e) {
+              e.stopPropagation();
+              if (p) (actor.tap(), ask('hello', p.id));
+            },
+          })
+        : null;
+    top = col([]);
+    foot = col([]);
+    body = new ScrollBoxRenderable(renderer, {
+      flexGrow: 1,
+      flexShrink: 1,
+      scrollY: true,
+      contentOptions: { flexDirection: 'column', paddingRight: 1 },
+    });
     root.add(
       rich
-        ? col([canvas, ...all], { height: high() })
-        : row([canvas, col(all, { flexGrow: 1, flexShrink: 1, height: high() })], {
+        ? col([canvas, top, body, foot], { height: high() })
+        : row([canvas, col([top, body, foot], { flexGrow: 1, flexShrink: 1, height: high() })], {
             flexWrap: 'no-wrap',
             columnGap: 2,
             height: high(),
           }),
     );
-    if (same) queueMicrotask(() => body.isDestroyed || (body.scrollTop = top));
   };
   const landOf = (w, h) => {
     const way = `${w} ${h} ${dark()} ${new Date().getMonth()}`;
@@ -685,6 +739,8 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
       drawn = '';
       if (open) return;
       open = true;
+      frame = over = '';
+      down = 0;
       ctx.ui.dialog.show(
         () =>
           (root = new BoxRenderable(renderer, {
@@ -715,7 +771,8 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
       }
       const { cue, page, ...rest } = see,
         looks = JSON.stringify([menu, own(), drawnAs(), rest, renderer.width, renderer.height, ctx.themeMode]);
-      if (looks !== drawn) {
+      /* not between pressing and letting go, or the click would go to a button that is no more */
+      if (looks !== drawn && t - down > 600) {
         rich = drawnAs() === 'pictures' && renderer.height >= 26 && renderer.width >= 60;
         root.height = high() + 1;
         build();

@@ -35,7 +35,7 @@ Start with one, end up with all of them at once.
 - **Sound.** On from the start, at half volume: Gus honks, Moby sings and Bruno's bird tweets, like on an old handheld. Pick a mascot and it says hello. The loudspeaker at the top of the panel turns it off, and the slider under it sets the volume. Every animation has its sounds, easter eggs have tunes of their own, and together they sing a carol, each with a voice and a part of their own. There is nothing to hear while you type, in quiet mode or when the page is hidden.
 - **Quiet.** Let them sit still, only peek over the edge, or hide, always or between two hours. By default they hold still while you type.
 
-Gus, Moby, Brick and Nimbo fly up to your messages and to the cards in the sidebar, Rollo hangs under the title bar, and you can put anybody anywhere. When a page goes away under their feet they fall, and climb back.
+Gus, Moby, Brick and Nimbo fly up to your messages and to the cards in the sidebar, Rollo hangs under the title bar, everybody climbs onto what is shown beside the chat, and you can put anybody anywhere. When a page goes away under their feet they fall, and climb back.
 
 They walk away from buttons they are standing in front of, and turn see-through when your pointer is on one.
 
