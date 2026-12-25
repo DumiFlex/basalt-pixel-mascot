@@ -26,8 +26,7 @@ const ID = 'pixel-mascots',
   READS = 20, // minutes somebody reads without doing anything else
   LOOK = 500, // ms after which all is drawn again though nothing is new, to see what places there are
   REST = 0.07, // and while nothing moves
-  IDLE = 0.5, // and while nobody can see the app
-  BLIND = 1000; // ms without being drawn after which that is so
+  IDLE = 0.5; // and while nobody can see the app
 
 module.exports = plugin.defineWindow(ctx => {
   const service = n => ctx.GetService(n),
@@ -54,7 +53,7 @@ module.exports = plugin.defineWindow(ctx => {
     box = { w: 0, h: 300, low: 0 }, // where they are: low is how far down under the top of the message box
     window = { w: 1200, h: 800 },
     drawnAt = 0, // when there was something new to draw
-    seenAt = Date.now(), // when the app drew it. It doesn't while the window is covered or put away
+    shown = true, // not while the window is put away, or covered where the system says so
     wide = {}, // how wide it is, as the pointer found it
     draft = false,
     held = null, // what the pointer has hold of
@@ -69,7 +68,6 @@ module.exports = plugin.defineWindow(ctx => {
     task.delay(0.2, () => line.Withdraw());
   };
 
-  const seen = () => drawnAt - seenAt < BLIND;
   const draw = () => {
     slots.news();
     drawnAt = Date.now();
@@ -92,6 +90,11 @@ module.exports = plugin.defineWindow(ctx => {
     focused = on;
     if (on) here();
     if (!on) Popover.Close();
+  });
+
+  App.VisibilityChanged?.Connect(on => {
+    shown = on;
+    if (on) draw();
   });
 
   /* ---- sounds, one at a time ---- */
@@ -299,14 +302,14 @@ module.exports = plugin.defineWindow(ctx => {
         console.error(e?.stack || String(e));
         await task.wait(2);
       }
-      await task.wait(Math.max(0.004, (!seen() ? IDLE : lively > 0 ? BEAT : REST) - (Date.now() - t0) / 1000));
+      await task.wait(Math.max(0.004, (!shown ? IDLE : lively > 0 ? BEAT : REST) - (Date.now() - t0) / 1000));
     }
   });
   /* while somebody is on the way there is something to see between two beats */
   task.spawn(async () => {
     while (!gone) {
       await task.wait(FRAME);
-      if (seen() && glide.moving && Date.now() - drawnAt >= FRAME * 700) draw();
+      if (shown && glide.moving && Date.now() - drawnAt >= FRAME * 700) draw();
     }
   });
   ctx.Disposing?.Connect(() => {
@@ -430,7 +433,6 @@ module.exports = plugin.defineWindow(ctx => {
     at: 'window.overlay',
     render: (view, p) => {
       changed.Version();
-      seenAt = Date.now();
       dark = view.dark;
       slots.all();
       window = { w: p.width || window.w, h: p.height || window.h };
