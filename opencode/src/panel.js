@@ -32,6 +32,11 @@ const NAMES = {
   quiet: { off: 'Off', calm: 'Sit still', peek: 'Only peek', hidden: 'Hide' },
 };
 
+const PLACES = [
+  ['box', 'On the message box'],
+  ['beside', 'Beside the message box'],
+  ['ceiling', 'Under the title'],
+];
 export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
   let across = 440; // how wide it is, in px
   let open = false,
@@ -236,6 +241,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
     close: ['#.....#', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '#.....#'],
     sound: ['...#...', '..##..#', '####.#.', '####.#.', '####.#.', '..##..#', '...#...'],
     mute: ['...#...', '..##...', '####.#.', '####..#', '####.#.', '..##...', '...#...'],
+    sun: ['...#...', '.#...#.', '..###..', '#.###.#', '..###..', '.#...#.', '...#...'],
     moon: ['..###..', '.##....', '##.....', '##.....', '##....#', '.#####.', '..###..'],
   };
   const dots = (lines, fill, at = 0) =>
@@ -244,7 +250,8 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
         .map((c, x) => c === '#' && ui.box({ key: `${x} ${y}`, pin: { left: at + x * 2, top: at + y * 2 }, w: 2, h: 2, fill }))
         .filter(Boolean),
     );
-  const icon = (key, name, label, run) =>
+  /* lit: it is switched on, so it looks the other way round */
+  const icon = (key, name, label, run, lit) =>
     ui.box(
       {
         key,
@@ -254,12 +261,12 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
         w: 32,
         h: 32,
         radius: 4,
-        fill: `${INK}b0`,
-        hover: INK,
+        fill: lit ? '#ffc04d' : `${INK}b0`,
+        hover: lit ? '#ffd27d' : INK,
         cursor: 'pointer',
         onPress: run,
       },
-      dots(ICON[name], '#ffffff', 9),
+      dots(ICON[name], lit ? INK : '#ffffff', 9),
     );
 
   /* ---- the stage ---- */
@@ -269,7 +276,8 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
   };
   const stage = () => {
     const [land, w, h] = landOf(),
-      image = drawn(land, CELL);
+      image = drawn(land, CELL),
+      rests = menu && menu.settings.quiet !== 'off';
     const l = [ui.box({ key: 'sky', pin: { left: 0, top: 0 }, w: across, h: STAGE, fill: dark ? '#251f49' : '#a3d0ef' })];
     if (image != null) l.push(ui.image({ key: 'land', image, pin: { left: 0, top: 0 }, w: w * CELL, h: h * CELL, fit: 'fill' }));
     if (p && onStage) {
@@ -325,8 +333,12 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
             ]),
           menu &&
             p &&
-            icon('moon', 'moon', menu.settings.quiet === 'off' ? 'Let them sit still' : 'Let them walk again', () =>
-              ask('set', { quiet: menu.settings.quiet === 'off' ? 'calm' : 'off' }),
+            icon(
+              'moon',
+              rests ? 'moon' : 'sun',
+              rests ? 'They sit still. Let them walk again' : 'They walk about. Let them sit still',
+              () => ask('set', { quiet: rests ? 'off' : 'calm' }),
+              rests,
             ),
           menu &&
             p &&
@@ -704,6 +716,15 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
         say(name),
         ui.switch({ checked: !!v[k], label: name, onChange: () => set(k, !v[k]) }),
       ]);
+    const place = (id, name) => {
+      const on = v.places.includes(id),
+        l = on ? v.places.filter(x => x !== id) : [...v.places, id];
+      return ui.row({ key: `at-${id}`, justify: 'between', align: 'center', w: 'full', h: 28 }, [
+        say(name),
+        /* they need one */
+        ui.switch({ checked: on, label: name, disabled: !l.length, onChange: () => l.length && set('places', l) }),
+      ]);
+    };
     return [
       col([
         heading('Who is here'),
@@ -761,6 +782,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
         [
           heading('Moving about'),
           choice('wander', 'How much they wander'),
+          col([say('Where they may go', { weight: 'medium' }), ...PLACES.map(([id, name]) => place(id, name))], { gap: 2 }),
           choice('side', 'Home side'),
           col([row([press('home', 'Everybody back home', () => ask('home'))]), dim('After you dragged them around')], { gap: 6 }),
         ],

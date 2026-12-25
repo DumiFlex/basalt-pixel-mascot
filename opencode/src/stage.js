@@ -52,6 +52,7 @@ export function createStage({ packs, key, kept = {}, letters, density = 2, place
     stop = store.mount(layer);
   };
   let calm = 0;
+  const rubbing = new Set(); // their eyes: they are about to wake up
   const stage = {
     store: null,
     /* they are still coming in, which nobody needs to hear */
@@ -63,6 +64,21 @@ export function createStage({ packs, key, kept = {}, letters, density = 2, place
     },
     moment: kind => seen.moments.push(kind),
     letters: l => Object.assign(size, l),
+    /* somebody is there, though not with the pointer over the mascots: as if a key was pressed */
+    wake() {
+      emit('keydown', { type: 'keydown', isTrusted: true, target: layer });
+      const { world } = stage.store || {};
+      if (!world || world.mode() !== 'off') return;
+      for (const p of world.pets)
+        if (p.asleep && !rubbing.has(p)) {
+          rubbing.add(p);
+          /* not all in the same moment */
+          setTimeout(() => {
+            rubbing.delete(p);
+            if (p.asleep && !p.held && !p.gone) p.go(async () => p.loop(p.idle()));
+          }, Math.random() * 2500);
+        }
+    },
     density: setDensity,
     point(type, x, y, button = 0) {
       if (type === 'out') emit('pointerout', { relatedTarget: null, pointerType: 'mouse' });

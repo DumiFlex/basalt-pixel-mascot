@@ -1,8 +1,9 @@
 /* The mascots in OpenCode's desktop app. A plugin there has no page: it says what is to be drawn, and the app draws it. They
    live in the server's part of this plugin (server.js); here the pointer goes over, and what is to be seen comes back.
 
-   While there is a message box they live on it, in the slot right above it, so they move along with it. Everywhere else
-   they walk along the bottom of the window. */
+   While there is a message box they live on it, in the slot right above it, so they move along with it. In a session they
+   also have the room beside it, down to the bottom of the window, and the title above. Everywhere else they walk along the
+   bottom of the window. */
 import { createSignals } from './signals.js';
 import { createShelf } from './shelf.js';
 import { createSlots } from './slots.js';
@@ -11,10 +12,16 @@ import { createPanel } from './panel.js';
 const plugin = require('@opencode/plugin'),
   ui = require('@opencode/ui');
 const ID = 'pixel-mascots',
-  TALL = 300, // how high over the message box they get
+  HEAD = 92, // how high the title bar and the title of a session are
+  RIM = 8, // around the page of a session
+  EDGE = 12, // the app keeps this much free around the message box
+  ROWS = [90, 21, 240], // how high the message box is with one line in it, each further line, and at most
+  LETTER = 7.4, // how wide a letter is in it, about
+  LEAST = 70, // a place beside the message box narrower than this is none
   DPR = 2, // so many pixels for each point, so pictures are sharp on every screen
   SIDE = 248, // how wide the sidebar is, which nobody says either
   BEAT = 0.028, // seconds from one look at them to the next
+  READS = 20, // minutes somebody reads without doing anything else
   LOOK = 500, // ms after which all is drawn again though nothing is new, to see what places there are
   REST = 0.07; // and while nothing moves, or somebody else has the screen
 
@@ -25,6 +32,7 @@ module.exports = plugin.defineWindow(ctx => {
     Sessions = service('Sessions'),
     Audio = service('Audio'),
     App = service('App'),
+    Layout = service('Layout'),
     Store = service('Store'),
     Popover = service('Popover');
   const changed = ctx.CreateSignal(),
@@ -38,7 +46,7 @@ module.exports = plugin.defineWindow(ctx => {
     focused = true,
     things = [],
     hits = [],
-    box = { w: 0, h: TALL }, // where they are
+    box = { w: 0, h: 300, low: 0 }, // where they are: low is how far down under the top of the message box
     window = { w: 1200, h: 800 },
     drawnAt = 0, // when there was something new to draw
     wide = {}, // how wide it is, as the pointer found it
@@ -73,6 +81,7 @@ module.exports = plugin.defineWindow(ctx => {
   Server.OnEvent('session.').Connect(e => signals.hear(e.type, e.data));
   ctx.FocusChanged?.Connect(on => {
     focused = on;
+    if (on) here();
     if (!on) Popover.Close();
   });
 
@@ -136,13 +145,41 @@ module.exports = plugin.defineWindow(ctx => {
   const onBox = () => slots.has('box');
   /* without a message box they walk along the bottom of the window, but not over the buttons in the sidebar */
   const aside = () => (slots.has('side') && window.w > 3 * SIDE ? SIDE : 0);
+  /* how high the message box is. Nobody says, but it grows with what is in it */
+  const deep = across => {
+    const text = Composer.Text() || '',
+      row = Math.max(20, Math.floor((across - 32) / LETTER)),
+      lines = text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / row)), 0);
+    return Math.min(ROWS[0] + ROWS[1] * (lines - 1), ROWS[2]);
+  };
   const size = () => {
-    const h = Math.min(TALL, window.h * 0.6);
-    /* as high as on the box, or they would fall down with a yelp whenever another page opens */
-    if (!onBox()) return { w: window.w - aside(), h };
+    /* always as high over what they stand on, or they would fall down with a yelp whenever another page opens */
+    const h = Math.max(120, window.h - HEAD - ROWS[0] - EDGE - RIM),
+      side = Layout.RegionOpen() ? Layout.SideWidth() : 0,
+      room = window.w - aside();
+    if (!onBox()) return { w: room, h, low: 0 };
     /* never wider than there is room beside the sidebar, for the pointer may have found it in a larger window */
-    const w = Math.min(wide[draft] || (draft ? 880 : 724), window.w - aside() - 48);
-    return { w: Math.max(240, w), h };
+    const w = Math.max(240, Math.min(wide[draft] || (draft ? 880 : 724), room - side - 2 * EDGE));
+    if (draft) return { w, h, low: 0 };
+    const main = Math.max(w, room - side - RIM),
+      low = deep(w) + EDGE,
+      left = (main - w) / 2;
+    return {
+      w: main,
+      h: h + low,
+      low,
+      land: {
+        box: [left, left + w, h],
+        beside:
+          left < LEAST
+            ? []
+            : [
+                [0, left, h + low],
+                [left + w, main, h + low],
+              ],
+        top: [0, main, Math.max(0, low - EDGE - ROWS[0])],
+      },
+    };
   };
   /* another window kept something: these mascots hear of it */
   const mine = {};
@@ -150,14 +187,30 @@ module.exports = plugin.defineWindow(ctx => {
     kept[k].Changed.Connect(v => {
       if (JSON.stringify(v) !== mine[k]) asks.push(['receive', k, v]);
     });
+  /* The pointer is only heard over the mascots, and keys not at all. So this is what tells that somebody is there: writing,
+     sending, another page, and for a while also that the app is in front */
+  let used = Date.now(),
+    called = true;
+  const here = () => {
+    used = Date.now();
+    called = true;
+  };
+  for (const s of [Composer.TextChanged, Composer.Submitted, Composer.FocusChanged, App.RouteChanged]) s?.Connect(here);
+  const awake = () => {
+    const is = called || (focused && Date.now() - used < READS * 60000);
+    called = false;
+    return is;
+  };
   const beat = async () => {
-    const to = size(),
+    const { low, land, ...to } = size(),
       state = signals.read(),
       s = JSON.stringify(state),
       wants = panel.wants();
     const input = {
       window: me,
       ...to,
+      ...(land ? { land } : {}),
+      ...(awake() ? { awake: true } : {}),
       dpr: DPR,
       still: App.ReducedMotion(),
       focused,
@@ -196,6 +249,7 @@ module.exports = plugin.defineWindow(ctx => {
     if (x.error) console.error(x.error);
     if (x.fresh) shelf.forget();
     if (x.pictures) shelf.take(x.pictures);
+    if (x.gone) shelf.lose(x.gone);
     if (x.sound) play(x.sound);
     for (const k in x.kept || {}) {
       mine[k] = JSON.stringify(x.kept[k]);
@@ -204,8 +258,8 @@ module.exports = plugin.defineWindow(ctx => {
     lively = x.things || input.events.length ? 12 : lively - 1;
     if (x.things) things = x.things;
     if (x.hits) hits = x.hits;
-    const moved = box.w !== to.w || box.h !== to.h;
-    box = to;
+    const moved = box.w !== to.w || box.h !== to.h || box.low !== low;
+    box = { ...to, low };
     panel.hear(x);
     if (x.things || x.hits || moved || x.menu || x.named || x.actor || x.open || shelf.waits() || Date.now() - drawnAt > LOOK)
       draw();
@@ -334,7 +388,7 @@ module.exports = plugin.defineWindow(ctx => {
       slots.all();
       window = { w: p.width || window.w, h: p.height || window.h };
       const l = [];
-      if (!onBox() && box.w === window.w - aside())
+      if (!onBox() && !box.low && box.w === window.w - aside())
         l.push(ui.box({ key: 'stage', pin: { left: aside(), bottom: 0 }, w: box.w, h: box.h }, all()));
       if (panel.open) l.push(panel.render({ dark, window }));
       return l.length ? ui.box({ w: 'full', h: 'full' }, l) : null;
@@ -361,8 +415,8 @@ module.exports = plugin.defineWindow(ctx => {
         }),
         ui.box(
           { w: 0, h: 0 },
-          onBox() && box.w < window.w - aside()
-            ? [ui.box({ pin: { left: -box.w / 2, bottom: -gap }, w: box.w, h: box.h }, all())]
+          onBox() && (box.low || box.w < window.w - aside())
+            ? [ui.box({ pin: { left: -box.w / 2, bottom: -gap - box.low }, w: box.w, h: box.h }, all())]
             : [],
         ),
       ]);
