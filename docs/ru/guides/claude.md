@@ -25,7 +25,7 @@ claude plugin install pixel-mascots --marketplace DumiFlex/claude-plugins
 }
 ```
 
-Затем начни новую сессию во вкладке Code. В уже открытой сессии они не появятся.
+Затем начни новую сессию во вкладке Code. В уже открытой сессии они не появятся. Если они добавлены вручную, понадобятся две новые сессии: первая только скачивает их.
 
 ## Первые шаги
 
@@ -60,3 +60,5 @@ claude plugin uninstall pixel-mascots@dumiflex
 - **Что-то другое:** `/mascots facts` записывает, что они видят. Приложи это к [issue](https://github.com/DumiFlex/pixel-mascots/issues).
 
 Подробнее в [его README](../../../claude/README.md) (на английском).
+
+Сделано фанатами. Не связано с Anthropic.

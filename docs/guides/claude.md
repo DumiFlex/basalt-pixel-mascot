@@ -25,7 +25,7 @@ If you only have the desktop app, add it by hand. Open Claude Code's settings fi
 }
 ```
 
-Then start a new session in the Code tab. A session that is already open doesn't get them.
+Then start a new session in the Code tab. A session that is already open doesn't get them. If you added them by hand, it takes two new sessions: the first only fetches them.
 
 ## First steps
 
@@ -60,3 +60,5 @@ If you added them by hand, take the two entries out of the settings file again.
 - **Something else:** `/mascots facts` writes down what they see. Put that in [an issue](https://github.com/DumiFlex/pixel-mascots/issues).
 
 More about it is in [its README](../../claude/README.md).
+
+Fan made. Not affiliated with Anthropic.

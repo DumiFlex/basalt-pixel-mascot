@@ -25,7 +25,7 @@ Si tu n'as que l'app de bureau, ajoute-le à la main. Ouvre le fichier de régla
 }
 ```
 
-Commence ensuite une nouvelle session dans l'onglet Code. Une session déjà ouverte ne les reçoit pas.
+Commence ensuite une nouvelle session dans l'onglet Code. Une session déjà ouverte ne les reçoit pas. Si tu les as ajoutées à la main, il faut deux nouvelles sessions : la première ne fait que les télécharger.
 
 ## Premiers pas
 
@@ -60,3 +60,5 @@ Si tu les as ajoutées à la main, enlève les deux entrées du fichier de régl
 - **Autre chose :** `/mascots facts` note ce qu'elles voient. Mets-le dans [une issue](https://github.com/DumiFlex/pixel-mascots/issues).
 
 Il y en a plus dans [son README](../../../claude/README.md) (en anglais).
+
+Fait par des fans. Sans lien avec Anthropic.

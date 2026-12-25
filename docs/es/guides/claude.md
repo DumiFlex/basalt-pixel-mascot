@@ -25,7 +25,7 @@ Si solo tienes la app de escritorio, añádelo a mano. Abre el archivo de config
 }
 ```
 
-Luego empieza una sesión nueva en la pestaña Code. Una sesión que ya está abierta no las recibe.
+Luego empieza una sesión nueva en la pestaña Code. Una sesión que ya está abierta no las recibe. Si las añadiste a mano, hacen falta dos sesiones nuevas: la primera solo las descarga.
 
 ## Primeros pasos
 
@@ -60,3 +60,5 @@ Si las añadiste a mano, borra las dos entradas del archivo de configuración.
 - **Otra cosa:** `/mascots facts` anota lo que ven. Ponlo en [una incidencia](https://github.com/DumiFlex/pixel-mascots/issues).
 
 Hay más en [su README](../../../claude/README.md) (en inglés).
+
+Hecho por fans. Sin relación con Anthropic.

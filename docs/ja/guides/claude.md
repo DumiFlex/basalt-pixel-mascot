@@ -25,7 +25,7 @@ claude plugin install pixel-mascots --marketplace DumiFlex/claude-plugins
 }
 ```
 
-そのあと Code タブで新しいセッションを始めます。すでに開いているセッションには現れません。
+そのあと Code タブで新しいセッションを始めます。すでに開いているセッションには現れません。手で追加した場合は、新しいセッションが2回必要です。1回目はダウンロードするだけです。
 
 ## 最初にすること
 
@@ -60,3 +60,5 @@ claude plugin uninstall pixel-mascots@dumiflex
 - **そのほか:** `/mascots facts` で、マスコットに見えているものが書き出されます。それを [issue](https://github.com/DumiFlex/pixel-mascots/issues) に貼ってください。
 
 くわしくは [README](../../../claude/README.md)（英語）にあります。
+
+ファンが作ったものです。Anthropic とは関係ありません。

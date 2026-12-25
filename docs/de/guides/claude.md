@@ -25,7 +25,7 @@ Wenn du nur die Desktop-App hast, trag es von Hand ein. Öffne die Einstellungsd
 }
 ```
 
-Starte dann eine neue Sitzung im Code-Tab. Eine schon offene Sitzung bekommt sie nicht.
+Starte dann eine neue Sitzung im Code-Tab. Eine schon offene Sitzung bekommt sie nicht. Hast du sie von Hand eingetragen, braucht es zwei neue Sitzungen: Die erste holt sie nur.
 
 ## Erste Schritte
 
@@ -60,3 +60,5 @@ Hast du sie von Hand eingetragen, nimm die beiden Einträge wieder aus der Einst
 - **Etwas anderes:** `/mascots facts` schreibt auf, was sie sehen. Schick uns das in [einem Issue](https://github.com/DumiFlex/pixel-mascots/issues).
 
 Mehr darüber steht in [seiner README](../../../claude/README.md) (Englisch).
+
+Von Fans gemacht. Nicht mit Anthropic verbunden.

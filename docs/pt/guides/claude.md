@@ -25,7 +25,7 @@ Se você só tem o app para computador, adicione à mão. Abra o arquivo de conf
 }
 ```
 
-Depois comece uma sessão nova na aba Code. Uma sessão que já está aberta não os recebe.
+Depois comece uma sessão nova na aba Code. Uma sessão que já está aberta não os recebe. Se você os adicionou à mão, são necessárias duas sessões novas: a primeira só os baixa.
 
 ## Primeiros passos
 
@@ -60,3 +60,5 @@ Se você os adicionou à mão, tire as duas entradas do arquivo de configuraçõ
 - **Outra coisa:** `/mascots facts` anota o que eles veem. Coloque isso em [uma issue](https://github.com/DumiFlex/pixel-mascots/issues).
 
 Há mais no [README dele](../../../claude/README.md) (em inglês).
+
+Feito por fãs. Sem vínculo com a Anthropic.

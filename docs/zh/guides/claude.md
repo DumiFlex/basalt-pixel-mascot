@@ -25,7 +25,7 @@ claude plugin install pixel-mascots --marketplace DumiFlex/claude-plugins
 }
 ```
 
-然后在 Code 标签页里开始一个新会话。已经打开的会话里不会出现它们。
+然后在 Code 标签页里开始一个新会话。已经打开的会话里不会出现它们。如果是手动添加的，需要开两次新会话：第一次只是下载它们。
 
 ## 第一步
 
@@ -60,3 +60,5 @@ claude plugin uninstall pixel-mascots@dumiflex
 - **其他问题：** `/mascots facts` 会写下它们看到的情况。把它放进 [issue](https://github.com/DumiFlex/pixel-mascots/issues)。
 
 更多内容在 [它的 README](../../../claude/README.md)（英文）里。
+
+由粉丝制作，与 Anthropic 无关。
