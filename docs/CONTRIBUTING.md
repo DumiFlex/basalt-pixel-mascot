@@ -45,8 +45,8 @@ A mascot says something with `say()`, which looks it up. Mascots people add keep
 3. Pull request from `dev` into `main`, merged with a merge commit. [site.yml](../.github/workflows/site.yml) puts the website online.
 4. [npm.yml](../.github/workflows/npm.yml) does the rest: version, tag, GitHub release, and the package on npm, where a maintainer approves it.
 
-The Windows app has its own version in `desktop/package.json`. When `main` holds a new one, [desktop-release.yml](../.github/workflows/desktop-release.yml) puts it on GitHub ([its README](../desktop/README.md)). The OpenCode plugin has its own in `opencode/package.json`, and a maintainer uploads it by hand from `main`: `cd opencode && npm stage publish --access public`. The Claude Code plugin has no version: whatever is in `claude/` on `main` is what people get ([its README](../claude/README.md)).
+The Windows app has its own version in `desktop/package.json`. When `main` holds a new one, [desktop-release.yml](../.github/workflows/desktop-release.yml) puts it on GitHub ([its README](../desktop/README.md)). The OpenCode plugin has its own in `opencode/package.json`, and the same one in `opencode/gui/plugin.toml`. When `main` gets a new one, [opencode-release.yml](../.github/workflows/opencode-release.yml) stages the package on npm, where a maintainer approves it. The Claude Code plugin has no version: whatever is in `claude/` on `main` is what people get ([its README](../claude/README.md)).
 
 The website can't go out alone while `dev` has a `feat` or `fix` for the plugin: its new version then waits for notes, or is released too. Leave a release pull request open to hold the plugin back.
 
-`npm.yml` must keep its file name: npm accepts packages from that file only.
+`npm.yml` and `opencode-release.yml` must keep their file names: npm accepts each package from its own file only.
