@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="Les sept mascottes en rang. Rollo descend au bout d'un fil pour un cookie, Brick coupe le fil, Gus est accusé et mange le cookie. Un rocher roule sur presque tout le monde, et à la fin il y a une photo de groupe."></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="Les huit mascottes en rang. Rollo descend au bout d'un fil pour un cookie, Brick coupe le fil, Gus est accusé et mange le cookie. Un rocher roule sur presque tout le monde, et à la fin il y a une photo de groupe."></a>
 
 # Mascottes en pixels
 

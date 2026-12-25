@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="Все семь маскотов в ряд, явно что-то замышляют"></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="Все восемь маскотов в ряд, явно что-то замышляют"></a>
 
 # Пиксельные маскоты для DeepSeek Harness
 

@@ -7,20 +7,18 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const FPS = 30,
-  W = 1560,
-  H = 480; // the takes are twice as large, so a close-up of 2 still shows whole pixels
+  W = 1800,
+  H = 492; // the takes are twice as large, so a close-up of 2 still shows whole pixels
 
 /* from, to: seconds of the take, always at its real speed: to make it shorter, cut. zoom: 1 or 4/3, so that a drawn pixel
    stays 3 or 4 pixels. x: where a close-up looks, 0 left to 1 right, down to the ground, or `up` a little (a multiple of 6).
    title: seconds into this shot when the name leaves, or stay: true. */
 const FILM = [
   { take: 'wire', from: 1.2, to: 9.2, title: 1.8 },
-  { take: 'wire', from: 11, to: 15.1, zoom: 4 / 3, x: 0, up: 48 },
-  { take: 'wire', from: 15.1, to: 22.2 },
-  { take: 'wire', from: 23.2, to: 26.7, zoom: 4 / 3, x: 0 },
-  { take: 'wire', from: 26.7, to: 29.5 },
+  { take: 'wire', from: 11, to: 15.1, zoom: 4 / 3, x: 0.2, up: 48 },
+  { take: 'wire', from: 15.1, to: 29.4 },
   { take: 'boulder', from: 2.6, to: 7.9 },
-  { take: 'photo', from: 7.1, to: 11.4 },
+  { take: 'photo', from: 4.4, to: 9 },
 ];
 const CUTS = {
   banner: { shots: FILM, gif: true },

@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="Las siete mascotas en fila. Rollo baja por un cable a por una galleta, Brick corta el cable, a Gus le echan la culpa y se come la galleta. Una roca pasa rodando por encima de casi todos, y al final hay una foto de grupo."></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="Las ocho mascotas en fila. Rollo baja por un cable a por una galleta, Brick corta el cable, a Gus le echan la culpa y se come la galleta. Una roca pasa rodando por encima de casi todos, y al final hay una foto de grupo."></a>
 
 # Mascotas de píxeles
 
