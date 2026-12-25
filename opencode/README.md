@@ -28,9 +28,14 @@ It needs OpenCode 2.6 or newer. The [guide](https://github.com/DumiFlex/pixel-ma
 - In the app they can make sounds. Settings has a switch and the volume.
 - Are they in the way? Settings has a quiet mode: sit still, only peek or hide.
 
+## In the desktop app
+
+- In a session they walk on the message box and beside it, and Rollo hangs under the title. Settings › Where they may go turns places off. On other pages they have the message box or the bottom of the window. OpenCode doesn't tell a plugin where messages or the sidebar are, so they can't stand on those.
+- They stay awake while you write, send or change pages, and for 20 minutes while the app is in front. After that they fall asleep, and wake up when you are back.
+
 ## In the terminal
 
-- They walk on the message box and in the sidebar. Rollo can hang under the tabs, and Gus flies up to your messages; the others stay there when you put them there. Settings › Where they may go turns places off. In the desktop app they have the message box, because OpenCode doesn't tell a plugin there where anything else is.
+- They walk on the message box and in the sidebar. Rollo can hang under the tabs, and Gus flies up to your messages; the others stay there when you put them there. Settings › Where they may go turns places off.
 - Where the terminal can show pictures, they are pictures: every pixel, small and sharp, and the panel looks like the one of the app. That takes Kitty's or Sixel graphics, which Kitty, Ghostty, WezTerm, foot and Windows Terminal (1.22 or newer) have, for example.
 - Anywhere else, and inside tmux, they are drawn with block characters, so any terminal with 24-bit colour will do. Settings › Drawn as has finer ones, if your font knows them (Cascadia Code does since 2404.23).
 - Small is the usual size, and Tiny in a window with fewer than 28 rows. Large is twice as big, for a large window.
@@ -41,7 +46,7 @@ It needs OpenCode 2.6 or newer. The [guide](https://github.com/DumiFlex/pixel-ma
 ## Good to know
 
 - The app and the terminal keep their own mascots: levels, coins and clothes are not shared between them.
-- Nothing is sent anywhere. They only hear from OpenCode that something started or ended, never what you or the model write.
+- Nothing is sent anywhere. They only hear from OpenCode that something started or ended, never what you or the model write. The app part looks at how long your message is, to know how high the message box gets, and keeps that to itself.
 - OpenCode's plugin interface for the desktop app is still marked experimental, so an update of OpenCode can break this until the plugin follows.
 
 The code is in `src/`. `npm run build` in the folder above makes `server.mjs`, `tui.mjs`, `gui/init.js` and `packs/` from it. Based on what, and what the license covers, is in [NOTICE.md](NOTICE.md).

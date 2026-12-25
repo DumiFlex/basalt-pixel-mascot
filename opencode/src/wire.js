@@ -7,6 +7,7 @@
      beat({ w, h, dpr, still, focused, events: [[type, x, y, button]], state, moments, asks, wants, panel, forget })
        gives { things, hits, pictures, sounds, kept, menu, named, actor }, each only when there is something new
      stop() */
+import { createHash } from 'node:crypto';
 import { hits } from './page.js';
 import { createStage } from './stage.js';
 import { createActor } from './actor.js';
@@ -20,7 +21,8 @@ import { KIT, Sounds, gainOf, recipe } from '../../player/sound.js';
 import { packs as all } from 'mascots';
 
 const TUNE = 2.4, // seconds from which on a sound is a tune, as in player/sound.js
-  MOST = 3000; // pictures the app keeps. Then it starts anew
+  MOST = 3000, // pictures the app keeps
+  OFF = 300; // so many of those it hasn't shown for longest go at a time
 const packs = all.map(reuse);
 
 export function createPlay({ kept = {}, options = {} } = {}) {
@@ -38,16 +40,44 @@ export function createPlay({ kept = {}, options = {} } = {}) {
   const half = v => Math.round(v * dpr) / dpr;
 
   /* ---- pictures go over once, and then only their number ---- */
-  let known = new WeakMap(),
-    sent = 0;
+  let known = new WeakMap();
+  const there = new Map(); // what a picture looks like -> its number, the one that was used last at the end
   const turnedOnes = new Map(),
     named = new Set(); // the pictures of the panel that went over
   const file = (px, w, k, flip) => [w * k, (px.length / w) * k, png(px, w, k, flip).toString('base64')];
+  /* Much of what is put together anew looks like something that went over before, so it is told by its colours */
+  const looksOf = (px, w, k, flip) => {
+    const l = new Array(px.length);
+    for (let i = 0; i < l.length; i++) l[i] = px[i] || '';
+    return createHash('md5').update(`${w} ${k} ${flip} ${l.join()}`).digest('latin1');
+  };
   const send = (px, w, k, flip) => {
-    out.pictures ||= {};
-    out.pictures[++ids] = file(px, w, k, flip);
-    sent++;
-    return ids;
+    const looks = looksOf(px, w, k, flip);
+    let n = there.get(looks);
+    if (n) there.delete(looks);
+    else {
+      out.pictures ||= {};
+      out.pictures[(n = { id: ++ids, looks }).id] = file(px, w, k, flip);
+    }
+    there.set(looks, n);
+    return n;
+  };
+  /* one that is shown again. Null when the app put it away since */
+  const again = n => {
+    if (!n || there.get(n.looks) !== n) return null;
+    there.delete(n.looks);
+    there.set(n.looks, n);
+    return n;
+  };
+  /* Not all of them at once: then everybody would stand still until theirs are back */
+  const thin = () => {
+    if (there.size <= MOST) return;
+    for (const [looks, n] of there) {
+      if (there.size <= MOST - OFF) break;
+      there.delete(looks);
+      (out.gone ||= []).push(n.id);
+    }
+    for (const [k, p] of turnedOnes) if (!there.has(p.n.looks)) turnedOnes.delete(k);
   };
   /* how many pixels of the screen a drawn one is wide */
   const large = v => Math.max(1, Math.min(8, Math.round(v * dpr)));
@@ -61,12 +91,17 @@ export function createPlay({ kept = {}, options = {} } = {}) {
       if (e.sent?.known !== known || e.sent.turn !== e.turn) e.sent = { known, turn: e.turn, l: {} };
       l = e.sent.l;
     }
-    return (l[way] ||= send(e.px, e.width, k, flip));
+    return (l[way] = again(l[way]) || send(e.px, e.width, k, flip)).id;
+  };
+  /* a turned one goes over as it is then, and this only tells which it was */
+  const colours = e => {
+    if (e.told?.turn !== e.turn || e.told.px !== e.px) e.told = { turn: e.turn, px: e.px, looks: looksOf(e.px, e.width) };
+    return e.told.looks;
   };
   const forget = () => {
     known = new WeakMap();
     turnedOnes.clear();
-    sent = 0;
+    there.clear();
     lastThings = lastHits = lastMenu = '';
     named.clear();
     voices.clear();
@@ -74,7 +109,8 @@ export function createPlay({ kept = {}, options = {} } = {}) {
 
   /* ---- sounds: the app plays one at a time ---- */
   const voices = new Set(); // the ones the app has
-  let tune = null;
+  let tune = null,
+    greeting = 0; // until when somebody who comes in says hello
   const lengths = new Map();
   const sound = (pack, name, volume, asked) => {
     const k = `${pack.id} ${name}`,
@@ -95,7 +131,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
   Object.defineProperty(Sounds.prototype, 'on', {
     configurable: true,
     get() {
-      return !stage.arriving && this.world.settings.sound && this.world.settings.volume > 0;
+      return this.world.settings.sound && this.world.settings.volume > 0;
     },
   });
   Object.defineProperty(Sounds.prototype, 'may', { configurable: true, get: () => true });
@@ -123,9 +159,36 @@ export function createPlay({ kept = {}, options = {} } = {}) {
       return { slow() {}, stop: () => tune === mine && this.hush() };
     },
     play(pack, name, side, { loud = 1, ease = 1, pet } = {}) {
+      /* everybody hops in one after the other, and only one can be heard at a time: so just their hellos, each to its end */
+      if (stage.arriving) {
+        const t = performance.now();
+        if (name !== pack.sounds?.hello || t < greeting) return 0;
+        const long = sound(pack, name, loud * gainOf(this.world.settings.volume), true);
+        greeting = t + long * 1000;
+        return long;
+      }
       return sound(pack, name, loud * ease * gainOf(this.world.settings.volume), !!pet?.answers);
     },
   });
+
+  /* ---- where they can stand: [from, to, how far down] each, in the room the app gave them ---- */
+  let land = { box: [0, 0, 0] };
+  const parts = new Map(),
+    floors = () => (land.beside?.length ? [...land.beside, land.box] : [land.box]).sort((a, b) => a[0] - b[0]),
+    part = (name, at) => {
+      if (!parts.has(name))
+        parts.set(name, {
+          get isConnected() {
+            return !!at();
+          },
+          contains: () => false,
+          getBoundingClientRect() {
+            const [left, right, y] = at() || [0, 0, 0];
+            return { left, right, top: y, bottom: y + 1, width: right - left, height: 1 };
+          },
+        });
+      return parts.get(name);
+    };
 
   /* ---- the mascots ---- */
   const stage = createStage({
@@ -135,8 +198,20 @@ export function createPlay({ kept = {}, options = {} } = {}) {
     letters: { w: 7, h: 17, most: 30 },
     density: dpr,
     still: () => still,
-    places: [{ id: 'box' }, { id: 'floor' }],
-    defaults: { sound: true, size: 'medium' },
+    /* In a session there is room beside the message box, down to the bottom of the window, and the title over it to hang from.
+       Whoever falls lands on one of the floors: behind the message box nobody would be seen */
+    screens: () => floors().map(q => ({ x0: q[0], y0: 0, x1: q[1], y1: q[2] })),
+    places: [
+      { id: 'box', elements: () => [part('box', () => land.box)] },
+      { id: 'floor', elements: () => floors().map((q, i) => part(`floor${i}`, () => floors()[i])) },
+      {
+        id: 'beside',
+        fresh: true,
+        elements: () => (land.beside || []).map((q, i) => part(`beside${i}`, () => land.beside?.[i])),
+      },
+      { id: 'ceiling', fresh: true, hang: true, elements: () => (land.top ? [part('top', () => land.top)] : []) },
+    ],
+    defaults: { sound: true, size: 'medium', places: ['box', 'beside', 'ceiling'] },
     onKeep: (kind, v) => {
       saved = { ...saved, [kind]: JSON.parse(v) };
       menuAt = 0;
@@ -176,15 +251,15 @@ export function createPlay({ kept = {}, options = {} } = {}) {
             ...(c ? [[flip ? W - c[2] * sx : c[0] * sx, c[1] * sy, flip ? W - c[0] * sx : c[2] * sx, c[3] * sy].map(half)] : []),
           ]);
         } else {
-          const k = `${numberOf(e, 1, false)} ${m.slice(0, 4).map(v => v.toFixed(1))}`;
+          const k = `${colours(e)} ${m.slice(0, 4).map(v => v.toFixed(1))}`;
           let p = turnedOnes.get(k);
-          if (!p) {
+          if (!again(p?.n)) {
             p = turned(e, m);
             if (!p) continue;
             p = { w: p.w, h: p.h, cell: p.cell, dx: p.x - m[4], dy: p.y - m[5], n: send(p.px, p.w, large(p.cell), false) };
             turnedOnes.set(k, p);
           }
-          l.push(['p', e.n, p.n, half(m[4] + p.dx), half(m[5] + p.dy), half(p.w * p.cell), half(p.h * p.cell), o]);
+          l.push(['p', e.n, p.n.id, half(m[4] + p.dx), half(m[5] + p.dy), half(p.w * p.cell), half(p.h * p.cell), o]);
         }
       } else if (q.kind === 'box') {
         const { m, w, h, color } = q;
@@ -229,13 +304,15 @@ export function createPlay({ kept = {}, options = {} } = {}) {
     stage,
     beat(x) {
       out = {};
-      if (x.forget || sent > MOST) {
+      if (x.forget) {
         forget();
         out.fresh = true;
       }
       dpr = x.dpr > 0 ? Math.max(1, Math.round(x.dpr)) : dpr;
       still = !!x.still;
       for (const e of x.events || []) stage.point(...e);
+      land = x.land || { box: [0, x.w, x.h] };
+      if (x.awake) stage.wake();
       if (x.state) stage.state(x.state);
       for (const m of x.moments || []) stage.moment(m);
       const list = stage.beat({ width: x.w, height: x.h, focused: x.focused !== false }),
@@ -256,6 +333,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
         lastThings = looks;
         out.things = l;
       }
+      thin();
       const h = hits().map(q => [q.n, half(q.x), half(q.y), Math.ceil(q.w), Math.ceil(q.h)]),
         holds = JSON.stringify(h);
       if (holds !== lastHits) {

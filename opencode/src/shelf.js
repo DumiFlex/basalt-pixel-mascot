@@ -48,6 +48,8 @@ export function createShelf(Images, now = Date.now) {
     take(l) {
       for (const n in l) files.set(n, l[n]);
     },
+    /* the server won't ask for these anymore */
+    lose: l => l.forEach(n => files.delete(String(n))),
     has: name => files.has(name) || there.has(name),
     /* the image, or null while it isn't here */
     still(name) {
