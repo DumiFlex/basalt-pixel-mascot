@@ -15,6 +15,7 @@ const QUIET = [
   'stare',
   'egg-freeze',
   'sing',
+  ...['over', 'peek'], // over the edge in the quiet hours
   ...['walk', 'carry', 'pace', 'hang-walk'], // no footsteps, see below
   ...['mic', 'guitar', 'marimba', 'trumpet', 'tuba', 'drums', 'keys'].map(i => `${i}-wait`),
 ];

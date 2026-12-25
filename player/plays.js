@@ -753,8 +753,8 @@ export const PLAYS = {
       });
       await s.walk(from, 'run');
       p.dir = -side;
-      const it = s.prop(picture, x0, y0 - 90 * u, 'pxm-front');
-      await s.carry(420, t => it.at(x0, y0 - 90 * u * (1 - t * t)));
+      const it = s.prop(picture, x0, y0, 'pxm-front');
+      await it.up(380);
       const enjoys = g.do(async x => {
         if (!own) {
           await x.act('tap', { rate: 1.3 });
@@ -983,7 +983,7 @@ export const PLAYS = {
       }
       p.loop(p.pick('party'));
       await s.wait(own ? 1500 : 2600);
-      if (own) left.away(0);
+      if (own) await left.down(260);
       else it.away();
       s.burst(
         p.x + d * (own ? p.lays : p.reach * 0.75),
@@ -1154,6 +1154,7 @@ export const PLAYS = {
       const kid = s.little({ x: s.inside((line + spot) / 2) });
       kid.rise();
       const ball = s.prop({ w: BALL_SIZE, h: BALL_SIZE, px: BALL }, spot, y, 'pxm-front');
+      ball.up();
       ball.el.style.transformOrigin = '50% 50%';
       const bird = referee(s),
         cheat = cheater(team.slice(0, 3), s);
@@ -1296,7 +1297,7 @@ export const PLAYS = {
           x.loop(x.idle());
         });
       }
-      ball.away();
+      ball.down();
       const won = goals * 2 >= Math.min(3, team.length);
       if (kid.alive) kid.hop();
       await s.all(all.map(q => tell(q, x => x.act((q === keeper) !== won ? 'party' : 'failed'))));
@@ -1759,7 +1760,10 @@ export const PLAYS = {
       );
       const bite = async (x, h) => {
         await x.wait(250);
-        h.prop.away(120);
+        /* up to the mouth with it, and in */
+        const [hx, hy] = [mid + (h.prop === halves[1].prop ? 1 : -1) * (w / 2 + 3) * u, s.ground.y];
+        await x.over(200, t => h.prop.at(lerp(hx, x.x + x.dir * x.half * 0.8, ease(t)), lerp(hy, x.y - x.high * 0.35, ease(t))));
+        h.prop.away(0);
         for (let i = 0; i < 6; i++) {
           s.bit(x.x + x.dir * x.half * 0.8, x.y - x.high * 0.4, {
             color: one(thing.px.filter(Boolean)),
