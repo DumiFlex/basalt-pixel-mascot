@@ -32,6 +32,16 @@ try {
     store.show(null);
   });
   await wait(1500);
+  /* a program that fills a screen meanwhile takes it away from them, so a check that fails may be no fault of theirs */
+  await page.run(() => {
+    window.taken = [];
+    let was = '';
+    setInterval(() => {
+      const { screens, full } = pixelMascots.desk.now,
+        is = `${screens.map(s => s.id).join(' + ')}${full ? ', something fills the other' : ''}`;
+      if (is !== was) taken.push([Math.round(performance.now()), (was = is)]);
+    }, 50);
+  });
   /* from pixels of the page's layer to real ones: they count from the corner of all screens, at the scale of the main one */
   const desk = await page.run(() => ({ ...pixelMascots.desk.now, dpr: devicePixelRatio })),
     corner = (await tell('corner')).split(' ').map(Number),
@@ -131,6 +141,7 @@ try {
     console.log('pulled over to the last screen, he is on', p.win === a.id ? 'it' : 'something else', JSON.stringify(p));
     await picture('pulled-over', to[0] - 20, to[1] - pad, a.w + 40, a.h / 2 + pad);
   }
+  console.log('screens they could be on:', JSON.stringify(await page.run(() => taken)));
   console.log('cost:', JSON.stringify(await cost(6)));
 } catch (e) {
   code = e.back ? 3 : 1;

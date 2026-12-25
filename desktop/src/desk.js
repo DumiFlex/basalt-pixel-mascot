@@ -50,18 +50,18 @@ export function createDesk({ layer, marks }) {
       for (const e of [layer, marks])
         Object.assign(e.style, { left: `${-x}px`, top: `${-y}px`, width: `${d.w}px`, height: `${d.h}px` });
       const keys = new Set([
-        ...d.floors.flatMap((f, i) => {
+        ...d.floors.flatMap(f => {
           f = { ...f, all: [f.x0, f.x1] };
           if (!panel || panel.y1 < f.y - 40 || panel.y0 > f.y || panel.x1 < f.x0 || panel.x0 > f.x1)
-            return [line(`floor${i}`, 'floor', f)];
+            return [line(f.key, 'floor', f)];
           const parts = [
             { ...f, x1: Math.min(f.x1, panel.x0) },
             { ...f, x0: Math.max(f.x0, panel.x1) },
           ];
-          const l = parts.map((p, n) => p.x1 - p.x0 > 120 && line(`floor${i}${n ? 'b' : ''}`, 'floor', p)).filter(Boolean);
-          return l.length ? l : [line(`floor${i}`, 'floor', f)];
+          const l = parts.map((p, n) => p.x1 - p.x0 > 120 && line(`${f.key}${n ? 'b' : ''}`, 'floor', p)).filter(Boolean);
+          return l.length ? l : [line(f.key, 'floor', f)];
         }),
-        ...d.ceilings.map((f, i) => line(`ceiling${i}`, 'ceiling', f)),
+        ...d.ceilings.map(f => line(f.key, 'ceiling', f)),
         ...d.edges.map(e => line(e.key, 'windows', e)),
       ]);
       for (const [k, l] of lines)

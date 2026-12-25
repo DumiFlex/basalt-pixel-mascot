@@ -81,7 +81,8 @@ async function begin() {
     extra({ own: () => own, life: () => life, desktop, acted }),
   );
   createRoot($('panel')).render(React.createElement(ui.Panel));
-  let open = false;
+  let open = false,
+    spot = null; // the screen the panel is on
   /* whoever stands where the panel comes up runs out from behind it, and stays out while it is open */
   let clear = 0;
   const aside = () => {
@@ -116,19 +117,24 @@ async function begin() {
         d = desk.now,
         [x, y] = d?.at || [0, 0],
         s = (p && desk.screenAt(p.x, p.y)) || desk.screenAt(x, y);
-      if (s && (!open || !desk.screens().some(q => q.id === open)))
-        Object.assign($('panel').style, {
-          left: `${s.work.x0 - x}px`,
-          top: `${s.work.y0 - y}px`,
-          width: `${s.work.x1 - s.work.x0}px`,
-          height: `${s.work.y1 - s.work.y0}px`,
-        });
-      const fresh = !open;
+      const fresh = !open,
+        all = `${d?.w} ${d?.h}`;
       if (fresh) desktop.say('panel', true);
-      open = s?.id || true;
+      /* it stays where it opened, until the screens themselves are others */
+      if (s && (fresh || !spot || spot.all !== all))
+        spot = { ...((!fresh && desk.screens().find(q => q.id === spot?.id)) || s), all };
+      if (spot)
+        Object.assign($('panel').style, {
+          left: `${spot.work.x0 - x}px`,
+          top: `${spot.work.y0 - y}px`,
+          width: `${spot.work.x1 - spot.work.x0}px`,
+          height: `${spot.work.y1 - spot.work.y0}px`,
+        });
+      open = true;
       if (fresh) aside();
     } else if (open) {
       open = false;
+      spot = null;
       desktop.say('panel', false);
       aside();
     }
@@ -169,7 +175,14 @@ async function begin() {
     },
     { passive: true },
   );
-  addEventListener('pointerdown', () => (down = true), true);
+  addEventListener(
+    'pointerdown',
+    e => {
+      down = true;
+      if (e.target.closest?.('.pxm-panel')) desktop.say('type');
+    },
+    true,
+  );
   for (const x of ['pointerup', 'pointercancel'])
     addEventListener(
       x,
@@ -200,9 +213,11 @@ async function begin() {
     }, 120);
   };
   desktop.on('desk', d => {
+    life?.leaving(d);
     const { moved, fresh } = desk.take(d);
     if (!life) start();
     else {
+      life.arrive();
       life.ride(moved);
       life.opened(fresh);
     }

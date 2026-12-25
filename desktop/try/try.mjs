@@ -242,10 +242,56 @@ try {
     (await page.run(() => pixelMascots.store.nameOf('cobble'))) === 'Pebble',
     await page.run(() => pixelMascots.store.nameOf('cobble')),
   );
+  /* it stays where it opened, whatever goes on around it: looked at in every picture the page draws */
+  await page.run(() => {
+    window.stood = new Set();
+    window.standing = true;
+    const look = () => {
+      const r = document.querySelector('.pxm-panel')?.getBoundingClientRect();
+      stood.add(r ? [screenX + r.left, screenY + r.top, document.visibilityState].map(String).join() : 'gone');
+      if (standing) requestAnimationFrame(look);
+    };
+    look();
+  });
+  await tell('slide one 120 40 20');
+  await wait(600);
+  await tell('slide one -120 -40 20');
+  await wait(600);
+  await tell('full two');
+  await wait(900);
+  await shot('12c-panel-over-full-screen');
+  await tell('normal two');
+  await wait(900);
+  await page.run(() => pixelMascots.store.show('rollo', 'care'));
+  await wait(400);
+  await page.run(() => pixelMascots.store.show('cobble', 'care'));
+  await wait(400);
+  const stood = await page.run(() => ((standing = false), [...stood]));
+  check('the panel stays where it opened', stood.length === 1 && stood[0] !== 'gone', stood);
+  /* you go on in another window while the panel is open, and come back to it */
+  await tell('front two');
+  await wait(500);
+  check('screenshot programs pass it over, with the panel open too', (await tell('picked')) === 'no');
+  const field = await page.run(() => {
+    const r = document.querySelector('.pxm-name').getBoundingClientRect(),
+      [x, y] = pixelMascots.desk.now.at;
+    return { x: (r.left + x + r.width / 2) * devicePixelRatio, y: (r.top + y + r.height / 2) * devicePixelRatio };
+  });
+  await tell(`mouse ${Math.round(field.x)} ${Math.round(field.y)}`);
+  await wait(500);
+  await tell('down');
+  await tell('up');
+  await wait(500);
+  await page.run(() => document.querySelector('.pxm-name').select());
+  await tell('keys Boulder');
+  await wait(500);
+  check('a click into it, and you can type again', (await page.run(() => pixelMascots.store.nameOf('cobble'))) === 'Boulder');
   await page.run(() => pixelMascots.store.show(null));
   await wait(900);
   const last = await ask();
   check('closed, the keyboard is yours again', last.front !== 0 && last.forms.some(f => f.id === last.front), last.front);
+
+  check('and screenshot programs pass it over', (await tell('picked')) === 'no');
 
   /* what it costs */
   await tell('mouse 5 5');
