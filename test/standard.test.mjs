@@ -65,7 +65,7 @@ test('every mascot is in every place', () => {
   const pages = readdirSync(at('site/pages/')).filter(f => f.endsWith('.html'));
   for (const p of packs) {
     const { id, name } = p;
-    for (const f of [`site/${id}.svg`, `site/card${id === 'cobble' ? '' : `-${id}`}.png`, `site/pages/${page(id)}.html`])
+    for (const f of [`site/${id}.svg`, `site/card-${id === 'cobble' ? 'all' : id}.png`, `site/pages/${page(id)}.html`])
       there(f, id);
     for (const f of pages) inside(`site/pages/${f}`, `site/${id}.svg`, id);
     for (const f of ['README.md', 'plugin/README.md', 'plugin/docs/DETAIL.md', 'CREDITS.md', 'docs/guides/chatgpt.md'])
