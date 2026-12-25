@@ -164,7 +164,8 @@ module.exports = plugin.defineWindow(ctx => {
     const moved = box.w !== to.w || box.h !== to.h;
     box = to;
     panel.hear(x);
-    if (x.things || x.hits || moved || x.menu || x.named || x.actor || x.open || shelf.waits() || Date.now() - drawnAt > LOOK) draw();
+    if (x.things || x.hits || moved || x.menu || x.named || x.actor || x.open || shelf.waits() || Date.now() - drawnAt > LOOK)
+      draw();
     shelf.tidy();
   };
   task.spawn(async () => {

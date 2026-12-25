@@ -377,7 +377,7 @@ test('a place of the app is gone only when it misses something new', () => {
   slots.drew('box');
   t = 60000;
   slots.all();
-  assert.ok(slots.has('box'), 'nothing new, so it needn\'t be drawn');
+  assert.ok(slots.has('box'), "nothing new, so it needn't be drawn");
   slots.news();
   t += 900;
   assert.ok(slots.has('box'), 'the window is hidden, so nothing is drawn');

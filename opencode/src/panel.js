@@ -384,10 +384,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
               press: 'surface-press',
               onPress: () => look({ tab: id, trying: null, page: 0, sure: false }),
             },
-            [
-              tabName(id, see.tab === id),
-              ui.box({ w: 'full', h: 3, fill: see.tab === id ? 'accent' : 'bg-base' }),
-            ],
+            [tabName(id, see.tab === id), ui.box({ w: 'full', h: 3, fill: see.tab === id ? 'accent' : 'bg-base' })],
           ),
         ),
       ),
