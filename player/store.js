@@ -10,7 +10,8 @@
      starter   you begin with one mascot of your choice, and the others move in later: met, choose(id), room, next
      cast      more mascots who can't be had here, but may drop by in a scene of somebody else
      line(text)  another language for what is said in bubbles and is written down here or in a pack, in English
-     quakes()  the element that shakes when something heavy lands (the setting "shake")
+     quakes()  the element that shakes when something heavy lands (the setting "shake"). It is told { on, force }: the
+               key of the place it came down on, and how hard, from 0 to 1
      screens(), heard()  for a layer over several screens, see world.js
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
 import {

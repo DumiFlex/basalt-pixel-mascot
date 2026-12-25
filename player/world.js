@@ -655,7 +655,7 @@ export class World {
       all = this.settings.shake || asked,
       near = key => all || key === on;
     if (all)
-      this.quakes()?.animate(
+      this.quakes({ on, force })?.animate(
         [0, px, -px * 0.6, px * 0.35, -px * 0.2, 0].map(y => ({ transform: `translateY(${y}px)` })),
         { duration: 340 },
       );

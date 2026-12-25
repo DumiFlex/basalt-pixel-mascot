@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { filling, name, survey } from '../desktop/main/places.js';
+import { shaker } from '../desktop/main/shaker.js';
 import { thief } from '../desktop/main/thief.js';
 import { choose, cleanOwn, staysOff } from '../desktop/main/files.js';
 
@@ -211,4 +212,66 @@ test('pull a little and ease off, and he has it again. A table that shakes is no
   shaky.gus.take();
   shaky.go(320);
   assert.ok(shaky.go(9000, t => (t % 160 ? 0 : 3)) > 5000);
+});
+
+const shaking = () => {
+  const o = { t: 0, p: { x: 80, y: 330 }, ys: [], used: false, next: null };
+  o.box = shaker({
+    at: () => o.p && { ...o.p },
+    move: (_, x, y) => {
+      o.p = { x, y };
+      o.ys.push(y);
+    },
+    busy: () => o.used,
+    now: () => o.t,
+    later: fn => (o.next = fn),
+  });
+  o.go = ms => {
+    for (const end = o.t + ms; o.t < end && o.next;) {
+      const fn = o.next;
+      o.next = null;
+      o.t += 15;
+      fn();
+    }
+  };
+  o.seen = { id: 7, x0: 88, y0: 330, x1: 492, y1: 622 };
+  return o;
+};
+test('a window shakes, ends where it was, and nobody on it notices', () => {
+  const o = shaking();
+  assert.ok(o.box.shake(o.seen, 1));
+  o.go(90);
+  assert.ok(o.p.y > 334, 'down first');
+  assert.equal(o.box.still({ ...o.seen, y0: o.p.y }).y0, 330);
+  assert.equal(o.box.still({ id: 8, y0: 5 }).y0, 5);
+  assert.equal(o.box.shake(o.seen, 1), false, 'one at a time');
+  o.go(1000);
+  assert.deepEqual(o.p, { x: 80, y: 330 });
+  assert.ok(Math.max(...o.ys) <= 342 && Math.min(...o.ys) < 330);
+  assert.equal(o.box.still({ ...o.seen, y0: 400 }).y0, 400, 'over');
+});
+test('a window you move or hold is left to you', () => {
+  const moved = shaking();
+  moved.box.shake(moved.seen, 1);
+  moved.go(60);
+  moved.p = { x: 300, y: 500 };
+  moved.go(1000);
+  assert.deepEqual(moved.p, { x: 300, y: 500 });
+  const held = shaking();
+  held.box.shake(held.seen, 0.5);
+  held.go(60);
+  held.used = true;
+  held.go(1000);
+  assert.deepEqual(held.p, { x: 80, y: 330 });
+  assert.equal(held.box.shake(held.seen, 0.5), false);
+  const gone = shaking();
+  gone.box.shake(gone.seen, 1);
+  gone.go(60);
+  gone.p = null;
+  gone.go(1000);
+  const quit = shaking();
+  quit.box.shake(quit.seen, 1);
+  quit.go(60);
+  quit.box.stop();
+  assert.deepEqual(quit.p, { x: 80, y: 330 });
 });
