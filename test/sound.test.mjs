@@ -311,7 +311,7 @@ test('nobody hears them walk or run, unless it is part of a story', () => {
     }
   }
 });
-test('what goes on for the whole way is heard at the start, and fades out', () => {
+test('a run has a voice once, and wings are heard at the start and fade out', () => {
   const { s, world, pet, wait, end } = stage(),
     loud = [],
     go = (p, f, id) => {
@@ -327,13 +327,12 @@ test('what goes on for the whole way is heard at the start, and fades out', () =
   s.play = (pack, name, side, o) => loud.push(o.loud * o.ease) && 0;
   s.touch();
   for (const { id, moves, sounds } of packs) {
-    const run = moves.run?.id || moves.fly?.id;
+    const run = moves.run?.id;
     if (!sounds.cues[run]) continue;
     world.pets = [1];
     const p = pet(id),
       l = go(p, 480, run).filter(v => v > 0);
-    assert.ok(l.length > 1 && l.length <= 4, `${id} ${l.length}`);
-    assert.ok(l[0] <= 0.6 && l.every((v, i) => !i || v < l[i - 1]), `${id} ${l}`);
+    assert.ok(l.length === 1 && l[0] <= 0.6, `${id} runs: ${l}`);
     assert.ok(!go(p, 100, run).some(v => v > 0), 'a short stop changes nothing');
     wait(20000);
     assert.ok(
@@ -348,7 +347,9 @@ test('what goes on for the whole way is heard at the start, and fades out', () =
         go(pet(id, x), 480, run).every(v => v > 0.2),
         'part of the story, or what you wanted to see',
       );
-    if (p.pack.anims.fly) assert.ok(go(pet(id), 480, 'fly').filter(v => v > 0).length <= 4);
+    if (moves.fly?.id !== 'fly') continue;
+    const air = go(pet(id), 480, 'fly').filter(v => v > 0);
+    assert.ok(air.length > 1 && air.length <= 4 && air.every((v, i) => !i || v < air[i - 1]), `${id} flies: ${air}`);
   }
   const typing = go(pet('gus'), gus.intro('work') + 480, 'work');
   assert.ok(typing.at(-1) > 0 && typing.at(-1) < typing[0] * 0.5, 'typing gets softer, but goes on');

@@ -430,7 +430,9 @@ export class Sounds {
   tread(pet) {
     const n = this.under(pet).n++,
       crowd = pet.answers ? 1 : 1 + 0.25 * Math.max(0, this.world.pets.length - 1);
-    return (pet.answers || told(pet) ? at(TOLD, n) : STEPS[n] || 0) / crowd;
+    if (pet.answers || told(pet)) return at(TOLD, n) / crowd;
+    /* a run has a voice, a grunt or a honk: once is enough */
+    return (n && pet.player.id === pet.pack.moves?.run?.id ? 0 : STEPS[n] || 0) / crowd;
   }
   /* Nothing rings on without what made it. When a mascot goes on to something else, what still sounds from before dies
      away, unless it is as good as over; and so does whatever is long while things are being put away */
