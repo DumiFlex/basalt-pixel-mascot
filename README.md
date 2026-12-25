@@ -138,6 +138,7 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 | [`mascots/`](mascots)   | One folder per mascot: `art.js` (drawings), `pack.js` (what the player needs to know), `secrets.js`, `gifs/`, `emojis/`. [How to add one](docs/MASCOTS.md) |
 | [`player/`](player)     | What makes them live on a page: moving, reacting, levels, saving. No libraries                                                                             |
 | [`plugin/`](plugin)     | The DeepSeek Harness plugin                                                                                                                                |
+| [`claude/`](claude)     | The Claude plugin, for the desktop app's Code tab                                                                                                          |
 | [`opencode/`](opencode) | The OpenCode plugin, for the desktop app and the terminal                                                                                                  |
 | [`desktop/`](desktop)   | The app for the Windows desktop                                                                                                                            |
 | [`docs/`](docs)         | [Guides](docs/guides/README.md) for every place they live in, [the standard for our mascots](docs/MASCOTS.md), and how releases work                       |

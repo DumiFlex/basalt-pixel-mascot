@@ -138,6 +138,7 @@ Il y a aussi des autocollants, 128 x 128 pixels, 22 par mascotte. Les pages les 
 | [`mascots/`](../../mascots)   | Un dossier par mascotte : `art.js` (dessins), `pack.js` (ce que le lecteur doit savoir), `secrets.js`, `gifs/`, `emojis/`. [Comment en ajouter une](../MASCOTS.md) |
 | [`player/`](../../player)     | Ce qui les fait vivre sur une page : bouger, réagir, niveaux, sauvegarde. Pas de bibliothèques                                                                     |
 | [`plugin/`](../../plugin)     | Le plugin pour DeepSeek Harness                                                                                                                                    |
+| [`claude/`](../../claude)     | Le plugin pour Claude, pour l'onglet Code de l'app de bureau                                                                                                       |
 | [`opencode/`](../../opencode) | Le plugin pour OpenCode, pour l'app de bureau et le terminal                                                                                                       |
 | [`desktop/`](../../desktop)   | L'app pour le bureau Windows                                                                                                                                       |
 | [`docs/`](..)                 | [Guides](guides/README.md) pour chaque endroit où elles vivent, [la règle pour nos mascottes](../MASCOTS.md) (en anglais), et comment se passent les versions      |

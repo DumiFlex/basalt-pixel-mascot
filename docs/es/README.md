@@ -138,6 +138,7 @@ Solo necesitas [`mascots/cobble/art.js`](../../mascots/cobble/art.js).
 | [`mascots/`](../../mascots)   | Una carpeta por mascota: `art.js` (dibujos), `pack.js` (lo que el reproductor necesita saber), `secrets.js`, `gifs/`, `emojis/`. [Cómo añadir una](../MASCOTS.md) |
 | [`player/`](../../player)     | Lo que les da vida en una página: moverse, reaccionar, niveles, guardar. Sin bibliotecas                                                                          |
 | [`plugin/`](../../plugin)     | El complemento para DeepSeek Harness                                                                                                                              |
+| [`claude/`](../../claude)     | El plugin para Claude, para la pestaña Code de la app de escritorio                                                                                               |
 | [`opencode/`](../../opencode) | El plugin para OpenCode, para la app de escritorio y el terminal                                                                                                  |
 | [`desktop/`](../../desktop)   | La app para el escritorio de Windows                                                                                                                              |
 | [`docs/`](..)                 | [Guías](guides/README.md) para cada lugar donde viven, [la norma de nuestras mascotas](../MASCOTS.md) (en inglés), y cómo funcionan las versiones                 |

@@ -138,6 +138,7 @@ Há também figurinhas, de 128 x 128 pixels, 22 para cada mascote. As páginas t
 | [`mascots/`](../../mascots)   | Uma pasta por mascote: `art.js` (desenhos), `pack.js` (o que o player precisa saber), `secrets.js`, `gifs/`, `emojis/`. [Como adicionar um](../MASCOTS.md) |
 | [`player/`](../../player)     | O que faz com que vivam em uma página: mover-se, reagir, níveis, salvar. Sem bibliotecas                                                                   |
 | [`plugin/`](../../plugin)     | O plug-in para o DeepSeek Harness                                                                                                                          |
+| [`claude/`](../../claude)     | O plugin para o Claude, para a aba Code do app de computador                                                                                               |
 | [`opencode/`](../../opencode) | O plugin para o OpenCode, para o app de computador e o terminal                                                                                            |
 | [`desktop/`](../../desktop)   | O app para a área de trabalho do Windows                                                                                                                   |
 | [`docs/`](..)                 | [Guias](guides/README.md) para cada lugar onde eles vivem, [o padrão dos nossos mascotes](../MASCOTS.md) (em inglês), e como funcionam os lançamentos      |

@@ -138,6 +138,7 @@
 | [`mascots/`](../../mascots)   | 每只吉祥物一个文件夹：`art.js`（图画）、`pack.js`（播放器需要知道的内容）、`secrets.js`、`gifs/`、`emojis/`。[如何添加](../MASCOTS.md) |
 | [`player/`](../../player)     | 让它们在网页上活起来的部分：移动、反应、等级、保存。没有依赖库                                                                         |
 | [`plugin/`](../../plugin)     | DeepSeek Harness 插件                                                                                                                  |
+| [`claude/`](../../claude)     | Claude 插件，用于桌面应用的 Code 标签页                                                                                                |
 | [`opencode/`](../../opencode) | OpenCode 插件，用于桌面应用和终端                                                                                                      |
 | [`desktop/`](../../desktop)   | Windows 桌面应用                                                                                                                       |
 | [`docs/`](..)                 | 它们居住的每个地方的 [指南](guides/README.md)，[吉祥物的标准](../MASCOTS.md)（英文），以及版本如何发布                                 |

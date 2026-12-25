@@ -138,6 +138,7 @@ DeepSeek のクジラをもとにした小さなクジラです。なくした�
 | [`mascots/`](../../mascots)   | マスコットごとに1フォルダー。`art.js`（絵）、`pack.js`（プレーヤーに必要な情報）、`secrets.js`、`gifs/`、`emojis/`。[追加のしかた](../MASCOTS.md) |
 | [`player/`](../../player)     | ページの上で生き生きさせる部分。移動、反応、レベル、保存。ライブラリなし                                                                          |
 | [`plugin/`](../../plugin)     | DeepSeek Harness のプラグイン                                                                                                                     |
+| [`claude/`](../../claude)     | Claude のプラグイン。デスクトップアプリの Code タブ用                                                                                             |
 | [`opencode/`](../../opencode) | OpenCode のプラグイン。デスクトップアプリとターミナル用                                                                                           |
 | [`desktop/`](../../desktop)   | Windows デスクトップ用のアプリ                                                                                                                    |
 | [`docs/`](..)                 | 暮らす場所ごとの [ガイド](guides/README.md)、[マスコットの基準](../MASCOTS.md)（英語）、リリースのしくみ                                          |

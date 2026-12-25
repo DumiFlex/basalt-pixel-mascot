@@ -138,6 +138,7 @@ Du brauchst nur [`mascots/cobble/art.js`](../../mascots/cobble/art.js).
 | [`mascots/`](../../mascots)   | Ein Ordner pro Maskottchen: `art.js` (Zeichnungen), `pack.js` (was der Player wissen muss), `secrets.js`, `gifs/`, `emojis/`. [So fügst du eines hinzu](../MASCOTS.md) |
 | [`player/`](../../player)     | Was sie auf einer Seite lebendig macht: bewegen, reagieren, Level, speichern. Keine Bibliotheken                                                                       |
 | [`plugin/`](../../plugin)     | Das Plugin für DeepSeek Harness                                                                                                                                        |
+| [`claude/`](../../claude)     | Das Plugin für Claude, für den Code-Tab der Desktop-App                                                                                                                |
 | [`opencode/`](../../opencode) | Das Plugin für OpenCode, für die Desktop-App und das Terminal                                                                                                          |
 | [`desktop/`](../../desktop)   | Die App für den Windows-Desktop                                                                                                                                        |
 | [`docs/`](..)                 | [Anleitungen](guides/README.md) für jeden Ort, an dem sie leben, [der Standard für unsere Maskottchen](../MASCOTS.md) (Englisch), und wie Releases ablaufen            |
