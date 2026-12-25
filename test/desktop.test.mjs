@@ -123,3 +123,15 @@ test('the choice for a program, and DeepSeek Harness left alone until you say ot
   assert.equal(staysOff(own, 'deepseek harness.exe'), false);
   assert.equal(staysOff(choose(own, 'b.exe', true), 'b.exe'), true);
 });
+
+test('a floor keeps its name while something fills the other screen', () => {
+  const left = { win: 'left', x0: 0, x1: 768, all: [0, 0] },
+    right = { win: 'right', x0: 768, x1: 2688, all: [0, 0] };
+  let n = 0;
+  const next = () => `f${++n}`,
+    both = name([left, right], [], next),
+    one = name([right], both, next),
+    again = name([left, right], one, next);
+  assert.deepEqual([one[0].key, again[1].key], [both[1].key, both[1].key]);
+  assert.notEqual(again[0].key, both[1].key, 'nobody is moved along to the screen that comes back');
+});

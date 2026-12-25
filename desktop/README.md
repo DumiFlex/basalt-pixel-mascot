@@ -18,7 +18,7 @@ Clicks go through to your windows, except on a mascot itself. Click one to tickl
 
 ## What it knows about you
 
-Only from the outside: where windows are, which program they belong to, which one is in front, where the pointer is, and whether something plays. It never reads titles or contents, never listens to the keyboard, never moves your windows, and never connects to anything. Settings and progress are in `%APPDATA%\Pixel Mascots\mascots`.
+Only from the outside: where windows are, which program they belong to, which one is in front, where the pointer is, and whether something plays. It never reads titles or contents, never listens to the keyboard, never moves your windows, and never connects to anything. Its own window lies over your screens, but screenshot programs that let you pick a window, ShareX for example, pass it over. Only while you type in the panel can ShareX see it. Settings and progress are in `%APPDATA%\Pixel Mascots\mascots`.
 
 ## Working on it
 

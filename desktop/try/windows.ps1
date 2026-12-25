@@ -12,6 +12,8 @@ public static class Win {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint f);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t);
+  [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
   [StructLayout(LayoutKind.Sequential)] public struct Last { public uint size; public uint time; }
   [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref Last l);
   public static uint Idle() { var l = new Last { size = 8 }; GetLastInputInfo(ref l); return unchecked((uint)Environment.TickCount - l.time) / 1000; }
@@ -66,6 +68,11 @@ $timer.Add_Tick({
       }
       'at' { [void][Win]::SetWindowPos($forms[$c[1]].Handle, [IntPtr]::Zero, [int]$c[2], [int]$c[3], 0, 0, 0x15) }
       'corner' { $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $out = "$($b.X) $($b.Y)" }
+      'picked' { # would a screenshot program offer the app's window? They leave out tool windows that take no keyboard
+        $h = [Win]::FindWindow('Chrome_WidgetWin_1', 'Pixel Mascots')
+        if ($h -eq [IntPtr]::Zero) { throw 'no window of the app' }
+        $out = if (([Win]::GetWindowLong($h, -20) -band 0x8000080) -eq 0x8000080) { 'no' } else { 'yes' }
+      }
       'idle' { $out = "$([Win]::Idle())" }
       'crop' { # x y w h file
         $i = New-Object System.Drawing.Bitmap ([int]$c[3]), ([int]$c[4])

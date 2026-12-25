@@ -3,6 +3,7 @@
 ## Next
 
 - They follow what the chat does. Thinking, using a tool, writing: they change over within a second or two, where they used to finish a whole round first and missed most of it. Tool calls that are over in a blink are seen too, somebody looks up when you send something, and winces when a tool fails.
+- Rest the pointer on something that lies around and it says what it is: its name, who brought it and what a click does. The same goes for snacks, coins and the ball.
 - Fixed: Gus, Moby, Brick and Nimbo walked on the spot while a chat was thinking. They really go up and down now.
 - Chats you are not in count as well. For each one that runs, one mascot works while the others are free, also on the page for a new chat. When it is done or needs you, they say which chat it is, and a click on that opens it.
 - They climb onto what DeepSeek Harness shows beside the chat. In the normal look that is one panel to stand on, with the Claude Style plugin each card is a place of its own, and whoever can hang does so below the last one. Switch it on or off under Settings, "Where they may go".
@@ -11,6 +12,7 @@
 - The panel is tidier. The three dots sit in the middle of their button on every screen, and so do the moon and the loudspeaker. Buttons go down when you press them, sliders and times answer to the pointer, and the mascot on the stage gets up a little when you are about to tickle it.
 - In a narrow sidebar the mascots take a second row, they used to run off the side, and sliders get a line of their own. Headings look the same with and without the Claude Style plugin.
 - No two secrets of a mascot share the same hint anymore.
+- Fixed: with sounds switched off you still heard a little hop whenever a mascot jumped, for example back onto the message box after you dropped it beside it. Off is silent now.
 - Fixed: a chat that finished or failed while a mascot was in the air got no reaction.
 - Fixed: everybody froze when the browser no longer said how the screen is scaled, seen in Firefox. And a mistake in one mascot can't stop the others anymore: it leaves off what it was doing and carries on.
 - Fixed: with everybody sent away, the small window closed at every click in the settings. It stays open now, so you can bring them back.
