@@ -8,6 +8,7 @@
 
 <p>
 <a href="guides/deepseek-harness.md" title="DeepSeek Harness"><img src="../icons/deepseek.svg" height="30" alt="DeepSeek Harness"></a>&nbsp;&nbsp;&nbsp;
+<a href="guides/claude.md" title="Claude"><img src="../icons/claude.svg" height="30" alt="Claude"></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="30" alt="ChatGPT"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="30" alt="OpenCode"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
@@ -17,12 +18,13 @@
 
 ## どこで暮らすか
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                               | 場所                 | そこですること                                                                           | 状態                           |                                      |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- | ---------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------ |
-| <a href="guides/deepseek-harness.md" title="DeepSeek Harness"><img src="../icons/deepseek.svg" height="22" alt="DeepSeek Harness"></a>                                                                                   | **DeepSeek Harness** | メッセージ入力欄の上。チャットを見守り、食べて、育って、遊びます。見つける秘密もあります | 使えます（npm）                | [ガイド](guides/deepseek-harness.md) |
-| <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="22" alt="ChatGPT"></picture></a>        | **ChatGPT**          | 好きな服を着せた1体がウィンドウの上に浮かび、チャットに反応します                        | 使えます（ウェブサイトで作成） | [ガイド](guides/chatgpt.md)          |
-| <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="22" alt="OpenCode"></picture></a> | **OpenCode**         | メッセージ入力欄の上。デスクトップアプリとターミナルで                                   | 公開中（npm）                  | [ガイド](guides/opencode.md)         |
-| <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="22" alt="Windows"></a>                                                                                                               | **Windows**          | タスクバーとウィンドウの縁の上。どのプログラムでも                                       | テスト版（ダウンロード）       | [ガイド](guides/windows.md)          |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                               | 場所                 | そこですること                                                                            | 状態                           |                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- | ----------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------ |
+| <a href="guides/deepseek-harness.md" title="DeepSeek Harness"><img src="../icons/deepseek.svg" height="22" alt="DeepSeek Harness"></a>                                                                                   | **DeepSeek Harness** | メッセージ入力欄の上。チャットを見守り、食べて、育って、遊びます。見つける秘密もあります  | 使えます（npm）                | [ガイド](guides/deepseek-harness.md) |
+| <a href="guides/claude.md" title="Claude"><img src="../icons/claude.svg" height="22" alt="Claude"></a>                                                                                                                   | **Claude**           | デスクトップアプリの Code タブで、メッセージ入力欄の上。Claude のしていることに反応します | 使えます（コマンド1つで追加）  | [ガイド](guides/claude.md)           |
+| <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="22" alt="ChatGPT"></picture></a>        | **ChatGPT**          | 好きな服を着せた1体がウィンドウの上に浮かび、チャットに反応します                         | 使えます（ウェブサイトで作成） | [ガイド](guides/chatgpt.md)          |
+| <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="22" alt="OpenCode"></picture></a> | **OpenCode**         | メッセージ入力欄の上。デスクトップアプリとターミナルで                                    | 公開中（npm）                  | [ガイド](guides/opencode.md)         |
+| <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="22" alt="Windows"></a>                                                                                                               | **Windows**          | タスクバーとウィンドウの縁の上。どのプログラムでも                                        | テスト版（ダウンロード）       | [ガイド](guides/windows.md)          |
 
 <p><img src="../guides/images/deepseek-harness.gif" width="640" alt="DeepSeek Harness のメッセージ入力欄の上の Moby。質問を送ると飛び乗り、回答が書かれている間は潮を吹き、終わると歌います"></p>
 
@@ -136,6 +138,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 | [`mascots/`](../../mascots)   | マスコットごとに1フォルダー。`art.js`（絵）、`pack.js`（プレーヤーに必要な情報）、`secrets.js`、`gifs/`、`emojis/`。[追加のしかた](../MASCOTS.md) |
 | [`player/`](../../player)     | ページの上で生き生きさせる部分。移動、反応、レベル、保存。ライブラリなし                                                                          |
 | [`plugin/`](../../plugin)     | DeepSeek Harness のプラグイン                                                                                                                     |
+| [`claude/`](../../claude)     | Claude のプラグイン。デスクトップアプリの Code タブ用                                                                                             |
 | [`opencode/`](../../opencode) | OpenCode のプラグイン。デスクトップアプリとターミナル用                                                                                           |
 | [`desktop/`](../../desktop)   | Windows デスクトップ用のアプリ                                                                                                                    |
 | [`docs/`](..)                 | 暮らす場所ごとの [ガイド](guides/README.md)、[マスコットの基準](../MASCOTS.md)（英語）、リリースのしくみ                                          |

@@ -5,6 +5,7 @@
 マスコットの迎え方を、暮らせる場所ごとに説明します。
 
 - [DeepSeek Harness](deepseek-harness.md)、プラグイン
+- [Claude](claude.md)、デスクトップアプリの Code タブ用のプラグイン
 - [ChatGPT](chatgpt.md)、デスクトップアプリに浮かぶペット
 - [OpenCode](opencode.md)、デスクトップアプリとターミナル用のプラグイン
 - [Windows](windows.md)、デスクトップそのもののためのアプリ

@@ -91,7 +91,7 @@ Les mascottes que tu ajoutes toi-même sont des fichiers dans `pixel-mascots`, d
 
 ## Plus
 
-[Nouveautés](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (en anglais) · [Les voir toutes en direct](https://dumiflex.github.io/pixel-mascots/together.html) · [Les mascottes dans ChatGPT, OpenCode et sous Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/fr/guides/README.md) · [Signaler un problème](https://github.com/DumiFlex/pixel-mascots/issues)
+[Nouveautés](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (en anglais) · [Les voir toutes en direct](https://dumiflex.github.io/pixel-mascots/together.html) · [Les mascottes dans Claude, ChatGPT, OpenCode et sous Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/fr/guides/README.md) · [Signaler un problème](https://github.com/DumiFlex/pixel-mascots/issues)
 
 Pour l'utiliser depuis le dépôt, clone-le et ajoute le dossier `plugin` : `dsh plugin --profile web add path/to/pixel-mascots/plugin`.
 

@@ -91,7 +91,7 @@ Las mascotas que añades son archivos en `pixel-mascots`, dentro de tu carpeta d
 
 ## Más
 
-[Novedades](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (en inglés) · [Verlas todas en vivo](https://dumiflex.github.io/pixel-mascots/together.html) · [Mascotas en ChatGPT, OpenCode y en Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/es/guides/README.md) · [Informar de un problema](https://github.com/DumiFlex/pixel-mascots/issues)
+[Novedades](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (en inglés) · [Verlas todas en vivo](https://dumiflex.github.io/pixel-mascots/together.html) · [Mascotas en Claude, ChatGPT, OpenCode y en Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/es/guides/README.md) · [Informar de un problema](https://github.com/DumiFlex/pixel-mascots/issues)
 
 Para usarlo desde el repositorio, clónalo y añade la carpeta `plugin`: `dsh plugin --profile web add path/to/pixel-mascots/plugin`.
 

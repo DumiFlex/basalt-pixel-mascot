@@ -91,7 +91,7 @@ Gus、Moby、Brick、Nimbo はメッセージやサイドバーのカードま�
 
 ## もっと
 
-[新着情報](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md)（英語） · [全員をライブで見る](https://dumiflex.github.io/pixel-mascots/together.html) · [ChatGPT、OpenCode、Windows のマスコット](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ja/guides/README.md) · [問題を報告する](https://github.com/DumiFlex/pixel-mascots/issues)
+[新着情報](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md)（英語） · [全員をライブで見る](https://dumiflex.github.io/pixel-mascots/together.html) · [Claude、ChatGPT、OpenCode、Windows のマスコット](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ja/guides/README.md) · [問題を報告する](https://github.com/DumiFlex/pixel-mascots/issues)
 
 リポジトリから使うには、クローンして `plugin` フォルダーを追加します: `dsh plugin --profile web add path/to/pixel-mascots/plugin`。
 

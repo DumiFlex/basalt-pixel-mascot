@@ -91,7 +91,7 @@ Gus, Moby, Brick и Nimbo взлетают к сообщениям и к кар�
 
 ## Ещё
 
-[Что нового](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (на английском) · [Посмотреть всех вживую](https://dumiflex.github.io/pixel-mascots/together.html) · [Маскоты в ChatGPT, OpenCode и на Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ru/guides/README.md) · [Сообщить о проблеме](https://github.com/DumiFlex/pixel-mascots/issues)
+[Что нового](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (на английском) · [Посмотреть всех вживую](https://dumiflex.github.io/pixel-mascots/together.html) · [Маскоты в Claude, ChatGPT, OpenCode и на Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ru/guides/README.md) · [Сообщить о проблеме](https://github.com/DumiFlex/pixel-mascots/issues)
 
 Чтобы запустить его из репозитория, склонируй его и добавь папку `plugin`: `dsh plugin --profile web add path/to/pixel-mascots/plugin`.
 

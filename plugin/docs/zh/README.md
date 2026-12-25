@@ -91,7 +91,7 @@ Gus、Moby、Brick 和 Nimbo 会飞到你的消息和侧边栏的卡片上，Rol
 
 ## 更多
 
-[更新内容](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md)（英文） · [看看活生生的它们](https://dumiflex.github.io/pixel-mascots/together.html) · [ChatGPT、OpenCode 和 Windows 上的吉祥物](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/README.md) · [报告问题](https://github.com/DumiFlex/pixel-mascots/issues)
+[更新内容](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md)（英文） · [看看活生生的它们](https://dumiflex.github.io/pixel-mascots/together.html) · [Claude、ChatGPT、OpenCode 和 Windows 上的吉祥物](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/README.md) · [报告问题](https://github.com/DumiFlex/pixel-mascots/issues)
 
 想从仓库运行，请克隆仓库并添加 `plugin` 文件夹：`dsh plugin --profile web add path/to/pixel-mascots/plugin`。
 
