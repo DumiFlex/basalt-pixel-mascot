@@ -32,6 +32,32 @@
         ),
       happy: k =>
         k.mix([beep(k, 0, 0.08, 659), beep(k, 0.09, 0.08, 784), beep(k, 0.18, 0.2, 1047)], { loud: 0.55, echo: [0.12, 0.25] }),
+      /* he is a cloud: down he comes with one soft puff of air, and then he fills up again. Nothing rings */
+      poof: k =>
+        k.mix(
+          [
+            k.chip(0, 0.3, [[0, 5200], [0.3, 2600], [1, 1100]], { w: 'noise', env: [[0, 1], [0.3, 0.55], [1, 0]] }), // prettier-ignore
+            k.chip(0, 0.16, [[0, 330], [1, 150]], { w: k.TRI, env: k.FADE, g: 0.9 }), // prettier-ignore
+          ],
+          { loud: 0.6 },
+        ),
+      fill: k =>
+        k.mix(
+          [
+            k.chip(0, 0.4, [[0, 1500], [1, 4200]], { w: 'noise', env: k.SWELL, g: 0.6 }), // prettier-ignore
+            k.chip(0.02, 0.36, [[0, 170], [1, 330]], { w: k.TRI, env: k.SWELL, g: 0.35 }), // prettier-ignore
+          ],
+          { loud: 0.34 },
+        ),
+      /* thrown into the air: short, and over before he is down */
+      squeak: k =>
+        k.mix(
+          [
+            k.chip(0, 0.07, [[0, 420], [1, 760]], { w: k.TRI, env: k.DOWN }), // prettier-ignore
+            k.chip(0.05, 0.16, [[0, 2200], [0.5, 5200], [1, 2600]], { w: 'noise', env: k.SWELL, g: 0.35 }), // prettier-ignore
+          ],
+          { loud: 0.45 },
+        ),
       hm: k => k.mix([beep(k, 0, 0.09, 523), beep(k, 0.11, 0.13, 587)], { loud: 0.6, echo: [0.12, 0.2] }),
       sad: k =>
         k.mix(
@@ -211,14 +237,14 @@
       drag: { 1: 'yelp' },
       shaken: { 1: 'yelp' },
       fall: { 1: 'yelp' },
-      land: { 0: 'thump', 18: 'wind', 36: 'hm' },
+      land: { 0: 'poof', 18: 'fill' },
       scared: { 1: 'yelp', 14: 'tick', 26: 'tick' },
-      down: { 1: 'yelp', 16: 'thump' },
-      slip: { 1: 'yelp', 22: 'thump', 38: 'hm' },
+      down: { 1: 'yelp', 16: 'poof' },
+      slip: { 1: 'yelp', 22: 'poof', 38: 'fill' },
       diving: { 5: 'whoosh', 20: 'thump' },
       takeoff: { 6: 'whoosh' },
-      touchdown: { 14: 'thump' },
-      jump: { 7: 'hop', 25: 'thump' },
+      touchdown: { 14: 'poof' },
+      jump: { 7: 'hop', 25: 'poof' },
       grow: { 6: 'levelup', 18: 'wind', 46: 'happy' },
       coin: { 18: 'rain', 30: 'rain', 40: 'coin' },
       game: { 24: 'data', 25: 'arcade', 96: 'levelup' },
@@ -291,7 +317,7 @@
       poppins: { 12: 'wind', 60: 'romance', 81: 'whoosh', 116: 'happy' },
       sheep: { 14: 'musicbox', 62: 'baa', 107: 'error', 147: 'hm', 168: 'yelp' },
       shapes: { 12: 'bossa', 14: 'pop', 60: 'pop', 99: 'pop', 102: 'bossa', 142: 'happy', 174: 'pop' },
-      hamster: { 23: 'creak', 24: 'ragtime', 60: 'squeak', 82: 'data', 107: 'squeak', 108: 'ragtime', 166: 'error' },
+      hamster: { 23: 'creak', 24: 'ragtime', 60: 'creak', 82: 'data', 107: 'creak', 108: 'ragtime', 166: 'error' },
       starry: { 14: 'musicbox', 60: 'wind', 106: 'twinkle', 107: 'musicbox', 152: 'hm' },
       snowfall: { 13: 'hm', 38: 'snowtune', 39: 'snow', 90: 'twinkle', 111: 'snowtune', 147: 'happy' },
       angel: { 11: 'whoosh', 23: 'wind', 40: 'twinkle', 60: 'twinkle', 61: 'choir', 102: 'bell', 115: 'happy', 146: 'ping' },

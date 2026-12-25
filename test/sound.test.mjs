@@ -402,6 +402,13 @@ test('a run has a voice once, and wings are heard at the start and fade out', ()
   assert.ok(typing.at(-1) > 0 && typing.at(-1) < typing[0] * 0.5, 'typing gets softer, but goes on');
   end();
 });
+test('Nimbo lands softly: nothing rings on after he was thrown', () => {
+  const { sounds } = packs.find(p => p.id === 'nimbo'),
+    long = name => recipe({ id: 'nimbo', sounds }, name)(KIT).length / 44100;
+  assert.ok(long('squeak') < 0.3, 'over before he is down');
+  assert.deepEqual(Object.values(sounds.cues.land), ['poof', 'fill']);
+  assert.ok(long('poof') < 0.35 && long('fill') < 0.45);
+});
 test('the megaphone is silent before it is put away', () => {
   const at = gus.sounds.cues.loud,
     last = Math.max(...Object.keys(at)),

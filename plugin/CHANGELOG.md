@@ -16,6 +16,7 @@
 - Fixed: music stops when the instrument or the hat is put away. In two of Rollo's secrets it began once more at that moment. And whoever you pull out of the band is not heard in it anymore.
 - Fixed: when all of them line up for a group photo, there is room for the camera. It used to stand in front of the last one.
 - When somebody heavy lands, everybody near it wobbles, hops or flies, wherever they stand. That needs no setting anymore. The one that is left only decides whether the window shakes too.
+- Nimbo lands softly, with a puff of air. It used to ring when somebody heavy threw him into the air.
 - They are heard when they arrive, wherever sound is allowed from the start. Most browsers only allow it after your first click on the page.
 - Rest the pointer on something that lies around and it says what it is: its name, who brought it and what a click does. The same goes for snacks, coins and the ball.
 - Fixed: Gus, Moby, Brick and Nimbo walked on the spot while a chat was thinking. They really go up and down now.
