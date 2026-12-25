@@ -1,5 +1,7 @@
 # The mascots in OpenCode
 
+**English** · [中文](../zh/guides/opencode.md) · [日本語](../ja/guides/opencode.md) · [Español](../es/guides/opencode.md) · [Français](../fr/guides/opencode.md) · [Deutsch](../de/guides/opencode.md) · [Русский](../ru/guides/opencode.md) · [Português](../pt/guides/opencode.md)
+
 They live on the message box of [OpenCode](https://opencode.ai), in the desktop app and in the terminal, and show what your sessions are doing.
 
 In the desktop app:

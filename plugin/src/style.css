@@ -481,11 +481,19 @@
 .pxm-ui .pxm-tabs button {
   min-height: 40px;
   padding: 5px 10px 2px 11px;
+  white-space: nowrap;
   border-bottom: 4px solid transparent;
   border-radius: 0;
   background: none;
   font: 23px/1 var(--pxm-pixel);
   color: var(--pxm-text-soft);
+}
+/* The pixel letters are Latin only, and small for their size: other scripts come in DSH's own letters, which are not */
+.pxm-ui.pxm-ui.pxm-ui.pxm-ui:is(:lang(ru), :lang(ja), :lang(zh)) :is(h3, .pxm-group summary b, .pxm-tabs button) {
+  font: 600 15px/1.2 var(--pxm-font);
+}
+.pxm-ui:is(:lang(ru), :lang(ja), :lang(zh)) .pxm-id > span {
+  font: 600 13px/19px var(--pxm-font);
 }
 .pxm-ui .pxm-tabs button:hover {
   color: var(--pxm-text);

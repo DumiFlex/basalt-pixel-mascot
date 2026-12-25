@@ -70,7 +70,7 @@ export class Pet {
   }
   /* words of its pack that have its name in them, with the name you gave it */
   called(text) {
-    return called(text, this.pack.name, this.name);
+    return called(this.world.line(text), this.pack.name, this.name);
   }
   get peckish() {
     return hungry(this.own, this.world.settings);
@@ -1820,7 +1820,7 @@ export class Pet {
         this.hush();
       };
     else b.setAttribute('role', 'status');
-    b.textContent = text;
+    b.textContent = this.world.line(text);
     if (pic) b.prepend(Object.assign(el('img', 'pxm-pic'), { src: pic, alt: '' }));
     this.bubble = b;
     if (ms)

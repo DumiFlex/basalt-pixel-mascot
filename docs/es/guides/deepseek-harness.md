@@ -1,0 +1,52 @@
+# Las mascotas en DeepSeek Harness
+
+[English](../../guides/deepseek-harness.md) · [中文](../../zh/guides/deepseek-harness.md) · [日本語](../../ja/guides/deepseek-harness.md) · **Español** · [Français](../../fr/guides/deepseek-harness.md) · [Deutsch](../../de/guides/deepseek-harness.md) · [Русский](../../ru/guides/deepseek-harness.md) · [Português](../../pt/guides/deepseek-harness.md)
+
+Están sobre el cuadro de mensaje, muestran lo que hacen tus chats, te traen cosas, comen, crecen y juegan. Es el lugar donde más saben hacer.
+
+<img src="../../guides/images/deepseek-harness.gif" width="800" alt="Moby sobre el cuadro de mensaje de DeepSeek Harness: cae encima cuando se envía una pregunta, lanza un chorro mientras se escribe la respuesta y canta cuando está lista">
+
+Necesitas DeepSeek Harness (DSH) 0.2.2 o más reciente, como app de escritorio o en el navegador.
+
+## Instalación
+
+1. En DSH, abre **Complementos** en la barra lateral y pulsa **Agregar complemento**.
+2. Escribe `dsh-pixel-mascots` e instálalo.
+3. Recarga la ventana. Una ventana pequeña pregunta quién se muda primero.
+
+<img src="../../guides/images/deepseek-harness.png" width="640" alt="DeepSeek Harness con la ventana que pregunta quién se muda primero: Cobble, Rollo, Bruno, Gus, Moby, Brick o Nimbo">
+
+O desde un terminal. DSH guarda los complementos por perfil: `web` es el del navegador, `desktop` el de la app.
+
+```bash
+dsh plugin --profile web add dsh-pixel-mascots
+dsh plugin --profile desktop add dsh-pixel-mascots
+```
+
+Después reinicia DSH.
+
+## Primeros pasos
+
+- Haz clic en una mascota para saludarla, arrástrala para ponerla en otro sitio, o lánzala.
+- Haz clic derecho en ella, o pulsa los tres puntos de al lado, para su panel: snacks, atuendos, lo que has encontrado y los ajustes.
+- Cuando un chat te necesita, una mascota lo dice. Haz clic en ella para abrir ese chat.
+- Las demás se mudan cuando las tuyas suben de nivel. Los **Ajustes** del panel pueden abrirlo todo enseguida.
+
+¿Demasiado jaleo? La luna de la parte superior del panel las calma, y el altavoz apaga los sonidos.
+
+## Actualizar y quitar
+
+Las versiones nuevas aparecen en la página **Complementos**. Allí, abre **Mascotas de píxeles**: el interruptor apaga el complemento, **Desinstalar** lo quita. En un terminal:
+
+```bash
+dsh plugin --profile web update dsh-pixel-mascots
+dsh plugin --profile web remove dsh-pixel-mascots
+```
+
+## Si algo va mal
+
+- **No hay nadie:** recarga la ventana, y mira en la página **Complementos** si el interruptor de Mascotas de píxeles está encendido.
+- **`required option '--profile <name>' not specified`:** el comando necesita `--profile web` o `--profile desktop`, como arriba.
+- **Está en el navegador pero no en la app, o al revés:** instálalo también en el otro perfil.
+
+Todo lo que saben hacer, y lo que el complemento lee y guarda, está en [su README](../../../plugin/docs/es/README.md).
