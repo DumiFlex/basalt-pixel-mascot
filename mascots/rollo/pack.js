@@ -47,6 +47,7 @@ Object.assign(R, {
   crowd: { ghost: 'scared', shark: 'scared', giant: 'scared', 'hat-tentacle': 'scared', 'hat-snake': 'scared', disco: 'dance', yarn: 'laugh', snowballs: 'laugh', lick: 'laugh', pipe: 'laugh', eyes: 'scared' }, // how the others take his easter eggs
   shake: { flicker: true, after: ['stuck-shrug'] }, // held and shaken: what flies off, and what he thinks of it afterwards
   slots: SLOTS, slotNames: { hand: 'Glasses' },
+  tailor: { ...R.tailor, colour: (id, c) => { if (c) COLOURS[id] = c[1]; else delete COLOURS[id]; } }, // what comes from outside, see player/addons.js
   colours: [{ id: 'green', name: 'Green', swatch: GREEN_ONE }, { id: 'teal', name: 'Teal', rarity: 'common' }, { id: 'amber', name: 'Amber', rarity: 'common' }, { id: 'pink', name: 'Pink', rarity: 'uncommon' }, { id: 'violet', name: 'Violet', rarity: 'uncommon' }, { id: 'coral', name: 'Coral', rarity: 'rare' }, { id: 'blue', name: 'Blue', rarity: 'rare' }].map(c => ({ swatch: COLOURS[c.id], ...c })),
   dress: (wear, colour) => { const on = l => String(wear).split('+').find(x => l.includes(x)) || ''; return { hat: on(SLOTS.head), neck: on(SLOTS.neck), suit: on(SLOTS.full), face: on(SLOTS.hand), colour }; },
   secrets: [

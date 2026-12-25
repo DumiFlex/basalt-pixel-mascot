@@ -67,7 +67,7 @@ export function createOwn({ React, h, t, useStore, Portrait, Alive }) {
       e.stopPropagation();
       setOver(on && !off);
     };
-    const list = s.packs.filter(p => p.custom),
+    const list = s.packs.filter(p => p.custom && !p.from),
       p = found?.pack,
       errors = found?.problems.filter(x => x.level === 'error') || [],
       tips = found?.problems.filter(x => x.level !== 'error') || [],
