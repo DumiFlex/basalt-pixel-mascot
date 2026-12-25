@@ -198,7 +198,8 @@ export const point = (x, y) => !!SetCursorPos(Math.round(x), Math.round(y));
 export function pointerBusy() {
   const c = { cbSize: koffi.sizeof('CURSORINFO') };
   if (!GetCursorInfo(c)) return 'unknown';
-  if (c.flags !== 1) return `hidden ${c.flags}`;
+  /* 0: a program hides it, 2: Windows does, because you use touch or a pen, or there is no mouse, as on a server */
+  if (!(c.flags & 1) && !(c.flags & 2 && process.env.PIXEL_MASCOTS_NO_MOUSE)) return `hidden ${c.flags}`;
   const g = { cbSize: koffi.sizeof('GUITHREADINFO') };
   if (!GetGUIThreadInfo(0, g)) return ''; // nobody has the keyboard
   if (g.capture || g.moving) return 'held';
