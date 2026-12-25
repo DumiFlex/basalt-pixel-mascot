@@ -236,6 +236,7 @@ class Style {
 /* how large words are, in px: view.js says so, because it draws them */
 export const letters = { w: 8, h: 16, most: 30 };
 export function lines(text, most = letters.most) {
+  if (String(text).includes('\n')) return text.split('\n').flatMap(l => lines(l, most));
   const out = [];
   let l = '';
   for (let w of String(text).split(/\s+/)) {

@@ -3,6 +3,7 @@
 ## Next
 
 - They follow what the chat does. Thinking, using a tool, writing: they change over within a second or two, where they used to finish a whole round first and missed most of it. Tool calls that are over in a blink are seen too, somebody looks up when you send something, and winces when a tool fails.
+- Rest the pointer on something that lies around and it says what it is: its name, who brought it and what a click does. The same goes for snacks, coins and the ball.
 - Fixed: Gus, Moby, Brick and Nimbo walked on the spot while a chat was thinking. They really go up and down now.
 - Chats you are not in count as well. For each one that runs, one mascot works while the others are free, also on the page for a new chat. When it is done or needs you, they say which chat it is, and a click on that opens it.
 - They climb onto what DeepSeek Harness shows beside the chat. In the normal look that is one panel to stand on, with the Claude Style plugin each card is a place of its own, and whoever can hang does so below the last one. Switch it on or off under Settings, "Where they may go".
