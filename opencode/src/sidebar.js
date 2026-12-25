@@ -4,9 +4,13 @@
 const GAPS = 24, // at both ends of the window and between the chat and the side panel
   CHAT = 600, // how wide the chat is beside the side panel until somebody drags it
   NARROW = [480, 800], // how wide the side panel is where there isn't enough room for all
+  LITTLE = [450, 320], // the chat and the side panel in a small window. In a still smaller one both are that much narrower
   USUAL = 240,
   LEAST = 136, // the sidebar can't be dragged narrower than this, or wider than that
   MOST = 640;
+
+/* how wide the chat is beside a side panel of that width */
+const chat = side => (side >= NARROW[0] ? CHAT : LITTLE[0] * Math.min(1, side / LITTLE[1]));
 
 export function createSidebar() {
   let was = null,
@@ -21,7 +25,7 @@ export function createSidebar() {
     if (was?.window === window && was.side === side && was.like === like) return wide;
     const jump = was?.window === window && was.like === like ? Math.round(was.side - side) : 0,
       /* how wide the sidebar is if nobody dragged the chat. In a narrow window that says nothing */
-      rest = NARROW.includes(Math.round(side)) ? null : Math.round(window - GAPS - side - CHAT);
+      rest = NARROW.includes(Math.round(side)) ? null : Math.round(window - GAPS - side - chat(side));
     if (rest === 0) wide = 0;
     else if (wide === null) wide = fits(rest) ? rest : USUAL;
     else if (jump && jump === -wide) wide = 0;
