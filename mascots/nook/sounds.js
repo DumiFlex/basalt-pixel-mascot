@@ -22,7 +22,7 @@
     hello: 'doorbell',
     little: 'cheep',
     tone: 64,
-    sing: (k, n, d) => talk(k, 0, Math.max(d, 0.25), k.note(n), { env: k.sung(d), g: 1.1 }),
+    sing: (k, n, d) => talk(k, 0, d, k.note(n), { env: k.sung(d), g: 1.1 }),
     make: {
       cheep: k => k.mix([talk(k, 0, 0.07, [880, 1047]), talk(k, 0.09, 0.12, [988, 1319])], { loud: 0.5, echo: [0.07, 0.2] }),
       happy: k => say(k, [[0, 0.09, 330], [0.1, 0.09, 415], [0.2, 0.2, [494, 523]]]), // prettier-ignore

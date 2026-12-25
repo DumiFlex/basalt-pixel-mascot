@@ -435,6 +435,42 @@ test('no echo rings on without what made it', () => {
   assert.equal(faded.length, 2, 'a scene that is cut short takes its own noise along');
   end();
 });
+test('no tune plays on, or starts anew, while its instrument is put away', () => {
+  for (const { id: who, sounds, anims, intro, outro, total } of packs)
+    for (const id of Object.keys(sounds.cues).filter(i => !anims[i].once && outro(i))) {
+      const { s, pet, end } = stage(),
+        faded = [];
+      s.fade = v => faded.push(v);
+      s.touch();
+      const length = total(id),
+        out = length - outro(id),
+        p = pet(who, { player: { id, f: intro(id), length, rate: 1 } }),
+        at = `${who}: ${id}`;
+      s.play(p.pack, 'part', 0, { pet: p });
+      s.settle(p);
+      assert.equal(faded.length, 0, `${at} is still being played`);
+      p.player.f = out - 2;
+      assert.ok(!s.lasts(p), `${at} doesn't start anew just before it is put away`);
+      p.player.f = out;
+      s.settle(p);
+      assert.equal(faded.length, 1, `${at} stops when it is put away`);
+      p.player.on = true; // it stays in hand for what comes next
+      p.player.length = out;
+      assert.ok(!s.packing(p), at);
+      end();
+    }
+});
+test('nobody sings into the next note of the carol', () => {
+  for (const { id, sounds } of packs.filter(p => p.id !== 'nimbo'))
+    // he rings, like the glass he is made of
+    for (const d of [0.175, 0.35, 1.05]) {
+      const x = KIT.mix((sounds.sing || hum)(KIT, 64, d)),
+        top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+      let n = x.length;
+      while (Math.abs(x[n - 1]) < top * 0.25) n--;
+      assert.ok(n / 44100 < d + 0.03, `${id} holds ${d} s for ${(n / 44100).toFixed(2)} s`);
+    }
+});
 test('there is one tune at a time, and it ends with what it belongs to', () => {
   const { s, heard, pet, end } = stage(),
     a = pet('gus', { player: { id: 'roll', t0: 0 } }),

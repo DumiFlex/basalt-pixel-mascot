@@ -1381,19 +1381,25 @@ export const PLAYS = {
       else await s.wait(900);
 
       const BAR = (ROUND * 1000) / 4,
-        playing = new Set(),
+        playing = new Map(), // and what it looks like when they do
         t0 = now() + 50,
+        at = q => q.player.id === playing.get(q),
         /* until just before a bar, and then exactly on it */
         bar = async (n, q) => {
           await s.wait(Math.max(0, t0 + n * BAR - 90 - now()));
           music?.join(q);
           await s.wait(Math.max(0, t0 + n * BAR - now()));
-          playing.add(q);
-          return tell(q, x => x.loop(x.pick(has(x, 'music') ? 'music' : 'party')));
+          const id = q.pick(has(q, 'music') ? 'music' : 'party');
+          playing.set(q, id);
+          return tell(q, x => x.loop(id));
         };
       music?.again();
       s.every(380, () => {
-        for (const q of playing) if (Math.random() < 0.7) note(s, q);
+        for (const q of playing.keys()) if (at(q) && Math.random() < 0.7) note(s, q);
+      });
+      /* you took somebody away from it: nothing is heard of an instrument nobody plays */
+      s.every(120, () => {
+        for (const q of playing.keys()) at(q) ? music?.join(q) : music?.rest(q);
       });
       /* a new one every bar */
       for (let i = 0; i < others.length; i++) {
