@@ -79,6 +79,19 @@ body {
   flex: 1;
   text-align: center;
 }
+/* everything begins and ends on the same two lines */
+#panel .pxm-crew {
+  padding: 8px 18px 0;
+}
+#panel .pxm-tabs {
+  padding: 4px 18px 0;
+}
+#panel .pxm-offer.pxm-foot {
+  padding: 12px 18px;
+}
+#panel .pxm-hud {
+  inset: 12px 12px auto 18px;
+}
 #panel .pxm-body {
   padding: 16px 18px;
   scrollbar-width: auto;
@@ -118,11 +131,12 @@ html:not(.keys) #panel :is(button, summary, a, input[type='checkbox'], input[typ
   height: 24px;
 }
 .pxm-programs i {
-  display: grid;
-  place-items: center;
+  padding: 7px 0 0 1px;
   border-radius: 4px;
   background: var(--pxm-over);
   font: 18px/1 var(--pxm-pixel);
+  text-align: center;
+  text-box: trim-both cap alphabetic;
 }
 .pxm-programs span {
   flex: 1;

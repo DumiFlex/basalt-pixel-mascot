@@ -48,12 +48,30 @@ async function begin() {
   const shelf = createShelf({ store, name: 'pixel-mascots-desktop' });
 
   /* ---- the panel ---- */
+  /* You asked for something: when whoever does it is behind the panel, the panel goes, so you can see it */
+  const acted = id => {
+    const e = document.querySelector('.pxm-panel'),
+      r = e?.getBoundingClientRect(),
+      b = layer.getBoundingClientRect();
+    if (
+      r &&
+      store.world.pets.some(
+        p =>
+          (!id || p.id === id) &&
+          p.x + b.left + p.half > r.left &&
+          p.x + b.left - p.half < r.right &&
+          p.y + b.top > r.top &&
+          p.y + b.top - p.high < r.bottom,
+      )
+    )
+      store.show(null);
+  };
   const ui = createUi(
     React,
     store,
     { box: new Set(), sidebar: new Set() },
     () => {},
-    extra({ own: () => own, life: () => life, desktop }),
+    extra({ own: () => own, life: () => life, desktop, acted }),
   );
   createRoot($('panel')).render(React.createElement(ui.Panel));
   let open = false;

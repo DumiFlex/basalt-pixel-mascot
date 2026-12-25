@@ -13,7 +13,8 @@ import { say } from './words.js';
 const TABS = ['care', 'looks', 'finds', 'settings'];
 const MOON = 'M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z';
 /* more(kit): what another host adds to the settings, { Extra } gets `Group` and `off` and is shown first among the groups.
-   `alone` is for a host without a sidebar: nothing to choose there */
+   `alone` is for a host without a sidebar, chats or a text box: what is about those isn't there. acted(id) hears that you
+   asked a mascot for something, or all of them: the host may want to get the panel out of the way */
 export function createUi(React, store, marks, start, more) {
   const h = React.createElement,
     t = say;

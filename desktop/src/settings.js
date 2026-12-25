@@ -1,6 +1,6 @@
 /* The app's own part of the settings: programs, screens and what they notice */
 export const extra =
-  ({ own, life, desktop }) =>
+  ({ own, life, desktop, acted }) =>
   ({ React, h, t, useStore, Field, Switch }) => {
     function Programs({ off }) {
       const [l, set] = React.useState([]),
@@ -68,7 +68,11 @@ export const extra =
           'div',
           { className: 'pxm-row' },
           ['catch', 'hide', 'dance'].map(x =>
-            h('button', { key: x, type: 'button', disabled: off, onClick: () => set(!life().play(x)) }, t(`play_${x}`)),
+            h(
+              'button',
+              { key: x, type: 'button', disabled: off, onClick: () => (set(!life().play(x)), acted()) },
+              t(`play_${x}`),
+            ),
           ),
         ),
       );
@@ -128,5 +132,5 @@ export const extra =
         ),
       );
     }
-    return { Extra, alone: true };
+    return { Extra, acted, alone: true };
   };

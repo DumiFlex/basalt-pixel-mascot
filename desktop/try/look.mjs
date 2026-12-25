@@ -1,13 +1,16 @@
 /* Looks at the built app on the computer somebody works on, on every screen it has:
-     node desktop/try/look.mjs "…/Pixel Mascots.exe" pictures [--now]
+     node desktop/try/look.mjs "…/Pixel Mascots.exe" pictures [--now | --gentle]
    It never touches the real pointer, plain windows of its own lie over yours meanwhile, and it only takes pictures of those.
-   It waits for you to be away for a minute (not with --now) and stops as soon as you are back. Takes about a minute. */
+   It waits for you to be away for a minute (not with --now) and stops as soon as you are back. Takes about a minute.
+   --gentle: goes on while you work. Its windows are small strips, and the pictures show the app's own page and nothing
+   of your screen. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { begin, check, climb, cost, failed, scrolling, until, wait } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p)),
-  now = process.argv.includes('--now');
+  gentle = process.argv.includes('--gentle'),
+  now = gentle || process.argv.includes('--now');
 fs.mkdirSync(out, { recursive: true });
 const { ps, tell, launch, connect } = begin({ exe, port: 9334, own: { music: false, move: now }, more: ['-Quiet'] });
 let app = null,
@@ -36,17 +39,25 @@ try {
     real = (x, y) => [Math.round(corner[0] + x * k), Math.round(corner[1] + y * k)];
   console.log('screens:', JSON.stringify(desk.screens), 'scale:', k, 'corner:', JSON.stringify(corner));
   const wins = [];
+  /* where the page itself has a real pixel */
+  const inPage = (x, y) => [(x - corner[0]) / k - desk.at[0], (y - corner[1]) / k - desk.at[1]];
   for (const [i, { work }] of desk.screens.entries()) {
     const [x, y] = real(work.x0, work.y0),
       [x1, y1] = real(work.x1, work.y1),
-      w = Math.round(420 * k),
-      h = Math.round(260 * k),
+      w = Math.round((gentle ? 300 : 420) * k),
+      h = Math.round((gentle ? 80 : 260) * k),
       at = [x + Math.round((x1 - x) * 0.2), y + Math.round((y1 - y) * 0.4)];
-    await tell(`still back${i} ${x + 6} ${y + 6} ${x1 - x - 12} ${y1 - y - 12} DimGray`);
+    if (!gentle) await tell(`still back${i} ${x + 6} ${y + 6} ${x1 - x - 12} ${y1 - y - 12} DimGray`);
     wins.push({ id: Number(await tell(`still one${i} ${at.join(' ')} ${w} ${h} LightSteelBlue frame`)), at, w, h });
   }
   await wait(900);
   const picture = async (n, x, y, w, h) => {
+    if (gentle) {
+      const [cx, cy] = inPage(x, y),
+        clip = { x: Math.max(0, cx), y: Math.max(0, cy), width: w / k, height: h / k, scale: 1 },
+        shot = await page.send('Page.captureScreenshot', { format: 'png', clip });
+      return fs.writeFileSync(path.join(out, `${n}.png`), shot.result.data, 'base64');
+    }
     await here(3);
     await tell(`crop ${[x, y, w, h].map(Math.round).join(' ')} ${path.join(out, `${n}.png`)}`);
   };

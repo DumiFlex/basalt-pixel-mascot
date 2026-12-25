@@ -38,6 +38,7 @@ jobs:
           if-no-files-found: error
       - run: node desktop/try/try.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
       - run: node desktop/try/look.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try --now
+      - run: node desktop/try/look.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try/gentle --gentle
       - if: always()
         uses: actions/upload-artifact@v7
         with:

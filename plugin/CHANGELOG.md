@@ -12,6 +12,7 @@
 - Fixed: everybody froze when the browser no longer said how the screen is scaled, seen in Firefox. And a mistake in one mascot can't stop the others anymore: it leaves off what it was doing and carries on.
 - Fixed: with everybody sent away, the small window closed at every click in the settings. It stays open now, so you can bring them back.
 - Fixed: buttons beside each other in the settings moved a little when you picked one.
+- Everything you can press in the small window shows it when you point at it, also what is chosen already, switches and links. The words sit in the middle of their buttons.
 
 ## 1.2.1
 
