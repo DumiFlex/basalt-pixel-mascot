@@ -6,22 +6,15 @@
 
 <img src="../../guides/images/windows.gif" width="800" alt="Windows のデスクトップ。Cobble は動くウィンドウに乗り、Rollo は別のウィンドウの上を歩き、Bruno はタスクバーから飛び上がり、Gus はウィンドウへ飛んでいきます">
 
-Windows 10 と 11 向けの最初のテスト版で、**まだ公開されていません**。そのためダウンロードはありませんが、自分でビルドできます。
+Windows 10 と 11 向けの最初のテスト版です。
 
-## ビルドとインストール
+## インストール
 
-[Git](https://git-scm.com) と [Node.js](https://nodejs.org) 24 が必要です。PowerShell で:
+1. [ダウンロード](https://github.com/DumiFlex/pixel-mascots/releases?q=desktop)を開き、いちばん新しいバージョンの `Pixel-Mascots-Setup-` を選びます。
+2. 実行します。署名がないため、Windows が警告することがあります。**詳細情報**、続けて **実行** を押してください。
+3. だれが来るかをたずねるウィンドウが出ます。
 
-```powershell
-git clone https://github.com/DumiFlex/pixel-mascots.git
-cd pixel-mascots
-npm ci
-cd desktop
-npm ci
-npm run dist
-```
-
-インストーラーは `desktop\dist` にでき、名前は `Pixel-Mascots-Setup-` とバージョンです。署名がないため、Windows が警告することがあります。**詳細情報**、続けて **実行** を押してください。インストールせずに試すには、最後の行の代わりに `npm start` を使います。
+インストールせずに試すには、代わりに zip ファイルを選び、展開して **Pixel Mascots** を起動します。自分でビルドする方法は[アプリの README](../../../desktop/README.md#working-on-it)（英語）にあります。
 
 ## 最初にすること
 
@@ -35,7 +28,7 @@ npm run dist
 
 ## 更新と削除
 
-更新するには、`pixel-mascots` フォルダーで `git pull` を実行し、もう一度ビルドして、新しいインストーラーを実行します。削除するには、Windows の設定で **Pixel Mascots** をアンインストールします。レベルと服は `%APPDATA%\Pixel Mascots` に残ります。いらなければそのフォルダーを消してください。
+更新するには、新しいバージョンをダウンロードして実行します。アプリは自分では更新を探しません。削除するには、Windows の設定で **Pixel Mascots** をアンインストールします。レベルと服は `%APPDATA%\Pixel Mascots` に残ります。いらなければそのフォルダーを消してください。
 
 ## うまくいかないとき
 

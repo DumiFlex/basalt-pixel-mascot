@@ -6,22 +6,15 @@ Una app propia: caminan por la barra de tareas y el borde superior de tus ventan
 
 <img src="../../guides/images/windows.gif" width="800" alt="Un escritorio de Windows: Cobble viaja sobre una ventana que se mueve, Rollo camina por otra, Bruno salta desde la barra de tareas y Gus vuela hasta una ventana">
 
-Es una primera versión de prueba para Windows 10 y 11 y **todavía no se ha publicado**, así que no hay descarga. Puedes compilarla tú.
+Es una primera versión de prueba para Windows 10 y 11.
 
-## Compilar e instalar
+## Instalación
 
-Necesitas [Git](https://git-scm.com) y [Node.js](https://nodejs.org) 24. En PowerShell:
+1. Abre las [descargas](https://github.com/DumiFlex/pixel-mascots/releases?q=desktop) y elige `Pixel-Mascots-Setup-` con la versión más reciente.
+2. Ejecútalo. Nadie lo ha firmado, así que Windows puede avisarte: **Más información** y luego **Ejecutar de todas formas**.
+3. Una ventana pregunta quién se muda.
 
-```powershell
-git clone https://github.com/DumiFlex/pixel-mascots.git
-cd pixel-mascots
-npm ci
-cd desktop
-npm ci
-npm run dist
-```
-
-El instalador queda en `desktop\dist`, con el nombre `Pixel-Mascots-Setup-` y la versión. Nadie lo ha firmado, así que Windows puede avisarte: **Más información** y luego **Ejecutar de todas formas**. Para probarlas sin instalar, usa `npm start` en lugar de la última línea.
+Para probarlas sin instalar, elige el archivo zip, descomprímelo y abre **Pixel Mascots**. Cómo compilar la app tú está en [su README](../../../desktop/README.md#working-on-it) (en inglés).
 
 ## Primeros pasos
 
@@ -35,7 +28,7 @@ El instalador queda en `desktop\dist`, con el nombre `Pixel-Mascots-Setup-` y la
 
 ## Actualizar y quitar
 
-Para actualizar, ejecuta `git pull` en la carpeta `pixel-mascots`, compílala otra vez y ejecuta el instalador nuevo. Para quitarla, desinstala **Pixel Mascots** en la configuración de Windows. Los niveles y la ropa se quedan en `%APPDATA%\Pixel Mascots`; borra esa carpeta si ya no los quieres.
+Para actualizar, descarga la versión nueva y ejecútala. La app no busca actualizaciones por su cuenta. Para quitarla, desinstala **Pixel Mascots** en la configuración de Windows. Los niveles y la ropa se quedan en `%APPDATA%\Pixel Mascots`; borra esa carpeta si ya no los quieres.
 
 ## Si algo va mal
 
