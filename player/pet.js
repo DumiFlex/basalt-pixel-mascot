@@ -2210,8 +2210,7 @@ export class Pet {
       flat = this.flat ?? 1,
       lane = this.lane || 0, // px in front of the others, on a race track
       over = this.busy === 'over', // it is down there by itself, in the drawing
-      peek =
-        w.mode() === 'peek' && this.status !== 'waiting' && !this.held && !this.air && (roof || !p.states.over) ? 0.55 : 0;
+      peek = w.mode() === 'peek' && this.status !== 'waiting' && !this.held && !this.air && (roof || !p.states.over) ? 0.55 : 0;
     this.low = (this.low ?? peek) + (peek - (this.low ?? peek)) * Math.min(1, dt * 6);
     if (Math.abs(peek - this.low) < 0.01) this.low = peek;
     const sink = Math.max(ease(this.sink), this.low),

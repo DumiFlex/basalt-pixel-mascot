@@ -34,7 +34,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 <p><img src="../../mascots/cobble/gifs/hello.gif" width="212" alt="Машет рукой"> <img src="../../mascots/cobble/gifs/crew.gif" width="277" alt="Командует бригадой камешков"> <img src="../../mascots/cobble/gifs/slam.gif" width="290" alt="Трясёт землю"></p>
 
-Всего 125 анимаций: ждёт, хочет есть, загружает модель, думает, пишет, пользуется инструментами, командует бригадой камешков-субагентов, готово, ошибка, спит, 28 пасхалок (столько у каждого маскота) и другое. Каждая есть и в виде GIF в [`mascots/cobble/gifs/`](../../mascots/cobble/gifs).
+Всего 126 анимаций: ждёт, хочет есть, загружает модель, думает, пишет, пользуется инструментами, командует бригадой камешков-субагентов, готово, ошибка, спит, 28 пасхалок (столько у каждого маскота) и другое. Каждая есть и в виде GIF в [`mascots/cobble/gifs/`](../../mascots/cobble/gifs).
 
 ## Rollo
 
@@ -42,7 +42,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 <p><img src="../../mascots/rollo/gifs/hello.gif" width="168" alt="Здоровается"> <img src="../../mascots/rollo/gifs/work-laptop.gif" width="210" alt="За ноутбуком"> <img src="../../mascots/rollo/gifs/hang-gum.gif" width="224" alt="Жвачка вниз головой"></p>
 
-Анимаций: 155, каждая есть и в виде GIF в [`mascots/rollo/gifs/`](../../mascots/rollo/gifs).
+Анимаций: 162, каждая есть и в виде GIF в [`mascots/rollo/gifs/`](../../mascots/rollo/gifs).
 
 ## Bruno
 
@@ -50,7 +50,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 <p><img src="../../mascots/bruno/gifs/work.gif" width="266" alt="Птичка печатает"> <img src="../../mascots/bruno/gifs/bath.gif" width="266" alt="Горячая ванна"> <img src="../../mascots/bruno/gifs/crew.gif" width="200" alt="Катает малышей"></p>
 
-Анимаций: 128, каждая есть и в виде GIF в [`mascots/bruno/gifs/`](../../mascots/bruno/gifs).
+Анимаций: 129, каждая есть и в виде GIF в [`mascots/bruno/gifs/`](../../mascots/bruno/gifs).
 
 ## Gus
 
@@ -58,7 +58,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="Гогочет"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="Тащит окно"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="Марширует с гусятами"></p>
 
-Анимаций: 131, каждая есть и в виде GIF в [`mascots/gus/gifs/`](../../mascots/gus/gifs).
+Анимаций: 133, каждая есть и в виде GIF в [`mascots/gus/gifs/`](../../mascots/gus/gifs).
 
 ## Moby
 
@@ -66,7 +66,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 <p><img src="../../mascots/moby/gifs/spout.gif" width="205" alt="Пускает фонтан"> <img src="../../mascots/moby/gifs/sonar.gif" width="286" alt="Ищет что-то сонаром"> <img src="../../mascots/moby/gifs/crew.gif" width="289" alt="Со своей стаей"></p>
 
-Анимаций: 129, каждая есть и в виде GIF в [`mascots/moby/gifs/`](../../mascots/moby/gifs).
+Анимаций: 130, каждая есть и в виде GIF в [`mascots/moby/gifs/`](../../mascots/moby/gifs).
 
 ## Brick
 
@@ -74,7 +74,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 <p><img src="../../mascots/brick/gifs/click.gif" width="196" alt="Щёлкает клешнями"> <img src="../../mascots/brick/gifs/oz.gif" width="340" alt="Четыре красных башмачка из страны Оз"> <img src="../../mascots/brick/gifs/crew.gif" width="244" alt="С маленькими кирпичиками"></p>
 
-Анимаций: 133, каждая есть и в виде GIF в [`mascots/brick/gifs/`](../../mascots/brick/gifs).
+Анимаций: 134, каждая есть и в виде GIF в [`mascots/brick/gifs/`](../../mascots/brick/gifs).
 
 ## Nimbo
 
@@ -82,7 +82,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 <p><img src="../../mascots/nimbo/gifs/drizzle.gif" width="200" alt="Лёгкая морось"> <img src="../../mascots/nimbo/gifs/thunder.gif" width="266" alt="Один раскат грома"> <img src="../../mascots/nimbo/gifs/crew.gif" width="314" alt="С маленькими облачками"></p>
 
-Анимаций: 139, каждая есть и в виде GIF в [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs).
+Анимаций: 140, каждая есть и в виде GIF в [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs).
 
 ## Nook
 

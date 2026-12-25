@@ -34,7 +34,7 @@ Eine lebendige Pixelversion des Maskottchens von [Basalt](https://github.com/jes
 
 <p><img src="../../mascots/cobble/gifs/hello.gif" width="212" alt="Winkt hallo"> <img src="../../mascots/cobble/gifs/crew.gif" width="277" alt="Leitet die Kieselmannschaft"> <img src="../../mascots/cobble/gifs/slam.gif" width="290" alt="Lässt den Boden beben"></p>
 
-Es gibt 125 Animationen: warten, Hunger bekommen, ein Modell laden, nachdenken, schreiben, Werkzeuge benutzen, eine Mannschaft aus Kieseln als Subagenten leiten, fertig, fehlgeschlagen, schlafen, 28 Easter Eggs (so viele hat jedes Maskottchen) und mehr. Jede liegt auch als GIF in [`mascots/cobble/gifs/`](../../mascots/cobble/gifs).
+Es gibt 126 Animationen: warten, Hunger bekommen, ein Modell laden, nachdenken, schreiben, Werkzeuge benutzen, eine Mannschaft aus Kieseln als Subagenten leiten, fertig, fehlgeschlagen, schlafen, 28 Easter Eggs (so viele hat jedes Maskottchen) und mehr. Jede liegt auch als GIF in [`mascots/cobble/gifs/`](../../mascots/cobble/gifs).
 
 ## Rollo
 
@@ -42,7 +42,7 @@ Ein Chamäleon und das Maskottchen der ComfyUI Wildcard Pipeline. Er läuft auf 
 
 <p><img src="../../mascots/rollo/gifs/hello.gif" width="168" alt="Sagt hallo"> <img src="../../mascots/rollo/gifs/work-laptop.gif" width="210" alt="Am Laptop"> <img src="../../mascots/rollo/gifs/hang-gum.gif" width="224" alt="Kaugummi, kopfüber"></p>
 
-Es gibt 155 Animationen, jede auch als GIF in [`mascots/rollo/gifs/`](../../mascots/rollo/gifs).
+Es gibt 162 Animationen, jede auch als GIF in [`mascots/rollo/gifs/`](../../mascots/rollo/gifs).
 
 ## Bruno
 
@@ -50,7 +50,7 @@ Ein Capybara und der Vogel, der auf ihm wohnt. Er übernimmt das Liegen, der Vog
 
 <p><img src="../../mascots/bruno/gifs/work.gif" width="266" alt="Der Vogel tippt"> <img src="../../mascots/bruno/gifs/bath.gif" width="266" alt="Ein heißes Bad"> <img src="../../mascots/bruno/gifs/crew.gif" width="200" alt="Nimmt die Kleinen mit"></p>
 
-Es gibt 128 Animationen, jede auch als GIF in [`mascots/bruno/gifs/`](../../mascots/bruno/gifs).
+Es gibt 129 Animationen, jede auch als GIF in [`mascots/bruno/gifs/`](../../mascots/bruno/gifs).
 
 ## Gus
 
@@ -58,7 +58,7 @@ Eine Gans. Er weiß, was er getan hat.
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="Honkt"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="Zerrt ein Fenster herein"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="Marschiert mit den Küken"></p>
 
-Es gibt 131 Animationen, jede auch als GIF in [`mascots/gus/gifs/`](../../mascots/gus/gifs).
+Es gibt 133 Animationen, jede auch als GIF in [`mascots/gus/gifs/`](../../mascots/gus/gifs).
 
 ## Moby
 
@@ -66,7 +66,7 @@ Ein kleiner Wal, nach dem Vorbild des DeepSeek-Wals. Alles, was du verlierst, is
 
 <p><img src="../../mascots/moby/gifs/spout.gif" width="205" alt="Bläst eine Fontäne"> <img src="../../mascots/moby/gifs/sonar.gif" width="286" alt="Sucht etwas mit Sonar"> <img src="../../mascots/moby/gifs/crew.gif" width="289" alt="Mit seiner Schule"></p>
 
-Es gibt 129 Animationen, jede auch als GIF in [`mascots/moby/gifs/`](../../mascots/moby/gifs).
+Es gibt 130 Animationen, jede auch als GIF in [`mascots/moby/gifs/`](../../mascots/moby/gifs).
 
 ## Brick
 
@@ -74,7 +74,7 @@ Unsere Version von Claude: ein kleiner Block aus Ton. Er war zuerst hier, sagt B
 
 <p><img src="../../mascots/brick/gifs/click.gif" width="196" alt="Klappert mit den Zangen"> <img src="../../mascots/brick/gifs/oz.gif" width="340" alt="Vier rote Schuhe aus Oz"> <img src="../../mascots/brick/gifs/crew.gif" width="244" alt="Mit den kleinen Blöcken"></p>
 
-Es gibt 133 Animationen, jede auch als GIF in [`mascots/brick/gifs/`](../../mascots/brick/gifs).
+Es gibt 134 Animationen, jede auch als GIF in [`mascots/brick/gifs/`](../../mascots/brick/gifs).
 
 ## Nimbo
 
@@ -82,7 +82,7 @@ Unsere Version von ChatGPT: eine Wolke mit einem Gesicht auf einem Bildschirm. E
 
 <p><img src="../../mascots/nimbo/gifs/drizzle.gif" width="200" alt="Ein leichter Nieselregen"> <img src="../../mascots/nimbo/gifs/thunder.gif" width="266" alt="Ein Donnerschlag"> <img src="../../mascots/nimbo/gifs/crew.gif" width="314" alt="Mit den kleinen Wolken"></p>
 
-Es gibt 139 Animationen, jede auch als GIF in [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs).
+Es gibt 140 Animationen, jede auch als GIF in [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs).
 
 ## Nook
 
