@@ -26,6 +26,7 @@
 - Everything you can press in the small window shows it when you point at it, also what is chosen already, switches and links. The words sit in the middle of their buttons.
 - Fixed: the bricks of Brick's chimney costume jumped about whenever he breathed. They hold still now, like the icicles above them, and so do the patterns of his and Nimbo's other costumes.
 - No more footsteps. Nobody hears a mascot walk, run or carry something anymore, on the ground or on the roof. You only hear feet when they belong to a gag, somebody sneaking up on somebody for example. A mascot of your own keeps the step sounds you gave it, and gets none by itself.
+- Fixed: with "Clicks go through them" on, the three dots still came up beside a mascot, though no click could reach them. They stay away now, and you open the panel from Plugins.
 
 ## 1.2.1
 
