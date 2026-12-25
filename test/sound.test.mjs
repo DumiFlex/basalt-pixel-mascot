@@ -230,6 +230,18 @@ test('whoever you pick says hello, one at a time, and not in quiet mode', () => 
   assert.equal(heard.length, 2);
   end();
 });
+test('switched off is silent, whoever asks for a sound', () => {
+  for (const settings of [{ sound: false }, { volume: 0 }]) {
+    const { s, heard, pet, end } = stage(settings),
+      brick = pet('brick');
+    s.touch();
+    s.cue(brick, 'hop'); // a jump asks for this one itself
+    s.effect('thump', { x: 100 });
+    s.play(brick.pack, 'hop');
+    assert.equal(heard.length, 0);
+    end();
+  }
+});
 test('nothing is heard before you touched the page, while it is quiet, or in another window', () => {
   const { s, world, heard, pet, end } = stage(),
     gus = pet('gus');
