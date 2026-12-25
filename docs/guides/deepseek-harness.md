@@ -2,7 +2,7 @@
 
 They stand on the message box, show what your chats are doing, bring you things, eat, grow and play. This is the place where they can do the most.
 
-<img src="images/deepseek-harness.png" width="800" alt="DeepSeek Harness with the window that asks who moves in first: Cobble, Rollo, Bruno, Gus, Moby, Brick or Nimbo">
+<img src="images/deepseek-harness.gif" width="800" alt="Moby on the message box of DeepSeek Harness: he drops onto it when a question is sent, blows a fountain while the answer is written and sings when it is done">
 
 You need DeepSeek Harness (DSH) 0.2.2 or newer, as the desktop app or in the browser.
 
@@ -11,6 +11,8 @@ You need DeepSeek Harness (DSH) 0.2.2 or newer, as the desktop app or in the bro
 1. In DSH, open **Plugins** in the sidebar and press **Add plugin**.
 2. Enter `dsh-pixel-mascots` and install it.
 3. Reload the window. A small window asks who moves in first.
+
+<img src="images/deepseek-harness.png" width="640" alt="DeepSeek Harness with the window that asks who moves in first: Cobble, Rollo, Bruno, Gus, Moby, Brick or Nimbo">
 
 Or from a terminal. DSH keeps plugins per profile: `web` is the one in the browser, `desktop` the one of the app.
 
