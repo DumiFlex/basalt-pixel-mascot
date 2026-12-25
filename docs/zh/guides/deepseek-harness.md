@@ -14,7 +14,7 @@
 2. 输入 `dsh-pixel-mascots` 并安装。
 3. 重新加载窗口。会有一个小窗口问你谁先搬进来。
 
-<img src="../../guides/images/deepseek-harness.png" width="640" alt="DeepSeek Harness，小窗口在问谁先搬进来：Cobble、Rollo、Bruno、Gus、Moby、Brick 还是 Nimbo">
+<img src="../../guides/images/deepseek-harness.png" width="640" alt="DeepSeek Harness，小窗口在问谁先搬进来：Salty、Rollo、Bruno、Gus、Moby、Brick、Nimbo 还是 Nook">
 
 或者在终端里安装。DSH 按配置分别管理插件：`web` 是浏览器的，`desktop` 是桌面应用的。
 

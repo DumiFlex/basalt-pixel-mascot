@@ -625,14 +625,14 @@ let sip=f>46&&f<60,k=ramp(f,20,40)*(1-ramp(f,62,71));return{front:!0,eye:sip?"sh
 5*ease(ramp(f,43,47))*(1-ease(ramp(f,58,62)))),br:0,fill:fadeTo(SKIN,burning(f),k)}},prop:(d,f,P,o)=>A["long-coffee"].prop(d,f,P,o),under:(d,f,P,o)=>{(o.t??1)<1||flames(d,f,ease(ramp(
 f,0,14))*(1-ease(ramp(f,60,71))),34,3,64)},after:(d,f,P,o)=>{if((o.t??1)<1)return;let k=ease(ramp(f,4,18))*(1-ease(ramp(f,58,69)));flames(d,f,k,15,3,19,2),flames(d,f,k,15,47,64,5);
 for(let i=0;i<4;i++){let q=(f+i*9)%36;k>.5&&q<24&&put(d,8+i*17+Math.round(2*Math.sin(q/3)),30-q,i%2?"#ffd166":"#ff8a3c")}}},"steal-saber":{group:"egg",once:1,len:84,name:"A more ci\
-vilized tongue",about:"Takes over the elegant staff of Cobble",pose:f=>{let[on,a2]=BLADE(f),back=ease(ramp(f,2,10))*(1-ease(ramp(f,74,83))),hit=SHOTS.some(([t])=>f>=t+3&&f<t+5),hot=f>
+vilized tongue",about:"Takes over the elegant staff of Salty",pose:f=>{let[on,a2]=BLADE(f),back=ease(ramp(f,2,10))*(1-ease(ramp(f,74,83))),hit=SHOTS.some(([t])=>f>=t+3&&f<t+5),hot=f>
 62&&f<76;return{dx:Math.round(3*back)+(hit?1:0)+(hot&&f<70&&f%4<2?1:0),hy:Math.round(on*1.6*Math.sin((a2-2.6)*2)),low:2.2*back,lx:-1.2,ly:on>.5?(a2-2.7)*1.2:0,eye:hot?f<70?"wide":"\
 half":f>10&&f<60?"angry":"open",mouth:f>11&&f<63?"open":hot?"blep":"flat",blush:!1,uncurl:.5*back,curl:.3*wave(f,2)}},after:(d,f,P,o)=>{let[on,a2]=BLADE(f),m=[P.head[0]-5,P.head[1]+
 4],tip=n=>[m[0]+Math.cos(a2)*n,m[1]-Math.sin(a2)*n];if(o.duel||SHOTS.forEach(([t,dir])=>{let k=f-t;if(k<0||k>12)return;let g=BLADE(t+3)[1],[x1,y1]=[18+Math.cos(g)*14,35-Math.sin(g)*
 14],y=y1;if(k<3){let x=-4+k*4;line(d,x,y,x+5,y,"#ff5a5a")}else{k<5&&star(d,x1,y1,k<4?3:2,"#ffffff");let q=k-3,x=x1+q*6,v=y1-q*(4+dir);line(d,x,v,x+4,v-4-dir,"#ff5a5a")}}),on>.05){let[
 x,y]=tip(19*on),l=layer();line(l,m[0],m[1],x,y,"#ff6b9d",3),l.forEach((c,i)=>{c&&(d[i]=f%4<2?c:mix(c,"#ffffff",.15))}),line(d,m[0],m[1],x,y,"#fff0f6")}if(f>63&&f<80)for(let i=0;i<3;i++){
 let q=(f+i*5)%15;f-q>60&&rect(d,m[0]-2+Math.round(1.5*Math.sin(q/2+i))-i,m[1]-3-q,q<10?3:2,q<10?3:2,q<7?"#c9c6de":"#8f8bb8")}}},"steal-snap":{group:"egg",once:1,stash:1,len:96,name:"\
-Half of everything",about:"Takes over the six stones of Cobble",pose:f=>{let gone=ramp(f,28,42)*(1-ramp(f,60,74));return{paw:SNAP.hand(f),lx:f>44&&f<50?-1:f>50&&f<56?1:-1,ly:f<20?-.6:
+Half of everything",about:"Takes over the six stones of Salty",pose:f=>{let gone=ramp(f,28,42)*(1-ramp(f,60,74));return{paw:SNAP.hand(f),lx:f>44&&f<50?-1:f>50&&f<56?1:-1,ly:f<20?-.6:
 f>44?1.2:0,eye:f>24&&f<34?"wide":f>48&&f<50?"shut":f>6&&f<22?"half":"open",mouth:f>24&&f<60?"dot":f<20?"smile":"flat",blush:!1,fade:gone||void 0}},grip:[f=>SNAP.hand(f)],prop:(d,f)=>{
 let[x,y]=SNAP.glove(f);GAUNTLET(d,x,y,f,f>8&&f<24)},after:(d,f,P,o)=>{if(!((o.t??1)<1)){if(f>22&&f<28){let[x,y]=SNAP.glove(22),r2=(f-22)*4;for(let i=0;i<12;i++){let a2=i*TAU/12;line(
 d,x+Math.cos(a2)*r2,y+Math.sin(a2)*r2,x+Math.cos(a2)*(r2+3),y+Math.sin(a2)*(r2+3),"#ffffff")}}if(f>30&&f<50)for(let i=0;i<12;i++){let q=f-30-i;q>0&&q<12&&put(d,26+i*3+q*1.4,40-i*7%

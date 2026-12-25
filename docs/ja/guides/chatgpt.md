@@ -12,7 +12,7 @@ Windows、Mac、または Linux（まだプレビュー版）用の [ChatGPT ア
 
 ## 迎える
 
-1. コンピューターで、ほしいマスコットのページを開きます: [Cobble](https://dumiflex.github.io/pixel-mascots/)、[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)、[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)、[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)、[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)、[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)、[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)、[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)。
+1. コンピューターで、ほしいマスコットのページを開きます: [Salty](https://dumiflex.github.io/pixel-mascots/)、[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)、[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)、[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)、[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)、[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)、[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)、[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)。
 2. よければ **Outfits** で服を選び、**For ChatGPT** を開きます。チャットが動いているとき、あなたが必要なとき、完了や失敗のときに何をするかも選べます。
 3. **Download for ChatGPT** を押します。
 4. **Copy the command** を押し、PowerShell（Windows）またはターミナル（Mac、Linux）に貼り付けて Enter を押します。ダウンロードしたものを ChatGPT のペット用フォルダーに展開するだけで、ほかは何も変えません。

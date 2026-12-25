@@ -198,8 +198,8 @@ eyes",say("eyes")),slide("helpers",say("helpers"))],sound:()=>[loudness(),choice
 cks",say("earn")),field("again",say("sAgain"),say("againHelp"),again())],app:()=>[beside("quick","Button in the title bar","The paw for snacks and tricks",ui2.switch({checked:quick.
 get(),label:"Button in the title bar",onChange:()=>(quick.set(!quick.get()),onChange())})),beside("reset",say("reset"),say("resetHelp"),press("reset",say("resetDo"),()=>ask("reset"))),
 ...about?[field("version","Version","",dim(`${about.version}${about.at?` from ${about.at}`:""}. `+(about.newer?"A newer one is there: restart OpenCode to use it.":"This is the newe\
-st one on this computer.")))]:[],field("credits",say("sCredits"),"",dim("Cobble is a fan-made mascot based on Basalt, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode log\
-o. Not affiliated with any of them."))]}[see.group]().flatMap((x,i)=>i?[ui2.box({key:`line ${i}`,w:"full",h:1,fill:"border-weak"}),x]:[x]):[tick("on",say("on"),AWAY)]},group=()=>ui2.
+st one on this computer.")))]:[],field("credits",say("sCredits"),"",dim("Salty is a fan-made mascot based on Basalt, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo\
+. Not affiliated with any of them."))]}[see.group]().flatMap((x,i)=>i?[ui2.box({key:`line ${i}`,w:"full",h:1,fill:"border-weak"}),x]:[x]):[tick("on",say("on"),AWAY)]},group=()=>ui2.
 box({key:"group",px:PAD,pt:6,w:"full",shrink:!1},[kinds("group",GROUPS.map(k=>[k,say(`group_${k}`)]),see.group,k=>look({group:k,sure:""}))]),first=()=>[dim("Pick one. The others fo\
 llow later, once you know each other better.",{size:13}),cards(menu.others.map(x=>wide=>card(`in-${x.id}`,`${x.name}. ${x.about||""}`,()=>ask("choose",x.id),[pic(looksOf(x),112,92),
 heading(x.name),ui2.box({h:48,w:"full",px:6},[dim(x.about||" ",{textAlign:"center",maxLines:3,w:"full"})])],{wide,h:192})),2)],ready=()=>{drawn(landOf()[0],CELL);for(let x of menu?.

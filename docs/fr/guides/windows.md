@@ -4,7 +4,7 @@
 
 Une app à elles : elles marchent le long de la barre des tâches et du bord supérieur de tes fenêtres, quel que soit le programme.
 
-<img src="../../guides/images/windows.gif" width="800" alt="Un bureau Windows : Cobble voyage sur une fenêtre qui bouge, Rollo marche sur une autre, Bruno saute depuis la barre des tâches et Gus vole jusqu'à une fenêtre">
+<img src="../../guides/images/windows.gif" width="800" alt="Un bureau Windows : Salty voyage sur une fenêtre qui bouge, Rollo marche sur une autre, Bruno saute depuis la barre des tâches et Gus vole jusqu'à une fenêtre">
 
 C'est une première version de test pour Windows 10 et 11.
 
@@ -24,7 +24,7 @@ Pour les essayer sans installer, prends plutôt le fichier zip, décompresse-le 
 - Quand quelque chose remplit l'écran, un jeu ou un film, elles le quittent et reviennent après.
 - Tu préfères ne voir personne ? Désactive **Settings › Mascots › Show mascots** et elles partent toutes jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
 
-<img src="../../guides/images/windows.png" width="320" alt="Le panneau de l'app : Cobble en pudding de Noël, et des chapeaux à essayer">
+<img src="../../guides/images/windows.png" width="320" alt="Le panneau de l'app : Salty en pudding de Noël, et des chapeaux à essayer">
 
 ## Mettre à jour et supprimer
 

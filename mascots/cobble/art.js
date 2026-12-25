@@ -1,4 +1,4 @@
-/* Cobble, a pixel version of the Basalt mascot. No images, no libraries: every
+/* Salty, a pixel version of the Basalt mascot. No images, no libraries: every
    frame is drawn here, one whole pixel at a time, so nothing blurs or tears.
 
    const cobble = new Mascot(document.querySelector('canvas'));

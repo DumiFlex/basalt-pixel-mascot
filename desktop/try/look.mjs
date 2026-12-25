@@ -80,7 +80,7 @@ try {
       e,
       at,
     ]);
-    check(`screen ${n}: Cobble gets onto it`, await climb(page, 'cobble', id));
+    check(`screen ${n}: Salty gets onto it`, await climb(page, 'cobble', id));
     await picture(`${n}-standing`, at[0] - 20, at[1] - pad, w + 40, h / 2 + pad);
 
     /* the panel */

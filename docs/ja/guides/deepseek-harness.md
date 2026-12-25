@@ -14,7 +14,7 @@
 2. `dsh-pixel-mascots` と入力してインストールします。
 3. ウィンドウを再読み込みします。最初にだれが来るかをたずねる小さなウィンドウが出ます。
 
-<img src="../../guides/images/deepseek-harness.png" width="640" alt="最初にだれが来るかをたずねるウィンドウが出た DeepSeek Harness: Cobble、Rollo、Bruno、Gus、Moby、Brick、Nimbo">
+<img src="../../guides/images/deepseek-harness.png" width="640" alt="最初にだれが来るかをたずねるウィンドウが出た DeepSeek Harness: Salty、Rollo、Bruno、Gus、Moby、Brick、Nimbo、Nook">
 
 またはターミナルから。DSH はプラグインをプロファイルごとに管理します。`web` はブラウザー、`desktop` はアプリのものです。
 

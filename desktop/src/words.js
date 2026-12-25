@@ -14,7 +14,7 @@ export const WORDS = {
   map_windows: 'Windows',
   map_ceiling: 'Top of the screen',
   throughHelp: 'Clicks go to the window behind them. You still get here with the icon beside the clock',
-  shakeHelp: 'Drop Cobble, Brick or Moby on a window to see it. A maximised window stays where it is',
+  shakeHelp: 'Drop Salty, Brick or Moby on a window to see it. A maximised window stays where it is',
   ownHere: 'Kept in this app only. Save it as a file to use it somewhere else.',
 
   sApps: 'Programs',

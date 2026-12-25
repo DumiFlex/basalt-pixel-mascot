@@ -14,7 +14,7 @@ Il te faut DeepSeek Harness (DSH) 0.2.2 ou plus récent, en app de bureau ou dan
 2. Saisis `dsh-pixel-mascots` et installe-le.
 3. Recharge la fenêtre. Une petite fenêtre demande qui emménage en premier.
 
-<img src="../../guides/images/deepseek-harness.png" width="640" alt="DeepSeek Harness avec la fenêtre qui demande qui emménage en premier : Cobble, Rollo, Bruno, Gus, Moby, Brick ou Nimbo">
+<img src="../../guides/images/deepseek-harness.png" width="640" alt="DeepSeek Harness avec la fenêtre qui demande qui emménage en premier : Salty, Rollo, Bruno, Gus, Moby, Brick, Nimbo ou Nook">
 
 Ou depuis un terminal. DSH garde les plugins par profil : `web` est celui du navigateur, `desktop` celui de l'app.
 

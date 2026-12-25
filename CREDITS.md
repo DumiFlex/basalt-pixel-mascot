@@ -1,12 +1,12 @@
 # Credits
 
-The mascots love films, games, old stories and memes, and it shows. Every drawing here is our own: no pictures, logos, sounds or code were taken from anybody. We are not affiliated with any of the people and works below, and none of them has approved this, except the author of Basalt, who kindly said yes to Cobble.
+The mascots love films, games, old stories and memes, and it shows. Every drawing here is our own: no pictures, logos, sounds or code were taken from anybody. We are not affiliated with any of the people and works below, and none of them has approved this, except the author of Basalt, who kindly said yes to Salty.
 
 **Careful: this list gives away the easter eggs.**
 
 ## Based on somebody's character
 
-- Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project.
+- Salty is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project.
 - Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek.
 - Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic.
 - Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI.
@@ -19,7 +19,7 @@ The mascots love films, games, old stories and memes, and it shows. Every drawin
 
 ## Nods in easter eggs and costumes
 
-- **Cobble**: The Lord of the Rings, Rocky, the moai of Easter Island, King Arthur, Indiana Jones, The Sorcerer's Apprentice, Star Wars, Avengers: Infinity War, the myth of Sisyphus, E.T., Mount Rushmore. The costume "Rock hero" is a nod to the Thing from the Fantastic Four, "Hooded knight" to the Jedi.
+- **Salty**: The Lord of the Rings, Rocky, the moai of Easter Island, King Arthur, Indiana Jones, The Sorcerer's Apprentice, Star Wars, Avengers: Infinity War, the myth of Sisyphus, E.T., Mount Rushmore. The costume "Rock hero" is a nod to the Thing from the Fantastic Four, "Hooded knight" to the Jedi.
 - **Rollo**: Spider-Man, Jaws, Super Mario Bros., Pac-Man, the dinosaur game in Chrome, Mission: Impossible, The Matrix. The "Spider suit" is a nod to Spider-Man.
 - **Bruno**: My Neighbour Totoro, Forrest Gump, the Great Wave off Kanagawa, the Mona Lisa, Up, Tetris, 2001: A Space Odyssey, Lady and the Tramp, Jurassic Park, the Trojan Horse, the "This is fine" comic by KC Green, Titanic, The Lion King, Baywatch, Westerns, the Great Sphinx of Giza, the "OK I pull up" capybara meme (after a song by Don Toliver). The iron suits are a nod to Iron Man, the frog suits to Super Mario Bros. 3.
 - **Gus**: The Godfather, The Wonderful Adventures of Nils, Rick Astley, The Shining, The Karate Kid, The Lord of the Rings, Flappy Bird, Singin' in the Rain, Make Way for Ducklings, King Kong, The Scream, Metal Gear Solid, Swan Lake, Top Gun, Angry Birds, Duck Hunt, The Ugly Duckling, Aesop's goose with the golden eggs. "Hero of the night" is a nod to Batman.

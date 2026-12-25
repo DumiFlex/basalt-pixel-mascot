@@ -4,7 +4,7 @@
 
 Um app só deles: eles andam na barra de tarefas e na borda de cima das suas janelas, seja qual for o programa.
 
-<img src="../../guides/images/windows.gif" width="800" alt="Uma área de trabalho do Windows: Cobble viaja em uma janela que se move, Rollo anda em outra, Bruno pula da barra de tarefas e Gus voa até uma janela">
+<img src="../../guides/images/windows.gif" width="800" alt="Uma área de trabalho do Windows: Salty viaja em uma janela que se move, Rollo anda em outra, Bruno pula da barra de tarefas e Gus voa até uma janela">
 
 É uma primeira versão de teste para o Windows 10 e 11.
 
@@ -24,7 +24,7 @@ Para experimentar sem instalar, escolha o arquivo zip, descompacte e abra o **Pi
 - Quando algo ocupa a tela toda, um jogo ou um filme, eles saem e voltam depois.
 - Prefere não ver ninguém? Desligue **Settings › Mascots › Show mascots** e todos vão embora até você ligar de novo. Os níveis e as roupas ficam.
 
-<img src="../../guides/images/windows.png" width="320" alt="O painel do app: Cobble como pudim de Natal, e chapéus para experimentar">
+<img src="../../guides/images/windows.png" width="320" alt="O painel do app: Salty como pudim de Natal, e chapéus para experimentar">
 
 ## Atualizar e remover
 

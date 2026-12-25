@@ -4,7 +4,7 @@
 
 An app of their own: they walk along the taskbar and the top edges of your windows, whatever program you use.
 
-<img src="images/windows.gif" width="800" alt="A Windows desktop: Cobble rides on a window that moves, Rollo walks on another, Bruno jumps up from the taskbar and Gus flies onto a window">
+<img src="images/windows.gif" width="800" alt="A Windows desktop: Salty rides on a window that moves, Rollo walks on another, Bruno jumps up from the taskbar and Gus flies onto a window">
 
 It is a first test version for Windows 10 and 11.
 
@@ -24,7 +24,7 @@ To try them without installing, take the zip file instead, unpack it and start *
 - When something fills the screen, a game or a film, they leave it and come back afterwards.
 - Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 
-<img src="images/windows.png" width="320" alt="The app's panel: Cobble as a Christmas pudding, and hats to try on">
+<img src="images/windows.png" width="320" alt="The app's panel: Salty as a Christmas pudding, and hats to try on">
 
 ## Update and remove
 

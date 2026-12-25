@@ -4,7 +4,7 @@
 
 専用のアプリです。どのプログラムを使っていても、タスクバーとウィンドウの上の縁を歩きます。
 
-<img src="../../guides/images/windows.gif" width="800" alt="Windows のデスクトップ。Cobble は動くウィンドウに乗り、Rollo は別のウィンドウの上を歩き、Bruno はタスクバーから飛び上がり、Gus はウィンドウへ飛んでいきます">
+<img src="../../guides/images/windows.gif" width="800" alt="Windows のデスクトップ。Salty は動くウィンドウに乗り、Rollo は別のウィンドウの上を歩き、Bruno はタスクバーから飛び上がり、Gus はウィンドウへ飛んでいきます">
 
 Windows 10 と 11 向けの最初のテスト版です。
 
@@ -24,7 +24,7 @@ Windows 10 と 11 向けの最初のテスト版です。
 - ゲームや映画などが画面いっぱいになると、いなくなって、あとで戻ってきます。
 - 誰もいないほうがいいですか？**Settings › Mascots › Show mascots** をオフにすると、またオンにするまで全員いなくなります。レベルと服は残ります。
 
-<img src="../../guides/images/windows.png" width="320" alt="アプリのパネル。クリスマスプディングになった Cobble と、試せる帽子">
+<img src="../../guides/images/windows.png" width="320" alt="アプリのパネル。クリスマスプディングになった Salty と、試せる帽子">
 
 ## 更新と削除
 

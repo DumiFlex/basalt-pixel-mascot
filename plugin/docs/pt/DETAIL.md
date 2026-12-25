@@ -2,7 +2,7 @@ Pequenos mascotes de pixel que vivem na sua janela. Eles ficam na caixa de mensa
 
 ## Quem faz parte
 
-- **Cobble**, uma pedrinha com um chapéu grande
+- **Salty**, uma pedrinha com um chapéu grande
 - **Rollo**, um camaleão que também pode se pendurar na barra de título
 - **Bruno**, uma capivara com um passarinho na cabeça que faz todo o trabalho
 - **Gus**, um ganso que pega coisas que não são dele
@@ -18,7 +18,7 @@ Comece com um, acabe com todos de uma vez.
 - **Situação.** Eles pensam, escrevem e usam ferramentas junto com a resposta. Os subagentes aparecem como pequenos ajudantes. Quando um chat precisa de você, um mascote avisa, e clicar nele abre esse chat.
 - **Cuidados.** Respostas prontas rendem petiscos. Alimentar e brincar dá experiência. Ninguém passa fome e nada nunca se perde.
 - **Brincar.** Arremesse, faça cócegas, passe a bola. O que eles trazem faz alguma coisa quando você clica.
-- **Juntos.** Eles fazem festas, apostam corrida, se vestem de heróis, fogem da pedra do Cobble, roubam a cena uns dos outros e às vezes um peixe.
+- **Juntos.** Eles fazem festas, apostam corrida, se vestem de heróis, fogem da pedra do Salty, roubam a cena uns dos outros e às vezes um peixe.
 - **Moedas e estações.** Níveis e dias juntos trazem moedas para roupas, cores e petiscos. Cada estação tem suas próprias roupas, grátis quando ela chega.
 - **Achados.** Cada mascote tem seus próprios segredos e conquistas.
 - **Os seus.** Nas configurações você pode adicionar um mascote de um arquivo, um pet do Codex ou uma folha do Aseprite, ou [fazer um](https://dumiflex.github.io/pixel-mascots/make.html) sem programar.
@@ -39,6 +39,6 @@ Funciona sozinho e ao lado do plug-in Claude Code Style.
 
 Ele lê o estado dos seus chats nesta janela (em andamento, esperando, pronto), não o que está escrito neles. As configurações e o progresso ficam no seu perfil do DSH e neste navegador. Não envia nada para lugar nenhum. Os mascotes que você adiciona ficam em `pixel-mascots`, na sua pasta do DSH, ou neste navegador.
 
-Cobble é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI. Nook é um mascote feito por fãs e baseado no logotipo do OpenCode. Sem ligação com o projeto OpenCode.
+Salty é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI. Nook é um mascote feito por fãs e baseado no logotipo do OpenCode. Sem ligação com o projeto OpenCode.
 
 Alguns truques do Gus são inspirados em Desktop Goose e Untitled Goose Game. Sem ligação com eles. Alguns truques do Moby são inspirados na baleia do Docker. Sem ligação com eles.

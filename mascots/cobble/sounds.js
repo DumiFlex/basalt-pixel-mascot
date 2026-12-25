@@ -1,4 +1,4 @@
-/* What Cobble sounds like: a small voice from inside a rock, gravel when he moves, and bright runs for his magic. */
+/* What Salty sounds like: a small voice from inside a rock, gravel when he moves, and bright runs for his magic. */
 {
   const again = (l, what) => Object.fromEntries(l.map(f => [f, what]));
   const ROCK = [
