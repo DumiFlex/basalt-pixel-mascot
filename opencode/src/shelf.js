@@ -6,6 +6,11 @@ const ROOM = 48e6, // bytes of decoded pictures at most
   WARM = 45, // ms until a picture is on the screen after it was asked for the first time
   COLD = 100, // and when it wasn't drawn for so long that starts anew, for then it may be gone from there again
   CLEAR = 0.01; // so clear that nobody sees it, and still it is painted
+/* While somebody moves the mouse or types, the app fades in and out whatever comes, goes or changes how clear it is. Seen
+   twenty times a second that makes everybody see-through. So nothing of ours fades, and a picture that takes over is a new
+   thing to the app instead of one that gets clearer */
+export const AT_ONCE = { enter: 'none', exit: 'none' };
+export const nameOf = (image, seen) => (seen === 1 ? `${image}` : `${image} on its way`);
 export function createShelf(Images, now = Date.now) {
   const files = new Map(), // name -> [w, h, png as text], w and h in pixels
     there = new Map(), // name -> { id, size, ready }, the one that was shown last at the end
