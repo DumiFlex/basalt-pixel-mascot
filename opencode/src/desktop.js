@@ -22,6 +22,7 @@ const ID = 'pixel-mascots',
   ROWS = [90, 21, 240], // how high the message box is with one line in it, each further line, and at most
   LETTER = 7.4, // how wide a letter is in it, about
   TURN = 700, // so many ms after the page got another width the pictures of before are gone
+  BRINK = 60, // so near the line to the side panel nobody is drawn on the page while that slides
   NEAR = 40, // so far a thing may still be from where it is said to be: on the way, or a word as wide as it is
   LEAST = 70, // a place beside the message box narrower than this is none
   DPR = 2, // so many pixels for each point, so pictures are sharp on every screen
@@ -503,10 +504,14 @@ module.exports = plugin.defineWindow(ctx => {
       ]);
     });
   };
+  /* whether there is something to walk on in the side panel */
+  const beyond = at => onBox() && !draft && window.w - RIM - at.start > at.page;
   /* What is to be seen from there to there. The page cuts off what goes past its end, so what is in the side panel is drawn
-     a second time, over the window. onto: over the message box, which is as wide as what they lie in */
+     a second time, over the window. While the panel slides the two don't meet to the point, so whoever is near the line is
+     drawn over the window only, and whole. onto: over the message box, which is as wide as what they lie in */
   const all = (now, start = -Infinity, end = Infinity, onto = false) => {
     const is = (a, b) => b > start && a < end,
+      line = slides() && beyond(now) ? now.page - BRINK : null,
       middle = now.page / 2,
       seen = [];
     let loose = null; // what is no picture is drawn from the middle, as many together as follow each other
@@ -515,7 +520,7 @@ module.exports = plugin.defineWindow(ctx => {
         wide = w > 0 ? w : 0,
         far = now.by(x, wide),
         at = x + far + (along(i)?.[0] || 0);
-      if (!is(at - NEAR, at + wide + NEAR)) return;
+      if (line == null ? !is(at - NEAR, at + wide + NEAR) : at + wide > line === onto) return;
       if (!onto) return seen.push(put(q, i, far));
       if (q[0] === 'p') {
         loose = null;
@@ -543,20 +548,22 @@ module.exports = plugin.defineWindow(ctx => {
       if (!onBox() && !box.low && box.w === window.w - aside())
         l.push(ui.box({ key: 'stage', pin: { left: aside(), bottom: 0 }, w: box.w, h: box.h, clip: true }, all(now())));
       const at = now();
-      if (onBox() && !draft && window.w - RIM - at.start > at.page)
+      if (beyond(at)) {
+        const cut = slides() ? 0 : at.page;
         l.push(
           ui.box(
             {
-              key: `aside ${at.start + at.page}`,
+              key: `aside ${at.start + at.page} ${cut}`,
               ...AT_ONCE,
-              pin: { left: at.start + at.page, bottom: RIM },
-              w: window.w - RIM - at.start - at.page,
+              pin: { left: at.start + cut, bottom: RIM },
+              w: window.w - RIM - at.start - cut,
               h: box.h + SOLE,
               clip: true,
             },
-            [ui.box({ ...AT_ONCE, pin: { left: -at.page, top: 0 }, w: box.w, h: box.h }, all(at, at.page))],
+            [ui.box({ ...AT_ONCE, pin: { left: -cut, top: 0 }, w: box.w, h: box.h }, all(at, at.page))],
           ),
         );
+      }
       if (panel.open) l.push(panel.render({ dark, window }));
       /* also when it is empty: the app fades in and out whatever a slot begins or stops to draw */
       return ui.box({ ...AT_ONCE, w: 'full', h: 'full' }, l);
