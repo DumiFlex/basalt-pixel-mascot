@@ -48,7 +48,7 @@ Object.assign(own, {
     { id: 'letter', name: 'He used to be a lamp', hint: 'It happens right before the film' }, { id: 'crane', name: 'One move', hint: 'An old master taught him to stand on one leg. He has none' }, { id: 'busstop', name: 'The night bus is late', hint: 'It rains, and he is not waiting alone' }, { id: 'noodle', name: 'One noodle for two', hint: 'A dinner by candlelight, without the candle' },
     { id: 'dune', name: 'Walk without rhythm', hint: 'Something moves under the sand' }, { id: 'probe', name: 'The call was for him', hint: 'Something up there waits for an answer', play: SCENES.probe }, { id: 'sky', name: 'The night whales fly', hint: 'It happens once a year, when nobody looks', play: SCENES.sky },
     { id: 'pop', name: 'Every last bubble', hint: 'Do not let one of them get away', play: SCENES.pop, byHand: true }, { id: 'wall', name: 'Whale meets glass', hint: 'Throw him at the side of the window, hard', on: 'wall', play: SCENES.wall }, { id: 'space', name: 'The sea above the sea', hint: 'Throw him straight up, out of sight', on: 'space', play: SCENES.space },
-    { id: 'frozen', name: 'It was colder than he thought', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'snowwhale', name: 'A whale made of snow', hint: 'He needs something warm to wear', wear: SNOWY },
+    { id: 'frozen', name: 'It was colder than he thought', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'snowwhale', name: 'A whale made of snow', hint: 'Dress him for a whole day in the snow', wear: SNOWY },
   ],
   /* whose easter egg he can take over, and what he makes of it */
   copies:    { 'rollo:magic': 'steal-magic', 'gus:ballet': 'steal-ballet', 'bruno:bow': 'steal-bow', 'rollo:chomp': 'steal-chomp' },

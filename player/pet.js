@@ -53,7 +53,7 @@ export class Pet {
     this.hit = el('button', 'pxm-hit', this.root);
     this.more = el('button', 'pxm-more', this.root);
     this.more.tabIndex = -1; // the keyboard opens the panel from the mascot itself
-    el('i', '', this.more).textContent = '\u22ef';
+    el('i', '', this.more);
     this.player = new Animator(pack, this.canvas, () => world.still);
     this.player.begun = () => world.sounds.prepare(this, this.player.id);
     this.player.heard = (from, to) => world.sounds.frames(this, from, to);

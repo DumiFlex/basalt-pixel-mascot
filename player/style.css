@@ -75,17 +75,20 @@
   height: var(--dots, 22px);
   box-sizing: border-box;
   border-radius: 50%;
-  font-style: normal;
-  font-size: calc(var(--dots, 22px) * 0.6);
-  line-height: calc(var(--dots, 22px) - 3px);
-  text-align: center;
-  background: var(--pxm-bg, #fff);
+  /* drawn, not written: where a letter ends up depends on the font, and that was above the middle on some computers */
+  --dot: currentcolor calc(var(--dots, 22px) * 0.065), transparent calc(var(--dots, 22px) * 0.065 + 0.5px);
+  background:
+    radial-gradient(circle at 25% 50%, var(--dot)), radial-gradient(circle at 50% 50%, var(--dot)),
+    radial-gradient(circle at 75% 50%, var(--dot)), var(--pxm-bg, #fff);
   border: 1px solid var(--pxm-line, #ddd);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
 }
 .pxm-layer .pxm-more:hover i {
   color: var(--pxm-text, #222);
   border-color: var(--pxm-text-soft, #555);
+}
+.pxm-layer .pxm-more:active i {
+  translate: 0 1px;
 }
 /* only while the pointer is near, and never in your hand */
 .pxm-layer .pxm-near .pxm-more {
