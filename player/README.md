@@ -70,6 +70,7 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `voices.js`             | Ready-made voices for a mascot somebody makes                   |
 | `speaker.js`            | The loudspeaker for a sound switch, as an svg path              |
 | `plays.js`, `twists.js` | More scenes for several, and other endings for secrets          |
+| `shadow.js`             | The shadow that grows behind who tells the story by the fire    |
 | `water.js`              | Water over the page                                             |
 | `together.js`           | What they do with each other                                    |
 | `mischief.js`           | Tricks that are meant well                                      |

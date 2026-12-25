@@ -43,6 +43,7 @@
 - Fixed: with "Clicks go through them" on, the three dots still came up beside a mascot, though no click could reach them. They stay away now, and you open the panel from Plugins.
 - Other plugins can join in: they bring outfits, colours, snacks, tricks, animations and whole mascots, places to stand on, and news the mascots react to. A badge says which plugin a thing is from, and each plugin has a switch under Settings, Mascots. Hardware Monitor, Comfy Chat and Clean Paste are the first. How it works for your own plugin: [Mascots in your own DSH plugin](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/other-plugins.md).
 - Fixed: with another flame colour, the glow in Salty's cracks and gem kept a little of the old one.
+- The shadow in Salty's scary story is really scary now. It rises slowly from behind him, has eyes and a grin, and all of its face stays on the page. It used to pop up at once, flicker while it grew, and end as a black blob with one eye.
 
 ## 1.2.1
 
