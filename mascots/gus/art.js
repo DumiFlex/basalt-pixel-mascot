@@ -15,7 +15,11 @@ const still = fn => { const o = M; M = [1, 0, 0, 1, 0, 0]; fn(); M = o; };
 const raw = (l, x, y, c) => { x = Math.round(x) + OX; y = Math.round(y) + OY; if (x >= 0 && y >= 0 && x < W && y < H) l[y * W + x] = c; };
 const put = (l, x, y, c) => { const [u, v] = at(x, y); raw(l, u, v, c); };
 const cell = (l, x, y) => { x = Math.round(x) + OX; y = Math.round(y) + OY; return x >= 0 && y >= 0 && x < W && y < H ? l[y * W + x] : null; };
-const rect = (l, x, y, w, h, c = 1) => { if (h === 1 && w > 3 && Math.abs(M[1]) > .3) return line(l, x, y, x + w - 1, y, c); let [u, v] = at(x, y); if (M[0] < -.7) { u -= w - 1; v -= h - 1; } for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) raw(l, Math.round(u) + i, Math.round(v) + j, c); };
+/* turned by any angle, however small: every pixel in reach asks whether it lies in the bar. So stripes, bands and the thing they
+   sit on step at the same places, and nothing slides about on a tool that swings. A line never gets thinner than a pixel */
+const tilted = (w, h) => Math.abs(M[1]) > .02 && w * h > 4;
+const leaning = (l, x, y, w, h, c) => { const cx = x + (w - 1) / 2, cy = y + (h - 1) / 2, a = Math.max(w, 1) / 2, b = Math.max(h, 1) / 2, [u, v] = at(cx, cy), D = M[0] * M[3] - M[1] * M[2], r = Math.ceil(Math.hypot(a, b)) + 1, m = Math.round(u), n = Math.round(v); for (let q = n - r; q <= n + r; q++) for (let p = m - r; p <= m + r; p++) { const i = p - u, j = q - v, e = (i * M[3] - j * M[2]) / D, f = (j * M[0] - i * M[1]) / D; if (e >= -a && e < a && f >= -b && f < b) raw(l, p, q, c); } };
+const rect = (l, x, y, w, h, c = 1) => { if (tilted(w, h)) return leaning(l, x, y, w, h, c); if (h === 1 && w > 3 && Math.abs(M[1]) > .3) return line(l, x, y, x + w - 1, y, c); let [u, v] = at(x, y); if (M[0] < -.7) { u -= w - 1; v -= h - 1; } for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) raw(l, Math.round(u) + i, Math.round(v) + j, c); };
 const art = (l, x, y, rows, pal, flip) => {
   if (M[0] < .85) {                                     // well turned: ask for every pixel in reach what is drawn there
     const w = rows[0].length, h = rows.length, [u, v] = at(x + w / 2, y + h / 2), r = Math.ceil(Math.hypot(w, h) / 2) + 1;

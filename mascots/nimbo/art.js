@@ -55,7 +55,11 @@ const rawp = (l, x, y, c) => { x = Math.round(x) + OX; y = Math.round(y) + OY; i
 const raw = (l, x, y, c) => rawp(l, PX(SC === 1 ? x : Math.round(x)), PY(SC === 1 ? y : Math.round(y)), c);
 const put = (l, x, y, c) => { const [u, v] = at(x, y); raw(l, u, v, c); };
 const cell = (l, x, y) => { x = Math.round(PX(x)) + OX; y = Math.round(PY(y)) + OY; return x >= 0 && y >= 0 && x < W && y < H ? l[y * W + x] : null; };
-const rect0 = (l, x, y, w, h, c = 1) => { if (h === 1 && w > 3 && Math.abs(M[1]) > .3) return line(l, x, y, x + w - 1, y, c); let [u, v] = at(x, y); if (M[0] < -.7) { u -= w - 1; v -= h - 1; } const cut = (a, n, s) => (SC === 1 ? [Math.round(a + s), n] : (p => [p, Math.max(1, Math.round((Math.round(a) + n) * SC + s + 1e-6) - p)])(Math.round(Math.round(a) * SC + s + 1e-6))), [p, n] = cut(u, w, SX), [q, m] = cut(v, h, SY); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) rawp(l, p + i, q + j, c); };
+/* turned by any angle, however small: every pixel in reach asks whether it lies in the bar. So stripes, bands and the thing they
+   sit on step at the same places, and nothing slides about on a tool that swings. A line never gets thinner than a pixel */
+const tilted = (w, h) => Math.abs(M[1]) > .02 && w * h > 4;
+const leaning = (l, x, y, w, h, c) => { const cx = x + (w - 1) / 2, cy = y + (h - 1) / 2, a = Math.max(w, 1 / SC) / 2, b = Math.max(h, 1 / SC) / 2, [u, v] = at(cx, cy), D = M[0] * M[3] - M[1] * M[2], r = Math.ceil(Math.hypot(a, b) * SC) + 1, m = Math.round(PX(u)), n = Math.round(PY(v)); for (let q = n - r; q <= n + r; q++) for (let p = m - r; p <= m + r; p++) { const i = UX(p) - u, j = UY(q) - v, e = (i * M[3] - j * M[2]) / D, f = (j * M[0] - i * M[1]) / D; if (e >= -a && e < a && f >= -b && f < b) rawp(l, p, q, c); } };
+const rect0 = (l, x, y, w, h, c = 1) => { if (tilted(w, h)) return leaning(l, x, y, w, h, c); if (h === 1 && w > 3 && Math.abs(M[1]) > .3) return line(l, x, y, x + w - 1, y, c); let [u, v] = at(x, y); if (M[0] < -.7) { u -= w - 1; v -= h - 1; } const cut = (a, n, s) => (SC === 1 ? [Math.round(a + s), n] : (p => [p, Math.max(1, Math.round((Math.round(a) + n) * SC + s + 1e-6) - p)])(Math.round(Math.round(a) * SC + s + 1e-6))), [p, n] = cut(u, w, SX), [q, m] = cut(v, h, SY); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) rawp(l, p + i, q + j, c); };
 const art = (l, x, y, rows, pal, flip) => {
   if (SC !== 1 && rows.length < 9 && rows[0].length < 12) { const w = rows[0].length / 2, h = rows.length / 2; return whole(x + w, y + h, () => art(l, x, y, rows, pal, flip)); }
   if (M[0] < .85) {                                     // well turned: ask for every pixel in reach what is drawn there
@@ -191,7 +195,7 @@ const bitten = (d, item, x, y, left) => {
   const lim = v => Math.round(lerp(a, b + 1, left)) - [0, 1, 2, 1, 0][(v % 5)]; for (let i = 0; i < t.length; i++) { const u = i % W, v = i / W | 0, l = lim(v); if (t[i] && u <= l) d[i] = u === l ? INK : t[i]; }
 };
 /* a rectangle, also when what it belongs to is turned */
-const rect = (l, x, y, w, h, c = 1) => (Math.abs(M[1]) > .3 && h > 1 && w === 1 ? line(l, x, y, x, y + h - 1, c) : Math.abs(M[1]) > .3 && h > 1 ? poly(l, [[x - .5, y - .5], [x + w - .5, y - .5], [x + w - .5, y + h - .5], [x - .5, y + h - .5]], c) : rect0(l, x, y, w, h, c));
+const rect = (l, x, y, w, h, c = 1) => (tilted(w, h) ? leaning(l, x, y, w, h, c) : Math.abs(M[1]) > .3 && h > 1 && w === 1 ? line(l, x, y, x, y + h - 1, c) : Math.abs(M[1]) > .3 && h > 1 ? poly(l, [[x - .5, y - .5], [x + w - .5, y - .5], [x + w - .5, y + h - .5], [x - .5, y + h - .5]], c) : rect0(l, x, y, w, h, c));
 /* ---- what he wears ----
    HATS sit on his head: f => [rows, colours, middle, how deep it sinks in, how far from the middle]
    WORN is anything else: a scarf, glasses, lights. SUITS are whole costumes: his own colours change with them */
