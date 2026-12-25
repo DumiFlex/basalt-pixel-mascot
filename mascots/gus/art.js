@@ -218,7 +218,15 @@ Object.assign(HATS, {
 });
 /* the sequins catch the light in turn */
 const SEQUIN = [{ a: WHITE, b: '#ff8fd0' }, { a: '#8a45c9', b: '#ffe08a' }, { a: '#ff8fd0', b: WHITE }, { a: '#ffe08a', b: '#8a45c9' }];
-const hatArt = (d, id, x, y, flip) => { const [rows, c, pal] = HATS[id], w = rows[0].length; inked(d, flip ? x - (w - 1 - c) : x - c, y + 1 - rows.length, rows, pal, flip); };
+const hatArt = (d, id, x, y, flip) => { const [rows, c, pal, low = 0] = HATS[id], w = rows[0].length; inked(d, flip ? x - (w - 1 - c) : x - c, y + 1 - rows.length + low, rows, pal, flip); };
+/* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
+const LENT = {}, tailor = {
+  bite: ['eat', 'bread'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
+  head: (id, p) => { if (p) HATS[id] = [p.rows, p.x, p.pal, p.h - 1 - p.y]; else delete HATS[id]; },
+  neck: (id, p) => { if (p) LENT[id] = p; else delete LENT[id]; },
+  colour: (id, c, eye) => { if (c) COLOURS[id] = [c, [mix(c[0], INK, .12), mix(c[1], c[0], .45), mix(c[2], c[1], .5)], mix(c[0], INK, .35), COLOURS.white[3], eye]; else delete COLOURS[id]; },
+};
+const hung = (d, x, y, p, flip) => { const [u, v] = at(x, y); still(() => inked(d, Math.round(u) - (flip ? p.w - 1 - p.x : p.x), Math.round(v) - p.y, p.rows, p.pal, flip)); };
 /* whole costumes: [body, wing, line on the wing, beak and feet, eye], what shows behind him, and what is on the body */
 /* leaning far back he folds what sticks out behind him, or it goes through the floor */
 const fold = P => clamp((Math.sin(P.rot) - .34) / .5);
@@ -285,6 +293,7 @@ function figure(d, P, o = {}) {
       if (bare) uncover(d, bare, top); }     // all of his head lies on the wing he tidies, not only his beak
     const under = suit?.sheet || on.includes('bat') ? null : d.slice();
     if (on.includes('bat')) cape(d, P, low, true); if (on.includes('vampire')) { if (Math.abs(P.wing) < .12) body(() => mantle(d, { ...P, by: 0 }, hem)); collar(d, P, true); } if (on.includes('post') || on.includes('postie')) post(d, P, low, on.includes('postie')); if (on.includes('winter')) scarf(d, P); if (on.includes('flatcap') && on.length < 2) scarf(d, P, CHECK); if (on.includes('tie')) tie(d, P, low); if (on.includes('bell')) bell(d, P); if (on.includes('bow')) { const p = neck(P), [x, y] = along(p, .4), s = -clamp(P.face, -1, 1); for (const k of [-1, 1]) part(d, l => blob(l, [[x + s * 3, y], [x + s * 3 + k * 5.5, y - 3.4], [x + s * 3 + k * 6.4, y], [x + s * 3 + k * 5.5, y + 3.4]]), REDS); part(d, l => ell(l, x + s * 3, y, 1.8, 1.9), REDS, { tidy: false }); }
+    for (const k of on) if (LENT[k]) { const [x, y] = along(neck(P), .4); hung(d, x - 3 * clamp(P.face, -1, 1), y, LENT[k], P.face < 0); }
     if (under && P.hy > 4) { const h = headOn(P), was = d.slice(); for (let i = W; i < d.length; i++) if (shape[i]) { if (h[i] > 1) d[i] = under[i]; else if (was[i] !== under[i] && (h[i - 1] > 1 || h[i + 1] > 1 || h[i - W] > 1 || h[i + W] > 1)) d[i] = INK; } }     // bent down, his head lies over what he wears round his neck
     if (!(P.tuck > .6) || suit?.sheet || on.includes('vampire')) head(d, P, o, ORANGE);
   });
@@ -855,6 +864,6 @@ const hold = (d, id, x, y, k = 1, fx = 0, fy = 55) => {
 const task = (d, i, x, y, f) => { const n = i % 3; if (n === 0) { part(d, l => rect(l, x - 4, y, 7, 1), GREY, { tidy: false }); part(d, l => line(l, x - 4, y - 1, x - 6, y - 6, 1, 2), GREY, { tidy: false }); if (f % 12 < 7) put(d, x - 4, y - 4, '#8fd6ff'); } else if (n === 1) { part(d, l => { rect(l, x - 5, y - 1, 9, 2); }, ['#8b62e0'], { tidy: false }); rect(d, x - 4, y - 2, 3, 1, PAPER); rect(d, x, y - 2, 3, 1, PAPER); if (f % 24 < 5) line(d, x - 1, y - 2, x - 1 + (f % 24) - 2, y - 5, WHITE); } else { const u = x - 2 + Math.round(2 * Math.sin(f / 6)); part(d, l => { rect(l, u - 2, y - 4, 4, 4); line(l, u + 2, y, u + 4, y + 1); }, ['#a9e0ff'], { tidy: false }); } };
 const infoOf = () => Object.fromEntries(ANIMS.map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])), introOf = id => (A[id]?.item ? PULL : 0), outroOf = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0);
 const kit = { as, REST, INK, WHITE, PAPER, layer, part, inked, ell, rect, line, blob, poly, still, lerp, ease, clamp, wave, ITEMS, frame, crop, picture, task, infoOf, introOf, outroOf, ...EXTRA };
-const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, layer, paint, Mascot, kit };
+const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, layer, paint, Mascot, kit, tailor };
 if (typeof module !== 'undefined') module.exports = api; else (root.PIXEL_MASCOTS ??= {})[ID] = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

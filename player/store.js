@@ -13,6 +13,7 @@
      quakes()  the element that shakes when something heavy lands (the setting "shake"). It is told { on, force }: the
                key of the place it came down on, and how hard, from 0 to 1
      screens(), heard()  for a layer over several screens, see world.js
+     extend(description)  what another plugin brings, see addons.js; gives { react, say, remove }. addons: what there is
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
 import {
   KINDS,
@@ -39,6 +40,7 @@ import {
   wearing,
   quietMode,
 } from './rules.js';
+import { createAddons } from './addons.js';
 import { Sounds } from './sound.js';
 import { World } from './world.js';
 
@@ -62,6 +64,8 @@ export function createMascots({
   cast = [],
 }) {
   packs = [...packs];
+  places = [...places];
+  defaults = { ...defaults, ...(defaults.places && { places: [...defaults.places] }) };
   /* the ones people added themselves live here without waiting for room */
   const home = () => packs.filter(p => !p.custom),
     moved = () => home().filter(p => s.met.includes(p.id)).length;
@@ -180,8 +184,8 @@ export function createMascots({
     },
     set(change) {
       /* one that isn't there yet keeps its place */
-      const later = wish.pets.filter(id => !rules.ids.includes(id));
-      wish = cleanSettings({ ...wish, ...change, pets: [...(change.pets || s.settings.pets), ...later] }, rules);
+      const later = (k, known) => [...(change[k] || s.settings[k]), ...wish[k].filter(id => !known.includes(id))];
+      wish = cleanSettings({ ...wish, ...change, pets: later('pets', rules.ids), places: later('places', rules.places) }, rules);
       write('settings', wish);
       remote?.write('settings', wish);
       fit();
@@ -213,6 +217,7 @@ export function createMascots({
       if (old) lift(pack.id);
       packs.push(pack);
       rules.ids.push(pack.id);
+      addons.fit(pack);
       const known = cleanSave(s.save, packs);
       s.save.pets[pack.id] = known.pets[pack.id];
       delete s.save.away[pack.id];
@@ -371,6 +376,7 @@ export function createMascots({
         quakes,
         screens,
         heard,
+        avoid: addons.avoid,
       }));
       today();
       const day = setInterval(today, 600000),
@@ -401,6 +407,16 @@ export function createMascots({
     link(r) {
       remote = r;
     },
+    get addons() {
+      return addons.list;
+    },
+    extend: d => addons.extend(d),
+    /* another plugin came or went */
+    retune() {
+      wish = cleanSettings(wish, rules);
+      fit();
+      s.tell();
+    },
     receive(kind, value) {
       if (kind === 'settings') {
         const next = cleanSettings(value, rules);
@@ -425,9 +441,11 @@ export function createMascots({
     },
   };
   const lift = id => {
+    const pack = s.pack(id);
     s.save.away[id] = { ...s.save.pets[id], here: false };
     s.world?.apply({ ...s.settings, pets: s.settings.pets.filter(x => x !== id) });
-    packs.splice(packs.indexOf(s.pack(id)), 1);
+    packs.splice(packs.indexOf(pack), 1);
+    addons.strip(pack);
     rules.ids.splice(rules.ids.indexOf(id), 1);
     delete s.save.pets[id];
     s.world?.know();
@@ -464,9 +482,16 @@ export function createMascots({
   };
   /* your settings as they can be right now: only those who live here can be out */
   let wish = cleanSettings(read('settings'), rules);
+  const addons = createAddons({ store: s, places, rules });
   const fit = () => {
+    if (addons.tune(wish.without)) wish = cleanSettings(wish, rules);
     s.settings = wish;
-    s.settings = { ...wish, pets: wish.pets.filter(id => s.met.includes(id)) };
+    const l = wish.places.filter(id => rules.places.includes(id));
+    s.settings = {
+      ...wish,
+      pets: wish.pets.filter(id => s.met.includes(id)),
+      places: l.length ? l : rules.places.slice(0, 1),
+    };
     s.world?.apply(s.settings);
   };
   fit();

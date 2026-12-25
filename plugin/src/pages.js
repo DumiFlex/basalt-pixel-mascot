@@ -8,9 +8,11 @@ const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes'
   COSY = ['party', 'campfire', 'carol', 'band', 'bath', 'story', 'photo', 'sit', 'lullaby', 'share', 'yawn', 'setfree'];
 
 export function createPages(kit) {
-  const { React, h, t, useStore, Portrait, Thing, Coins, Bar, rarity, Offer, Buy, Kinds, trying, act, invite, picked } = kit;
+  const { React, h, t, useStore, Portrait, Thing, Coins, Bar, rarity, From, Offer, Buy, Kinds, trying, act, invite, picked } =
+    kit;
   const free = (s, pack) => !!s.pet(pack.id) && s.world.mode() !== 'hidden';
-  const about = x => [rarity(x), x.season && t(`free_${x.season}`)].filter(Boolean).join('. ');
+  const source = x => x.from && t('fromPlugin', x.from);
+  const about = x => [source(x), rarity(x), x.season && t(`free_${x.season}`)].filter(Boolean).join('. ');
 
   /* somebody can move in, or everybody is hiding: said once, on top */
   function Notes() {
@@ -60,7 +62,7 @@ export function createPages(kit) {
               type: 'button',
               className: `pxm-item${open ? '' : ' pxm-shop'}`,
               style: { '--rare': RARITY[rarityOf(f)].colour },
-              title: `${f.name}, ${rarity(f)}`,
+              title: [f.name, rarity(f), source(f)].filter(Boolean).join(', '),
               'aria-label': open ? `${f.name}, ${t('left', { n })}` : t('buyFor', { name: f.name, n: priceOf(f) }),
               'aria-pressed': open ? undefined : want === f,
               disabled: open && (!n || !free(s, pack)),
@@ -72,6 +74,7 @@ export function createPages(kit) {
                 kit.acted?.(pack.id);
               },
             },
+            h(From, { x: f }),
             h(Thing, { pack, id: f.id }),
             h('span', null, f.name),
             open ? h('em', null, n) : h(Coins, { n: priceOf(f) }),
@@ -157,8 +160,13 @@ export function createPages(kit) {
       pet = s.pet(pack.id),
       ok = free(s, pack),
       count = k => own.n[k] || 0;
-    const does = (name, fn, more = {}) =>
-      h('button', { key: name, type: 'button', disabled: !ok, onClick: () => (fn(), kit.acted?.(pack.id)), ...more }, name);
+    const does = (name, fn, { x = {}, ...more } = {}) =>
+      h(
+        'button',
+        { key: x.id || name, type: 'button', disabled: !ok, onClick: () => (fn(), kit.acted?.(pack.id)), ...more },
+        name,
+        h(From, { x }),
+      );
     return h(
       React.Fragment,
       null,
@@ -177,10 +185,14 @@ export function createPages(kit) {
             act(pack, 'moment');
           }),
           (pack.acts || []).map(a =>
-            does(a.name, () => {
-              pet.special(a.id);
-              act(pack, typeof a.play === 'string' ? a.play : pack.anims[a.id] ? a.id : 'moment');
-            }),
+            does(
+              a.name,
+              () => {
+                pet.special(a.id);
+                act(pack, typeof a.play === 'string' ? a.play : pack.anims[a.id] ? a.id : 'moment');
+              },
+              { x: a },
+            ),
           ),
           /* last, so nothing moves when it says something else */
           does(t(s.world?.toy ? 'ballAway' : 'playBall'), () => {
@@ -364,12 +376,13 @@ export function createPages(kit) {
               type: 'button',
               className: `pxm-item${open ? '' : ' pxm-shop'}`,
               style: { '--rare': RARITY[rarityOf(x)].colour },
-              title: `${x.name}, ${rarity(x)}`,
+              title: [x.name, rarity(x), source(x)].filter(Boolean).join(', '),
               'aria-label': open ? x.name : `${t('tryOn', { name: x.name })}, ${t('coins', { n: priceOf(x) })}`,
               'aria-pressed': tried || (open && on && !trying.now),
               disabled: open && !s.writable,
               onClick: () => click(x),
             },
+            h(From, { x }),
             type === 'colours'
               ? h('i', { className: 'pxm-paint', style: { background: x.swatch } })
               : h(Portrait, {
