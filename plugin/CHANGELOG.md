@@ -29,6 +29,7 @@
 - Everything you can press in the small window shows it when you point at it, also what is chosen already, switches and links. The words sit in the middle of their buttons.
 - Fixed: the bricks of Brick's chimney costume jumped about whenever he breathed. They hold still now, like the icicles above them, and so do the patterns of his and Nimbo's other costumes.
 - No more footsteps. Nobody hears a mascot walk, run or carry something anymore, on the ground or on the roof. You only hear feet when they belong to a gag, somebody sneaking up on somebody for example. A mascot of your own keeps the step sounds you gave it, and gets none by itself.
+- Music no longer stops midway. A tune goes on until the scene is over, however wide your screen is, also when others make a noise or you type in between.
 - Fixed: with "Clicks go through them" on, the three dots still came up beside a mascot, though no click could reach them. They stay away now, and you open the panel from Plugins.
 - Other plugins can join in: they bring outfits, colours, snacks, tricks, animations and whole mascots, places to stand on, and news the mascots react to. A badge says which plugin a thing is from, and each plugin has a switch under Settings, Mascots. Hardware Monitor, Comfy Chat and Clean Paste are the first. How it works for your own plugin: [Mascots in your own DSH plugin](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/other-plugins.md).
 - Fixed: with another flame colour, the glow in Cobble's cracks and gem kept a little of the old one.

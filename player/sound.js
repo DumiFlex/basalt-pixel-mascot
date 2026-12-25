@@ -357,6 +357,7 @@ export class Sounds {
       last: new Map(),
       muted: new Set(),
       ways: new WeakMap(),
+      music: new WeakMap(), // the tune that belongs to what a mascot does
       out: null,
       tune: null,
     });
@@ -407,6 +408,7 @@ export class Sounds {
     if (t?.pet === pet && (t.id !== player.id || this.quiet(pet))) this.end(0.08);
     if (t?.pet === pet) t.seen = this.time();
     this.settle(pet);
+    this.resume(pet);
     if (pet.jumps === player.id) return;
     /* nobody hears feet, unless it is part of a story: then it is heard sneaking */
     if (player.id === pet.pack.moves?.sneak?.id && !told(pet) && !pet.answers) return;
@@ -444,6 +446,14 @@ export class Sounds {
     for (const v of this.voices) if (v.pet === pet) this.leave(v, v.id !== id ? 0.35 : packing ? 0.8 : Infinity);
     if (packing && this.tune?.pet === pet && this.tune.id === id) this.leave(this.tune, 0.8);
   }
+  /* Its tune goes on for as long as the picture does, however far it has to go. When it was over or cut off at a moment
+     it couldn't start anew, you were typing or somebody else had the stage, it does so as soon as it can */
+  resume(pet) {
+    const m = this.music.get(pet);
+    if (!m) return;
+    if (m.id !== pet.player.id) this.music.delete(pet);
+    else if (!this.tune && !this.song && this.lasts(pet)) this.cue(pet, m.name);
+  }
   /* dies away, if there is more than this many seconds of it left */
   leave(v, most) {
     if (v.left || !(v.over - v.c.currentTime > most)) return;
@@ -469,7 +479,8 @@ export class Sounds {
       { soft } = pack.sounds || {},
       asked = pet.answers,
       still = [...pack.states.idle, ...(pack.states.quiet || [])].includes(player.id);
-    if (!asked && ((still && soft?.[player.id]) || this.voices.length >= VOICES - 1)) return;
+    const music = this.ready.get(`${keyOf(pack)} ${name}`)?.duration > TUNE; // it takes nobody's place
+    if (!asked && ((still && soft?.[player.id]) || (!music && this.voices.length >= VOICES - 1))) return;
     this.play(pack, name, this.side(pet), { loud: soft?.[player.id] && !asked ? 0.65 : 1, ease, pet });
   }
   /* something that isn't a mascot makes a noise: a thing falls, the ground shakes. name: one of SHARED,
@@ -485,6 +496,7 @@ export class Sounds {
   /* somebody steals the show: a scratch, and then the tune he comes in with */
   enter(pet, asked) {
     this.end();
+    this.music = new WeakMap();
     this.effect('scratch', { x: pet.x, loud: 0.9, asked });
     const name = pet.pack.sounds?.enters || `enter-${pet.pack.id}`;
     setTimeout(() => this.effect(SHARED[name] ? name : 'fanfare', { x: pet.x, loud: 0.8, asked }), 380);
@@ -645,6 +657,7 @@ export class Sounds {
       c = x && this.wake();
     if (!c) return none;
     this.end();
+    this.music = new WeakMap();
     const { add, end } = this.stage(c, loud),
       from = add(x, { loop: again }),
       voice = { name },
@@ -696,12 +709,14 @@ export class Sounds {
     const w = this.world.layer?.clientWidth;
     return w ? clamp((pet.x / w) * 2 - 1, -1, 1) * 0.5 : 0;
   }
-  /* A tune is over and what it belongs to goes round once more: then so does the tune. Not when the page stands still, and not
-     for the last second */
+  /* does what it does go round for another second at least? */
+  lasts(pet) {
+    const p = pet.player;
+    return !pet.gone && !pet.pack.anims[p.id].once && (p.length - p.f) / (pet.pack.fps(p.id) * p.rate) >= 1;
+  }
+  /* A tune is over and what it belongs to goes round once more: then so does the tune. Not when the page stands still */
   goes({ pet, id, seen }) {
-    const p = pet?.player;
-    if (!p || p.id !== id || pet.gone || pet.pack.anims[id].once || this.time() - seen > 500) return false;
-    return !((p.length - p.f) / (pet.pack.fps(id) * p.rate) < 1);
+    return pet?.player.id === id && this.time() - seen <= 500 && this.lasts(pet);
   }
   /* gives how long it lasts, in seconds */
   play(pack, name, side = 0, { pitch = 1, loud = 1, ease = 1, pet, scene } = {}) {
@@ -728,6 +743,7 @@ export class Sounds {
     if (pan) pan.pan.value = side;
     from.connect(gain);
     (pan ? gain.connect(pan) : gain).connect(this.desk(c));
+    if (tune && pet) this.music.set(pet, { id: pet.player.id, name });
     if (tune) this.tune = Object.assign(voice, { pet, name, id: pet?.player.id, seen: this.time() });
     else this.voices.push(Object.assign(voice, { pet, id: pet?.player.id, scene }));
     from.onended = () => {
@@ -799,6 +815,7 @@ export class Sounds {
   }
   hush() {
     this.end();
+    this.music = new WeakMap();
     for (const v of this.voices.splice(0)) this.fade(v);
   }
   buffer(c, x) {
