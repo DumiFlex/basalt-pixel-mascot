@@ -215,6 +215,7 @@ async function begin() {
   const ask = createAsk({ desk, store, own: () => own, desktop, say });
   setInterval(() => ask(open), 500);
   desktop.on('freed', () => life?.freed());
+  desktop.on('tug', p => life?.tugged(p));
   const start = () => {
     store.mount(layer);
     shelf.start();

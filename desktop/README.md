@@ -8,7 +8,7 @@ The same mascots, living on your desktop instead of in a page. They walk along t
 - **Play catch** from one window to another, and **hide behind** one.
 - **Have a look** at a window you have just opened.
 - **Leave a screen** that shows something in full screen, a game or a film, and come back afterwards.
-- **Gus takes your pointer**, if you let him (Settings › App, off from the start): now and then he flies a round with it. Move the mouse and he lets go. Never while you drag, type or have something in full screen.
+- **Gus takes your pointer**, if you let him (Settings › App, off from the start): now and then he flies a round with it. Pull the mouse and he pulls back; a firm pull has it back in about half a second, and he never holds on for longer than two and a half. Never while you drag, type or have something in full screen.
 - **Dance** while music plays, get hungry with a low battery, go to bed early at night, and welcome you back.
 
 Clicks go through to your windows, except on a mascot itself. Click one to tickle it, drag it anywhere, right-click it for its panel. The icon by the clock opens the panel too. When you ask a mascot for something and it stands behind the panel, the panel closes, so you can see it.
