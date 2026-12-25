@@ -19,7 +19,7 @@
 - Fixed: with everybody sent away, the small window closed at every click in the settings. It stays open now, so you can bring them back.
 - Fixed: buttons beside each other in the settings moved a little when you picked one.
 - Everything you can press in the small window shows it when you point at it, also what is chosen already, switches and links. The words sit in the middle of their buttons.
-- Fixed: the bricks of Brick's chimney costume jumped about whenever he breathed. They hold still now, and so do the patterns of his and Nimbo's other costumes.
+- Fixed: the bricks of Brick's chimney costume jumped about whenever he breathed. They hold still now, like the icicles above them, and so do the patterns of his and Nimbo's other costumes.
 
 ## 1.2.1
 
