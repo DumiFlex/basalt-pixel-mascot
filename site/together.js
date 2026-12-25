@@ -57,7 +57,7 @@ const mascots = createMascots({
   ],
   quakes: () => stage,
   t: (key, v = {}) =>
-    ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', open: v.name })[key] ||
+    ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, open: v.name })[key] ||
     '',
 });
 if (mascots.settings.size !== size) mascots.set({ size });

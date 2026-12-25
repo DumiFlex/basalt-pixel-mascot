@@ -10,6 +10,7 @@ import { Pet } from './pet.js';
 import { Scene } from './scene.js';
 import { Crew } from './little.js';
 import { Ball, Things } from './things.js';
+import { Tag } from './tag.js';
 import { Together } from './together.js';
 import { Sounds } from './sound.js';
 import { Odds } from './odds.js';
@@ -99,6 +100,7 @@ export class World {
     this.watched = Object.fromEntries(packs.map(p => [p.id, watched(p)]));
     this.odds = new Odds(this);
     this.things = new Things(this);
+    this.tag = new Tag(this);
     this.crew = new Crew(this);
     this.together = new Together(this);
     this.sounds = new Sounds(this);
@@ -119,6 +121,7 @@ export class World {
         this.look = { x: e.clientX - b.left, y: e.clientY - b.top };
         this.pointer = { x: e.clientX, y: e.clientY, down: e.buttons > 0, touch: e.pointerType === 'touch' };
         this.yield();
+        this.tag.point(e.target);
       },
       { passive: true },
     );
@@ -126,6 +129,7 @@ export class World {
       'pointerdown',
       e => {
         touch();
+        this.tag.press();
         const b = layer.getBoundingClientRect(); // a tap on what one of them says sends it away; what is under it gets the tap as well
         for (const p of this.pets) {
           const s = p.bubble && !p.asking && p.said;
@@ -752,6 +756,7 @@ export class World {
     for (const l of [...this.littles]) this.safely(() => l.step(t));
     this.safely(() => this.toy?.step(dt, t));
     this.safely(() => this.things.step(dt));
+    this.safely(() => this.tag.step(t));
     this.safely(() => this.water?.step(dt));
     /* between two sizes; and once more after that, to put everything back */
     const part = (this.unit * density()) % 1,

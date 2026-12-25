@@ -236,6 +236,21 @@
   vertical-align: middle;
   image-rendering: pixelated;
 }
+/* the name of what lies around, in a small bubble of its own */
+.pxm-layer .pxm-tag {
+  z-index: 7;
+  max-width: 220px;
+  padding: 5px 9px 6px;
+  border-radius: 6px;
+  white-space: pre-line;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--pxm-text-soft, #555);
+}
+.pxm-layer .pxm-tag::first-line {
+  font-weight: 600;
+  color: var(--pxm-text, #222);
+}
 .pxm-layer button.pxm-say {
   pointer-events: auto;
   cursor: pointer;
