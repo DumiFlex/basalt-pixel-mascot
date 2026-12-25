@@ -34,6 +34,7 @@ export const DEFAULTS = {
   season: true,
   sound: false,
   volume: 5,
+  ears: 'stereo', // from the side they are on, or 'single': the same in both ears
   rival: '', // another plugin's mascot: '' not asked yet, 'keep' both, else what it was before we switched it off
 };
 export const CHOICES = {
@@ -45,6 +46,7 @@ export const CHOICES = {
   sleep: [1, 5, 15, 0],
   quiet: ['off', 'calm', 'peek', 'hidden'],
   panel: ['side', 'window'],
+  ears: ['stereo', 'single'],
 };
 const SWITCHES = ['bubbles', 'quietTyping', 'eyes', 'through', 'shake', 'snacks', 'hunger', 'season', 'unlocked', 'sound'];
 

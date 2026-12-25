@@ -564,3 +564,27 @@ for (const [id, v] of Object.entries(VOICES))
     for (const name of ['giggle', 'squeak']) sane(`${id} ${name}`, recipe({ id, sounds: v }, name)(KIT));
     for (const [n, d] of [[v.tone, 0.25], [60, 0.7], [72, 0.7]]) sane(`${id} sings`, KIT.mix(v.sing(KIT, n, d), { loud: 0.8 })); // prettier-ignore
   });
+test('where sound is allowed from the start they are heard when they arrive, and nowhere else', () => {
+  for (const state of ['running', 'suspended']) {
+    const { s, heard, pet, end } = stage({}, state === 'suspended'),
+      gus = pet('gus');
+    s.prepare(gus, 'honk');
+    s.frames(gus, 8, 8);
+    assert.equal(heard.length, state === 'running' ? 1 : 0, state);
+    end();
+  }
+});
+test('stereo or the same in both ears, also for what is playing already', () => {
+  const { s, world, pet, end } = stage(),
+    gus = pet('gus');
+  s.touch();
+  s.frames(gus, 8, 8);
+  const { into } = s.table;
+  assert.equal(into.channelCount, 2);
+  world.settings.ears = 'single';
+  s.ears();
+  assert.equal(into.channelCount, 1);
+  assert.equal(into.channelCountMode, 'explicit');
+  assert.equal(cleanSettings({ ears: 'left' }, { ids: ['gus'], places: ['floor'] }).ears, 'stereo');
+  end();
+});

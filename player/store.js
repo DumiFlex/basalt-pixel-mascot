@@ -183,7 +183,7 @@ export function createMascots({
       remote?.write('settings', wish);
       fit();
       if (!s.settings.sound) alone?.close();
-      if ('sound' in change || 'volume' in change) s.world?.sounds.sample();
+      if ('sound' in change || 'volume' in change || 'ears' in change) s.world?.sounds.sample();
       /* when the last one goes out its panel stays: that is where they come back in */
       if (s.open && !s.settings.pets.includes(s.open)) s.open = s.settings.pets[0] || s.open;
       s.tell();
