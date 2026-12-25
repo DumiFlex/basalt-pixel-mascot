@@ -341,6 +341,20 @@ test('you start with the one you choose, and the others wait for levels', () => 
     [['rollo', 'gus'].sort((a, b) => ids.indexOf(a) - ids.indexOf(b)), false, { n: 4, of: 7 }],
   );
 });
+test('the panel stays when the last one goes out, and moves on to another one before that', () => {
+  const s = store();
+  s.set({ unlocked: true });
+  s.set({ pets: ['gus', 'rollo'] });
+  s.show('gus', 'settings');
+  s.set({ pets: ['rollo'] });
+  assert.equal(s.open, 'rollo');
+  s.set({ pets: [] });
+  s.set({ snacks: false });
+  assert.equal(s.open, 'rollo');
+  s.show(null);
+  s.set({ snacks: true });
+  assert.equal(s.open, null);
+});
 const ids = packs.map(p => p.id);
 test('people from before the choice keep everybody', () => {
   const old = fresh();

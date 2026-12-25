@@ -2064,7 +2064,7 @@ get(p.id).map(x=>x.name).join(", ")}),"looks"),[...got.values()].some(l=>l.lengt
 choose(id){let price=s.roomPrice;price===null||price>s.coins||s.met.includes(id)||!s.pack(id)||(s.edit(v=>{price&&(v.purse.rooms[id]=price),v.met.push(id)}),s.set({pets:[...s.settings.
 pets,id]}),s.hello(id),today(),s.push())},set(change){let later2=wish.pets.filter(id=>!rules.ids.includes(id));wish=cleanSettings({...wish,...change,pets:[...change.pets||s.settings.
 pets,...later2]},rules),write("settings",wish),remote?.write("settings",wish),fit(),s.settings.sound||alone?.close(),("sound"in change||"volume"in change)&&s.world?.sounds.sample(),
-s.open&&!s.settings.pets.includes(s.open)&&(s.open=s.settings.pets[0]||null),s.tell()},hello(id){let w=s.world;w||(alone||=new Sounds({get settings(){return s.settings},calm:()=>quietMode(
+s.open&&!s.settings.pets.includes(s.open)&&(s.open=s.settings.pets[0]||s.open),s.tell()},hello(id){let w=s.world;w||(alone||=new Sounds({get settings(){return s.settings},calm:()=>quietMode(
 s.settings)!=="off",pets:[],packs:packs3})),(w?.sounds||alone).hello(s.pack(id))},add(pack,out=!1){let old=s.pack(pack.id);if(old&&!old.custom)return!1;old&&lift(pack.id),packs3.push(
 pack),rules.ids.push(pack.id);let known4=cleanSave(s.save,packs3);return s.save.pets[pack.id]=known4.pets[pack.id],delete s.save.away[pack.id],s.world?.know(),out&&!wish.pets.includes(
 pack.id)?s.set({pets:[...s.settings.pets,pack.id]}):(fit(),s.tell()),today(),!0},remove(id,gone=!0){s.pack(id)?.custom&&(lift(id),gone&&(wish={...wish,pets:wish.pets.filter(x=>x!==

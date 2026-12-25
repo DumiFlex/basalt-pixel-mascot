@@ -2287,7 +2287,7 @@ news(p,t("rewardNew",{what:got.get(p.id).map(x=>x.name).join(", ")}),"looks"),[.
 Math.max(1,moved2()))}:null},choose(id2){let price=s.roomPrice;price===null||price>s.coins||s.met.includes(id2)||!s.pack(id2)||(s.edit(v=>{price&&(v.purse.rooms[id2]=price),v.met.push(
 id2)}),s.set({pets:[...s.settings.pets,id2]}),s.hello(id2),today(),s.push())},set(change){let later=wish.pets.filter(id2=>!rules.ids.includes(id2));wish=cleanSettings({...wish,...change,
 pets:[...change.pets||s.settings.pets,...later]},rules),write("settings",wish),remote?.write("settings",wish),fit(),s.settings.sound||alone?.close(),("sound"in change||"volume"in change)&&
-s.world?.sounds.sample(),s.open&&!s.settings.pets.includes(s.open)&&(s.open=s.settings.pets[0]||null),s.tell()},hello(id2){let w=s.world;w||(alone||=new Sounds({get settings(){return s.
+s.world?.sounds.sample(),s.open&&!s.settings.pets.includes(s.open)&&(s.open=s.settings.pets[0]||s.open),s.tell()},hello(id2){let w=s.world;w||(alone||=new Sounds({get settings(){return s.
 settings},calm:()=>quietMode(s.settings)!=="off",pets:[],packs:packs2})),(w?.sounds||alone).hello(s.pack(id2))},add(pack,out=!1){let old=s.pack(pack.id);if(old&&!old.custom)return!1;
 old&&lift(pack.id),packs2.push(pack),rules.ids.push(pack.id);let known2=cleanSave(s.save,packs2);return s.save.pets[pack.id]=known2.pets[pack.id],delete s.save.away[pack.id],s.world?.
 know(),out&&!wish.pets.includes(pack.id)?s.set({pets:[...s.settings.pets,pack.id]}):(fit(),s.tell()),today(),!0},remove(id2,gone=!0){s.pack(id2)?.custom&&(lift(id2),gone&&(wish={...wish,
@@ -9689,6 +9689,27 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
 .pxm-ui button:hover:not(:disabled) {
   background: var(--pxm-over);
 }
+/* Words alone in a button stand in the middle by their capitals, not by the room the font keeps above and below them,
+   which is another one in every font. A browser that can't do that leaves them where they were */
+@supports (text-box: trim-both cap alphabetic) {
+  .pxm-ui button:not(:has(*)) {
+    display: inline-block;
+    text-box: trim-both cap alphabetic;
+  }
+}
+/* what is chosen stays in its colour while you point at it */
+.pxm-ui button[aria-pressed='true']:hover:not(:disabled):not(.pxm-key):not(.pxm-chip) {
+  background: color-mix(in srgb, var(--pxm-accent) 26%, transparent);
+}
+.pxm-ui button.pxm-chip[aria-pressed='true']:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pxm-text) 82%, var(--pxm-page));
+}
+.pxm-ui a:hover {
+  text-decoration-thickness: 2px;
+}
+.pxm-ui input[type='range']:not(:disabled) {
+  cursor: pointer;
+}
 .pxm-ui button:disabled {
   opacity: 0.45;
   cursor: default;
@@ -9736,6 +9757,14 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+}
+/* a link at the end of a line stands under the edge of what is below it */
+.pxm-title > .pxm-link {
+  margin-right: -4px;
+}
+/* kinds to choose from, then the things themselves */
+.pxm-row:has(> .pxm-chip) + .pxm-row {
+  margin-top: 4px;
 }
 .pxm-title {
   display: flex;
@@ -9953,6 +9982,7 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
 .pxm-ui button.pxm-new {
   place-items: center;
   padding: 0;
+  padding-left: 2px; /* the letter has its gap on the right */
   font: 30px/1 var(--pxm-pixel);
   color: var(--pxm-dim);
 }
@@ -9968,7 +9998,7 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
 }
 .pxm-ui .pxm-tabs button {
   min-height: 40px;
-  padding: 4px 11px 2px;
+  padding: 5px 10px 2px 11px;
   border-bottom: 4px solid transparent;
   border-radius: 0;
   background: none;
@@ -10145,6 +10175,7 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
   place-items: center;
   width: 48px;
   height: 44px;
+  padding-left: 1.5px;
   border-radius: 4px;
   background: var(--pxm-fill);
   font: 26px/1 var(--pxm-pixel);
@@ -10377,6 +10408,13 @@ label.pxm-field {
 .pxm-ui .pxm-switch:checked::after {
   translate: 16px 0;
 }
+/* the whole row is the switch */
+.pxm-ui :is(label:hover .pxm-switch, .pxm-switch:hover):not(:disabled) {
+  background: color-mix(in srgb, var(--pxm-text) 54%, transparent);
+}
+.pxm-ui :is(label:hover .pxm-switch, .pxm-switch:hover):checked:not(:disabled) {
+  background: color-mix(in srgb, var(--pxm-accent) 82%, var(--pxm-text));
+}
 .pxm-ui .pxm-switch:disabled {
   opacity: 0.45;
   cursor: default;
@@ -10409,8 +10447,9 @@ label.pxm-field {
 }
 .pxm-ui .pxm-seg button[aria-pressed='true'] {
   background: var(--pxm-tint);
+  /* bold letters as a second coat: a real bold is wider, and the buttons beside it would shift */
+  -webkit-text-stroke: 0.4px currentColor;
   box-shadow: inset 0 0 0 2px var(--pxm-accent);
-  font-weight: 600;
 }
 .pxm-time {
   display: flex;
@@ -10689,49 +10728,49 @@ off"})},t("unhush"))))}function Snacks({pack}){let s=useStore(),own2=s.save.pets
 want=pack.foods.find(f=>f.id===sel&&!has7(f));return h("section",null,h("div",{className:"pxm-title"},h("h3",null,t("snacks")),h("small",null,t("snacksHelp"))),h("div",{className:"\
 pxm-grid"},byRarity(pack.foods).map(f=>{let open3=has7(f),n=own2.snacks[f.id]||0;return h("button",{key:f.id,type:"button",className:`pxm-item${open3?"":" pxm-shop"}`,style:{"--rar\
 e":RARITY[rarityOf(f)].colour},title:`${f.name}, ${rarity(f)}`,"aria-label":open3?`${f.name}, ${t("left",{n})}`:t("buyFor",{name:f.name,n:priceOf(f)}),"aria-pressed":open3?void 0:want===
-f,disabled:open3&&(!n||!free2(s,pack)),onClick:()=>{if(!open3)return setSel(sel===f.id?null:f.id);pet.feed(f.id),act(pack,f.after||f.eat,{item:f.id,skip:f.skip}),s.tell()}},h(Thing,
-{pack,id:f.id}),h("span",null,f.name),open3?h("em",null,n):h(Coins,{n:priceOf(f)}))})),want&&h(Offer,{title:want.name,sub:`${about(want)}. ${t("snackNew")}`},h(Buy,{n:priceOf(want),
-name:want.name,onBuy:()=>s.buy(pack.id,"foods",want.id)&&setSel(null)})))}function Ties({pack}){let s=useStore(),l=s.settings.pets.filter(id2=>id2!==pack.id).map(id2=>[id2,s.world.
-together.tie(pack.id,id2)]),names=kind=>l.filter(x=>x[1]===kind).map(([id2])=>s.nameOf(id2)).join(", ");return h("p",null,[names("friends")&&t("friendsWith",{names:names("friends")}),
-names("rivals")&&t("rivalsWith",{names:names("rivals")}),!l.some(x=>x[1])&&t("noTies")].filter(Boolean).join(" "))}function Together2({pack}){let s=useStore(),[now2,setNow]=React.useState(
-picked.together),w=s.world?.together,pet=s.pet(pack.id),ok=free2(s,pack);if(!w||s.settings.pets.length<2)return null;let all2=w.scenes(s.settings.pets),kindOf=k=>w.nameOf(k)?"yours":
-GAMES2.includes(k)?"games":COSY.includes(k)?"cosy":"pranks",kinds=["games","cosy","pranks","yours"].filter(x=>all2.some(k=>kindOf(k)===x)),kind=kinds.includes(now2)?now2:kinds[0],go=k=>{
-w.start(k,pet),act(pack,"party")};return h("section",null,h("div",{className:"pxm-title"},h("h3",null,t("everybody")),h("button",{type:"button",className:"pxm-link",disabled:!ok,onClick:()=>go(
-one(all2))},t("surprise"))),h(Kinds,{label:t("everybody"),list:kinds.map(x=>[x,t(`kind_${x}`)]),now:kind,pick:x=>setNow(picked.together=x)}),h("div",{className:"pxm-row"},all2.filter(
-k=>kindOf(k)===kind).map(k=>h("button",{key:k,type:"button",disabled:!ok,onClick:()=>go(k)},w.nameOf(k)||t(`all_${k}`)))),h(Ties,{pack}))}function Care({pack}){let s=useStore(),own2=s.
-save.pets[pack.id],pet=s.pet(pack.id),ok=free2(s,pack),count2=k=>own2.n[k]||0,does=(name,fn,more={})=>h("button",{key:name,type:"button",disabled:!ok,onClick:fn,...more},name);return h(
-React.Fragment,null,h(Notes),h(Snacks,{pack}),h("section",null,h("h3",null,t("with",{name:s.nameOf(pack.id)})),h("div",{className:"pxm-row"},does(t(s.world?.toy?"ballAway":"playBal\
-l"),()=>{s.world.toy||act(pack,"kick"),s.world.ball(pet),s.tell()}),does(t("bring"),()=>pet.fetch(),{disabled:!ok||!s.settings.things}),does(t("trick"),()=>{pet.trick(),act(pack,"m\
-oment")}),(pack.acts||[]).map(a2=>does(a2.name,()=>{pet.special(a2.id),act(pack,typeof a2.play=="string"?a2.play:pack.anims[a2.id]?a2.id:"moment")}))),h("p",null,s.settings.hunger&&
-`${t(hungry(own2,s.settings)?"peckish":"content")} `,t("stats",{fed:count2("feed"),played:count2("play"),days:own2.days||1}))),h(Together2,{pack}))}function Finds({pack}){let s=useStore(),
-[part2,setPart]=React.useState(picked.finds),own2=s.save.pets[pack.id],secrets=secretsOf(pack,own2),badges=achievementsOf(pack,own2),ok=free2(s,pack),n=secrets.filter(x=>x.found).length,
-got=badges.filter(x=>x.got).length,[have,all2]=part2==="secrets"?[n,secrets.length]:[got,badges.length],secret=x=>{let off2=s.settings.muted.includes(`${pack.id}:${x.id}`);return x.
-found?h("div",{key:x.id,role:"listitem",className:"pxm-find"},h(Portrait,{pack,anim:pack.anims[x.id]?x.id:void 0,wear:x.wear?.[0]||pack.wear[0].id,size:48,pad:14}),h("span",null,h(
-"b",null,x.name),h("small",null,x.hint)),h("span",{className:"pxm-find-do"},!x.on&&h("button",{type:"button",className:"pxm-link",disabled:!ok,"aria-label":t("replay",{name:x.name}),
-onClick:()=>{s.pet(pack.id).secret(x.id),act(pack,typeof x.play=="string"?x.play:x.id,{wear:x.wear?.[0]})}},t("play")),h("label",{title:t("byItselfOf",{name:x.name})},h("small",null,
-t("byItself")),h("input",{type:"checkbox",role:"switch",className:"pxm-switch pxm-small",checked:!off2,disabled:!s.writable,"aria-label":t("byItselfOf",{name:x.name}),onChange:e2=>s.
-mute(pack.id,x.id,!e2.target.checked)})))):h("div",{key:x.id,role:"listitem",className:"pxm-find"},h("i",{className:"pxm-q","aria-hidden":!0},"?"),h("span",null,h("b",null,x.hint),
-h("small",null,t(x.locked?"fromLevel":"notYet",{n:x.level}))))},badge2=a2=>h("div",{key:a2.id,role:"listitem",className:`pxm-find${a2.got?"":" pxm-later"}`},h("img",{src:icon(pack.
-id,a2.id,a2.got),alt:"",width:48,height:48}),h("span",null,h("b",null,a2.name),h("small",null,a2.how),!a2.got&&a2.of>1&&h(Bar,{part:a2.n/a2.of})),h("small",{className:"pxm-find-do"},
-a2.got?t("reached"):a2.of>1?t("progressOf",{n:a2.n,all:a2.of}):""));return h(React.Fragment,null,h(Kinds,{label:t("finds"),list:[["secrets",`${t("secrets")} ${n}/${secrets.length}`],
-["achievements",`${t("achievements")} ${got}/${badges.length}`]],now:part2,pick:x=>setPart(picked.finds=x)}),h("section",null,h("div",{className:"pxm-count"},h(Bar,{part:have/all2}),
-h("small",null,have<all2?t("toGo",{n:all2-have}):t("allFound"))),h("p",null,t(part2==="achievements"?"achievementsHelp":n?"secretsHelp":"secretsNone")),h("div",{className:"pxm-list",
-role:"list"},part2==="secrets"?[...secrets].sort((a2,b)=>b.found-a2.found||a2.locked-b.locked).map(secret):[...badges].sort((a2,b)=>b.got-a2.got||b.n/b.of-a2.n/a2.of).map(badge2))))}
-let racksOf=(pack,own2)=>{let placed=Object.values(pack.slots||{}).flat();return[...pack.slots?["head","neck","hand","full"].filter(k=>pack.slots[k]).map(k=>[k,pack.slotNames?.[k]||
-t(`wear_${k}`),pack.wear.filter((w,i)=>pack.slots[k].includes(w.id)||k==="full"&&!i&&!placed.includes(w.id))]):[["all",t("wardrobe"),pack.wear]],["colours",t("colours"),pack.colours]].
-map(([k,name,list2])=>[k,name,byRarity(list2.filter(x=>onShow(k==="colours"?k:"wear",x,own2)))]).filter(([,,list2])=>list2.length)};function Looks({pack}){let s=useStore(),own2=s.save.
-pets[pack.id],racks=racksOf(pack,own2),[now2,setNow]=React.useState(picked.looks),[kind,,list2]=racks.find(r2=>r2[0]===now2)||racks[0],type=kind==="colours"?"colours":"wear",colour2=coloured(
-pack,own2,s.settings),click=x=>{bought(type,x,own2,s.settings)?(trying.now=null,type==="colours"?s.colour(pack.id,x.id):(s.putOn(pack.id,x.id),act(pack,"tap"))):trying.now=trying.now?.
-x===x?null:{pet:pack.id,type,x},s.tell()};return h(React.Fragment,null,h(Kinds,{label:t("looks"),list:racks.map(([k,name])=>[k,name]),now:kind,pick:k=>{trying.now=null,setNow(picked.
-looks=k),s.tell()}}),h("div",{className:"pxm-grid"},list2.map(x=>{let open3=bought(type,x,own2,s.settings),tried=trying.now?.x===x,on=type==="colours"?colour2===x.id:s.isOn(pack.id,
-x.id);return h("button",{key:x.id,type:"button",className:`pxm-item${open3?"":" pxm-shop"}`,style:{"--rare":RARITY[rarityOf(x)].colour},title:`${x.name}, ${rarity(x)}`,"aria-label":open3?
-x.name:`${t("tryOn",{name:x.name})}, ${t("coins",{n:priceOf(x)})}`,"aria-pressed":tried||open3&&on&&!trying.now,disabled:open3&&!s.writable,onClick:()=>click(x)},type==="colours"?h(
-"i",{className:"pxm-paint",style:{background:x.swatch}}):h(Portrait,{pack,wear:x.id,colour:colour2,size:72,pad:20,k:pack.body.w>60||pack.body.h>60?void 0:1}),h("span",null,x.name),
-!open3&&h(Coins,{n:priceOf(x)}))})))}function Till({pack}){let s=useStore(),own2=s.save.pets[pack.id],now2=trying.now?.pet===pack.id?trying.now:null;if(!now2){let wears=s.wears(pack).
-split("+"),names=pack.wear.filter(w=>wears.includes(w.id)).map(w=>w.name);return h(Offer,{foot:!0,title:t("wearsNow",{what:names.join(", ")}),sub:t(s.settings.unlocked?"pickHelp":"\
-tryHelp")})}let{x,type}=now2;return h(Offer,{foot:!0,title:x.name,sub:about(x)},h("button",{type:"button",onClick:()=>{trying.now=null,s.tell()}},t("tryStop")),h(Buy,{n:priceOf(x),
-name:x.name,onBuy:()=>{s.buy(pack.id,type,x.id)&&(trying.now=null,type==="colours"?s.colour(pack.id,x.id):s.putOn(pack.id,x.id),act(pack,"party"),s.tell())}}))}return{Care,Finds,Looks,
-Till}}function createPieces({React,h,t,useStore}){function Pic({data,max,k}){let ref=React.useRef(null);return k||=Math.max(1,Math.floor(max/Math.max(data.w,data.h)*2)/2),React.useEffect(
+f,disabled:open3&&(!n||!free2(s,pack)),onClick:()=>{if(!open3)return setSel(sel===f.id?null:f.id);pet.feed(f.id),act(pack,f.after||f.eat,{item:f.id,skip:f.skip}),s.tell(),kit2.acted?.(
+pack.id)}},h(Thing,{pack,id:f.id}),h("span",null,f.name),open3?h("em",null,n):h(Coins,{n:priceOf(f)}))})),want&&h(Offer,{title:want.name,sub:`${about(want)}. ${t("snackNew")}`},h(Buy,
+{n:priceOf(want),name:want.name,onBuy:()=>s.buy(pack.id,"foods",want.id)&&setSel(null)})))}function Ties({pack}){let s=useStore(),l=s.settings.pets.filter(id2=>id2!==pack.id).map(id2=>[
+id2,s.world.together.tie(pack.id,id2)]),names=kind=>l.filter(x=>x[1]===kind).map(([id2])=>s.nameOf(id2)).join(", ");return h("p",null,[names("friends")&&t("friendsWith",{names:names(
+"friends")}),names("rivals")&&t("rivalsWith",{names:names("rivals")}),!l.some(x=>x[1])&&t("noTies")].filter(Boolean).join(" "))}function Together2({pack}){let s=useStore(),[now2,setNow]=React.
+useState(picked.together),w=s.world?.together,pet=s.pet(pack.id),ok=free2(s,pack);if(!w||s.settings.pets.length<2)return null;let all2=w.scenes(s.settings.pets),kindOf=k=>w.nameOf(
+k)?"yours":GAMES2.includes(k)?"games":COSY.includes(k)?"cosy":"pranks",kinds=["games","cosy","pranks","yours"].filter(x=>all2.some(k=>kindOf(k)===x)),kind=kinds.includes(now2)?now2:
+kinds[0],go=k=>{w.start(k,pet),act(pack,"party"),kit2.acted?.()};return h("section",null,h("div",{className:"pxm-title"},h("h3",null,t("everybody")),h("button",{type:"button",className:"\
+pxm-link",disabled:!ok,onClick:()=>go(one(all2))},t("surprise"))),h(Kinds,{label:t("everybody"),list:kinds.map(x=>[x,t(`kind_${x}`)]),now:kind,pick:x=>setNow(picked.together=x)}),h(
+"div",{className:"pxm-row"},all2.filter(k=>kindOf(k)===kind).map(k=>h("button",{key:k,type:"button",disabled:!ok,onClick:()=>go(k)},w.nameOf(k)||t(`all_${k}`)))),h(Ties,{pack}))}function Care({
+pack}){let s=useStore(),own2=s.save.pets[pack.id],pet=s.pet(pack.id),ok=free2(s,pack),count2=k=>own2.n[k]||0,does=(name,fn,more={})=>h("button",{key:name,type:"button",disabled:!ok,
+onClick:()=>(fn(),kit2.acted?.(pack.id)),...more},name);return h(React.Fragment,null,h(Notes),h(Snacks,{pack}),h("section",null,h("h3",null,t("with",{name:s.nameOf(pack.id)})),h("d\
+iv",{className:"pxm-row"},does(t(s.world?.toy?"ballAway":"playBall"),()=>{s.world.toy||act(pack,"kick"),s.world.ball(pet),s.tell()}),does(t("bring"),()=>pet.fetch(),{disabled:!ok||
+!s.settings.things}),does(t("trick"),()=>{pet.trick(),act(pack,"moment")}),(pack.acts||[]).map(a2=>does(a2.name,()=>{pet.special(a2.id),act(pack,typeof a2.play=="string"?a2.play:pack.
+anims[a2.id]?a2.id:"moment")}))),h("p",null,s.settings.hunger&&`${t(hungry(own2,s.settings)?"peckish":"content")} `,t("stats",{fed:count2("feed"),played:count2("play"),days:own2.days||
+1}))),h(Together2,{pack}))}function Finds({pack}){let s=useStore(),[part2,setPart]=React.useState(picked.finds),own2=s.save.pets[pack.id],secrets=secretsOf(pack,own2),badges=achievementsOf(
+pack,own2),ok=free2(s,pack),n=secrets.filter(x=>x.found).length,got=badges.filter(x=>x.got).length,[have,all2]=part2==="secrets"?[n,secrets.length]:[got,badges.length],secret=x=>{let off2=s.
+settings.muted.includes(`${pack.id}:${x.id}`);return x.found?h("div",{key:x.id,role:"listitem",className:"pxm-find"},h(Portrait,{pack,anim:pack.anims[x.id]?x.id:void 0,wear:x.wear?.[0]||
+pack.wear[0].id,size:48,pad:14}),h("span",null,h("b",null,x.name),h("small",null,x.hint)),h("span",{className:"pxm-find-do"},!x.on&&h("button",{type:"button",className:"pxm-link",disabled:!ok,
+"aria-label":t("replay",{name:x.name}),onClick:()=>{s.pet(pack.id).secret(x.id),act(pack,typeof x.play=="string"?x.play:x.id,{wear:x.wear?.[0]})}},t("play")),h("label",{title:t("by\
+ItselfOf",{name:x.name})},h("small",null,t("byItself")),h("input",{type:"checkbox",role:"switch",className:"pxm-switch pxm-small",checked:!off2,disabled:!s.writable,"aria-label":t(
+"byItselfOf",{name:x.name}),onChange:e2=>s.mute(pack.id,x.id,!e2.target.checked)})))):h("div",{key:x.id,role:"listitem",className:"pxm-find"},h("i",{className:"pxm-q","aria-hidden":!0},
+"?"),h("span",null,h("b",null,x.hint),h("small",null,t(x.locked?"fromLevel":"notYet",{n:x.level}))))},badge2=a2=>h("div",{key:a2.id,role:"listitem",className:`pxm-find${a2.got?"":"\
+ pxm-later"}`},h("img",{src:icon(pack.id,a2.id,a2.got),alt:"",width:48,height:48}),h("span",null,h("b",null,a2.name),h("small",null,a2.how),!a2.got&&a2.of>1&&h(Bar,{part:a2.n/a2.of})),
+h("small",{className:"pxm-find-do"},a2.got?t("reached"):a2.of>1?t("progressOf",{n:a2.n,all:a2.of}):""));return h(React.Fragment,null,h(Kinds,{label:t("finds"),list:[["secrets",`${t(
+"secrets")} ${n}/${secrets.length}`],["achievements",`${t("achievements")} ${got}/${badges.length}`]],now:part2,pick:x=>setPart(picked.finds=x)}),h("section",null,h("div",{className:"\
+pxm-count"},h(Bar,{part:have/all2}),h("small",null,have<all2?t("toGo",{n:all2-have}):t("allFound"))),h("p",null,t(part2==="achievements"?"achievementsHelp":n?"secretsHelp":"secrets\
+None")),h("div",{className:"pxm-list",role:"list"},part2==="secrets"?[...secrets].sort((a2,b)=>b.found-a2.found||a2.locked-b.locked).map(secret):[...badges].sort((a2,b)=>b.got-a2.got||
+b.n/b.of-a2.n/a2.of).map(badge2))))}let racksOf=(pack,own2)=>{let placed=Object.values(pack.slots||{}).flat();return[...pack.slots?["head","neck","hand","full"].filter(k=>pack.slots[k]).
+map(k=>[k,pack.slotNames?.[k]||t(`wear_${k}`),pack.wear.filter((w,i)=>pack.slots[k].includes(w.id)||k==="full"&&!i&&!placed.includes(w.id))]):[["all",t("wardrobe"),pack.wear]],["co\
+lours",t("colours"),pack.colours]].map(([k,name,list2])=>[k,name,byRarity(list2.filter(x=>onShow(k==="colours"?k:"wear",x,own2)))]).filter(([,,list2])=>list2.length)};function Looks({
+pack}){let s=useStore(),own2=s.save.pets[pack.id],racks=racksOf(pack,own2),[now2,setNow]=React.useState(picked.looks),[kind,,list2]=racks.find(r2=>r2[0]===now2)||racks[0],type=kind===
+"colours"?"colours":"wear",colour2=coloured(pack,own2,s.settings),click=x=>{bought(type,x,own2,s.settings)?(trying.now=null,type==="colours"?s.colour(pack.id,x.id):(s.putOn(pack.id,
+x.id),act(pack,"tap"))):trying.now=trying.now?.x===x?null:{pet:pack.id,type,x},s.tell()};return h(React.Fragment,null,h(Kinds,{label:t("looks"),list:racks.map(([k,name])=>[k,name]),
+now:kind,pick:k=>{trying.now=null,setNow(picked.looks=k),s.tell()}}),h("div",{className:"pxm-grid"},list2.map(x=>{let open3=bought(type,x,own2,s.settings),tried=trying.now?.x===x,on=type===
+"colours"?colour2===x.id:s.isOn(pack.id,x.id);return h("button",{key:x.id,type:"button",className:`pxm-item${open3?"":" pxm-shop"}`,style:{"--rare":RARITY[rarityOf(x)].colour},title:`${x.
+name}, ${rarity(x)}`,"aria-label":open3?x.name:`${t("tryOn",{name:x.name})}, ${t("coins",{n:priceOf(x)})}`,"aria-pressed":tried||open3&&on&&!trying.now,disabled:open3&&!s.writable,
+onClick:()=>click(x)},type==="colours"?h("i",{className:"pxm-paint",style:{background:x.swatch}}):h(Portrait,{pack,wear:x.id,colour:colour2,size:72,pad:20,k:pack.body.w>60||pack.body.
+h>60?void 0:1}),h("span",null,x.name),!open3&&h(Coins,{n:priceOf(x)}))})))}function Till({pack}){let s=useStore(),own2=s.save.pets[pack.id],now2=trying.now?.pet===pack.id?trying.now:
+null;if(!now2){let wears=s.wears(pack).split("+"),names=pack.wear.filter(w=>wears.includes(w.id)).map(w=>w.name);return h(Offer,{foot:!0,title:t("wearsNow",{what:names.join(", ")}),
+sub:t(s.settings.unlocked?"pickHelp":"tryHelp")})}let{x,type}=now2;return h(Offer,{foot:!0,title:x.name,sub:about(x)},h("button",{type:"button",onClick:()=>{trying.now=null,s.tell()}},
+t("tryStop")),h(Buy,{n:priceOf(x),name:x.name,onBuy:()=>{s.buy(pack.id,type,x.id)&&(trying.now=null,type==="colours"?s.colour(pack.id,x.id):s.putOn(pack.id,x.id),act(pack,"party"),
+s.tell())}}))}return{Care,Finds,Looks,Till}}function createPieces({React,h,t,useStore}){function Pic({data,max,k}){let ref=React.useRef(null);return k||=Math.max(1,Math.floor(max/Math.max(data.w,data.h)*2)/2),React.useEffect(
 ()=>{paint(ref.current,data.w,data.h,data.px),sharp(ref.current,k)},[data,k]),h("canvas",{ref,className:"pxm-pic","aria-hidden":!0,style:{width:data.w*k,height:data.h*k}})}let cut2=(pack,px,wide2,tall,hangs,whole2)=>{
 let w=Math.min(pack.W,wide2),hi=Math.min(pack.H,tall),feet=hangs?pack.hang.feet:pack.feet,x0=Math.max(0,Math.min(pack.W-w,Math.round(feet.x-w/2))),y0=hangs?feet.y:Math.max(0,feet.y+
 2-hi),out=[];if(whole2){let[x1,y1]=[x0+w,y0+hi];px.forEach((on,i)=>{if(!on)return;let x=i%pack.W,y=Math.floor(i/pack.W);[x0,x1,y0,y1]=[Math.min(x0,x),Math.max(x1,x+1),Math.min(y0,y),
@@ -10803,17 +10842,17 @@ null,t("placesHelp")),h(Map2,{off:off2})),h("div",{className:"pxm-groups"},h(Gro
 Extra&&h(Extra,{Group,off:off2}),h(Group,{id:"own",title:t("sOwn"),sum:own2?String(own2):t("sumOwn")},h(Own,{off:off2})),h(Group,{id:"move",title:t("sPlace"),sum:t("sumMove",{much:t(
 `wander_${v.wander}`).toLowerCase()})},pick("wander",t("wander")),pick("side",t("side"),void 0,t("sideHelp")),h(Field,{label:t("forget"),help:t("forgetHelp")},h("button",{type:"but\
 ton",onClick:()=>s.goHome()},t("forgetDo")))),h(Group,{id:"does",title:t("sLook"),sum:t("sumLook",{often:t(`surprises_${v.surprises}`).toLowerCase()})},pick("surprises",t("surprise\
-sOften")),slide("things",t("things"),MAX_THINGS,t("thingsHelp")),pick("tidy",t("tidy"),minutesOr),slide("helpers",t("helpers"),MAX_HELPERS),pick("sleep",t("sleep"),minutesOr),tick(
-"bubbles",t("bubbles")),tick("eyes",t("eyes")),tick("through",t("through"),t("throughHelp")),tick("shake",t("shake"),t("shakeHelp")),s.rival?.here&&h(Switch,{label:t("rival"),help:t(
-"rivalHelp"),off:off2,on:s.rival.on,set:x=>s.rival.turn(x)})),h(Group,{id:"calm",title:t("sQuiet"),sum:t("sumQuiet",{quiet:t(`quiet_${v.quiet}`).toLowerCase(),sound:v.sound&&v.volume?
-v.volume:t("quiet_off").toLowerCase()})},h(Field,{label:t("sound"),help:t("soundHelp")},h(Level,{off:off2}),h("output",null,v.sound?v.volume:0)),pick("quiet",t("quiet")),tick("quie\
-tTyping",t("quietTyping")),h(Field,{label:t("quietHours"),help:t("quietHoursHelp"),tall:!0},h("div",{className:"pxm-row"},["quietFrom","quietTo"].map(k=>h("label",{key:k,className:"\
-pxm-time"},t(k==="quietFrom"?"from":"to"),h("input",{type:"time",disabled:off2,"aria-label":`${t("quietHours")}: ${t(k==="quietFrom"?"from":"to")}`,value:v[k],onChange:e2=>s.set({[k]:e2.
-target.value})})))))),h(Group,{id:"game",title:t("sGame"),sum:t(v.unlocked?"sumOpen":"sumEarn")},tick("season",t("season")),tick("snacks",t("earn")),tick("hunger",t("hunger")),tick(
-"unlocked",t("unlocked"),t("unlockedHelp"))),h(Group,{id:"panel",title:t("sPanel"),sum:t(`panel_${v.panel}`)},pick("panel",t("panel"),void 0,t("panelHelp")),h(Field,{label:t("reset"),
-help:t("resetHelp")},h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},t("resetDo"))),h(Again,{off:off2})),h(Group,{id:"credits",title:t("sCredits")},...s.packs.map(p=>(p.
-basedOn||p.inspiredBy)&&h("p",{key:p.id},[p.basedOn&&t("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&t("inspiredBy",{name:p.name,what:p.inspiredBy})].filter(Boolean).join(" "))),
-h("p",null,t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},t("creditsAll"))))))}}var DOT=3,GROUND2=12,UNIT=2,LAND={winter:{far:"#a5d0e4",near:"#7fb8a4",tree:"#3f7f63",cap:"#ffffff",top:"#ffffff",low:"#dcebf5",dots:"#c5dcec"},spring:{far:"#a9d6cf",near:"#86c48a",
+sOften")),slide("things",t("things"),MAX_THINGS,t("thingsHelp")),pick("tidy",t("tidy"),minutesOr),!kit2.alone&&slide("helpers",t("helpers"),MAX_HELPERS),pick("sleep",t("sleep"),minutesOr),
+tick("bubbles",t("bubbles")),tick("eyes",t("eyes")),tick("through",t("through"),t("throughHelp")),tick("shake",t("shake"),t("shakeHelp")),s.rival?.here&&h(Switch,{label:t("rival"),
+help:t("rivalHelp"),off:off2,on:s.rival.on,set:x=>s.rival.turn(x)})),h(Group,{id:"calm",title:t("sQuiet"),sum:t("sumQuiet",{quiet:t(`quiet_${v.quiet}`).toLowerCase(),sound:v.sound&&
+v.volume?v.volume:t("quiet_off").toLowerCase()})},h(Field,{label:t("sound"),help:t("soundHelp")},h(Level,{off:off2}),h("output",null,v.sound?v.volume:0)),pick("quiet",t("quiet")),!kit2.
+alone&&tick("quietTyping",t("quietTyping")),h(Field,{label:t("quietHours"),help:t("quietHoursHelp"),tall:!0},h("div",{className:"pxm-row"},["quietFrom","quietTo"].map(k=>h("label",
+{key:k,className:"pxm-time"},t(k==="quietFrom"?"from":"to"),h("input",{type:"time",disabled:off2,"aria-label":`${t("quietHours")}: ${t(k==="quietFrom"?"from":"to")}`,value:v[k],onChange:e2=>s.
+set({[k]:e2.target.value})})))))),h(Group,{id:"game",title:t("sGame"),sum:t(v.unlocked?"sumOpen":"sumEarn")},tick("season",t("season")),tick("snacks",t("earn")),tick("hunger",t("hu\
+nger")),tick("unlocked",t("unlocked"),t("unlockedHelp"))),h(Group,{id:"panel",title:t("sPanel"),sum:!kit2.alone&&t(`panel_${v.panel}`)},!kit2.alone&&pick("panel",t("panel"),void 0,
+t("panelHelp")),h(Field,{label:t("reset"),help:t("resetHelp")},h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},t("resetDo"))),h(Again,{off:off2})),h(Group,{id:"credi\
+ts",title:t("sCredits")},...s.packs.map(p=>(p.basedOn||p.inspiredBy)&&h("p",{key:p.id},[p.basedOn&&t("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&t("inspiredBy",{name:p.name,
+what:p.inspiredBy})].filter(Boolean).join(" "))),h("p",null,t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},t("creditsAll"))))))}}var DOT=3,GROUND2=12,UNIT=2,LAND={winter:{far:"#a5d0e4",near:"#7fb8a4",tree:"#3f7f63",cap:"#ffffff",top:"#ffffff",low:"#dcebf5",dots:"#c5dcec"},spring:{far:"#a9d6cf",near:"#86c48a",
 tree:"#4d9a5c",cap:"#f6b9cf",top:"#a4d67a",low:"#8cc466",dots:"#fdf0f5"},summer:{far:"#9fd0c9",near:"#6fb36f",tree:"#3c8a4c",cap:"#5aa85c",top:"#93cb62",low:"#7bb851",dots:"#ffe27a"},
 autumn:{far:"#d9c3a8",near:"#c99a5e",tree:"#b4602f",cap:"#e08a3a",top:"#d8b36a",low:"#c79c54",dots:"#b4602f"}},NIGHT={winter:{far:"#2e2856",near:"#251f47",tree:"#173336",cap:"#e4e8\
 ff",top:"#c9d0f2",low:"#aab3df",dots:"#e4e8ff"},spring:{far:"#2e2856",near:"#24303f",tree:"#1d4038",cap:"#8d6a94",top:"#3f6a4c",low:"#345a42",dots:"#b9a3cc"},summer:{far:"#2e2856",
@@ -10907,10 +10946,10 @@ min:0,max:MAX_VOLUME,value:sound?volume:0,onPointerDown:()=>before.current=volum
 s.set(n?{sound:!0,volume:n}:{sound:!1,volume:before.current})}})};function Loud(){let s=useStore(),{sound,volume}=s.settings;return h("span",{className:"pxm-sound"},h("button",{type:"\
 button",className:"pxm-key",disabled:!s.writable,"aria-pressed":sound,"aria-label":t("sSound"),title:t(sound?"soundOff":"soundOn"),onClick:()=>s.set({sound:!sound,volume:volume||5})},
 h("svg",{viewBox:"0 0 14 11",width:21,height:16.5,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:speaker(sound)}))),h("span",{className:"pxm-level"},
-h("span",null,h(Level,{off:!s.writable}))))}let kit2={React,h,t,useStore,cue,act,trying,groups,picked,invite,Level};Object.assign(kit2,createPieces(kit2)),kit2.Extra=more?.(kit2).Extra;
-let{Portrait,Coins,Bar,Offer,Buy}=kit2,Stage=createStage(kit2);function Faces({sel,setSel,off:off2,first}){let s=useStore();return h("div",{className:"pxm-grid",role:"group","aria-\
-label":t("sWho")},s.packs.map(p=>{let met=s.met.includes(p.id),here=s.settings.pets.includes(p.id);return h("button",{key:p.id,type:"button",className:`pxm-item${met||first?"":" px\
-m-shop"}`,disabled:off2,"aria-pressed":met?here:sel===p.id,onClick:()=>{let out=met?here:sel===p.id&&!first;met?s.set({pets:here?s.settings.pets.filter(x=>x!==p.id):[...s.settings.
+h("span",null,h(Level,{off:!s.writable}))))}let kit2={React,h,t,useStore,cue,act,trying,groups,picked,invite,Level};Object.assign(kit2,createPieces(kit2)),Object.assign(kit2,more?.(
+kit2));let{Portrait,Coins,Bar,Offer,Buy}=kit2,Stage=createStage(kit2);function Faces({sel,setSel,off:off2,first}){let s=useStore();return h("div",{className:"pxm-grid",role:"group",
+"aria-label":t("sWho")},s.packs.map(p=>{let met=s.met.includes(p.id),here=s.settings.pets.includes(p.id);return h("button",{key:p.id,type:"button",className:`pxm-item${met||first?"":
+" pxm-shop"}`,disabled:off2,"aria-pressed":met?here:sel===p.id,onClick:()=>{let out=met?here:sel===p.id&&!first;met?s.set({pets:here?s.settings.pets.filter(x=>x!==p.id):[...s.settings.
 pets,p.id]}):setSel(out?null:p.id),out||s.hello(p.id)}},h(Portrait,{pack:p,wear:met?s.wears(p):p.wear[0].id,colour:met?coloured(p,s.save.pets[p.id],s.settings):p.colours[0]?.id,pad:14,
 size:72,k:p.body.w>60||p.body.h>60?void 0:1}),h("span",null,s.nameOf(p.id)),!met&&s.roomPrice>0&&h(Coins,{n:s.roomPrice}),!met&&!first&&s.roomPrice===0&&h("em",null,t("free")))}))}
 kit2.Arrivals=function({off:off2}){let s=useStore(),[sel,setSel]=React.useState(null),p=s.pack(sel),open3=p&&!s.met.includes(sel),price=s.roomPrice;return h("div",{className:"pxm-a\
