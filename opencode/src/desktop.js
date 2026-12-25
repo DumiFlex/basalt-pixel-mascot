@@ -46,6 +46,13 @@ module.exports = plugin.defineWindow(ctx => {
     held = null, // what the pointer has hold of
     dark = true;
 
+  /* With the tabs in the sidebar the app keeps the title bar it built, often before we were here, and doesn't look whether our
+     button changed since. It builds a new one when its height changes, so for a moment there is a line of one pixel under it */
+  const barAnew = () => {
+    const line = ctx.AddSlot({ id: 'line', at: 'window.top', render: () => ui.box({ w: 'full', h: 1 }) });
+    task.delay(0.2, () => line.Withdraw());
+  };
+
   const draw = () => {
     slots.news();
     drawnAt = Date.now();
@@ -117,7 +124,7 @@ module.exports = plugin.defineWindow(ctx => {
       shelf,
       ask: (...a) => asks.push(a),
       onChange: draw,
-      quick: { get: () => quick.Get() !== false, set: v => quick.Set(v) },
+      quick: { get: () => quick.Get() !== false, set: v => (quick.Set(v), barAnew()) },
       menu: tray,
     });
 
@@ -381,6 +388,8 @@ module.exports = plugin.defineWindow(ctx => {
       return (quick.Get() !== false && panel.button({ dark: view.dark })) || null;
     },
   });
+
+  task.delay(1, barAnew);
 
   /* ---- ways into the panel ---- */
   ctx.AddCommand({
