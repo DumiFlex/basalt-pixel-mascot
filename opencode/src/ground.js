@@ -84,3 +84,17 @@ export function createGround({ size, page }) {
     },
   };
 }
+
+/* How deep the ground is, in cells, from left to right: { x, y, w } each. That is the message box, the last lines of the
+   sidebar, and beside a box that isn't as wide as the screen the bottom of it. least: nobody fits on less */
+export function depths(page, box, foot, least) {
+  const end = foot ? foot.x : page.x + page.w,
+    low = page.y + page.h,
+    [a, b] = [box.x - page.x < least ? page.x : box.x, end - box.x - box.w < least ? end : box.x + box.w];
+  return [
+    { x: page.x, y: low, w: a - page.x },
+    { x: a, y: box.y, w: b - a },
+    { x: b, y: low, w: end - b },
+    ...(foot ? [{ x: end, y: foot.y, w: page.x + page.w - end }] : []),
+  ].filter(q => q.w > 0);
+}
