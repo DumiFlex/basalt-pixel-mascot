@@ -10,6 +10,7 @@ The mascots love films, games, old stories and memes, and it shows. Every drawin
 - Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek.
 - Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic.
 - Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI.
+- Nook is a fan-made mascot based on the OpenCode logo. Not affiliated with the OpenCode project.
 
 ## Tricks inspired by others
 
@@ -25,5 +26,6 @@ The mascots love films, games, old stories and memes, and it shows. Every drawin
 - **Moby**: Moby-Dick, Jonah, The Hitchhiker's Guide to the Galaxy, Free Willy, the Fail Whale, Nyan Cat, the 52-hertz whale, Tetris, Godzilla, Finding Nemo, Pixar's lamp, The Karate Kid, My Neighbour Totoro, Lady and the Tramp, Dune, Star Trek IV. "Big green smasher" is a nod to the Hulk, "Yellow submarine" to the Beatles.
 - **Brick**: the pyramids, The Mummy, Jenga, the clay tablet about the bad copper of Ea-nasir, the Terracotta Army, Toy Story, "Crab Rave" by Noisestorm, Cast Away, The Wizard of Oz, Pink Floyd's The Wall, Super Mario Bros., the Golem of Prague, Rodin's The Thinker, MC Hammer, Rubik's Cube, Portal, the anvils of old cartoons, the Golden Gate Bridge, "Project Vend" and its tungsten cubes. The costume "Shield captain" is a nod to Captain America.
 - **Nimbo**: Clippy, the blue screen, dial-up modems, CAPTCHAs, 2001: A Space Odyssey, Terminator 2, the flying cloud of Dragon Ball, Zeus, Benjamin Franklin's kite, Back to the Future, Twister, Mary Poppins, Snake, Van Gogh's The Starry Night. "Hero of lightning" is a nod to Shazam.
+- **Nook**: The Matrix, Vim and everybody who never got out of it, the sudo sandwich of xkcd, the fork bomb, Doctor Who's police box, the hut of Baba Yaga, The Three Little Pigs, Hitchcock's Rear Window, Whac-A-Mole, Punch and Judy, Magritte's The Son of Man and The Treachery of Images, the Droste effect, the jack-in-the-box, `rm -rf`, rubber duck debugging, "Can it run Doom?", Romeo and Juliet, The Chronicles of Narnia. The costume "Safe house" is a nod to Superman.
 
 Something of yours is in here and you would like it credited differently, or gone? Open an issue.

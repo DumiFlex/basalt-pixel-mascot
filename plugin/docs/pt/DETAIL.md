@@ -9,6 +9,7 @@ Pequenos mascotes de pixel que vivem na sua janela. Eles ficam na caixa de mensa
 - **Moby**, uma baleia pequena que engoliu quase tudo o que você perdeu
 - **Brick**, a nossa versão do Claude: um pequeno bloco de argila, sólido em todos os sentidos
 - **Nimbo**, a nossa versão do ChatGPT: uma nuvem com um rosto em uma tela, e um tempo que combina com o humor dele
+- **Nook**, a nossa versão do OpenCode: uma casinha com duas pernas, e quem mora nela
 
 Comece com um, acabe com todos de uma vez.
 
@@ -38,6 +39,6 @@ Funciona sozinho e ao lado do plug-in Claude Code Style.
 
 Ele lê o estado dos seus chats nesta janela (em andamento, esperando, pronto), não o que está escrito neles. As configurações e o progresso ficam no seu perfil do DSH e neste navegador. Não envia nada para lugar nenhum. Os mascotes que você adiciona ficam em `pixel-mascots`, na sua pasta do DSH, ou neste navegador.
 
-Cobble é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI.
+Cobble é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI. Nook é um mascote feito por fãs e baseado no logotipo do OpenCode. Sem ligação com o projeto OpenCode.
 
 Alguns truques do Gus são inspirados em Desktop Goose e Untitled Goose Game. Sem ligação com eles. Alguns truques do Moby são inspirados na baleia do Docker. Sem ligação com eles.

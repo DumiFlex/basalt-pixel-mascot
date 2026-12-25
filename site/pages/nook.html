@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Nook, a pixel mascot</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Nook is a fan-made pixel take on OpenCode: a small house on two legs, and somebody is home. Feed him, throw him, find his secrets, or browse every animation.">
+<link rel="icon" href="site/nook.svg?v=128"><meta property="og:title" content="Nook, a pixel mascot"><meta property="og:description" content="Nook is a fan-made pixel take on OpenCode: a small house on two legs, and somebody is home. Feed him, throw him, find his secrets, or browse every animation."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-nook.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/style.css?v=128"><link rel="stylesheet" href="site/friend.css?v=128"></head>
+<body class="friend" data-mascot="nook">
+<nav class="who" aria-label="Mascots"><div class="in"><a href="./"><img src="site/cobble.svg?v=128" alt="" width="32" height="32">Cobble</a><a href="rollo.html"><img src="site/rollo.svg?v=128" alt="" width="32" height="32">Rollo</a><a href="bruno.html"><img src="site/bruno.svg?v=128" alt="" width="32" height="32">Bruno</a><a href="gus.html"><img src="site/gus.svg?v=128" alt="" width="32" height="32">Gus</a><a href="moby.html"><img src="site/moby.svg?v=128" alt="" width="32" height="32">Moby</a><a href="brick.html"><img src="site/brick.svg?v=128" alt="" width="32" height="32">Brick</a><a href="nimbo.html"><img src="site/nimbo.svg?v=128" alt="" width="32" height="32">Nimbo</a><a href="nook.html" aria-current="page"><img src="site/nook.svg?v=128" alt="" width="32" height="32">Nook</a><a class="more" href="together.html"><img src="site/logo.png?v=128" alt="" width="32" height="32">Everybody</a><a href="make.html"><img src="site/morel.svg?v=128" alt="" width="32" height="32">Your own</a></div></nav>
+<header><div class="in"><div><h1>Nook</h1><p>Our take on OpenCode: a small house on two legs, and somebody is home. Ring at his door, throw him (the house can take it), or watch what he fetches from inside. What he brings you can be clicked.</p></div><nav class="jump" aria-label="On this page"><a href="#all">Animations</a><a href="#emojis">Emojis</a><a href="#use">Use it</a></nav></div></header>
+<main>
+<div class="stage" id="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="msgs" aria-live="polite"></div>
+<form class="box" id="box"><input id="txt" aria-label="Message" placeholder="Send a message and watch" autocomplete="off" maxlength="200"><button>Send</button></form><div id="layer"></div></div>
+<div class="in deck" id="deck">
+<div id="play"><div id="do"></div><fieldset id="food"><legend>Feed him</legend></fieldset><p class="note">The replies are pretend: no model is running here. Leave him alone and he finds something to do.</p></div>
+<div id="wear"></div>
+<ul class="finds" id="hints"></ul>
+<ul class="finds" id="badges"></ul></div>
+<section class="band alt" id="all"><div class="in"><h2>Every animation</h2><p>All <span id="count"></span> of them. Click one to play it on the stage, or take it as a GIF. For Discord take the one called Emoji: it stays close on the mascot, so it looks big in a chat.</p><div id="rows"></div></div></section>
+<section class="band" id="emojis"><div class="in"><h2>Emojis</h2><p>Nook pulling the faces everybody knows. Click one to download it. On Discord they go in Server Settings &gt; Emoji.</p><div id="faces"></div></div></section>
+<section class="band alt" id="use"><div class="in two"><div><h2>Use it</h2><p>One file with the player and every mascot, <a href="dist/pixel-mascots.mjs" download>pixel-mascots.mjs</a>, no images and no libraries. They stand on whatever you give them, react to what your page is doing, and hold still for people who turn animations off. There is <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/player/README.md">a guide</a>.</p><p class="get">In DeepSeek Harness they live in your window and follow your chats. Open <b>Plugins &gt; Add plugin</b>, enter <code>dsh-pixel-mascots</code> and reload, or run:</p><pre class="cmd">dsh plugin --profile web add dsh-pixel-mascots</pre><p class="get">New versions show up on the same page. <a href="https://www.npmjs.com/package/dsh-pixel-mascots">See it on npm</a>.</p></div>
+<div><pre id="code">import { createMascots, packs, css } from './pixel-mascots.mjs';
+
+document.head.append(Object.assign(
+  document.createElement('style'), { textContent: css }));
+
+const mascots = createMascots({
+  packs,
+  defaults: { pets: ['nook'] },
+  places: [
+    {
+      id: 'bar',
+      elements: () => document.querySelectorAll('.bar'),
+    },
+  ],
+});
+mascots.mount(document.getElementById('layer'));
+mascots.world.onState({
+  state: 'thinking',
+  helpers: [],
+  waiting: null,
+});</pre><button class="main" id="copy">Copy</button></div></div></section>
+</main>
+<footer><div class="in"><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>, as company for <a href="rollo.html">Rollo</a> and <a href="./">Cobble</a>. Nook is a fan-made mascot based on the OpenCode logo. Not affiliated with the OpenCode project. <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md">All credits</a></p></div></footer>
+<script src="site/surprise.js?v=128"></script><script type="module" src="site/friend.js?v=128"></script></body></html>

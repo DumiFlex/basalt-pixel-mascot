@@ -245,6 +245,53 @@ const nimbo = p => {
   p.box('#cdbfd8', lx, my - 19, 43, 1);
   for (const [i, c] of ['#f4efe6', '#e88a8a', '#8fd0c8', '#f4d58a'].entries()) p.box(c, lx + 4 + i * 10, my - 18, 6, 6 + (i % 2) * 3);
 };
+/* early in the morning, in the street he comes from. There is a gap in it, exactly as wide as he is */
+const nook = p => {
+  sky(p, ['#24405a', '#346274', '#4f8c88', '#90b893', '#ecd9a0']);
+  stars(p, '#5a8593', '#fdf6dc');
+  disc(p, '#fff1bd', p.w * 0.72, p.base * 0.36, 11);
+  tops(p, '#4b7f78', 0.6, 22, 5, 14);
+  tops(p, '#3a6766', 0.71, 14, 33, 8);
+  const g = Math.round(p.base * 0.86),
+    walls = ['#c9b79a', '#a9685c', '#7f93a0', '#d3a062', '#8d7b98'];
+  /* a front with a gable, a door and two windows; one or the other is up already */
+  const house = (x, w, h, c, i) => {
+    p.box(c, x, g - h, w, h);
+    for (let j = 0; j < w / 2 + 2; j += 2) p.box('#4a3b45', x - 2 + j, g - h - j / 1.4, w + 4 - 2 * j, 2);
+    p.box('#4a3b45', x - 2, g - h, w + 4, 2);
+    for (const a of [4, w - 9]) p.box(hash(i * 7 + a) > 0.45 ? '#ffd98a' : '#3c4a57', x + a, g - h + 6, 5, 6);
+    p.box('#4a3b45', x + Math.round(w / 2) - 3, g - 11, 6, 11);
+    p.box('#ffd98a', x + Math.round(w / 2) + 1, g - 6, 1, 1);
+  };
+  for (let x = -6, i = 0; x < p.w; i++) {
+    const w = 24 + Math.round(hash(i + 4) * 8),
+      gone = x < p.w * 0.2 && x + w + 4 >= p.w * 0.2;
+    if (!gone) house(x, w, 22 + Math.round(hash(i + 60) * 10), walls[i % 5], i);
+    else {
+      /* what he left behind: bare ground and a note */
+      p.box('#5c5a4c', x, g - 1, w, 1);
+      p.box('#6e5238', x + 11, g - 14, 2, 14);
+      p.box('#f3ead2', x + 4, g - 20, 16, 8);
+      p.box('#6e5238', x + 6, g - 18, 5, 1);
+      p.box('#6e5238', x + 12, g - 18, 6, 1);
+      p.box('#6e5238', x + 6, g - 16, 9, 1);
+    }
+    x += w + 4;
+  }
+  /* the pavement, a lamp and somebody's letter box */
+  p.box('#8f9a86', 0, g, p.w, p.h);
+  p.box('#c3c9ad', 0, g, p.w, 1);
+  for (let x = 0; x < p.w; x += 16) p.box('#7b8675', x, g + 1, 1, p.base - g);
+  const lx = Math.round(p.w * 0.88),
+    bx = Math.round(p.w * 0.1);
+  p.box('#2b333b', lx, g - 36, 2, 38);
+  p.box('#2b333b', lx - 3, g - 42, 8, 7);
+  p.box('#ffe9a8', lx - 2, g - 41, 6, 5);
+  p.box('#4a3b45', bx + 3, g - 6, 2, 8);
+  p.box('#d5343f', bx, g - 13, 9, 7);
+  p.box('#ff7a78', bx, g - 13, 9, 1);
+  p.box('#5b1a22', bx + 2, g - 10, 5, 1);
+};
 /* a hill above the town, on an evening in winter: room for everybody */
 const everybody = p => {
   sky(p, ['#141430', '#20204a', '#35305f', '#584374', '#8a5f7f']);
@@ -366,6 +413,18 @@ export const FRIENDS = {
       'Uploaded. It is up here with me now.',
       'It works. I turned it off and on again, and then it was scared of me.',
       'All clear. Fifteen degrees, and no errors from the west.',
+    ],
+  },
+  nook: {
+    scene: nook,
+    hello: 'Hello. Come in, if you fit.',
+    helpers: 'Asking the neighbours',
+    answers: [
+      'Done. It was in the cellar the whole time.',
+      'I had it here somewhere. Yes. Here.',
+      'Finished. I moved one wall, you will not notice.',
+      'It works. Please wipe your feet before you try it.',
+      'Solved. The door is open, so you can look for yourself.',
     ],
   },
 };

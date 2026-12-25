@@ -104,7 +104,54 @@ const SURPRISES = (() => {
     box(9, 22, 48, 16, INK); box(8, 23, 50, 14, INK); box(9, 23, 48, 14, '#cfc6b8'); box(9, 23, 48, 1, '#f0e8da'); box(9, 35, 48, 2, '#a1978a'); box(50, 26, 4, 2, '#8a8074'); box(50, 32, 2, 2, p.f % 10 < 5 || p.up ? '#5de08a' : '#3a8a5a'); box(12, 26, 1, 8, '#a1978a'); box(14, 26, 1, 8, '#a1978a');
     box(6, 38, 54, 3, INK); box(7, 39, 52, 1, '#a1978a');
   };
-  const draw = { cobble, rollo, bruno, gus, moby, brick, nimbo };
+  /* Nook: his window, with the blinds down. They go up when you come close, and a click is the doorbell: out comes the post */
+  const nook = p => {
+    const { w, h, box } = p,
+      ring = p.pop >= 0 && p.pop < 8 ? (p.pop % 2 ? 1 : -1) : 0,
+      x = 12 + ring,
+      slat = p.wig > 0 ? 0.25 : 0,
+      open = Math.max(p.up, slat),
+      low = Math.round(21 * (1 - open));
+    box(x + 1, 0, 42, 32, INK);
+    box(x, 1, 44, 31, INK);
+    box(x + 1, 1, 34, 31, '#f3efe9');
+    box(x + 35, 1, 8, 31, '#8f8a86');
+    box(x + 1, 1, 42, 2, '#c9c4bd');
+    box(x + 7, 5, 22, 25, INK);
+    box(x + 8, 6, 20, 23, '#1f1d26');
+    const y = p.up > 0.5 ? 10 : 12;
+    box(x + 10, y, 16, 30 - y, INK);
+    box(x + 11, y + 1, 14, 28 - y, '#5b5a62');
+    box(x + 11, y + 1, 14, 1, '#7d7c86');
+    for (const a of [x + 12, x + 19]) {
+      box(a, y + 5, 5, p.wig > 7 ? 1 : 6, '#ffffff');
+      if (p.wig <= 7) box(a + 1 + p.look, y + 7, 2, 4, INK);
+    }
+    if (p.pop >= 0) box(x + 16, y + 14, 4, 3, INK);
+    for (let i = 0; i < low; i++) box(x + 8, 6 + i, 20, 1, i % 3 === 2 ? '#a8842f' : '#f2c46d');
+    if (low < 21) box(x + 8, 6 + low, 20, 1, INK);
+    box(x + 5, 28, 26, 3, INK);
+    box(x + 6, 28, 24, 2, '#c9c4bd');
+    if (p.up > 0.5)
+      for (const a of [x + 8, x + 23]) {
+        box(a, 26, 6, 4, INK);
+        box(a + 1, 27, 4, 2, '#7d7c86');
+      }
+    if (p.pop >= 0)
+      for (let i = 0; i < 5; i++) {
+        const a = x + 18 + (i - 2) * p.pop * 2.4,
+          b = 16 - Math.sin((p.pop + 2) / 5) * 12 + (i % 2) * 5 + p.pop * p.pop * 0.15;
+        box(a - 1, b - 1, 8, 6, INK);
+        box(a, b, 6, 4, '#fffdf5');
+        box(a + 2, b + 1, 2, 1, '#d62f3f');
+      }
+    box(8, 31, 50, 3, INK);
+    box(3, 34, w - 6, 8, INK);
+    box(4, 35, w - 8, 6, '#9a6b3f');
+    box(4, 35, w - 8, 1, '#c9965e');
+    for (let i = 6; i < w - 5; i += 4) box(i, 37, 2, 2, '#7a5230');
+  };
+  const draw = { cobble, rollo, bruno, gus, moby, brick, nimbo, nook };
   return { draw };
 })();
 /* press: what a click does. still: no movement for people who asked for none. who: whose page this is */

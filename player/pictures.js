@@ -111,6 +111,31 @@ export const PICS = {
    in the hand, at the mouth, or on the ground in front of it. They look to the right */
 const pair = (at, a, b = a) => ({ at, shots: [picture(...a), picture(...b)] });
 export const PLAYED = {
+  accordion: pair(
+    'hand',
+    [
+      '.kkkkkkkkkkkkkk..',
+      '.kwRkbBbBbkRRyk..',
+      '.kbRkbBbBbkRRRk..',
+      '.kwRkbBbBbkRRyk..',
+      '.kbRkbBbBbkRRRk..',
+      '.kwRkbBbBbkRRyk..',
+      '.kbRkbBbBbkRRRk..',
+      '.kwRkbBbBbkRRyk..',
+      '.kkkkkkkkkkkkkk..',
+    ],
+    [
+      'kkkkkkkkkkkkkkkk.',
+      'kwRkbBbBbBbkRRyk.',
+      'kbRkbBbBbBbkRRRk.',
+      'kwRkbBbBbBbkRRyk.',
+      'kbRkbBbBbBbkRRRk.',
+      'kwRkbBbBbBbkRRyk.',
+      'kbRkbBbBbBbkRRRk.',
+      'kwRkbBbBbBbkRRyk.',
+      'kkkkkkkkkkkkkkkk.',
+    ],
+  ),
   guitar: pair('hand', [
     '...............kk',
     '..............kOk',

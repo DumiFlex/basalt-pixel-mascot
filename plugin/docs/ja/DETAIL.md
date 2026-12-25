@@ -9,6 +9,7 @@
 - **Moby**、なくしたもののほとんどを飲み込んだ小さなクジラ
 - **Brick**、私たちが考えた Claude。小さな粘土のブロックで、あらゆる意味で頑丈
 - **Nimbo**、私たちが考えた ChatGPT。画面に顔が映る雲で、気分がそのまま天気になります
+- **Nook**、私たちが考えた OpenCode。2本足の小さな家と、そこに住む誰か
 
 1体から始めて、最後は全員そろいます。
 
@@ -38,6 +39,6 @@ Gus、Moby、Brick、Nimbo はメッセージやサイドバーのカードま�
 
 このウィンドウのチャットの状態（実行中、待機中、完了）を読みます。書かれている内容は読みません。設定と進みぐあいは、DSH のプロファイルとこのブラウザーに保存されます。どこにも何も送りません。追加したマスコットは、DSH のホームフォルダーの `pixel-mascots` か、このブラウザーに保存されます。
 
-Cobble は [Basalt](https://github.com/jesdga95/basalt) のマスコットをもとにしたファンメイドのマスコットです。Basalt プロジェクトとは関係ありません。Moby は DeepSeek のクジラをもとにしたファンメイドのマスコットです。DeepSeek とは関係ありません。Brick は Claude と、Claude Code のマスコット Clawd をもとにしたファンメイドのマスコットです。Anthropic とは関係ありません。Nimbo は ChatGPT と、Codex アプリの相棒をもとにしたファンメイドのマスコットです。OpenAI とは関係ありません。
+Cobble は [Basalt](https://github.com/jesdga95/basalt) のマスコットをもとにしたファンメイドのマスコットです。Basalt プロジェクトとは関係ありません。Moby は DeepSeek のクジラをもとにしたファンメイドのマスコットです。DeepSeek とは関係ありません。Brick は Claude と、Claude Code のマスコット Clawd をもとにしたファンメイドのマスコットです。Anthropic とは関係ありません。Nimbo は ChatGPT と、Codex アプリの相棒をもとにしたファンメイドのマスコットです。OpenAI とは関係ありません。Nook は OpenCode のロゴをもとにしたファンメイドのマスコットです。OpenCode プロジェクトとは関係ありません。
 
 Gus のいたずらの一部は Desktop Goose と Untitled Goose Game から着想を得ています。どちらとも関係ありません。Moby の芸の一部は Docker のクジラから着想を得ています。Docker とは関係ありません。

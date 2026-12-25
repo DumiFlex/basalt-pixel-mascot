@@ -16,7 +16,7 @@ const QUIET = [
   'egg-freeze',
   'sing',
   ...['walk', 'carry', 'pace', 'hang-walk'], // no footsteps, see below
-  ...['mic', 'guitar', 'marimba', 'trumpet', 'tuba', 'drums', 'keys'].map(i => `${i}-wait`),
+  ...['mic', 'guitar', 'marimba', 'trumpet', 'tuba', 'drums', 'keys', 'squeeze'].map(i => `${i}-wait`),
 ];
 
 const tunes = tunesOf(KIT);
@@ -60,6 +60,14 @@ for (const p of packs)
   test(`${p.id} sounds right`, () => {
     const { hello, little, cues, soft, make } = p.sounds,
       used = new Set([hello, little]);
+    for (const e of Object.values(p.sounds.ends || {}))
+      for (const name of Object.values({
+        ...e.first,
+        ...Object.fromEntries(Object.entries(e.last || {}).map(([k, v]) => [`-${k}`, v])),
+      })) {
+        assert.ok(recipe(p, name), `no sound called ${name}`);
+        used.add(name);
+      }
     assert.ok(recipe(p, little), 'the little ones have no voice');
     for (const [name, fn] of Object.entries(make)) sane(name, fn(KIT));
     for (const [id, at] of [...Object.entries(cues), ...Object.entries(soft)]) {

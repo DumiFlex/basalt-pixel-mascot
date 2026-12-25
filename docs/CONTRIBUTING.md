@@ -17,6 +17,8 @@ Nobody pushes to either of them, and neither is ever deleted.
 
 If `dev` moved on and the pull request has conflicts, run `npm run sync`. It merges `dev`, builds the built files again and leaves only real conflicts to you.
 
+A new mascot, or a new animation for an old one, follows [the standard for our mascots](MASCOTS.md).
+
 The panel is the same in every place the mascots live. [panel.md](panel.md) says what is where.
 
 Leave the version in `plugin/package.json` and the `?v=` numbers in the pages alone, they are raised for a release. To see the pages, run `npm start`. They are in `site/pages/`, and their addresses have no folder: `site/pages/rollo.html` is `/rollo.html`. `dev` has no website of its own.
@@ -32,7 +34,7 @@ The DeepSeek Harness plugin speaks every language DSH offers: `en`, `zh`, `ja`, 
 | Name, description and text on DSH's Plugins page | `plugin/locale/<language>.json`, `plugin/docs/DETAIL.md` and `plugin/docs/<language>/DETAIL.md`                                       |
 | READMEs and guides                               | `docs/<language>/README.md`, `docs/<language>/guides/` and `plugin/docs/<language>/README.md`                                         |
 
-A mascot says something with `say()`, which looks it up. Mascots people add keep their own words. The names of the seven, words drawn into a picture, messages for people who make a mascot file, the changelog and this page stay English, and so do the website, the desktop app and OpenCode for now.
+A mascot says something with `say()`, which looks it up. Mascots people add keep their own words. The names of the eight, words drawn into a picture, messages for people who make a mascot file, the changelog and this page stay English, and so do the website, the desktop app and OpenCode for now.
 
 ## A release
 

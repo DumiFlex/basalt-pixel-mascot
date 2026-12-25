@@ -33,10 +33,10 @@ const WORDS = [
 /* Parts are given out from the top, one each, and whoever is first in a list gets it. One alone sings the tune, two sing it
    in two voices, and so on. */
 const FIRST = {
-  melody: ['gus', 'rollo', 'brick', 'nimbo', 'bruno', 'cobble', 'moby'],
-  alto: ['brick', 'rollo', 'nimbo', 'cobble', 'bruno', 'moby', 'gus'],
+  melody: ['gus', 'rollo', 'brick', 'nimbo', 'nook', 'bruno', 'cobble', 'moby'],
+  alto: ['brick', 'nook', 'rollo', 'nimbo', 'cobble', 'bruno', 'moby', 'gus'],
   bass: ['moby', 'bruno', 'cobble'],
-  tenor: ['bruno', 'cobble', 'brick', 'moby'],
+  tenor: ['bruno', 'nook', 'cobble', 'brick', 'moby'],
   bells: ['nimbo', 'rollo', 'brick'],
   high: ['rollo', 'nimbo', 'brick', 'gus'],
   drone: ['cobble', 'moby', 'bruno'],
