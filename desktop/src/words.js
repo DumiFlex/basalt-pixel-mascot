@@ -4,6 +4,7 @@ export const WORDS = {
   snackNew: 'They will find these too',
   earn: 'Find snacks',
   soundHelp: 'Like an old handheld. All the way down is off, and there are none in quiet mode or in full screen.',
+  away: 'Nobody is out, and nothing runs. You get back here with the icon beside the clock.',
   hush: 'Quiet for now, they only peek over the edge',
   place_floor: 'On the taskbar',
   place_windows: 'On top of your windows',

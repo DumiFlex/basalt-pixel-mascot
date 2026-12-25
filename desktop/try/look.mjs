@@ -102,7 +102,7 @@ try {
     await panel('outfits');
     await page.run(() => pixelMascots.store.show('cobble', 'settings'));
     await wait(500);
-    await page.run(() => document.querySelector('.pxm-top button:last-child').click());
+    await page.run(() => document.querySelector('.pxm-top button:nth-child(3)').click());
     await wait(300);
     const mid = await page.run(() => {
       const r = document.querySelector('.pxm-body').getBoundingClientRect();

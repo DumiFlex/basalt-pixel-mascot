@@ -9,6 +9,8 @@
 import { say as t } from '../../plugin/src/words.js';
 import { AT_ONCE, nameOf } from './shelf.js';
 
+const AWAY = 'Nobody is out, and nothing runs. /mascots brings you back here.';
+
 const PAD = 16,
   STAGE = 184, // how high the stage is, in px
   ROOM = 1420, // so wide is the window beside the panel when it covers nothing of the message box, and then it stays when they act
@@ -30,7 +32,7 @@ const NAMES = {
   yours: 'Your own',
 };
 /* the same groups in the same order as everywhere (docs/panel.md) */
-const GROUPS = ['who', 'where', 'does', 'sound', 'snacks', 'app'];
+const GROUPS = ['who', 'where', 'does', 'sound', 'progress', 'app'];
 const PLACES = [
   ['box', 'Message box'],
   ['beside', 'Beside the message box'],
@@ -459,7 +461,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
           ].filter(Boolean),
         ),
       ),
-      ...(menu.others.length
+      ...(menu.others.length && menu.settings.on
         ? [
             press('more', '+', () => look({ tab: 'settings', group: 'who', page: 0 }), {
               w: 34,
@@ -858,7 +860,9 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
             () => {
               if (!free(x)) ask('choose', id);
               else if (!here) set('pets', [...v.pets, id]);
-              else if (menu.pets.length > 1)
+              else if (menu.pets.length < 2)
+                set('on', false); // the last one out switches the light off
+              else
                 set(
                   'pets',
                   v.pets.filter(y => y !== id),
@@ -921,8 +925,14 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
         ),
       ]);
     };
+    if (!v.on) return [tick('on', t('on'), AWAY)];
     const groups = {
-      who: () => [field('who', t('sWho'), t('whoHelp'), everybody()), field('size', t('size'), '', sizes())],
+      who: () => [
+        tick('on', t('on'), t('onHelp')),
+        field('who', t('sWho'), t('whoHelp'), everybody()),
+        field('size', t('size'), '', sizes()),
+        tick('season', t('season')),
+      ],
       where: () => [
         field(
           'places',
@@ -947,16 +957,16 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
         slide('things', t('things'), t('thingsHelp')),
         choice('tidy', t('tidy'), minutes),
         choice('sleep', t('sleep'), minutes),
+        tick('hunger', t('hunger')),
         tick('bubbles', t('bubbles')),
         tick('eyes', t('eyes')),
         slide('helpers', t('helpers')),
       ],
       sound: () => [loudness(), choice('quiet', t('quiet'))],
-      snacks: () => [
-        tick('season', t('season')),
-        tick('snacks', t('earn')),
-        tick('hunger', t('hunger')),
+      progress: () => [
         tick('unlocked', t('unlocked'), t('unlockedHelp')),
+        tick('snacks', t('earn')),
+        field('again', t('sAgain'), t('againHelp'), again()),
       ],
       app: () => [
         beside(
@@ -975,7 +985,6 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
           t('resetHelp'),
           press('reset', t('resetDo'), () => ask('reset')),
         ),
-        field('again', t('sAgain'), t('againHelp'), again()),
         ...(about
           ? [
               field(
@@ -1099,6 +1108,11 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
       dark = at.dark;
       const q = menu?.pets.find(x => x.foods);
       if (!q) return null;
+      if (!menu.settings.on)
+        return ui.row({ key: 'mascots away', w: 'full', align: 'center', gap: 6, px: 8, py: 10 }, [
+          say('All of them are away', { grow: 1, noWrap: true }),
+          press('back', t('on'), () => ask('set', { on: true }), { h: 28, px: 10, fill: 'surface-2' }),
+        ]);
       ready();
       const has = q.foods.filter(f => !f.price && f.left),
         best = [...has].sort((a, b) => b.left - a.left).slice(0, 4),
@@ -1157,8 +1171,15 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
       across = Math.max(340, Math.min(440, Math.round(at.window.w * 0.017) * 20)); // about a third of the window, in steps of 20
       p = menu ? menu.pets.find(x => x.id === see.pet) || menu.pets[0] || null : null;
       ready();
-      const trying = tryingOf(),
-        body = !menu ? [dim('One moment')] : !p ? first() : p.foods ? { care, looks, finds, settings }[see.tab]() : [];
+      const off = menu && !menu.settings.on,
+        trying = off ? null : tryingOf(),
+        body = !menu
+          ? [dim('One moment')]
+          : !p
+            ? first()
+            : p.foods
+              ? { care, looks, finds, settings }[off ? 'settings' : see.tab]()
+              : [];
       const card = ui.col(
         {
           role: 'dialog',
@@ -1176,8 +1197,8 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
         [
           stage(),
           ...(p ? [who()] : []),
-          ...(p ? [tabs()] : []),
-          ...(p?.foods && see.tab === 'settings' ? [group()] : []),
+          ...(p && !off ? [tabs()] : []),
+          ...(p?.foods && !off && see.tab === 'settings' ? [group()] : []),
           ui.col(
             {
               key: `body ${see.tab} ${see.tab === 'settings' && see.group} ${see.pet}`,

@@ -152,7 +152,7 @@ export function createSettings(kit) {
     React.useEffect(() => {
       if (!picked.sent) return;
       picked.sent = false;
-      ref.current.querySelector('[aria-selected=true]').focus({ preventScroll: true });
+      ref.current.querySelector('[aria-selected=true]')?.focus({ preventScroll: true });
     });
     const pick = (k, label, name = x => t(`${k}_${x}`), help) =>
       h(OneOf, { label, help, off, now: v[k], list: CHOICES[k].map(x => [x, name(x)]), set: x => s.set({ [k]: x }) });
@@ -225,8 +225,10 @@ export function createSettings(kit) {
        else moves (docs/panel.md) */
     const GROUPS = {
       who: () => [
+        tick('on', t('on'), t('onHelp')),
         h(Field, { label: t('sWho'), tall: true }, h(Arrivals, { off })),
         sizes(),
+        tick('season', t('season')),
         s.shelf && h(Field, { label: t('sOwn'), tall: true }, h(Own, { off })),
         others(s, off),
       ],
@@ -246,10 +248,10 @@ export function createSettings(kit) {
         slide('things', t('things'), MAX_THINGS, t('thingsHelp')),
         pick('tidy', t('tidy'), minutesOr),
         pick('sleep', t('sleep'), minutesOr),
+        tick('hunger', t('hunger')),
         tick('bubbles', t('bubbles')),
         tick('eyes', t('eyes')),
         tick('shake', t('shake'), t('shakeHelp')),
-        tick('through', t('through'), t('throughHelp')),
         !kit.alone && slide('helpers', t('helpers'), MAX_HELPERS),
         s.rival?.here && h(Switch, { label: t('rival'), help: t('rivalHelp'), off, on: s.rival.on, set: x => s.rival.turn(x) }),
       ],
@@ -260,12 +262,7 @@ export function createSettings(kit) {
         hours(),
         !kit.alone && tick('quietTyping', t('quietTyping')),
       ],
-      snacks: () => [
-        tick('season', t('season')),
-        tick('snacks', t('earn')),
-        tick('hunger', t('hunger')),
-        tick('unlocked', t('unlocked'), t('unlockedHelp')),
-      ],
+      progress: () => [tick('unlocked', t('unlocked'), t('unlockedHelp')), tick('snacks', t('earn'))],
       app: () => [!kit.alone && pick('panel', t('panel'), undefined, t('panelHelp'))],
     };
     const now = picked.settings,
@@ -277,6 +274,8 @@ export function createSettings(kit) {
       const page = ref.current.closest('.pxm-body');
       if (page) page.scrollTop = 0;
     };
+    if (!v.on)
+      return h('div', { ref, className: 'pxm-settings' }, h('div', { className: 'pxm-set' }, tick('on', t('on'), t('away'))));
     return h(
       'div',
       { ref, className: 'pxm-settings' },
@@ -293,6 +292,7 @@ export function createSettings(kit) {
         ...GROUPS[now](),
         More && h(More, { off }),
         /* what can't be undone is always at the end */
+        now === 'progress' && h(Again, { off }),
         now === 'app' &&
           h(
             React.Fragment,
@@ -302,7 +302,6 @@ export function createSettings(kit) {
               { label: t('reset'), help: t('resetHelp') },
               h('button', { type: 'button', disabled: off, onClick: () => s.reset() }, t('resetDo')),
             ),
-            h(Again, { off }),
             h(
               Field,
               { label: t('sCredits'), tall: true },

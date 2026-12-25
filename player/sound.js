@@ -365,7 +365,7 @@ export class Sounds {
     this.pressed = -Infinity;
   }
   get on() {
-    return !!this.Context && this.world.settings.sound && this.world.settings.volume > 0;
+    return !!this.Context && this.world.settings.on !== false && this.world.settings.sound && this.world.settings.volume > 0;
   }
   /* Most browsers only let a page make noise after you have clicked or typed on it. Until then they are silent, and nothing
      is saved up for later. Some places allow it from the start, an app of its own for example: there speakers run unasked. */

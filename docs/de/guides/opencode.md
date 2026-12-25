@@ -6,11 +6,11 @@ Sie leben auf dem Nachrichtenfeld von [OpenCode](https://opencode.ai), in der De
 
 In der Desktop-App:
 
-<img src="../../guides/images/opencode-desktop.gif" width="800" alt="Die Desktop-App von OpenCode: Alle sieben laufen auf dem Nachrichtenfeld, und einige gehen hinunter und stellen sich daneben">
+<img src="../../guides/images/opencode-desktop.gif" width="800" alt="Die Desktop-App von OpenCode: Nook hängt Zettel an eine Leine, während eine Frage beantwortet wird, und schwenkt eine Zielflagge, wenn sie fertig ist. Bruno und Gus stehen daneben">
 
 Im Terminal:
 
-<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode im Terminal: Bruno, Gus, Rollo und Cobble auf dem Nachrichtenfeld. Gus fliegt herunter und kommt zurück, Rollo springt ab">
+<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode im Terminal: Nook schneidet ein Band durch und zündet ein Feuerwerk, wenn die Antwort fertig ist, Rollo steht daneben">
 
 Du brauchst OpenCode 2.6 oder neuer und Git. Das Plugin ist neu und **noch nicht auf npm**, deshalb fügst du es vorerst aus einer Kopie dieses Repositorys hinzu.
 
@@ -41,6 +41,7 @@ Du brauchst OpenCode 2.6 oder neuer und Git. Das Plugin ist neu und **noch nicht
 - In der Desktop-App gibt es über die Pfote in der Titelleiste Füttern, Bringen und Tricks.
 - Im Terminal sind es echte Bilder, wo es sie anzeigen kann (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 oder neuer), und überall sonst Blockzeichen.
 - Sind sie im Weg? Unter **Settings › Sound** im Panel gibt es einen Ruhemodus.
+- Lieber gar niemand? Schalte **Settings › Mascots › Show mascots** aus, dann gehen alle weg, bis du es wieder einschaltest. Level und Kleidung bleiben.
 
 ## Aktualisieren und entfernen
 
