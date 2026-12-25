@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { choose, cleanOwn, files, staysOff } from './files.js';
 import { around, name, survey } from './places.js';
+import { shaker } from './shaker.js';
 import { thief } from './thief.js';
 import * as win from './win.js';
 
@@ -126,14 +127,26 @@ function start() {
     shown = rect;
   }
 
+  /* The window somebody heavy came down on, or for the floor the one you have in front on that screen */
+  const shakes = shaker({ at: win.loose, move: win.nudge, busy: () => /^(held|menu)$/.test(win.pointerBusy()) });
+  function shake(id, force) {
+    const floor = floors.find(f => f.key === id)?.screen,
+      m = floor && monitors.find(s => s.id === floor),
+      front = m && win.front(),
+      w = cached.find(c => c.id === (floor ? front : id)),
+      x = w && (w.x0 + w.x1) / 2;
+    if (!w || w.maximised || w.glass || staysOff(own, w.app) || (m && (x < m.x0 || x > m.x1))) return;
+    shakes.shake(w, force);
+  }
+
   /* ---- what the page has to know ---- */
   function look(fresh) {
     if (!ready) return false;
-    if (fresh) cached = win.windows([hwnd]);
+    if (fresh) cached = win.windows([hwnd]).map(shakes.still);
     else {
       /* only the ones that matter right now: what they stand on, and what you may be dragging */
       const front = win.front();
-      cached = cached.map(w => (riding.includes(w.id) || w.id === front ? { ...w, ...win.rectOf(w.id) } : w));
+      cached = cached.map(w => (riding.includes(w.id) || w.id === front ? shakes.still({ ...w, ...win.rectOf(w.id) }) : w));
     }
     const s = scale(),
       o = all(),
@@ -215,6 +228,9 @@ function start() {
   ipcMain.handle('take', e => e.sender === overlay?.webContents && !!shown && !locked && beak.take());
   ipcMain.on('carry', (e, x, y) => {
     if (e.sender === overlay?.webContents && shown) beak.carry(shown.x0 + x * scale(), shown.y0 + y * scale());
+  });
+  ipcMain.on('shake', (e, id, force) => {
+    if (e.sender === overlay?.webContents && shown && !locked) shake(id, force);
   });
   ipcMain.on('drop', e => e.sender === overlay?.webContents && beak.drop());
 
@@ -383,6 +399,7 @@ function start() {
   app.on('second-instance', () => settings());
   app.on('before-quit', () => {
     app.quitting = true;
+    shakes.stop();
   });
   app.on('window-all-closed', () => app.quit());
   open();

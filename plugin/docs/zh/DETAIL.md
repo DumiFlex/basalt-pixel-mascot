@@ -9,6 +9,7 @@
 - **Moby**，一只小鲸鱼，你弄丢的东西大多被他吞了
 - **Brick**，我们版本的 Claude：一小块黏土，怎么看都很结实
 - **Nimbo**，我们版本的 ChatGPT：一朵屏幕上有脸的云，天气随心情而变
+- **Nook**，我们版本的 OpenCode：一座两条腿的小房子，还有住在里面的那位
 
 从一只开始，最后全员到齐。
 
@@ -38,6 +39,6 @@ Gus、Moby、Brick 和 Nimbo 会飞到你的消息和侧边栏的卡片上，Rol
 
 它读取这个窗口中对话的状态（运行中、等待中、已完成），不读取里面写了什么。设置和进度保存在你的 DSH 配置和这个浏览器中。它不向任何地方发送任何内容。你添加的吉祥物保存在 DSH 主目录的 `pixel-mascots` 里，或保存在这个浏览器中。
 
-Cobble 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。
+Cobble 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。
 
 Gus 的一些把戏受 Desktop Goose 和 Untitled Goose Game 启发，与它们无关。Moby 的一些把戏受 Docker 的鲸鱼启发，与 Docker 无关。

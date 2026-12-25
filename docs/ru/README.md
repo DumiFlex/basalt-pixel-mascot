@@ -13,7 +13,7 @@
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
 </p>
 
-Посмотри на **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)** и **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** вживую или на **[всех сразу](https://dumiflex.github.io/pixel-mascots/together.html)**: нажимай, бросай, отправь сообщение, нажми на то, что тебе принесли, или оставь их в покое и наблюдай.
+Посмотри на **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** и **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** вживую или на **[всех сразу](https://dumiflex.github.io/pixel-mascots/together.html)**: нажимай, бросай, отправь сообщение, нажми на то, что тебе принесли, или оставь их в покое и наблюдай.
 
 ## Где они живут
 
@@ -84,6 +84,14 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 Анимаций: 139, каждая есть и в виде GIF в [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs).
 
+## Nook
+
+Наша версия OpenCode: домик на двух ногах, и дома кто-то есть. Всё, что нужно, он достаёт изнутри.
+
+<p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="Опускает жалюзи и подглядывает"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="На курьих ножках, как его лесная родня"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="С маленькими домиками"></p>
+
+Анимаций: 138, каждая есть и в виде GIF в [`mascots/nook/gifs/`](../../mascots/nook/gifs).
+
 ## Свои маскоты
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus прыгает на Morel, грибе из файла-заготовки"></p>
@@ -96,7 +104,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 Есть и стикеры, 128 x 128 пикселей, по 22 на каждого маскота. На страницах они лежат по одному или в zip.
 
-<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble с посохом, никого не пропускает"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="Cobble в виде каменной головы"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo поражён"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo в цветах радуги, смеётся"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno думает"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno с юдзу на голове"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="Gus с ножом"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="Gus гогочет"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="Moby плачет"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby с кружкой, вокруг огонь"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="Brick щёлкает клешнями"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="Brick перед кирпичной стеной"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="Nimbo льёт дождь"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="Nimbo с зависшим экраном"></p>
+<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble с посохом, никого не пропускает"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="Cobble в виде каменной головы"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo поражён"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo в цветах радуги, смеётся"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno думает"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno с юдзу на голове"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="Gus с ножом"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="Gus гогочет"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="Moby плачет"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby с кружкой, вокруг огонь"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="Brick щёлкает клешнями"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="Brick перед кирпичной стеной"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="Nimbo льёт дождь"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="Nimbo с зависшим экраном"> <img src="../../mascots/nook/emojis/nook_home.png" width="64" alt="Nook с опущенными жалюзи"> <img src="../../mascots/nook/emojis/nook_move.png" width="64" alt="Nook убегает с чемоданом"></p>
 
 ## Маскот на странице
 
@@ -123,19 +131,19 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 ## Папки
 
-| Папка                         | Что в ней                                                                                                                                                            |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`mascots/`](../../mascots)   | По папке на маскота: `art.js` (рисунки), `pack.js` (что нужно знать проигрывателю), `secrets.js`, `gifs/`, `emojis/`. [Как добавить нового](../../mascots/README.md) |
-| [`player/`](../../player)     | То, что оживляет их на странице: движение, реакции, уровни, сохранение. Без библиотек                                                                                |
-| [`plugin/`](../../plugin)     | Плагин для DeepSeek Harness                                                                                                                                          |
-| [`opencode/`](../../opencode) | Плагин для OpenCode, для приложения и терминала                                                                                                                      |
-| [`desktop/`](../../desktop)   | Приложение для рабочего стола Windows                                                                                                                                |
-| [`docs/`](..)                 | [Руководства](guides/README.md) для каждого места, где они живут, и как выходят версии                                                                               |
-| [`starter/`](../../starter)   | Маскот из картинок, с которого можно начать своего, и все поля формата                                                                                               |
-| [`dist/`](../../dist)         | Проигрыватель и все маскоты в одном файле, его создаёт `npm run build`                                                                                               |
-| [`test/`](../../test)         | Тесты, запускаются через `npm test`                                                                                                                                  |
-| [`site/`](../../site)         | Сайт: страницы в `pages/`, их скрипты, стили и картинки                                                                                                              |
-| [`tools/`](../../tools)       | Собирает файлы выше, ищет в анимации скачки и обрезанные края, рисует листы кадров, делает GIF                                                                       |
+| Папка                         | Что в ней                                                                                                                                                  |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`mascots/`](../../mascots)   | По папке на маскота: `art.js` (рисунки), `pack.js` (что нужно знать проигрывателю), `secrets.js`, `gifs/`, `emojis/`. [Как добавить нового](../MASCOTS.md) |
+| [`player/`](../../player)     | То, что оживляет их на странице: движение, реакции, уровни, сохранение. Без библиотек                                                                      |
+| [`plugin/`](../../plugin)     | Плагин для DeepSeek Harness                                                                                                                                |
+| [`opencode/`](../../opencode) | Плагин для OpenCode, для приложения и терминала                                                                                                            |
+| [`desktop/`](../../desktop)   | Приложение для рабочего стола Windows                                                                                                                      |
+| [`docs/`](..)                 | [Руководства](guides/README.md) для каждого места, где они живут, [стандарт для наших маскотов](../MASCOTS.md) (на английском) и как выходят версии        |
+| [`starter/`](../../starter)   | Маскот из картинок, с которого можно начать своего, и все поля формата                                                                                     |
+| [`dist/`](../../dist)         | Проигрыватель и все маскоты в одном файле, его создаёт `npm run build`                                                                                     |
+| [`test/`](../../test)         | Тесты, запускаются через `npm test`                                                                                                                        |
+| [`site/`](../../site)         | Сайт: страницы в `pages/`, их скрипты, стили и картинки                                                                                                    |
+| [`tools/`](../../tools)       | Собирает файлы выше, ищет в анимации скачки и обрезанные края, рисует листы кадров, делает GIF                                                             |
 
 Чтобы посмотреть сайт на своём компьютере, запусти `npm start` (нужен Node) и открой адрес, который он покажет.
 
@@ -156,7 +164,7 @@ node tools/film/edit.mjs takes out              # и монтирует их: ba
 
 ## Благодарности
 
-Cobble — фанатский маскот по мотивам маскота [Basalt](https://github.com/jesdga95/basalt). Не связан с проектом Basalt. Moby — фанатский маскот по мотивам кита DeepSeek. Не связан с DeepSeek. Brick — фанатский маскот по мотивам Claude и Clawd, маскота Claude Code. Не связан с Anthropic. Nimbo — фанатский маскот по мотивам ChatGPT и компаньона из приложения Codex. Не связан с OpenAI.
+Cobble — фанатский маскот по мотивам маскота [Basalt](https://github.com/jesdga95/basalt). Не связан с проектом Basalt. Moby — фанатский маскот по мотивам кита DeepSeek. Не связан с DeepSeek. Brick — фанатский маскот по мотивам Claude и Clawd, маскота Claude Code. Не связан с Anthropic. Nimbo — фанатский маскот по мотивам ChatGPT и компаньона из приложения Codex. Не связан с OpenAI. Nook — фанатский маскот по мотивам логотипа OpenCode. Не связан с проектом OpenCode.
 
 Некоторые выходки Gus вдохновлены Desktop Goose и Untitled Goose Game. Мы с ними не связаны. Некоторые трюки Moby вдохновлены китом Docker. Мы с ними не связаны. Многие пасхалки и костюмы отсылают к фильмам, играм и мемам, и всё нарисовано нами: смотри [благодарности](../../CREDITS.md) (на английском).
 

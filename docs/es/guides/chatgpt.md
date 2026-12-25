@@ -12,7 +12,7 @@ Necesitas [la app de ChatGPT](https://chatgpt.com/download) para Windows, Mac o 
 
 ## Consigue una
 
-1. En tu ordenador, abre la página de la mascota que quieras: [Cobble](https://dumiflex.github.io/pixel-mascots/), [Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html), [Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html), [Gus](https://dumiflex.github.io/pixel-mascots/gus.html), [Moby](https://dumiflex.github.io/pixel-mascots/moby.html), [Brick](https://dumiflex.github.io/pixel-mascots/brick.html) o [Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html).
+1. En tu ordenador, abre la página de la mascota que quieras: [Cobble](https://dumiflex.github.io/pixel-mascots/), [Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html), [Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html), [Gus](https://dumiflex.github.io/pixel-mascots/gus.html), [Moby](https://dumiflex.github.io/pixel-mascots/moby.html), [Brick](https://dumiflex.github.io/pixel-mascots/brick.html), [Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html) o [Nook](https://dumiflex.github.io/pixel-mascots/nook.html).
 2. Elige ropa en **Outfits** si quieres, y abre **For ChatGPT**. Allí también puedes elegir qué hace cuando un chat trabaja, te necesita, ha terminado o ha fallado.
 3. Pulsa **Download for ChatGPT**.
 4. Pulsa **Copy the command**, pega el comando en PowerShell (Windows) o en un terminal (Mac, Linux) y pulsa Intro. Descomprime la descarga en la carpeta de pets de ChatGPT y no cambia nada más.

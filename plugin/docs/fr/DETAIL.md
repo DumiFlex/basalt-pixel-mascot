@@ -9,6 +9,7 @@ De petites mascottes en pixels qui vivent dans ta fenêtre. Elles se tiennent su
 - **Moby**, une petite baleine qui a avalé presque tout ce que tu as perdu
 - **Brick**, notre version de Claude : un petit bloc d'argile, solide dans tous les sens du terme
 - **Nimbo**, notre version de ChatGPT : un nuage avec un visage sur un écran, et la météo de son humeur
+- **Nook**, notre version d'OpenCode : une petite maison sur deux jambes, et celui qui y habite
 
 Commence avec une, tu finiras avec toutes à la fois.
 
@@ -38,6 +39,6 @@ Il marche tout seul et à côté du plugin Claude Code Style.
 
 Il lit l'état de tes chats dans cette fenêtre (en cours, en attente, fini), pas ce qui y est écrit. Les réglages et les progrès restent dans ton profil DSH et dans ce navigateur. Il n'envoie rien nulle part. Les mascottes que tu ajoutes sont gardées dans `pixel-mascots`, dans ton dossier DSH, ou dans ce navigateur.
 
-Cobble est une mascotte de fan d'après la mascotte de [Basalt](https://github.com/jesdga95/basalt). Sans lien avec le projet Basalt. Moby est une mascotte de fan d'après la baleine de DeepSeek. Sans lien avec DeepSeek. Brick est une mascotte de fan d'après Claude, et d'après Clawd, la mascotte de Claude Code. Sans lien avec Anthropic. Nimbo est une mascotte de fan d'après ChatGPT, et d'après le compagnon de l'app Codex. Sans lien avec OpenAI.
+Cobble est une mascotte de fan d'après la mascotte de [Basalt](https://github.com/jesdga95/basalt). Sans lien avec le projet Basalt. Moby est une mascotte de fan d'après la baleine de DeepSeek. Sans lien avec DeepSeek. Brick est une mascotte de fan d'après Claude, et d'après Clawd, la mascotte de Claude Code. Sans lien avec Anthropic. Nimbo est une mascotte de fan d'après ChatGPT, et d'après le compagnon de l'app Codex. Sans lien avec OpenAI. Nook est une mascotte de fan d'après le logo d'OpenCode. Sans lien avec le projet OpenCode.
 
 Certains tours de Gus s'inspirent de Desktop Goose et d'Untitled Goose Game. Sans lien avec eux. Certains tours de Moby s'inspirent de la baleine de Docker. Sans lien avec eux.

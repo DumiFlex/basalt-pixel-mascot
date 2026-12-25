@@ -1,7 +1,7 @@
 /* All the page can do: say what it needs, and hear what goes on. */
 const { contextBridge, ipcRenderer } = require('electron');
 const HEARD = ['desk', 'pointer', 'idle', 'locked', 'music', 'own', 'panel', 'home', 'freed', 'tug'],
-  SAID = ['ready', 'keep', 'solid', 'riding', 'panel', 'type', 'own', 'carry', 'drop'];
+  SAID = ['ready', 'keep', 'solid', 'riding', 'panel', 'type', 'own', 'carry', 'drop', 'shake'];
 contextBridge.exposeInMainWorld('desktop', {
   begin: () => ipcRenderer.invoke('begin'),
   programs: () => ipcRenderer.invoke('programs'),

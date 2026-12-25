@@ -78,7 +78,7 @@ Something wrong in it breaks neither your plugin nor the mascots. The console sa
 | `animations` | `id`, `name`, `frames` (pictures), `for`, `feet`, `fps`, `once`, `moments`                                                                                                                                               | 40      |
 | `mascots`    | Addresses of `.mascot` files, or their bytes                                                                                                                                                                             | 4       |
 
-Outfits, colours, snacks and tricks are for everybody. With `for: ['gus', 'moby']` only those get them. The mascots are `cobble`, `rollo`, `bruno`, `gus`, `moby`, `brick` and `nimbo`.
+Outfits, colours, snacks and tricks are for everybody. With `for: ['gus', 'moby']` only those get them. The mascots are `cobble`, `rollo`, `bruno`, `gus`, `moby`, `brick`, `nimbo` and `nook`.
 
 `rarity` sets the price: `common` 1 coin, `uncommon` 2, `rare` 3, `epic` 5, `legendary` 8. Without it, it is `common`.
 
@@ -99,7 +99,7 @@ One letter is one pixel, a dot is nothing. The picture is the same size on every
 | Snack           | 16 by 16   |                                                        |
 | Animation frame | 128 by 128 | `feet`: where it stands. Without it, the middle below  |
 
-A hat between 11 and 15 pixels wide fits all seven. Give it a dark outline, `#17131f` is ours. A picture file works as well, one pixel for one pixel:
+A hat between 11 and 15 pixels wide fits all eight. Give it a dark outline, `#17131f` is ours. A picture file works as well, one pixel for one pixel:
 
 ```js
 const helmet = await side.pixelMascots.picture(new URL('helmet.png', import.meta.url).href);

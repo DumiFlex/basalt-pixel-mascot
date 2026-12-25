@@ -13,7 +13,7 @@
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
 </p>
 
-来看看活生生的 **[Cobble](https://dumiflex.github.io/pixel-mascots/)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)** 和 **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**，或者 **[大家一起](https://dumiflex.github.io/pixel-mascots/together.html)**：点一点、扔一扔、发条消息、点它们带给你的东西，或者什么都不做，看着就好。
+来看看活生生的 **[Cobble](https://dumiflex.github.io/pixel-mascots/)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**和**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)**，或者 **[大家一起](https://dumiflex.github.io/pixel-mascots/together.html)**：点一点、扔一扔、发条消息、点它们带给你的东西，或者什么都不做，看着就好。
 
 ## 它们住在哪里
 
@@ -84,6 +84,14 @@
 
 共有 139 个动画，每个在 [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs) 里也有 GIF。
 
+## Nook
+
+我们版本的 OpenCode：一座两条腿的小房子，而且有人在家。需要什么，他就从屋里拿。
+
+<p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="放下百叶窗，从缝里偷看"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="长着鸡脚，像他森林里的亲戚"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="和小房子们"></p>
+
+共有 138 个动画，每个在 [`mascots/nook/gifs/`](../../mascots/nook/gifs) 里也有 GIF。
+
 ## 你自己的
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus 在 Morel（入门文件里的蘑菇）上弹跳"></p>
@@ -96,7 +104,7 @@
 
 还有贴纸，128 x 128 像素，每只吉祥物 22 张。各页面可以单张下载，也可以下载 zip。
 
-<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble 拿着法杖，谁也不让过"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="变成石头脑袋的 Cobble"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="惊叹的 Rollo"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="彩虹色的 Rollo，在大笑"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="思考的 Bruno"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="头顶柚子的 Bruno"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="拿着刀的 Gus"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="嘎嘎叫的 Gus"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="哭泣的 Moby"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby 拿着杯子，四周是火"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="夹着钳子的 Brick"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="砖墙前的 Brick"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="下雨的 Nimbo"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="屏幕崩溃的 Nimbo"></p>
+<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble 拿着法杖，谁也不让过"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="变成石头脑袋的 Cobble"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="惊叹的 Rollo"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="彩虹色的 Rollo，在大笑"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="思考的 Bruno"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="头顶柚子的 Bruno"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="拿着刀的 Gus"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="嘎嘎叫的 Gus"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="哭泣的 Moby"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby 拿着杯子，四周是火"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="夹着钳子的 Brick"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="砖墙前的 Brick"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="下雨的 Nimbo"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="屏幕崩溃的 Nimbo"> <img src="../../mascots/nook/emojis/nook_home.png" width="64" alt="放下百叶窗的 Nook"> <img src="../../mascots/nook/emojis/nook_move.png" width="64" alt="提着行李箱跑掉的 Nook"></p>
 
 ## 在网页上使用
 
@@ -123,19 +131,19 @@
 
 ## 文件夹
 
-| 文件夹                        | 里面有什么                                                                                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`mascots/`](../../mascots)   | 每只吉祥物一个文件夹：`art.js`（图画）、`pack.js`（播放器需要知道的内容）、`secrets.js`、`gifs/`、`emojis/`。[如何添加](../../mascots/README.md) |
-| [`player/`](../../player)     | 让它们在网页上活起来的部分：移动、反应、等级、保存。没有依赖库                                                                                   |
-| [`plugin/`](../../plugin)     | DeepSeek Harness 插件                                                                                                                            |
-| [`opencode/`](../../opencode) | OpenCode 插件，用于桌面应用和终端                                                                                                                |
-| [`desktop/`](../../desktop)   | Windows 桌面应用                                                                                                                                 |
-| [`docs/`](..)                 | 它们居住的每个地方的 [指南](guides/README.md)，以及版本如何发布                                                                                  |
-| [`starter/`](../../starter)   | 一只由图片做成的吉祥物，可以从它开始做自己的，还有格式的所有字段                                                                                 |
-| [`dist/`](../../dist)         | 播放器和所有吉祥物合成的一个文件，由 `npm run build` 生成                                                                                        |
-| [`test/`](../../test)         | 测试，用 `npm test` 运行                                                                                                                         |
-| [`site/`](../../site)         | 网站：页面在 `pages/`，还有脚本、样式和图片                                                                                                      |
-| [`tools/`](../../tools)       | 生成上面的文件，检查动画有没有跳动和裁切，绘制总览图，制作 GIF                                                                                   |
+| 文件夹                        | 里面有什么                                                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| [`mascots/`](../../mascots)   | 每只吉祥物一个文件夹：`art.js`（图画）、`pack.js`（播放器需要知道的内容）、`secrets.js`、`gifs/`、`emojis/`。[如何添加](../MASCOTS.md) |
+| [`player/`](../../player)     | 让它们在网页上活起来的部分：移动、反应、等级、保存。没有依赖库                                                                         |
+| [`plugin/`](../../plugin)     | DeepSeek Harness 插件                                                                                                                  |
+| [`opencode/`](../../opencode) | OpenCode 插件，用于桌面应用和终端                                                                                                      |
+| [`desktop/`](../../desktop)   | Windows 桌面应用                                                                                                                       |
+| [`docs/`](..)                 | 它们居住的每个地方的 [指南](guides/README.md)，[吉祥物的标准](../MASCOTS.md)（英文），以及版本如何发布                                 |
+| [`starter/`](../../starter)   | 一只由图片做成的吉祥物，可以从它开始做自己的，还有格式的所有字段                                                                       |
+| [`dist/`](../../dist)         | 播放器和所有吉祥物合成的一个文件，由 `npm run build` 生成                                                                              |
+| [`test/`](../../test)         | 测试，用 `npm test` 运行                                                                                                               |
+| [`site/`](../../site)         | 网站：页面在 `pages/`，还有脚本、样式和图片                                                                                            |
+| [`tools/`](../../tools)       | 生成上面的文件，检查动画有没有跳动和裁切，绘制总览图，制作 GIF                                                                         |
 
 想在自己的电脑上看网站，运行 `npm start`（需要 Node），然后打开它显示的地址。
 
@@ -156,7 +164,7 @@ node tools/film/edit.mjs takes out              # 并剪辑: banner.gif（放进
 
 ## 致谢
 
-Cobble 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。
+Cobble 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。
 
 Gus 的一些把戏受 Desktop Goose 和 Untitled Goose Game 启发，与它们无关。Moby 的一些把戏受 Docker 的鲸鱼启发，与 Docker 无关。许多彩蛋和服装是在向电影、游戏和梗致敬，全部由我们自己绘制：见 [致谢](../../CREDITS.md)（英文）。
 
