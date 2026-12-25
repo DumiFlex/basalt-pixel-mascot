@@ -388,6 +388,25 @@ try {
 
   check('and screenshot programs pass it over', (await tell('picked')) === 'no');
 
+  /* one switch for all of them: they leave, and nothing runs. Starting the app again only opens the panel, as the icon does */
+  const seen = () => page.run(() => document.visibilityState === 'visible'),
+    outs = () => page.run(() => pixelMascots.store.world.pets.length);
+  await page.run(() => pixelMascots.store.set({ on: false }));
+  check('switched off, they leave and the window goes', !!(await until(async () => !(await seen()), 30000)), await outs());
+  await wait(1000);
+  const nothing = await cost(6);
+  check('and nothing runs meanwhile', nothing.processor < 3, nothing);
+  launch();
+  check('the panel still opens', !!(await until(() => page.run(() => !!document.querySelector('.pxm-panel')), 8000)));
+  await wait(1200);
+  await shot('12d-switched-off');
+  check('without bringing them back', (await outs()) === 0 && (await page.run(() => !pixelMascots.store.settings.on)));
+  await page.run(() => document.querySelector('.pxm-panel .pxm-switch').click());
+  check('the switch there does', !!(await until(async () => (await outs()) === 4, 8000)), await outs());
+  await page.run(() => pixelMascots.store.show(null));
+  await wait(4000);
+  check('and they stay', (await seen()) && (await outs()) === 4);
+
   /* what it costs */
   await tell('mouse 5 5');
   const used = await cost(12);

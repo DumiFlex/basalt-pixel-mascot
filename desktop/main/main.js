@@ -42,7 +42,9 @@ function start() {
     hwnd = 0,
     ready = false,
     panel = false,
-    hidden = false, // sent away from the tray
+    out = store.read('settings')?.on !== false, // the first switch in the settings, and the one in the tray
+    rest = false, // they were switched off and the last one has left: nothing runs until you open the panel
+    timer = 0,
     locked = false,
     riding = [],
     cached = [],
@@ -110,7 +112,7 @@ function start() {
   let sized = '';
   function place(free) {
     const now = JSON.stringify(all()),
-      rect = hidden || locked ? null : panel && shown && sized === now ? shown : around(free);
+      rect = rest || locked ? null : panel && shown && sized === now ? shown : around(free);
     sized = now;
     if (!rect) {
       if (overlay.isVisible()) overlay.hide();
@@ -187,6 +189,8 @@ function start() {
     lastMove = 0,
     lastScreens = 0;
   function turn() {
+    clearTimeout(timer);
+    if (rest) return;
     const t = Date.now();
     try {
       if (t - lastScreens > 2000) {
@@ -199,7 +203,7 @@ function start() {
     } catch (e) {
       console.error('pixel mascots:', e);
     }
-    setTimeout(turn, t - lastMove < 1500 ? FAST : hidden || locked ? ALL : SLOW);
+    timer = setTimeout(turn, t - lastMove < 1500 ? FAST : locked ? ALL : SLOW);
   }
   /* The pointer, while clicks pass through and the page hears nothing of it */
   let point = '',
@@ -245,14 +249,14 @@ function start() {
   powerMonitor.on('suspend', lock(true));
   powerMonitor.on('resume', lock(false));
   function listen() {
-    if (own.music && !listener) {
+    if (own.music && !rest && !listener) {
       const p = (listener = utilityProcess.fork(path.join(here, 'media.js'), [], { serviceName: 'Pixel Mascots music' }));
       p.on('message', on => send('music', (music = on)));
       p.on('exit', () => {
         if (listener === p) listener = null; // an older Windows: then nobody dances
         send('music', (music = false));
       });
-    } else if (!own.music && listener) {
+    } else if ((!own.music || rest) && listener) {
       const p = listener;
       listener = null;
       p.kill();
@@ -284,7 +288,28 @@ function start() {
   );
   ipcMain.on(
     'keep',
-    mine((kind, value) => ['settings', 'save'].includes(kind) && value && typeof value === 'object' && store.write(kind, value)),
+    mine((kind, value) => {
+      if (!['settings', 'save'].includes(kind) || !value || typeof value !== 'object') return;
+      store.write(kind, value);
+      if (kind !== 'settings' || out === (value.on !== false)) return;
+      out = !out;
+      if (out) sleep(false);
+      menu();
+    }),
+  );
+  /* The page says when nobody is out anymore. The window goes, and with it every look at windows, pointer and music */
+  const sleep = on => {
+    if (rest === on) return;
+    rest = on;
+    said = '';
+    listen();
+    if (rest) return place([]);
+    lastAll = lastScreens = 0;
+    turn();
+  };
+  ipcMain.on(
+    'rest',
+    mine(() => !out && !panel && sleep(true)),
   );
   ipcMain.on(
     'solid',
@@ -311,6 +336,7 @@ function start() {
     mine(on => {
       if (panel === !!on) return;
       panel = !!on;
+      if (panel) sleep(false);
       typing(panel);
       if (!panel) overlay.blur();
     }),
@@ -371,12 +397,11 @@ function start() {
 
   /* ---- the tray ---- */
   const show = on => {
-    hidden = !on;
-    said = '';
-    menu();
+    sleep(false);
+    send('out', on);
   };
   const settings = tab => {
-    show(true);
+    sleep(false);
     setTimeout(() => send('panel', tab || true), 120);
   };
   function menu() {
@@ -385,8 +410,8 @@ function start() {
         { label: 'Open the panel', click: () => settings() },
         { label: 'Settings', click: () => settings('settings') },
         { type: 'separator' },
-        { label: hidden ? 'Bring them back' : 'Send them away for now', click: () => show(hidden) },
-        { label: 'Everybody back home', enabled: !hidden, click: () => send('home') },
+        { label: out ? 'Send them away' : 'Bring them back', click: () => show(!out) },
+        { label: 'Everybody back home', enabled: out, click: () => send('home') },
         { type: 'separator' },
         { label: 'Quit', click: () => app.quit() },
       ]),

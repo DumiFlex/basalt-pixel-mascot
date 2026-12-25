@@ -25,7 +25,7 @@ The installer is then in `desktop\dist`, named `Pixel-Mascots-Setup-` and the ve
 
 ## First steps
 
-- Click a mascot to tickle it, drag it anywhere, right-click it for its panel. The icon by the clock opens the panel too.
+- Click a mascot to tickle it, drag it anywhere, right-click it for its panel. The icon by the clock opens the panel too, and its menu sends everybody away until you bring them back.
 - **Settings › Places** has the screens they may use, and says for each program, under **Programs**, whether they may stand on its windows. DeepSeek Harness is left out from the start, because it can have mascots of its own.
 - **Settings › App** has whether they start with Windows.
 - When something fills the screen, a game or a film, they leave it and come back afterwards.

@@ -25,7 +25,7 @@ Le programme d'installation est alors dans `desktop\dist`, nommé `Pixel-Mascots
 
 ## Premiers pas
 
-- Clique sur une mascotte pour la chatouiller, fais-la glisser où tu veux, fais un clic droit pour son panneau. L'icône près de l'horloge ouvre aussi le panneau.
+- Clique sur une mascotte pour la chatouiller, fais-la glisser où tu veux, fais un clic droit pour son panneau. L'icône près de l'horloge ouvre aussi le panneau. Son menu les fait toutes partir, puis revenir.
 - **Settings › Places** dit pour chaque programme, sous **Programs**, si elles peuvent se tenir sur ses fenêtres. DeepSeek Harness est exclu dès le début, car il peut avoir ses propres mascottes.
 - Les écrans qu'elles peuvent utiliser y sont aussi. **Settings › App** dit si elles démarrent avec Windows.
 - Quand quelque chose remplit l'écran, un jeu ou un film, elles le quittent et reviennent après.
