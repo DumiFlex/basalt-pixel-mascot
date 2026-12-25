@@ -5,6 +5,7 @@ import { FRIENDS } from './friends.js?v=128';
 import { chatgpt } from './chatgpt.js?v=128';
 import { emojis } from './emojis.js?v=128';
 import { gallery } from './gallery.js?v=128';
+import { byKind, pieces } from './kinds.mjs?v=128';
 import { sameLevel, sounds } from './sounds.js?v=128';
 import { tabs } from './tabs.js?v=128';
 import { wardrobe } from './wardrobe.js?v=128';
@@ -85,16 +86,15 @@ const refresh = () => { marks.forEach(f => f()); const key = JSON.stringify([own
 mascots.subscribe(refresh); refresh();
 
 /* ---- every animation, in a grid ---- */
-const TITLES = about.titles || {};
-const ids = Object.keys(pack.anims), groups = [...new Set(ids.map(k => pack.anims[k].group))], cache = new Map(), seen = new Set();
+const kinds = byKind(pack), cache = new Map(), seen = new Set();
 const io = new IntersectionObserver(l => l.forEach(e => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))), { rootMargin: '80px' });
 const picture = (k, f) => { const key = `${k} ${f} ${me().wears} ${me().colour}`; let c = cache.get(key); if (!c) { c = make('canvas'); paint(c, pack.W, pack.H, pack.draw(k, f, pack.dress(me().wears, me().colour))); if (cache.size > 6000) cache.clear(); cache.set(key, c); } return c; };
 const gif = (k, textContent, folder = '') => make('a', { href: `mascots/${id}/gifs/${folder}${k}.gif`, download: `${id}_${k.replaceAll('-', '_')}.gif`, textContent });
 const put = (c, f) => { const x = c.getContext('2d'); x.clearRect(0, 0, pack.W, pack.H); x.drawImage(picture(c.k, f), 0, 0); };
 document.body.style.setProperty('--shape', `${pack.W}/${pack.H}`);
-$('count').textContent = ids.length;
-$('rows').append(...groups.map(g => { const [title, what] = TITLES[g] || [g, about.says?.[g] || '']; return make('div', { className: 'row' }, make('div', {}, make('h3', { textContent: title }), make('p', { textContent: what })), make('div', { className: 'g' }, ...ids.filter(k => pack.anims[k].group === g).map(k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, b => { show(); perform(k); wayBack(b); }, c), make('p', {}, gif(k, 'GIF'), gif(k, 'Emoji', 'emoji/'))); }))); }));
-gallery($('rows'));
+$('count').textContent = kinds.reduce((n, x) => n + x.ids.length, 0);
+const tile = k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, b => { show(); perform(k); wayBack(b); }, c), make('p', {}, gif(k, 'GIF'), gif(k, 'Emoji', 'emoji/'))); };
+gallery($('rows'), kinds.map(x => ({ name: x.name, about: x.about, tiles: x.ids.map(tile) })), [...pieces(pack)].map(tile));
 /* after a click down there you are up at the stage: this leads back to where you were */
 let back = null;
 function wayBack(from) {

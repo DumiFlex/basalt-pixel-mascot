@@ -44,7 +44,7 @@ PIXEL_MASCOTS.pip = {
   turn: 'dir', // 'dir': draw() gets dir and turns by itself. 'flip': the player mirrors it
   faces: 1, // with 'flip': the way the drawings look, 1 is right
 
-  anims: { hop: { name: 'Hopping', group: 'Moving', once: false } },
+  anims: { hop: { name: 'Hopping', group: 'Getting around', once: false } }, // group: one of the names in site/kinds.mjs
   draw: (id, frame, options) => pixels, // W * H colours, null where nothing is
   total: (id, cycles) => frames,
   intro: id => frames,

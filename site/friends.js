@@ -274,8 +274,6 @@ const everybody = p => {
 };
 export const TOGETHER = everybody;
 
-/* what the groups of his animations are about */
-const ABOUT_COBBLE = { 'With the others': 'What he does when there are more of them: run, fall over, celebrate', Waiting: 'Nothing is running', Peckish: 'When he has not eaten for a while', 'Small moments': 'Now and then, while waiting', 'Loading a model': 'Before the first answer', Thinking: 'Reading and reasoning', 'Writing the answer': 'Tokens are coming out', 'Using tools': 'Looking something up', 'Using subagents': 'Several helpers at once', 'Bringing you things': 'Fetched, and used when you click', 'Being a rock': 'What boulders do best', 'Easter eggs': 'Very rare. You may have seen the film', Surprises: 'Rare ones, and answers to certain words', 'In winter': 'When there is snow about', 'Needs you': 'Waiting for your reply', Done: 'The answer is ready', 'Something failed': 'An error, or no memory left', Asleep: 'Quiet for a while', 'Waking up': 'You are back', 'You click': 'One click', 'You keep clicking': 'Three clicks, then six', 'You pick it up': 'Drag and let go', 'Getting around': 'Moving about the page', 'Little stories': 'Longer ones, for slow moments', 'Pieces of stories': 'They belong to longer scenes', 'Switched off': 'When it is turned off' };
 export const FRIENDS = {
   cobble: {
     scene: columns,
@@ -292,7 +290,6 @@ export const FRIENDS = {
       'It was under a rock. So was I.',
     ],
     oops: 'Something went wrong. My fire went out.',
-    says: ABOUT_COBBLE,
   },
   rollo: {
     scene: rollo,
@@ -308,32 +305,6 @@ export const FRIENDS = {
       'Rolled it a few times. This is the best one.',
       'All finished. My tail did most of the work.',
     ],
-    titles: {
-      idle: ['Waiting', 'Nothing is running'],
-      moment: ['Small moments', 'Now and then, while waiting'],
-      think: ['Thinking', 'Reading and reasoning'],
-      work: ['Writing the answer', 'Words are coming out'],
-      search: ['Looking things up', 'Searching and reading'],
-      build: ['Building', 'Making or changing files'],
-      long: ['Taking a while', 'It can take as long as it likes'],
-      tidy: ['Tidying up', 'Making room in a long chat'],
-      wait: ['Needs you', 'A question is waiting'],
-      done: ['Done', 'The answer is there'],
-      stuck: ['Something went wrong', 'It happens'],
-      sleep: ['Asleep', 'After a quiet while'],
-      wake: ['Waking up', 'Always instantly'],
-      tap: ['Clicked', 'Be nice'],
-      tickle: ['Clicked a lot', 'Be less nice'],
-      drag: ['Picked up', 'Swimming, in his head'],
-      move: ['Getting around', 'One speed: his'],
-      roof: ['On the branch', 'Upside down is normal'],
-      off: ['Going away', 'He comes back'],
-      extra: ['Hobbies', 'When he has time, which is always'],
-      eat: ['Eating', 'Things that are not flies'],
-      care: ['Care', 'Meals, games and growing'],
-      part: ['Pieces of stories', 'They belong to longer scenes'],
-      egg: ['Easter eggs', 'Very rare. Some you may know'],
-    },
   },
   bruno: {
     scene: bruno,
