@@ -7,7 +7,7 @@ const CREDITS = 'https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md'
 /* as they are on this screen beside each other, only smaller */
 const sizeIn = x => (unitOf(x) / unitOf('huge')) * 1.5;
 export function createSettings(kit) {
-  const { React, h, t, useStore, Portrait, Arrivals, Field, Kinds, Switch, OneOf, Slide, Level, picked, extra = {} } = kit,
+  const { React, h, t, useStore, Portrait, From, Arrivals, Field, Kinds, Switch, OneOf, Slide, Level, picked, extra = {} } = kit,
     Own = createOwn(kit);
 
   /* The window, small. Each place is where it is in DSH, and somebody who can get there sits on it */
@@ -27,36 +27,79 @@ export function createSettings(kit) {
       'div',
       { className: 'pxm-map', role: 'group', 'aria-label': t('places') },
       h('i', { className: 'pxm-map-side' }),
-      s.places.map(({ id }) => {
-        const p = sits[id],
-          last = on.length === 1 && on[0] === id;
-        return h(
-          'button',
-          {
-            key: id,
-            type: 'button',
-            className: `pxm-at-${id}`,
-            disabled: off,
-            'aria-disabled': last || undefined,
-            'aria-label': t(`place_${id}`),
-            'aria-pressed': on.includes(id),
-            title: last ? t('lastPlace') : t(`place_${id}`),
-            onClick: () => !last && s.set({ places: on.includes(id) ? on.filter(x => x !== id) : [...on, id] }),
-          },
-          p &&
-            h(Portrait, {
-              pack: p,
-              wear: s.wears(p),
-              colour: s.save.pets[p.id].colour,
-              pad: 10,
-              k: 0.75,
-              hangs: id === 'ceiling',
-            }),
-          h('span', null, t(`map_${id}`)),
-        );
-      }),
+      s.places
+        .filter(p => !p.from)
+        .map(({ id }) => {
+          const p = sits[id],
+            last = on.length === 1 && on[0] === id;
+          return h(
+            'button',
+            {
+              key: id,
+              type: 'button',
+              className: `pxm-at-${id}`,
+              disabled: off,
+              'aria-disabled': last || undefined,
+              'aria-label': t(`place_${id}`),
+              'aria-pressed': on.includes(id),
+              title: last ? t('lastPlace') : t(`place_${id}`),
+              onClick: () => !last && s.set({ places: on.includes(id) ? on.filter(x => x !== id) : [...on, id] }),
+            },
+            p &&
+              h(Portrait, {
+                pack: p,
+                wear: s.wears(p),
+                colour: s.save.pets[p.id].colour,
+                pad: 10,
+                k: 0.75,
+                hangs: id === 'ceiling',
+              }),
+            h('span', null, t(`map_${id}`)),
+          );
+        }),
     );
   }
+
+  /* places of other plugins aren't on the map: they can be anywhere */
+  const guests = (s, off) =>
+    s.places
+      .filter(p => p.from)
+      .map(({ id, name, from }) => {
+        const on = s.settings.places,
+          last = on.length === 1 && on[0] === id;
+        return h(Switch, {
+          key: id,
+          label: h(React.Fragment, null, name, h(From, { x: { from } })),
+          name,
+          help: last && t('lastPlace'),
+          off: off || last,
+          on: on.includes(id),
+          set: x => s.set({ places: x ? [...on, id] : on.filter(y => y !== id) }),
+        });
+      });
+  /* and a switch for each of them: off, and nothing of it is there */
+  const others = (s, off) =>
+    s.addons.length > 0 &&
+    h(
+      Field,
+      { label: t('addons'), help: t('addonsHelp'), tall: true },
+      h(
+        'div',
+        { className: 'pxm-addons' },
+        s.addons.map(({ id, name, counts }) => {
+          const list = Object.keys(counts).map(k => t(`brings_${k}`)),
+            { without } = s.settings;
+          return h(Switch, {
+            key: id,
+            label: name,
+            help: list.length ? t('ownExtras', { list: list.join(', ') }) : t('addonTells'),
+            off,
+            on: !without.includes(id),
+            set: x => s.set({ without: x ? without.filter(y => y !== id) : [...without, id] }),
+          });
+        }),
+      ),
+    );
 
   /* progress from the beginning, for one mascot or all of them, after a second click */
   function Again({ off }) {
@@ -188,6 +231,7 @@ export function createSettings(kit) {
       ],
       where: () => [
         h(Field, { label: t('places'), help: t('placesHelp'), tall: true }, h(Map, { off })),
+        ...guests(s, off),
         pick('wander', t('wander')),
         pick('side', t('side'), undefined, t('sideHelp')),
         h(
@@ -221,7 +265,7 @@ export function createSettings(kit) {
         tick('hunger', t('hunger')),
         tick('unlocked', t('unlocked'), t('unlockedHelp')),
       ],
-      app: () => [!kit.alone && pick('panel', t('panel'), undefined, t('panelHelp'))],
+      app: () => [!kit.alone && pick('panel', t('panel'), undefined, t('panelHelp')), others(s, off)],
     };
     const now = picked.settings,
       More = extra[now];

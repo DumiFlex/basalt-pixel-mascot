@@ -7,6 +7,7 @@ import { createSignals } from './signals.js';
 import { profile } from './profile.js';
 import { createUi } from './ui.js';
 import { rival } from './rival.js';
+import { createService } from './service.js';
 import { spots, typing } from './spots.js';
 import { say } from './words.js';
 import { widths } from './width.js';
@@ -151,6 +152,8 @@ window.__ModuleLoader__.load({
             `${NAME}: sidebar body`,
           );
         });
+        /* other plugins: ctx.inject(['pixelMascots'], ...) */
+        ctx.effect(() => ctx.reflect.provide('pixelMascots', createService(store)), `${NAME}: for other plugins`);
         put('shell.overlay', { id: ROW, order: 5 }, ui.Layer);
         put('shell.overlay', { id: `${ROW}-panel`, order: 60 }, ui.Panel);
         put('conversation.input.dock', { id: ROW, order: 100 }, () => h(ui.Mark, { id: 'box' }));

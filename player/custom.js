@@ -10,13 +10,13 @@ import { badge } from './icons.js';
 import { COIN } from './coin.js';
 import { HEARD, LIMITS, MOTIONS, STATES, TUNES } from './format.js';
 import { SOFT, auto, moved as noises, speech } from './noises.js';
+import { MOVES, MOVE_FPS, MOVE_FRAMES, mover } from './moves.js';
 import { MARKS, PICS, PLAYED, larger, mirrored } from './pictures.js';
 import { clamp } from './rules.js';
 import { runner } from './steps.js';
 import { hill } from './util.js';
 import { WORDS } from './voices.js';
 
-const TAU = Math.PI * 2;
 /* For every state: which of the drawn ones will do, and else how the standing one is moved. `mark` is shown over its head */
 const STAND = {
   idle: {},
@@ -59,26 +59,8 @@ const STAND = {
   music: { move: 'nod', plays: true },
   ready: { plays: true, still: true },
 };
-/* t goes from 0 to 1. up, side: moved by so many pixels; sx, sy: wider, taller; turn: round its feet; spin: round its middle */
-const MOVES = {
-  hop: t => ({ up: 9 * Math.abs(Math.sin(t * TAU)), sy: 1 + 0.07 * Math.cos(t * TAU * 2), sx: 1 - 0.05 * Math.cos(t * TAU * 2) }),
-  nod: t => ({ turn: 0.075 * Math.sin(t * TAU) }),
-  shake: t => ({ side: Math.round(1.4 * Math.sin(t * TAU * 6)) }),
-  squash: t => ({ sy: 1 - 0.24 * hill(t) * Math.cos(t * 6), sx: 1 + 0.15 * hill(t) * Math.cos(t * 6) }),
-  droop: t => ({ sy: 1 - 0.15 * Math.sin(Math.min(1, t * 1.4) * Math.PI), turn: 0.05 * hill(t) }),
-  fall: t => ({ turn: (TAU / 4) * Math.min(1, t * 2.2) ** 2 }),
-  getup: t => ({ turn: (TAU / 4) * (1 - Math.min(1, t * 1.5)) ** 1.5 }),
-  grow: t => ({ sx: 1 + 0.16 * hill(t), sy: 1 + 0.16 * hill(t) }),
-  lean: t => ({ turn: 0.2 * hill(t) }),
-  spin: t => ({ spin: TAU * t * t * (3 - 2 * t), up: 14 * hill(t) }),
-  duck: t => ({ sy: 1 - 0.68 * Math.min(1, t * 5, (1 - t) * 5), sx: 1 + 0.16 * Math.min(1, t * 5, (1 - t) * 5) }),
-  doze: t => ({ sy: 0.93 + 0.03 * Math.sin(t * TAU), sx: 1.03 - 0.015 * Math.sin(t * TAU) }),
-  munch: t => ({ sy: 1 - 0.07 * Math.abs(Math.sin(t * TAU * 2)), sx: 1 + 0.04 * Math.abs(Math.sin(t * TAU * 2)) }),
-};
 /* how it lies there after a stand-in `slip`, for as long as it slides on */
 const LYING = [14, 27];
-const MOVE_FPS = 20,
-  MOVE_FRAMES = 28;
 /* the easter eggs of one that has none of its own */
 const EGGS = [
   {
@@ -512,7 +494,7 @@ export function custom(m, images, tags = null) {
           if (!o.picture || !!o.behind !== back) continue;
           const at = spot(a, i, o.on, plain),
             pic = pics[o.picture],
-            pin = given(o.pin, m.pictures?.[o.picture]?.file ? 1 : k) || PIN[o.on](pic);
+            pin = o.at || given(o.pin, m.pictures?.[o.picture]?.file ? 1 : k) || PIN[o.on](pic);
           if (at) put(out, pic, ox + Math.round(at[0] - pin[0]), oy + Math.round(at[1] - pin[1]));
         }
       };
@@ -524,26 +506,8 @@ export function custom(m, images, tags = null) {
     made.set(key, out);
     return out;
   };
-  /* the same picture, moved: every point looks up where it came from */
-  const moved = (src, { up = 0, side = 0, sx = 1, sy = 1, turn = 0, spin = 0 }) => {
-    const out = new Array(W * H).fill(null),
-      a = -(turn + spin) * faces,
-      c = Math.cos(a),
-      s = Math.sin(a),
-      /* round its middle for a somersault; lying down it rests on its side and not in the ground */
-      cy = spin ? bh / 2 : 0,
-      lift = up + Math.abs(Math.sin(turn)) * bw * 0.42;
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const p = x + 0.5 - fx - side,
-          q = y + 0.5 - fy + lift + cy,
-          u = Math.floor((p * c - q * s) / sx + fx),
-          v = Math.floor((p * s + q * c - cy) / sy + fy);
-        if (u >= 0 && v >= 0 && u < W && v < H) out[y * W + x] = src[v * W + u];
-      }
-    }
-    return out;
-  };
+  /* the same picture, moved */
+  const moved = mover({ W, H, fx, fy, faces, bw, bh });
   /* leaning n points to the side: all above a row goes one along, for n rows that are far enough apart. Those rows are the ones
      where the step shows least, such as under a cap or at a neck */
   const leaned = (src, n) => {
@@ -983,6 +947,30 @@ export function custom(m, images, tags = null) {
       ...(m.colours || []).map(x => keep(x, 'id', 'name', 'swatch', 'rarity', 'season')),
     ],
     dress: (outfit, colour) => ({ outfit, colour }),
+    /* what comes from outside (addons.js). There is no colour: only its own file knows which of its colours mean what */
+    tailor: {
+      ...Object.fromEntries(
+        ['head', 'neck'].map(on => [
+          on,
+          (id, p) => {
+            if (p) {
+              outfits[id] = { on, picture: id, at: [p.x, p.y] };
+              pics[id] = p;
+            } else {
+              delete outfits[id];
+              delete pics[id];
+            }
+            made.clear();
+          },
+        ]),
+      ),
+      food: (id, p) => {
+        goods.splice(0, goods.length, ...goods.filter(x => x.id !== id), ...(p ? [{ id, picture: id }] : []));
+        if (p) pics[id] = p;
+        else delete pics[id];
+      },
+      bite: ['auto-eat'],
+    },
     mouth: [Math.abs(points.mouth[0] - feet[0]), feet[1] - points.mouth[1]],
     heavy: { heavy: 0.5, 'very-heavy': 1 }[m.nature?.weight] || 0,
     steals: m.nature?.steals ?? 0.2,

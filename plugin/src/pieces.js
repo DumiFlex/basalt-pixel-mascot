@@ -70,6 +70,9 @@ export function createPieces({ React, h, t, useStore }) {
   const Bar = ({ part }) => h('div', { className: 'pxm-bar' }, h('i', { style: { width: `${part * 100}%` } }));
   const rarity = thing => t(`rarity_${rarityOf(thing)}`);
 
+  /* the badge on what another plugin brought */
+  const From = ({ x }) => x.from && h('small', { className: 'pxm-from', title: t('fromPlugin', x.from) }, x.from.name);
+
   /* what you picked, and what you can do with it: at the bottom of the page, or right under where you picked it */
   const Offer = ({ title, sub, foot, children }) =>
     h(
@@ -135,7 +138,7 @@ export function createPieces({ React, h, t, useStore }) {
       h('span', null, label, help && h('small', null, help)),
       children,
     );
-  const Switch = ({ label, help, on, off, set }) =>
+  const Switch = ({ label, name = label, help, on, off, set }) =>
     h(
       'label',
       { className: 'pxm-field' },
@@ -144,7 +147,7 @@ export function createPieces({ React, h, t, useStore }) {
         type: 'checkbox',
         role: 'switch',
         className: 'pxm-switch',
-        'aria-label': label,
+        'aria-label': name,
         disabled: off,
         checked: on,
         onChange: e => set(e.target.checked),
@@ -178,5 +181,5 @@ export function createPieces({ React, h, t, useStore }) {
       }),
       h('output', null, now),
     );
-  return { Pic, Portrait, Alive, Thing, Coins, Bar, rarity, Offer, Buy, Kinds, Field, Switch, OneOf, Slide };
+  return { Pic, Portrait, Alive, Thing, Coins, Bar, rarity, From, Offer, Buy, Kinds, Field, Switch, OneOf, Slide };
 }

@@ -101,7 +101,7 @@ export function createUi(React, store, marks, start, more) {
   const kit = { React, h, t, useStore, cue, act, trying, picked, invite, Level };
   Object.assign(kit, createPieces(kit));
   Object.assign(kit, more?.(kit));
-  const { Portrait, Coins, Bar, Offer, Buy } = kit,
+  const { Portrait, Coins, Bar, From, Offer, Buy } = kit,
     Stage = createStage(kit);
 
   /* everybody there is: those who live here go in and out, and somebody new can move in */
@@ -128,6 +128,7 @@ export function createUi(React, store, marks, start, more) {
               if (!out) s.hello(p.id);
             },
           },
+          h(From, { x: p }),
           h(Portrait, {
             pack: p,
             wear: met ? s.wears(p) : p.wear[0].id,
