@@ -7,7 +7,7 @@ import { paint } from './animator.js';
 import { borrow, mouth } from './hands.js';
 import { carried } from './order.js';
 import { aside } from './pranks.js';
-import { come, crown, facing, hatPic, headOf, jet, note, single, sketch, splash, until, without } from './plays.js';
+import { come, crown, facing, hatPic, hatsOf, headOf, jet, note, single, sketch, splash, until, without } from './plays.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -187,7 +187,7 @@ const peck = async (s, bird, at, d) => {
 /* the hat somebody has on, or gets on for this, and what is left without it */
 const hatted = q => {
   let on = q.wears;
-  if (!single(q) || !headOf(q)) on = one(q.pack.slots.head.filter(x => x !== q.pack.bald && x !== q.pack.wear[0].id));
+  if (!single(q) || !headOf(q)) on = one(hatsOf(q));
   const bare = without(q, on);
   return { on, bare, hat: hatPic(q, on, bare), wear: x => q.costume(x === q.wears ? undefined : x) };
 };
@@ -375,7 +375,7 @@ export const MISCHIEF = {
   /* it moves into somebody's hat, and won't come out */
   nest: {
     lead: p => !!p.pack.pranks?.nest && !!p.pack.rider,
-    with: p => !!p.pack.slots?.head,
+    with: p => !!hatsOf(p).length,
     mood: -1,
     play: async (s, q) => {
       const p = s.pet,
@@ -843,7 +843,7 @@ export const MISCHIEF = {
   /* his fountain takes somebody's hat along, and it dances on top of it */
   hatjet: {
     lead: p => !!p.pack.pranks?.hatjet,
-    with: p => !!p.pack.slots?.head,
+    with: p => !!hatsOf(p).length,
     mood: -1,
     play: async (s, q) => {
       const p = s.pet,

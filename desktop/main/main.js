@@ -205,7 +205,13 @@ function start() {
     if (why && process.env.PIXEL_MASCOTS_LOG) console.log('pointer in use:', why);
     return why;
   };
-  const beak = thief({ at: win.cursor, put: win.point, busy: pointerBusy, freed: () => send('freed') });
+  const beak = thief({
+    at: win.cursor,
+    put: win.point,
+    busy: pointerBusy,
+    freed: () => send('freed'),
+    tug: (x, y) => send('tug', { x: x / scale(), y: y / scale() }),
+  });
   ipcMain.handle('take', e => e.sender === overlay?.webContents && !!shown && !locked && beak.take());
   ipcMain.on('carry', (e, x, y) => {
     if (e.sender === overlay?.webContents && shown) beak.carry(shown.x0 + x * scale(), shown.y0 + y * scale());

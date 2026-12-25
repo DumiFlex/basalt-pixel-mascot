@@ -105,3 +105,7 @@ await shelf.remove('morel');
 - They need no room and aren't counted for `starter`. `pack.custom` is true for them. Settings and progress wait when one is taken out or not read yet.
 - `mascots.world.together.nameOf(id)` is what a scene is called that one of them brought.
 - The format is one table in [`format.js`](format.js): the check, the schema, the guide and the page all come from it. [`custom.js`](custom.js) makes a pack of it, [`steps.js`](steps.js) plays the steps, and [`noises.js`](noises.js) gives it a voice from [`voices.js`](voices.js) and puts the sounds on its pictures. `edit(file, fn)` changes the `mascot.json` in a `.mascot`, `pack.placed` tells which picture makes which sound.
+
+## Things from other plugins
+
+`store.extend(description)` puts places, outfits, colours, snacks, tricks, animations and mascots of somebody else with everything there is, each with `from: { id, name }` for a badge, and gives back `{ react, say, remove }`. What a description holds is in [docs/other-plugins.md](../docs/other-plugins.md). Something wrong in it throws and says where. The setting `without` lists the ones people have switched off.

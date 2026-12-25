@@ -22,11 +22,15 @@ Always these six, in this order, and the rows in this order. A place leaves out 
 
 | Tab       | Rows                                                                                                                                                                          |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mascots   | Who is here, Size, Your own mascots                                                                                                                                           |
-| Places    | Where they may go, How much they wander, Home side, Everybody back home. _Windows: Programs_                                                                                  |
+| Mascots   | Who is here, Size, Your own mascots. _DeepSeek Harness: From other plugins_                                                                                                   |
+| Places    | Where they may go, How much they wander, Home side, Everybody back home. _DeepSeek Harness: places of other plugins, under the map_, _Windows: Programs_                      |
 | Behaviour | Secrets happen, Things lying around, Tidied up after, Fall asleep after, Speech bubbles, Look at the pointer, Shake the window, Clicks go through them, Helpers for subagents |
 | Sound     | Volume, Stereo or single, Quiet mode, Quiet hours, Hold still while I type                                                                                                    |
 | Snacks    | Dress for the season, Earn snacks, Get peckish now and then, Open everything now                                                                                              |
 | App       | What only this place has (_open this panel in_, _start with Windows_, _button in the title bar_, _drawn as_), then always at the end: Reset settings, Start over, Credits     |
 
 The words are those of [plugin/src/words.js](../plugin/src/words.js).
+
+## Things from other plugins
+
+What another plugin brings ([how](other-plugins.md)) stands with everything of its kind, after ours or where its price puts it, and carries a badge with the name of the plugin. Each plugin has one switch, last under Mascots.

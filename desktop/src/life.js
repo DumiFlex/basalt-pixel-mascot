@@ -212,13 +212,15 @@ export function createLife({ store, desk, own, say, desktop }) {
     });
     return true;
   }
-  /* Gus comes for the pointer itself, and flies a round with it. Whether he gets it, and when he has to let go, is up to
-     main/thief.js: moving the mouse is enough */
-  let gone = null;
+  /* Gus comes for the pointer itself, and flies a round with it. Pull at the mouse and he pulls back. Whether he gets it,
+     how far it comes your way and when he has to let go is up to main/thief.js */
+  let gone = null,
+    pull = null; // how far you have pulled him off his way
   function steal(p) {
     const w = world();
     let mine = false,
-      freed = false;
+      freed = false,
+      fights = false;
     return w.scene(
       async s => {
         const beak = () => [p.x + p.dir * BEAK[0] * p.cell, p.y - BEAK[1] * p.cell],
@@ -266,17 +268,29 @@ export function createLife({ store, desk, own, say, desktop }) {
             room = p.half * 3,
             side = x - x0 > x1 - x ? -1 : 1,
             to = clamp(x + side * between(380, 760), x0 + room, x1 - room),
-            top = Math.max(y0 + p.crest, y - between(120, 260)),
-            t0 = now();
+            top = Math.max(y0 + p.crest, y - between(120, 260));
+          let t = 0;
           p.dir = side;
+          pull = { x: 0, y: 0 };
           await s._(
-            p.every(() => {
-              const t = Math.min(1, (now() - t0) / 2600);
+            p.every(dt => {
+              const far = Math.hypot(pull.x, pull.y),
+                hard = far > 24;
+              if (hard && !fights) {
+                w.sounds.effect('honk', { by: p });
+                if (store.settings.bubbles) p.say(say(one(['letGo', 'notYours', 'mineToo'])), null, 1800);
+              }
+              if (hard !== fights) p.loop(p.pack.moves.fly.id, { rate: hard ? 2.2 : 1 });
+              fights = hard;
+              /* he gets nowhere while you hold on */
+              t = Math.min(1, t + (dt / 2.6) * (1 - 0.85 * Math.min(1, far / 60)));
               p.x = lerp(x, to, t);
               p.y = lerp(y, top, Math.sin(t * Math.PI * 0.75)) + 10 * Math.sin(t * 19) * (1 - t);
               const [bx, by] = beak(),
                 { left, top: up } = w.layer.getBoundingClientRect();
               if (!freed) desktop.say('carry', bx + left, by + up);
+              p.x += pull.x + (hard ? 2 * Math.sin(now() * 0.06) : 0);
+              p.y += pull.y;
               return freed || t >= 1;
             }),
           );
@@ -284,7 +298,12 @@ export function createLife({ store, desk, own, say, desktop }) {
           mine = false;
         }
         const kept = near && !freed;
-        await s._(p.wing(w.surface('floor', p.x), p.x));
+        /* you had pulled hard, and suddenly there is nothing left to hold on to */
+        if (freed && fights) {
+          const d = Math.sign(pull.x) || p.dir;
+          await s._(p.fall(-d * 280, -220, false));
+          if (p.has('woozy')) await s.play('woozy');
+        } else await s._(p.wing(w.surface('floor', p.x), p.x));
         if (store.settings.bubbles) p.say(say(kept ? 'gaveBack' : near ? 'gotAway' : 'tooFast'), null, 2600);
         await s.play(p.pick(kept ? 'thanks' : 'snubbed'));
       },
@@ -480,6 +499,7 @@ export function createLife({ store, desk, own, say, desktop }) {
       }
     },
     freed: () => gone?.(),
+    tugged: p => (pull = p),
     get goose() {
       return !!world()?.pets.some(p => p.id === 'gus');
     },
