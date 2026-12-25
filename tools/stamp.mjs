@@ -9,17 +9,23 @@ const root = new URL('..', import.meta.url),
   write = (f, text) => writeFileSync(new URL(f, root), text),
   git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();
 
-const stamp = text => +/\?v=(\d+)/.exec(text)[1];
+const PAGE = 'site/pages/gus.html',
+  stamp = text => +/\?v=(\d+)/.exec(text)[1];
 
 function restamp() {
-  const v = stamp(read('gus.html')) + 1,
-    files = [...readdirSync(root).filter(f => /^\w+\.html$/.test(f)), ...readdirSync(new URL('site/', root)).filter(f => /\.m?js$/.test(f)).map(f => `site/${f}`)]; // prettier-ignore
+  const v = stamp(read(PAGE)) + 1,
+    files = [...readdirSync(new URL('site/pages/', root)).map(f => `site/pages/${f}`), ...readdirSync(new URL('site/', root)).filter(f => /\.m?js$/.test(f)).map(f => `site/${f}`)]; // prettier-ignore
   for (const f of files) {
     const was = read(f),
       is = was.replace(/\?v=\d+/g, `?v=${v}`);
     if (is !== was) write(f, is);
   }
   return v;
+}
+/* The pages were at the top of the repository once */
+function before(ref) {
+  const there = git('ls-tree', '--name-only', ref, '--', PAGE);
+  return git('show', `${ref}:${there || 'gus.html'}`);
 }
 function check(ref) {
   const changed = git(
@@ -28,7 +34,7 @@ function check(ref) {
     ref,
     'HEAD',
     '--',
-    '*.html',
+    'site/pages',
     'site/*.js',
     'site/*.mjs',
     'site/*.css',
@@ -36,7 +42,7 @@ function check(ref) {
     'mascots/*.js',
     'player/*.css',
   );
-  if (!changed || stamp(git('show', `${ref}:gus.html`)) !== stamp(read('gus.html'))) return;
+  if (!changed || stamp(before(ref)) !== stamp(read(PAGE))) return;
   throw new Error(
     'The website changed, but its files still have the ?v= of main. Run `npm run stamp` on a branch for dev first.',
   );
