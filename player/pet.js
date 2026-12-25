@@ -56,7 +56,10 @@ export class Pet {
     el('i', '', this.more);
     this.player = new Animator(pack, this.canvas, () => world.still);
     this.player.begun = () => world.sounds.prepare(this, this.player.id);
-    this.player.heard = (from, to) => world.sounds.frames(this, from, to);
+    this.player.heard = (from, to) => {
+      world.sounds.frames(this, from, to);
+      this.strikes(from, to);
+    };
     this.nextAt = now() + 4000;
     this.dressUp();
     this.pointer();
@@ -800,6 +803,12 @@ export class Pet {
     return this.over(340 * a, t => {
       this.sink = lerp(a, 0, t);
     });
+  }
+  /* It hits the ground in one of its drawings: the others feel that like a landing. The drawing has a sound of its own */
+  strikes(from, to) {
+    const f = this.pack.quakes?.[this.player.id];
+    if (f === undefined || f < from || f > to || this.roof || this.air || this.sink || this.side || this.held) return;
+    this.world.quake(this, this.pack.heavy || 0.5, true);
   }
   /* falls like what it is, and lands on the first place below that it may stand on */
   /* onto: the only thing it may land on. By itself that is what it hopped up from, with false whatever comes first.
