@@ -49,7 +49,7 @@ export function begin({ exe, port, own, more = [] }) {
     return x;
   };
   const launch = () =>
-    spawn(exe, [`--remote-debugging-port=${port}`], {
+    spawn(exe, [`--remote-debugging-port=${port}`, '--mute-audio'], {
       env: { ...process.env, PIXEL_MASCOTS_DATA: data, PIXEL_MASCOTS_LOG: '1', ELECTRON_ENABLE_LOGGING: '1' },
       stdio: 'inherit',
     });
