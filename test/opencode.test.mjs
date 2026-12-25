@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { inflateSync } from 'node:zlib';
 import { beat } from '../opencode/server.mjs';
 import { createSheet, quarters } from '../opencode/src/blocks.js';
@@ -317,6 +318,48 @@ test('who is here is always listed in the same order', async () => {
   assert.ok(all.length >= 7, 'those who are out as well');
   assert.deepEqual(await list(['rollo']), all);
   assert.deepEqual(await list(['cobble', 'gus', 'rollo']), all);
+});
+test('they go beside the message box, and wake up when somebody is back', async () => {
+  const ids = ['cobble', 'rollo', 'gus'],
+    { createPlay, packs } = createRequire(import.meta.url)('../opencode/packs/stage.cjs'),
+    /* saved before there was more than the message box */
+    settings = { pets: ids, places: ['box'], knows: ['box', 'floor'], sound: true },
+    play = createPlay({ kept: { save: { met: ids }, settings } }),
+    land = { box: [150, 850, 500], beside: [[0, 150, 600], [850, 1000, 600]], top: [0, 1000, 0] }, // prettier-ignore
+    heard = [],
+    sent = [],
+    beats = async (n, more = {}) => {
+      for (let i = 0; i < n; i++) {
+        const x = play.beat({ w: 1000, h: 600, dpr: 2, land, state: { state: 'idle', helpers: [], waiting: null }, ...more });
+        for (const [, , file] of Object.values(x.pictures || {})) sent.push(file);
+        if (x.sound) heard.push(x.sound.k);
+        await new Promise(r => setTimeout(r, 25));
+      }
+    };
+  await beats(60);
+  const { world } = play.stage.store;
+  assert.deepEqual(world.settings.places, ['box', 'beside', 'ceiling']);
+  const at = Object.groupBy(world.surfaces(), s => s.place);
+  assert.deepEqual(at.beside.map(s => [s.x0, s.x1, s.y]), [[0, 150, 600], [850, 1000, 600]]); // prettier-ignore
+  assert.equal(at.box[0].y, 500);
+  assert.ok(at.ceiling[0].hang);
+  assert.ok(heard.length && heard.every(k => packs.some(p => k === `${p.id} ${p.sounds.hello}`)), `their hellos: ${heard}`);
+  for (const p of world.pets) p.sleep();
+  await beats(4);
+  assert.ok(world.pets.some(p => p.asleep));
+  /* one goes to bed first, and is still on the way when somebody comes back */
+  const random = Math.random;
+  Math.random = () => 0.1;
+  world.pets[0].sleep();
+  await beats(3);
+  Math.random = random;
+  assert.ok(world.pets[0].busy === 'sleep' && !world.pets[0].asleep);
+  await beats(1, { awake: true });
+  await beats(110);
+  assert.ok(!world.pets.some(p => p.busy === 'sleep'));
+  assert.ok(sent.length > 20);
+  assert.equal(new Set(sent).size, sent.length, 'each picture goes over once');
+  play.stop();
 });
 test('what OpenCode wants of the files', () => {
   const pack = JSON.parse(read('package.json'));
