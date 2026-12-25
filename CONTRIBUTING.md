@@ -11,25 +11,23 @@ Nobody pushes to either of them, and neither is ever deleted.
 
 1. Branch off `dev`: `feat/…`, `fix/…`, `docs/…`, `refactor/…`, `test/…` or `chore/…`.
 2. Change the sources, then `npm run build` and commit the built files too (`dist/`, `plugin/client.js`, those in `opencode/` and the others it writes).
-3. If people who use the plugin will notice it, say so in their words under `## Next` at the top of [plugin/CHANGELOG.md](plugin/CHANGELOG.md). Add that heading if it isn't there.
+3. If people who use the plugin will notice it, say so in their words under `## Unreleased` at the top of [plugin/CHANGELOG.md](plugin/CHANGELOG.md).
 4. `npm run lint && npm test`, then a pull request into `dev`. Its title is a [Conventional Commit](https://www.conventionalcommits.org) (`feat: …`, `fix: …`), because it becomes the commit.
 5. When `check` and `pr-title` are green, squash-merge it.
 
 If `dev` moved on and the pull request has conflicts, run `npm run sync`. It merges `dev`, builds the built files again and leaves only real conflicts to you.
 
-Leave the version in `plugin/package.json` and the `?v=` numbers in the pages alone, the release raises them. To see the pages, serve the folder (`python -m http.server`). `dev` has no website of its own.
+Leave the version in `plugin/package.json` and the `?v=` numbers in the pages alone, they are raised for a release. To see the pages, serve the folder (`python -m http.server`). `dev` has no website of its own.
 
 ## A release
 
-The version in `main` decides: when it has no tag yet, [npm.yml](.github/workflows/npm.yml) publishes it.
+[docs/RELEASING.md](docs/RELEASING.md) describes branches, versions, notes and releases. It is the same in all DumiFlex repositories. Only when the maintainer says so:
 
 1. Try the plugin from `dev` in a real DeepSeek Harness.
-2. On a branch `chore/release` off `dev`, run `npm run release`. It picks the next version from the commits, gives `## Next` in the changelog its number and raises `?v=`, so browsers fetch the new files. `npm run release -- 1.3.0` takes a version of your own.
-3. Pull request into `dev`, titled `chore: release X.Y.Z`.
-4. Pull request from `dev` into `main`, merged with a merge commit (not squashed).
-5. GitHub tests it, stages it on npm, and makes the tag and the GitHub release with the changelog part. The website is updated at the same time.
-6. A maintainer approves it on npmjs.com, under Staged Packages. Only then do people get it.
+2. If the website changed, run `npm run stamp` on a branch `chore/stamp` off `dev`. It raises `?v=`, so browsers fetch the new files. Pull request into `dev`, titled `chore: stamp the website`. The check on the next pull request fails when this is missing.
+3. Pull request from `dev` into `main`, merged with a merge commit. The website is updated right away.
+4. [npm.yml](.github/workflows/npm.yml) does the rest: version, tag, GitHub release, and the package on npm, where a maintainer approves it.
 
-To update only the website, use `npm run release -- --site` in step 2. The version stays as it is, so nothing is published. The pages then have changes that the published plugin doesn't have yet.
+The website can't go out alone while `dev` has a `feat` or `fix` for the plugin: its new version then waits for notes, or is released too. Leave a release pull request open to hold the plugin back.
 
 `npm.yml` must keep its file name: npm accepts packages from that file only.
