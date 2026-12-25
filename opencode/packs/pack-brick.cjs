@@ -951,16 +951,16 @@ he is asleep"},{id:"dominos",name:"Who pushed the first one?",hint:"It started a
 it always hits somebody"},{id:"kiln",name:"A thousand degrees",hint:"He goes in dull and comes out shiny"},{id:"rival",name:"The one with the screen",hint:"There is somebody he doe\
 s not like to talk about",play:SCENES.rival},{id:"stack",name:"A straight tower",hint:"Help him, with a steady finger",play:SCENES.stack,byHand:!0},{id:"wall",name:"Among friends",
 hint:"Throw him at the side of the window, hard",on:"wall",play:SCENES.wall},{id:"space",name:"Seen from very far away",hint:"Throw him straight up, out of sight",on:"space",play:SCENES.
-space},{id:"igloo",name:"Bricks of snow",hint:"He needs something warm to wear",wear:SNOWY},{id:"snowcube",name:"A snowman with corners",hint:"He needs something warm to wear",wear:SNOWY},
-{id:"right",name:"He never says no",hint:"Tell him that two and two is five"},{id:"tungsten",name:"Management of a very small shop",hint:"He sells one thing, and it is heavy"},{id:"\
-bridge",name:"For one day he was a bridge",hint:"It is long, it is orange, and it is often in the fog"}],copies:{"cobble:sword":"steal-sword","moby:blocks":"steal-blocks","bruno:sl\
-ab":"steal-slab","cobble:boulder":"steal-boulder"},achievements:[{id:"click-25",name:"Click, click",how:"See him snap his pincers 25 times",when:{count:"anim:click",of:25}},{id:"lu\
-mp-5",name:"You are what you eat",how:"Give him 5 lumps of clay",when:{count:"feed:lump",of:5}},{id:"bricks-10",name:"Building permit",how:"Give him small bricks 10 times",when:{count:"\
-item:bricks",of:10}},{id:"cactus-5",name:"Free hugs",how:"Give him the cactus 5 times",when:{count:"item:cactus",of:5}},{id:"hats",name:"A flat place for a hat",how:"Try on every h\
-at",when:{each:hats.map(c=>"wear:"+c)}},{id:"thrown",name:"Flies like a brick",how:"Throw him into the wall and into space",when:{secretsOf:["wall","space"]}},{id:"museum",name:"Mu\
-seum piece",how:"Find the pyramid, the army, the thinker and the dig",when:{secretsOf:["pyramid","army","thinker","dig"]}},{id:"glazes",name:"Every glaze",how:"Try on all of his co\
-lours",when:{each:own.OUTFITS&&Object.keys(SKINS).map(c=>"colour:"+c)}}],sayings:["It says: this side up.","I kept this one. It is flat.","Measure twice. Then ask somebody.","A lis\
-t of walls I like. It is long.","Good corners. That is all it says.","Dear Brick, please get off my foot."],little:{names:["clay","blue","yellow","green","violet"],w:34,h:24,feet:{
+space},{id:"igloo",name:"Bricks of snow",hint:"He needs something warm to wear",wear:SNOWY},{id:"snowcube",name:"A snowman with corners",hint:"Dress him for a whole day in the snow",
+wear:SNOWY},{id:"right",name:"He never says no",hint:"Tell him that two and two is five"},{id:"tungsten",name:"Management of a very small shop",hint:"He sells one thing, and it is \
+heavy"},{id:"bridge",name:"For one day he was a bridge",hint:"It is long, it is orange, and it is often in the fog"}],copies:{"cobble:sword":"steal-sword","moby:blocks":"steal-bloc\
+ks","bruno:slab":"steal-slab","cobble:boulder":"steal-boulder"},achievements:[{id:"click-25",name:"Click, click",how:"See him snap his pincers 25 times",when:{count:"anim:click",of:25}},
+{id:"lump-5",name:"You are what you eat",how:"Give him 5 lumps of clay",when:{count:"feed:lump",of:5}},{id:"bricks-10",name:"Building permit",how:"Give him small bricks 10 times",when:{
+count:"item:bricks",of:10}},{id:"cactus-5",name:"Free hugs",how:"Give him the cactus 5 times",when:{count:"item:cactus",of:5}},{id:"hats",name:"A flat place for a hat",how:"Try on \
+every hat",when:{each:hats.map(c=>"wear:"+c)}},{id:"thrown",name:"Flies like a brick",how:"Throw him into the wall and into space",when:{secretsOf:["wall","space"]}},{id:"museum",name:"\
+Museum piece",how:"Find the pyramid, the army, the thinker and the dig",when:{secretsOf:["pyramid","army","thinker","dig"]}},{id:"glazes",name:"Every glaze",how:"Try on all of his \
+colours",when:{each:own.OUTFITS&&Object.keys(SKINS).map(c=>"colour:"+c)}}],sayings:["It says: this side up.","I kept this one. It is flat.","Measure twice. Then ask somebody.","A l\
+ist of walls I like. It is long.","Good corners. That is all it says.","Dear Brick, please get off my foot."],little:{names:["clay","blue","yellow","green","violet"],w:34,h:24,feet:{
 x:17,y:23},gap:22,scale:1,speed:20,fps:RATE,total:(i,state)=>state==="happy"?24:48,draw:(i,state,f,{dir,like}={})=>({...kit.as(like,()=>kit.picture(34,24,l=>{let air=state==="jumpi\
 ng",glad=state==="happy"||state==="done";kit.baby(l,1,0,f,{kind:i%5,walk:state==="walking"||air,up:state==="happy"?Math.round(3*Math.abs(Math.sin(f/3))):0,happy:glad,arms:glad&&f%12<
 7}),state==="working"&&kit.task(l,i,-10,0,f)})),flip:dir>0})}}),PIXEL_MASCOTS.brick.acts=[{id:"drop",name:"Drop like a brick",play:async s=>{let p=s.pet,on=s.ground,y=p.y,x=p.x,high=Math.

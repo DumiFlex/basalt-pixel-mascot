@@ -84,7 +84,13 @@ export function createUi(React, store, marks, start, more) {
         },
         h(
           'svg',
-          { viewBox: '0 0 14 11', width: 21, height: 16.5, shapeRendering: 'crispEdges', 'aria-hidden': true },
+          {
+            viewBox: sound ? '-0.5 0 14 11' : '0 0 14 11',
+            width: 21,
+            height: 16.5,
+            shapeRendering: 'crispEdges',
+            'aria-hidden': true,
+          },
           h('path', { fill: 'currentColor', d: speaker(sound) }),
         ),
       ),
@@ -247,7 +253,7 @@ export function createUi(React, store, marks, start, more) {
         },
         h(
           'svg',
-          { viewBox: '0 0 12 14', width: 15, height: 17.5, shapeRendering: 'crispEdges', 'aria-hidden': true },
+          { viewBox: '0 0 12 13', width: 15, height: 16.25, shapeRendering: 'crispEdges', 'aria-hidden': true },
           h('path', { fill: 'currentColor', d: MOON }),
         ),
       ),
