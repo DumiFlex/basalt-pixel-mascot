@@ -32,7 +32,7 @@ Start DSH anew afterwards.
 - When a chat needs you, a mascot says so. Click it to open that chat.
 - The others move in as yours gain levels. **Settings** in the panel can open everything right away.
 
-Too much going on? The moon at the top of the panel makes them quiet, the loudspeaker turns the sounds off.
+Too much going on? The moon at the top of the panel makes them quiet, the loudspeaker turns the sounds off. Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 
 ## Update and remove
 

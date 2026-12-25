@@ -61,7 +61,7 @@ export function createCare({ ctx, player, stage, shown, hide, open }) {
         { store } = stage;
       if (!root || root.isDestroyed || !store?.world || t - at < LOOK || (buttons.down && t - buttons.down < 600)) return;
       at = t;
-      const here = shown() && store.settings.pets.length > 0;
+      const here = shown() && store.settings.on && store.settings.pets.length > 0;
       if (root.visible !== here) root.visible = here;
       if (!here) return;
       const menu = player.menuOf(store, pet),

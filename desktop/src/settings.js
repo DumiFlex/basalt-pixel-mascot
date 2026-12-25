@@ -58,11 +58,13 @@ export const extra =
         ),
       );
     }
+    /* what they can do with your windows */
     function ShowMe({ off }) {
       const [no, set] = React.useState(false);
       return h(
-        Field,
-        { label: t('showMe'), help: t(no ? 'cannot' : 'showMeHelp'), tall: true },
+        'section',
+        null,
+        h('h3', null, t('showMe')),
         h(
           'div',
           { className: 'pxm-row' },
@@ -74,47 +76,62 @@ export const extra =
             ),
           ),
         ),
+        h('p', null, t(no ? 'cannot' : 'showMeHelp')),
       );
     }
-    function Desk({ off }) {
-      const o = own(),
-        n = o.monitors.length,
-        tick = (k, more = {}) =>
-          h(Switch, { label: t(k), help: more.help && t(more.help), off, on: o[k], set: x => desktop.say('own', { [k]: x }) });
-      return h(
+    const tick = (off, k, help) =>
+      h(Switch, { key: k, label: t(k), help: help && t(help), off, on: own()[k], set: x => desktop.say('own', { [k]: x }) });
+    function Screens({ off }) {
+      const o = own();
+      return (
+        o.monitors.length > 1 &&
+        h(
+          Field,
+          { label: t('screens'), help: t('screensHelp'), tall: true },
+          h(
+            'div',
+            null,
+            o.monitors.map(m => {
+              const on = !o.closed.includes(m.id),
+                last = on && o.monitors.filter(x => !o.closed.includes(x.id)).length === 1;
+              return h(Switch, {
+                key: m.id,
+                label: t('screenN', m),
+                help: last ? t('screenLast') : undefined,
+                off: off || last,
+                on,
+                set: x => desktop.say('own', { closed: x ? o.closed.filter(y => y !== m.id) : [...o.closed, m.id] }),
+              });
+            }),
+          ),
+        )
+      );
+    }
+    const Where = p => h(React.Fragment, null, h(Screens, p), h(Programs, p));
+    /* what they do by themselves */
+    const Does = ({ off }) =>
+      h(
         React.Fragment,
         null,
-        o.startup !== null && tick('startup'),
-        (o.still || o.move) && tick('move', { help: 'moveHelp' }),
-        tick('windows', { help: 'windowsHelp' }),
-        h(ShowMe, { off }),
-        tick('music', { help: 'musicHelp' }),
-        life()?.goose && tick('pointer', { help: 'pointerHelp' }),
-        life()?.battery && tick('power'),
-        tick('night'),
-        tick('private', { help: 'privateHelp' }),
-        n > 1 &&
-          h(
-            Field,
-            { label: t('screens'), help: t('screensHelp'), tall: true },
-            h(
-              'div',
-              null,
-              o.monitors.map(m => {
-                const on = !o.closed.includes(m.id),
-                  last = on && o.monitors.filter(x => !o.closed.includes(x.id)).length === 1;
-                return h(Switch, {
-                  key: m.id,
-                  label: t('screenN', m),
-                  help: last ? t('screenLast') : undefined,
-                  off: off || last,
-                  on,
-                  set: x => desktop.say('own', { closed: x ? o.closed.filter(y => y !== m.id) : [...o.closed, m.id] }),
-                });
-              }),
-            ),
-          ),
+        tick(off, 'windows', 'windowsHelp'),
+        tick(off, 'music', 'musicHelp'),
+        life()?.goose && tick(off, 'pointer', 'pointerHelp'),
+        tick(off, 'night'),
+        life()?.battery && tick(off, 'power'),
       );
-    }
-    return { extra: { where: Programs, app: Desk }, about: () => t('version', { v: own().version }), acted, alone: true };
+    /* what is about the app and not about them */
+    const Desk = ({ off }) =>
+      h(
+        React.Fragment,
+        null,
+        own().startup !== null && tick(off, 'startup'),
+        (own().still || own().move) && tick(off, 'move', 'moveHelp'),
+        tick(off, 'private', 'privateHelp'),
+      );
+    return {
+      extra: { care: ShowMe, where: Where, does: Does, app: Desk },
+      about: () => t('version', { v: own().version }),
+      acted,
+      alone: true,
+    };
   };

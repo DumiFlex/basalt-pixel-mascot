@@ -48,6 +48,7 @@ const rackOf = pack => {
 /* Everybody who is here gets what there is most of. Gives how many got something */
 export function feedAll(s) {
   let fed = 0;
+  if (s.settings.on === false) return fed;
   for (const id of s.settings.pets) {
     const { snacks } = s.save.pets[id],
       [best] = s
@@ -93,6 +94,7 @@ export function menuOf(s, pet) {
     ball: !!s.world?.toy,
     settings: Object.fromEntries(
       [
+        'on',
         'size',
         'wander',
         'side',

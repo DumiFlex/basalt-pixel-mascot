@@ -497,7 +497,8 @@
   gap: 0 16px;
   border-bottom: 1px solid var(--pxm-line);
 }
-/* their words are longer, this keeps the six groups of the settings in one row */
+/* this keeps the six groups of the settings in one row, and in languages with longer words the others too */
+.pxm-kinds.pxm-top,
 .pxm-kinds:is(:lang(es), :lang(fr), :lang(pt), :lang(ru)) {
   column-gap: 10px;
 }

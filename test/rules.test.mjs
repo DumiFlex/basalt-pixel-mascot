@@ -591,3 +591,11 @@ test('a mistake of one stops nobody else, and the page hears of it once', () => 
   if (was) globalThis.reportError = was;
   else delete globalThis.reportError;
 });
+test('they are shown unless you switch them off, and that is kept', () => {
+  assert.equal(cleanSettings({}, here).on, true);
+  assert.equal(cleanSettings({ on: false }, here).on, false);
+  const s = store();
+  s.set({ unlocked: true, pets: ['gus', 'rollo'] });
+  s.set({ on: false });
+  assert.deepEqual([s.settings.on, s.settings.pets.length], [false, 2]);
+});
