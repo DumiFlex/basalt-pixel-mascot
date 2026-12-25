@@ -1,6 +1,6 @@
 # What's new
 
-## Next
+## Unreleased
 
 - They follow what the chat does. Thinking, using a tool, writing: they change over within a second or two, where they used to finish a whole round first and missed most of it. Tool calls that are over in a blink are seen too, somebody looks up when you send something, and winces when a tool fails.
 - Rest the pointer on something that lies around and it says what it is: its name, who brought it and what a click does. The same goes for snacks, coins and the ball.
