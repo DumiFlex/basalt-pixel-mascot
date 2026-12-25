@@ -5,10 +5,10 @@
   "scripts": {
     "build": "node tools/build.mjs && node tools/icons.mjs",
     "test": "node tools/build.mjs --check && node --test test/*.test.mjs",
-    "lint": "prettier --check player plugin/src opencode/src opencode/build.mjs test tools/*.mjs desktop/main desktop/src desktop/try/*.mjs desktop/build.mjs desktop/page/*.css \"*.md\" \"opencode/*.md\" \"plugin/*.md\" \"desktop/*.md\" mascots/README.md",
+    "lint": "prettier --check player plugin/src opencode/src opencode/build.mjs test tools/*.mjs scripts desktop/main desktop/src desktop/try/*.mjs desktop/build.mjs desktop/page/*.css \"*.md\" \"opencode/*.md\" \"plugin/*.md\" \"desktop/*.md\" mascots/README.md",
     "check": "node tools/check.js",
     "sync": "node tools/sync.mjs",
-    "release": "node tools/release.mjs"
+    "stamp": "node tools/stamp.mjs"
   },
   "devDependencies": {
     "@fontsource/jersey-10": "^5.3.1",
