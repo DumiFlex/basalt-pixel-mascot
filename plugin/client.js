@@ -2291,26 +2291,26 @@ p.queue.unshift(s),setTimeout(next2,400);return}p.asking||p.say(s[0],s[3]||(()=>
 own,a2=levelOf(own2.xp);own2.xp+=XP[kind]||0;let b=levelOf(own2.xp);if(this.store(),b===a2)return;this.onLevel(p);let coins=this.settings.unlocked?0:levelCoins(b)-levelCoins(a2),up=(tries=0)=>{
 this.gone||p.dead||tries>40||(p.held||p.air||p.busy==="secret"||p.busy==="moment"?setTimeout(()=>up(tries+1),1500):p.growUp(b,coins))};setTimeout(up,1500)}ball(pet=this.pets[0]){this.
 touched=now(),this.toy?(this.toy.remove(),this.toy=null):pet&&(pet.roof&&pet.go(()=>pet.down()),this.toy=new Ball(this,pet))}quake(from,force=1,asked=!1,on=from.key){if(this.still)
-return;let px=1.5+10.5*force,all2=this.settings.shake||asked,near3=key=>all2||key===on;all2&&this.quakes({on,force})?.animate([0,px,-px*.6,px*.35,-px*.2,0].map(y=>({transform:`tran\
-slateY(${y}px)`})),{duration:340});let reach2=160+640*force,felt=(x,y)=>force*Math.max(0,1-Math.max(0,Math.hypot(x-from.x,y-from.y)-from.half)/reach2),yOf=key=>this.surface(key)?.y??
-from.y;for(let t of this.things.set){let k=!t.by&&near3(t.surface)?felt(t.x,yOf(t.surface)):0;k<.02||(t.alt=Math.max(1,t.alt),t.v=-(Math.min(260,520*k)+260*k*Math.random()),k>.3&&(t.
-vx=Math.sign(t.x-from.x||1)*160*k))}for(let l of this.littles){let k=near3(l.surface)?felt(l.x,yOf(l.surface)):0;!l.lift&&!l.leaving&&k>.02&&l.hop(16+26*k)}if(this.toy&&!this.toy.held&&
-near3(this.toy.surface)){let k=felt(this.toy.x,yOf(this.toy.surface));this.toy.vy=-500*k,this.toy.vx+=Math.sign(this.toy.x-from.x||1)*260*k}let weight=p=>p.pack.heavy||0,thrown=0;for(let p of this.
-pets){if(p===from||!near3(p.key)||p.held||p.air||p.silent||p.roof||p.sink||p.side||p.flat<1||weight(p)>weight(from)||from.cast&&p.cast===from.cast)continue;let k=felt(p.x,p.y)*(1-.6*
-weight(p));if(k<.01)continue;if(k<.08||k<.25&&p.busy){p.wobble(k);continue}!thrown&&!asked&&this.sounds.effect("thump",{x:from.x,loud:1,pitch:.6,asked:from.answers}),setTimeout(()=>this.
-gone||this.sounds.effect("squeak",{by:p,loud:.8}),120+130*thrown++);let slept=p.asleep,away2=k<.3?50*k:60+260*k;p.go(async()=>{await p.fall(Math.sign(p.x-from.x||1)*away2,-Math.min(
-380,160+900*k)-420*k,!1),slept&&await p.act("waking",{rate:1.3}),await p.back()},"thrown")}}meet(){let l=this.pets.filter(p=>!p.busy&&!p.roof&&p.status==="idle").slice(0,2).sort((a3,b2)=>a3.
-x-b2.x),[a2,b]=l;if(!b||a2.key!==b.key)return;let mid=(a2.x+b.x)/2,gap=(a2.half+b.half)*.6+8,there=0;l.forEach((p,i)=>p.go(async()=>{await p.walk(mid+(i?gap:-gap)),there++;for(let n=0;there<
-2&&n<80;n++)await p.wait(100);p.dir=i?-1:1;for(let n=0;n<2;n++)await p.act("meet");await p.walk(p.free(p.homeX()))}))}safely(f,pet){try{f()}catch(e2){let what2=String(e2?.message||
-e2);if(this.told.has(what2)||(this.told.add(what2),(globalThis.reportError||console.error)(e2)),!pet||pet.parting||pet.held||this.last-(pet.tripped||-5e3)<5e3)return;pet.tripped=this.
-last,Promise.resolve(pet.go(()=>pet.back())).catch(()=>{})}}step(t){let past=Math.max(0,(t-this.last)/1e3),dt=Math.min(.05,past);if(this.last=t,this.safely(()=>this.sounds.obey()),
-document.hidden)return;this.pets.length&&this.odds.step(Math.min(1,past))&&this.store();let look=this.settings.eyes&&t-this.touched<4e3?this.look:null;this.safely(()=>this.slide());
-for(let p of[...this.pets,...this.parting])this.safely(()=>p.step(t,dt,look),p);this.safely(()=>order(this.pets)),this.safely(()=>this.crew.step(t)),this.safely(()=>this.together.step(
-t));for(let l of[...this.littles])this.safely(()=>l.step(t));this.safely(()=>this.toy?.step(dt,t)),this.safely(()=>this.things.step(dt)),this.safely(()=>this.tag.step(t)),this.safely(
-()=>this.water?.step(dt));let part2=this.unit*density()%1,between=part2>.01&&part2<.99;if((between||this.between)&&sharpen(this.layer),this.between=between,t-this.thought<300)return;
-this.thought=t,this.yield();for(let p of this.pets)this.safely(()=>p.think(t),p);this.ask(),this.settings.tidy&&this.things.old(this.settings.tidy*6e4);let hidden=this.mode()==="hi\
-dden";hidden!==this.layer.classList.contains("pxm-hidden")&&(this.layer.classList.toggle("pxm-hidden",hidden),this.sync())}dispose(){this.water?.end(),this.sounds.close(),this.gone=
-!0,cancelAnimationFrame(this.raf);for(let f of this.offs)f();for(let p of[...this.pets,...this.parting])p.remove();this.layer.replaceChildren()}};var SLOW=45e3,same=(a2,b)=>JSON.stringify(a2)===JSON.stringify(b);function createMascots({packs:packs2,places,key="pixel-mascots",defaults={},t,line:line3,homeSide:homeSide2,onOpen,
+return;if(this.settings.shake){let px=1.5+10.5*force;this.quakes({on,force})?.animate([0,px,-px*.6,px*.35,-px*.2,0].map(y=>({transform:`translateY(${y}px)`})),{duration:340})}let reach2=160+
+640*force,felt=(x,y)=>force*Math.max(0,1-Math.max(0,Math.hypot(x-from.x,y-from.y)-from.half)/reach2),yOf=key=>this.surface(key)?.y??from.y;for(let t of this.things.set){let k=t.by?
+0:felt(t.x,yOf(t.surface));k<.02||(t.alt=Math.max(1,t.alt),t.v=-(Math.min(260,520*k)+260*k*Math.random()),k>.3&&(t.vx=Math.sign(t.x-from.x||1)*160*k))}for(let l of this.littles){let k=felt(
+l.x,yOf(l.surface));!l.lift&&!l.leaving&&k>.02&&l.hop(16+26*k)}if(this.toy&&!this.toy.held){let k=felt(this.toy.x,yOf(this.toy.surface));this.toy.vy=-500*k,this.toy.vx+=Math.sign(this.
+toy.x-from.x||1)*260*k}let weight=p=>p.pack.heavy||0,thrown=0;for(let p of this.pets){if(p===from||p.held||p.air||p.silent||p.roof||p.sink||p.side||p.flat<1||weight(p)>weight(from)||
+from.cast&&p.cast===from.cast)continue;let k=felt(p.x,p.y)*(1-.6*weight(p));if(k<.01)continue;if(k<.08||k<.25&&p.busy){p.wobble(k);continue}!thrown&&!asked&&this.sounds.effect("thu\
+mp",{x:from.x,loud:1,pitch:.6,asked:from.answers}),setTimeout(()=>this.gone||this.sounds.effect("squeak",{by:p,loud:.8}),120+130*thrown++);let slept=p.asleep,away2=k<.3?50*k:60+260*
+k;p.go(async()=>{await p.fall(Math.sign(p.x-from.x||1)*away2,-Math.min(380,160+900*k)-420*k,!1),slept&&await p.act("waking",{rate:1.3}),await p.back()},"thrown")}}meet(){let l=this.
+pets.filter(p=>!p.busy&&!p.roof&&p.status==="idle").slice(0,2).sort((a3,b2)=>a3.x-b2.x),[a2,b]=l;if(!b||a2.key!==b.key)return;let mid=(a2.x+b.x)/2,gap=(a2.half+b.half)*.6+8,there=0;
+l.forEach((p,i)=>p.go(async()=>{await p.walk(mid+(i?gap:-gap)),there++;for(let n=0;there<2&&n<80;n++)await p.wait(100);p.dir=i?-1:1;for(let n=0;n<2;n++)await p.act("meet");await p.
+walk(p.free(p.homeX()))}))}safely(f,pet){try{f()}catch(e2){let what2=String(e2?.message||e2);if(this.told.has(what2)||(this.told.add(what2),(globalThis.reportError||console.error)(
+e2)),!pet||pet.parting||pet.held||this.last-(pet.tripped||-5e3)<5e3)return;pet.tripped=this.last,Promise.resolve(pet.go(()=>pet.back())).catch(()=>{})}}step(t){let past=Math.max(0,
+(t-this.last)/1e3),dt=Math.min(.05,past);if(this.last=t,this.safely(()=>this.sounds.obey()),document.hidden)return;this.pets.length&&this.odds.step(Math.min(1,past))&&this.store();
+let look=this.settings.eyes&&t-this.touched<4e3?this.look:null;this.safely(()=>this.slide());for(let p of[...this.pets,...this.parting])this.safely(()=>p.step(t,dt,look),p);this.safely(
+()=>order(this.pets)),this.safely(()=>this.crew.step(t)),this.safely(()=>this.together.step(t));for(let l of[...this.littles])this.safely(()=>l.step(t));this.safely(()=>this.toy?.step(
+dt,t)),this.safely(()=>this.things.step(dt)),this.safely(()=>this.tag.step(t)),this.safely(()=>this.water?.step(dt));let part2=this.unit*density()%1,between=part2>.01&&part2<.99;if((between||
+this.between)&&sharpen(this.layer),this.between=between,t-this.thought<300)return;this.thought=t,this.yield();for(let p of this.pets)this.safely(()=>p.think(t),p);this.ask(),this.settings.
+tidy&&this.things.old(this.settings.tidy*6e4);let hidden=this.mode()==="hidden";hidden!==this.layer.classList.contains("pxm-hidden")&&(this.layer.classList.toggle("pxm-hidden",hidden),
+this.sync())}dispose(){this.water?.end(),this.sounds.close(),this.gone=!0,cancelAnimationFrame(this.raf);for(let f of this.offs)f();for(let p of[...this.pets,...this.parting])p.remove();
+this.layer.replaceChildren()}};var SLOW=45e3,same=(a2,b)=>JSON.stringify(a2)===JSON.stringify(b);function createMascots({packs:packs2,places,key="pixel-mascots",defaults={},t,line:line3,homeSide:homeSide2,onOpen,
 onPanel,still,quakes,screens,heard:heard2,starter=!1,cast=[]}){packs2=[...packs2];let home=()=>packs2.filter(p=>!p.custom),moved2=()=>home().filter(p=>s.met.includes(p.id)).length,
 ears=new Set,rules={ids:packs2.map(p=>p.id),places:places.map(p=>p.id),fresh:places.filter(p=>p.fresh).map(p=>p.id),defaults},read4=k=>{try{return JSON.parse(localStorage.getItem(`${key}\
 .${k}`))}catch{return null}},write=(k,v)=>{try{localStorage.setItem(`${key}.${k}`,JSON.stringify(v))}catch{}},remote=null,alone=null,soon=0,slow=0,dirty=!1,s={packs:packs2,places,open:null,
@@ -11023,18 +11023,18 @@ the cards beside the chat (only those who can hang)",placesHelp:"Click where the
 They need at least one place",map_box:"Message box",map_floor:"Bottom of the window",map_sidebar:"Sidebar",map_chat:"Messages",map_cards:"Start page",map_panel:"Beside the chat",map_ceiling:"\
 Title bar",wander:"How much they wander",wander_none:"Stay put",wander_little:"A little",wander_some:"Some",wander_lots:"Everywhere",side:"Home side",side_auto:"Automatic",side_left:"\
 Left",side_middle:"Middle",side_right:"Right",sideHelp:"Drag a mascot to give it its own spot.",things:"Things lying around",thingsHelp:"All mascots together.",shake:"Shake the win\
-dow when something heavy lands",shakeHelp:"And it throws everybody in the air, not only those beside it.",panel:"Open this panel in",panel_side:"The sidebar",panel_window:"A small \
-window",panelHelp:"Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their secrets",tidy:"Tidied up after",
-helpers:"Helpers for subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"Sometimes",surprises_often:"\
-Often",quiet:"Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"Quiet hours",quietHoursHelp:"\
-They peek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Look at the pointer",through:"Clicks go through them",throughHelp:"You can still op\
-en this from Plugins.",season:"Dress for the season",unlocked:"Open everything now",unlockedHelp:"Every mascot, outfit, colour and snack",hunger:"Get peckish now and then",earn:"Ea\
-rn snacks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Start over",againHelp:"Wipes level\
-, snacks, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All\
- of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep ev\
-erything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",
-credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"\
-Send"},other={},speak=words=>{other=words||{}},say=(k,v={})=>(other[k]??WORDS3[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var TABS=["care","looks","finds","settings"],MOON="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z";function createUi(React,store,marks,start,more){
+dow too when something heavy lands",shakeHelp:"The mascots are thrown in the air either way.",panel:"Open this panel in",panel_side:"The sidebar",panel_window:"A small window",panelHelp:"\
+Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their secrets",tidy:"Tidied up after",helpers:"Helpers fo\
+r subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"Sometimes",surprises_often:"Often",quiet:"\
+Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"Quiet hours",quietHoursHelp:"They pe\
+ek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Look at the pointer",through:"Clicks go through them",throughHelp:"You can still open this\
+ from Plugins.",season:"Dress for the season",unlocked:"Open everything now",unlockedHelp:"Every mascot, outfit, colour and snack",hunger:"Get peckish now and then",earn:"Earn snac\
+ks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Start over",againHelp:"Wipes level, snack\
+s, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All of the\
+m",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep everythin\
+g",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",credits:"\
+Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"Send"},
+other={},speak=words=>{other=words||{}},say=(k,v={})=>(other[k]??WORDS3[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var TABS=["care","looks","finds","settings"],MOON="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z";function createUi(React,store,marks,start,more){
 let h=React.createElement,t=say,useStore=()=>{let[,set]=React.useState(0);return React.useEffect(()=>store.subscribe(()=>set(n=>n+1)),[]),store},cue={pet:"",id:"",opts:{},n:0},trying={
 now:null},picked={looks:"",finds:"secrets",together:"games",settings:"who",sent:!1},act=(pack,id2,opts={})=>{let l=pack.anims[id2]?[id2]:pack.states[id2]||[];l.length&&Object.assign(
 cue,{pet:pack.id,id:l[Math.floor(Math.random()*l.length)],opts,n:cue.n+1})},turn=x=>{trying.now=null,store.tab=x,store.tell()},invite=()=>{Object.assign(picked,{settings:"who",sent:!0}),
@@ -11157,10 +11157,10 @@ nleiste",place_panel:"Karten neben dem Chat",place_ceiling:"Unter der Titelleist
 richten und Startseite sind für die, die fliegen, aber du kannst jeden dorthin setzen.",lastPlace:"Sie brauchen mindestens einen Platz",map_box:"Nachrichtenfeld",map_floor:"Fenste\
 rrand unten",map_sidebar:"Seitenleiste",map_chat:"Nachrichten",map_cards:"Startseite",map_panel:"Neben dem Chat",map_ceiling:"Titelleiste",wander:"Wie viel sie wandern",wander_none:"\
 Gar nicht",wander_little:"Wenig",wander_some:"Etwas",wander_lots:"Überallhin",side:"Stammseite",side_auto:"Automatisch",side_left:"Links",side_middle:"Mitte",side_right:"Rechts",sideHelp:"\
-Zieh ein Maskottchen an eine Stelle, um ihm einen eigenen Platz zu geben.",things:"Dinge, die herumliegen",thingsHelp:"Alle Maskottchen zusammen.",shake:"Fenster wackeln lassen, we\
-nn etwas Schweres landet",shakeHelp:"Und es wirft alle in die Luft, nicht nur die daneben.",panel:"Dieses Panel öffnen in",panel_side:"Seitenleiste",panel_window:"Kleines Fenster",
-panelHelp:"Ohne offenen Chat gibt es keine Seitenleiste, dann öffnet es sich als Fenster.",tabTitle:"Maskottchen",tabHelp:"Füttern, anziehen, ihre Geheimnisse ansehen",tidy:"Aufg\
-eräumt nach",helpers:"Helfer für Subagenten",min:"{n} Min.",never:"Nie",surprisesOften:"Geheimnisse passieren",surprises_never:"Nie",surprises_rarely:"Selten",surprises_sometimes:"\
+Zieh ein Maskottchen an eine Stelle, um ihm einen eigenen Platz zu geben.",things:"Dinge, die herumliegen",thingsHelp:"Alle Maskottchen zusammen.",shake:"Auch das Fenster wackeln l\
+assen, wenn etwas Schweres landet",shakeHelp:"Die Maskottchen fliegen in jedem Fall in die Luft.",panel:"Dieses Panel öffnen in",panel_side:"Seitenleiste",panel_window:"Kleines Fe\
+nster",panelHelp:"Ohne offenen Chat gibt es keine Seitenleiste, dann öffnet es sich als Fenster.",tabTitle:"Maskottchen",tabHelp:"Füttern, anziehen, ihre Geheimnisse ansehen",tidy:"\
+Aufgeräumt nach",helpers:"Helfer für Subagenten",min:"{n} Min.",never:"Nie",surprisesOften:"Geheimnisse passieren",surprises_never:"Nie",surprises_rarely:"Selten",surprises_sometimes:"\
 Manchmal",surprises_often:"Oft",quiet:"Ruhemodus",quiet_off:"Aus",quiet_calm:"Stillsitzen",quiet_peek:"Nur schauen",quiet_hidden:"Verstecken",quietTyping:"Stillhalten, während ich \
 tippe",quietHours:"Ruhezeiten",quietHoursHelp:"Zwischen diesen Uhrzeiten schauen sie nur über den Rand.",from:"Von",to:"Bis",bubbles:"Sprechblasen",eyes:"Zum Mauszeiger schauen",through:"\
 Klicks gehen durch sie hindurch",throughHelp:"Du kannst dies weiterhin unter Plugins öffnen.",season:"Zur Saison passend anziehen",unlocked:"Alles sofort öffnen",unlockedHelp:"Je\
@@ -11491,10 +11491,10 @@ n ir",place_box:"Cuadro de mensaje",place_floor:"Parte inferior de la ventana",p
 Haz clic en los sitios adonde pueden ir. Los mensajes y la página de inicio son para los que vuelan, pero puedes poner ahí a cualquiera.",lastPlace:"Necesitan al menos un sitio",
 map_box:"Cuadro de mensaje",map_floor:"Borde inferior",map_sidebar:"Barra lateral",map_chat:"Mensajes",map_cards:"Inicio",map_panel:"Junto al chat",map_ceiling:"Barra de título",wander:"\
 Cuánto pasean",wander_none:"Nada",wander_little:"Un poco",wander_some:"Algo",wander_lots:"Por todas partes",side:"Lado de casa",side_auto:"Automático",side_left:"Izquierda",side_middle:"\
-Centro",side_right:"Derecha",sideHelp:"Arrastra una mascota para darle su propio sitio.",things:"Cosas por el suelo",thingsHelp:"Todas las mascotas juntas.",shake:"Sacudir la venta\
-na cuando cae algo pesado",shakeHelp:"Y lanza por los aires a todos, no solo a los que están al lado.",panel:"Abrir este panel en",panel_side:"La barra lateral",panel_window:"Una \
-ventana pequeña",panelHelp:"Sin un chat abierto no hay barra lateral, así que se abre como ventana.",tabTitle:"Mascotas",tabHelp:"Dales de comer, vístelas, mira sus secretos",tidy:"\
-Recogido después de",helpers:"Ayudantes para subagentes",min:"{n} min",never:"Nunca",surprisesOften:"Los secretos ocurren",surprises_never:"Nunca",surprises_rarely:"Rara vez",surprises_sometimes:"\
+Centro",side_right:"Derecha",sideHelp:"Arrastra una mascota para darle su propio sitio.",things:"Cosas por el suelo",thingsHelp:"Todas las mascotas juntas.",shake:"Sacudir también \
+la ventana cuando cae algo pesado",shakeHelp:"Las mascotas saltan por los aires de todos modos.",panel:"Abrir este panel en",panel_side:"La barra lateral",panel_window:"Una ventana\
+ pequeña",panelHelp:"Sin un chat abierto no hay barra lateral, así que se abre como ventana.",tabTitle:"Mascotas",tabHelp:"Dales de comer, vístelas, mira sus secretos",tidy:"Rec\
+ogido después de",helpers:"Ayudantes para subagentes",min:"{n} min",never:"Nunca",surprisesOften:"Los secretos ocurren",surprises_never:"Nunca",surprises_rarely:"Rara vez",surprises_sometimes:"\
 A veces",surprises_often:"A menudo",quiet:"Modo silencioso",quiet_off:"Desactivado",quiet_calm:"Quietos",quiet_peek:"Solo asomarse",quiet_hidden:"Ocultar",quietTyping:"Quietos mien\
 tras escribo",quietHours:"Horas de silencio",quietHoursHelp:"Entre estas horas solo asoman por el borde.",from:"De",to:"A",bubbles:"Bocadillos de texto",eyes:"Mirar el puntero",through:"\
 Los clics los atraviesan",throughHelp:"Aún puedes abrir esto desde Complementos.",season:"Vestirse según la temporada",unlocked:"Abrirlo todo ahora",unlockedHelp:"Todas las masco\
@@ -11826,7 +11826,7 @@ vent aller. Les messages et la page d’accueil sont pour ceux qui volent, mais 
 sage",map_floor:"Bas de la fenêtre",map_sidebar:"Barre latérale",map_chat:"Messages",map_cards:"Accueil",map_panel:"À côté du chat",map_ceiling:"Barre de titre",wander:"À quel\
  point ils se baladent",wander_none:"Pas du tout",wander_little:"Un peu",wander_some:"Assez",wander_lots:"Partout",side:"Côté préféré",side_auto:"Automatique",side_left:"Gauch\
 e",side_middle:"Milieu",side_right:"Droite",sideHelp:"Fais glisser une mascotte pour lui donner sa propre place.",things:"Objets qui traînent",thingsHelp:"Toutes les mascottes ens\
-emble.",shake:"Secouer la fenêtre quand quelque chose de lourd tombe",shakeHelp:"Et tout le monde saute en l’air, pas seulement les voisins.",panel:"Ouvrir ce panneau dans",panel_side:"\
+emble.",shake:"Secouer aussi la fenêtre quand quelque chose de lourd tombe",shakeHelp:"Les mascottes sautent en l’air dans tous les cas.",panel:"Ouvrir ce panneau dans",panel_side:"\
 La barre latérale",panel_window:"Une petite fenêtre",panelHelp:"Sans chat ouvert, il n’y a pas de barre latérale : il s’ouvre donc dans une fenêtre.",tabTitle:"Mascottes",tabHelp:"\
 Les nourrir, les habiller, voir leurs secrets",tidy:"Rangé après",helpers:"Assistants pour les sous-agents",min:"{n} min",never:"Jamais",surprisesOften:"Les secrets arrivent",surprises_never:"\
 Jamais",surprises_rarely:"Rarement",surprises_sometimes:"Parfois",surprises_often:"Souvent",quiet:"Mode calme",quiet_off:"Désactivé",quiet_calm:"Rester assis",quiet_peek:"Juste d\
@@ -12170,7 +12170,7 @@ place_panel:"チャットの横のカード",place_ceiling:"タイトルバー�
 map_floor:"下端",map_sidebar:"サイドバー",map_chat:"メッセージ",map_cards:"ホーム",map_panel:"チャットの横",map_ceiling:"タイトルバー",wander:"歩き回る量",
 wander_none:"しない",wander_little:"少し",wander_some:"ほどほど",wander_lots:"どこでも",side:"定位置の側",side_auto:"自動",side_left:"左",side_middle:"中央",
 side_right:"右",sideHelp:"マスコットをドラッグすると、その子の場所を決められます。",things:"置いてあるものの数",thingsHelp:"マスコット全員の合計です。",
-shake:"重いものが落ちたらウィンドウを揺らす",shakeHelp:"隣の子だけでなく、全員が跳ね上がります。",panel:"このパネルを開く場所",panel_side:"\
+shake:"重いものが落ちたらウィンドウも揺らす",shakeHelp:"オフでも、マスコットたちは跳ね上がります。",panel:"このパネルを開く場所",panel_side:"\
 サイドバー",panel_window:"小さなウィンドウ",panelHelp:"チャットを開いていないとサイドバーがないので、ウィンドウで開きます。",tabTitle:"\
 マスコット",tabHelp:"ごはん、着せかえ、ひみつを見る",tidy:"片づけるまで",helpers:"サブエージェントの助手",min:"{n}分",never:"しない",surprisesOften:"\
 ひみつの頻度",surprises_never:"なし",surprises_rarely:"まれに",surprises_sometimes:"ときどき",surprises_often:"よく",quiet:"静かモード",quiet_off:"オフ",quiet_calm:"\
@@ -12508,10 +12508,10 @@ Embaixo da barra de título e dos cartões ao lado do chat (só os que sabem se 
 ara os que voam, mas você pode pôr qualquer um ali.",lastPlace:"Eles precisam de pelo menos um lugar",map_box:"Caixa de mensagem",map_floor:"Borda de baixo",map_sidebar:"Barra la\
 teral",map_chat:"Mensagens",map_cards:"Início",map_panel:"Ao lado do chat",map_ceiling:"Barra de título",wander:"Quanto eles passeiam",wander_none:"Nada",wander_little:"Um pouco",
 wander_some:"Médio",wander_lots:"Por toda parte",side:"Lado de casa",side_auto:"Automático",side_left:"Esquerda",side_middle:"Meio",side_right:"Direita",sideHelp:"Arraste um masc\
-ote para dar a ele o próprio lugar.",things:"Coisas espalhadas",thingsHelp:"Todos os mascotes juntos.",shake:"Tremer a janela quando algo pesado cai",shakeHelp:"E joga todo mundo \
-para o alto, não só quem está do lado.",panel:"Abrir este painel em",panel_side:"A barra lateral",panel_window:"Uma janela pequena",panelHelp:"Sem um chat aberto não há barra la\
-teral, então ele abre como janela.",tabTitle:"Mascotes",tabHelp:"Dê comida, vista-os, veja os segredos deles",tidy:"Arrumado depois de",helpers:"Ajudantes para subagentes",min:"{\
-n} min",never:"Nunca",surprisesOften:"Os segredos acontecem",surprises_never:"Nunca",surprises_rarely:"Raramente",surprises_sometimes:"Às vezes",surprises_often:"Muitas vezes",quiet:"\
+ote para dar a ele o próprio lugar.",things:"Coisas espalhadas",thingsHelp:"Todos os mascotes juntos.",shake:"Tremer também a janela quando algo pesado cai",shakeHelp:"Os mascote\
+s voam para o alto de qualquer jeito.",panel:"Abrir este painel em",panel_side:"A barra lateral",panel_window:"Uma janela pequena",panelHelp:"Sem um chat aberto não há barra latera\
+l, então ele abre como janela.",tabTitle:"Mascotes",tabHelp:"Dê comida, vista-os, veja os segredos deles",tidy:"Arrumado depois de",helpers:"Ajudantes para subagentes",min:"{n} m\
+in",never:"Nunca",surprisesOften:"Os segredos acontecem",surprises_never:"Nunca",surprises_rarely:"Raramente",surprises_sometimes:"Às vezes",surprises_often:"Muitas vezes",quiet:"\
 Modo silencioso",quiet_off:"Desligado",quiet_calm:"Ficar parados",quiet_peek:"Só espiar",quiet_hidden:"Esconder",quietTyping:"Parados enquanto eu digito",quietHours:"Horas de silê\
 ncio",quietHoursHelp:"Entre estas horas eles só espiam pela borda.",from:"De",to:"Até",bubbles:"Balões de fala",eyes:"Olhar para o ponteiro",through:"Os cliques passam por eles",
 throughHelp:"Você ainda pode abrir isto em Plug-ins.",season:"Vestir-se conforme a estação",unlocked:"Abrir tudo agora",unlockedHelp:"Todos os mascotes, roupas, cores e petiscos",
@@ -12855,7 +12855,7 @@ place_ceiling:"Под заголовком окна и карточками ря
 map_cards:"Главная",map_panel:"Рядом с чатом",map_ceiling:"Заголовок",wander:"Сколько они гуляют",wander_none:"Совсем нет",wander_little:"\
 Немного",wander_some:"Умеренно",wander_lots:"Везде",side:"Своя сторона",side_auto:"Автоматически",side_left:"Слева",side_middle:"По\
 середине",side_right:"Справа",sideHelp:"Перетащи маскота, чтобы дать ему своё место.",things:"Вещи вокруг",thingsHelp:"В\
-се маскоты вместе.",shake:"Трясти окно, когда падает что-то тяжёлое",shakeHelp:"И подбрасывать всех, а не только соседей.",
+се маскоты вместе.",shake:"Трясти и окно, когда падает что-то тяжёлое",shakeHelp:"Маскотов подбрасывает в любом случае.",
 panel:"Открывать эту панель",panel_side:"В боковой панели",panel_window:"В маленьком окне",panelHelp:"Без открытого чата боковой панел\
 и нет, поэтому откроется окно.",tabTitle:"Маскоты",tabHelp:"Корми их, наряжай, смотри их секреты",tidy:"Убирать через",
 helpers:"Помощники для субагентов",min:"{n} мин",never:"Никогда",surprisesOften:"Секреты случаются",surprises_never:"Никогда",
@@ -13252,43 +13252,43 @@ ears:"立体声还是单声道",earsHelp:"立体声时，声音从它们所在�
 （只限会倒挂的）",placesHelp:"点击它们可以去的地方。消息和首页适合会飞的，不过你想放谁都行。",lastPlace:"至少要给它们一个地方",map_box:"\
 输入框",map_floor:"底边",map_sidebar:"侧边栏",map_chat:"消息",map_cards:"首页",map_panel:"对话旁边",map_ceiling:"标题栏",wander:"溜达多少",wander_none:"不溜达",
 wander_little:"一点点",wander_some:"适中",wander_lots:"到处走",side:"常待的一侧",side_auto:"自动",side_left:"左",side_middle:"中",side_right:"右",sideHelp:"拖动一只宠物\
-，就能给它定一个自己的位置。",things:"地上的物品",thingsHelp:"所有宠物加在一起。",shake:"有重物落地时晃动窗口",shakeHelp:"而且会把所有宠物都震起来，不只是旁边的。",
-panel:"这个面板打开在",panel_side:"侧边栏",panel_window:"小窗口",panelHelp:"没有打开对话时没有侧边栏，所以会以窗口打开。",tabTitle:"宠物",tabHelp:"\
-喂食、打扮、看它们的秘密",tidy:"多久后收走",helpers:"子智能体的小帮手",min:"{n} 分钟",never:"从不",surprisesOften:"秘密出现",surprises_never:"从不",
-surprises_rarely:"很少",surprises_sometimes:"有时",surprises_often:"经常",quiet:"安静模式",quiet_off:"关闭",quiet_calm:"坐着不动",quiet_peek:"只探头",quiet_hidden:"\
-隐藏",quietTyping:"我打字时别动",quietHours:"安静时段",quietHoursHelp:"这段时间里它们只从边上探头。",from:"从",to:"到",bubbles:"对话气泡",eyes:"看向指针",
-through:"点击穿过它们",throughHelp:"你仍然可以从“插件”里打开这里。",season:"按季节打扮",unlocked:"现在全部开放",unlockedHelp:"所有宠物、服装、颜色和零食",
-hunger:"偶尔会饿",earn:"获得零食",sleep:"多久后睡着",reset:"重置设置",resetHelp:"回到最初的样子。宠物和进度会保留。",resetDo:"重置",sAgain:"从头开始",
-againHelp:"清除等级、零食、服装、秘密和成就。名字和设置会保留。全部从头开始时，钱包也会清空，你可以重新选第一只。",againAll:"全部",
-againSure:"让{name}从头开始？此操作无法撤销。",againSureAll:"让所有宠物从头开始？此操作无法撤销。",againYes:"是的，从头开始",againNo:"全部保留",
-basedOn:"{name}是以{what}为灵感的同人宠物。与{owner}没有关联。",inspiredBy:"{name}的一些绝活灵感来自{what}。与其没有关联。",credits:"许多彩蛋和服装是在向电影、\
-游戏和网络梗致敬。",creditsAll:"全部致谢",forget:"全员回家",forgetHelp:"拖动过它们之后",forgetDo:"送回"},texts:{"A small boulder with a big hat":"戴着大帽子的小石\
-头","the mascot of Basalt":"Basalt 的吉祥物","the Basalt project":"Basalt 项目","Ember crystal":"火焰水晶","Frost crystal":"冰霜水晶",Amethyst:"紫水晶","Slice of \
-cake":"一块蛋糕","Mug of lava":"一杯岩浆",Scroll:"卷轴",Marshmallow:"棉花糖",Star:"星星",Present:"礼物",Book:"书","Strange mushroom":"奇怪的蘑菇","Sleeping p\
-ebble":"睡着的小石子","Orange hat":"橙色帽子","Woolly hat":"毛线帽","Frost hat":"冰霜帽","Santa hat":"圣诞帽","Straw hat":"草帽","Party hat":"派对帽","Appre\
-ntice hat":"学徒帽","Top hat":"礼帽","Miner helmet":"矿工头盔","Pilgrim hat":"旅人帽",Flowers:"花",Crown:"王冠","No hat":"不戴帽子","Midnight hat":"午夜帽","M\
-eadow hat":"草地帽","Hat with ears":"带耳朵的帽子","Hat of leaves":"树叶帽","Pumpkin head":"南瓜头","Blue scarf":"蓝围巾","Bow tie":"领结",Amulet:"护身符","L\
-ong beard":"长胡子","Ember staff":"火焰法杖","Lantern staff":"灯笼法杖","Ice staff":"冰法杖","Candy cane":"拐杖糖","Living staff":"活法杖","Amethyst staff":"紫水晶\
-法杖","Moon staff":"月亮法杖","Heart staff":"爱心法杖","Ice lolly staff":"冰棍法杖",Overgrown:"长满草","Hooded knight":"兜帽骑士","Rock hero":"岩石英雄","D\
-isco ball":"迪斯科球","Rose crystal":"粉水晶","Cactus in bloom":"开花的仙人掌","Fresh from the egg":"刚破壳","Beach ball":"沙滩球",Acorn:"橡果","Bubbling cauld\
-ron":"冒泡的大锅",Snowman:"雪人","Christmas pudding":"圣诞布丁","Star postie":"送星星的邮差",Lava:"熔岩","Blue flame":"蓝火","Green flame":"绿火","Violet fla\
-me":"紫火","Shake the ground":"震动地面","Roll along":"滚来滚去","Be the boulder":"变成石头","Load a model":"加载模型","Juggle sparks":"抛火花","Light a campfi\
-re":"点篝火","You shall not pass":"你不能通过","On a bridge, long ago":"很久以前的一座桥上","Went the distance":"坚持到底","All those stairs":"那么多台阶",
-"From an island":"来自一座岛","It is, after all, an easter egg":"毕竟是个彩蛋","The sword in the stone":"石中剑","Only one can pull it out":"只有一个人拔得出来",
-"The temple of the boulder":"石头神殿",Run:"快跑","The apprentice":"学徒","He asked for help with the cleaning":"它找人帮忙打扫","An elegant staff":"一根优雅的法杖",
-"From a more civilized age":"来自更文明的年代","All six stones":"六颗宝石","Perfectly balanced":"完美平衡","One must imagine him happy":"应当想象它是幸福的",
-"Almost at the top":"快到山顶了","Flew past the moon":"从月亮前飞过","He phones home":"它给家里打电话","Made a wish":"许了个愿","Catch it before it is gone":"\
-趁它消失前抓住","Rock meets wall":"石头撞上墙","Throw him at the side of the window, hard":"用力把它扔向窗口侧边","Went to space":"去了太空","Throw him st\
-raight up, out of sight":"把它笔直往上扔，直到看不见","Stop, thief":"抓小偷","Somebody wants his star":"有人想要它的星星","Met the lodger":"见到了房客",
-"Something lives in the hat":"帽子里住着什么","Too hot":"太热了","It gets warm in there":"里面很暖和","Hit by a snowball":"挨了一雪球","He needs a winter hat":"\
-它需要一顶冬帽","Threw a party":"开了场派对","Everybody is invited":"大家都受邀了","Really big":"真的很大","He heard you call him small":"它听见你说它小了",
-"The scarf trick":"围巾戏法","There is always more":"总是还有更多","Heard a rock joke":"听了个石头笑话","He has been practising":"它一直在练习","Raining pebb\
-les":"下小石子雨","Look up":"往上看","What is inside":"里面有什么","A crack in the rock":"石头上的裂缝","The floor is lava":"地板是岩浆","Everybody else wou\
-ld mind":"换谁都会难受","Behind you":"在你身后","Do you hear a fuse?":"听见引线声了吗？","Always the same":"总是一样","Rock, paper, scissors":"石头剪刀布",
-"The fifth one":"第五位","There is still room in the mountain":"山上还有位置","Under pressure":"压力之下","What coal turns into":"煤会变成什么","First secret":"第\
-一个秘密","Find one secret":"找到一个秘密","Halfway there":"走了一半","Find half of the secrets":"找到一半的秘密","Nothing left to hide":"再没什么可藏","\
-Find every secret":"找到所有秘密","First meal":"第一餐","Give one snack":"喂一次零食","Good cook":"好厨师","Give 50 snacks":"喂 50 次零食","Tried everything":"\
-全都尝过","Give every kind of snack":"每种零食都喂一次","Show and tell":"看我带了什么","Use every kind of thing it brings":"它带来的每种东西都用一次",
+，就能给它定一个自己的位置。",things:"地上的物品",thingsHelp:"所有宠物加在一起。",shake:"有重物落地时，窗口也跟着晃动",shakeHelp:"无论是否开启，宠\
+物都会被震起来。",panel:"这个面板打开在",panel_side:"侧边栏",panel_window:"小窗口",panelHelp:"没有打开对话时没有侧边栏，所以会以窗口打开。",
+tabTitle:"宠物",tabHelp:"喂食、打扮、看它们的秘密",tidy:"多久后收走",helpers:"子智能体的小帮手",min:"{n} 分钟",never:"从不",surprisesOften:"秘密出现",
+surprises_never:"从不",surprises_rarely:"很少",surprises_sometimes:"有时",surprises_often:"经常",quiet:"安静模式",quiet_off:"关闭",quiet_calm:"坐着不动",quiet_peek:"\
+只探头",quiet_hidden:"隐藏",quietTyping:"我打字时别动",quietHours:"安静时段",quietHoursHelp:"这段时间里它们只从边上探头。",from:"从",to:"到",bubbles:"\
+对话气泡",eyes:"看向指针",through:"点击穿过它们",throughHelp:"你仍然可以从“插件”里打开这里。",season:"按季节打扮",unlocked:"现在全部开放",
+unlockedHelp:"所有宠物、服装、颜色和零食",hunger:"偶尔会饿",earn:"获得零食",sleep:"多久后睡着",reset:"重置设置",resetHelp:"回到最初的样子。宠物和进度会保留。",
+resetDo:"重置",sAgain:"从头开始",againHelp:"清除等级、零食、服装、秘密和成就。名字和设置会保留。全部从头开始时，钱包也会清空，你可以重新选第一只。",
+againAll:"全部",againSure:"让{name}从头开始？此操作无法撤销。",againSureAll:"让所有宠物从头开始？此操作无法撤销。",againYes:"是的，从头开始",
+againNo:"全部保留",basedOn:"{name}是以{what}为灵感的同人宠物。与{owner}没有关联。",inspiredBy:"{name}的一些绝活灵感来自{what}。与其没有关联。",
+credits:"许多彩蛋和服装是在向电影、游戏和网络梗致敬。",creditsAll:"全部致谢",forget:"全员回家",forgetHelp:"拖动过它们之后",forgetDo:"送回"},texts:{
+"A small boulder with a big hat":"戴着大帽子的小石头","the mascot of Basalt":"Basalt 的吉祥物","the Basalt project":"Basalt 项目","Ember crystal":"火焰水晶","Fro\
+st crystal":"冰霜水晶",Amethyst:"紫水晶","Slice of cake":"一块蛋糕","Mug of lava":"一杯岩浆",Scroll:"卷轴",Marshmallow:"棉花糖",Star:"星星",Present:"礼物",Book:"\
+书","Strange mushroom":"奇怪的蘑菇","Sleeping pebble":"睡着的小石子","Orange hat":"橙色帽子","Woolly hat":"毛线帽","Frost hat":"冰霜帽","Santa hat":"圣诞帽",
+"Straw hat":"草帽","Party hat":"派对帽","Apprentice hat":"学徒帽","Top hat":"礼帽","Miner helmet":"矿工头盔","Pilgrim hat":"旅人帽",Flowers:"花",Crown:"王冠","N\
+o hat":"不戴帽子","Midnight hat":"午夜帽","Meadow hat":"草地帽","Hat with ears":"带耳朵的帽子","Hat of leaves":"树叶帽","Pumpkin head":"南瓜头","Blue scarf":"\
+蓝围巾","Bow tie":"领结",Amulet:"护身符","Long beard":"长胡子","Ember staff":"火焰法杖","Lantern staff":"灯笼法杖","Ice staff":"冰法杖","Candy cane":"拐杖糖",
+"Living staff":"活法杖","Amethyst staff":"紫水晶法杖","Moon staff":"月亮法杖","Heart staff":"爱心法杖","Ice lolly staff":"冰棍法杖",Overgrown:"长满草","Hoode\
+d knight":"兜帽骑士","Rock hero":"岩石英雄","Disco ball":"迪斯科球","Rose crystal":"粉水晶","Cactus in bloom":"开花的仙人掌","Fresh from the egg":"刚破壳","\
+Beach ball":"沙滩球",Acorn:"橡果","Bubbling cauldron":"冒泡的大锅",Snowman:"雪人","Christmas pudding":"圣诞布丁","Star postie":"送星星的邮差",Lava:"熔岩","B\
+lue flame":"蓝火","Green flame":"绿火","Violet flame":"紫火","Shake the ground":"震动地面","Roll along":"滚来滚去","Be the boulder":"变成石头","Load a model":"加载模\
+型","Juggle sparks":"抛火花","Light a campfire":"点篝火","You shall not pass":"你不能通过","On a bridge, long ago":"很久以前的一座桥上","Went the distance":"坚持\
+到底","All those stairs":"那么多台阶","From an island":"来自一座岛","It is, after all, an easter egg":"毕竟是个彩蛋","The sword in the stone":"石中剑","Only on\
+e can pull it out":"只有一个人拔得出来","The temple of the boulder":"石头神殿",Run:"快跑","The apprentice":"学徒","He asked for help with the cleaning":"它找人帮忙打扫",
+"An elegant staff":"一根优雅的法杖","From a more civilized age":"来自更文明的年代","All six stones":"六颗宝石","Perfectly balanced":"完美平衡","One must imag\
+ine him happy":"应当想象它是幸福的","Almost at the top":"快到山顶了","Flew past the moon":"从月亮前飞过","He phones home":"它给家里打电话","Made a wish":"\
+许了个愿","Catch it before it is gone":"趁它消失前抓住","Rock meets wall":"石头撞上墙","Throw him at the side of the window, hard":"用力把它扔向窗口侧边",
+"Went to space":"去了太空","Throw him straight up, out of sight":"把它笔直往上扔，直到看不见","Stop, thief":"抓小偷","Somebody wants his star":"有人想要它的星星",
+"Met the lodger":"见到了房客","Something lives in the hat":"帽子里住着什么","Too hot":"太热了","It gets warm in there":"里面很暖和","Hit by a snowball":"挨了一雪球",
+"He needs a winter hat":"它需要一顶冬帽","Threw a party":"开了场派对","Everybody is invited":"大家都受邀了","Really big":"真的很大","He heard you call him sma\
+ll":"它听见你说它小了","The scarf trick":"围巾戏法","There is always more":"总是还有更多","Heard a rock joke":"听了个石头笑话","He has been practising":"它一\
+直在练习","Raining pebbles":"下小石子雨","Look up":"往上看","What is inside":"里面有什么","A crack in the rock":"石头上的裂缝","The floor is lava":"地板是岩浆",
+"Everybody else would mind":"换谁都会难受","Behind you":"在你身后","Do you hear a fuse?":"听见引线声了吗？","Always the same":"总是一样","Rock, paper, scissor\
+s":"石头剪刀布","The fifth one":"第五位","There is still room in the mountain":"山上还有位置","Under pressure":"压力之下","What coal turns into":"煤会变成什么",
+"First secret":"第一个秘密","Find one secret":"找到一个秘密","Halfway there":"走了一半","Find half of the secrets":"找到一半的秘密","Nothing left to hide":"再没\
+什么可藏","Find every secret":"找到所有秘密","First meal":"第一餐","Give one snack":"喂一次零食","Good cook":"好厨师","Give 50 snacks":"喂 50 次零食","Trie\
+d everything":"全都尝过","Give every kind of snack":"每种零食都喂一次","Show and tell":"看我带了什么","Use every kind of thing it brings":"它带来的每种东西都用一次",
 "Tickle fight":"挠痒大战","Click it 100 times":"点它 100 次","Good throw":"扔得好","Pass the ball 10 times":"和它玩球 10 次","Rude awakening":"粗鲁的叫醒","Wake\
  it up 10 times":"叫醒它 10 次","Full house":"满屋子","See five little helpers at once":"同时看到五个小帮手","A hundred answers":"一百个回答","Finish 100 answe\
 rs together":"一起完成 100 个回答","Party animal":"派对达人","Be at 5 parties with the others":"和大家参加 5 次派对","Best friends":"最好的朋友","Become fri\

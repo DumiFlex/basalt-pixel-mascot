@@ -19,7 +19,7 @@ const land = (shake, { asked = false, still = false } = {}) => {
     world = {
       still,
       settings: { shake },
-      pets: [from, pet('beside', 60, 'floor'), pet('elsewhere', 200, 'box'), pet('far', 740, 'box')],
+      pets: [from, pet('beside', 60, 'floor'), pet('elsewhere', 200, 'box'), pet('far', 770, 'box')],
       things: { set: [] },
       littles: [],
       toy: null,
