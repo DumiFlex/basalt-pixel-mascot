@@ -124,7 +124,7 @@ for (const p of [...packs, (await starter()).pack])
       }
       for (const x of p.things)
         assert.ok(typeof x.use === 'function' || x.gives === 'friend' || p.anims[x.use], `${x.id} does nothing`);
-      /* what it takes out and puts away is drawn all the time (an added mascot holds everything in its `hand`); the star is in Cobble's hand */
+      /* what it takes out and puts away is drawn all the time (an added mascot holds everything in its `hand`); the star is in Salty's hand */
       const other = ['cobble:star'];
       for (const x of p.things)
         if (packs.includes(p) && typeof x.use === 'string' && !x.gives && !other.includes(`${p.id}:${x.id}`))

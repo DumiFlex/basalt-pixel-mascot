@@ -14,7 +14,7 @@ Du brauchst DeepSeek Harness (DSH) 0.2.2 oder neuer, als Desktop-App oder im Bro
 2. Gib `dsh-pixel-mascots` ein und installiere es.
 3. Lade das Fenster neu. Ein kleines Fenster fragt, wer zuerst einzieht.
 
-<img src="../../guides/images/deepseek-harness.png" width="640" alt="DeepSeek Harness mit dem Fenster, das fragt, wer zuerst einzieht: Cobble, Rollo, Bruno, Gus, Moby, Brick oder Nimbo">
+<img src="../../guides/images/deepseek-harness.png" width="640" alt="DeepSeek Harness mit dem Fenster, das fragt, wer zuerst einzieht: Salty, Rollo, Bruno, Gus, Moby, Brick, Nimbo oder Nook">
 
 Oder in einem Terminal. DSH verwaltet Plugins pro Profil: `web` ist das im Browser, `desktop` das der App.
 

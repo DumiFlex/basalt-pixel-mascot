@@ -13,7 +13,7 @@
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
 </p>
 
-来看看活生生的 **[Cobble](https://dumiflex.github.io/pixel-mascots/)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**和**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)**，或者 **[大家一起](https://dumiflex.github.io/pixel-mascots/together.html)**：点一点、扔一扔、发条消息、点它们带给你的东西，或者什么都不做，看着就好。
+来看看活生生的 **[Salty](https://dumiflex.github.io/pixel-mascots/)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**和**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)**，或者 **[大家一起](https://dumiflex.github.io/pixel-mascots/together.html)**：点一点、扔一扔、发条消息、点它们带给你的东西，或者什么都不做，看着就好。
 
 ## 它们住在哪里
 
@@ -28,9 +28,9 @@
 
 在 DeepSeek Harness 里工作的 Moby。你自己的吉祥物也能加入。想放到自己的网页上，请看 [在网页上使用](#在网页上使用)。
 
-## Cobble
+## Salty
 
-[Basalt](https://github.com/jesdga95/basalt)（一个本地推理引擎）吉祥物的像素活动版。“Cobble”只是这个版本的昵称。
+[Basalt](https://github.com/jesdga95/basalt)（一个本地推理引擎）吉祥物的像素活动版。“Salty”是它的作者对它的称呼。
 
 <p><img src="../../mascots/cobble/gifs/hello.gif" width="212" alt="挥手打招呼"> <img src="../../mascots/cobble/gifs/crew.gif" width="277" alt="指挥小石子队"> <img src="../../mascots/cobble/gifs/slam.gif" width="290" alt="震动地面"></p>
 
@@ -104,7 +104,7 @@
 
 还有贴纸，128 x 128 像素，每只吉祥物 22 张。各页面可以单张下载，也可以下载 zip。
 
-<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble 拿着法杖，谁也不让过"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="变成石头脑袋的 Cobble"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="惊叹的 Rollo"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="彩虹色的 Rollo，在大笑"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="思考的 Bruno"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="头顶柚子的 Bruno"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="拿着刀的 Gus"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="嘎嘎叫的 Gus"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="哭泣的 Moby"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby 拿着杯子，四周是火"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="夹着钳子的 Brick"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="砖墙前的 Brick"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="下雨的 Nimbo"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="屏幕崩溃的 Nimbo"> <img src="../../mascots/nook/emojis/nook_home.png" width="64" alt="放下百叶窗的 Nook"> <img src="../../mascots/nook/emojis/nook_move.png" width="64" alt="提着行李箱跑掉的 Nook"></p>
+<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Salty 拿着法杖，谁也不让过"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="变成石头脑袋的 Salty"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="惊叹的 Rollo"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="彩虹色的 Rollo，在大笑"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="思考的 Bruno"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="头顶柚子的 Bruno"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="拿着刀的 Gus"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="嘎嘎叫的 Gus"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="哭泣的 Moby"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby 拿着杯子，四周是火"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="夹着钳子的 Brick"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="砖墙前的 Brick"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="下雨的 Nimbo"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="屏幕崩溃的 Nimbo"> <img src="../../mascots/nook/emojis/nook_home.png" width="64" alt="放下百叶窗的 Nook"> <img src="../../mascots/nook/emojis/nook_move.png" width="64" alt="提着行李箱跑掉的 Nook"></p>
 
 ## 在网页上使用
 
@@ -164,7 +164,7 @@ node tools/film/edit.mjs takes out              # 并剪辑: banner.gif（放进
 
 ## 致谢
 
-Cobble 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。
+Salty 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。
 
 Gus 的一些把戏受 Desktop Goose 和 Untitled Goose Game 启发，与它们无关。Moby 的一些把戏受 Docker 的鲸鱼启发，与 Docker 无关。许多彩蛋和服装是在向电影、游戏和梗致敬，全部由我们自己绘制：见 [致谢](../../CREDITS.md)（英文）。
 

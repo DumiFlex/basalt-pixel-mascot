@@ -10,7 +10,7 @@ export const TAKES = {
     seconds: 27,
     start: `film.pet('rollo').secret('wire', { id: 'wire', egg: film.pet('rollo').pack.secrets.find(x => x.id === 'wire'), by: film.pet('brick') })`,
   },
-  /* Cobble's easter egg: the boulder is loose */
+  /* Salty's easter egg: the boulder is loose */
   boulder: {
     cast: ['moby', 'rollo', 'brick', 'nimbo', 'cobble', 'gus', 'bruno'],
     seconds: 10,

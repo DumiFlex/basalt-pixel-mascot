@@ -13,7 +13,7 @@ Small living mascots, drawn in code. No images, no libraries. They live in the t
 <a href="docs/guides/windows.md" title="Windows"><img src="docs/icons/windows.svg" height="30" alt="Windows"></a>
 </p>
 
-See **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** and **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** live, or **[everybody at once](https://dumiflex.github.io/pixel-mascots/together.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
+See **[Salty](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** and **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** live, or **[everybody at once](https://dumiflex.github.io/pixel-mascots/together.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
 
 ## Where they live
 
@@ -28,9 +28,9 @@ See **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://d
 
 Moby at work in DeepSeek Harness. Your own mascots can join in there. For a page of your own, see [Use one on a page](#use-one-on-a-page).
 
-## Cobble
+## Salty
 
-A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95/basalt), a local inference engine. "Cobble" is a nickname for this version only.
+A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95/basalt), a local inference engine. "Salty" is what its author calls him.
 
 <p><img src="mascots/cobble/gifs/hello.gif" width="212" alt="Waving hello"> <img src="mascots/cobble/gifs/crew.gif" width="277" alt="Running the pebble crew"> <img src="mascots/cobble/gifs/slam.gif" width="290" alt="Shaking the ground"></p>
 
@@ -104,7 +104,7 @@ Every animation is there as a GIF in `gifs/`, and once more in `gifs/emoji/` for
 
 There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have them one by one or as a zip.
 
-<p><img src="mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble with his staff, letting nobody pass"> <img src="mascots/cobble/emojis/cobble_moai.png" width="64" alt="Cobble as a stone head"> <img src="mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo amazed"> <img src="mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in rainbow colours, laughing"> <img src="mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno thinking"> <img src="mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno with a yuzu on his head"> <img src="mascots/gus/emojis/gus_knife.png" width="64" alt="Gus with a knife"> <img src="mascots/gus/emojis/gus_honk.png" width="64" alt="Gus honking"> <img src="mascots/moby/emojis/moby_cry.png" width="64" alt="Moby crying"> <img src="mascots/moby/emojis/moby_fine.png" width="64" alt="Moby with a mug, surrounded by fire"> <img src="mascots/brick/emojis/brick_snap.png" width="64" alt="Brick snapping his pincers"> <img src="mascots/brick/emojis/brick_wall.png" width="64" alt="Brick in front of a brick wall"> <img src="mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="Nimbo raining"> <img src="mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="Nimbo with a crashed screen"> <img src="mascots/nook/emojis/nook_home.png" width="64" alt="Nook with the blinds down"> <img src="mascots/nook/emojis/nook_move.png" width="64" alt="Nook running off with his suitcase"></p>
+<p><img src="mascots/cobble/emojis/cobble_nope.png" width="64" alt="Salty with his staff, letting nobody pass"> <img src="mascots/cobble/emojis/cobble_moai.png" width="64" alt="Salty as a stone head"> <img src="mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo amazed"> <img src="mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in rainbow colours, laughing"> <img src="mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno thinking"> <img src="mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno with a yuzu on his head"> <img src="mascots/gus/emojis/gus_knife.png" width="64" alt="Gus with a knife"> <img src="mascots/gus/emojis/gus_honk.png" width="64" alt="Gus honking"> <img src="mascots/moby/emojis/moby_cry.png" width="64" alt="Moby crying"> <img src="mascots/moby/emojis/moby_fine.png" width="64" alt="Moby with a mug, surrounded by fire"> <img src="mascots/brick/emojis/brick_snap.png" width="64" alt="Brick snapping his pincers"> <img src="mascots/brick/emojis/brick_wall.png" width="64" alt="Brick in front of a brick wall"> <img src="mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="Nimbo raining"> <img src="mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="Nimbo with a crashed screen"> <img src="mascots/nook/emojis/nook_home.png" width="64" alt="Nook with the blinds down"> <img src="mascots/nook/emojis/nook_move.png" width="64" alt="Nook running off with his suitcase"></p>
 
 ## Use one on a page
 
@@ -164,7 +164,7 @@ How to work on this repository, and how a new version comes out: [CONTRIBUTING.m
 
 ## Credits
 
-Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI. Nook is a fan-made mascot based on the OpenCode logo. Not affiliated with the OpenCode project.
+Salty is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI. Nook is a fan-made mascot based on the OpenCode logo. Not affiliated with the OpenCode project.
 
 Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. Many easter eggs and costumes are a nod to films, games and memes, all in our own drawings: see the [credits](CREDITS.md).
 

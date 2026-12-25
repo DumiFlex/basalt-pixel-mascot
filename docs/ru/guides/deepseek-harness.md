@@ -14,7 +14,7 @@
 2. Введи `dsh-pixel-mascots` и установи.
 3. Перезагрузи окно. Маленькое окно спросит, кто вселится первым.
 
-<img src="../../guides/images/deepseek-harness.png" width="640" alt="DeepSeek Harness с окном, которое спрашивает, кто вселится первым: Cobble, Rollo, Bruno, Gus, Moby, Brick или Nimbo">
+<img src="../../guides/images/deepseek-harness.png" width="640" alt="DeepSeek Harness с окном, которое спрашивает, кто вселится первым: Salty, Rollo, Bruno, Gus, Moby, Brick, Nimbo или Nook">
 
 Или из терминала. DSH хранит плагины по профилям: `web` — для браузера, `desktop` — для приложения.
 

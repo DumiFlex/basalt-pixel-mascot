@@ -133,7 +133,7 @@ test('a hat stays where it belongs while its wearer looks round', () => {
         assert.ok(count(at(gus, hat, x, y), beak) >= count(bare, beak), `Gus, ${hat}, ${x} ${y}`);
       }
       const eyes = px => px.filter((c, i) => c === '#ffffff' && i > 48 * cobble.W && i < 64 * cobble.W).length;
-      if (y > 0) assert.ok(eyes(at(cobble, 'tophat', x, y)) >= eyes(at(cobble, 'none', x, y)), `Cobble, ${x} ${y}`);
+      if (y > 0) assert.ok(eyes(at(cobble, 'tophat', x, y)) >= eyes(at(cobble, 'none', x, y)), `Salty, ${x} ${y}`);
     }
   assert.ok(Math.min(...dots) > 5, 'his beak is there');
 });

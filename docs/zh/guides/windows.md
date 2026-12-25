@@ -4,7 +4,7 @@
 
 一个独立的应用：无论你用什么程序，它们都会沿着任务栏和窗口的上边缘走。
 
-<img src="../../guides/images/windows.gif" width="800" alt="Windows 桌面：Cobble 坐在移动的窗口上，Rollo 在另一个窗口上走，Bruno 从任务栏跳起来，Gus 飞到一个窗口上">
+<img src="../../guides/images/windows.gif" width="800" alt="Windows 桌面：Salty 坐在移动的窗口上，Rollo 在另一个窗口上走，Bruno 从任务栏跳起来，Gus 飞到一个窗口上">
 
 这是 Windows 10 和 11 的第一个测试版。
 
@@ -24,7 +24,7 @@
 - 当游戏或电影等占满屏幕时，它们会离开，之后再回来。
 - 想一个都不要？关掉 **Settings › Mascots › Show mascots**，它们就全部离开，直到你重新打开。等级和衣服会保留。
 
-<img src="../../guides/images/windows.png" width="320" alt="应用的面板：扮成圣诞布丁的 Cobble，还有可以试戴的帽子">
+<img src="../../guides/images/windows.png" width="320" alt="应用的面板：扮成圣诞布丁的 Salty，还有可以试戴的帽子">
 
 ## 更新和移除
 

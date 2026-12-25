@@ -56,7 +56,7 @@ try {
   check('and their edges are where they are', !!e1 && Math.abs(e1.y - one.y) <= 2 && Math.abs(e1.x0 - one.x) <= 12, [e1, one]);
   check('the floor is above the taskbar', desk.floors.length === 1 && desk.floors[0].y < desk.h, desk.floors);
   await shot('2-on-the-taskbar');
-  check('Cobble climbs onto window one', await climb('cobble', one.id));
+  check('Salty climbs onto window one', await climb('cobble', one.id));
   check('Rollo climbs onto window two', await climb('rollo', two.id));
   await shot('3-on-the-windows');
 

@@ -12,7 +12,7 @@ Il te faut [l'app ChatGPT](https://chatgpt.com/download) pour Windows, Mac ou Li
 
 ## En avoir une
 
-1. Sur ton ordinateur, ouvre la page de la mascotte que tu veux : [Cobble](https://dumiflex.github.io/pixel-mascots/), [Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html), [Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html), [Gus](https://dumiflex.github.io/pixel-mascots/gus.html), [Moby](https://dumiflex.github.io/pixel-mascots/moby.html), [Brick](https://dumiflex.github.io/pixel-mascots/brick.html), [Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html) ou [Nook](https://dumiflex.github.io/pixel-mascots/nook.html).
+1. Sur ton ordinateur, ouvre la page de la mascotte que tu veux : [Salty](https://dumiflex.github.io/pixel-mascots/), [Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html), [Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html), [Gus](https://dumiflex.github.io/pixel-mascots/gus.html), [Moby](https://dumiflex.github.io/pixel-mascots/moby.html), [Brick](https://dumiflex.github.io/pixel-mascots/brick.html), [Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html) ou [Nook](https://dumiflex.github.io/pixel-mascots/nook.html).
 2. Choisis des vêtements sous **Outfits** si tu veux, puis ouvre **For ChatGPT**. Là, tu peux aussi choisir ce qu'elle joue quand un chat travaille, a besoin de toi, a fini ou a échoué.
 3. Clique sur **Download for ChatGPT**.
 4. Clique sur **Copy the command**, colle la commande dans PowerShell (Windows) ou un terminal (Mac, Linux) et appuie sur Entrée. Elle décompresse le téléchargement dans le dossier des pets de ChatGPT et ne change rien d'autre.

@@ -13,7 +13,7 @@ Kleine lebendige Maskottchen, in Code gezeichnet. Keine Bilder, keine Bibliothek
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
 </p>
 
-Sieh dir **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** und **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** live an, oder **[alle auf einmal](https://dumiflex.github.io/pixel-mascots/together.html)**: klicken, werfen, eine Nachricht schicken, anklicken, was sie dir bringen, oder sie einfach machen lassen und zuschauen.
+Sieh dir **[Salty](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** und **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** live an, oder **[alle auf einmal](https://dumiflex.github.io/pixel-mascots/together.html)**: klicken, werfen, eine Nachricht schicken, anklicken, was sie dir bringen, oder sie einfach machen lassen und zuschauen.
 
 ## Wo sie leben
 
@@ -28,9 +28,9 @@ Sieh dir **[Cobble](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](http
 
 Moby bei der Arbeit in DeepSeek Harness. Deine eigenen Maskottchen können dort mitmachen. Für eine eigene Seite siehe [Eines auf einer Seite verwenden](#eines-auf-einer-seite-verwenden).
 
-## Cobble
+## Salty
 
-Eine lebendige Pixelversion des Maskottchens von [Basalt](https://github.com/jesdga95/basalt), einer lokalen Inferenz-Engine. „Cobble“ ist nur der Spitzname dieser Version.
+Eine lebendige Pixelversion des Maskottchens von [Basalt](https://github.com/jesdga95/basalt), einer lokalen Inferenz-Engine. „Salty“ nennt ihn sein Schöpfer.
 
 <p><img src="../../mascots/cobble/gifs/hello.gif" width="212" alt="Winkt hallo"> <img src="../../mascots/cobble/gifs/crew.gif" width="277" alt="Leitet die Kieselmannschaft"> <img src="../../mascots/cobble/gifs/slam.gif" width="290" alt="Lässt den Boden beben"></p>
 
@@ -104,7 +104,7 @@ Jede Animation gibt es als GIF in `gifs/` und noch einmal in `gifs/emoji/` für 
 
 Es gibt auch Sticker, 128 x 128 Pixel, 22 für jedes Maskottchen. Auf den Seiten gibt es sie einzeln oder als Zip.
 
-<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Cobble mit seinem Stab, er lässt niemanden vorbei"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="Cobble als Steinkopf"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo staunt"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in Regenbogenfarben, er lacht"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno denkt nach"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno mit einer Yuzu auf dem Kopf"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="Gus mit einem Messer"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="Gus honkt"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="Moby weint"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby mit einer Tasse, umgeben von Feuer"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="Brick klappert mit den Zangen"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="Brick vor einer Ziegelwand"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="Nimbo regnet"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="Nimbo mit abgestürztem Bildschirm"> <img src="../../mascots/nook/emojis/nook_home.png" width="64" alt="Nook mit heruntergelassener Jalousie"> <img src="../../mascots/nook/emojis/nook_move.png" width="64" alt="Nook rennt mit seinem Koffer davon"></p>
+<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="Salty mit seinem Stab, er lässt niemanden vorbei"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="Salty als Steinkopf"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="Rollo staunt"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="Rollo in Regenbogenfarben, er lacht"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="Bruno denkt nach"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="Bruno mit einer Yuzu auf dem Kopf"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="Gus mit einem Messer"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="Gus honkt"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="Moby weint"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="Moby mit einer Tasse, umgeben von Feuer"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="Brick klappert mit den Zangen"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="Brick vor einer Ziegelwand"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="Nimbo regnet"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="Nimbo mit abgestürztem Bildschirm"> <img src="../../mascots/nook/emojis/nook_home.png" width="64" alt="Nook mit heruntergelassener Jalousie"> <img src="../../mascots/nook/emojis/nook_move.png" width="64" alt="Nook rennt mit seinem Koffer davon"></p>
 
 ## Eines auf einer Seite verwenden
 
@@ -164,7 +164,7 @@ Wie man an diesem Repository arbeitet und wie eine neue Version erscheint: [CONT
 
 ## Danksagung
 
-Cobble ist ein Fan-Maskottchen nach dem Vorbild des Maskottchens von [Basalt](https://github.com/jesdga95/basalt). Keine Verbindung zum Basalt-Projekt. Moby ist ein Fan-Maskottchen nach dem Vorbild des DeepSeek-Wals. Keine Verbindung zu DeepSeek. Brick ist ein Fan-Maskottchen nach dem Vorbild von Claude und von Clawd, dem Maskottchen von Claude Code. Keine Verbindung zu Anthropic. Nimbo ist ein Fan-Maskottchen nach dem Vorbild von ChatGPT und des Begleiters in der Codex-App. Keine Verbindung zu OpenAI. Nook ist ein Fan-Maskottchen nach dem Vorbild des OpenCode-Logos. Keine Verbindung zum OpenCode-Projekt.
+Salty ist ein Fan-Maskottchen nach dem Vorbild des Maskottchens von [Basalt](https://github.com/jesdga95/basalt). Keine Verbindung zum Basalt-Projekt. Moby ist ein Fan-Maskottchen nach dem Vorbild des DeepSeek-Wals. Keine Verbindung zu DeepSeek. Brick ist ein Fan-Maskottchen nach dem Vorbild von Claude und von Clawd, dem Maskottchen von Claude Code. Keine Verbindung zu Anthropic. Nimbo ist ein Fan-Maskottchen nach dem Vorbild von ChatGPT und des Begleiters in der Codex-App. Keine Verbindung zu OpenAI. Nook ist ein Fan-Maskottchen nach dem Vorbild des OpenCode-Logos. Keine Verbindung zum OpenCode-Projekt.
 
 Einige Tricks von Gus sind von Desktop Goose und Untitled Goose Game inspiriert. Keine Verbindung zu ihnen. Einige Tricks von Moby sind vom Wal von Docker inspiriert. Keine Verbindung dazu. Viele Easter Eggs und Kostüme sind eine Verbeugung vor Filmen, Spielen und Memes, alle in unseren eigenen Zeichnungen: siehe die [Danksagungen](../../CREDITS.md) (Englisch).
 

@@ -29,7 +29,7 @@ You need DSH 0.2.2 or newer. Updates show up on the **Plugins** page. Stuck? The
 
 |                                                                                        |                                                                  |                                                           |
 | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Cobble**](https://dumiflex.github.io/pixel-mascots/)          | a small boulder with a big hat                            |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Salty**](https://dumiflex.github.io/pixel-mascots/)           | a small boulder with a big hat                            |
 | <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | a chameleon who also hangs from the title bar             |
 | <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | a capybara, and the bird that does all the work           |
 | <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | a goose who takes things that are not his                 |
@@ -60,11 +60,11 @@ It works on its own and next to the Claude Code Style plugin.
 <summary><b>Everything they do</b></summary>
 
 - **Status.** They think, write and use tools along with the answer. Subagents show up as little helpers. When a chat needs you, a mascot says so, and clicking it opens that chat.
-- **Care.** Finished answers earn snacks. Feeding and playing gives experience. A hat, something round the neck and, for Cobble, a staff can be mixed. Nobody starves and nothing is ever lost.
+- **Care.** Finished answers earn snacks. Feeding and playing gives experience. A hat, something round the neck and, for Salty, a staff can be mixed. Nobody starves and nothing is ever lost.
 - **Play.** Throw them, tickle them, pass the ball. What they bring you does something when you click it; leave it lying around and they use it themselves.
 - **Looking.** When your pointer comes near they look at it, some with their eyes, some with their whole head. A setting turns that off.
-- **Together.** They throw parties, race, have snowball fights, dress up as heroes, run from Cobble's boulder and Rollo's yarn, and use, kick or steal each other's things. They also play hide and seek and football, take baths and group photos, swap hats, watch each other's secrets and steal the show, and end up friends or rivals. In races and football Bruno's bird is the referee, with yellow and red cards. The band has an instrument for each of them and Gus at the microphone. And when the spy hangs on his wire, somebody cuts it.
-- **Characters.** Gus chases the others, honks sleepers awake and steals fish (Cobble catches lava fish). Bruno doesn't care, Rollo makes himself invisible, Cobble hits back. Moby sings everybody to sleep, Bruno is good to stand on, and whoever slides over the ice leaves some behind for the others to slip on.
+- **Together.** They throw parties, race, have snowball fights, dress up as heroes, run from Salty's boulder and Rollo's yarn, and use, kick or steal each other's things. They also play hide and seek and football, take baths and group photos, swap hats, watch each other's secrets and steal the show, and end up friends or rivals. In races and football Bruno's bird is the referee, with yellow and red cards. The band has an instrument for each of them and Gus at the microphone. And when the spy hangs on his wire, somebody cuts it.
+- **Characters.** Gus chases the others, honks sleepers awake and steals fish (Salty catches lava fish). Bruno doesn't care, Rollo makes himself invisible, Salty hits back. Moby sings everybody to sleep, Bruno is good to stand on, and whoever slides over the ice leaves some behind for the others to slip on.
 - **Pace.** Easter eggs, games and other big scenes wait their turn, and rare gags stay rare.
 - **Coins.** Every new level brings a coin, so does every day you see each other, and very rarely a mascot finds one. Outfits, colours and new kinds of snacks cost 1 to 5.
 - **Seasons.** New Year, Valentine's, spring, Easter, summer, autumn, Halloween, Christmas and winter each bring everybody something to wear. It is free once the season is here and stays theirs, or you buy it earlier. In festive times they put on something small by themselves, another thing every day, and the whole costume on the day itself.
@@ -97,7 +97,7 @@ To run it from the repository, clone it and add the `plugin` folder: `dsh plugin
 
 ## Credits
 
-Cobble is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI. Nook is a fan-made mascot based on the OpenCode logo. Not affiliated with the OpenCode project.
+Salty is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI. Nook is a fan-made mascot based on the OpenCode logo. Not affiliated with the OpenCode project.
 
 Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. Many easter eggs and costumes are a nod to films, games and memes, all in our own drawings: see the [credits](https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md).
 

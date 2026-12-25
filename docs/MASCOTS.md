@@ -25,7 +25,7 @@ Every mascot has **one place of his own** where his things come from and go back
 
 | Mascot | His place                                                      |
 | ------ | -------------------------------------------------------------- |
-| Cobble | Out of his hat                                                 |
+| Salty  | Out of his hat                                                 |
 | Rollo  | Behind his back, with his tail                                 |
 | Bruno  | His bird fetches it                                            |
 | Gus    | Under his wing, or dragged in from outside because it's stolen |

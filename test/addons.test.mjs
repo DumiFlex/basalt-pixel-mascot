@@ -82,7 +82,7 @@ test('everything a plugin brings is on every mascot, can be seen, and goes again
     const seen = Array.from({ length: p.total(food.eat) }, (_, f) =>
       p.draw(food.eat, f, { ...p.dress(plain, own), item: food.id, dir: p.turn === 'dir' ? 1 : p.faces }),
     );
-    /* Cobble keeps food out of the colour of his lava by a hair */
+    /* Salty keeps food out of the colour of his lava by a hair */
     assert.ok(
       seen.some(px => ['#ffd45e', '#ffd45f'].some(c => px.includes(c))),
       `${p.id} eats what it was given`,

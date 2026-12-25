@@ -5,8 +5,8 @@ module.exports = name => {
     path.isAbsolute(name) || name.startsWith('.') ? path.resolve(name) : path.join(__dirname, '../mascots', name, 'art.js'),
   );
   const own = !!m.A,
-    info = own ? m.A : m.anims; // Cobble's file hands out its own list, a wrapped one hands out `anims`
-  // all of its names: Cobble hides the ones that are the same without the crew
+    info = own ? m.A : m.anims; // Salty's file hands out its own list, a wrapped one hands out `anims`
+  // all of its names: Salty hides the ones that are the same without the crew
   return {
     W: m.W,
     H: m.H,
