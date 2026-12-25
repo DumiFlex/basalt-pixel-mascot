@@ -6,11 +6,11 @@ Viven sobre el cuadro de mensaje de [OpenCode](https://opencode.ai), en la app d
 
 En la app de escritorio:
 
-<img src="../../guides/images/opencode-desktop.gif" width="800" alt="La app de escritorio de OpenCode: las siete caminan sobre el cuadro de mensaje, y algunas bajan y se quedan al lado">
+<img src="../../guides/images/opencode-desktop.gif" width="800" alt="La app de escritorio de OpenCode: Nook tiende papeles en una cuerda mientras se responde una pregunta y agita una bandera a cuadros al terminar. Bruno y Gus están al lado">
 
 En el terminal:
 
-<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode en el terminal: Bruno, Gus, Rollo y Cobble sobre el cuadro de mensaje. Gus baja volando y vuelve, Rollo salta">
+<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode en el terminal: Nook corta una cinta y lanza fuegos artificiales cuando la respuesta está lista, con Rollo al lado">
 
 Necesitas OpenCode 2.6 o más reciente, y Git. El plugin es nuevo y **todavía no está en npm**, así que por ahora lo añades desde una copia de este repositorio.
 

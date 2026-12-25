@@ -6,11 +6,11 @@ Eles vivem na caixa de mensagem do [OpenCode](https://opencode.ai), no app para 
 
 No app para computador:
 
-<img src="../../guides/images/opencode-desktop.gif" width="800" alt="O app para computador do OpenCode: os sete andam na caixa de mensagem, e alguns descem e ficam ao lado">
+<img src="../../guides/images/opencode-desktop.gif" width="800" alt="O app para computador do OpenCode: Nook pendura papéis num varal enquanto uma pergunta é respondida e agita uma bandeira quadriculada no fim. Bruno e Gus estão ao lado">
 
 No terminal:
 
-<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode no terminal: Bruno, Gus, Rollo e Cobble na caixa de mensagem. Gus desce voando e volta, Rollo pula">
+<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode no terminal: Nook corta uma fita e solta fogos quando a resposta fica pronta, com Rollo ao lado">
 
 Você precisa do OpenCode 2.6 ou mais recente, e do Git. O plugin é novo e **ainda não está no npm**, então por enquanto você o adiciona a partir de uma cópia deste repositório.
 
