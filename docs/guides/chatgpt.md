@@ -2,7 +2,9 @@
 
 The ChatGPT app for computers can keep a pet floating over your windows. You make one out of any mascot, dressed the way you like, on the mascot's page. There is nothing to install.
 
-<img src="images/chatgpt.png" width="800" alt="Gus's page with the tab For ChatGPT open: a preview, and the button Download for ChatGPT">
+<img src="images/chatgpt.gif" width="530" alt="Nimbo in the preview on the website: standing still, looking something up while a chat works, knocking when it needs you, dancing when an answer is there">
+
+Nimbo in the preview on the website, doing what he does over the app.
 
 You need [the ChatGPT app](https://chatgpt.com/download) for Windows, Mac or Linux, where it is still a preview. The app for phones has no floating pets.
 
@@ -13,6 +15,8 @@ You need [the ChatGPT app](https://chatgpt.com/download) for Windows, Mac or Lin
 3. Press **Download for ChatGPT**.
 4. Press **Copy the command**, paste it into PowerShell (Windows) or a terminal (Mac, Linux) and press Enter. It unpacks the download into ChatGPT's folder for pets and changes nothing else.
 5. In the settings of ChatGPT, click **Mini & Pets**, press the round arrow next to **My pets**, and click your pet. If nothing floats on your screen, press **Show mini** at the top.
+
+<img src="images/chatgpt.png" width="640" alt="Gus's page with the tab For ChatGPT open: a preview, and the button Download for ChatGPT">
 
 ## Without the command
 

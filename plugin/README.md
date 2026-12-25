@@ -21,7 +21,7 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # in the desktop app
 
 You need DSH 0.2.2 or newer. Updates show up on the **Plugins** page. Stuck? The [guide](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/deepseek-harness.md) has every step.
 
-<img src="https://dumiflex.github.io/pixel-mascots/docs/guides/images/deepseek-harness.png" width="800" alt="DeepSeek Harness with the window that asks who moves in first">
+<img src="https://dumiflex.github.io/pixel-mascots/docs/guides/images/deepseek-harness.gif" width="800" alt="Moby on the message box of DeepSeek Harness: he drops onto it when a question is sent, blows a fountain while the answer is written and sings when it is done">
 
 ## Who moves in
 
@@ -87,7 +87,7 @@ Mascots you add yourself are files in `pixel-mascots` in your DSH home (`~/.dsh`
 
 ## More
 
-[What's new](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) · [See them all live](https://dumiflex.github.io/pixel-mascots/together.html) · [Mascots in ChatGPT, OpenCode, ComfyUI and on Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/README.md) · [Report a problem](https://github.com/DumiFlex/pixel-mascots/issues)
+[What's new](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) · [See them all live](https://dumiflex.github.io/pixel-mascots/together.html) · [Mascots in ChatGPT, OpenCode and on Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/README.md) · [Report a problem](https://github.com/DumiFlex/pixel-mascots/issues)
 
 To run it from the repository, clone it and add the `plugin` folder: `dsh plugin --profile web add path/to/pixel-mascots/plugin`.
 
