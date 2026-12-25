@@ -7,6 +7,8 @@
 import { createSignals } from './signals.js';
 import { createGlide } from './glide.js';
 import { AT_ONCE, createShelf, nameOf } from './shelf.js';
+import { createSlide, ride } from './slide.js';
+import { createSidebar } from './sidebar.js';
 import { createSlots } from './slots.js';
 import { createPanel } from './panel.js';
 
@@ -19,11 +21,10 @@ const ID = 'pixel-mascots',
   EDGE = 12, // the app keeps this much free around the message box
   ROWS = [90, 21, 240], // how high the message box is with one line in it, each further line, and at most
   LETTER = 7.4, // how wide a letter is in it, about
-  TURN = 400, // so many ms after the page got another width the pictures of before are gone
+  TURN = 700, // so many ms after the page got another width the pictures of before are gone
   NEAR = 40, // so far a thing may still be from where it is said to be: on the way, or a word as wide as it is
   LEAST = 70, // a place beside the message box narrower than this is none
   DPR = 2, // so many pixels for each point, so pictures are sharp on every screen
-  SIDE = 248, // how wide the sidebar is, which nobody says either
   BEAT = 0.028, // seconds from one look at them to the next
   FRAME = 0.016, // and from one picture to the next while they move
   READS = 20, // minutes somebody reads without doing anything else
@@ -45,6 +46,9 @@ module.exports = plugin.defineWindow(ctx => {
     slots = createSlots(),
     shelf = createShelf(service('Images')),
     glide = createGlide(),
+    slide = createSlide(), // the side panel
+    dock = createSlide(), // and the sidebar
+    sidebar = createSidebar(),
     kept = { save: Store.Value('save', null), settings: Store.Value('settings', null) },
     greeted = Store.Value('greeted', false),
     quick = Store.Value('quick', true), // the button in the title bar
@@ -55,7 +59,6 @@ module.exports = plugin.defineWindow(ctx => {
     hits = [],
     box = { w: 0, h: 300, low: 0, page: 0 }, // where they are: low is how far down under the top of the message box, page how far the page goes
     window = { w: 1200, h: 800 },
-    heard = 0, // the width of the page when it was drawn last
     turned = 0, // when the page got another width
     drawnAt = 0, // when there was something new to draw
     shown = true, // not while the window is put away, or covered where the system says so
@@ -160,8 +163,17 @@ module.exports = plugin.defineWindow(ctx => {
     lively = 0, // looks until it may go slower
     told = '';
   const onBox = () => slots.has('box');
-  /* without a message box they walk along the bottom of the window, but not over the buttons in the sidebar */
-  const aside = () => (slots.has('side') && window.w > 3 * SIDE ? SIDE : 0);
+  /* where the page begins. Without a message box they walk along the bottom of the window, but not over the buttons in the
+     sidebar */
+  const aside = () => {
+    const wide = sidebar({
+      window: window.w,
+      side: Layout.SideWidth(),
+      drawn: slots.has('side'),
+      like: Sessions.Routed()?.id,
+    });
+    return wide || onBox() ? wide + RIM : 0;
+  };
   /* how high the message box is. Nobody says, but it grows with what is in it */
   const deep = across => {
     const text = Composer.Text() || '',
@@ -169,14 +181,15 @@ module.exports = plugin.defineWindow(ctx => {
       lines = text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / row)), 0);
     return Math.min(ROWS[0] + ROWS[1] * (lines - 1), ROWS[2]);
   };
+  /* how much of the window the side panel takes, once it is there or gone */
+  const panelled = () => (Layout.RegionOpen() ? Layout.SideWidth() + RIM : 0);
   /* how the width of the window is shared out: the page, and the message box in the middle of it */
-  const across = () => {
-    const side = Layout.RegionOpen() ? Layout.SideWidth() + RIM : 0,
-      room = window.w - aside(),
+  const across = (side = panelled(), start = aside()) => {
+    const room = window.w - start,
       /* never wider than there is room beside the sidebar, for the pointer may have found it in a larger window */
       w = Math.max(240, Math.min(wide[draft] || (draft ? 880 : 724), room - side - 2 * EDGE)),
       page = Math.max(w, room - side - RIM);
-    return { room, w, page, left: (page - w) / 2 };
+    return { room, w, page, left: (page - w) / 2, start };
   };
   const size = () => {
     /* always as high over what they stand on, or they would fall down with a yelp whenever another page opens */
@@ -286,6 +299,7 @@ module.exports = plugin.defineWindow(ctx => {
     lively = x.things || input.events.length ? 12 : lively - 1;
     if (x.things) things = x.things;
     const dropped = carry && !x.carry;
+    if (box.page !== page) glide.stay(); // the same spot has another number now, nobody walked there
     glide.news(things.flatMap((q, i) => (q[0] === 'p' && !(i >= x.carry?.[0] && i < x.carry[1]) ? [[q[1], q[3], q[4]]] : [])));
     carry = x.carry ? { from: x.carry[0], to: x.carry[1], at } : null;
     if (x.hits) hits = x.hits;
@@ -326,7 +340,7 @@ module.exports = plugin.defineWindow(ctx => {
   task.spawn(async () => {
     while (!gone) {
       await task.wait(FRAME);
-      if (shown && glide.moving && Date.now() - drawnAt >= FRAME * 700) draw();
+      if (shown && (glide.moving || slides()) && Date.now() - drawnAt >= FRAME * 700) draw();
     }
   });
   ctx.Disposing?.Connect(() => {
@@ -337,28 +351,37 @@ module.exports = plugin.defineWindow(ctx => {
 
   /* ---- drawing them ---- */
   const half = n => Math.round(n * DPR) / DPR;
-  /* The page gets another width at once when the side panel opens or closes, and the server hears of it a little later. Until
-     then whoever is on the message box goes along with it, and the others stay where they are in the window */
+  /* Where things are now that the server put on a page of another width, or on one that is still on its way there. `on` is the
+     same for what is drawn over the message box, as a share of its width and so many points from there: the app keeps the
+     share right while it slides */
+  const slides = () => slide.on || dock.on;
   const now = () => {
-    if (!onBox() || box.left == null) return { page: box.page, by: () => 0 };
-    const { page, w, left } = across();
-    if (page === box.page) return { page, by: () => 0 };
-    const at = (x, wide) => (x + wide / 2 - box.left) / (box.right - box.left); // from 0 at its left end to 1 at its right
+    const rest = { page: box.page, start: aside(), by: () => 0, on: x => [0.5, x - box.page / 2] };
+    if (!onBox() || box.left == null) return rest;
+    const like = `${window.w} ${draft} ${Sessions.Routed()?.id}`,
+      still = App.ReducedMotion(),
+      { page, w, left, start } = across(slide.to(panelled(), like, still), dock.to(aside(), like, still));
+    if (!slides() && page === box.page && left === box.left) return rest;
+    const on = (x, wide) => ride(box, { left, right: left + w, w: Math.max(page, window.w - start - RIM) }, x, wide);
     return {
       page,
+      start,
       by(x, wide) {
-        const k = at(x, wide);
-        return k > 0 && k < 1 ? left + k * w - x - wide / 2 : 0;
+        const [share, off] = on(x, wide);
+        return left + share * w + off - x;
       },
+      on,
     };
   };
-  const put = (q, i, far = 0) => {
+  /* `to` is where it goes, when that isn't a number of points from the left: a share of the width, and points from there */
+  const put = (q, i, far = 0, to = null) => {
     const [kind, ...v] = q,
       by = along(i),
       lag = kind === 'p' && !by ? glide.behind(v[0]) : [0, 0];
     /* the place is always the same two numbers, only a picture has its own two before them */
     const n = kind === 'p' ? 2 : 0;
     v[n] += far;
+    const shift = to ? to[1] - v[n] : 0;
     if (by) {
       v[n] += by[0];
       v[n + 1] += by[1];
@@ -369,7 +392,7 @@ module.exports = plugin.defineWindow(ctx => {
     if (kind === 'p') {
       const [n, id, ...place] = v,
         l = shelf
-          .show(n, id, place, !!by || !!far || Date.now() - turned < TURN)
+          .show(n, id, place, !!by || !!far || slides() || Date.now() - turned < TURN)
           .map(([image, [left, top, w, h, opacity, cut], seen]) => {
             const look = { image, w, h, fit: 'fill', opacity: opacity * seen, ...AT_ONCE },
               key = nameOf(image, seen);
@@ -378,17 +401,18 @@ module.exports = plugin.defineWindow(ctx => {
                   {
                     key,
                     ...AT_ONCE,
-                    pin: { left: left + cut[0], top: top + cut[1] },
+                    pin: { left: left + shift + cut[0], top: top + cut[1] },
                     w: cut[2] - cut[0],
                     h: cut[3] - cut[1],
                     clip: true,
                   },
                   [ui.image({ ...look, pin: { left: -cut[0], top: -cut[1] } })],
                 )
-              : ui.image({ ...look, key, pin: { left, top } });
+              : ui.image({ ...look, key, pin: { left: left + shift, top } });
           });
       /* each has a place of its own, or everybody after a thing that comes or goes would be painted anew */
-      return ui.box({ key: `who${n}`, ...AT_ONCE, w: 0, h: 0, pin: { left: 0, top: 0 } }, l);
+      const key = `who${n}`;
+      return to ? from(key, to[0], l) : ui.box({ key, ...AT_ONCE, w: 0, h: 0, pin: { left: 0, top: 0 } }, l);
     }
     if (kind === 'b') return ui.box({ ...AT_ONCE, pin: { left: v[0], top: v[1] }, w: v[2], h: v[3], fill: v[4], opacity: v[5] });
     if (kind === 's')
@@ -441,8 +465,16 @@ module.exports = plugin.defineWindow(ctx => {
     }
     return null;
   };
+  /* What is placed from a share of the width of what it lies in */
+  const from = (key, share, l) =>
+    share > 0 && share < 1
+      ? ui.row({ key, ...AT_ONCE, h: 0, pin: { left: 0, right: 0, top: 0 } }, [
+          ui.box({ w: `${share * 100}%`, h: 0 }),
+          ui.box({ w: 0, h: 0 }, l),
+        ])
+      : ui.box({ key: `${key} ${share}`, ...AT_ONCE, w: 0, h: 0, pin: { top: 0, ...(share ? { right: 0 } : { left: 0 }) } }, l);
   /* What can be taken hold of. It stays where it was while it is held, so that the pointer keeps its bearings */
-  const grips = (is, now) => {
+  const grips = (is, now, shift = 0) => {
     const l = held && !hits.some(q => q[0] === held[0]) ? [...hits, held] : hits;
     return l.flatMap(q => {
       const r = held?.[0] === q[0] ? held : q,
@@ -462,26 +494,36 @@ module.exports = plugin.defineWindow(ctx => {
       const out = e => {
         if (e.entered === false && !held) events.push(['out']);
       };
-      return ui.box({ key: `grip ${n}`, pin: { left: x, top: y }, w, h, onHover: out }, [
+      return ui.box({ key: `grip ${n}`, pin: { left: x - shift, top: y }, w, h, onHover: out }, [
         ui.surface({ w, h, cursor: 'pointer', onPointerDown: to('down'), onPointerMove: to('move'), onPointerUp: to('up') }),
       ]);
     });
   };
   /* What is to be seen from there to there. The page cuts off what goes past its end, so what is in the side panel is drawn
-     a second time, over the window */
-  const all = (now, from = -Infinity, to = Infinity) => {
-    const is = (a, b) => b > from && a < to;
+     a second time, over the window. onto: over the message box, which is as wide as what they lie in */
+  const all = (now, start = -Infinity, end = Infinity, onto = false) => {
+    const is = (a, b) => b > start && a < end,
+      middle = now.page / 2,
+      seen = [];
+    let loose = null; // what is no picture is drawn from the middle, as many together as follow each other
+    things.forEach((q, i) => {
+      const [x, , w = 0] = q.slice(q[0] === 'p' ? 3 : 1),
+        wide = w > 0 ? w : 0,
+        far = now.by(x, wide),
+        at = x + far + (along(i)?.[0] || 0);
+      if (!is(at - NEAR, at + wide + NEAR)) return;
+      if (!onto) return seen.push(put(q, i, far));
+      if (q[0] === 'p') {
+        loose = null;
+        return seen.push(put(q, i, far, now.on(x, wide)));
+      }
+      if (!loose) seen.push((loose = []));
+      loose.push(put(q, i, far - middle));
+    });
+    if (!onto) return [...seen, ...grips(is, now)];
     return [
-      ...things
-        .map((q, i) => {
-          const [x, , w = 0] = q.slice(q[0] === 'p' ? 3 : 1),
-            wide = w > 0 ? w : 0,
-            far = now.by(x, wide),
-            at = x + far + (along(i)?.[0] || 0);
-          return is(at - NEAR, at + wide + NEAR) && put(q, i, far);
-        })
-        .filter(Boolean),
-      ...grips(is, now),
+      ...seen.map((q, i) => (Array.isArray(q) ? from(`loose${i}`, 0.5, q) : q)),
+      from('grips', 0.5, grips(is, now, middle)),
     ];
   };
 
@@ -496,20 +538,19 @@ module.exports = plugin.defineWindow(ctx => {
       const l = [];
       if (!onBox() && !box.low && box.w === window.w - aside())
         l.push(ui.box({ key: 'stage', pin: { left: aside(), bottom: 0 }, w: box.w, h: box.h, clip: true }, all(now())));
-      /* the inner box may fade in, for the panel takes as long to slide under them */
       const at = now();
-      if (onBox() && box.w > at.page)
+      if (onBox() && !draft && window.w - RIM - at.start > at.page)
         l.push(
           ui.box(
             {
               key: 'aside',
               ...AT_ONCE,
-              pin: { left: aside() + at.page, bottom: RIM },
-              w: box.w - at.page,
+              pin: { left: at.start + at.page, bottom: RIM },
+              w: window.w - RIM - at.start - at.page,
               h: box.h + SOLE,
               clip: true,
             },
-            [ui.box({ pin: { left: -at.page, top: 0 }, w: box.w, h: box.h }, all(at, at.page))],
+            [ui.box({ ...AT_ONCE, pin: { left: -at.page, top: 0 }, w: box.w, h: box.h }, all(at, at.page))],
           ),
         );
       if (panel.open) l.push(panel.render({ dark, window }));
@@ -527,9 +568,6 @@ module.exports = plugin.defineWindow(ctx => {
       /* the slot keeps a little distance to the box */
       const gap = draft ? 12 : 4,
         at = now();
-      /* the side panel opened or closed: what lies over the window hears of it only from us */
-      if (at.page !== box.page && at.page !== heard) task.spawn(draw);
-      heard = at.page;
       return ui.row({ w: 'full', h: 0, mb: -8, justify: 'center' }, [
         /* nobody says how wide the box is, but this strip over it hears it from the pointer */
         ui.surface({
@@ -541,10 +579,8 @@ module.exports = plugin.defineWindow(ctx => {
           },
         }),
         ui.box(
-          { w: 0, h: 0 },
-          onBox() && (box.low || box.w < window.w - aside())
-            ? [ui.box({ pin: { left: -at.page / 2, bottom: -gap - box.low }, w: box.w, h: box.h }, all(at, -Infinity, at.page))]
-            : [],
+          { key: 'them', ...AT_ONCE, pin: { left: 0, right: 0, bottom: -gap - box.low }, h: box.h },
+          onBox() && (box.low || box.w < window.w - aside()) ? all(at, -Infinity, at.page, true) : [],
         ),
       ]);
     },

@@ -1,0 +1,33 @@
+/* How wide the sidebar on the left is, or 0 while it is shut. The app doesn't tell, and draws what is in it all the same. But it
+   tells how wide the side panel on the right would be: what is left of the window beside the sidebar and the chat. The chat is as
+   wide as ever when the sidebar opens or shuts, so then that number jumps by the width of the sidebar. */
+const GAPS = 24, // at both ends of the window and between the chat and the side panel
+  CHAT = 600, // how wide the chat is beside the side panel until somebody drags it
+  NARROW = [480, 800], // how wide the side panel is where there isn't enough room for all
+  USUAL = 240,
+  LEAST = 136, // the sidebar can't be dragged narrower than this, or wider than that
+  MOST = 640;
+
+export function createSidebar() {
+  let was = null,
+    wide = null;
+  const fits = n => n !== null && n >= LEAST && n <= MOST;
+  /* drawn: whether the app has a sidebar at all, side: how wide the side panel is or would be, like: what else that hangs on */
+  return ({ window, side, drawn, like }) => {
+    if (!drawn || window <= 3 * USUAL) {
+      was = null;
+      return 0;
+    }
+    if (was?.window === window && was.side === side && was.like === like) return wide;
+    const jump = was?.window === window && was.like === like ? Math.round(was.side - side) : 0,
+      /* how wide the sidebar is if nobody dragged the chat. In a narrow window that says nothing */
+      rest = NARROW.includes(Math.round(side)) ? null : Math.round(window - GAPS - side - CHAT);
+    if (rest === 0) wide = 0;
+    else if (wide === null) wide = fits(rest) ? rest : USUAL;
+    else if (jump && jump === -wide) wide = 0;
+    else if (!wide && fits(jump)) wide = jump;
+    else if (rest === USUAL) wide = USUAL;
+    was = { window, side, like };
+    return wide;
+  };
+}
