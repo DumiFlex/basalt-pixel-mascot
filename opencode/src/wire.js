@@ -191,6 +191,13 @@ export function createPlay({ kept = {}, options = {} } = {}) {
       return parts.get(name);
     };
 
+  /* the message box is in the way at one end of each place beside it */
+  const shut = e => {
+    const { left, right } = e.getBoundingClientRect(),
+      [from, to, y] = land.box;
+    return land.beside?.some(q => q[0] === left && q[2] > y) ? [left >= to, right <= from] : null;
+  };
+
   /* ---- the mascots ---- */
   const stage = createStage({
     packs,
@@ -200,14 +207,16 @@ export function createPlay({ kept = {}, options = {} } = {}) {
     density: dpr,
     still: () => still,
     /* In a session there is room beside the message box, down to the bottom of the window, and the title over it to hang from.
-       Whoever falls lands on one of the floors: behind the message box nobody would be seen */
-    screens: () => floors().map(q => ({ x0: q[0], y0: 0, x1: q[1], y1: q[2] })),
+       Whoever falls lands on one of the floors: behind the message box nobody would be seen. Gaps beside it are none, but they
+       go on to the edge of the window, so that is where everybody comes and goes */
+    screens: () => [...floors(), ...(land.gaps || [])].map(q => ({ x0: q[0], y0: 0, x1: q[1], y1: q[2] })),
     places: [
       { id: 'box', elements: () => [part('box', () => land.box)] },
-      { id: 'floor', elements: () => floors().map((q, i) => part(`floor${i}`, () => floors()[i])) },
+      { id: 'floor', elements: () => floors().map((q, i) => part(`floor${i}`, () => floors()[i])), shut },
       {
         id: 'beside',
         fresh: true,
+        shut,
         elements: () => (land.beside || []).map((q, i) => part(`beside${i}`, () => land.beside?.[i])),
       },
       { id: 'ceiling', fresh: true, hang: true, elements: () => (land.top ? [part('top', () => land.top)] : []) },
