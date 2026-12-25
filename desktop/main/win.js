@@ -1,5 +1,6 @@
 /* What Windows knows about windows and screens: where they are, which program they belong to, which lie on top. Titles and
-   contents are never asked for, nothing is hooked, and nobody else's window is ever moved. All in real screen pixels. */
+   contents are never asked for, and nothing is hooked. Another window is only ever moved to shake it for a moment, and only
+   when you want that (shaker.js). All in real screen pixels. */
 import koffi from 'koffi';
 import path from 'node:path';
 
@@ -206,6 +207,14 @@ export function pointerBusy() {
   return g.flags & (0x2 | 0x4 | 0x10) ? 'menu' : '';
 }
 export const scaleOf = hwnd => (GetDpiForWindow(hwnd) || 96) / 96;
+/* A window you could move yourself: where it is, or nothing while it is maximised, minimised or gone */
+export function loose(hwnd) {
+  const r = {};
+  if (!IsWindowVisible(hwnd) || IsIconic(hwnd) || IsZoomed(hwnd) || !GetWindowRect(hwnd, r)) return null;
+  return { x: r.left, y: r.top };
+}
+/* size, order, focus and owner as they are, and without waiting for a program that hangs */
+export const nudge = (hwnd, x, y) => !!SetWindowPos(hwnd, 0, x, y, 0, 0, 0x1 | 0x4 | 0x10 | 0x200 | 0x4000);
 /* only ever our own window */
 export function put(hwnd, { x0, y0, x1, y1 }) {
   const r = {};

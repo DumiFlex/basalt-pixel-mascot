@@ -23,11 +23,14 @@ public static class Win {
 [void][Win]::SetThreadDpiAwarenessContext([IntPtr](-4)) # real pixels on every screen
 $script:clicks = 0
 $script:pulls = 0
+$script:watched = $false
+$script:tops = @()
 $forms = @{}
 function New-Window($name, $x, $y, $w, $h, $colour) {
   $f = New-Object System.Windows.Forms.Form
   $f.Text = $name; $f.StartPosition = 'Manual'; $f.Location = "$x,$y"; $f.Size = "$w,$h"; $f.BackColor = $colour
   $f.Add_MouseDown({ $script:clicks++ })
+  $f.Add_LocationChanged({ if ($script:watched) { $script:tops += $this.Top } })
   $forms[$name] = $f
   $f.Show()
 }
@@ -69,6 +72,8 @@ $timer.Add_Tick({
         $out = "$($f.Handle.ToInt64())"
       }
       'at' { [void][Win]::SetWindowPos($forms[$c[1]].Handle, [IntPtr]::Zero, [int]$c[2], [int]$c[3], 0, 0, 0x15) }
+      'watch' { $script:watched = $true; $script:tops = @($forms[$c[1]].Top) }
+      'watched' { $script:watched = $false; $m = $script:tops | Measure-Object -Minimum -Maximum; $out = "$($m.Maximum - $m.Minimum)" }
       'corner' { $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $out = "$($b.X) $($b.Y)" }
       'picked' { # would a screenshot program offer the app's window? They leave out tool windows that take no keyboard
         $h = [Win]::FindWindow('Chrome_WidgetWin_1', 'Pixel Mascots')
