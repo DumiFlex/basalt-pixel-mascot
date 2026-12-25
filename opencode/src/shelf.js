@@ -1,6 +1,7 @@
 /* The pictures of the app. They come from the server as PNGs, each with a name or a number, and the app decodes them on the
    side. Only so many stay decoded; one that is needed again is decoded again. */
 const ROOM = 48e6, // bytes of decoded pictures at most
+  FAR = 90, // whoever is that much further on didn't walk there
   LINE = 6, // pictures on their way at most
   WARM = 45, // ms until a picture is on the screen after it was asked for the first time
   COLD = 100, // and when it wasn't drawn for so long that starts anew, for then it may be gone from there again
@@ -44,6 +45,13 @@ export function createShelf(Images, now = Date.now) {
     p.at = t;
     return p.ready && ++p.times > 2 && t - p.from >= WARM;
   };
+  /* a picture that was at one place, with its feet at another */
+  const stand = (was, to, carried) => {
+    if (was === to || !(to.length > 3)) return was;
+    const x = to[0] + (to[2] - was[2]) / 2,
+      y = to[1] + to[3] - was[3];
+    return carried || Math.hypot(x - was[0], y - was[1]) < FAR ? [x, y, ...was.slice(2)] : was;
+  };
   return {
     take(l) {
       for (const n in l) files.set(n, l[n]);
@@ -57,9 +65,9 @@ export function createShelf(Images, now = Date.now) {
       return p?.ready ? p.id : null;
     },
     /* Who shows picture n now, at that place: gives what to draw, as [image, place, opacity]. While n is on its way, the one
-       before stays where it was, and n lies over it, unseen. When the next one is wanted before n is there, both are on their
+       before is shown in its place (feet on feet), so nobody waits for a picture to get on, and n lies over it, unseen. When the next one is wanted before n is there, both are on their
        way, so quick ones follow each other just as quickly */
-    show(who, n, place) {
+    show(who, n, place, carried) {
       n = String(n);
       const l = lines.get(who) || [];
       lines.set(who, l);
@@ -78,8 +86,9 @@ export function createShelf(Images, now = Date.now) {
       if (done[i]) l[0][2] = true; // it was on the screen
       if (l.length > 1 || !done[i]) waiting = true;
       return l
-        .map(([, at, shown], j) => {
-          const p = seen[i + j];
+        .map(([, was, shown], j) => {
+          const p = seen[i + j],
+            at = stand(was, place, carried);
           return p && [p.id, at, j === 0 && shown && p.ready ? 1 : CLEAR];
         })
         .filter(Boolean);

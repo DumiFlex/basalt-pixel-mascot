@@ -10,6 +10,7 @@ import { filled, held, stamp } from '../opencode/src/cut.js';
 import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from '../opencode/src/ground.js';
 import { feedAll } from '../opencode/src/menu.js';
 import { png } from '../opencode/src/png.js';
+import { createGlide } from '../opencode/src/glide.js';
 import { createShelf } from '../opencode/src/shelf.js';
 import { createSignals } from '../opencode/src/signals.js';
 import { createSlots } from '../opencode/src/slots.js';
@@ -398,6 +399,76 @@ const app = (decode = 20) => {
   };
   return { shelf, file, look };
 };
+
+test('a mascot gets on without waiting for its next picture', () => {
+  const { shelf, file, look } = app(600);
+  shelf.take({ ...file(1), ...file(2) });
+  for (let i = 0; i < 40; i++) look(1, [100, 50, 20, 20]);
+  /* the next one is on its way, and wider: the old one goes along, with its feet where they belong */
+  assert.deepEqual(look(2, [110, 40, 30, 30]), [[1, [115, 50, 20, 20]]]);
+  assert.deepEqual(look(2, [900, 40, 30, 30]), [[1, [100, 50, 20, 20]]], 'nobody walks that far in one go');
+});
+
+test('between two beats they are seen on the way', () => {
+  let t = 1000;
+  const glide = createGlide(() => t);
+  for (const x of [0, 0, 0]) (glide.news([['gus', x, 5]]), (t += 33));
+  assert.ok(!glide.moving);
+  glide.news([['gus', 10, 5]]);
+  assert.ok(glide.moving);
+  assert.deepEqual(glide.behind('gus'), [-10, 0]);
+  t += 16;
+  const [x] = glide.behind('gus');
+  assert.ok(x > -6 && x < -4, `${x}`);
+  t += 40;
+  assert.deepEqual(glide.behind('gus'), [0, 0]);
+  glide.news([['gus', 500, 5]]);
+  assert.deepEqual(glide.behind('gus'), [0, 0], 'a jump is no walk');
+});
+
+test('the app hears whom the pointer carries, and Rollo hangs where he is put', async () => {
+  const ids = ['rollo', 'gus'],
+    { createPlay } = createRequire(import.meta.url)('../opencode/packs/stage.cjs'),
+    settings = { pets: ids, places: ['box', 'ceiling'], knows: ['box', 'beside', 'ceiling', 'floor'], sound: false },
+    play = createPlay({ kept: { save: { met: ids }, settings } }),
+    land = { box: [0, 1000, 500], beside: [], top: [0, 1000, 60] };
+  let last = {},
+    things = [];
+  const beats = async (n, events = []) => {
+    for (let i = 0; i < n; i++) {
+      last = play.beat({
+        w: 1000,
+        h: 500,
+        dpr: 2,
+        land,
+        state: { state: 'idle', helpers: [], waiting: null },
+        events: i ? [] : events,
+      });
+      if (last.things) things = last.things;
+      await new Promise(r => setTimeout(r, 20));
+    }
+  };
+  await beats(80);
+  const { world } = play.stage.store,
+    rollo = world.pets.find(p => p.id === 'rollo');
+  /* above the edge, far above it, and well under it */
+  for (const y of [70, 0, 150]) {
+    rollo.go(async () => rollo.loop(rollo.idle()));
+    await beats(2);
+    const [x0, y0] = [rollo.x, rollo.y + (rollo.roof ? 30 : -20)];
+    await beats(3, [['move', x0, y0, 0], ['down', x0, y0, 0], ['move', x0 + 10, y0, 0], ['move', 500, y, 0]]); // prettier-ignore
+    assert.ok(rollo.held);
+    const [from, to] = last.carry,
+      before = things[from];
+    assert.ok(to > from);
+    await beats(2, [['move', 540, y, 0]]);
+    assert.equal(things[last.carry[0]][3] - before[3], 40, 'it is where the pointer is');
+    await beats(60, [['up', 540, y, 0]]);
+    assert.equal(last.carry, undefined);
+    assert.ok(rollo.roof && rollo.ground.hang, `dropped at ${y}`);
+  }
+  play.stop();
+});
 
 test('a mascot never blinks away while its next picture is on the way', () => {
   const { shelf, file, look } = app(),

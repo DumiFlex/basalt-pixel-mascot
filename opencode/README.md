@@ -31,6 +31,7 @@ It needs OpenCode 2.6 or newer. The [guide](https://github.com/DumiFlex/pixel-ma
 ## In the desktop app
 
 - In a session they walk on the message box and beside it, and Rollo hangs under the title. Settings › Where they may go turns places off. On other pages they have the message box or the bottom of the window. OpenCode doesn't tell a plugin where messages or the sidebar are, so they can't stand on those.
+- Drop Rollo on or just below the title, and he hangs there. The others walk about on their own; Settings › How much they wander says how often.
 - They stay awake while you write, send or change pages, and for 20 minutes while the app is in front. After that they fall asleep, and wake up when you are back.
 
 ## In the terminal
@@ -47,6 +48,7 @@ It needs OpenCode 2.6 or newer. The [guide](https://github.com/DumiFlex/pixel-ma
 
 - The app and the terminal keep their own mascots: levels, coins and clothes are not shared between them.
 - Nothing is sent anywhere. They only hear from OpenCode that something started or ended, never what you or the model write. The app part looks at how long your message is, to know how high the message box gets, and keeps that to itself.
+- Which version is running is at the end of the settings in the app. It also says when a newer one is on your computer and OpenCode has to be restarted for it.
 - OpenCode's plugin interface for the desktop app is still marked experimental, so an update of OpenCode can break this until the plugin follows.
 
 The code is in `src/`. `npm run build` in the folder above makes `server.mjs`, `tui.mjs`, `gui/init.js` and `packs/` from it. Based on what, and what the license covers, is in [NOTICE.md](NOTICE.md).

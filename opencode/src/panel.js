@@ -43,6 +43,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
     sliding = null, // the volume, from when it is being dragged until it has come back from the server
     dragged = false,
     menu = null,
+    about = null, // which version this is
     onStage = null,
     wear = null, // what the one on the stage has on
     none = new Set(), // pictures there are none of
@@ -827,6 +828,11 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
             ]
           : [press('over', `Start over with ${p.name}`, () => look({ sure: true }))],
       ),
+      about &&
+        dim(
+          `Version ${about.version}${about.at ? ` from ${about.at}` : ''}. ` +
+            (about.newer ? 'A newer one is there: restart OpenCode to use it.' : 'This is the newest one on this computer.'),
+        ),
       dim('Cobble is a fan-made mascot based on Basalt, Brick on Claude and Nimbo on ChatGPT. Not affiliated with any of them.'),
     ];
   };
@@ -894,6 +900,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
     hear(x) {
       if (x.fresh) none.clear();
       if (x.menu) menu = x.menu;
+      if (x.about) about = x.about;
       if (x.menu && !dragged) sliding = null;
       if (x.actor) onStage = x.actor;
       for (const name in x.named || {}) {

@@ -11,7 +11,14 @@ import { createMascots } from '../../player/store.js';
 import { Animator } from '../../player/animator.js';
 import { say } from '../../plugin/src/words.js';
 import { reuse, thrift } from './reuse.js';
+import { ROAM } from '../../player/odds.js';
 import { scene } from './view.js';
+
+/* Seconds until the next of them sets out for a walk, for all of them together. By themselves everybody waits longer the more
+   they are, and here they are all in one narrow place, where it soon looks as if nobody ever walked. Few of them take their
+   time: one alone goes a quarter as often as a full house */
+const WALKS = { little: 25, some: 5, lots: 3 },
+  FULL = 4; // so many are a full house
 
 /* Turns can follow each other without a pause here, so somebody new may be asked for a step before its first animation */
 const stepOnce = Animator.prototype.step;
@@ -51,7 +58,26 @@ export function createStage({ packs, key, kept = {}, letters, density = 2, place
     };
     stop = store.mount(layer);
   };
-  let calm = 0;
+  let calm = 0,
+    walkAt = 0,
+    walked = null; // who went last
+  const walk = world => {
+    const t = performance.now(),
+      { wander } = world.settings,
+      gap = WALKS[wander] * Math.max(1, FULL / world.pets.length);
+    if (!gap || t < walkAt) return;
+    if (walkAt && !world.still && !world.calm() && !world.together.hush?.open) {
+      const free = world.pets.filter(
+          p => !p.busy && !p.asleep && p.status === 'idle' && !p.held && !p.air && !p.gone && !world.together.showing(p),
+        ),
+        fresh = free.filter(p => p !== walked),
+        l = fresh.length ? fresh : free;
+      if (!l.length) return void (walkAt = t + 1000);
+      walked = l[Math.floor(Math.random() * l.length)];
+      walked.stroll(ROAM[wander]);
+    }
+    walkAt = t + gap * (600 + Math.random() * 800);
+  };
   const rubbing = new Set(); // their eyes: they are about to wake up
   const stage = {
     store: null,
@@ -104,6 +130,7 @@ export function createStage({ packs, key, kept = {}, letters, density = 2, place
       }
       for (const kind of seen.moments.splice(0)) world.onMoment(kind);
       if (coming.length) calm = performance.now() + 2500;
+      else walk(world);
       run();
       if (coming.length) store.set({ pets: [...store.settings.pets, coming.shift()] });
       return scene(performance.now());

@@ -58,7 +58,11 @@ export function scene(t) {
   layer.kids
     .map((e, i) => ({ e, i, z: e.level }))
     .sort((a, b) => a.z - b.z || a.i - b.i)
-    .forEach(({ e, z }) => go(e, base, 1, z));
+    .forEach(({ e, z }) => {
+      const from = out.length;
+      go(e, base, 1, z);
+      for (let i = from; i < out.length; i++) out[i].root = e;
+    });
   return out;
 }
 

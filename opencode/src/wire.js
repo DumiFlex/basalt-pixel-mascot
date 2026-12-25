@@ -5,7 +5,7 @@
 
    createPlay({ kept, options })   one window full of them
      beat({ w, h, dpr, still, focused, events: [[type, x, y, button]], state, moments, asks, wants, panel, forget })
-       gives { things, hits, pictures, sounds, kept, menu, named, actor }, each only when there is something new
+       gives { things, hits, carry, pictures, sounds, kept, menu, named, actor }, each only when there is something new
      stop() */
 import { createHash } from 'node:crypto';
 import { hits } from './page.js';
@@ -328,8 +328,14 @@ export function createPlay({ kept = {}, options = {} } = {}) {
           } catch (e) {
             out.error = String(e?.stack || e);
           }
-      const l = things(list),
+      /* whoever the pointer carries, so the app can move them along without waiting for us: from which to which of the things */
+      const root = s?.world?.pets.find(p => p.held)?.root,
+        from = root ? list.findIndex(q => q.root === root) : -1,
+        to = list.findLastIndex(q => q.root === root) + 1,
+        parts = from < 0 ? [things(list)] : [[0, from], [from, to], [to]].map(q => things(list.slice(...q))), // prettier-ignore
+        l = parts.flat(),
         looks = JSON.stringify(l);
+      if (from >= 0) out.carry = [parts[0].length, parts[0].length + parts[1].length];
       if (looks !== lastThings) {
         lastThings = looks;
         out.things = l;
