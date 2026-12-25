@@ -151,3 +151,30 @@ html:not(.keys) #panel :is(button, summary, a, input[type='checkbox'], input[typ
 .pxm-programs .pxm-closed :is(img, i, span) {
   opacity: 0.55;
 }
+/* ---- the one question the app asks by itself ---- */
+.pxm-asks {
+  position: absolute;
+  box-sizing: border-box;
+  width: 340px;
+  padding: 16px;
+  border: 1px solid var(--pxm-line);
+  border-radius: 8px;
+  background: var(--pxm-bg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+  color: var(--pxm-text);
+  font: 14px/1.45 var(--pxm-font);
+}
+.pxm-asks strong {
+  font-weight: 600;
+}
+.pxm-asks p {
+  margin: 4px 0 14px;
+  color: var(--pxm-text-soft);
+}
+.pxm-asks div {
+  display: flex;
+  gap: 8px;
+}
+.pxm-asks button {
+  flex: 1;
+}

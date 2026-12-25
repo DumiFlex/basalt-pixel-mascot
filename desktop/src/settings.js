@@ -67,7 +67,7 @@ export const extra =
         h(
           'div',
           { className: 'pxm-row' },
-          ['catch', 'hide', 'dance'].map(x =>
+          ['catch', 'hide', 'dance', ...(life()?.goose ? ['pointer'] : [])].map(x =>
             h(
               'button',
               { key: x, type: 'button', disabled: off, onClick: () => (set(!life().play(x)), acted()) },
@@ -99,6 +99,7 @@ export const extra =
           tick('windows', { help: 'windowsHelp' }),
           h(ShowMe, { off }),
           tick('music', { help: 'musicHelp' }),
+          life()?.goose && tick('pointer', { help: 'pointerHelp' }),
           life()?.battery && tick('power'),
           tick('night'),
           tick('private', { help: 'privateHelp' }),

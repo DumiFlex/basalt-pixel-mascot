@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { filling, name, survey } from '../desktop/main/places.js';
+import { thief } from '../desktop/main/thief.js';
 import { choose, cleanOwn, staysOff } from '../desktop/main/files.js';
 
 const screen = (id, x0, y0, x1, y1, bar = 48) => ({ id, x0, y0, x1, y1, work: { x0, y0, x1, y1: y1 - bar } }),
@@ -134,4 +135,41 @@ test('a floor keeps its name while something fills the other screen', () => {
     again = name([left, right], one, next);
   assert.deepEqual([one[0].key, again[1].key], [both[1].key, both[1].key]);
   assert.notEqual(again[0].key, both[1].key, 'nobody is moved along to the screen that comes back');
+});
+
+test('Gus only has your pointer until you move it, use it, or for a few seconds', () => {
+  let p = { x: 100, y: 100 },
+    t = 0,
+    used = false,
+    freed = 0;
+  const gus = thief({
+    at: () => ({ ...p }),
+    put: (x, y) => (p = { x, y }),
+    busy: () => used,
+    freed: () => freed++,
+    now: () => t,
+  });
+  gus.carry(500, 500);
+  assert.equal(p.x, 100, 'nothing moves before he has it');
+  used = true;
+  assert.equal(gus.take(), false, 'not while you drag something');
+  used = false;
+  assert.equal(gus.take(), true);
+  gus.carry(110, 100);
+  p.x += 3; // the table shook
+  gus.carry(120, 100);
+  assert.deepEqual([p.x, freed], [120, 0]);
+  p.x += 60; // you want it back
+  gus.carry(130, 100);
+  gus.carry(140, 100);
+  assert.deepEqual([p.x, freed], [180, 1]);
+  assert.equal(gus.take(), true);
+  used = true;
+  gus.carry(150, 100);
+  assert.deepEqual([p.x, freed], [180, 2]);
+  used = false;
+  gus.take();
+  t = 5001;
+  gus.carry(150, 100);
+  assert.deepEqual([p.x, freed], [180, 3]);
 });

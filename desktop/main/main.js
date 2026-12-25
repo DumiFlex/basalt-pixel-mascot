@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { choose, cleanOwn, files, staysOff } from './files.js';
 import { around, name, survey } from './places.js';
+import { thief } from './thief.js';
 import * as win from './win.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url)),
@@ -198,6 +199,13 @@ function start() {
     point = `${p.x},${p.y}`;
     send('pointer', { x: (p.x - shown.x0) / s, y: (p.y - shown.y0) / s });
   }, 33);
+
+  const beak = thief({ at: win.cursor, put: win.point, busy: win.pointerBusy, freed: () => send('freed') });
+  ipcMain.handle('take', e => e.sender === overlay?.webContents && !!shown && !locked && beak.take());
+  ipcMain.on('carry', (e, x, y) => {
+    if (e.sender === overlay?.webContents && shown) beak.carry(shown.x0 + x * scale(), shown.y0 + y * scale());
+  });
+  ipcMain.on('drop', e => e.sender === overlay?.webContents && beak.drop());
 
   /* ---- what else is going on ---- */
   setInterval(() => shown && send('idle', powerMonitor.getSystemIdleTime()), 1000);

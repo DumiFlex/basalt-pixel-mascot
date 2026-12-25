@@ -10,6 +10,18 @@ const user = koffi.load('user32.dll'),
 koffi.struct('RECT', { left: 'int32_t', top: 'int32_t', right: 'int32_t', bottom: 'int32_t' });
 koffi.struct('POINT', { x: 'int32_t', y: 'int32_t' });
 koffi.struct('MONITORINFO', { cbSize: 'uint32_t', rcMonitor: 'RECT', rcWork: 'RECT', dwFlags: 'uint32_t' });
+koffi.struct('CURSORINFO', { cbSize: 'uint32_t', flags: 'uint32_t', cursor: 'intptr_t', at: 'POINT' });
+koffi.struct('GUITHREADINFO', {
+  cbSize: 'uint32_t',
+  flags: 'uint32_t',
+  active: 'intptr_t',
+  focus: 'intptr_t',
+  capture: 'intptr_t',
+  menu: 'intptr_t',
+  moving: 'intptr_t',
+  caret: 'intptr_t',
+  rect: 'RECT',
+});
 koffi.proto('int32_t __stdcall WindowProc(intptr_t hwnd, intptr_t more)');
 koffi.proto('int32_t __stdcall MonitorProc(intptr_t monitor, intptr_t dc, void *rect, intptr_t more)');
 
@@ -29,6 +41,9 @@ const EnumWindows = user.func('int32_t __stdcall EnumWindows(WindowProc *fn, int
   GetWindowRect = user.func('int32_t __stdcall GetWindowRect(intptr_t hwnd, _Out_ RECT *rect)'),
   GetWindowThreadProcessId = user.func('uint32_t __stdcall GetWindowThreadProcessId(intptr_t hwnd, _Out_ uint32_t *pid)'),
   GetCursorPos = user.func('int32_t __stdcall GetCursorPos(_Out_ POINT *point)'),
+  SetCursorPos = user.func('int32_t __stdcall SetCursorPos(int32_t x, int32_t y)'),
+  GetCursorInfo = user.func('int32_t __stdcall GetCursorInfo(_Inout_ CURSORINFO *info)'),
+  GetGUIThreadInfo = user.func('int32_t __stdcall GetGUIThreadInfo(uint32_t thread, _Inout_ GUITHREADINFO *info)'),
   GetDpiForWindow = user.func('uint32_t __stdcall GetDpiForWindow(intptr_t hwnd)'),
   SetWindowPos = user.func(
     'int32_t __stdcall SetWindowPos(intptr_t hwnd, intptr_t after, int32_t x, int32_t y, int32_t w, int32_t h, uint32_t flags)',
@@ -175,6 +190,15 @@ export function screens() {
 export function cursor() {
   const p = {};
   return GetCursorPos(p) ? p : null;
+}
+/* only for Gus, and only when you let him (thief.js) */
+export const point = (x, y) => !!SetCursorPos(Math.round(x), Math.round(y));
+/* Is the pointer in use? Something is dragged or drawn (a window has it to itself), a menu is open, or a program hides it */
+export function pointerBusy() {
+  const c = { cbSize: koffi.sizeof('CURSORINFO') };
+  if (!GetCursorInfo(c) || c.flags !== 1) return true;
+  const g = { cbSize: koffi.sizeof('GUITHREADINFO') };
+  return !!GetGUIThreadInfo(0, g) && (!!g.capture || !!g.moving || !!(g.flags & (0x2 | 0x4 | 0x10)));
 }
 export const scaleOf = hwnd => (GetDpiForWindow(hwnd) || 96) / 96;
 /* only ever our own window */
