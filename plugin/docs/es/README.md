@@ -44,13 +44,13 @@ Tú eliges la primera. Las demás llegan cuando sube de nivel, o todas a la vez 
 - **Ves lo que hacen tus chats.** Piensan, escriben y usan herramientas a la vez que la respuesta. Cuando un chat te necesita, una mascota lo dice, y un clic en ella abre ese chat.
 - **Es divertido tenerlas cerca.** Dales de comer, lánzalas, vístelas y mira lo que se hacen entre ellas.
 - **Hay mucho por descubrir.** Cada mascota tiene sus propios secretos y logros.
-- **No te estorban.** Se quedan quietas mientras escribes, se apartan de los botones y tienen un modo tranquilo. El sonido se apaga con un clic.
+- **No te estorban.** Se quedan quietas mientras escribes, se apartan de los botones y tienen un modo silencioso. El sonido se apaga con un clic.
 - **Puedes añadir las tuyas.** [Haz una](https://dumiflex.github.io/pixel-mascots/make.html) con unas pocas imágenes, sin programar.
 
 ## Cómo se usa
 
 - **Haz clic** en una mascota para saludarla, **arrástrala** para ponerla en otro sitio, o lánzala.
-- **Clic derecho** en ella, o los tres puntos de al lado, para su panel: snacks, atuendos, hallazgos y ajustes.
+- **Clic derecho** en ella, o los tres puntos de al lado, para su panel: bocaditos, atuendos, hallazgos y ajustes.
 - En el panel, la luna las calma, el altavoz es el sonido, y el signo más deja entrar a alguien nuevo.
 
 Funciona por su cuenta y junto al complemento Claude Code Style.
@@ -59,18 +59,18 @@ Funciona por su cuenta y junto al complemento Claude Code Style.
 <summary><b>Todo lo que hacen</b></summary>
 
 - **Estado.** Piensan, escriben y usan herramientas a la vez que la respuesta. Los subagentes aparecen como pequeños ayudantes. Cuando un chat te necesita, una mascota lo dice, y al hacer clic en ella se abre ese chat.
-- **Cuidados.** Las respuestas terminadas dan snacks. Dar de comer y jugar da experiencia. Se pueden mezclar un sombrero, algo en el cuello y, en el caso de Cobble, un bastón. Nadie pasa hambre y nunca se pierde nada.
+- **Cuidados.** Las respuestas terminadas dan bocaditos. Dar de comer y jugar da experiencia. Se pueden mezclar un sombrero, algo en el cuello y, en el caso de Cobble, un bastón. Nadie pasa hambre y nunca se pierde nada.
 - **Jugar.** Lánzalas, hazles cosquillas, pásales el balón. Lo que te traen hace algo cuando haces clic; si lo dejas por ahí, lo usan ellas.
 - **Mirar.** Cuando tu puntero se acerca lo miran, unas con los ojos, otras con toda la cabeza. Un ajuste lo desactiva.
 - **Juntas.** Hacen fiestas, carreras y peleas de bolas de nieve, se disfrazan de héroes, huyen de la roca de Cobble y del ovillo de Rollo, y usan, patean o roban las cosas de las demás. También juegan al escondite y al fútbol, se bañan y se hacen fotos de grupo, se cambian los sombreros, miran los secretos de las demás y les roban el protagonismo, y acaban siendo amigas o rivales. En las carreras y el fútbol, el pájaro de Bruno es el árbitro, con tarjetas amarillas y rojas. La banda tiene un instrumento para cada una y a Gus al micrófono. Y cuando el espía cuelga de su cable, alguien lo corta.
 - **Caracteres.** Gus persigue a los demás, despierta a graznidos a los que duermen y roba peces (Cobble pesca peces de lava). A Bruno le da igual, Rollo se hace invisible, Cobble devuelve el golpe. Moby duerme a todos cantando, sobre Bruno se está bien, y quien resbala por el hielo deja un poco para que resbalen los demás.
 - **Ritmo.** Los easter eggs, los juegos y otras escenas grandes esperan su turno, y las bromas raras siguen siendo raras.
-- **Monedas.** Cada nivel nuevo trae una moneda, también cada día que os veis, y muy de vez en cuando una mascota encuentra una. Los atuendos, los colores y los nuevos tipos de snacks cuestan de 1 a 5.
+- **Monedas.** Cada nivel nuevo trae una moneda, también cada día que os veis, y muy de vez en cuando una mascota encuentra una. Los atuendos, los colores y los nuevos tipos de bocaditos cuestan de 1 a 5.
 - **Temporadas.** Año Nuevo, San Valentín, primavera, Pascua, verano, otoño, Halloween, Navidad e invierno traen a cada una algo que ponerse. Es gratis cuando llega la temporada y se lo quedan, o lo compras antes. En días de fiesta se ponen solas algo pequeño, cada día otra cosa, y el disfraz entero en el propio día.
 - **Mudarse.** Tú eliges tu primera mascota. Las demás llegan cuando las que tienes suben de nivel, o antes por 5 monedas. Un ajuste lo abre todo enseguida.
 - **Hallazgos.** Cada mascota tiene sus propios secretos y logros. Uno que ya encontraste se puede apagar, para que solo salga cuando haces clic en él.
 - **Las tuyas.** En los ajustes, _Añadir una mascota_ acepta un archivo de mascota, un pet de Codex o una hoja de Aseprite. La ves moverse antes de que se mude, y lees qué falla cuando algo falla. Dos animaciones bastan para empezar, y una lista de pasos le da easter eggs, movimientos especiales y escenas con las demás. También mira tu puntero, y puede tener una de diez voces ya hechas, sonidos en sus imágenes y un instrumento para la banda. [Haz una](https://dumiflex.github.io/pixel-mascots/make.html): sin programar.
-- **Sonido.** Activado desde el principio, a medio volumen: Gus grazna, Moby canta y el pájaro de Bruno pía, como en una consola portátil antigua. Elige una mascota y te saluda. El altavoz de la parte superior del panel lo apaga, y el control de debajo ajusta el volumen. Las oyes desde el lado donde están, o igual en los dos oídos: eso está en los ajustes. Cada animación tiene sus sonidos, los easter eggs tienen melodías propias, y juntas cantan un villancico, cada una con su voz y su parte. No se oye nada mientras escribes, en modo tranquilo o cuando la página está oculta.
+- **Sonido.** Activado desde el principio, a medio volumen: Gus grazna, Moby canta y el pájaro de Bruno pía, como en una consola portátil antigua. Elige una mascota y te saluda. El altavoz de la parte superior del panel lo apaga, y el control de debajo ajusta el volumen. Las oyes desde el lado donde están, o igual en los dos oídos: eso está en los ajustes. Cada animación tiene sus sonidos, los easter eggs tienen melodías propias, y juntas cantan un villancico, cada una con su voz y su parte. No se oye nada mientras escribes, en modo silencioso o cuando la página está oculta.
 - **Calma.** Déjalas sentadas, solo asomadas por el borde, o escondidas, siempre o entre dos horas. De serie se quedan quietas mientras escribes.
 
 Gus, Moby, Brick y Nimbo suben volando a tus mensajes y a las tarjetas de la barra lateral, Rollo se cuelga bajo la barra de título, todas trepan a lo que se muestra junto al chat, y puedes poner a cualquiera en cualquier sitio. Cuando una página desaparece bajo sus pies, caen y vuelven a subir.

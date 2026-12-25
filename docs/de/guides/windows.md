@@ -26,8 +26,8 @@ Das Installationsprogramm liegt dann in `desktop\dist` und heißt `Pixel-Mascots
 ## Erste Schritte
 
 - Klicke auf ein Maskottchen, um es zu kitzeln, zieh es irgendwohin, Rechtsklick öffnet sein Panel. Das Symbol neben der Uhr öffnet es auch.
-- **Settings › Programs** sagt für jedes Programm, ob sie auf seinen Fenstern stehen dürfen. DeepSeek Harness ist von Anfang an ausgenommen, weil es eigene Maskottchen haben kann.
-- **Settings › Desktop** hat die Bildschirme, die sie benutzen dürfen, und ob sie mit Windows starten.
+- **Settings › Places** sagt für jedes Programm unter **Programs**, ob sie auf seinen Fenstern stehen dürfen. DeepSeek Harness ist von Anfang an ausgenommen, weil es eigene Maskottchen haben kann.
+- **Settings › App** hat die Bildschirme, die sie benutzen dürfen, und ob sie mit Windows starten.
 - Wenn etwas den Bildschirm füllt, ein Spiel oder ein Film, gehen sie weg und kommen danach zurück.
 
 <img src="../../guides/images/windows.png" width="320" alt="Das Panel der App: Cobble als Plumpudding, und Hüte zum Anprobieren">
@@ -38,7 +38,7 @@ Zum Aktualisieren führe `git pull` im Ordner `pixel-mascots` aus, baue die App 
 
 ## Wenn etwas nicht stimmt
 
-- **Sie stehen still:** Animationen sind in Windows ausgeschaltet. **Settings › Desktop** hat einen Schalter, damit sie sich trotzdem bewegen.
-- **Sie meiden ein Programm:** Sieh unter **Settings › Programs** nach.
+- **Sie stehen still:** Animationen sind in Windows ausgeschaltet. **Settings › App** hat einen Schalter, damit sie sich trotzdem bewegen.
+- **Sie meiden ein Programm:** Sieh ganz unten unter **Settings › Places** nach.
 
 Was sie über dich weiß und wie sie gebaut ist, steht in [ihrer README](../../../desktop/README.md) (Englisch).

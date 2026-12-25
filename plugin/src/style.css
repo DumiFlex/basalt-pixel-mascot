@@ -154,7 +154,7 @@
 .pxm-ui button:active:not(:disabled) {
   transform: translateY(1px);
 }
-.pxm-ui .pxm-tabs button:active {
+.pxm-ui [role='tab']:active {
   transform: none;
 }
 /* Words alone in a button stand in the middle by their capitals, not by the room the font keeps above and below them,
@@ -166,11 +166,8 @@
   }
 }
 /* what is chosen stays in its colour while you point at it */
-.pxm-ui button[aria-pressed='true']:hover:not(:disabled):not(.pxm-key):not(.pxm-chip) {
+.pxm-ui button[aria-pressed='true']:hover:not(:disabled):not(.pxm-key) {
   background: color-mix(in srgb, var(--pxm-accent) 26%, transparent);
-}
-.pxm-ui button.pxm-chip[aria-pressed='true']:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--pxm-text) 82%, var(--pxm-page));
 }
 .pxm-ui a:hover {
   text-decoration-thickness: 2px;
@@ -209,14 +206,6 @@
 .pxm-ui button.pxm-link:hover:not(:disabled) {
   background: var(--pxm-tint);
 }
-.pxm-ui button.pxm-chip {
-  min-height: 30px;
-  padding: 4px 11px;
-}
-.pxm-ui button.pxm-chip[aria-pressed='true'] {
-  background: var(--pxm-text);
-  color: var(--pxm-page);
-}
 .pxm-own button[aria-pressed='true'] {
   background: var(--pxm-tint);
   box-shadow: inset 0 0 0 2px var(--pxm-accent);
@@ -229,10 +218,6 @@
 /* a link at the end of a line stands under the edge of what is below it */
 .pxm-title > .pxm-link {
   margin-right: -4px;
-}
-/* kinds to choose from, then the things themselves */
-.pxm-row:has(> .pxm-chip) + .pxm-row {
-  margin-top: 4px;
 }
 .pxm-title {
   display: flex;
@@ -505,6 +490,35 @@
 .pxm-tabs button:focus-visible {
   outline-offset: -3px;
 }
+/* Small tabs within a page. What does not fit goes into a second line */
+.pxm-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  border-bottom: 1px solid var(--pxm-line);
+}
+/* their words are longer, this keeps the six groups of the settings in one row */
+.pxm-kinds:is(:lang(es), :lang(fr), :lang(pt), :lang(ru)) {
+  column-gap: 10px;
+}
+.pxm-ui .pxm-kinds button {
+  min-height: 32px;
+  margin-bottom: -1px;
+  padding: 3px 0 1px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--pxm-text-soft);
+  white-space: nowrap;
+}
+.pxm-ui .pxm-kinds button:hover {
+  background: none;
+  color: var(--pxm-text);
+}
+.pxm-ui .pxm-kinds button[aria-selected='true'] {
+  border-color: var(--pxm-accent);
+  color: var(--pxm-text);
+}
 
 /* ---- things you can pick ---- */
 .pxm-grid {
@@ -615,7 +629,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 2px 0 12px;
 }
 
 /* ---- finds ---- */
@@ -788,47 +801,34 @@
 .pxm-map .pxm-at-floor .pxm-pic {
   left: 28.5%;
 }
-.pxm-group {
-  border-top: 1px solid var(--pxm-line);
-}
-.pxm-group:last-child {
-  border-bottom: 1px solid var(--pxm-line);
-}
-.pxm-group summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  cursor: pointer;
-  list-style: none;
-}
-.pxm-group summary::-webkit-details-marker {
-  display: none;
-}
-.pxm-group summary b {
-  flex: 1;
-  font: 21px/1 var(--pxm-pixel);
-}
-.pxm-group summary:hover b {
-  color: var(--pxm-accent);
-}
-.pxm-group summary::after {
-  content: '+';
-  width: 14px;
-  text-align: center;
-  font: 26px/1 var(--pxm-pixel);
-  color: var(--pxm-dim);
-}
-.pxm-group[open] > summary::after {
-  content: '-';
-}
-.pxm-set {
+.pxm-settings {
   display: flex;
   flex-direction: column;
-  padding-bottom: 10px;
+  gap: 6px;
 }
-.pxm-set > p + p {
-  margin-top: 8px;
+.pxm-arrivals > p {
+  margin-top: -8px;
+  font-size: 12px;
+}
+/* small tabs that begin a page are at the same height on all of them */
+.pxm-body > .pxm-kinds,
+.pxm-body .pxm-top {
+  margin-top: -8px;
+}
+/* the groups stay in reach while a long one scrolls under them */
+.pxm-body .pxm-top {
+  position: sticky;
+  top: -14px;
+  z-index: 3;
+  background: var(--pxm-page);
+}
+.pxm-set,
+.pxm-credits {
+  display: flex;
+  flex-direction: column;
+}
+.pxm-credits {
+  gap: 8px;
 }
 .pxm-field {
   display: flex;

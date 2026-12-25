@@ -43,4 +43,4 @@ Sigue con el paso 5.
 - **Deja de moverse aunque un chat sigue ocupado:** así reproduce la app los pets. Muestra cada cosa tres veces, y luego el pet vuelve a quedarse esperando.
 - **No hace ruido:** los pets no pueden.
 
-Es una imagen que se mueve, así que no tiene niveles, snacks ni juegos. Eso está en los otros [lugares](README.md).
+Es una imagen que se mueve, así que no tiene niveles, bocaditos ni juegos. Eso está en los otros [lugares](README.md).

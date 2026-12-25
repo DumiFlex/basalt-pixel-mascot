@@ -37,10 +37,10 @@ Necesitas OpenCode 2.6 o más reciente, y Git. El plugin es nuevo y **todavía n
 
 ## Primeros pasos
 
-- `/mascots` abre su panel, `/feed` da un snack a todas.
+- `/mascots` abre su panel, `/feed` da un bocadito a todas.
 - En la app de escritorio, la pata de la barra de título tiene comida, traer cosas y trucos.
 - En el terminal son imágenes de verdad donde puede mostrarlas (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 o más reciente), y caracteres de bloque en los demás.
-- ¿Estorban? **Settings**, en el panel, tiene un modo tranquilo.
+- ¿Estorban? **Settings › Sound**, en el panel, tiene un modo silencioso.
 
 ## Actualizar y quitar
 
@@ -52,7 +52,7 @@ Para quitarlo, borra la línea de `plugins` y abre OpenCode de nuevo. Después p
 
 - **No hay nadie:** revisa la ruta en `opencode.json`. Tiene que ser la ruta completa y terminar en `/opencode`.
 - **Solo faltan en la app de escritorio:** preguntó si querías activar el plugin, y necesita un sí, también después de cada actualización.
-- **Se ven cuadradas en el terminal:** el terminal no puede mostrar imágenes, o estás dentro de tmux. **Settings › Drawn as** tiene bloques más finos.
+- **Se ven cuadradas en el terminal:** el terminal no puede mostrar imágenes, o estás dentro de tmux. **Settings › App** tiene bloques más finos.
 - **Desaparecieron tras una actualización de OpenCode:** su interfaz de plugins para la app de escritorio todavía es experimental. [Cuéntanoslo](https://github.com/DumiFlex/pixel-mascots/issues).
 
 Hay más en [su README](../../../opencode/README.md) (en inglés).

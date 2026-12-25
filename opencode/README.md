@@ -21,23 +21,23 @@ It needs OpenCode 2.6 or newer. The [guide](https://github.com/DumiFlex/pixel-ma
 
 - The first time, a window asks who moves in. The others follow for coins, which finished answers earn.
 - `/mascots` opens the panel, and so does "Pixel mascots" in the command palette. The three dots beside a mascot do the same.
-- `/feed` gives everybody a snack. In the desktop app, the paw in the title bar opens a small menu for feeding, fetching and tricks; a click anywhere else closes it. In the terminal, one line in the sidebar feeds whoever's turn it is, and its cross takes the line away. Settings can turn both off and on.
+- `/feed` gives everybody a snack. In the desktop app, the paw in the title bar opens a small menu for feeding, fetching and tricks; a click anywhere else closes it. In the terminal, one line in the sidebar feeds whoever's turn it is, and its cross takes the line away. Settings › App turns both off and on.
 - What you want to watch, like feeding or a trick, closes the panel when it lies over them. Trying on clothes and settings leave it open.
 - Click them, stroke them, pick them up and put them down somewhere else.
 - In the terminal's panel, the arrows or Tab go from button to button, Enter presses, and 1 to 4 change the page.
-- In the app they can make sounds. Settings has a switch and the volume.
-- Are they in the way? Settings has a quiet mode: sit still, only peek or hide.
+- In the app they can make sounds. Settings › Sound has the volume; all the way down is off.
+- Are they in the way? Settings › Sound has a quiet mode: sit still, only peek or hide.
 
 ## In the desktop app
 
-- In a session they walk on the message box and beside it, and Rollo hangs under the title. Settings › Where they may go turns places off. On other pages they have the message box or the bottom of the window. OpenCode doesn't tell a plugin where messages or the sidebar are, so they can't stand on those.
+- In a session they walk on the message box and beside it, and Rollo hangs under the title. Settings › Places turns places off. On other pages they have the message box or the bottom of the window. OpenCode doesn't tell a plugin where messages or the sidebar are, so they can't stand on those.
 - They stay awake while you write, send or change pages, and for 20 minutes while the app is in front. After that they fall asleep, and wake up when you are back.
 
 ## In the terminal
 
-- They walk on the message box and in the sidebar. Rollo can hang under the tabs, and Gus flies up to your messages; the others stay there when you put them there. Settings › Where they may go turns places off.
+- They walk on the message box and in the sidebar. Rollo can hang under the tabs, and Gus flies up to your messages; the others stay there when you put them there. Settings › Places turns places off.
 - Where the terminal can show pictures, they are pictures: every pixel, small and sharp, and the panel looks like the one of the app. That takes Kitty's or Sixel graphics, which Kitty, Ghostty, WezTerm, foot and Windows Terminal (1.22 or newer) have, for example.
-- Anywhere else, and inside tmux, they are drawn with block characters, so any terminal with 24-bit colour will do. Settings › Drawn as has finer ones, if your font knows them (Cascadia Code does since 2404.23).
+- Anywhere else, and inside tmux, they are drawn with block characters, so any terminal with 24-bit colour will do. Settings › App has finer ones, if your font knows them (Cascadia Code does since 2404.23).
 - Small is the usual size, and Tiny in a window with fewer than 28 rows. Large is twice as big, for a large window.
 - In pictures, they step aside while one of OpenCode's own windows is open.
 - There is no sound.

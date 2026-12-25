@@ -26,8 +26,8 @@ El instalador queda en `desktop\dist`, con el nombre `Pixel-Mascots-Setup-` y la
 ## Primeros pasos
 
 - Haz clic en una mascota para hacerle cosquillas, arrástrala adonde quieras, haz clic derecho para su panel. El icono junto al reloj también abre el panel.
-- **Settings › Programs** dice de cada programa si pueden estar sobre sus ventanas. DeepSeek Harness queda fuera desde el principio, porque puede tener sus propias mascotas.
-- **Settings › Desktop** tiene las pantallas que pueden usar y si arrancan con Windows.
+- **Settings › Places** dice de cada programa, en **Programs**, si pueden estar sobre sus ventanas. DeepSeek Harness queda fuera desde el principio, porque puede tener sus propias mascotas.
+- **Settings › App** tiene las pantallas que pueden usar y si arrancan con Windows.
 - Cuando algo llena la pantalla, un juego o una película, se van y vuelven después.
 
 <img src="../../guides/images/windows.png" width="320" alt="El panel de la app: Cobble de pudin de Navidad, y sombreros para probar">
@@ -38,7 +38,7 @@ Para actualizar, ejecuta `git pull` en la carpeta `pixel-mascots`, compílala ot
 
 ## Si algo va mal
 
-- **No se mueven:** las animaciones están desactivadas en Windows. **Settings › Desktop** tiene un interruptor para que se muevan igualmente.
-- **Evitan un programa:** mira en **Settings › Programs**.
+- **No se mueven:** las animaciones están desactivadas en Windows. **Settings › App** tiene un interruptor para que se muevan igualmente.
+- **Evitan un programa:** mira al final de **Settings › Places**.
 
 Lo que sabe de ti, y cómo está hecha, está en [su README](../../../desktop/README.md) (en inglés).

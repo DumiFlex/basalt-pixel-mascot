@@ -12,7 +12,8 @@ import { say } from './words.js';
 
 const TABS = ['care', 'looks', 'finds', 'settings'];
 const MOON = 'M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z';
-/* more(kit): what another host adds to the settings, { Extra } gets `Group` and `off` and is shown first among the groups.
+/* more(kit): what another host adds to the settings, { extra }: a component for each group that gets one, by its name in
+   settings.js, and `about` for the line at the very end.
    `alone` is for a host without a sidebar, chats or a text box: what is about those isn't there. acted(id) hears that you
    asked a mascot for something, or all of them: the host may want to get the panel out of the way */
 export function createUi(React, store, marks, start, more) {
@@ -24,11 +25,10 @@ export function createUi(React, store, marks, start, more) {
     return store;
   };
   /* What the pages share while this window is open: what the mascot on the stage is asked to play, what it is trying on,
-     which settings are unfolded, and the kinds you looked at last */
+     and the small tabs you looked at last */
   const cue = { pet: '', id: '', opts: {}, n: 0 },
     trying = { now: null },
-    groups = { open: new Set(), goto: null },
-    picked = { looks: '', finds: 'secrets', together: 'games' };
+    picked = { looks: '', finds: 'secrets', together: 'games', settings: 'who', sent: false };
   const act = (pack, id, opts = {}) => {
     const l = pack.anims[id] ? [id] : pack.states[id] || [];
     if (l.length) Object.assign(cue, { pet: pack.id, id: l[Math.floor(Math.random() * l.length)], opts, n: cue.n + 1 });
@@ -39,8 +39,7 @@ export function createUi(React, store, marks, start, more) {
     store.tell();
   };
   const invite = () => {
-    groups.open.add('who');
-    groups.goto = 'who';
+    Object.assign(picked, { settings: 'who', sent: true });
     turn('settings');
   };
 
@@ -99,7 +98,7 @@ export function createUi(React, store, marks, start, more) {
       h('span', { className: 'pxm-level' }, h('span', null, h(Level, { off: !s.writable }))),
     );
   }
-  const kit = { React, h, t, useStore, cue, act, trying, groups, picked, invite, Level };
+  const kit = { React, h, t, useStore, cue, act, trying, picked, invite, Level };
   Object.assign(kit, createPieces(kit));
   Object.assign(kit, more?.(kit));
   const { Portrait, Coins, Bar, Offer, Buy } = kit,
@@ -284,7 +283,7 @@ export function createUi(React, store, marks, start, more) {
       ref = React.useRef(null),
       pack = s.pack(id);
     const keys = e => {
-      if (e.target.getAttribute('role') !== 'tab' || !/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) return;
+      if (!e.target.dataset.tab || !/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) return;
       e.preventDefault();
       const i = TABS.indexOf(tab),
         next = { ArrowRight: TABS[(i + 1) % 4], ArrowLeft: TABS[(i + 3) % 4], Home: TABS[0], End: TABS[3] }[e.key];
@@ -421,7 +420,7 @@ export function createUi(React, store, marks, start, more) {
     React.useEffect(() => {
       if (!id) return undefined;
       const back = document.activeElement;
-      ref.current?.querySelector('[role=tab][aria-selected=true]')?.focus();
+      ref.current?.querySelector('.pxm-tabs [aria-selected=true]')?.focus();
       return () => {
         trying.now = null;
         if (back?.isConnected) back.focus?.();

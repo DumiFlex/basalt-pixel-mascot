@@ -40,7 +40,7 @@ Du brauchst OpenCode 2.6 oder neuer und Git. Das Plugin ist neu und **noch nicht
 - `/mascots` öffnet ihr Panel, `/feed` gibt allen einen Snack.
 - In der Desktop-App gibt es über die Pfote in der Titelleiste Füttern, Bringen und Tricks.
 - Im Terminal sind es echte Bilder, wo es sie anzeigen kann (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 oder neuer), und überall sonst Blockzeichen.
-- Sind sie im Weg? Unter **Settings** im Panel gibt es einen Ruhemodus.
+- Sind sie im Weg? Unter **Settings › Sound** im Panel gibt es einen Ruhemodus.
 
 ## Aktualisieren und entfernen
 
@@ -52,7 +52,7 @@ Zum Entfernen nimm die Zeile aus `plugins` heraus und starte OpenCode neu. Danac
 
 - **Niemand ist da:** Prüfe den Pfad in `opencode.json`. Es muss der ganze Pfad sein und auf `/opencode` enden.
 - **Nur in der Desktop-App fehlen sie:** Sie hat gefragt, ob sie das Plugin aktivieren soll, und braucht ein Ja, auch nach jedem Update.
-- **Im Terminal sehen sie klotzig aus:** Das Terminal kann keine Bilder anzeigen, oder du bist in tmux. **Settings › Drawn as** hat feinere Blöcke.
+- **Im Terminal sehen sie klotzig aus:** Das Terminal kann keine Bilder anzeigen, oder du bist in tmux. **Settings › App** hat feinere Blöcke.
 - **Nach einem Update von OpenCode waren sie weg:** Die Plugin-Schnittstelle der Desktop-App ist noch experimentell. [Sag uns Bescheid](https://github.com/DumiFlex/pixel-mascots/issues).
 
 Mehr darüber steht in [seiner README](../../../opencode/README.md) (Englisch).

@@ -15,13 +15,13 @@ Empieza con una y acaba con todas a la vez.
 ## Qué hacen
 
 - **Estado.** Piensan, escriben y usan herramientas a la vez que la respuesta. Los subagentes aparecen como pequeños ayudantes. Cuando un chat te necesita, una mascota lo dice, y al hacer clic en ella se abre ese chat.
-- **Cuidados.** Las respuestas terminadas dan snacks. Dar de comer y jugar da experiencia. Nadie pasa hambre y nunca se pierde nada.
+- **Cuidados.** Las respuestas terminadas dan bocaditos. Dar de comer y jugar da experiencia. Nadie pasa hambre y nunca se pierde nada.
 - **Jugar.** Lánzalas, hazles cosquillas, pásales el balón. Lo que te traen hace algo cuando haces clic.
 - **Juntas.** Hacen fiestas y carreras, se disfrazan de héroes, huyen de la roca de Cobble, se roban el protagonismo y a veces un pez.
-- **Monedas y temporadas.** Los niveles y los días juntos dan monedas para atuendos, colores y snacks. Cada temporada tiene su propia ropa, gratis cuando llega.
+- **Monedas y temporadas.** Los niveles y los días juntos dan monedas para atuendos, colores y bocaditos. Cada temporada tiene su propia ropa, gratis cuando llega.
 - **Hallazgos.** Cada mascota tiene sus propios secretos y logros.
 - **Las tuyas.** En los ajustes puedes añadir una mascota desde un archivo, un pet de Codex o una hoja de Aseprite, o [hacer una](https://dumiflex.github.io/pixel-mascots/make.html) sin programar.
-- **Sonido.** Activado desde el principio, a medio volumen: Gus grazna, Moby canta y el pájaro de Bruno pía, como en una consola portátil antigua. Elige una mascota y te saluda. El altavoz de la parte superior del panel lo apaga, y el control de debajo ajusta el volumen. Las oyes desde el lado donde están, o igual en los dos oídos: eso está en los ajustes. Cada animación tiene sus sonidos, los easter eggs tienen melodías propias, y juntas cantan un villancico, cada una con su voz y su parte. No se oye nada mientras escribes, en modo tranquilo o cuando la página está oculta.
+- **Sonido.** Activado desde el principio, a medio volumen: Gus grazna, Moby canta y el pájaro de Bruno pía, como en una consola portátil antigua. Elige una mascota y te saluda. El altavoz de la parte superior del panel lo apaga, y el control de debajo ajusta el volumen. Las oyes desde el lado donde están, o igual en los dos oídos: eso está en los ajustes. Cada animación tiene sus sonidos, los easter eggs tienen melodías propias, y juntas cantan un villancico, cada una con su voz y su parte. No se oye nada mientras escribes, en modo silencioso o cuando la página está oculta.
 - **Calma.** Déjalas sentadas, solo asomadas por el borde, o escondidas, siempre o entre dos horas. De serie se quedan quietas mientras escribes.
 
 Gus, Moby, Brick y Nimbo suben volando a tus mensajes y a las tarjetas de la barra lateral, Rollo se cuelga bajo la barra de título, y puedes poner a cualquiera en cualquier sitio. Cuando una página desaparece bajo sus pies, caen y vuelven a subir.

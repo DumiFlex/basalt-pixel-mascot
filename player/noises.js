@@ -103,7 +103,8 @@ export function auto(shots, { name, also = [], floor, heavy = false }) {
       most = Math.max(...differs);
     set(most > 2 ? differs.indexOf(most) : 0, word);
   }
-  if (name === 'fly' || name === 'swim') return out;
+  /* nobody wants to hear feet all day: only where they belong to a story, below */
+  if (['fly', 'swim', 'walk', 'run', 'carry'].includes(name)) return out;
   /* off the ground and back on it */
   const up = shots.map(s => s.bottom < floor - 2);
   if (up.includes(true) && up.includes(false))
@@ -112,7 +113,7 @@ export function auto(shots, { name, also = [], floor, heavy = false }) {
       if (!up[i] && up[(i + n - 1) % n]) set(i, heavy ? 'thump' : 'step');
     }
   else if (PACES.includes(name)) {
-    /* walking, the body is lowest when a foot comes down */
+    /* the body is lowest when a foot comes down */
     const low = shots.map(s => s.top),
       down = low.flatMap((y, i) => (y > low[(i + n - 1) % n] && y >= low[(i + 1) % n] ? [i] : []));
     for (const i of down.length ? down : n > 1 ? [0, n >> 1] : [0]) set(i, 'step');

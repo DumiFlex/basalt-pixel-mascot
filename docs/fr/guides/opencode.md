@@ -40,7 +40,7 @@ Il te faut OpenCode 2.6 ou plus récent, et Git. Le plugin est nouveau et **pas 
 - `/mascots` ouvre leur panneau, `/feed` donne une friandise à tout le monde.
 - Dans l'app de bureau, la patte dans la barre de titre permet de nourrir, de faire rapporter et de demander des tours.
 - Dans le terminal, ce sont de vraies images là où il sait les afficher (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 ou plus récent), et des caractères pleins partout ailleurs.
-- Elles gênent ? **Settings** dans le panneau a un mode calme.
+- Elles gênent ? **Settings › Sound** dans le panneau a un mode calme.
 
 ## Mettre à jour et supprimer
 
@@ -52,7 +52,7 @@ Pour le supprimer, enlève la ligne de `plugins` et relance OpenCode. Ensuite tu
 
 - **Il n'y a personne :** vérifie le chemin dans `opencode.json`. Il doit être complet et finir par `/opencode`.
 - **Il n'y en a pas seulement dans l'app de bureau :** elle a demandé s'il fallait activer le plugin et attend un oui, après chaque mise à jour aussi.
-- **Elles font de gros carrés dans le terminal :** le terminal ne sait pas afficher d'images, ou tu es dans tmux. **Settings › Drawn as** a des blocs plus fins.
+- **Elles font de gros carrés dans le terminal :** le terminal ne sait pas afficher d'images, ou tu es dans tmux. **Settings › App** a des blocs plus fins.
 - **Elles ont disparu après une mise à jour d'OpenCode :** son interface de plugins pour l'app de bureau est encore expérimentale. [Dis-le-nous](https://github.com/DumiFlex/pixel-mascots/issues).
 
 Il y en a plus dans [son README](../../../opencode/README.md) (en anglais).

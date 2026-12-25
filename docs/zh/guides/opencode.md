@@ -40,7 +40,7 @@
 - `/mascots` 打开它们的面板，`/feed` 给大家一份零食。
 - 在桌面应用中，标题栏的爪印可以喂食、让它们取东西和表演把戏。
 - 在终端里，能显示图片的地方（Kitty、Ghostty、WezTerm、foot、Windows Terminal 1.22 或更高版本）是真正的图片，其他地方用方块字符。
-- 碍事了？面板的 **Settings** 里有安静模式。
+- 碍事了？面板的 **Settings › Sound** 里有安静模式。
 
 ## 更新和移除
 
@@ -52,7 +52,7 @@
 
 - **一只都没有：** 检查 `opencode.json` 里的路径。必须是完整路径，并以 `/opencode` 结尾。
 - **只有桌面应用里没有：** 它问过是否启用插件，需要你同意，每次更新后也一样。
-- **在终端里看起来是一块一块的：** 终端不能显示图片，或者你在 tmux 里。**Settings › Drawn as** 里有更细的方块。
+- **在终端里看起来是一块一块的：** 终端不能显示图片，或者你在 tmux 里。**Settings › App** 里有更细的方块。
 - **OpenCode 更新后它们不见了：** 它给桌面应用的插件接口还是实验性的。[告诉我们](https://github.com/DumiFlex/pixel-mascots/issues)。
 
 更多内容在 [它的 README](../../../opencode/README.md)（英文）里。

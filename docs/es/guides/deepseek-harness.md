@@ -28,7 +28,7 @@ Después reinicia DSH.
 ## Primeros pasos
 
 - Haz clic en una mascota para saludarla, arrástrala para ponerla en otro sitio, o lánzala.
-- Haz clic derecho en ella, o pulsa los tres puntos de al lado, para su panel: snacks, atuendos, lo que has encontrado y los ajustes.
+- Haz clic derecho en ella, o pulsa los tres puntos de al lado, para su panel: bocaditos, atuendos, lo que has encontrado y los ajustes.
 - Cuando un chat te necesita, una mascota lo dice. Haz clic en ella para abrir ese chat.
 - Las demás se mudan cuando las tuyas suben de nivel. Los **Ajustes** del panel pueden abrirlo todo enseguida.
 

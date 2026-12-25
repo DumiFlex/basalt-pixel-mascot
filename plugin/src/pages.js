@@ -171,11 +171,6 @@ export function createPages(kit) {
         h(
           'div',
           { className: 'pxm-row' },
-          does(t(s.world?.toy ? 'ballAway' : 'playBall'), () => {
-            if (!s.world.toy) act(pack, 'kick');
-            s.world.ball(pet);
-            s.tell();
-          }),
           does(t('bring'), () => pet.fetch(), { disabled: !ok || !s.settings.things }),
           does(t('trick'), () => {
             pet.trick();
@@ -187,6 +182,12 @@ export function createPages(kit) {
               act(pack, typeof a.play === 'string' ? a.play : pack.anims[a.id] ? a.id : 'moment');
             }),
           ),
+          /* last, so nothing moves when it says something else */
+          does(t(s.world?.toy ? 'ballAway' : 'playBall'), () => {
+            if (!s.world.toy) act(pack, 'kick');
+            s.world.ball(pet);
+            s.tell();
+          }),
         ),
         h(
           'p',

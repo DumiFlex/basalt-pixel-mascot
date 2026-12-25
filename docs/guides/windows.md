@@ -26,8 +26,8 @@ The installer is then in `desktop\dist`, named `Pixel-Mascots-Setup-` and the ve
 ## First steps
 
 - Click a mascot to tickle it, drag it anywhere, right-click it for its panel. The icon by the clock opens the panel too.
-- **Settings › Programs** says for each program whether they may stand on its windows. DeepSeek Harness is left out from the start, because it can have mascots of its own.
-- **Settings › Desktop** has the screens they may use and whether they start with Windows.
+- **Settings › Places** says for each program, under **Programs**, whether they may stand on its windows. DeepSeek Harness is left out from the start, because it can have mascots of its own.
+- **Settings › App** has the screens they may use and whether they start with Windows.
 - When something fills the screen, a game or a film, they leave it and come back afterwards.
 
 <img src="images/windows.png" width="320" alt="The app's panel: Cobble as a Christmas pudding, and hats to try on">
@@ -38,7 +38,7 @@ To update, run `git pull` in the `pixel-mascots` folder, build it again and run 
 
 ## If something is off
 
-- **They stand still:** animations are turned off in Windows. **Settings › Desktop** has a switch to move all the same.
-- **They avoid a program:** look under **Settings › Programs**.
+- **They stand still:** animations are turned off in Windows. **Settings › App** has a switch to move all the same.
+- **They avoid a program:** look under **Settings › Places**, at the end.
 
 What it knows about you, and how it is built, is in [its README](../../desktop/README.md).

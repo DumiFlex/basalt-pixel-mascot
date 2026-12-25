@@ -2,6 +2,8 @@
 import { achievementsOf, secretsOf } from '../../player/book.js';
 import {
   CHOICES,
+  MAX_HELPERS,
+  MAX_THINGS,
   RARITY,
   bought,
   byRarity,
@@ -77,6 +79,7 @@ const ASKS = {
   put: (s, id, piece) => s.putOn(id, piece),
   colour: (s, id, colour) => s.colour(id, colour),
   restart: (s, id) => s.restart(id),
+  reset: s => s.reset(),
   receive: (s, kind, value) => s.receive(kind, value),
 };
 export const ask = (s, what, ...rest) => Object.hasOwn(ASKS, what) && ASKS[what](s, ...rest);
@@ -106,11 +109,14 @@ export function menuOf(s, pet) {
         'volume',
         'pets',
         'things',
+        'tidy',
+        'sleep',
         'helpers',
         'places',
       ].map(k => [k, settings[k]]),
     ),
     choices: CHOICES,
+    most: { things: MAX_THINGS, helpers: MAX_HELPERS },
     all: s.packs.map(p => p.id).filter(id => s.met.length < 99 || settings.pets.includes(id)), // always in the same order
     others:
       s.met.length < 99

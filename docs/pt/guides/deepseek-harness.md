@@ -30,7 +30,7 @@ Depois, reinicie o DSH.
 - Clique em um mascote para dizer oi, arraste para colocá-lo em outro lugar, ou arremesse.
 - Clique com o botão direito nele, ou nos três pontos ao lado, para abrir o painel: petiscos, roupas, o que você encontrou e as configurações.
 - Quando um chat precisa de você, um mascote avisa. Clique nele para abrir esse chat.
-- Os outros se mudam conforme os seus sobem de nível. As **Configurações** do painel podem liberar tudo na hora.
+- Os outros se mudam conforme os seus sobem de nível. Os **Ajustes** do painel podem liberar tudo na hora.
 
 Agitação demais? A lua no topo do painel os acalma, o alto-falante desliga os sons.
 
