@@ -823,116 +823,116 @@ ell(l,36.5,20.5,r-.5,r-.5,"#c9ecffb0"),kit.rect(l,36-r*.55,20-r*.5,2,1,kit.WHITE
 5b67","#c3c6d4"],low=3+2*Math.sin(f/9);kit.part(l,q=>{kit.rect(q,6,12,60,13),kit.ell(q,6,18.5,5,6),kit.ell(q,66,18.5,5,6)},["#23273c","#3a4060","#6b7299"],{tidy:!1});for(let x of[14,
 26,45,57])kit.rect(l,x,12,1,13,"#23273c");for(let i=0;i<9;i++)kit.rect(l,10+i*6.4,17,2,2,(f>>2)%9===i?"#8fe6ff":"#23273c");return kit.line(l,36,25,36,29+low,g[1]),kit.part(l,q=>kit.
 ell(q,36,31+low,3.4,3.4),f%16<8?["#3a9fc9","#8fe6ff","#ffffff"]:["#2b5f9e","#5bb8ff","#c9ecff"],{tidy:!1}),l};let KIDS=["blue","orca","narwhal","beluga","pink"];Object.assign(own,{
-about:"A small whale. Everything you lose is probably in him",basedOn:{what:"the DeepSeek whale",owner:"DeepSeek"},inspiredBy:"Docker's whale",feet:{x:38+LEFT,y:GROUND+1+TOP},body:{
-w:42,h:30,over:8,reach:33},turn:"flip",faces:-1,anims:kit.infoOf(),draw:(id,f,o)=>SOLO[id]?SOLO[id](f):kit.frame(id,f,o),intro:kit.introOf,outro:kit.outroOf,undo:!0,stands:id=>ANIM[id]?.
-at&&38-ANIM[id].at[0],fps:id=>ANIM[id]?.fps||RATE,gaze:{speed:3.5,patience:18},peeks:.05,states:{idle:["idle","idle","sway","roof","stare"],quiet:["quiet","roof"],bedtime:["off"],peek:[
-"peek"],over:["over"],moment:["jump","drink","spout","yawn","banana","bubbles","song","itch","crab","sneeze","shower","ball","duck"],thinking:["think","ponder","sink","pace"],writing:[
-"work","rush","scribe"],tool:["read","sonar","dig"],subagents:["sonar","song","work"],calling:["horn"],thanks:["proud"],compacting:["gulp","load"],waiting:["wave","horn","slap","as\
-k","knock"],done:["party","dance","proud"],failed:["tantrum","dizzy","faint","sulk"],asleep:["sleep","snore"],waking:["wake","stretch"],tap:["hearts","nuzzle","ruffle"],tickle:["ru\
-ffle","squirt"],hungry:["hungry","tummy","beg","wilt"],full:["full"],kick:["slap"],growing:["grow"],hello:["wave"],coin:["coin"],meet:["wave","song","nuzzle","dance"],give:["give"],
-take:["take"],drag:["drag"],shaken:["shaken"],woozy:["woozy"],air:["fall"],land:["land"],music:["tuba"],ready:["tuba-wait"],scared:["scared"],slip:["slip"],sing:["sing"],faint:["do\
-wn"],revive:["getup"],shout:["horn"],stomp:["slap"],party:["dance"],leap:["diving"],hero:["heropose"],takeoff:["takeoff"],touchdown:["touchdown"]},glide:[20,36],pace:{id:"pace",speed:ANIM.
-pace.speed},moves:Object.fromEntries([["walk"],["run"],["carry"],["sneak"],["roll",{level:2}],["fly",{level:3}],["flee",{hidden:!0}],["skate",{wear:SNOWY,ice:!0}]].map(([k,more])=>[
-k,{id:k,speed:ANIM[k].speed,...more}])),lifts:{at:9},heavy:.5,fountain:"shower",cuts:{play:"steal-wire",bites:[16,36,56],at:[17,11],word:"SLURP",eats:!0,tell:"bubbles"},pranks:{lullaby:4,
-fountain:3,setfree:3,morning:3,hatjet:3},loves:["rain"],foods:[{id:"shrimp",name:"Shrimp",eat:"eat"},{id:"krill",name:"Bowl of krill",eat:"eat-krill"},{id:"kelp",name:"Kelp",eat:"e\
-at-kelp"},{id:"fish",name:"Fish",eat:"eat-fish"},{id:"sushi",name:"Sushi",eat:"eat-sushi",rarity:"common"},{id:"cone",name:"Ice cream",eat:"eat-cone",rarity:"uncommon"}].map(f=>({...f,
-skip:!0})),things:[{id:"shell",name:"Seashell",use:"listen",quick:!0},{id:"bottle",name:"Message in a bottle",use:"message",quick:!0,says:!0},{id:"boat",name:"Toy boat",use:"boat",
-quick:!0},{id:"duck",name:"Rubber duck",use:"duck",quick:!0},{id:"ball",name:"Beach ball",use:"ball",quick:!0},{id:"starfish",name:"Starfish",use:"starry",quick:!0},{id:"anchor",name:"\
-Anchor",use:"anchored",quick:!0},{id:"umbrella",name:"Umbrella",use:"rainy",quick:!0},{id:"clam",name:"A clam",gives:"friend"},{id:"gift",name:"Present",use:"party",gives:"snack"},
-{id:"book",name:"Book",use:"story",quick:!0}],thing:id=>kit.crop(l=>kit.ITEMS[id](l,30,50)),wear:[{id:"plain",name:"Just whale"},{id:"sailor",name:"Sailor hat",rarity:"common"},{id:"\
-bow",name:"Bow on his tail",rarity:"common"},{id:"snorkel",name:"Snorkel",rarity:"common"},{id:"scarf",name:"Tail scarf",rarity:"common"},{id:"winter",name:"Bobble hat",rarity:"com\
-mon",season:"winter"},{id:"tophat",name:"Top hat",rarity:"common"},{id:"monocle",name:"Monocle",rarity:"uncommon"},{id:"santa",name:"Santa hat",rarity:"uncommon",season:"christmas",
-auto:!1},{id:"ring",name:"Life ring",rarity:"uncommon"},{id:"party",name:"Party hat",rarity:"common"},{id:"flowers",name:"Flowers on his tail",rarity:"rare"},{id:"pirate",name:"Pir\
-ate hat",rarity:"rare"},{id:"octopus",name:"Octopus",rarity:"rare"},{id:"viking",name:"Viking helmet",rarity:"rare"},{id:"crown",name:"King of whales",rarity:"rare"},{id:"firework",
-name:"Night of fireworks",season:"newyear",rarity:"epic"},{id:"cupid",name:"Cupid, hit by his own arrow",season:"valentine",rarity:"epic"},{id:"meadow",name:"Meadow with a bee",season:"\
-spring",rarity:"epic"},{id:"egg",name:"Painted egg",season:"easter",rarity:"epic"},{id:"island",name:"Desert island",season:"summer",rarity:"epic"},{id:"toadstool",name:"Toadstool \
-with a snail",season:"autumn",rarity:"epic"},{id:"bones",name:"Skeleton",season:"halloween",rarity:"epic"},{id:"rocket",name:"New Year rocket",season:"newyear",rarity:"uncommon"},{
-id:"balloons",name:"Three heart balloons",season:"valentine",rarity:"uncommon"},{id:"tulip",name:"Giant tulip",season:"spring",rarity:"common"},{id:"bunny",name:"Bunny ears",season:"\
-easter",rarity:"uncommon"},{id:"sunhat",name:"Straw hat with a cocktail umbrella",season:"summer",rarity:"uncommon"},{id:"umbrella",name:"Autumn umbrella",season:"autumn",rarity:"c\
-ommon"},{id:"witch",name:"Witch hat",season:"halloween",rarity:"rare"},{id:"ginger",name:"Gingerbread",season:"christmas",rarity:"legendary"},{id:"postie",name:"Star postie",rarity:"\
-legendary",reward:"shared"},{id:"giant",name:"Big green smasher",rarity:"legendary"},{id:"sub",name:"Yellow submarine",rarity:"epic"}],colours:[{id:"blue",name:"Blue"},{id:"orca",name:"\
-Orca",rarity:"common"},{id:"beluga",name:"Beluga",rarity:"common"},{id:"coral",name:"Coral",rarity:"uncommon"},{id:"narwhal",name:"Narwhal",rarity:"uncommon"},{id:"mint",name:"Lago\
-on",rarity:"rare"},{id:"abyss",name:"Deep sea",rarity:"rare"}].map(c=>({swatch:SKINS[c.id][0][1],...c})),costume:"giant",hands:{items:kit.ITEMS,rect:kit.rect,at:[1,-5],hook:[4,1]},
-mouth:[19,8],swim:{id:"walk",deep:9,say:"Finally."},watches:{notice:["wave","!"],warn:["slap","$!"],ouch:["scared"],blame:["ponder"],gotcha:["bubbles","Ohhh!"],laugh:["spout"]},crowd:{
-angry:"scared",kaiju:"scared",petunia:"scared",probe:"scared",orchestra:"dance",rainbow:"dance",fluent:"laugh",balloon:"laugh"},shake:{from:"mouth",out:["shell","bottle","boat","du\
-ck","starfish","anchor"]},slots:LOOKS,slotNames:{neck:"Face and tail"},dress:(outfit,colour)=>({outfit,colour}),secrets:[{id:"dick",name:"Call him Ishmael",hint:"Somebody has been \
-looking for him for years"},{id:"ship",name:"So that is where it went",hint:"He has eaten something large"},{id:"jonah",name:"Somebody lives in there",hint:"There is a light on"},{
-id:"petunia",name:"Oh no, not again",hint:"He gets to think about life, briefly"},{id:"leap",name:"Free at last",hint:"One big jump, one small friend"},{id:"birds",name:"Over capac\
-ity",hint:"Too many people came at once"},{id:"balloon",name:"Too much air",hint:"He holds his breath for too long"},{id:"rainbow",name:"A song you cannot get rid of",hint:"It was \
-everywhere in 2011"},{id:"caught",name:"It was this big",hint:"He went fishing"},{id:"orchestra",name:"The deepest voice",hint:"A great evening at the opera"},{id:"lonely",name:"So\
-mebody answers",hint:"He sings every night, to nobody",play:SCENES.lonely},{id:"angry",name:"You would not like him hungry",hint:"Somebody took the last shrimp",play:SCENES.angry},
-{id:"containers",name:"It works on his back",hint:"Somebody needed a place to stack things"},{id:"blocks",name:"The long one",hint:"He is waiting for one special piece"},{id:"kaiju",
-name:"Big in the city",hint:"People run, and one helicopter comes"},{id:"fluent",name:"Somebody speaks whale",hint:"A small fish with a big accent"},{id:"letter",name:"He used to b\
-e a lamp",hint:"It happens right before the film"},{id:"crane",name:"One move",hint:"An old master taught him to stand on one leg. He has none"},{id:"busstop",name:"The night bus i\
-s late",hint:"It rains, and he is not waiting alone"},{id:"noodle",name:"One noodle for two",hint:"A dinner by candlelight, without the candle"},{id:"dune",name:"Walk without rhyth\
-m",hint:"Something moves under the sand"},{id:"probe",name:"The call was for him",hint:"Something up there waits for an answer",play:SCENES.probe},{id:"sky",name:"The night whales \
-fly",hint:"It happens once a year, when nobody looks",play:SCENES.sky},{id:"pop",name:"Every last bubble",hint:"Do not let one of them get away",play:SCENES.pop,byHand:!0},{id:"wal\
-l",name:"Whale meets glass",hint:"Throw him at the side of the window, hard",on:"wall",play:SCENES.wall},{id:"space",name:"The sea above the sea",hint:"Throw him straight up, out o\
-f sight",on:"space",play:SCENES.space},{id:"frozen",name:"It was colder than he thought",hint:"He needs something warm to wear",wear:SNOWY},{id:"snowwhale",name:"A whale made of sn\
-ow",hint:"Dress him for a whole day in the snow",wear:SNOWY}],copies:{"rollo:magic":"steal-magic","gus:ballet":"steal-ballet","bruno:bow":"steal-bow","rollo:chomp":"steal-chomp"},achievements:[
-{id:"spout-25",name:"Thar he blows",how:"See his fountain 25 times",when:{count:"anim:spout",of:25}},{id:"krill-10",name:"Only 40 million to go",how:"Give him 10 bowls of krill",when:{
-count:"feed:krill",of:10}},{id:"bottles-5",name:"Pen pals",how:"Give him 5 bottles",when:{count:"item:bottle",of:5}},{id:"clams-5",name:"A whole pod",how:"Open 5 clams",when:{count:"\
-item:clam",of:5}},{id:"hats",name:"A hat for every wave",how:"Try on every hat",when:{each:LOOKS.head.filter(c=>!["rocket","tulip","bunny","sunhat","umbrella","witch"].includes(c)).
-map(c=>"wear:"+c)}},{id:"bath",name:"Bath time",how:"Give him the duck, the boat and the ball",when:{each:["item:duck","item:boat","item:ball"]}},{id:"thrown",name:"Not a flying fi\
-sh",how:"Throw him into the glass and into space",when:{secretsOf:["wall","space"]}},{id:"inside",name:"What is in there?",how:"Find out what he has swallowed",when:{secretsOf:["sh\
-ip","jonah"]}},{id:"kinds",name:"Seven seas",how:"Try on all of his colours",when:{each:["blue","orca","beluga","coral","narwhal","mint","abyss"].map(c=>"colour:"+c)}}],sayings:["I\
-t says: send shrimp.","I ate it. By accident.","It is your own message. You wrote it on Tuesday.","Dear whale, please give the boat back.","It is empty. That is also an answer.","I\
- looked into it, deeply. It is deep."],little:{names:KIDS,w:32,h:22,feet:{x:16,y:21},gap:22,scale:1,speed:20,fps:RATE,total:(i,state)=>state==="happy"?24:48,draw:(i,state,f,{dir,like}={})=>({
-...kit.as(like,()=>kit.picture(32,22,l=>{let air=state==="jumping",glad=state==="happy"||state==="done";kit.baby(l,1,0,f,{kind:i%5,walk:state==="walking"||air,open:glad&&f%12<7,up:state===
-"happy"?Math.round(2*Math.abs(Math.sin(f/3))):0,jet:glad?kit.clamp(Math.sin(f/24*Math.PI)*1.6):0}),state==="working"&&kit.task(l,i,-9,0,f)})),flip:dir>0})}}),PIXEL_MASCOTS.moby.acts=
-[{id:"spout",name:"There he blows",play:"spout"},{id:"dive",name:"Belly flop",play:async s=>{let p=s.pet,on=s.ground,y=p.y,x=p.x,high=Math.min(80*s.u,y-p.high-8);s.show(x,y),s.set(
-"fall"),await s.carry(480,t=>{p.y=y-high*(1-(1-t)**2)}),await s.carry(280,t=>{p.y=y-high*(1-t*t)}),s.land(on,x),s.quake(.8),s.burst(x,y-3*s.u,["#c9ecff","#8fd0f5","#ffffff"],26,90,
-s.u*2),await s.play("land")}},{id:"dance",name:"Dance",play:"dance"},{id:"song",name:"Sing something",play:async s=>{await s.prank("lullaby")||await s.play("song")}}];{let again=(l,what)=>Object.
-fromEntries(l.map(f=>[f,what])),sing=(k,at,d,f,{env=[[0,.1],[.25,1],[.7,.85],[1,0]],vib=[4,.12],sung}={})=>{let up=sung?1:1.3,line=Array.isArray(f)?f.map(([t,x])=>[t,x*up]):f*up,mid=Array.
-isArray(f)?line[line.length>>1][1]:line,oo=k.throat(mid,[[380,170,1],[820,160,.25]],.7),ah=k.throat(mid,[[620,200,1],[1080,220,.6]],.6);return[k.chip(at,d,line,{w:oo,vib,env}),k.chip(
-at,d,line,{w:ah,vib,env:[[0,0],[.35,.1],[.65,.9],[1,0]],g:.7})]},drop=(k,at,f,g=1)=>k.chip(at,.07,[[0,f],[1,f*2.3]],{w:k.TRI,env:k.DOWN,g}),FAR=[.24,.18],meal={13:"gulp",26:"munch",
-38:"munch"};PIXEL_MASCOTS.moby.sounds={hello:"song",little:"calf",tone:45,sing:(k,n,d)=>sing(k,0,d,k.note(n),{vib:[5,.15],env:k.sung(d),sung:!0}),make:{calf:k=>k.mix([sing(k,0,.14,
-[[0,587],[1,880]],{vib:[0,0]}),sing(k,.16,.2,[[0,784],[1,659]],{vib:[0,0]})],{loud:.55,echo:[.12,.2]}),song:k=>k.mix([sing(k,0,.7,[[0,147],[.55,196],[1,330]]),sing(k,.62,1,[[0,330],
-[.2,370],[.7,220],[1,147]])],{echo:FAR}),call:k=>k.mix([sing(k,0,.45,[[0,196],[1,392]]),sing(k,.5,.35,[[0,294],[1,440]])],{echo:FAR}),happy:k=>k.mix([sing(k,0,.15,[[0,294],[1,392]]),
-sing(k,.17,.15,[[0,330],[1,494]]),sing(k,.34,.34,[[0,392],[.6,659],[1,587]])],{loud:.55,echo:[.16,.3]}),hm:k=>k.mix(sing(k,0,.4,[[0,196],[.5,247],[1,220]]),{loud:.7,echo:[.18,.3]}),
-sad:k=>k.mix(sing(k,0,.8,[[0,294],[.3,277],[1,139]],{vib:[6,.5]}),{loud:.8,echo:FAR}),yawn:k=>k.mix(sing(k,0,1.1,[[0,123],[.4,247],[1,87]]),{loud:.75,echo:[.2,.25]}),yelp:k=>k.mix(
-sing(k,0,.22,[[0,330],[.5,784],[1,494]],{vib:[0,0]}),{loud:.5,echo:[.15,.25]}),horn:k=>{let toot=[[0,.35],[.06,1],[.85,.9],[1,0]];return k.mix([[98,.5],[196,1],[247,.85],[294,.85]].
-map(([f,g])=>k.chip(0,1.3,[[0,f*.86],[.07,f],[.88,f],[1,f*.84]],{w:k.throat(f,[[430,230,1],[880,320,.75]],.35),vib:[5,.12],env:toot,g})),{echo:[.2,.2]})},spout:k=>k.mix([k.chip(0,.14,
-[[0,900],[1,6e3]],{w:"noise",env:[[0,.3],[1,1]]}),k.chip(.14,.85,[[0,7500],[.5,1e4],[1,3500]],{w:"noise",g:.8,env:[[0,1],[.6,.7],[1,0]]}),[0,1,2,3,4].map(i=>drop(k,.34+i*.13,480+160*
-(i*3%4),.45))],{loud:.65}),puff:k=>k.mix([k.chip(0,.3,[[0,3e3],[.2,9e3],[1,3e3]],{w:"noise",env:k.FADE}),drop(k,.16,620,.4)],{loud:.6}),bubbles:k=>k.mix([0,.1,.23,.31,.47].map((t,i)=>drop(
-k,t,300+140*(i*3%4),1-i*.1)),{loud:.5,echo:[.17,.3]}),slap:k=>k.mix([k.chip(0,.05,11e3,{w:"noise",g:1.3}),k.chip(0,.16,[[0,210],[1,60]],{w:k.TRI,g:1.5,env:k.DOWN}),k.chip(.04,.22,[
-[0,6e3],[1,1800]],{w:"noise",g:.6,env:k.FADE})],{loud:.9}),sonar:k=>k.mix(k.chip(0,.4,1175,{w:k.TRI,env:k.FADE}),{loud:.5,echo:[.42,.35]}),munch:k=>k.mix([0,.12].map((t,i)=>k.chip(
-t,.07,1300-i*300,{w:"noise",env:k.FADE})).concat(drop(k,.05,220,.5)),{loud:.6}),sneeze:k=>k.mix([sing(k,0,.42,[[0,165],[1,392]],{env:[[0,.1],[1,1]]}),k.chip(.48,.5,[[0,12e3],[1,2500]],
-{w:"noise",env:k.FADE,g:1.1}),sing(k,.48,.16,[[0,659],[1,220]])]),giggle:k=>k.mix([0,1,2,3].map(i=>sing(k,i*.12,.09,[[0,330-i*14],[1,494-i*20]],{vib:[0,0]})),{loud:.8,echo:[.14,.2]}),
-thump:k=>k.mix([k.chip(0,.24,[[0,165],[1,38]],{w:k.TRI,g:1.8,env:k.DOWN}),k.chip(0,.2,[[0,5200],[1,900]],{w:"noise",env:k.FADE,g:.8}),drop(k,.16,260,.5)],{loud:1})},cues:{tuba:{0:"\
-part"},run:{2:"waves",14:"splash",26:"call",31:"waves"},roll:{2:"thump",25:"thump"},fly:{9:"whoosh",33:"whoosh"},flee:{2:"yelp",14:"splash",26:"yelp",38:"splash"},song:{11:"song",28:"\
-bubbles",53:"song"},spout:{13:"spout",28:"drip",42:"drip"},horn:{9:"horn"},bubbles:{8:"bubbles",24:"bubbles",40:"bubbles",56:"pop",68:"pop"},slap:again([9,20,31],"slap"),shower:{4:"\
-spout"},sonar:{3:"sonar"},coin:{6:"puff",18:"spout",28:"spout",40:"coin"},wave:{2:"hm"},ask:{4:"hm"},hearts:{4:"hm",20:"hm",34:"hm"},nuzzle:{6:"hm",26:"hm",40:"puff"},ruffle:{3:"gi\
-ggle",24:"giggle",42:"giggle"},squirt:{12:"puff",32:"giggle"},knock:again([6,14,22],"knock"),call:{3:"call",20:"call",38:"calf",50:"calf"},thanks:{6:"happy",22:"spout",40:"calf",52:"\
-calf"},party:{9:"splash",14:"happy",30:"splash"},dance:{1:"happy"},proud:{3:"fanfare"},heropose:{6:"fanfare",32:"waves",56:"happy"},smash:{8:"hm",28:"boom",34:"crumble",64:"hm"},tantrum:{
-1:"sad",20:"puff"},dizzy:{2:"sad"},sulk:{4:"sad"},faint:{4:"yelp",18:"thump",34:"bubbles",58:"hm"},yawn:{5:"yawn",38:"bubbles"},banana:{4:"banana",6:"hm"},sneeze:{13:"sneeze",24:"s\
-plash",32:"splash"},gulp:again([11,35],"gulp"),wake:{4:"yelp",10:"splash",17:"thump",34:"hm"},stretch:{10:"creak",28:"creak",48:"yawn"},drink:{16:"gulp",36:"gulp",61:"puff"},tummy:{
-8:"tummy"},full:{6:"hm",80:"splash"},...Object.fromEntries(["eat","eat-krill","eat-kelp","eat-fish","eat-sushi","eat-cone"].map(a=>[a,meal])),drag:{1:"yelp"},shaken:{1:"yelp"},woozy:{
-13:"bubbles"},fall:{1:"yelp"},land:{0:"thump",26:"squeak",42:"hm"},scared:{1:"yelp"},down:{1:"yelp",16:"thump"},slip:{1:"yelp",15:"thump",32:"slide",50:"hm"},diving:{5:"whoosh",13:"\
-yelp"},takeoff:{6:"whoosh"},touchdown:{10:"thump"},jump:{7:"hop",25:"splash"},grow:{6:"levelup",18:"squeak",40:"happy"},ball:{20:"knock",33:"knock",46:"knock",60:"knock",74:"knock",
-88:"knock",102:"happy"},balloon:{10:"squeak",28:"squeak",44:"squeak",60:"squeak",76:"creak",85:"yelp",100:"pop",116:"thump"},itch:{18:"thump",30:"slap",38:"slap",46:"slap",54:"slap",
-64:"happy",74:"thump"},crab:{22:"tick",36:"tick",48:"tick",60:"tick",70:"giggle",99:"tick"},load:{13:"bubbles",34:"puff"},sink:{8:"bubbles",28:"bubbles",48:"bubbles",62:"bubbles",77:"\
-bubbles"},give:{13:"puff",31:"thump"},take:{11:"gulp"},hungry:{22:"tummy",50:"twinkle",66:"tummy",87:"sad"},beg:{24:"clang",40:"hm",77:"sad"},wilt:{8:"squeak",20:"sad",60:"wind",76:"\
-squeak",93:"puff"},snore:{9:"snore",33:"puff",57:"snore",80:"puff",95:"puff"},duck:{10:"squeak",14:"shanty",32:"waves",57:"squeak",81:"giggle"},boat:{10:"waves",14:"shanty",32:"hor\
-n",73:"splash",88:"giggle"},listen:{14:"waves",34:"hm",61:"waves",87:"happy"},starry:{18:"musicbox",32:"twinkle",61:"hm",90:"twinkle"},anchored:{21:"clang",42:"splash",58:"thump"},
-rainy:{24:"spout",40:"drip",61:"song",76:"drip",90:"drip"},crew:{8:"call",28:"calf"},teach:{7:"spout",29:"puff",42:"puff",51:"puff"},dick:{12:"shanty",20:"waves",44:"creak",62:"spo\
-ut",104:"splash"},ship:{18:"creak",34:"horn",60:"shanty",64:"clang",106:"bubbles"},jonah:{11:"knock",26:"creak",48:"yelp",77:"hm",100:"pop"},petunia:{4:"wind",24:"slide",46:"wind",
-76:"yelp",93:"boom",113:"aww"},leap:{24:"spout",34:"romance",74:"splash",90:"happy"},birds:{30:"squeak",59:"squeak",87:"creak",95:"yelp",119:"thump"},rainbow:{20:"spout",40:"twinkl\
-e",44:"banana",96:"happy"},caught:{4:"yelp",20:"island",50:"hm",62:"splash",66:"giggle"},orchestra:{12:"opera",51:"horn",99:"fanfare"},containers:{15:"clang",30:"clang",49:"thump",
-50:"montage",71:"creak",116:"crumble",124:"yelp"},blocks:{8:"arcade",18:"knock",30:"knock",42:"knock",54:"knock",66:"knock",78:"knock",112:"thump",117:"levelup"},kaiju:{8:"monster",
-22:"thump",30:"thump",37:"horn",74:"laser",82:"crumble",90:"crumble",97:"boom"},fluent:{15:"hm",40:"calf",60:"calf",76:"call",112:"calf",129:"giggle"},letter:{15:"boing",31:"squeak",
-44:"squeak",58:"squeak",70:"boing",84:"boing",113:"pop",125:"thump"},crane:{14:"dojo",15:"wind",73:"yelp",80:"whoosh",84:"slap",122:"thump"},busstop:{14:"bossa",26:"drip",60:"drip",
-79:"engine",98:"creak",108:"hm"},noodle:{10:"accordion",46:"slurp",71:"slurp",98:"giggle"},dune:{2:"wind",4:"desert",13:"knock",21:"knock",29:"knock",37:"knock",45:"knock",53:"knoc\
-k",61:"knock",69:"knock",77:"knock",80:"boom",86:"crumble",104:"desert",117:"thump",124:"horn",172:"crumble"},"steal-wire":{12:"slurp",32:"slurp",52:"slurp",57:"munch",76:"munch",88:"\
-munch",102:"happy"},"steal-magic":{18:"drum",19:"magicshow",60:"pop",107:"twinkle",120:"happy"},"steal-ballet":{10:"musicbox",114:"thump",122:"giggle"},"steal-bow":{10:"waves",20:"\
-romance",53:"creak",97:"yelp",103:"splash"},"steal-chomp":{8:"arcade",10:"bubbles",30:"bubbles",54:"bubbles",68:"bubbles",74:"gulp",102:"happy"},frozen:{13:"spout",26:"ice",42:"cra\
-ckle",73:"sad",83:"crack",103:"crumble",114:"splash"},snowwhale:{12:"snow",13:"snowtune",30:"snow",50:"thump",90:"happy"},skate:{1:"waltz",2:"ice",26:"ice"},off:{1:"yawn",22:"bubbl\
-es",32:"thump",46:"hm"},getup:{5:"hm",22:"thump",26:"splash",37:"happy"},eat:{13:"gulp",26:"munch",38:"munch",50:"hm",60:"puff"},"eat-krill":{13:"gulp",26:"munch",38:"munch",50:"gu\
-lp",60:"puff"},"eat-kelp":{13:"gulp",26:"munch",38:"munch",50:"slurp",62:"puff"},"eat-fish":{13:"gulp",26:"munch",38:"munch",51:"spout",69:"clink"},"eat-sushi":{13:"gulp",26:"munch",
-38:"munch",50:"yelp",60:"puff"},"eat-cone":{13:"gulp",26:"munch",38:"munch",50:"slurp",60:"happy"},story:{30:"page",50:"page",70:"hm"},message:{12:"pop",28:"rustle",38:"page",78:"h\
-m",86:"page",95:"rustle",115:"pop"}},ends:{work:{first:{47:"tick"},last:{13:"thump"}},rush:{first:{47:"tick"},last:{13:"thump"}},scribe:{first:{32:"puff",46:"pop"},last:{22:"gulp",
-33:"puff"}},read:{first:{40:"page"}}},soft:{idle:{15:"hm"},sway:{18:"slap",42:"slap",66:"slap"},stare:{22:"hm",70:"hm"},think:{14:"bubbles"},ponder:{19:"bubbles",46:"hm"},work:{0:"\
-keys",6:"keys",12:"keys",18:"keys",24:"keys",30:"keys",36:"keys",42:"keys",48:"keys",54:"keys",77:"thump",82:"happy"},rush:{3:"keys",12:"keys",24:"keys",36:"keys",47:"keys"},scribe:{
-2:"scribble",18:"scribble",34:"scribble",58:"spout"},read:{2:"puff",16:"bubbles",34:"hm",78:"pop"},dig:{10:"clang",17:"clang",58:"clang",65:"clang",74:"hm"},sleep:{27:"snore",50:"b\
-ubbles",75:"snore"},sneak:{13:"slide"},roof:{22:"hm",70:"hm"},peek:{19:"hm",60:"hm"}}}}})(HOME,void 0,(...a)=>later(...a));exports.pack=PIXEL_MASCOTS.moby;exports.clock=fn=>{later=
-fn};
+about:"Our take on DeepSeek: a small whale. Everything you lose is probably in him",basedOn:{what:"the DeepSeek whale",owner:"DeepSeek"},inspiredBy:"Docker's whale",feet:{x:38+LEFT,
+y:GROUND+1+TOP},body:{w:42,h:30,over:8,reach:33},turn:"flip",faces:-1,anims:kit.infoOf(),draw:(id,f,o)=>SOLO[id]?SOLO[id](f):kit.frame(id,f,o),intro:kit.introOf,outro:kit.outroOf,undo:!0,
+stands:id=>ANIM[id]?.at&&38-ANIM[id].at[0],fps:id=>ANIM[id]?.fps||RATE,gaze:{speed:3.5,patience:18},peeks:.05,states:{idle:["idle","idle","sway","roof","stare"],quiet:["quiet","roo\
+f"],bedtime:["off"],peek:["peek"],over:["over"],moment:["jump","drink","spout","yawn","banana","bubbles","song","itch","crab","sneeze","shower","ball","duck"],thinking:["think","po\
+nder","sink","pace"],writing:["work","rush","scribe"],tool:["read","sonar","dig"],subagents:["sonar","song","work"],calling:["horn"],thanks:["proud"],compacting:["gulp","load"],waiting:[
+"wave","horn","slap","ask","knock"],done:["party","dance","proud"],failed:["tantrum","dizzy","faint","sulk"],asleep:["sleep","snore"],waking:["wake","stretch"],tap:["hearts","nuzzl\
+e","ruffle"],tickle:["ruffle","squirt"],hungry:["hungry","tummy","beg","wilt"],full:["full"],kick:["slap"],growing:["grow"],hello:["wave"],coin:["coin"],meet:["wave","song","nuzzle",
+"dance"],give:["give"],take:["take"],drag:["drag"],shaken:["shaken"],woozy:["woozy"],air:["fall"],land:["land"],music:["tuba"],ready:["tuba-wait"],scared:["scared"],slip:["slip"],sing:[
+"sing"],faint:["down"],revive:["getup"],shout:["horn"],stomp:["slap"],party:["dance"],leap:["diving"],hero:["heropose"],takeoff:["takeoff"],touchdown:["touchdown"]},glide:[20,36],pace:{
+id:"pace",speed:ANIM.pace.speed},moves:Object.fromEntries([["walk"],["run"],["carry"],["sneak"],["roll",{level:2}],["fly",{level:3}],["flee",{hidden:!0}],["skate",{wear:SNOWY,ice:!0}]].
+map(([k,more])=>[k,{id:k,speed:ANIM[k].speed,...more}])),lifts:{at:9},heavy:.5,fountain:"shower",cuts:{play:"steal-wire",bites:[16,36,56],at:[17,11],word:"SLURP",eats:!0,tell:"bubb\
+les"},pranks:{lullaby:4,fountain:3,setfree:3,morning:3,hatjet:3},loves:["rain"],foods:[{id:"shrimp",name:"Shrimp",eat:"eat"},{id:"krill",name:"Bowl of krill",eat:"eat-krill"},{id:"\
+kelp",name:"Kelp",eat:"eat-kelp"},{id:"fish",name:"Fish",eat:"eat-fish"},{id:"sushi",name:"Sushi",eat:"eat-sushi",rarity:"common"},{id:"cone",name:"Ice cream",eat:"eat-cone",rarity:"\
+uncommon"}].map(f=>({...f,skip:!0})),things:[{id:"shell",name:"Seashell",use:"listen",quick:!0},{id:"bottle",name:"Message in a bottle",use:"message",quick:!0,says:!0},{id:"boat",name:"\
+Toy boat",use:"boat",quick:!0},{id:"duck",name:"Rubber duck",use:"duck",quick:!0},{id:"ball",name:"Beach ball",use:"ball",quick:!0},{id:"starfish",name:"Starfish",use:"starry",quick:!0},
+{id:"anchor",name:"Anchor",use:"anchored",quick:!0},{id:"umbrella",name:"Umbrella",use:"rainy",quick:!0},{id:"clam",name:"A clam",gives:"friend"},{id:"gift",name:"Present",use:"par\
+ty",gives:"snack"},{id:"book",name:"Book",use:"story",quick:!0}],thing:id=>kit.crop(l=>kit.ITEMS[id](l,30,50)),wear:[{id:"plain",name:"Just whale"},{id:"sailor",name:"Sailor hat",rarity:"\
+common"},{id:"bow",name:"Bow on his tail",rarity:"common"},{id:"snorkel",name:"Snorkel",rarity:"common"},{id:"scarf",name:"Tail scarf",rarity:"common"},{id:"winter",name:"Bobble ha\
+t",rarity:"common",season:"winter"},{id:"tophat",name:"Top hat",rarity:"common"},{id:"monocle",name:"Monocle",rarity:"uncommon"},{id:"santa",name:"Santa hat",rarity:"uncommon",season:"\
+christmas",auto:!1},{id:"ring",name:"Life ring",rarity:"uncommon"},{id:"party",name:"Party hat",rarity:"common"},{id:"flowers",name:"Flowers on his tail",rarity:"rare"},{id:"pirate",
+name:"Pirate hat",rarity:"rare"},{id:"octopus",name:"Octopus",rarity:"rare"},{id:"viking",name:"Viking helmet",rarity:"rare"},{id:"crown",name:"King of whales",rarity:"rare"},{id:"\
+firework",name:"Night of fireworks",season:"newyear",rarity:"epic"},{id:"cupid",name:"Cupid, hit by his own arrow",season:"valentine",rarity:"epic"},{id:"meadow",name:"Meadow with \
+a bee",season:"spring",rarity:"epic"},{id:"egg",name:"Painted egg",season:"easter",rarity:"epic"},{id:"island",name:"Desert island",season:"summer",rarity:"epic"},{id:"toadstool",name:"\
+Toadstool with a snail",season:"autumn",rarity:"epic"},{id:"bones",name:"Skeleton",season:"halloween",rarity:"epic"},{id:"rocket",name:"New Year rocket",season:"newyear",rarity:"un\
+common"},{id:"balloons",name:"Three heart balloons",season:"valentine",rarity:"uncommon"},{id:"tulip",name:"Giant tulip",season:"spring",rarity:"common"},{id:"bunny",name:"Bunny ea\
+rs",season:"easter",rarity:"uncommon"},{id:"sunhat",name:"Straw hat with a cocktail umbrella",season:"summer",rarity:"uncommon"},{id:"umbrella",name:"Autumn umbrella",season:"autum\
+n",rarity:"common"},{id:"witch",name:"Witch hat",season:"halloween",rarity:"rare"},{id:"ginger",name:"Gingerbread",season:"christmas",rarity:"legendary"},{id:"postie",name:"Star po\
+stie",rarity:"legendary",reward:"shared"},{id:"giant",name:"Big green smasher",rarity:"legendary"},{id:"sub",name:"Yellow submarine",rarity:"epic"}],colours:[{id:"blue",name:"Blue"},
+{id:"orca",name:"Orca",rarity:"common"},{id:"beluga",name:"Beluga",rarity:"common"},{id:"coral",name:"Coral",rarity:"uncommon"},{id:"narwhal",name:"Narwhal",rarity:"uncommon"},{id:"\
+mint",name:"Lagoon",rarity:"rare"},{id:"abyss",name:"Deep sea",rarity:"rare"}].map(c=>({swatch:SKINS[c.id][0][1],...c})),costume:"giant",hands:{items:kit.ITEMS,rect:kit.rect,at:[1,
+-5],hook:[4,1]},mouth:[19,8],swim:{id:"walk",deep:9,say:"Finally."},watches:{notice:["wave","!"],warn:["slap","$!"],ouch:["scared"],blame:["ponder"],gotcha:["bubbles","Ohhh!"],laugh:[
+"spout"]},crowd:{angry:"scared",kaiju:"scared",petunia:"scared",probe:"scared",orchestra:"dance",rainbow:"dance",fluent:"laugh",balloon:"laugh"},shake:{from:"mouth",out:["shell","b\
+ottle","boat","duck","starfish","anchor"]},slots:LOOKS,slotNames:{neck:"Face and tail"},dress:(outfit,colour)=>({outfit,colour}),secrets:[{id:"dick",name:"Call him Ishmael",hint:"S\
+omebody has been looking for him for years"},{id:"ship",name:"So that is where it went",hint:"He has eaten something large"},{id:"jonah",name:"Somebody lives in there",hint:"There \
+is a light on"},{id:"petunia",name:"Oh no, not again",hint:"He gets to think about life, briefly"},{id:"leap",name:"Free at last",hint:"One big jump, one small friend"},{id:"birds",
+name:"Over capacity",hint:"Too many people came at once"},{id:"balloon",name:"Too much air",hint:"He holds his breath for too long"},{id:"rainbow",name:"A song you cannot get rid o\
+f",hint:"It was everywhere in 2011"},{id:"caught",name:"It was this big",hint:"He went fishing"},{id:"orchestra",name:"The deepest voice",hint:"A great evening at the opera"},{id:"\
+lonely",name:"Somebody answers",hint:"He sings every night, to nobody",play:SCENES.lonely},{id:"angry",name:"You would not like him hungry",hint:"Somebody took the last shrimp",play:SCENES.
+angry},{id:"containers",name:"It works on his back",hint:"Somebody needed a place to stack things"},{id:"blocks",name:"The long one",hint:"He is waiting for one special piece"},{id:"\
+kaiju",name:"Big in the city",hint:"People run, and one helicopter comes"},{id:"fluent",name:"Somebody speaks whale",hint:"A small fish with a big accent"},{id:"letter",name:"He us\
+ed to be a lamp",hint:"It happens right before the film"},{id:"crane",name:"One move",hint:"An old master taught him to stand on one leg. He has none"},{id:"busstop",name:"The nigh\
+t bus is late",hint:"It rains, and he is not waiting alone"},{id:"noodle",name:"One noodle for two",hint:"A dinner by candlelight, without the candle"},{id:"dune",name:"Walk withou\
+t rhythm",hint:"Something moves under the sand"},{id:"probe",name:"The call was for him",hint:"Something up there waits for an answer",play:SCENES.probe},{id:"sky",name:"The night \
+whales fly",hint:"It happens once a year, when nobody looks",play:SCENES.sky},{id:"pop",name:"Every last bubble",hint:"Do not let one of them get away",play:SCENES.pop,byHand:!0},{
+id:"wall",name:"Whale meets glass",hint:"Throw him at the side of the window, hard",on:"wall",play:SCENES.wall},{id:"space",name:"The sea above the sea",hint:"Throw him straight up\
+, out of sight",on:"space",play:SCENES.space},{id:"frozen",name:"It was colder than he thought",hint:"He needs something warm to wear",wear:SNOWY},{id:"snowwhale",name:"A whale mad\
+e of snow",hint:"Dress him for a whole day in the snow",wear:SNOWY}],copies:{"rollo:magic":"steal-magic","gus:ballet":"steal-ballet","bruno:bow":"steal-bow","rollo:chomp":"steal-ch\
+omp"},achievements:[{id:"spout-25",name:"Thar he blows",how:"See his fountain 25 times",when:{count:"anim:spout",of:25}},{id:"krill-10",name:"Only 40 million to go",how:"Give him 1\
+0 bowls of krill",when:{count:"feed:krill",of:10}},{id:"bottles-5",name:"Pen pals",how:"Give him 5 bottles",when:{count:"item:bottle",of:5}},{id:"clams-5",name:"A whole pod",how:"O\
+pen 5 clams",when:{count:"item:clam",of:5}},{id:"hats",name:"A hat for every wave",how:"Try on every hat",when:{each:LOOKS.head.filter(c=>!["rocket","tulip","bunny","sunhat","umbre\
+lla","witch"].includes(c)).map(c=>"wear:"+c)}},{id:"bath",name:"Bath time",how:"Give him the duck, the boat and the ball",when:{each:["item:duck","item:boat","item:ball"]}},{id:"th\
+rown",name:"Not a flying fish",how:"Throw him into the glass and into space",when:{secretsOf:["wall","space"]}},{id:"inside",name:"What is in there?",how:"Find out what he has swal\
+lowed",when:{secretsOf:["ship","jonah"]}},{id:"kinds",name:"Seven seas",how:"Try on all of his colours",when:{each:["blue","orca","beluga","coral","narwhal","mint","abyss"].map(c=>"\
+colour:"+c)}}],sayings:["It says: send shrimp.","I ate it. By accident.","It is your own message. You wrote it on Tuesday.","Dear whale, please give the boat back.","It is empty. T\
+hat is also an answer.","I looked into it, deeply. It is deep."],little:{names:KIDS,w:32,h:22,feet:{x:16,y:21},gap:22,scale:1,speed:20,fps:RATE,total:(i,state)=>state==="happy"?24:
+48,draw:(i,state,f,{dir,like}={})=>({...kit.as(like,()=>kit.picture(32,22,l=>{let air=state==="jumping",glad=state==="happy"||state==="done";kit.baby(l,1,0,f,{kind:i%5,walk:state===
+"walking"||air,open:glad&&f%12<7,up:state==="happy"?Math.round(2*Math.abs(Math.sin(f/3))):0,jet:glad?kit.clamp(Math.sin(f/24*Math.PI)*1.6):0}),state==="working"&&kit.task(l,i,-9,0,
+f)})),flip:dir>0})}}),PIXEL_MASCOTS.moby.acts=[{id:"spout",name:"There he blows",play:"spout"},{id:"dive",name:"Belly flop",play:async s=>{let p=s.pet,on=s.ground,y=p.y,x=p.x,high=Math.
+min(80*s.u,y-p.high-8);s.show(x,y),s.set("fall"),await s.carry(480,t=>{p.y=y-high*(1-(1-t)**2)}),await s.carry(280,t=>{p.y=y-high*(1-t*t)}),s.land(on,x),s.quake(.8),s.burst(x,y-3*s.
+u,["#c9ecff","#8fd0f5","#ffffff"],26,90,s.u*2),await s.play("land")}},{id:"dance",name:"Dance",play:"dance"},{id:"song",name:"Sing something",play:async s=>{await s.prank("lullaby")||
+await s.play("song")}}];{let again=(l,what)=>Object.fromEntries(l.map(f=>[f,what])),sing=(k,at,d,f,{env=[[0,.1],[.25,1],[.7,.85],[1,0]],vib=[4,.12],sung}={})=>{let up=sung?1:1.3,line=Array.
+isArray(f)?f.map(([t,x])=>[t,x*up]):f*up,mid=Array.isArray(f)?line[line.length>>1][1]:line,oo=k.throat(mid,[[380,170,1],[820,160,.25]],.7),ah=k.throat(mid,[[620,200,1],[1080,220,.6]],
+.6);return[k.chip(at,d,line,{w:oo,vib,env}),k.chip(at,d,line,{w:ah,vib,env:[[0,0],[.35,.1],[.65,.9],[1,0]],g:.7})]},drop=(k,at,f,g=1)=>k.chip(at,.07,[[0,f],[1,f*2.3]],{w:k.TRI,env:k.
+DOWN,g}),FAR=[.24,.18],meal={13:"gulp",26:"munch",38:"munch"};PIXEL_MASCOTS.moby.sounds={hello:"song",little:"calf",tone:45,sing:(k,n,d)=>sing(k,0,d,k.note(n),{vib:[5,.15],env:k.sung(
+d),sung:!0}),make:{calf:k=>k.mix([sing(k,0,.14,[[0,587],[1,880]],{vib:[0,0]}),sing(k,.16,.2,[[0,784],[1,659]],{vib:[0,0]})],{loud:.55,echo:[.12,.2]}),song:k=>k.mix([sing(k,0,.7,[[0,
+147],[.55,196],[1,330]]),sing(k,.62,1,[[0,330],[.2,370],[.7,220],[1,147]])],{echo:FAR}),call:k=>k.mix([sing(k,0,.45,[[0,196],[1,392]]),sing(k,.5,.35,[[0,294],[1,440]])],{echo:FAR}),
+happy:k=>k.mix([sing(k,0,.15,[[0,294],[1,392]]),sing(k,.17,.15,[[0,330],[1,494]]),sing(k,.34,.34,[[0,392],[.6,659],[1,587]])],{loud:.55,echo:[.16,.3]}),hm:k=>k.mix(sing(k,0,.4,[[0,
+196],[.5,247],[1,220]]),{loud:.7,echo:[.18,.3]}),sad:k=>k.mix(sing(k,0,.8,[[0,294],[.3,277],[1,139]],{vib:[6,.5]}),{loud:.8,echo:FAR}),yawn:k=>k.mix(sing(k,0,1.1,[[0,123],[.4,247],
+[1,87]]),{loud:.75,echo:[.2,.25]}),yelp:k=>k.mix(sing(k,0,.22,[[0,330],[.5,784],[1,494]],{vib:[0,0]}),{loud:.5,echo:[.15,.25]}),horn:k=>{let toot=[[0,.35],[.06,1],[.85,.9],[1,0]];return k.
+mix([[98,.5],[196,1],[247,.85],[294,.85]].map(([f,g])=>k.chip(0,1.3,[[0,f*.86],[.07,f],[.88,f],[1,f*.84]],{w:k.throat(f,[[430,230,1],[880,320,.75]],.35),vib:[5,.12],env:toot,g})),{
+echo:[.2,.2]})},spout:k=>k.mix([k.chip(0,.14,[[0,900],[1,6e3]],{w:"noise",env:[[0,.3],[1,1]]}),k.chip(.14,.85,[[0,7500],[.5,1e4],[1,3500]],{w:"noise",g:.8,env:[[0,1],[.6,.7],[1,0]]}),
+[0,1,2,3,4].map(i=>drop(k,.34+i*.13,480+160*(i*3%4),.45))],{loud:.65}),puff:k=>k.mix([k.chip(0,.3,[[0,3e3],[.2,9e3],[1,3e3]],{w:"noise",env:k.FADE}),drop(k,.16,620,.4)],{loud:.6}),
+bubbles:k=>k.mix([0,.1,.23,.31,.47].map((t,i)=>drop(k,t,300+140*(i*3%4),1-i*.1)),{loud:.5,echo:[.17,.3]}),slap:k=>k.mix([k.chip(0,.05,11e3,{w:"noise",g:1.3}),k.chip(0,.16,[[0,210],
+[1,60]],{w:k.TRI,g:1.5,env:k.DOWN}),k.chip(.04,.22,[[0,6e3],[1,1800]],{w:"noise",g:.6,env:k.FADE})],{loud:.9}),sonar:k=>k.mix(k.chip(0,.4,1175,{w:k.TRI,env:k.FADE}),{loud:.5,echo:[
+.42,.35]}),munch:k=>k.mix([0,.12].map((t,i)=>k.chip(t,.07,1300-i*300,{w:"noise",env:k.FADE})).concat(drop(k,.05,220,.5)),{loud:.6}),sneeze:k=>k.mix([sing(k,0,.42,[[0,165],[1,392]],
+{env:[[0,.1],[1,1]]}),k.chip(.48,.5,[[0,12e3],[1,2500]],{w:"noise",env:k.FADE,g:1.1}),sing(k,.48,.16,[[0,659],[1,220]])]),giggle:k=>k.mix([0,1,2,3].map(i=>sing(k,i*.12,.09,[[0,330-
+i*14],[1,494-i*20]],{vib:[0,0]})),{loud:.8,echo:[.14,.2]}),thump:k=>k.mix([k.chip(0,.24,[[0,165],[1,38]],{w:k.TRI,g:1.8,env:k.DOWN}),k.chip(0,.2,[[0,5200],[1,900]],{w:"noise",env:k.
+FADE,g:.8}),drop(k,.16,260,.5)],{loud:1})},cues:{tuba:{0:"part"},run:{2:"waves",14:"splash",26:"call",31:"waves"},roll:{2:"thump",25:"thump"},fly:{9:"whoosh",33:"whoosh"},flee:{2:"\
+yelp",14:"splash",26:"yelp",38:"splash"},song:{11:"song",28:"bubbles",53:"song"},spout:{13:"spout",28:"drip",42:"drip"},horn:{9:"horn"},bubbles:{8:"bubbles",24:"bubbles",40:"bubble\
+s",56:"pop",68:"pop"},slap:again([9,20,31],"slap"),shower:{4:"spout"},sonar:{3:"sonar"},coin:{6:"puff",18:"spout",28:"spout",40:"coin"},wave:{2:"hm"},ask:{4:"hm"},hearts:{4:"hm",20:"\
+hm",34:"hm"},nuzzle:{6:"hm",26:"hm",40:"puff"},ruffle:{3:"giggle",24:"giggle",42:"giggle"},squirt:{12:"puff",32:"giggle"},knock:again([6,14,22],"knock"),call:{3:"call",20:"call",38:"\
+calf",50:"calf"},thanks:{6:"happy",22:"spout",40:"calf",52:"calf"},party:{9:"splash",14:"happy",30:"splash"},dance:{1:"happy"},proud:{3:"fanfare"},heropose:{6:"fanfare",32:"waves",
+56:"happy"},smash:{8:"hm",28:"boom",34:"crumble",64:"hm"},tantrum:{1:"sad",20:"puff"},dizzy:{2:"sad"},sulk:{4:"sad"},faint:{4:"yelp",18:"thump",34:"bubbles",58:"hm"},yawn:{5:"yawn",
+38:"bubbles"},banana:{4:"banana",6:"hm"},sneeze:{13:"sneeze",24:"splash",32:"splash"},gulp:again([11,35],"gulp"),wake:{4:"yelp",10:"splash",17:"thump",34:"hm"},stretch:{10:"creak",
+28:"creak",48:"yawn"},drink:{16:"gulp",36:"gulp",61:"puff"},tummy:{8:"tummy"},full:{6:"hm",80:"splash"},...Object.fromEntries(["eat","eat-krill","eat-kelp","eat-fish","eat-sushi","\
+eat-cone"].map(a=>[a,meal])),drag:{1:"yelp"},shaken:{1:"yelp"},woozy:{13:"bubbles"},fall:{1:"yelp"},land:{0:"thump",26:"squeak",42:"hm"},scared:{1:"yelp"},down:{1:"yelp",16:"thump"},
+slip:{1:"yelp",15:"thump",32:"slide",50:"hm"},diving:{5:"whoosh",13:"yelp"},takeoff:{6:"whoosh"},touchdown:{10:"thump"},jump:{7:"hop",25:"splash"},grow:{6:"levelup",18:"squeak",40:"\
+happy"},ball:{20:"knock",33:"knock",46:"knock",60:"knock",74:"knock",88:"knock",102:"happy"},balloon:{10:"squeak",28:"squeak",44:"squeak",60:"squeak",76:"creak",85:"yelp",100:"pop",
+116:"thump"},itch:{18:"thump",30:"slap",38:"slap",46:"slap",54:"slap",64:"happy",74:"thump"},crab:{22:"tick",36:"tick",48:"tick",60:"tick",70:"giggle",99:"tick"},load:{13:"bubbles",
+34:"puff"},sink:{8:"bubbles",28:"bubbles",48:"bubbles",62:"bubbles",77:"bubbles"},give:{13:"puff",31:"thump"},take:{11:"gulp"},hungry:{22:"tummy",50:"twinkle",66:"tummy",87:"sad"},
+beg:{24:"clang",40:"hm",77:"sad"},wilt:{8:"squeak",20:"sad",60:"wind",76:"squeak",93:"puff"},snore:{9:"snore",33:"puff",57:"snore",80:"puff",95:"puff"},duck:{10:"squeak",14:"shanty",
+32:"waves",57:"squeak",81:"giggle"},boat:{10:"waves",14:"shanty",32:"horn",73:"splash",88:"giggle"},listen:{14:"waves",34:"hm",61:"waves",87:"happy"},starry:{18:"musicbox",32:"twin\
+kle",61:"hm",90:"twinkle"},anchored:{21:"clang",42:"splash",58:"thump"},rainy:{24:"spout",40:"drip",61:"song",76:"drip",90:"drip"},crew:{8:"call",28:"calf"},teach:{7:"spout",29:"pu\
+ff",42:"puff",51:"puff"},dick:{12:"shanty",20:"waves",44:"creak",62:"spout",104:"splash"},ship:{18:"creak",34:"horn",60:"shanty",64:"clang",106:"bubbles"},jonah:{11:"knock",26:"cre\
+ak",48:"yelp",77:"hm",100:"pop"},petunia:{4:"wind",24:"slide",46:"wind",76:"yelp",93:"boom",113:"aww"},leap:{24:"spout",34:"romance",74:"splash",90:"happy"},birds:{30:"squeak",59:"\
+squeak",87:"creak",95:"yelp",119:"thump"},rainbow:{20:"spout",40:"twinkle",44:"banana",96:"happy"},caught:{4:"yelp",20:"island",50:"hm",62:"splash",66:"giggle"},orchestra:{12:"oper\
+a",51:"horn",99:"fanfare"},containers:{15:"clang",30:"clang",49:"thump",50:"montage",71:"creak",116:"crumble",124:"yelp"},blocks:{8:"arcade",18:"knock",30:"knock",42:"knock",54:"kn\
+ock",66:"knock",78:"knock",112:"thump",117:"levelup"},kaiju:{8:"monster",22:"thump",30:"thump",37:"horn",74:"laser",82:"crumble",90:"crumble",97:"boom"},fluent:{15:"hm",40:"calf",60:"\
+calf",76:"call",112:"calf",129:"giggle"},letter:{15:"boing",31:"squeak",44:"squeak",58:"squeak",70:"boing",84:"boing",113:"pop",125:"thump"},crane:{14:"dojo",15:"wind",73:"yelp",80:"\
+whoosh",84:"slap",122:"thump"},busstop:{14:"bossa",26:"drip",60:"drip",79:"engine",98:"creak",108:"hm"},noodle:{10:"accordion",46:"slurp",71:"slurp",98:"giggle"},dune:{2:"wind",4:"\
+desert",13:"knock",21:"knock",29:"knock",37:"knock",45:"knock",53:"knock",61:"knock",69:"knock",77:"knock",80:"boom",86:"crumble",104:"desert",117:"thump",124:"horn",172:"crumble"},
+"steal-wire":{12:"slurp",32:"slurp",52:"slurp",57:"munch",76:"munch",88:"munch",102:"happy"},"steal-magic":{18:"drum",19:"magicshow",60:"pop",107:"twinkle",120:"happy"},"steal-ball\
+et":{10:"musicbox",114:"thump",122:"giggle"},"steal-bow":{10:"waves",20:"romance",53:"creak",97:"yelp",103:"splash"},"steal-chomp":{8:"arcade",10:"bubbles",30:"bubbles",54:"bubbles",
+68:"bubbles",74:"gulp",102:"happy"},frozen:{13:"spout",26:"ice",42:"crackle",73:"sad",83:"crack",103:"crumble",114:"splash"},snowwhale:{12:"snow",13:"snowtune",30:"snow",50:"thump",
+90:"happy"},skate:{1:"waltz",2:"ice",26:"ice"},off:{1:"yawn",22:"bubbles",32:"thump",46:"hm"},getup:{5:"hm",22:"thump",26:"splash",37:"happy"},eat:{13:"gulp",26:"munch",38:"munch",
+50:"hm",60:"puff"},"eat-krill":{13:"gulp",26:"munch",38:"munch",50:"gulp",60:"puff"},"eat-kelp":{13:"gulp",26:"munch",38:"munch",50:"slurp",62:"puff"},"eat-fish":{13:"gulp",26:"mun\
+ch",38:"munch",51:"spout",69:"clink"},"eat-sushi":{13:"gulp",26:"munch",38:"munch",50:"yelp",60:"puff"},"eat-cone":{13:"gulp",26:"munch",38:"munch",50:"slurp",60:"happy"},story:{30:"\
+page",50:"page",70:"hm"},message:{12:"pop",28:"rustle",38:"page",78:"hm",86:"page",95:"rustle",115:"pop"}},ends:{work:{first:{47:"tick"},last:{13:"thump"}},rush:{first:{47:"tick"},
+last:{13:"thump"}},scribe:{first:{32:"puff",46:"pop"},last:{22:"gulp",33:"puff"}},read:{first:{40:"page"}}},soft:{idle:{15:"hm"},sway:{18:"slap",42:"slap",66:"slap"},stare:{22:"hm",
+70:"hm"},think:{14:"bubbles"},ponder:{19:"bubbles",46:"hm"},work:{0:"keys",6:"keys",12:"keys",18:"keys",24:"keys",30:"keys",36:"keys",42:"keys",48:"keys",54:"keys",77:"thump",82:"h\
+appy"},rush:{3:"keys",12:"keys",24:"keys",36:"keys",47:"keys"},scribe:{2:"scribble",18:"scribble",34:"scribble",58:"spout"},read:{2:"puff",16:"bubbles",34:"hm",78:"pop"},dig:{10:"c\
+lang",17:"clang",58:"clang",65:"clang",74:"hm"},sleep:{27:"snore",50:"bubbles",75:"snore"},sneak:{13:"slide"},roof:{22:"hm",70:"hm"},peek:{19:"hm",60:"hm"}}}}})(HOME,void 0,(...a)=>later(
+...a));exports.pack=PIXEL_MASCOTS.moby;exports.clock=fn=>{later=fn};

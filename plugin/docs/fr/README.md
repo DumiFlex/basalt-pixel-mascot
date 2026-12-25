@@ -27,16 +27,16 @@ Il te faut DSH 0.2.2 ou plus récent. Les mises à jour apparaissent sur la page
 
 ## Qui emménage
 
-|                                                                                        |                                                                  |                                                                   |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Salty**](https://dumiflex.github.io/pixel-mascots/)           | un petit rocher avec un grand chapeau                             |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | un caméléon qui se pend aussi à la barre de titre                 |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | un capybara, et l'oiseau qui fait tout le travail                 |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | une oie qui prend des choses qui ne sont pas à elle               |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | une petite baleine qui a avalé presque tout ce que tu as perdu    |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | notre version de Claude : un petit bloc d'argile                  |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | notre version de ChatGPT : un nuage avec un visage sur un écran   |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | notre version d'OpenCode : une petite maison, et il y a quelqu'un |
+|                                                                                        |                                                                  |                                                                                            |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Salty**](https://dumiflex.github.io/pixel-mascots/)           | un petit rocher avec un grand chapeau                                                      |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | un caméléon qui se pend aussi à la barre de titre                                          |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | un capybara, et l'oiseau qui fait tout le travail                                          |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | une oie qui prend des choses qui ne sont pas à elle                                        |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | notre version de DeepSeek : une petite baleine qui a avalé presque tout ce que tu as perdu |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | notre version de Claude : un petit bloc d'argile                                           |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | notre version de ChatGPT : un nuage avec un visage sur un écran                            |
+| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | notre version d'OpenCode : une petite maison, et il y a quelqu'un                          |
 
 Tu choisis la première. Les autres suivent quand elle gagne des niveaux, ou toutes d'un coup avec un réglage.
 

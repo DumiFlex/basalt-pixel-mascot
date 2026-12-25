@@ -6,7 +6,7 @@ De petites mascottes en pixels qui vivent dans ta fenêtre. Elles se tiennent su
 - **Rollo**, un caméléon qui peut aussi se pendre à la barre de titre
 - **Bruno**, un capybara avec sur la tête un oiseau qui fait tout le travail
 - **Gus**, une oie qui prend des choses qui ne sont pas à elle
-- **Moby**, une petite baleine qui a avalé presque tout ce que tu as perdu
+- **Moby**, notre version de DeepSeek : une petite baleine qui a avalé presque tout ce que tu as perdu
 - **Brick**, notre version de Claude : un petit bloc d'argile, solide dans tous les sens du terme
 - **Nimbo**, notre version de ChatGPT : un nuage avec un visage sur un écran, et la météo de son humeur
 - **Nook**, notre version d'OpenCode : une petite maison sur deux jambes, et celui qui y habite

@@ -62,7 +62,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 
 ## Moby
 
-DeepSeek のクジラをもとにした小さなクジラです。なくしたものは、たぶん全部この中にあります。
+私たちが考えた DeepSeek、小さなクジラです。なくしたものは、たぶん全部この中にあります。
 
 <p><img src="../../mascots/moby/gifs/spout.gif" width="205" alt="潮を吹く"> <img src="../../mascots/moby/gifs/sonar.gif" width="286" alt="ソナーで探しもの"> <img src="../../mascots/moby/gifs/crew.gif" width="289" alt="群れといっしょに"></p>
 

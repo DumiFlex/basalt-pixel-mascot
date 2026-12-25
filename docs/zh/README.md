@@ -62,7 +62,7 @@
 
 ## Moby
 
-一只小鲸鱼，原型是 DeepSeek 的鲸鱼。你弄丢的东西大概都在他肚子里。
+我们版本的 DeepSeek：一只小鲸鱼。你弄丢的东西大概都在他肚子里。
 
 <p><img src="../../mascots/moby/gifs/spout.gif" width="205" alt="喷水"> <img src="../../mascots/moby/gifs/sonar.gif" width="286" alt="用声呐找东西"> <img src="../../mascots/moby/gifs/crew.gif" width="289" alt="和他的鲸群"></p>
 

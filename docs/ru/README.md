@@ -62,7 +62,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 ## Moby
 
-Маленький кит, похожий на кита DeepSeek. Всё, что ты теряешь, скорее всего, внутри него.
+Наша версия DeepSeek: маленький кит. Всё, что ты теряешь, скорее всего, внутри него.
 
 <p><img src="../../mascots/moby/gifs/spout.gif" width="205" alt="Пускает фонтан"> <img src="../../mascots/moby/gifs/sonar.gif" width="286" alt="Ищет что-то сонаром"> <img src="../../mascots/moby/gifs/crew.gif" width="289" alt="Со своей стаей"></p>
 

@@ -62,7 +62,7 @@ There are 133 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/g
 
 ## Moby
 
-A small whale, based on the DeepSeek whale. Everything you lose is probably in him.
+Our take on DeepSeek: a small whale. Everything you lose is probably in him.
 
 <p><img src="mascots/moby/gifs/spout.gif" width="205" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="286" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="289" alt="With his pod"></p>
 

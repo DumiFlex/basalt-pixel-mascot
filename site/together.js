@@ -218,7 +218,7 @@ const WHO = {
     rollo: ['rollo.html', 'A chameleon with a long tongue. Turns invisible when somebody is after him.'],
     bruno: ['bruno.html', 'A capybara, and the bird that lives on him. Nothing upsets either of them.'],
     gus: ['gus.html', 'A goose. Most of the trouble below is his.'],
-    moby: ['moby.html', 'A small whale who has swallowed most of what you lost. He sings.'],
+    moby: ['moby.html', 'Our take on DeepSeek: a small whale who has swallowed most of what you lost. He sings.'],
     brick: ['brick.html', 'Our take on Claude: a block of clay. He was here first.'],
     nimbo: ['nimbo.html', 'Our take on ChatGPT: a cloud with a face on a screen. He was here first, too.'],
     nook: ['nook.html', 'Our take on OpenCode: a small house, and somebody is home. The others keep dropping in.'],

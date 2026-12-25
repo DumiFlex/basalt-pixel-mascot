@@ -6,7 +6,7 @@ Kleine Pixel-Maskottchen, die in deinem Fenster leben. Sie stehen auf dem Nachri
 - **Rollo**, ein Chamäleon, das auch an der Titelleiste hängen kann
 - **Bruno**, ein Capybara mit einem Vogel auf dem Kopf, der die ganze Arbeit macht
 - **Gus**, eine Gans, die Dinge nimmt, die ihr nicht gehören
-- **Moby**, ein kleiner Wal, der das meiste verschluckt hat, was du verloren hast
+- **Moby**, unsere Version von DeepSeek: ein kleiner Wal, der das meiste verschluckt hat, was du verloren hast
 - **Brick**, unsere Version von Claude: ein kleiner Block aus Ton, in jeder Hinsicht solide
 - **Nimbo**, unsere Version von ChatGPT: eine Wolke mit einem Gesicht auf einem Bildschirm und dem Wetter zur Laune
 - **Nook**, unsere Version von OpenCode: ein kleines Haus auf zwei Beinen und der Kerl, der darin wohnt

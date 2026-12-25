@@ -6,7 +6,7 @@ Little pixel mascots that live in your window. They stand on the message box, sh
 - **Rollo**, a chameleon who can also hang from the title bar
 - **Bruno**, a capybara with a bird on his head that does all the work
 - **Gus**, a goose who takes things that are not his
-- **Moby**, a small whale who has swallowed most of what you lost
+- **Moby**, our take on DeepSeek: a small whale who has swallowed most of what you lost
 - **Brick**, our take on Claude: a small block of clay, solid in every sense
 - **Nimbo**, our take on ChatGPT: a cloud with a face on a screen, and weather to match his mood
 - **Nook**, our take on OpenCode: a small house on two legs, and the fellow who lives in it
