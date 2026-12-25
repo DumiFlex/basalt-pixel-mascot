@@ -38,6 +38,7 @@ export const TILES = {
   moby: ['#23749a', '#4aa3c8', '#17506d'],
   brick: ['#8a6a4a', '#b8946c', '#5f4630'],
   nimbo: ['#3f4a8a', '#6b78c0', '#2a3262'],
+  nook: ['#5c5a63', '#8a8792', '#403e47'],
 };
 export const GOLD = ['#ffd34d', '#ffe48a', '#d99526'];
 /* runs of one colour, from the top left, row by row: '12.3k' is twelve empty pixels and three dark ones; '*' is a golden frame */
@@ -199,6 +200,23 @@ export const ICONS = {
       '27.16k7.k4b9W3bk6.k4b5W2j2W4bk5.k4b5W2j2W5bk4.k4b5W2j2W3b3Bk3.k4b5W2j2W3b3Bk3.k4b5W2j2W3b3Bk3.k4b9W3b3Bk3.k16b3Bk3.k16b3Bk3.k16b3Bk3.k3b13w3Bk3.k3b13w3Bk3.k3b13w3Bk3.k3b2w9h2w3Bk3.k3b13w3Bk3.k3b13w3Bk3.k3b2w7h4w3Bk3.k3b13w3Bk3.k3b13w3Bk3.k3b13w3Bk4.19k',
     skies:
       '54.3k19.2k3y2k16.ky3c3yk14.ky5c3yk13.k7c2yk12.ky7c3y3k9.ky7cy2k3W2k7.k2y5cykW3w3Wk7.k2y3c2kW5w3Wk6.k4yk4W3w4Wk7.k2yk13Wk7.2k15Wk7.k16Wk6.k16Wk7.k14hk9.k13hk10.5k2y6k12.a2.3y2.a15.a2.4y.a14.a2.4y.a20.y22.y',
+  },
+  nook: {
+    'pies-10':
+      '61.w17.w5.w.w16.w3.w3.w15.w7.w17.4k16.4k4t4k11.kt4c2Rc4tk9.k2c2R2c2R2c2R2tk7.k3t2R2c2Rct2R3tk6.k3t2R6t2R3tk5.2k16t2k4.kW2k12t2kWk5.k2h3k6t3k2hk6.k5h6k5hk7.k14hk8.k14hk9.k12hk10.k12hk11.12k',
+    'rings-25':
+      '29.13k10.k2t9m2Mk9.k2t9m2Mk9.k2ty7my2Mk9.k2t9m2Mk9.k2t9m2Mk9.k2t3m4k2m2Mk9.k2t2mk4ykm2Mk7.w.k2tmk6yk2Mk.w5.w.k2tk6yYykMk.w5.w.k2tk3yqr2yYkMk.w5.w.k2tk2y4ryYkMk.w5.w.k2tk3y2ry2YkMk.w5.w.k2tk5y3YkMk.w7.k2tmky5Yk2Mk9.k2t2mky3Ykm2Mk9.k2t3m4k2m2Mk9.k2t9m2Mk9.k2ty7my2Mk9.k2t9m2Mk9.k2t9m2Mk10.13k',
+    'mats-5':
+      '103.4k2.4k13.k4o2k4ok12.k4o2k4ok12.k4r2k4rk12.k4r2k4rk10.3k4r2k4r3k7.k2tk4r2k4rk2tk6.k2mk4r2k4rk2mk5.k3mk5rk5rk2mk4.k3mk5rk6rkmk4.k2mqk5wk5wrkmk3.k3mqtk4r2k4rk3mk2.k2m2q2t4k2t4k2q2mk2.k2m16q2mk2.m20Mm2.22m2.22k',
+    'garden-5':
+      '36.k21.2ky2k18.k5yk17.k2yw2yk13.3k.k2yw2y4k9.k3q2k5yk3bk7.k2qw2q2k3yk2bw2bk6.k2qw2qk.kN2k2bw2bk7.k3qk2.kNk.k3bk9.kNk3.kNk2.kNk10.kNk3.kNk2.kNk10.kNk3.kNk2.kNk10.kNk3.kNk2.kNk8.3kN5kN4kN3k5.k3ok5ok4ok3ok4.k18ok4.k18Ok4.k18Ok4.k18Ok4.k18Rk5.18k',
+    hats: '32.8k15.k8jk14.k8jk14.k8jk14.k8jk14.k8rk13.2k8r2k11.k12jk10.k12jk11.12k13.2k7h2k11.2k11hk9.k14h2k5.2k17Hk3.k2H16w2Hk3.2k6w4k6w2k5.k6w4k6wk6.k6w4k6wk6.k6w4k6wk6.k6W4k6Wk7.16k',
+    thrown:
+      '103.11k8.5k8w3hk6.k4ak8w3hk7.5k3w4kw3hk6.6k3w4kw3hk6.5ak3wk2hkw3hk6.6k3wk2hkw3hk7.5k3w4kw3hk6.k4ak3w4kw3hk7.5k3w4kw3hk12.k2H4k2H2k13.k2Hk2.k2Hk14.k2Hk2.k2Hk15.2k4.2k12.16k7.k16nk6.k16Nk6.k16Nk7.16k',
+    shell:
+      '74.20k3.k20hk2.k2hrhyhn13hk2.k20hk2.k20jk2.k20jk2.k3jl16jk2.k4jl8j4w3jk2.k5jl7j4w3jk2.k4jl8jw2kw3jk2.k3jl9jw2kw3jk2.k7j5ljw2kw3jk2.k13jw2kw3jk2.k13jw2kw3jk2.k20jk2.k20jk2.k20jk3.20k',
+    painted:
+      '41.kmtk19.kmtk19.kmtk19.kmtk19.kmtk10.10kmt2k9.k10y2k2yk8.k2W5qW3v3Wk8.k2W5qW3v3Wk9.19k5.k3W7h2Hk5ok4.k3W7h2Hk5ok4.k3W7h2Hk5ok4.k3W7h2Hk5nk4.k3W7h2Hk5nk4.k3W7h2Hk5nk4.k3W7h2Hk5bk4.k3W7h2Hk5bk4.k3W7h2Hk5bk4.k3W7h2H6k6.12k',
   },
   unknown: {
     unknown: '129.6k17.k6wk15.k8wk14.k3w2k3wk15.3k.k3wk18.k3wk18.k3wk19.k2wk21.2k21.k2wk20.k2wk21.2k',

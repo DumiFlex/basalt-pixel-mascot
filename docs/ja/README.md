@@ -13,7 +13,7 @@
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
 </p>
 
-**[Cobble](https://dumiflex.github.io/pixel-mascots/)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** を実際に見るか、**[全員をまとめて](https://dumiflex.github.io/pixel-mascots/together.html)** 見てみましょう。クリックする、投げる、メッセージを送る、持ってきたものをクリックする、または放っておいて眺めるだけでも楽しめます。
+**[Cobble](https://dumiflex.github.io/pixel-mascots/)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**、**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** を実際に見るか、**[全員をまとめて](https://dumiflex.github.io/pixel-mascots/together.html)** 見てみましょう。クリックする、投げる、メッセージを送る、持ってきたものをクリックする、または放っておいて眺めるだけでも楽しめます。
 
 ## どこで暮らすか
 
@@ -84,6 +84,14 @@ DeepSeek のクジラをもとにした小さなクジラです。なくした�
 
 アニメーションは 139 種類あり、どれも [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs) に GIF があります。
 
+## Nook
+
+私たちが考えた OpenCode です。2本足の小さな家で、中に誰かいます。必要なものは家の中から取ってきます。
+
+<p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="ブラインドを下ろしてのぞき見"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="森の親戚のようにニワトリの足で"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="小さな家たちと"></p>
+
+アニメーションは 138 種類あり、どれも [`mascots/nook/gifs/`](../../mascots/nook/gifs) に GIF があります。
+
 ## 自分のマスコット
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="スターターファイルのキノコ、Morel の上で跳ねる Gus"></p>
@@ -96,7 +104,7 @@ DeepSeek のクジラをもとにした小さなクジラです。なくした�
 
 ステッカーもあります。128 x 128 ピクセルで、1体につき22枚。各ページから1枚ずつ、または zip でまとめて入手できます。
 
-<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="杖を持ち、だれも通さない Cobble"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="石の頭になった Cobble"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="驚く Rollo"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="虹色で笑う Rollo"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="考える Bruno"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="頭にゆずをのせた Bruno"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="ナイフを持つ Gus"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="ガーと鳴く Gus"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="泣く Moby"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="炎に囲まれ、マグカップを持つ Moby"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="はさみをカチカチさせる Brick"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="れんがの壁の前の Brick"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="雨を降らせる Nimbo"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="画面がクラッシュした Nimbo"></p>
+<p><img src="../../mascots/cobble/emojis/cobble_nope.png" width="64" alt="杖を持ち、だれも通さない Cobble"> <img src="../../mascots/cobble/emojis/cobble_moai.png" width="64" alt="石の頭になった Cobble"> <img src="../../mascots/rollo/emojis/rollo_pog.png" width="64" alt="驚く Rollo"> <img src="../../mascots/rollo/emojis/rollo_vibe.png" width="64" alt="虹色で笑う Rollo"> <img src="../../mascots/bruno/emojis/bruno_think.png" width="64" alt="考える Bruno"> <img src="../../mascots/bruno/emojis/bruno_yuzu.png" width="64" alt="頭にゆずをのせた Bruno"> <img src="../../mascots/gus/emojis/gus_knife.png" width="64" alt="ナイフを持つ Gus"> <img src="../../mascots/gus/emojis/gus_honk.png" width="64" alt="ガーと鳴く Gus"> <img src="../../mascots/moby/emojis/moby_cry.png" width="64" alt="泣く Moby"> <img src="../../mascots/moby/emojis/moby_fine.png" width="64" alt="炎に囲まれ、マグカップを持つ Moby"> <img src="../../mascots/brick/emojis/brick_snap.png" width="64" alt="はさみをカチカチさせる Brick"> <img src="../../mascots/brick/emojis/brick_wall.png" width="64" alt="れんがの壁の前の Brick"> <img src="../../mascots/nimbo/emojis/nimbo_rain.png" width="64" alt="雨を降らせる Nimbo"> <img src="../../mascots/nimbo/emojis/nimbo_crash.png" width="64" alt="画面がクラッシュした Nimbo"> <img src="../../mascots/nook/emojis/nook_home.png" width="64" alt="ブラインドを下ろした Nook"> <img src="../../mascots/nook/emojis/nook_move.png" width="64" alt="スーツケースを持って走る Nook"></p>
 
 ## ページで使う
 
@@ -123,19 +131,19 @@ DeepSeek のクジラをもとにした小さなクジラです。なくした�
 
 ## フォルダー
 
-| フォルダー                    | 中身                                                                                                                                                        |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`mascots/`](../../mascots)   | マスコットごとに1フォルダー。`art.js`（絵）、`pack.js`（プレーヤーに必要な情報）、`secrets.js`、`gifs/`、`emojis/`。[追加のしかた](../../mascots/README.md) |
-| [`player/`](../../player)     | ページの上で生き生きさせる部分。移動、反応、レベル、保存。ライブラリなし                                                                                    |
-| [`plugin/`](../../plugin)     | DeepSeek Harness のプラグイン                                                                                                                               |
-| [`opencode/`](../../opencode) | OpenCode のプラグイン。デスクトップアプリとターミナル用                                                                                                     |
-| [`desktop/`](../../desktop)   | Windows デスクトップ用のアプリ                                                                                                                              |
-| [`docs/`](..)                 | 暮らす場所ごとの [ガイド](guides/README.md) と、リリースのしくみ                                                                                            |
-| [`starter/`](../../starter)   | 自分のマスコットを始めるための、画像でできたマスコットと、形式のすべての項目                                                                                |
-| [`dist/`](../../dist)         | プレーヤーと全マスコットを1つにしたファイル。`npm run build` で作成                                                                                         |
-| [`test/`](../../test)         | テスト。`npm test` で実行                                                                                                                                   |
-| [`site/`](../../site)         | ウェブサイト。ページは `pages/` に、スクリプト、スタイル、画像もここに                                                                                      |
-| [`tools/`](../../tools)       | 上のファイルを作り、アニメーションの飛びやはみ出しを調べ、一覧画像を描き、GIF を作る                                                                        |
+| フォルダー                    | 中身                                                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`mascots/`](../../mascots)   | マスコットごとに1フォルダー。`art.js`（絵）、`pack.js`（プレーヤーに必要な情報）、`secrets.js`、`gifs/`、`emojis/`。[追加のしかた](../MASCOTS.md) |
+| [`player/`](../../player)     | ページの上で生き生きさせる部分。移動、反応、レベル、保存。ライブラリなし                                                                          |
+| [`plugin/`](../../plugin)     | DeepSeek Harness のプラグイン                                                                                                                     |
+| [`opencode/`](../../opencode) | OpenCode のプラグイン。デスクトップアプリとターミナル用                                                                                           |
+| [`desktop/`](../../desktop)   | Windows デスクトップ用のアプリ                                                                                                                    |
+| [`docs/`](..)                 | 暮らす場所ごとの [ガイド](guides/README.md)、[マスコットの基準](../MASCOTS.md)（英語）、リリースのしくみ                                          |
+| [`starter/`](../../starter)   | 自分のマスコットを始めるための、画像でできたマスコットと、形式のすべての項目                                                                      |
+| [`dist/`](../../dist)         | プレーヤーと全マスコットを1つにしたファイル。`npm run build` で作成                                                                               |
+| [`test/`](../../test)         | テスト。`npm test` で実行                                                                                                                         |
+| [`site/`](../../site)         | ウェブサイト。ページは `pages/` に、スクリプト、スタイル、画像もここに                                                                            |
+| [`tools/`](../../tools)       | 上のファイルを作り、アニメーションの飛びやはみ出しを調べ、一覧画像を描き、GIF を作る                                                              |
 
 ウェブサイトを自分のコンピューターで見るには、`npm start` を実行し（Node が必要）、表示されたアドレスを開きます。
 
@@ -156,7 +164,7 @@ node tools/film/edit.mjs takes out              # 編集する: banner.gif（sit
 
 ## クレジット
 
-Cobble は [Basalt](https://github.com/jesdga95/basalt) のマスコットをもとにしたファンメイドのマスコットです。Basalt プロジェクトとは関係ありません。Moby は DeepSeek のクジラをもとにしたファンメイドのマスコットです。DeepSeek とは関係ありません。Brick は Claude と、Claude Code のマスコット Clawd をもとにしたファンメイドのマスコットです。Anthropic とは関係ありません。Nimbo は ChatGPT と、Codex アプリの相棒をもとにしたファンメイドのマスコットです。OpenAI とは関係ありません。
+Cobble は [Basalt](https://github.com/jesdga95/basalt) のマスコットをもとにしたファンメイドのマスコットです。Basalt プロジェクトとは関係ありません。Moby は DeepSeek のクジラをもとにしたファンメイドのマスコットです。DeepSeek とは関係ありません。Brick は Claude と、Claude Code のマスコット Clawd をもとにしたファンメイドのマスコットです。Anthropic とは関係ありません。Nimbo は ChatGPT と、Codex アプリの相棒をもとにしたファンメイドのマスコットです。OpenAI とは関係ありません。Nook は OpenCode のロゴをもとにしたファンメイドのマスコットです。OpenCode プロジェクトとは関係ありません。
 
 Gus のいたずらの一部は Desktop Goose と Untitled Goose Game から着想を得ています。どちらとも関係ありません。Moby の芸の一部は Docker のクジラから着想を得ています。Docker とは関係ありません。イースターエッグや衣装の多くは映画、ゲーム、ミームへのオマージュで、絵はすべて自分たちで描いています。[クレジット](../../CREDITS.md)（英語）を見てください。
 

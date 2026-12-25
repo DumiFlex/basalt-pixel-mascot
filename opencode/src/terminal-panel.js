@@ -520,7 +520,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           line(
             t('sCredits'),
             say(
-              'Cobble is a fan-made mascot based on Basalt, Brick on Claude and Nimbo on ChatGPT. Not affiliated with any of them.',
+              'Cobble is a fan-made mascot based on Basalt, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.',
               { dim: true },
             ),
           ),

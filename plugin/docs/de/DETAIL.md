@@ -9,6 +9,7 @@ Kleine Pixel-Maskottchen, die in deinem Fenster leben. Sie stehen auf dem Nachri
 - **Moby**, ein kleiner Wal, der das meiste verschluckt hat, was du verloren hast
 - **Brick**, unsere Version von Claude: ein kleiner Block aus Ton, in jeder Hinsicht solide
 - **Nimbo**, unsere Version von ChatGPT: eine Wolke mit einem Gesicht auf einem Bildschirm und dem Wetter zur Laune
+- **Nook**, unsere Version von OpenCode: ein kleines Haus auf zwei Beinen und der Kerl, der darin wohnt
 
 Fang mit einem an, am Ende sind alle auf einmal da.
 
@@ -38,6 +39,6 @@ Es funktioniert allein und neben dem Plugin Claude Code Style.
 
 Es liest den Zustand deiner Chats in diesem Fenster (läuft, wartet, fertig), nicht, was darin steht. Einstellungen und Fortschritt bleiben in deinem DSH-Profil und in diesem Browser. Es sendet nichts irgendwohin. Maskottchen, die du hinzufügst, liegen in `pixel-mascots` in deinem DSH-Ordner oder in diesem Browser.
 
-Cobble ist ein Fan-Maskottchen nach dem Vorbild des Maskottchens von [Basalt](https://github.com/jesdga95/basalt). Keine Verbindung zum Basalt-Projekt. Moby ist ein Fan-Maskottchen nach dem Vorbild des DeepSeek-Wals. Keine Verbindung zu DeepSeek. Brick ist ein Fan-Maskottchen nach dem Vorbild von Claude und von Clawd, dem Maskottchen von Claude Code. Keine Verbindung zu Anthropic. Nimbo ist ein Fan-Maskottchen nach dem Vorbild von ChatGPT und des Begleiters in der Codex-App. Keine Verbindung zu OpenAI.
+Cobble ist ein Fan-Maskottchen nach dem Vorbild des Maskottchens von [Basalt](https://github.com/jesdga95/basalt). Keine Verbindung zum Basalt-Projekt. Moby ist ein Fan-Maskottchen nach dem Vorbild des DeepSeek-Wals. Keine Verbindung zu DeepSeek. Brick ist ein Fan-Maskottchen nach dem Vorbild von Claude und von Clawd, dem Maskottchen von Claude Code. Keine Verbindung zu Anthropic. Nimbo ist ein Fan-Maskottchen nach dem Vorbild von ChatGPT und des Begleiters in der Codex-App. Keine Verbindung zu OpenAI. Nook ist ein Fan-Maskottchen nach dem Vorbild des OpenCode-Logos. Keine Verbindung zum OpenCode-Projekt.
 
 Einige Tricks von Gus sind von Desktop Goose und Untitled Goose Game inspiriert. Keine Verbindung zu ihnen. Einige Tricks von Moby sind vom Wal von Docker inspiriert. Keine Verbindung dazu.
