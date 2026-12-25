@@ -16,6 +16,7 @@ const COLOURS = {
   gold: { f: ['#b9781c', '#f7c344', '#fff0ae'], s: ['#7a4710', '#b8741c', '#d99832'], g: ['#5a3416', '#8a5526', '#b98044'], dark: '#2a1608', wall: '#5a3714' },
 };
 const REST = {
+  sunk: 0,                                            // how far the house is down behind the edge it stands on, see peeping
   dx: 0, dy: 0, rot: 0, zoom: 1, by: 0, sq: 0, lean: 0, fat: 0, face: .3, lx: 0, ly: 0, mouth: 0, hat: 0, off: 0, gloom: 0, hx: 0, hy: 0, clear: 0,
   a1x: 0, a1y: 0, a2x: 0, a2y: 0, f1x: 0, f1y: 0, f2x: 0, f2y: 0, tuck: 0, scr: 1,
   in: 0, side: 0, blind: 0, light: 0, out: 0,   // in: how far he is down inside (18 is gone), side: how far to one side, blind: 1 is closed, light: 1 is switched on, out: his head sticks out
@@ -1003,6 +1004,13 @@ for (const k in ITEMS) { const fn = ITEMS[k]; ITEMS[k] = (d, x, y, ...a) => (LON
 for (const a of Object.values(A)) if (a.speed) a.speed = Math.round(a.speed * SIZE * 1000) / 1000;
 
 /* ---- one frame ---- */
+/* quiet hours: the house goes down behind the edge, only the roof looks over it, and he comes out at the top. A hat is his lid.
+   A costume that has taken the whole roof has no hatch, so he looks over the edge out of the window */
+const DEEP = 33, LID = 8, RISE = 14, RIM = 21, hatch = o => !SUITS[wears(o)[0]], UPP = f => go(f, 42, 54) * (1 - bump(f, 82, 86, 96, 110)) * (1 - go(f, 172, 184));
+add('over', 'Waiting', 'Has a look through the roof', { len: 224, keep: 1, steady: 1, about: 'Quiet hours: the house stays down, and he opens the hatch', pose: (f, o) => { const up = go(f, 10, 28) * (1 - go(f, 198, 216)), h = hatch(o); return { sunk: lerp(DEEP, h ? DEEP - LID : 14, up), hat: h && hatOf(o) ? UPP(f) * RISE / 12 : 0, noshadow: 1, lx: f > 60 && f < 168 ? (f % 60 < 30 ? -1 : 1) : 0, eye: f % 70 < 3 ? 'shut' : 'open' }; },
+  fx: (d, f, P, o) => { if (!hatch(o)) return; const c = COLOURS[o.colour] || COLOURS.paper, open = go(f, 32, 40) * (1 - go(f, 186, 193)), t = UPP(f), lid = !hatOf(o); if ((lid ? open : t) < .05) return;
+    pixels(() => { const l = layer(), tall = Math.round(12 * open); if (lid) part(l, m => rect(m, 32, RIM - tall, 17, tall + 1), c.s, { tidy: false }); rect(l, 32, RIM - 1, 17, 2, INK); if (t > .05) loose(l, 35, RIM - Math.round(RISE * t), RISE + 4, f > 74 && f < 88 ? 'wide' : f > 147 && f < 151 ? 'shut' : f > 94 && f < 116 ? 'half' : 'open', { lx: f < 60 ? 0 : f < 74 ? -1 : f < 116 ? 0 : f < 134 ? 1 : f < 152 ? -1 : 0 }); const end = (RIM + 1 + OY) * W; for (let i = 0; i < end; i++) if (l[i]) d[i] = l[i]; }); } });
+again('over', { intro: { len: 30, pose: f => ({ sunk: lerp(0, DEEP, go(f, 10, 28)), ly: f > 3 ? 1 : 0, noshadow: f > 10 }) }, outro: { len: 26, pose: f => ({ sunk: lerp(DEEP, 0, go(f, 2, 20)), noshadow: f < 16, eye: f > 18 ? 'happy' : 'open' }) } });
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 /* before a loop he gets his things out (intro), after it he puts them away (outro). Each is a small animation of its own; without an outro the intro runs backwards */
 const intoOf = a => (a?.item ? PULL : a?.intro?.len || 0), awayOf = a => (a?.item ? (a.back === 'gone' ? 0 : PULL) : (a?.outro || a?.intro)?.len || 0);
@@ -1027,6 +1035,7 @@ function poseAt(id, f, o = {}) {
   if (phase === 'loop') for (let n = -ASIDE; n <= ASIDE; n++) { const h = a.once ? g + n : (g + n + L) % L, q = h >= 0 && h < L && a.pose(h, o); if (q && (q.show || q.bare)) P.clear = Math.max(P.clear, ease(1 - Math.max(0, Math.abs(n) - 1) / ASIDE)); }
   P._ = { id, g, f, phase, part, it, k, age: f - (a.item ? PULL : into), left: total(id, n) - 1 - f }; return P;
 }
+const peeping = (d, P) => { const l = layer(), k = Math.round(P.sunk) * W, end = (FLOOR + 1 + OY) * W; for (let i = 0; i + k < end; i++) if (d[i]) l[i + k] = d[i]; return l; };
 const HANDED = [...(['squeeze', 'squeeze-wait']), 'call', 'teach', 'crew', 'thanks', 'carry', 'give', 'take'];             // what is there stays there from one of these to the next
 const TOP = 6; // rows a speech bubble leaves free at the top
 const sizeOf = (a, P, o) => o.coming !== undefined && !a.item && !a.intro && !o.item ? o.coming : a.item || a.intro || o.steady || a.keep ? 1 : Math.min(1, (P._.left + 1) / 6, (P._.age + 1) / 6);
@@ -1036,7 +1045,7 @@ function render(P, o = {}) {
   if (now && a.bg) props(l => a.bg(l, g, P, o)); const thing = l => still(() => { if (it && it.size !== 0) ITEMS[phase === 'out' && a.back || a.item](l, it.x, it.y, a.unroll ? it.k : undefined); });
   const him = (l, w) => figure(l, P, { ...o, f, held: now && a.held ? l => still(() => { if (size >= 1 || o.coming !== undefined && a.item) return a.held(l, g, P, o); const t = layer(); a.held(t, g, P, o); pieces(l, t, size); }) : it?.beak ? thing : null, onHead: now && a.onHead ? (l, X) => a.onHead(l, X, g, P, o) : null, behind: it?.under ? thing : now && a.mid ? l => a.mid(l, g, P, o) : null }); const own = layer(); if (P.zoom < 1) grow(own, P.zoom, SHADE + P.dx, 43 + P.dy, him); else him(own); seal(own).forEach((c, i) => { if (c) d[i] = c; }); if (it && !it.under && !it.beak) it.size !== 0 && (it.within ? inOpening(d, P, l => grow(l, it.size ?? 1, it.x, it.y, thing)) : grow(d, it.size ?? 1, it.x, it.y, thing));
   if (now && a.fx) props(l => a.fx(l, g, P, o)); if (o.shadow !== false && !P.noshadow) shadow(d, SHADE + P.dx + (P.sx || 0), Math.max(5, WIDE + Math.min(0, P.dy) * .3), 1 + P.dy / 40);
-  return now && a.post && !o.nopost ? a.post(d, g, P, o) : d;
+  const all = now && a.post && !o.nopost ? a.post(d, g, P, o) : d; return P.sunk > .4 ? peeping(all, P) : all;
 }
 const around = (P, o) => { const { id, g, phase, it, part } = P._, a = part || A[id], under = layer(), over = layer(); if (phase === 'loop' || part) { a.bg?.(under, g, P, o); a.mid?.(under, g, P, o); a.fx?.(over, g, P, o); a.held?.(over, g, P, o); } else if (it && it.size !== 0) ITEMS[phase === 'out' && a.back || a.item](over, it.x, it.y); if (phase === 'loop' && a.post) { const p = { ...P }, was = render(p, { ...o, nopost: 1 }), now = a.post(was.slice(), g, p, o); now.forEach((c, i) => { if (c && c !== was[i]) over[i] = c; }); } return [under, over]; };
 const draw = (id, f, o) => render(poseAt(id, f, o), o);

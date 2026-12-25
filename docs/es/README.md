@@ -90,7 +90,7 @@ Nuestra versión de OpenCode: una casita con dos piernas, y hay alguien en casa.
 
 <p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="Baja la persiana y espía por ella"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="Sobre patas de gallina, como su pariente del bosque"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="Con las casitas"></p>
 
-Hay 138 animaciones, cada una también como GIF en [`mascots/nook/gifs/`](../../mascots/nook/gifs).
+Hay 139 animaciones, cada una también como GIF en [`mascots/nook/gifs/`](../../mascots/nook/gifs).
 
 ## Las tuyas
 

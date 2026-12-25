@@ -90,7 +90,7 @@ Notre version d'OpenCode : une petite maison sur deux jambes, et il y a quelqu'u
 
 <p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="Baisse le store et regarde au travers"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="Sur des pattes de poule, comme sa parente des bois"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="Avec les petites maisons"></p>
 
-Il y a 138 animations, chacune aussi en GIF dans [`mascots/nook/gifs/`](../../mascots/nook/gifs).
+Il y a 139 animations, chacune aussi en GIF dans [`mascots/nook/gifs/`](../../mascots/nook/gifs).
 
 ## Les tiennes
 

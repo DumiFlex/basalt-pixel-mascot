@@ -8,7 +8,7 @@ Object.assign(own, {
   gaze: { speed: 6, patience: 18, turns: false }, // how he looks at the pointer, see player/gaze.js. The house stays where it is, he goes to that side of the window
   peeks: .03, // how far his feet stay behind the edge of the page when he looks round the corner, in body widths
   states: {
-    idle: ['idle', 'idle', 'sway', 'lounge', 'stare', 'hide'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], moment: ['jump', 'drink', 'yawn', 'sneeze', 'blinds', 'switch', 'mouse', 'water', 'bird', 'dusting', 'ball'],
+    idle: ['idle', 'idle', 'sway', 'lounge', 'stare', 'hide'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], over: ['over'], moment: ['jump', 'drink', 'yawn', 'sneeze', 'blinds', 'switch', 'mouse', 'water', 'bird', 'dusting', 'ball'],
     thinking: ['think', 'rounds', 'lamp', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['torch', 'read', 'toolbox', 'hammer'], subagents: ['toolbox', 'work', 'hammer'], calling: ['bell'], thanks: ['flag'], compacting: ['load', 'unpack'],
     waiting: ['wave', 'bell', 'sign', 'ask', 'knock'], done: ['party', 'rave', 'flag', 'ribbon'], failed: ['burnt', 'slam', 'error', 'dizzy', 'faint'], asleep: ['sleep', 'snore', 'nightcap'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ring', 'tickled'], tickle: ['ruffle', 'bucket'],
     hungry: ['hungry', 'tummy', 'beg', 'bare'], full: ['full'], kick: ['slam'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'welcome', 'nuzzle', 'ring'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],

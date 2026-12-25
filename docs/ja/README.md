@@ -90,7 +90,7 @@ DeepSeek のクジラをもとにした小さなクジラです。なくした�
 
 <p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="ブラインドを下ろしてのぞき見"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="森の親戚のようにニワトリの足で"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="小さな家たちと"></p>
 
-アニメーションは 138 種類あり、どれも [`mascots/nook/gifs/`](../../mascots/nook/gifs) に GIF があります。
+アニメーションは 139 種類あり、どれも [`mascots/nook/gifs/`](../../mascots/nook/gifs) に GIF があります。
 
 ## 自分のマスコット
 

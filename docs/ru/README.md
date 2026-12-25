@@ -90,7 +90,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 <p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="Опускает жалюзи и подглядывает"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="На курьих ножках, как его лесная родня"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="С маленькими домиками"></p>
 
-Анимаций: 138, каждая есть и в виде GIF в [`mascots/nook/gifs/`](../../mascots/nook/gifs).
+Анимаций: 139, каждая есть и в виде GIF в [`mascots/nook/gifs/`](../../mascots/nook/gifs).
 
 ## Свои маскоты
 
