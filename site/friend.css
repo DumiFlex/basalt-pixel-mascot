@@ -206,6 +206,16 @@
   --lava: #9db0ff;
   --on: #4353b8;
 }
+.friend[data-mascot='nook'] {
+  --bg: #1d1f24;
+  --s1: #272a30;
+  --s2: #373b43;
+  --line: #555b66;
+  --ink: #f6f3ea;
+  --mut: #c2c1ba;
+  --lava: #f2c46d;
+  --on: #7c5310;
+}
 .surprise.brick span {
   top: 84px;
   text-shadow:
@@ -603,4 +613,12 @@
     width: 96px;
     height: 103.5px;
   }
+}
+.surprise.nook span {
+  top: 84px;
+  text-shadow:
+    3px 0 #23252b,
+    0 3px #23252b,
+    -3px 0 #23252b,
+    0 -3px #23252b;
 }
