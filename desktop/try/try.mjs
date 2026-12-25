@@ -227,7 +227,7 @@ try {
   await wait(1200);
   const group = name =>
     page.run(name => [...document.querySelectorAll('.pxm-top button')].find(b => b.textContent === name).click(), name);
-  await group('App');
+  await group('Behaviour');
   await wait(600);
   await shot('12-panel');
   /* the real pointer in it: the wheel scrolls it without a jump, and a switch goes over where it is */

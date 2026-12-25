@@ -14,19 +14,25 @@ A switch is for on and off, a slider for how much. A button that changes its wor
 
 ## The pages
 
-**Care** (snacks, with this one, all together: _Games_, _Cosy_, _Pranks_), **Outfits** (_Head_, _Neck_, _Hand_, _Costumes_, _Colours_), **Finds** (_Secrets_, _Achievements_), **Settings** (the six below). What is in brackets and slanted is a small tab.
+**Care** (snacks, with this one, all together: _Games_, _Cosy_, _Pranks_; _Windows: Show me_), **Outfits** (_Head_, _Neck_, _Hand_, _Costumes_, _Colours_), **Finds** (_Secrets_, _Achievements_), **Settings** (the six below). What is in brackets and slanted is a small tab.
+
+## On the stage
+
+At the top right, from left to right: the coins, _quiet for now_ (the moon), _clicks go through them_ (the pointer), the sound, close. These are the switches you want at hand on every page, so _clicks go through them_ is only here and not in the settings.
 
 ## The settings
 
-Always these six, in this order, and the rows in this order. A place leaves out what it doesn't have. What only one place has comes last in its group.
+Always these six, in this order, and the rows in this order. A place leaves out what it doesn't have.
 
-| Tab       | Rows                                                                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mascots   | Who is here, Size, Your own mascots                                                                                                                                           |
-| Places    | Where they may go, How much they wander, Home side, Everybody back home. _Windows: Programs_                                                                                  |
-| Behaviour | Secrets happen, Things lying around, Tidied up after, Fall asleep after, Speech bubbles, Look at the pointer, Shake the window, Clicks go through them, Helpers for subagents |
-| Sound     | Volume, Stereo or single, Quiet mode, Quiet hours, Hold still while I type                                                                                                    |
-| Snacks    | Dress for the season, Earn snacks, Get peckish now and then, Open everything now                                                                                              |
-| App       | What only this place has (_open this panel in_, _start with Windows_, _button in the title bar_, _drawn as_), then always at the end: Reset settings, Start over, Credits     |
+| Tab       | What it answers                      | Rows                                                                                                                                                                                                                                                                                              |
+| --------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mascots   | Who is here, and how do they look?   | Who is here, Size, Dress for the season, Your own mascots                                                                                                                                                                                                                                         |
+| Places    | Where may they be?                   | Where they may go, How much they wander, Home side, Everybody back home. _Windows: Screens, Programs_                                                                                                                                                                                             |
+| Behaviour | What do they do by themselves?       | Secrets happen, Things lying around, Tidied up after, Fall asleep after, Get peckish now and then, Speech bubbles, Look at the pointer, Shake the window, Helpers for subagents. _Windows: Play with windows, Dance to music, Gus may take your pointer, Early to bed at night, Mind the battery_ |
+| Sound     | When are they loud, and when quiet?  | Volume, Stereo or single, Quiet mode, Quiet hours, Hold still while I type                                                                                                                                                                                                                        |
+| Progress  | What is open, and how do I get more? | Open everything now, Earn snacks, Start over                                                                                                                                                                                                                                                      |
+| App       | How does this program behave?        | What is about the program and not about the mascots (_open this panel in_, _start with Windows_, _hide from recordings_, _button in the title bar_, _drawn as_), then Reset settings, Credits                                                                                                     |
+
+Something new goes where its question is, also when only one place has it. **App** is not for leftovers: what a mascot does belongs under Behaviour, even if only Gus does it on Windows. In its tab it stands after what every place has, and what can't be undone stands last.
 
 The words are those of [plugin/src/words.js](../plugin/src/words.js).

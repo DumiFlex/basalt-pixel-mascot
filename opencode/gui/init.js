@@ -50,38 +50,38 @@ allFound:"All found",play:"Play",byItself:"By itself",byItselfOf:"{name} plays b
 little experience.",reached:"Reached",progressOf:"{n} of {all}",wardrobe:"Outfits",tryOn:"Try on {name}",tryStop:"Take off",wearsNow:"Wears: {what}",tryHelp:"Click something to try\
  it on. You pay only to keep it.",pickHelp:"A hat, a scarf and more can go together.",rarity_common:"Common",rarity_uncommon:"Uncommon",rarity_rare:"Rare",rarity_epic:"Epic",rarity_legendary:"\
 Legendary",wear_head:"Head",wear_neck:"Neck",wear_hand:"Hand",wear_full:"Costumes",colours:"Colours",hiddenNow:"Quiet mode is hiding them right now.",group_who:"Mascots",group_where:"\
-Places",group_does:"Behaviour",group_sound:"Sound",group_snacks:"Snacks",group_app:"App",sWho:"Who is here",sCredits:"Credits",sOwn:"Your own mascots",ownHelp:"Add one that somebod\
-y made, or make one yourself: a picture with a few animations and a list of what it can do. No programming.",ownAdd:"Add a mascot",ownDrop:"or drop its file here: a .mascot, a Code\
-x pet, or a sheet from Aseprite with its JSON",ownGuide:"How to make one",ownLooking:"Looking at it...",ownBy:"by {name}",ownFrom_codex:"From a Codex pet",ownFrom_aseprite:"From As\
-eprite",ownHas:"Drawn: {n} animations. The rest is played with those.",ownHasOne:"Drawn: 1 animation. The rest is played with it.",ownExtras:"Brings {list}.",ownN_wear:"outfits",ownN_things:"\
-things",ownN_foods:"snacks",ownN_secrets:"secrets",ownN_scenes:"scenes with the others",ownN_acts:"special moves",ownShow:"Show",ownShow_idle:"Standing",ownShow_walk:"Walking",ownShow_writing:"\
-Working",ownShow_waiting:"Needs you",ownShow_done:"Finished",ownShow_failed:"Went wrong",ownShow_asleep:"Sleeping",ownShow_party:"Dancing",ownIn:"Let {name} move in",ownInstead:"Re\
-place {name}",ownInsteadHelp:"{name} is here already. The new one keeps its level, snacks and secrets.",ownNo:"Not now",ownBad:"This one can’t move in yet",ownBadHelp:"Fix this i\
-n the file, then drop it here again:",ownTips:"It works. Something could be better:",ownMore:"And {n} more.",ownFull:"It couldn’t be kept: {why}",ownHere:"Kept in this browser on\
-ly. Save it as a file to use it somewhere else.",ownSave:"Save as file",ownSaveOf:"Save {name} as a file",ownOut:"Remove",ownOutOf:"Remove {name}",ownSure:"Remove {name}? Its level\
- and secrets are kept in case it comes back, the file is not.",ownYes:"Yes, remove",ownKeep:"Keep it",ownBroken:"{file} is kept, but can’t be used:",sSound:"Sound",soundOn:"Turn \
-sound on",soundOff:"Turn sound off",sound:"Volume",soundHelp:"How loud all of them are. All the way down is off, and they make no sound while you type or in quiet mode.",ears:"Ster\
-eo or single",earsHelp:"Stereo comes from the side they are on. Single sounds the same in both ears.",ears_stereo:"Stereo",ears_single:"Single",volume:"Volume",size:"Size",size_small:"\
-Tiny",size_compact:"Small",size_medium:"Medium",size_large:"Large",size_huge:"Huge",places:"Where they may go",place_box:"Message box",place_floor:"Bottom of the window",place_sidebar:"\
-Sidebar",place_chat:"Your messages in the chat",place_cards:"Cards on the start page and in the sidebar",place_panel:"Cards beside the chat",place_ceiling:"Under the title bar and \
-the cards beside the chat (only those who can hang)",placesHelp:"Click where they may go. Messages and the start page are for those who fly, but you can put anybody there.",lastPlace:"\
-They need at least one place",map_box:"Message box",map_floor:"Bottom of the window",map_sidebar:"Sidebar",map_chat:"Messages",map_cards:"Start page",map_panel:"Beside the chat",map_ceiling:"\
-Title bar",wander:"How much they wander",wander_none:"Stay put",wander_little:"A little",wander_some:"Some",wander_lots:"Everywhere",side:"Home side",side_auto:"Automatic",side_left:"\
-Left",side_middle:"Middle",side_right:"Right",sideHelp:"Drag a mascot to give it its own spot.",things:"Things lying around",thingsHelp:"All mascots together.",shake:"Shake the win\
-dow when something heavy lands",shakeHelp:"And it throws everybody in the air, not only those beside it.",panel:"Open this panel in",panel_side:"The sidebar",panel_window:"A small \
-window",panelHelp:"Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their secrets",tidy:"Tidied up after",
-helpers:"Helpers for subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"Sometimes",surprises_often:"\
-Often",quiet:"Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"Quiet hours",quietHoursHelp:"\
-They peek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Look at the pointer",through:"Clicks go through them",throughHelp:"You can still op\
-en this from Plugins.",season:"Dress for the season",unlocked:"Open everything now",unlockedHelp:"Every mascot, outfit, colour and snack",hunger:"Get peckish now and then",earn:"Ea\
-rn snacks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Start over",againHelp:"Wipes level\
-, snacks, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All\
- of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep ev\
-erything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",
-credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"\
-Send"},other={};var say=(k,v={})=>(other[k]??WORDS[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var PAD=16,STAGE=184,ROOM=1420,CELL=3,LOW=9*CELL,INK="#17132b",TABS=["care","looks","finds","settings"],RACKS=["head","neck","hand","full","colours"],KINDS=["games","cosy","pranks",
+Places",group_does:"Behaviour",group_sound:"Sound",group_progress:"Progress",group_app:"App",sWho:"Who is here",sCredits:"Credits",sOwn:"Your own mascots",ownHelp:"Add one that som\
+ebody made, or make one yourself: a picture with a few animations and a list of what it can do. No programming.",ownAdd:"Add a mascot",ownDrop:"or drop its file here: a .mascot, a \
+Codex pet, or a sheet from Aseprite with its JSON",ownGuide:"How to make one",ownLooking:"Looking at it...",ownBy:"by {name}",ownFrom_codex:"From a Codex pet",ownFrom_aseprite:"Fro\
+m Aseprite",ownHas:"Drawn: {n} animations. The rest is played with those.",ownHasOne:"Drawn: 1 animation. The rest is played with it.",ownExtras:"Brings {list}.",ownN_wear:"outfits",
+ownN_things:"things",ownN_foods:"snacks",ownN_secrets:"secrets",ownN_scenes:"scenes with the others",ownN_acts:"special moves",ownShow:"Show",ownShow_idle:"Standing",ownShow_walk:"\
+Walking",ownShow_writing:"Working",ownShow_waiting:"Needs you",ownShow_done:"Finished",ownShow_failed:"Went wrong",ownShow_asleep:"Sleeping",ownShow_party:"Dancing",ownIn:"Let {nam\
+e} move in",ownInstead:"Replace {name}",ownInsteadHelp:"{name} is here already. The new one keeps its level, snacks and secrets.",ownNo:"Not now",ownBad:"This one can’t move in yet",
+ownBadHelp:"Fix this in the file, then drop it here again:",ownTips:"It works. Something could be better:",ownMore:"And {n} more.",ownFull:"It couldn’t be kept: {why}",ownHere:"K\
+ept in this browser only. Save it as a file to use it somewhere else.",ownSave:"Save as file",ownSaveOf:"Save {name} as a file",ownOut:"Remove",ownOutOf:"Remove {name}",ownSure:"Re\
+move {name}? Its level and secrets are kept in case it comes back, the file is not.",ownYes:"Yes, remove",ownKeep:"Keep it",ownBroken:"{file} is kept, but can’t be used:",sSound:"\
+Sound",soundOn:"Turn sound on",soundOff:"Turn sound off",sound:"Volume",soundHelp:"How loud all of them are. All the way down is off, and they make no sound while you type or in qu\
+iet mode.",ears:"Stereo or single",earsHelp:"Stereo comes from the side they are on. Single sounds the same in both ears.",ears_stereo:"Stereo",ears_single:"Single",volume:"Volume",
+size:"Size",size_small:"Tiny",size_compact:"Small",size_medium:"Medium",size_large:"Large",size_huge:"Huge",places:"Where they may go",place_box:"Message box",place_floor:"Bottom o\
+f the window",place_sidebar:"Sidebar",place_chat:"Your messages in the chat",place_cards:"Cards on the start page and in the sidebar",place_panel:"Cards beside the chat",place_ceiling:"\
+Under the title bar and the cards beside the chat (only those who can hang)",placesHelp:"Click where they may go. Messages and the start page are for those who fly, but you can put\
+ anybody there.",lastPlace:"They need at least one place",map_box:"Message box",map_floor:"Bottom of the window",map_sidebar:"Sidebar",map_chat:"Messages",map_cards:"Start page",map_panel:"\
+Beside the chat",map_ceiling:"Title bar",wander:"How much they wander",wander_none:"Stay put",wander_little:"A little",wander_some:"Some",wander_lots:"Everywhere",side:"Home side",
+side_auto:"Automatic",side_left:"Left",side_middle:"Middle",side_right:"Right",sideHelp:"Drag a mascot to give it its own spot.",things:"Things lying around",thingsHelp:"All mascot\
+s together.",shake:"Shake the window when something heavy lands",shakeHelp:"And it throws everybody in the air, not only those beside it.",panel:"Open this panel in",panel_side:"Th\
+e sidebar",panel_window:"A small window",panelHelp:"Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their\
+ secrets",tidy:"Tidied up after",helpers:"Helpers for subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"\
+Sometimes",surprises_often:"Often",quiet:"Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"\
+Quiet hours",quietHoursHelp:"They peek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Look at the pointer",through:"Clicks go through them",
+throughHelp:"You can still open this from Plugins.",season:"Dress for the season",unlocked:"Open everything now",unlockedHelp:"Every mascot, outfit, colour and snack",hunger:"Get p\
+eckish now and then",earn:"Earn snacks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Start\
+ over",againHelp:"Wipes level, snacks, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your fi\
+rst one again.",againAll:"All of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes,\
+ start over",againNo:"Keep everything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what\
+}. Not affiliated with them.",credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After y\
+ou dragged them around",forgetDo:"Send"},other={};var say=(k,v={})=>(other[k]??WORDS[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var PAD=16,STAGE=184,ROOM=1420,CELL=3,LOW=9*CELL,INK="#17132b",TABS=["care","looks","finds","settings"],RACKS=["head","neck","hand","full","colours"],KINDS=["games","cosy","pranks",
 "yours"],GROWS={small:.5,compact:.75,medium:1,large:1.5,huge:2},NAMES={care:"Care",looks:"Outfits",finds:"Finds",settings:"Settings",games:"Games",cosy:"Cosy",pranks:"Pranks",yours:"\
-Your own"},GROUPS=["who","where","does","sound","snacks","app"],PLACES=[["box","Message box"],["beside","Beside the message box"],["ceiling","Under the title"]];function createPanel({
+Your own"},GROUPS=["who","where","does","sound","progress","app"],PLACES=[["box","Message box"],["beside","Beside the message box"],["ceiling","Under the title"]];function createPanel({
 ui:ui2,shelf,ask,onChange,quick,menu:tray}){let pulled=null,across=440,open=!1,sliding=null,dragged=!1,menu=null,about=null,onStage=null,wear=null,none=new Set,sizes=new Map,broad=1200,
 missing=new Set,see={pet:"",tab:"care",rack:"head",kind:"",finds:"secrets",group:"who",trying:null,cue:null,page:0,sure:""},look=change=>{Object.assign(see,change),onChange()},act=(what,opts)=>look(
 {cue:[(see.cue?.[0]||0)+1,what,opts||{}]}),show=(play,...a)=>{if(ask(...a),broad-across<ROOM)open=!1;else if(play)return act(...play);onChange()},dark=!0,p=null,say2=(text,more)=>ui2.
@@ -180,16 +180,16 @@ roomPrice):dim("Can move in")],{wide,h:118,on:!!here})}),4),sizes2=()=>cards(men
 find(x=>x.id===id)||menu.others.find(x=>x.id===id&&x.met)).filter(Boolean).map(x=>press(`over-${x.id}`,x.name,()=>look({sure:x.id}))),press("over-all",say("againAll"),()=>look({sure:"\
 all"}))],{wrap:!0});let{name}=[...menu.pets,...menu.others].find(x=>x.id===see.sure)||{};return col([say2(name?say("againSure",{name}):say("againSureAll"),{weight:"medium"}),row([press(
 "yes",say("againYes"),()=>(ask("restart",name?see.sure:void 0),look({sure:"",tab:"care",page:0})),{variant:"primary"}),press("no",say("againNo"),()=>look({sure:""}))],{wrap:!0})])};
-return{who:()=>[field("who",say("sWho"),say("whoHelp"),everybody()),field("size",say("size"),"",sizes2())],where:()=>[field("places",say("places"),"",col(PLACES.map(([id,name])=>place(
-id,name)),{gap:2})),choice("wander",say("wander")),choice("side",say("side"),void 0,say("sideHelp")),beside("home",say("forget"),say("forgetHelp"),press("home",say("forgetDo"),()=>ask(
-"home")))],does:()=>[choice("surprises",say("surprisesOften")),slide("things",say("things"),say("thingsHelp")),choice("tidy",say("tidy"),minutes),choice("sleep",say("sleep"),minutes),
-tick("bubbles",say("bubbles")),tick("eyes",say("eyes")),slide("helpers",say("helpers"))],sound:()=>[loudness(),choice("quiet",say("quiet"))],snacks:()=>[tick("season",say("season")),
-tick("snacks",say("earn")),tick("hunger",say("hunger")),tick("unlocked",say("unlocked"),say("unlockedHelp"))],app:()=>[beside("quick","Button in the title bar","The paw for snacks \
-and tricks",ui2.switch({checked:quick.get(),label:"Button in the title bar",onChange:()=>(quick.set(!quick.get()),onChange())})),beside("reset",say("reset"),say("resetHelp"),press(
-"reset",say("resetDo"),()=>ask("reset"))),field("again",say("sAgain"),say("againHelp"),again()),...about?[field("version","Version","",dim(`${about.version}${about.at?` from ${about.
-at}`:""}. `+(about.newer?"A newer one is there: restart OpenCode to use it.":"This is the newest one on this computer.")))]:[],field("credits",say("sCredits"),"",dim("Cobble is a f\
-an-made mascot based on Basalt, Brick on Claude and Nimbo on ChatGPT. Not affiliated with any of them."))]}[see.group]().flatMap((x,i)=>i?[ui2.box({key:`line ${i}`,w:"full",h:1,fill:"\
-border-weak"}),x]:[x])},group=()=>ui2.box({key:"group",px:PAD,pt:6,w:"full",shrink:!1},[kinds("group",GROUPS.map(k=>[k,say(`group_${k}`)]),see.group,k=>look({group:k,sure:""}))]),first=()=>[
+return{who:()=>[field("who",say("sWho"),say("whoHelp"),everybody()),field("size",say("size"),"",sizes2()),tick("season",say("season"))],where:()=>[field("places",say("places"),"",col(
+PLACES.map(([id,name])=>place(id,name)),{gap:2})),choice("wander",say("wander")),choice("side",say("side"),void 0,say("sideHelp")),beside("home",say("forget"),say("forgetHelp"),press(
+"home",say("forgetDo"),()=>ask("home")))],does:()=>[choice("surprises",say("surprisesOften")),slide("things",say("things"),say("thingsHelp")),choice("tidy",say("tidy"),minutes),choice(
+"sleep",say("sleep"),minutes),tick("hunger",say("hunger")),tick("bubbles",say("bubbles")),tick("eyes",say("eyes")),slide("helpers",say("helpers"))],sound:()=>[loudness(),choice("qu\
+iet",say("quiet"))],progress:()=>[tick("unlocked",say("unlocked"),say("unlockedHelp")),tick("snacks",say("earn")),field("again",say("sAgain"),say("againHelp"),again())],app:()=>[beside(
+"quick","Button in the title bar","The paw for snacks and tricks",ui2.switch({checked:quick.get(),label:"Button in the title bar",onChange:()=>(quick.set(!quick.get()),onChange())})),
+beside("reset",say("reset"),say("resetHelp"),press("reset",say("resetDo"),()=>ask("reset"))),...about?[field("version","Version","",dim(`${about.version}${about.at?` from ${about.at}`:
+""}. `+(about.newer?"A newer one is there: restart OpenCode to use it.":"This is the newest one on this computer.")))]:[],field("credits",say("sCredits"),"",dim("Cobble is a fan-ma\
+de mascot based on Basalt, Brick on Claude and Nimbo on ChatGPT. Not affiliated with any of them."))]}[see.group]().flatMap((x,i)=>i?[ui2.box({key:`line ${i}`,w:"full",h:1,fill:"bo\
+rder-weak"}),x]:[x])},group=()=>ui2.box({key:"group",px:PAD,pt:6,w:"full",shrink:!1},[kinds("group",GROUPS.map(k=>[k,say(`group_${k}`)]),see.group,k=>look({group:k,sure:""}))]),first=()=>[
 dim("Pick one. The others follow later, once you know each other better.",{size:13}),cards(menu.others.map(x=>wide=>card(`in-${x.id}`,`${x.name}. ${x.about||""}`,()=>ask("choose",x.
 id),[pic(looksOf(x),112,92),heading(x.name),ui2.box({h:48,w:"full",px:6},[dim(x.about||" ",{textAlign:"center",maxLines:3,w:"full"})])],{wide,h:192})),2)],ready=()=>{drawn(landOf()[0],
 CELL);for(let x of menu?.pets||[])pic(looksOf(x),44,42),pixels(x.name,2,"#ffffff",INK),heading(`With ${x.name}`),x.level&&pixels(`Level ${x.level}`,1.25,"#ffffff",INK);for(let id of TABS)

@@ -197,6 +197,7 @@ export function createPages(kit) {
         ),
       ),
       h(Together, { pack }),
+      kit.extra?.care && h(kit.extra.care, { off: !s.writable }),
     );
   }
 

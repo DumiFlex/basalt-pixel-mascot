@@ -27,7 +27,7 @@ npm run dist
 
 - 点击吉祥物挠它痒痒，把它拖到任何地方，右键点击打开它的面板。时钟旁边的图标也能打开面板。
 - **Settings › Places** 的 **Programs** 部分决定它们能不能站在每个程序的窗口上。DeepSeek Harness 一开始就被排除，因为它可以有自己的吉祥物。
-- **Settings › App** 里有它们可以使用的屏幕，以及是否随 Windows 启动。
+- 它们可以使用的屏幕也在那里。**Settings › App** 里可以设置是否随 Windows 启动。
 - 当游戏或电影等占满屏幕时，它们会离开，之后再回来。
 
 <img src="../../guides/images/windows.png" width="320" alt="应用的面板：扮成圣诞布丁的 Cobble，还有可以试戴的帽子">

@@ -10075,7 +10075,8 @@ snore"}}}}})(HOME);var packs=["cobble","rollo","bruno","gus","moby","brick","nim
   gap: 0 16px;
   border-bottom: 1px solid var(--pxm-line);
 }
-/* their words are longer, this keeps the six groups of the settings in one row */
+/* this keeps the six groups of the settings in one row, and in languages with longer words the others too */
+.pxm-kinds.pxm-top,
 .pxm-kinds:is(:lang(es), :lang(fr), :lang(pt), :lang(ru)) {
   column-gap: 10px;
 }
@@ -10839,34 +10840,34 @@ onClick:()=>(fn(),kit2.acted?.(pack.id)),...more},name);return h(React.Fragment,
 iv",{className:"pxm-row"},does(t("bring"),()=>pet.fetch(),{disabled:!ok||!s.settings.things}),does(t("trick"),()=>{pet.trick(),act(pack,"moment")}),(pack.acts||[]).map(a2=>does(a2.
 name,()=>{pet.special(a2.id),act(pack,typeof a2.play=="string"?a2.play:pack.anims[a2.id]?a2.id:"moment")})),does(t(s.world?.toy?"ballAway":"playBall"),()=>{s.world.toy||act(pack,"k\
 ick"),s.world.ball(pet),s.tell()})),h("p",null,s.settings.hunger&&`${t(hungry(own2,s.settings)?"peckish":"content")} `,t("stats",{fed:count2("feed"),played:count2("play"),days:own2.
-days||1}))),h(Together2,{pack}))}function Finds({pack}){let s=useStore(),[part2,setPart]=React.useState(picked.finds),own2=s.save.pets[pack.id],secrets=secretsOf(pack,own2),badges=achievementsOf(
-pack,own2),ok=free2(s,pack),n=secrets.filter(x=>x.found).length,got=badges.filter(x=>x.got).length,[have,all2]=part2==="secrets"?[n,secrets.length]:[got,badges.length],secret=x=>{let off2=s.
-settings.muted.includes(`${pack.id}:${x.id}`);return x.found?h("div",{key:x.id,role:"listitem",className:"pxm-find"},h(Portrait,{pack,anim:pack.anims[x.id]?x.id:void 0,wear:x.wear?.[0]||
-pack.wear[0].id,size:48,pad:14}),h("span",null,h("b",null,x.name),h("small",null,x.hint)),h("span",{className:"pxm-find-do"},!x.on&&h("button",{type:"button",className:"pxm-link",disabled:!ok,
-"aria-label":t("replay",{name:x.name}),onClick:()=>{s.pet(pack.id).secret(x.id),act(pack,typeof x.play=="string"?x.play:x.id,{wear:x.wear?.[0]})}},t("play")),h("label",{title:t("by\
-ItselfOf",{name:x.name})},h("small",null,t("byItself")),h("input",{type:"checkbox",role:"switch",className:"pxm-switch pxm-small",checked:!off2,disabled:!s.writable,"aria-label":t(
-"byItselfOf",{name:x.name}),onChange:e2=>s.mute(pack.id,x.id,!e2.target.checked)})))):h("div",{key:x.id,role:"listitem",className:"pxm-find"},h("i",{className:"pxm-q","aria-hidden":!0},
-"?"),h("span",null,h("b",null,x.hint),h("small",null,t(x.locked?"fromLevel":"notYet",{n:x.level}))))},badge2=a2=>h("div",{key:a2.id,role:"listitem",className:`pxm-find${a2.got?"":"\
- pxm-later"}`},h("img",{src:icon(pack.id,a2.id,a2.got),alt:"",width:48,height:48}),h("span",null,h("b",null,a2.name),h("small",null,a2.how),!a2.got&&a2.of>1&&h(Bar,{part:a2.n/a2.of})),
-h("small",{className:"pxm-find-do"},a2.got?t("reached"):a2.of>1?t("progressOf",{n:a2.n,all:a2.of}):""));return h(React.Fragment,null,h(Kinds,{label:t("finds"),list:[["secrets",`${t(
-"secrets")} ${n}/${secrets.length}`],["achievements",`${t("achievements")} ${got}/${badges.length}`]],now:part2,pick:x=>setPart(picked.finds=x)}),h("section",null,h("div",{className:"\
-pxm-count"},h(Bar,{part:have/all2}),h("small",null,have<all2?t("toGo",{n:all2-have}):t("allFound"))),h("p",null,t(part2==="achievements"?"achievementsHelp":n?"secretsHelp":"secrets\
-None")),h("div",{className:"pxm-list",role:"list"},part2==="secrets"?[...secrets].sort((a2,b)=>b.found-a2.found||a2.locked-b.locked).map(secret):[...badges].sort((a2,b)=>b.got-a2.got||
-b.n/b.of-a2.n/a2.of).map(badge2))))}let racksOf=(pack,own2)=>{let placed=Object.values(pack.slots||{}).flat();return[...pack.slots?["head","neck","hand","full"].filter(k=>pack.slots[k]).
-map(k=>[k,pack.slotNames?.[k]||t(`wear_${k}`),pack.wear.filter((w,i)=>pack.slots[k].includes(w.id)||k==="full"&&!i&&!placed.includes(w.id))]):[["all",t("wardrobe"),pack.wear]],["co\
-lours",t("colours"),pack.colours]].map(([k,name,list2])=>[k,name,byRarity(list2.filter(x=>onShow(k==="colours"?k:"wear",x,own2)))]).filter(([,,list2])=>list2.length)};function Looks({
-pack}){let s=useStore(),own2=s.save.pets[pack.id],racks=racksOf(pack,own2),[now2,setNow]=React.useState(picked.looks),[kind,,list2]=racks.find(r2=>r2[0]===now2)||racks[0],type=kind===
-"colours"?"colours":"wear",colour2=coloured(pack,own2,s.settings),click=x=>{bought(type,x,own2,s.settings)?(trying.now=null,type==="colours"?s.colour(pack.id,x.id):(s.putOn(pack.id,
-x.id),act(pack,"tap"))):trying.now=trying.now?.x===x?null:{pet:pack.id,type,x},s.tell()};return h(React.Fragment,null,h(Kinds,{label:t("looks"),list:racks.map(([k,name])=>[k,name]),
-now:kind,pick:k=>{trying.now=null,setNow(picked.looks=k),s.tell()}}),h("div",{className:"pxm-grid"},list2.map(x=>{let open3=bought(type,x,own2,s.settings),tried=trying.now?.x===x,on=type===
-"colours"?colour2===x.id:s.isOn(pack.id,x.id);return h("button",{key:x.id,type:"button",className:`pxm-item${open3?"":" pxm-shop"}`,style:{"--rare":RARITY[rarityOf(x)].colour},title:`${x.
-name}, ${rarity(x)}`,"aria-label":open3?x.name:`${t("tryOn",{name:x.name})}, ${t("coins",{n:priceOf(x)})}`,"aria-pressed":tried||open3&&on&&!trying.now,disabled:open3&&!s.writable,
-onClick:()=>click(x)},type==="colours"?h("i",{className:"pxm-paint",style:{background:x.swatch}}):h(Portrait,{pack,wear:x.id,colour:colour2,size:72,pad:20,k:pack.body.w>60||pack.body.
-h>60?void 0:1}),h("span",null,x.name),!open3&&h(Coins,{n:priceOf(x)}))})))}function Till({pack}){let s=useStore(),own2=s.save.pets[pack.id],now2=trying.now?.pet===pack.id?trying.now:
-null;if(!now2){let wears=s.wears(pack).split("+"),names=pack.wear.filter(w=>wears.includes(w.id)).map(w=>w.name);return h(Offer,{foot:!0,title:t("wearsNow",{what:names.join(", ")}),
-sub:t(s.settings.unlocked?"pickHelp":"tryHelp")})}let{x,type}=now2;return h(Offer,{foot:!0,title:x.name,sub:about(x)},h("button",{type:"button",onClick:()=>{trying.now=null,s.tell()}},
-t("tryStop")),h(Buy,{n:priceOf(x),name:x.name,onBuy:()=>{s.buy(pack.id,type,x.id)&&(trying.now=null,type==="colours"?s.colour(pack.id,x.id):s.putOn(pack.id,x.id),act(pack,"party"),
-s.tell())}}))}return{Care,Finds,Looks,Till}}function createPieces({React,h,t,useStore}){function Pic({data,max,k}){let ref=React.useRef(null);return k||=Math.max(1,Math.floor(max/Math.max(data.w,data.h)*2)/2),React.useEffect(
+days||1}))),h(Together2,{pack}),kit2.extra?.care&&h(kit2.extra.care,{off:!s.writable}))}function Finds({pack}){let s=useStore(),[part2,setPart]=React.useState(picked.finds),own2=s.
+save.pets[pack.id],secrets=secretsOf(pack,own2),badges=achievementsOf(pack,own2),ok=free2(s,pack),n=secrets.filter(x=>x.found).length,got=badges.filter(x=>x.got).length,[have,all2]=part2===
+"secrets"?[n,secrets.length]:[got,badges.length],secret=x=>{let off2=s.settings.muted.includes(`${pack.id}:${x.id}`);return x.found?h("div",{key:x.id,role:"listitem",className:"pxm\
+-find"},h(Portrait,{pack,anim:pack.anims[x.id]?x.id:void 0,wear:x.wear?.[0]||pack.wear[0].id,size:48,pad:14}),h("span",null,h("b",null,x.name),h("small",null,x.hint)),h("span",{className:"\
+pxm-find-do"},!x.on&&h("button",{type:"button",className:"pxm-link",disabled:!ok,"aria-label":t("replay",{name:x.name}),onClick:()=>{s.pet(pack.id).secret(x.id),act(pack,typeof x.play==
+"string"?x.play:x.id,{wear:x.wear?.[0]})}},t("play")),h("label",{title:t("byItselfOf",{name:x.name})},h("small",null,t("byItself")),h("input",{type:"checkbox",role:"switch",className:"\
+pxm-switch pxm-small",checked:!off2,disabled:!s.writable,"aria-label":t("byItselfOf",{name:x.name}),onChange:e2=>s.mute(pack.id,x.id,!e2.target.checked)})))):h("div",{key:x.id,role:"\
+listitem",className:"pxm-find"},h("i",{className:"pxm-q","aria-hidden":!0},"?"),h("span",null,h("b",null,x.hint),h("small",null,t(x.locked?"fromLevel":"notYet",{n:x.level}))))},badge2=a2=>h(
+"div",{key:a2.id,role:"listitem",className:`pxm-find${a2.got?"":" pxm-later"}`},h("img",{src:icon(pack.id,a2.id,a2.got),alt:"",width:48,height:48}),h("span",null,h("b",null,a2.name),
+h("small",null,a2.how),!a2.got&&a2.of>1&&h(Bar,{part:a2.n/a2.of})),h("small",{className:"pxm-find-do"},a2.got?t("reached"):a2.of>1?t("progressOf",{n:a2.n,all:a2.of}):""));return h(
+React.Fragment,null,h(Kinds,{label:t("finds"),list:[["secrets",`${t("secrets")} ${n}/${secrets.length}`],["achievements",`${t("achievements")} ${got}/${badges.length}`]],now:part2,
+pick:x=>setPart(picked.finds=x)}),h("section",null,h("div",{className:"pxm-count"},h(Bar,{part:have/all2}),h("small",null,have<all2?t("toGo",{n:all2-have}):t("allFound"))),h("p",null,
+t(part2==="achievements"?"achievementsHelp":n?"secretsHelp":"secretsNone")),h("div",{className:"pxm-list",role:"list"},part2==="secrets"?[...secrets].sort((a2,b)=>b.found-a2.found||
+a2.locked-b.locked).map(secret):[...badges].sort((a2,b)=>b.got-a2.got||b.n/b.of-a2.n/a2.of).map(badge2))))}let racksOf=(pack,own2)=>{let placed=Object.values(pack.slots||{}).flat();
+return[...pack.slots?["head","neck","hand","full"].filter(k=>pack.slots[k]).map(k=>[k,pack.slotNames?.[k]||t(`wear_${k}`),pack.wear.filter((w,i)=>pack.slots[k].includes(w.id)||k===
+"full"&&!i&&!placed.includes(w.id))]):[["all",t("wardrobe"),pack.wear]],["colours",t("colours"),pack.colours]].map(([k,name,list2])=>[k,name,byRarity(list2.filter(x=>onShow(k==="co\
+lours"?k:"wear",x,own2)))]).filter(([,,list2])=>list2.length)};function Looks({pack}){let s=useStore(),own2=s.save.pets[pack.id],racks=racksOf(pack,own2),[now2,setNow]=React.useState(
+picked.looks),[kind,,list2]=racks.find(r2=>r2[0]===now2)||racks[0],type=kind==="colours"?"colours":"wear",colour2=coloured(pack,own2,s.settings),click=x=>{bought(type,x,own2,s.settings)?
+(trying.now=null,type==="colours"?s.colour(pack.id,x.id):(s.putOn(pack.id,x.id),act(pack,"tap"))):trying.now=trying.now?.x===x?null:{pet:pack.id,type,x},s.tell()};return h(React.Fragment,
+null,h(Kinds,{label:t("looks"),list:racks.map(([k,name])=>[k,name]),now:kind,pick:k=>{trying.now=null,setNow(picked.looks=k),s.tell()}}),h("div",{className:"pxm-grid"},list2.map(x=>{
+let open3=bought(type,x,own2,s.settings),tried=trying.now?.x===x,on=type==="colours"?colour2===x.id:s.isOn(pack.id,x.id);return h("button",{key:x.id,type:"button",className:`pxm-it\
+em${open3?"":" pxm-shop"}`,style:{"--rare":RARITY[rarityOf(x)].colour},title:`${x.name}, ${rarity(x)}`,"aria-label":open3?x.name:`${t("tryOn",{name:x.name})}, ${t("coins",{n:priceOf(
+x)})}`,"aria-pressed":tried||open3&&on&&!trying.now,disabled:open3&&!s.writable,onClick:()=>click(x)},type==="colours"?h("i",{className:"pxm-paint",style:{background:x.swatch}}):h(
+Portrait,{pack,wear:x.id,colour:colour2,size:72,pad:20,k:pack.body.w>60||pack.body.h>60?void 0:1}),h("span",null,x.name),!open3&&h(Coins,{n:priceOf(x)}))})))}function Till({pack}){
+let s=useStore(),own2=s.save.pets[pack.id],now2=trying.now?.pet===pack.id?trying.now:null;if(!now2){let wears=s.wears(pack).split("+"),names=pack.wear.filter(w=>wears.includes(w.id)).
+map(w=>w.name);return h(Offer,{foot:!0,title:t("wearsNow",{what:names.join(", ")}),sub:t(s.settings.unlocked?"pickHelp":"tryHelp")})}let{x,type}=now2;return h(Offer,{foot:!0,title:x.
+name,sub:about(x)},h("button",{type:"button",onClick:()=>{trying.now=null,s.tell()}},t("tryStop")),h(Buy,{n:priceOf(x),name:x.name,onBuy:()=>{s.buy(pack.id,type,x.id)&&(trying.now=
+null,type==="colours"?s.colour(pack.id,x.id):s.putOn(pack.id,x.id),act(pack,"party"),s.tell())}}))}return{Care,Finds,Looks,Till}}function createPieces({React,h,t,useStore}){function Pic({data,max,k}){let ref=React.useRef(null);return k||=Math.max(1,Math.floor(max/Math.max(data.w,data.h)*2)/2),React.useEffect(
 ()=>{paint(ref.current,data.w,data.h,data.px),sharp(ref.current,k)},[data,k]),h("canvas",{ref,className:"pxm-pic","aria-hidden":!0,style:{width:data.w*k,height:data.h*k}})}let cut2=(pack,px,wide2,tall,hangs,whole2)=>{
 let w=Math.min(pack.W,wide2),hi=Math.min(pack.H,tall),feet=hangs?pack.hang.feet:pack.feet,x0=Math.max(0,Math.min(pack.W-w,Math.round(feet.x-w/2))),y0=hangs?feet.y:Math.max(0,feet.y+
 2-hi),out=[];if(whole2){let[x1,y1]=[x0+w,y0+hi];px.forEach((on,i)=>{if(!on)return;let x=i%pack.W,y=Math.floor(i/pack.W);[x0,x1,y0,y1]=[Math.min(x0,x),Math.max(x1,x+1),Math.min(y0,y),
@@ -10937,18 +10938,18 @@ wear:s.wears(model),colour:s.save.pets[model.id].colour,pad:10,k:sizeIn(x)}),t(`
 className:"pxm-row"},["quietFrom","quietTo"].map(k=>h("label",{key:k,className:"pxm-time"},t(k==="quietFrom"?"from":"to"),h("input",{type:"time",disabled:off2,"aria-label":`${t("qu\
 ietHours")}: ${t(k==="quietFrom"?"from":"to")}`,value:v[k],onChange:e2=>s.set({[k]:e2.target.value})}))))),based=()=>s.packs.filter(p=>p.basedOn||p.inspiredBy).map(p=>h("p",{key:p.
 id},[p.basedOn&&t("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&t("inspiredBy",{name:p.name,what:p.inspiredBy})].filter(Boolean).join(" "))),GROUPS2={who:()=>[h(Field,{label:t(
-"sWho"),tall:!0},h(Arrivals,{off:off2})),sizes(),s.shelf&&h(Field,{label:t("sOwn"),tall:!0},h(Own,{off:off2}))],where:()=>[h(Field,{label:t("places"),help:t("placesHelp"),tall:!0},
-h(Map2,{off:off2})),pick("wander",t("wander")),pick("side",t("side"),void 0,t("sideHelp")),h(Field,{label:t("forget"),help:t("forgetHelp")},h("button",{type:"button",onClick:()=>s.
-goHome()},t("forgetDo")))],does:()=>[pick("surprises",t("surprisesOften")),slide("things",t("things"),MAX_THINGS,t("thingsHelp")),pick("tidy",t("tidy"),minutesOr),pick("sleep",t("s\
-leep"),minutesOr),tick("bubbles",t("bubbles")),tick("eyes",t("eyes")),tick("shake",t("shake"),t("shakeHelp")),tick("through",t("through"),t("throughHelp")),!kit2.alone&&slide("help\
-ers",t("helpers"),MAX_HELPERS),s.rival?.here&&h(Switch,{label:t("rival"),help:t("rivalHelp"),off:off2,on:s.rival.on,set:x=>s.rival.turn(x)})],sound:()=>[h(Field,{label:t("sound"),help:t(
+"sWho"),tall:!0},h(Arrivals,{off:off2})),sizes(),tick("season",t("season")),s.shelf&&h(Field,{label:t("sOwn"),tall:!0},h(Own,{off:off2}))],where:()=>[h(Field,{label:t("places"),help:t(
+"placesHelp"),tall:!0},h(Map2,{off:off2})),pick("wander",t("wander")),pick("side",t("side"),void 0,t("sideHelp")),h(Field,{label:t("forget"),help:t("forgetHelp")},h("button",{type:"\
+button",onClick:()=>s.goHome()},t("forgetDo")))],does:()=>[pick("surprises",t("surprisesOften")),slide("things",t("things"),MAX_THINGS,t("thingsHelp")),pick("tidy",t("tidy"),minutesOr),
+pick("sleep",t("sleep"),minutesOr),tick("hunger",t("hunger")),tick("bubbles",t("bubbles")),tick("eyes",t("eyes")),tick("shake",t("shake"),t("shakeHelp")),!kit2.alone&&slide("helper\
+s",t("helpers"),MAX_HELPERS),s.rival?.here&&h(Switch,{label:t("rival"),help:t("rivalHelp"),off:off2,on:s.rival.on,set:x=>s.rival.turn(x)})],sound:()=>[h(Field,{label:t("sound"),help:t(
 "soundHelp")},h(Level,{off:off2}),h("output",null,v.sound?v.volume:0)),pick("ears",t("ears"),void 0,t("earsHelp")),pick("quiet",t("quiet")),hours(),!kit2.alone&&tick("quietTyping",
-t("quietTyping"))],snacks:()=>[tick("season",t("season")),tick("snacks",t("earn")),tick("hunger",t("hunger")),tick("unlocked",t("unlocked"),t("unlockedHelp"))],app:()=>[!kit2.alone&&
-pick("panel",t("panel"),void 0,t("panelHelp"))]},now2=picked.settings,More=extra[now2],turn=id2=>{picked.settings=id2,s.tell();let page=ref.current.closest(".pxm-body");page&&(page.
-scrollTop=0)};return h("div",{ref,className:"pxm-settings"},h(Kinds,{className:"pxm-top",label:t("settings"),list:Object.keys(GROUPS2).map(id2=>[id2,t(`group_${id2}`)]),now:now2,pick:turn}),
-h("div",{key:now2,className:"pxm-set",role:"tabpanel","aria-label":t(`group_${now2}`)},...GROUPS2[now2](),More&&h(More,{off:off2}),now2==="app"&&h(React.Fragment,null,h(Field,{label:t(
-"reset"),help:t("resetHelp")},h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},t("resetDo"))),h(Again,{off:off2}),h(Field,{label:t("sCredits"),tall:!0},h("div",{className:"\
-pxm-credits"},based(),h("p",null,t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},t("creditsAll"))),kit2.about&&h("p",null,kit2.about()))))))}}var DOT=3,GROUND2=12,UNIT=2,LAND={winter:{far:"#a5d0e4",near:"#7fb8a4",tree:"#3f7f63",cap:"#ffffff",top:"#ffffff",low:"#dcebf5",dots:"#c5dcec"},spring:{far:"#a9d6cf",near:"#86c48a",
+t("quietTyping"))],progress:()=>[tick("unlocked",t("unlocked"),t("unlockedHelp")),tick("snacks",t("earn"))],app:()=>[!kit2.alone&&pick("panel",t("panel"),void 0,t("panelHelp"))]},now2=picked.
+settings,More=extra[now2],turn=id2=>{picked.settings=id2,s.tell();let page=ref.current.closest(".pxm-body");page&&(page.scrollTop=0)};return h("div",{ref,className:"pxm-settings"},
+h(Kinds,{className:"pxm-top",label:t("settings"),list:Object.keys(GROUPS2).map(id2=>[id2,t(`group_${id2}`)]),now:now2,pick:turn}),h("div",{key:now2,className:"pxm-set",role:"tabpan\
+el","aria-label":t(`group_${now2}`)},...GROUPS2[now2](),More&&h(More,{off:off2}),now2==="progress"&&h(Again,{off:off2}),now2==="app"&&h(React.Fragment,null,h(Field,{label:t("reset"),
+help:t("resetHelp")},h("button",{type:"button",disabled:off2,onClick:()=>s.reset()},t("resetDo"))),h(Field,{label:t("sCredits"),tall:!0},h("div",{className:"pxm-credits"},based(),h(
+"p",null,t("credits")," ",h("a",{href:CREDITS,target:"_blank",rel:"noreferrer"},t("creditsAll"))),kit2.about&&h("p",null,kit2.about()))))))}}var DOT=3,GROUND2=12,UNIT=2,LAND={winter:{far:"#a5d0e4",near:"#7fb8a4",tree:"#3f7f63",cap:"#ffffff",top:"#ffffff",low:"#dcebf5",dots:"#c5dcec"},spring:{far:"#a9d6cf",near:"#86c48a",
 tree:"#4d9a5c",cap:"#f6b9cf",top:"#a4d67a",low:"#8cc466",dots:"#fdf0f5"},summer:{far:"#9fd0c9",near:"#6fb36f",tree:"#3c8a4c",cap:"#5aa85c",top:"#93cb62",low:"#7bb851",dots:"#ffe27a"},
 autumn:{far:"#d9c3a8",near:"#c99a5e",tree:"#b4602f",cap:"#e08a3a",top:"#d8b36a",low:"#c79c54",dots:"#b4602f"}},NIGHT={winter:{far:"#2e2856",near:"#251f47",tree:"#173336",cap:"#e4e8\
 ff",top:"#c9d0f2",low:"#aab3df",dots:"#e4e8ff"},spring:{far:"#2e2856",near:"#24303f",tree:"#1d4038",cap:"#8d6a94",top:"#3f6a4c",low:"#345a42",dots:"#b9a3cc"},summer:{far:"#2e2856",
@@ -11005,91 +11006,94 @@ allFound:"All found",play:"Play",byItself:"By itself",byItselfOf:"{name} plays b
 little experience.",reached:"Reached",progressOf:"{n} of {all}",wardrobe:"Outfits",tryOn:"Try on {name}",tryStop:"Take off",wearsNow:"Wears: {what}",tryHelp:"Click something to try\
  it on. You pay only to keep it.",pickHelp:"A hat, a scarf and more can go together.",rarity_common:"Common",rarity_uncommon:"Uncommon",rarity_rare:"Rare",rarity_epic:"Epic",rarity_legendary:"\
 Legendary",wear_head:"Head",wear_neck:"Neck",wear_hand:"Hand",wear_full:"Costumes",colours:"Colours",hiddenNow:"Quiet mode is hiding them right now.",group_who:"Mascots",group_where:"\
-Places",group_does:"Behaviour",group_sound:"Sound",group_snacks:"Snacks",group_app:"App",sWho:"Who is here",sCredits:"Credits",sOwn:"Your own mascots",ownHelp:"Add one that somebod\
-y made, or make one yourself: a picture with a few animations and a list of what it can do. No programming.",ownAdd:"Add a mascot",ownDrop:"or drop its file here: a .mascot, a Code\
-x pet, or a sheet from Aseprite with its JSON",ownGuide:"How to make one",ownLooking:"Looking at it...",ownBy:"by {name}",ownFrom_codex:"From a Codex pet",ownFrom_aseprite:"From As\
-eprite",ownHas:"Drawn: {n} animations. The rest is played with those.",ownHasOne:"Drawn: 1 animation. The rest is played with it.",ownExtras:"Brings {list}.",ownN_wear:"outfits",ownN_things:"\
-things",ownN_foods:"snacks",ownN_secrets:"secrets",ownN_scenes:"scenes with the others",ownN_acts:"special moves",ownShow:"Show",ownShow_idle:"Standing",ownShow_walk:"Walking",ownShow_writing:"\
-Working",ownShow_waiting:"Needs you",ownShow_done:"Finished",ownShow_failed:"Went wrong",ownShow_asleep:"Sleeping",ownShow_party:"Dancing",ownIn:"Let {name} move in",ownInstead:"Re\
-place {name}",ownInsteadHelp:"{name} is here already. The new one keeps its level, snacks and secrets.",ownNo:"Not now",ownBad:"This one can’t move in yet",ownBadHelp:"Fix this i\
-n the file, then drop it here again:",ownTips:"It works. Something could be better:",ownMore:"And {n} more.",ownFull:"It couldn’t be kept: {why}",ownHere:"Kept in this browser on\
-ly. Save it as a file to use it somewhere else.",ownSave:"Save as file",ownSaveOf:"Save {name} as a file",ownOut:"Remove",ownOutOf:"Remove {name}",ownSure:"Remove {name}? Its level\
- and secrets are kept in case it comes back, the file is not.",ownYes:"Yes, remove",ownKeep:"Keep it",ownBroken:"{file} is kept, but can’t be used:",sSound:"Sound",soundOn:"Turn \
-sound on",soundOff:"Turn sound off",sound:"Volume",soundHelp:"How loud all of them are. All the way down is off, and they make no sound while you type or in quiet mode.",ears:"Ster\
-eo or single",earsHelp:"Stereo comes from the side they are on. Single sounds the same in both ears.",ears_stereo:"Stereo",ears_single:"Single",volume:"Volume",size:"Size",size_small:"\
-Tiny",size_compact:"Small",size_medium:"Medium",size_large:"Large",size_huge:"Huge",places:"Where they may go",place_box:"Message box",place_floor:"Bottom of the window",place_sidebar:"\
-Sidebar",place_chat:"Your messages in the chat",place_cards:"Cards on the start page and in the sidebar",place_panel:"Cards beside the chat",place_ceiling:"Under the title bar and \
-the cards beside the chat (only those who can hang)",placesHelp:"Click where they may go. Messages and the start page are for those who fly, but you can put anybody there.",lastPlace:"\
-They need at least one place",map_box:"Message box",map_floor:"Bottom of the window",map_sidebar:"Sidebar",map_chat:"Messages",map_cards:"Start page",map_panel:"Beside the chat",map_ceiling:"\
-Title bar",wander:"How much they wander",wander_none:"Stay put",wander_little:"A little",wander_some:"Some",wander_lots:"Everywhere",side:"Home side",side_auto:"Automatic",side_left:"\
-Left",side_middle:"Middle",side_right:"Right",sideHelp:"Drag a mascot to give it its own spot.",things:"Things lying around",thingsHelp:"All mascots together.",shake:"Shake the win\
-dow when something heavy lands",shakeHelp:"And it throws everybody in the air, not only those beside it.",panel:"Open this panel in",panel_side:"The sidebar",panel_window:"A small \
-window",panelHelp:"Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their secrets",tidy:"Tidied up after",
-helpers:"Helpers for subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"Sometimes",surprises_often:"\
-Often",quiet:"Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"Quiet hours",quietHoursHelp:"\
-They peek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Look at the pointer",through:"Clicks go through them",throughHelp:"You can still op\
-en this from Plugins.",season:"Dress for the season",unlocked:"Open everything now",unlockedHelp:"Every mascot, outfit, colour and snack",hunger:"Get peckish now and then",earn:"Ea\
-rn snacks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Start over",againHelp:"Wipes level\
-, snacks, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All\
- of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep ev\
-erything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",
-credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"\
-Send"},other={},speak=words=>{other=words||{}},say=(k,v={})=>(other[k]??WORDS3[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var TABS=["care","looks","finds","settings"],MOON="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z";function createUi(React,store,marks,start,more){
-let h=React.createElement,t=say,useStore=()=>{let[,set]=React.useState(0);return React.useEffect(()=>store.subscribe(()=>set(n=>n+1)),[]),store},cue={pet:"",id:"",opts:{},n:0},trying={
-now:null},picked={looks:"",finds:"secrets",together:"games",settings:"who",sent:!1},act=(pack,id2,opts={})=>{let l=pack.anims[id2]?[id2]:pack.states[id2]||[];l.length&&Object.assign(
-cue,{pet:pack.id,id:l[Math.floor(Math.random()*l.length)],opts,n:cue.n+1})},turn=x=>{trying.now=null,store.tab=x,store.tell()},invite=()=>{Object.assign(picked,{settings:"who",sent:!0}),
-turn("settings")},Level=({off:off2})=>{let s=useStore(),{sound,volume}=s.settings,before=React.useRef(volume);return h("input",{type:"range","aria-label":t("volume"),disabled:off2,
-min:0,max:MAX_VOLUME,value:sound?volume:0,onPointerDown:()=>before.current=volume||5,onKeyDown:e2=>e2.repeat||(before.current=volume||5),onChange:e2=>{let n=Number(e2.target.value);
-s.set(n?{sound:!0,volume:n}:{sound:!1,volume:before.current})}})};function Loud(){let s=useStore(),{sound,volume}=s.settings;return h("span",{className:"pxm-sound"},h("button",{type:"\
-button",className:"pxm-key",disabled:!s.writable,"aria-pressed":sound,"aria-label":t("sSound"),title:t(sound?"soundOff":"soundOn"),onClick:()=>s.set({sound:!sound,volume:volume||5})},
-h("svg",{viewBox:sound?"-0.5 0 14 11":"0 0 14 11",width:21,height:16.5,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:speaker(sound)}))),h("span",{className:"\
-pxm-level"},h("span",null,h(Level,{off:!s.writable}))))}let kit2={React,h,t,useStore,cue,act,trying,picked,invite,Level};Object.assign(kit2,createPieces(kit2)),Object.assign(kit2,more?.(
-kit2));let{Portrait,Coins,Bar,Offer,Buy}=kit2,Stage=createStage(kit2);function Faces({sel,setSel,off:off2,first}){let s=useStore();return h("div",{className:"pxm-grid",role:"group",
-"aria-label":t("sWho")},s.packs.map(p=>{let met=s.met.includes(p.id),here=s.settings.pets.includes(p.id);return h("button",{key:p.id,type:"button",className:`pxm-item${met||first?"":
-" pxm-shop"}`,disabled:off2,"aria-pressed":met?here:sel===p.id,onClick:()=>{let out=met?here:sel===p.id&&!first;met?s.set({pets:here?s.settings.pets.filter(x=>x!==p.id):[...s.settings.
-pets,p.id]}):setSel(out?null:p.id),out||s.hello(p.id)}},h(Portrait,{pack:p,wear:met?s.wears(p):p.wear[0].id,colour:met?coloured(p,s.save.pets[p.id],s.settings):p.colours[0]?.id,pad:14,
-size:72,k:p.body.w>60||p.body.h>60?void 0:1}),h("span",null,s.nameOf(p.id)),!met&&s.roomPrice>0&&h(Coins,{n:s.roomPrice}),!met&&!first&&s.roomPrice===0&&h("em",null,t("free")))}))}
-kit2.Arrivals=function({off:off2}){let s=useStore(),[sel,setSel]=React.useState(null),p=s.pack(sel),open3=p&&!s.met.includes(sel),price=s.roomPrice;return h("div",{className:"pxm-a\
-rrivals"},h("p",null,price===null?t("whoHelp"):price?t("soonerHelp",s.next):t("moreHelp")),h(Faces,{sel,setSel,off:off2}),open3&&h(Offer,{title:p.name,sub:p.about},h(Buy,{n:price,name:p.
-name,word:t("take",{name:p.name}),onBuy:()=>s.choose(sel)})))};function First({later}){let s=useStore(),[sel,setSel]=React.useState(s.packs[0].id),p=s.pack(sel)||s.packs[0],choose=id2=>{
-setSel(id2),act(s.pack(id2),"party"),s.tell()};return h("div",{className:"pxm-inside"},h(Stage,{pack:p,wear:p.wear[0].id,colour:p.colours[0]?.id,name:p.name,onPoke:()=>(act(p,"tick\
-le"),s.tell())},h("div",{className:"pxm-hud"},h("div",{className:"pxm-id"},h("b",{className:"pxm-name"},p.name)),h(Loud))),h("div",{className:"pxm-body"},h("section",null,h("h3",null,
-t("first")),h("p",null,t("firstHelp"))),h(Faces,{sel:p.id,setSel:choose,off:!s.writable,first:!0})),h(Offer,{foot:!0,title:p.name,sub:p.about},later&&h("button",{type:"button",onClick:later},
-t("later")),h(Buy,{n:0,name:p.name,word:t("take",{name:p.name}),onBuy:()=>s.choose(p.id)})))}let{Care,Finds,Looks,Till}=createPages(kit2),Settings=createSettings(kit2);function Hud({
-pack,close}){let s=useStore(),own2=s.save.pets[pack.id],level=levelOf(own2.xp),pct=Math.floor(progress(own2.xp)*100),{quiet}=s.settings;return h("div",{className:"pxm-hud"},h("div",
-{className:"pxm-id"},h("input",{type:"text",className:"pxm-name","aria-label":t("name"),title:t("rename"),maxLength:24,spellCheck:!1,value:own2.name,placeholder:pack.name,onChange:e2=>{
-let v=e2.target.value;s.edit(()=>{own2.name=v})},onKeyDown:e2=>e2.key==="Enter"&&e2.target.blur()}),h(Bar,{part:progress(own2.xp)}),h("span",{title:level>=MAX_LEVEL?t("topLevel",{n:level}):
-t("levelLine",{n:level,pct})},t("atLevel",{n:level}))),!s.settings.unlocked&&h("span",{className:"pxm-purse",title:t("coinsHelp"),role:"img","aria-label":t("coins",{n:s.coins})},h(
-Coins,{n:s.coins})),h("button",{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":quiet!=="off","aria-label":t("hush"),title:t(quiet==="off"?"hush":"unhush"),onClick:()=>s.
-set({quiet:quiet==="off"?"peek":"off"})},h("svg",{viewBox:"0 0 12 13",width:15,height:16.25,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:MOON}))),h(
-Loud),close&&h("button",{type:"button",className:"pxm-key","aria-label":t("close"),title:t("close"),onClick:close},h("svg",{viewBox:"0 0 7 7",width:14,height:14,shapeRendering:"cri\
-spEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:"M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2\
-zM1 5h1v1H1zM0 6h1v1H0z"}))))}function Inside({id:id2,choose,close}){let s=useStore(),tab=s.tab,ref=React.useRef(null),pack=s.pack(id2),keys2=e2=>{if(!e2.target.dataset.tab||!/^(Arrow(Left|Right)|Home|End)$/.
-test(e2.key))return;e2.preventDefault();let i=TABS.indexOf(tab),next2={ArrowRight:TABS[(i+1)%4],ArrowLeft:TABS[(i+3)%4],Home:TABS[0],End:TABS[3]}[e2.key];turn(next2),ref.current.querySelector(
-`[data-tab=${next2}]`).focus()};if(!pack)return h("div",{className:"pxm-inside"},h("div",{className:"pxm-body"},h(Settings)));let own2=s.save.pets[id2],now2=trying.now?.pet===id2&&
-tab==="looks"?trying.now:null,wear=now2?.type==="wear"?putOn(pack,s.wears(pack),now2.x.id):s.wears(pack),colour2=now2?.type==="colours"?now2.x.id:coloured(pack,own2,s.settings),View={
-care:Care,finds:Finds,looks:Looks,settings:Settings}[tab]||Care;return h("div",{ref,className:"pxm-inside",onKeyDown:keys2},h(Stage,{pack,wear,colour:colour2,name:s.nameOf(id2),onPoke:()=>(act(
-pack,"tickle"),s.tell())},h(Hud,{pack,close})),h("div",{className:"pxm-crew",role:"group","aria-label":t("sWho")},s.settings.pets.map(x=>{let p=s.pack(x);return h("button",{key:x,type:"\
-button",className:"pxm-face","aria-pressed":x===id2,"aria-label":s.nameOf(x),title:s.nameOf(x),onClick:()=>{trying.now=null,x!==id2&&(act(p,"hello"),s.hello(x)),choose(x)}},h(Portrait,
-{pack:p,wear:s.wears(p),colour:coloured(p,s.save.pets[x],s.settings),pad:6,k:Math.min(1,Math.floor(40/Math.max(p.body.w,p.body.h)*4)/4)||.25}))}),(s.roomPrice!==null||s.settings.pets.
-length<s.packs.length)&&h("button",{type:"button",className:`pxm-face pxm-new${s.room?" pxm-room":""}`,"aria-label":t(s.room?"more":"sooner"),title:t(s.room?"more":"sooner"),onClick:invite},
-"+")),h("div",{role:"tablist",className:"pxm-tabs"},TABS.map(x=>h("button",{key:x,type:"button",role:"tab","data-tab":x,tabIndex:x===tab?0:-1,"aria-selected":x===tab,onClick:()=>turn(
-x)},t(x)))),h("div",{key:tab+(tab==="settings"?"":id2),className:"pxm-body",role:"tabpanel","aria-label":t(tab)},h(View,{pack})),tab==="looks"&&h(Till,{pack}))}function Rival(){let s=useStore(),
-ref=React.useRef(null);return React.useEffect(()=>{let put2=()=>{let box=document.querySelector("[data-composer-card]")?.getBoundingClientRect(),e2=ref.current.style;e2.bottom=box&&
-box.top>innerHeight/2?`${Math.round(innerHeight-box.top+12+Math.max(0,...s.world.pets.map(p=>p.high)))}px`:"",e2.right=box?`${Math.round(Math.max(16,innerWidth-box.right))}px`:""};
-put2();let timer=setInterval(put2,500);return()=>clearInterval(timer)},[]),h("div",{ref,className:"pxm-panel pxm-ui pxm-ask",role:"region","aria-label":t("rivalAsk")},h("h3",null,t(
-"rivalAsk")),h("p",null,t("rivalWhy")),h("div",{className:"pxm-row"},h("button",{type:"button",onClick:()=>s.set({rival:"keep"})},t("rivalKeep")),h("button",{type:"button",className:"\
-pxm-go",onClick:()=>s.rival.turn(!1)},t("rivalOff"))))}function Panel(){let s=useStore(),ref=React.useRef(null),id2=s.open;React.useEffect(()=>{if(!id2)return;let back2=document.activeElement;
-return ref.current?.querySelector(".pxm-tabs [aria-selected=true]")?.focus(),()=>{trying.now=null,back2?.isConnected&&back2.focus?.()}},[id2!==null]);let pack=s.pack(id2),escape=fn=>e2=>{
-e2.key==="Escape"&&(e2.stopPropagation(),fn())},later=()=>{s.later=!0,s.tell()};return s.known&&!s.docks&&!s.met.length&&!s.later&&s.shelf?.ready!==!1&&s.room?h("div",{className:"p\
-xm-panel pxm-ui pxm-first",role:"dialog","aria-label":t("first"),onKeyDown:escape(later)},h(First,{later})):pack?h("div",{ref,className:"pxm-panel pxm-ui",role:"dialog","aria-label":s.
-nameOf(id2),onKeyDown:escape(()=>s.show(null))},h(Inside,{id:id2,choose:x=>s.show(x),close:()=>s.show(null)})):s.known&&s.met.length&&s.rival?.ask?h(Rival):null}function Dock(){let s=useStore(),
-list2=s.settings.pets,choose=x=>{s.docked=x,s.tell()};return React.useEffect(()=>(s.docks=(s.docks||0)+1,s.tell(),()=>{s.docks--,s.tell()}),[]),h("div",{className:"pxm-dock pxm-ui"},
-s.known&&!s.met.length?h(First):h(Inside,{id:list2.includes(s.docked)?s.docked:list2[0],choose}))}return{Layer:()=>{let ref=React.useRef(null);return React.useEffect(()=>start(ref.
-current),[]),h("div",{ref,"data-pixel-mascots":""})},Mark:({id:id2})=>{let ref=React.useRef(null);return React.useEffect(()=>{let m=ref.current;return marks[id2].add(m),()=>{marks[id2].
-delete(m)}},[]),h("div",{ref,className:`pxm-mark${id2==="box"?" pxm-block":""}`,"aria-hidden":!0})},Panel,Dock,Icon:({size:size2=24})=>h("svg",{width:size2,height:size2,viewBox:"0 \
-0 12 12",shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"#7cb85c",d:"M3 2h6v1h1v1h1v5h-1v1H2V9H1V4h1V3h1z"}),h("path",{fill:"#fff",d:"M3 4h2v3H3zM7 4h2v3H7z"}),h("pat\
-h",{fill:"#23241f",d:"M4 5h1v2H4zM8 5h1v2H8z"})),Card:()=>h("div",{className:"pxm-card pxm-ui"},h(Settings))}}var FORMS=["dsh-claude-style","ui-skin-claude-style"],SHOWN="data-dsh-claude-mascot",LOOK="data-dsh-claude-style";function rival(formOf,store,body=document.body){let form=()=>{for(let id2 of FORMS)
+Places",group_does:"Behaviour",group_sound:"Sound",group_progress:"Progress",group_app:"App",sWho:"Who is here",sCredits:"Credits",sOwn:"Your own mascots",ownHelp:"Add one that som\
+ebody made, or make one yourself: a picture with a few animations and a list of what it can do. No programming.",ownAdd:"Add a mascot",ownDrop:"or drop its file here: a .mascot, a \
+Codex pet, or a sheet from Aseprite with its JSON",ownGuide:"How to make one",ownLooking:"Looking at it...",ownBy:"by {name}",ownFrom_codex:"From a Codex pet",ownFrom_aseprite:"Fro\
+m Aseprite",ownHas:"Drawn: {n} animations. The rest is played with those.",ownHasOne:"Drawn: 1 animation. The rest is played with it.",ownExtras:"Brings {list}.",ownN_wear:"outfits",
+ownN_things:"things",ownN_foods:"snacks",ownN_secrets:"secrets",ownN_scenes:"scenes with the others",ownN_acts:"special moves",ownShow:"Show",ownShow_idle:"Standing",ownShow_walk:"\
+Walking",ownShow_writing:"Working",ownShow_waiting:"Needs you",ownShow_done:"Finished",ownShow_failed:"Went wrong",ownShow_asleep:"Sleeping",ownShow_party:"Dancing",ownIn:"Let {nam\
+e} move in",ownInstead:"Replace {name}",ownInsteadHelp:"{name} is here already. The new one keeps its level, snacks and secrets.",ownNo:"Not now",ownBad:"This one can’t move in yet",
+ownBadHelp:"Fix this in the file, then drop it here again:",ownTips:"It works. Something could be better:",ownMore:"And {n} more.",ownFull:"It couldn’t be kept: {why}",ownHere:"K\
+ept in this browser only. Save it as a file to use it somewhere else.",ownSave:"Save as file",ownSaveOf:"Save {name} as a file",ownOut:"Remove",ownOutOf:"Remove {name}",ownSure:"Re\
+move {name}? Its level and secrets are kept in case it comes back, the file is not.",ownYes:"Yes, remove",ownKeep:"Keep it",ownBroken:"{file} is kept, but can’t be used:",sSound:"\
+Sound",soundOn:"Turn sound on",soundOff:"Turn sound off",sound:"Volume",soundHelp:"How loud all of them are. All the way down is off, and they make no sound while you type or in qu\
+iet mode.",ears:"Stereo or single",earsHelp:"Stereo comes from the side they are on. Single sounds the same in both ears.",ears_stereo:"Stereo",ears_single:"Single",volume:"Volume",
+size:"Size",size_small:"Tiny",size_compact:"Small",size_medium:"Medium",size_large:"Large",size_huge:"Huge",places:"Where they may go",place_box:"Message box",place_floor:"Bottom o\
+f the window",place_sidebar:"Sidebar",place_chat:"Your messages in the chat",place_cards:"Cards on the start page and in the sidebar",place_panel:"Cards beside the chat",place_ceiling:"\
+Under the title bar and the cards beside the chat (only those who can hang)",placesHelp:"Click where they may go. Messages and the start page are for those who fly, but you can put\
+ anybody there.",lastPlace:"They need at least one place",map_box:"Message box",map_floor:"Bottom of the window",map_sidebar:"Sidebar",map_chat:"Messages",map_cards:"Start page",map_panel:"\
+Beside the chat",map_ceiling:"Title bar",wander:"How much they wander",wander_none:"Stay put",wander_little:"A little",wander_some:"Some",wander_lots:"Everywhere",side:"Home side",
+side_auto:"Automatic",side_left:"Left",side_middle:"Middle",side_right:"Right",sideHelp:"Drag a mascot to give it its own spot.",things:"Things lying around",thingsHelp:"All mascot\
+s together.",shake:"Shake the window when something heavy lands",shakeHelp:"And it throws everybody in the air, not only those beside it.",panel:"Open this panel in",panel_side:"Th\
+e sidebar",panel_window:"A small window",panelHelp:"Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their\
+ secrets",tidy:"Tidied up after",helpers:"Helpers for subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"\
+Sometimes",surprises_often:"Often",quiet:"Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"\
+Quiet hours",quietHoursHelp:"They peek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Look at the pointer",through:"Clicks go through them",
+throughHelp:"You can still open this from Plugins.",season:"Dress for the season",unlocked:"Open everything now",unlockedHelp:"Every mascot, outfit, colour and snack",hunger:"Get p\
+eckish now and then",earn:"Earn snacks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Start\
+ over",againHelp:"Wipes level, snacks, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your fi\
+rst one again.",againAll:"All of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes,\
+ start over",againNo:"Keep everything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what\
+}. Not affiliated with them.",credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After y\
+ou dragged them around",forgetDo:"Send"},other={},speak=words=>{other=words||{}},say=(k,v={})=>(other[k]??WORDS3[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var TABS=["care","looks","finds","settings"],MOON="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z",THROUGH="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5\
+v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z";function createUi(React,store,marks,start,more){let h=React.createElement,t=say,useStore=()=>{let[,set]=React.useState(0);return React.useEffect(
+()=>store.subscribe(()=>set(n=>n+1)),[]),store},cue={pet:"",id:"",opts:{},n:0},trying={now:null},picked={looks:"",finds:"secrets",together:"games",settings:"who",sent:!1},act=(pack,id2,opts={})=>{
+let l=pack.anims[id2]?[id2]:pack.states[id2]||[];l.length&&Object.assign(cue,{pet:pack.id,id:l[Math.floor(Math.random()*l.length)],opts,n:cue.n+1})},turn=x=>{trying.now=null,store.
+tab=x,store.tell()},invite=()=>{Object.assign(picked,{settings:"who",sent:!0}),turn("settings")},Level=({off:off2})=>{let s=useStore(),{sound,volume}=s.settings,before=React.useRef(
+volume);return h("input",{type:"range","aria-label":t("volume"),disabled:off2,min:0,max:MAX_VOLUME,value:sound?volume:0,onPointerDown:()=>before.current=volume||5,onKeyDown:e2=>e2.
+repeat||(before.current=volume||5),onChange:e2=>{let n=Number(e2.target.value);s.set(n?{sound:!0,volume:n}:{sound:!1,volume:before.current})}})};function Loud(){let s=useStore(),{sound,
+volume}=s.settings;return h("span",{className:"pxm-sound"},h("button",{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":sound,"aria-label":t("sSound"),title:t(
+sound?"soundOff":"soundOn"),onClick:()=>s.set({sound:!sound,volume:volume||5})},h("svg",{viewBox:sound?"-0.5 0 14 11":"0 0 14 11",width:21,height:16.5,shapeRendering:"crispEdges","\
+aria-hidden":!0},h("path",{fill:"currentColor",d:speaker(sound)}))),h("span",{className:"pxm-level"},h("span",null,h(Level,{off:!s.writable}))))}let kit2={React,h,t,useStore,cue,act,
+trying,picked,invite,Level};Object.assign(kit2,createPieces(kit2)),Object.assign(kit2,more?.(kit2));let{Portrait,Coins,Bar,Offer,Buy}=kit2,Stage=createStage(kit2);function Faces({sel,
+setSel,off:off2,first}){let s=useStore();return h("div",{className:"pxm-grid",role:"group","aria-label":t("sWho")},s.packs.map(p=>{let met=s.met.includes(p.id),here=s.settings.pets.
+includes(p.id);return h("button",{key:p.id,type:"button",className:`pxm-item${met||first?"":" pxm-shop"}`,disabled:off2,"aria-pressed":met?here:sel===p.id,onClick:()=>{let out=met?
+here:sel===p.id&&!first;met?s.set({pets:here?s.settings.pets.filter(x=>x!==p.id):[...s.settings.pets,p.id]}):setSel(out?null:p.id),out||s.hello(p.id)}},h(Portrait,{pack:p,wear:met?
+s.wears(p):p.wear[0].id,colour:met?coloured(p,s.save.pets[p.id],s.settings):p.colours[0]?.id,pad:14,size:72,k:p.body.w>60||p.body.h>60?void 0:1}),h("span",null,s.nameOf(p.id)),!met&&
+s.roomPrice>0&&h(Coins,{n:s.roomPrice}),!met&&!first&&s.roomPrice===0&&h("em",null,t("free")))}))}kit2.Arrivals=function({off:off2}){let s=useStore(),[sel,setSel]=React.useState(null),
+p=s.pack(sel),open3=p&&!s.met.includes(sel),price=s.roomPrice;return h("div",{className:"pxm-arrivals"},h("p",null,price===null?t("whoHelp"):price?t("soonerHelp",s.next):t("moreHel\
+p")),h(Faces,{sel,setSel,off:off2}),open3&&h(Offer,{title:p.name,sub:p.about},h(Buy,{n:price,name:p.name,word:t("take",{name:p.name}),onBuy:()=>s.choose(sel)})))};function First({later}){
+let s=useStore(),[sel,setSel]=React.useState(s.packs[0].id),p=s.pack(sel)||s.packs[0],choose=id2=>{setSel(id2),act(s.pack(id2),"party"),s.tell()};return h("div",{className:"pxm-ins\
+ide"},h(Stage,{pack:p,wear:p.wear[0].id,colour:p.colours[0]?.id,name:p.name,onPoke:()=>(act(p,"tickle"),s.tell())},h("div",{className:"pxm-hud"},h("div",{className:"pxm-id"},h("b",
+{className:"pxm-name"},p.name)),h(Loud))),h("div",{className:"pxm-body"},h("section",null,h("h3",null,t("first")),h("p",null,t("firstHelp"))),h(Faces,{sel:p.id,setSel:choose,off:!s.
+writable,first:!0})),h(Offer,{foot:!0,title:p.name,sub:p.about},later&&h("button",{type:"button",onClick:later},t("later")),h(Buy,{n:0,name:p.name,word:t("take",{name:p.name}),onBuy:()=>s.
+choose(p.id)})))}let{Care,Finds,Looks,Till}=createPages(kit2),Settings=createSettings(kit2);function Hud({pack,close}){let s=useStore(),own2=s.save.pets[pack.id],level=levelOf(own2.
+xp),pct=Math.floor(progress(own2.xp)*100),{quiet,through}=s.settings;return h("div",{className:"pxm-hud"},h("div",{className:"pxm-id"},h("input",{type:"text",className:"pxm-name","\
+aria-label":t("name"),title:t("rename"),maxLength:24,spellCheck:!1,value:own2.name,placeholder:pack.name,onChange:e2=>{let v=e2.target.value;s.edit(()=>{own2.name=v})},onKeyDown:e2=>e2.
+key==="Enter"&&e2.target.blur()}),h(Bar,{part:progress(own2.xp)}),h("span",{title:level>=MAX_LEVEL?t("topLevel",{n:level}):t("levelLine",{n:level,pct})},t("atLevel",{n:level}))),!s.
+settings.unlocked&&h("span",{className:"pxm-purse",title:t("coinsHelp"),role:"img","aria-label":t("coins",{n:s.coins})},h(Coins,{n:s.coins})),h("button",{type:"button",className:"p\
+xm-key",disabled:!s.writable,"aria-pressed":quiet!=="off","aria-label":t("hush"),title:t(quiet==="off"?"hush":"unhush"),onClick:()=>s.set({quiet:quiet==="off"?"peek":"off"})},h("sv\
+g",{viewBox:"0 0 12 13",width:15,height:16.25,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:MOON}))),h("button",{type:"button",className:"pxm-key",disabled:!s.
+writable,"aria-pressed":through,"aria-label":t("through"),title:`${t("through")}. ${t("throughHelp")}`,onClick:()=>s.set({through:!through})},h("svg",{viewBox:"0 0 8 13",width:10,height:16.25,
+shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:THROUGH}))),h(Loud),close&&h("button",{type:"button",className:"pxm-key","aria-label":t("close"),title:t(
+"close"),onClick:close},h("svg",{viewBox:"0 0 7 7",width:14,height:14,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:"M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H\
+2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z"}))))}function Inside({id:id2,choose,close}){let s=useStore(),tab=s.
+tab,ref=React.useRef(null),pack=s.pack(id2),keys2=e2=>{if(!e2.target.dataset.tab||!/^(Arrow(Left|Right)|Home|End)$/.test(e2.key))return;e2.preventDefault();let i=TABS.indexOf(tab),
+next2={ArrowRight:TABS[(i+1)%4],ArrowLeft:TABS[(i+3)%4],Home:TABS[0],End:TABS[3]}[e2.key];turn(next2),ref.current.querySelector(`[data-tab=${next2}]`).focus()};if(!pack)return h("d\
+iv",{className:"pxm-inside"},h("div",{className:"pxm-body"},h(Settings)));let own2=s.save.pets[id2],now2=trying.now?.pet===id2&&tab==="looks"?trying.now:null,wear=now2?.type==="wea\
+r"?putOn(pack,s.wears(pack),now2.x.id):s.wears(pack),colour2=now2?.type==="colours"?now2.x.id:coloured(pack,own2,s.settings),View={care:Care,finds:Finds,looks:Looks,settings:Settings}[tab]||
+Care;return h("div",{ref,className:"pxm-inside",onKeyDown:keys2},h(Stage,{pack,wear,colour:colour2,name:s.nameOf(id2),onPoke:()=>(act(pack,"tickle"),s.tell())},h(Hud,{pack,close})),
+h("div",{className:"pxm-crew",role:"group","aria-label":t("sWho")},s.settings.pets.map(x=>{let p=s.pack(x);return h("button",{key:x,type:"button",className:"pxm-face","aria-pressed":x===
+id2,"aria-label":s.nameOf(x),title:s.nameOf(x),onClick:()=>{trying.now=null,x!==id2&&(act(p,"hello"),s.hello(x)),choose(x)}},h(Portrait,{pack:p,wear:s.wears(p),colour:coloured(p,s.
+save.pets[x],s.settings),pad:6,k:Math.min(1,Math.floor(40/Math.max(p.body.w,p.body.h)*4)/4)||.25}))}),(s.roomPrice!==null||s.settings.pets.length<s.packs.length)&&h("button",{type:"\
+button",className:`pxm-face pxm-new${s.room?" pxm-room":""}`,"aria-label":t(s.room?"more":"sooner"),title:t(s.room?"more":"sooner"),onClick:invite},"+")),h("div",{role:"tablist",className:"\
+pxm-tabs"},TABS.map(x=>h("button",{key:x,type:"button",role:"tab","data-tab":x,tabIndex:x===tab?0:-1,"aria-selected":x===tab,onClick:()=>turn(x)},t(x)))),h("div",{key:tab+(tab==="s\
+ettings"?"":id2),className:"pxm-body",role:"tabpanel","aria-label":t(tab)},h(View,{pack})),tab==="looks"&&h(Till,{pack}))}function Rival(){let s=useStore(),ref=React.useRef(null);return React.
+useEffect(()=>{let put2=()=>{let box=document.querySelector("[data-composer-card]")?.getBoundingClientRect(),e2=ref.current.style;e2.bottom=box&&box.top>innerHeight/2?`${Math.round(
+innerHeight-box.top+12+Math.max(0,...s.world.pets.map(p=>p.high)))}px`:"",e2.right=box?`${Math.round(Math.max(16,innerWidth-box.right))}px`:""};put2();let timer=setInterval(put2,500);
+return()=>clearInterval(timer)},[]),h("div",{ref,className:"pxm-panel pxm-ui pxm-ask",role:"region","aria-label":t("rivalAsk")},h("h3",null,t("rivalAsk")),h("p",null,t("rivalWhy")),
+h("div",{className:"pxm-row"},h("button",{type:"button",onClick:()=>s.set({rival:"keep"})},t("rivalKeep")),h("button",{type:"button",className:"pxm-go",onClick:()=>s.rival.turn(!1)},
+t("rivalOff"))))}function Panel(){let s=useStore(),ref=React.useRef(null),id2=s.open;React.useEffect(()=>{if(!id2)return;let back2=document.activeElement;return ref.current?.querySelector(
+".pxm-tabs [aria-selected=true]")?.focus(),()=>{trying.now=null,back2?.isConnected&&back2.focus?.()}},[id2!==null]);let pack=s.pack(id2),escape=fn=>e2=>{e2.key==="Escape"&&(e2.stopPropagation(),
+fn())},later=()=>{s.later=!0,s.tell()};return s.known&&!s.docks&&!s.met.length&&!s.later&&s.shelf?.ready!==!1&&s.room?h("div",{className:"pxm-panel pxm-ui pxm-first",role:"dialog",
+"aria-label":t("first"),onKeyDown:escape(later)},h(First,{later})):pack?h("div",{ref,className:"pxm-panel pxm-ui",role:"dialog","aria-label":s.nameOf(id2),onKeyDown:escape(()=>s.show(
+null))},h(Inside,{id:id2,choose:x=>s.show(x),close:()=>s.show(null)})):s.known&&s.met.length&&s.rival?.ask?h(Rival):null}function Dock(){let s=useStore(),list2=s.settings.pets,choose=x=>{
+s.docked=x,s.tell()};return React.useEffect(()=>(s.docks=(s.docks||0)+1,s.tell(),()=>{s.docks--,s.tell()}),[]),h("div",{className:"pxm-dock pxm-ui"},s.known&&!s.met.length?h(First):
+h(Inside,{id:list2.includes(s.docked)?s.docked:list2[0],choose}))}return{Layer:()=>{let ref=React.useRef(null);return React.useEffect(()=>start(ref.current),[]),h("div",{ref,"data-\
+pixel-mascots":""})},Mark:({id:id2})=>{let ref=React.useRef(null);return React.useEffect(()=>{let m=ref.current;return marks[id2].add(m),()=>{marks[id2].delete(m)}},[]),h("div",{ref,
+className:`pxm-mark${id2==="box"?" pxm-block":""}`,"aria-hidden":!0})},Panel,Dock,Icon:({size:size2=24})=>h("svg",{width:size2,height:size2,viewBox:"0 0 12 12",shapeRendering:"cris\
+pEdges","aria-hidden":!0},h("path",{fill:"#7cb85c",d:"M3 2h6v1h1v1h1v5h-1v1H2V9H1V4h1V3h1z"}),h("path",{fill:"#fff",d:"M3 4h2v3H3zM7 4h2v3H7z"}),h("path",{fill:"#23241f",d:"M4 5h1v\
+2H4zM8 5h1v2H8z"})),Card:()=>h("div",{className:"pxm-card pxm-ui"},h(Settings))}}var FORMS=["dsh-claude-style","ui-skin-claude-style"],SHOWN="data-dsh-claude-mascot",LOOK="data-dsh-claude-style";function rival(formOf,store,body=document.body){let form=()=>{for(let id2 of FORMS)
 try{let f=formOf(id2),x=f?.getSnapshot?.();if(x?.status==="ready"&&x.writable!==!1&&typeof f.set=="function")return f}catch{}return null},set=async v=>{try{return await form()?.set(
 "mascot",v)!==!1}catch{return!1}};store.rival={get here(){return body.hasAttribute(LOOK)&&body.hasAttribute(SHOWN)&&!!form()},get on(){return body.getAttribute(SHOWN)!=="off"},get ask(){
 return store.writable&&!store.settings.rival&&this.on&&this.here},async turn(on){let was=store.settings.rival,now2=form()?.getSnapshot().value?.mascot,ok=await set(on?was&&was!=="k\
@@ -11138,9 +11142,9 @@ elt von selbst",replay:"{name} noch einmal zeigen",achievements:"Erfolge",achiev
 utfits",tryOn:"{name} anprobieren",tryStop:"Ausziehen",wearsNow:"Trägt: {what}",tryHelp:"Klick etwas an, um es anzuprobieren. Du zahlst nur, um es zu behalten.",pickHelp:"Ein Hut,\
  ein Schal und mehr passen zusammen.",rarity_common:"Gewöhnlich",rarity_uncommon:"Ungewöhnlich",rarity_rare:"Selten",rarity_epic:"Episch",rarity_legendary:"Legendär",wear_head:"\
 Kopf",wear_neck:"Hals",wear_hand:"Hand",wear_full:"Kostüme",colours:"Farben",hiddenNow:"Der Ruhemodus versteckt sie gerade.",group_who:"Maskottchen",group_where:"Orte",group_does:"\
-Verhalten",group_sound:"Ton",group_snacks:"Snacks",group_app:"App",sWho:"Wer hier ist",sCredits:"Mitwirkende",sOwn:"Deine eigenen Maskottchen",ownHelp:"Füge eines hinzu, das jemand\
- gemacht hat, oder mach selbst eines: ein Bild mit ein paar Animationen und eine Liste, was es kann. Ohne Programmieren.",ownAdd:"Maskottchen hinzufügen",ownDrop:"oder zieh seine \
-Datei hierher: ein .mascot, ein Codex-Pet oder ein Sheet aus Aseprite mit seinem JSON",ownGuide:"So macht man eines",ownLooking:"Wird angesehen …",ownBy:"von {name}",ownFrom_codex:"\
+Verhalten",group_sound:"Ton",group_progress:"Fortschritt",group_app:"App",sWho:"Wer hier ist",sCredits:"Mitwirkende",sOwn:"Deine eigenen Maskottchen",ownHelp:"Füge eines hinzu, das\
+ jemand gemacht hat, oder mach selbst eines: ein Bild mit ein paar Animationen und eine Liste, was es kann. Ohne Programmieren.",ownAdd:"Maskottchen hinzufügen",ownDrop:"oder zieh\
+ seine Datei hierher: ein .mascot, ein Codex-Pet oder ein Sheet aus Aseprite mit seinem JSON",ownGuide:"So macht man eines",ownLooking:"Wird angesehen …",ownBy:"von {name}",ownFrom_codex:"\
 Aus einem Codex-Pet",ownFrom_aseprite:"Aus Aseprite",ownHas:"Gezeichnet: {n} Animationen. Der Rest wird mit diesen gespielt.",ownHasOne:"Gezeichnet: 1 Animation. Der Rest wird mit \
 ihr gespielt.",ownExtras:"Bringt mit: {list}.",ownN_wear:"Outfits",ownN_things:"Dinge",ownN_foods:"Snacks",ownN_secrets:"Geheimnisse",ownN_scenes:"Szenen mit den anderen",ownN_acts:"\
 besondere Kunststücke",ownShow:"Zeigen",ownShow_idle:"Steht",ownShow_walk:"Geht",ownShow_writing:"Arbeitet",ownShow_waiting:"Braucht dich",ownShow_done:"Fertig",ownShow_failed:"Sc\
@@ -11472,12 +11476,12 @@ cada uno.",toGo:"faltan {n}",allFound:"Todos encontrados",play:"Ver",byItself:"P
 ogros",achievementsHelp:"Cada uno da un poco de experiencia.",reached:"Conseguido",progressOf:"{n} de {all}",wardrobe:"Atuendos",tryOn:"Probar {name}",tryStop:"Quitar",wearsNow:"Ll\
 eva: {what}",tryHelp:"Haz clic en algo para probarlo. Solo pagas para quedártelo.",pickHelp:"Un sombrero, una bufanda y más cosas se pueden combinar.",rarity_common:"Común",rarity_uncommon:"\
 Poco común",rarity_rare:"Raro",rarity_epic:"Épico",rarity_legendary:"Legendario",wear_head:"Cabeza",wear_neck:"Cuello",wear_hand:"Mano",wear_full:"Disfraces",colours:"Colores",hiddenNow:"\
-El modo silencioso los oculta ahora mismo.",group_who:"Mascotas",group_where:"Lugares",group_does:"Conducta",group_sound:"Sonido",group_snacks:"Bocaditos",group_app:"App",sWho:"Qui\
-én está aquí",sCredits:"Créditos",sOwn:"Tus propias mascotas",ownHelp:"Añade una que haya hecho alguien, o haz una tú: una imagen con unas pocas animaciones y una lista de lo q\
-ue sabe hacer. Sin programar.",ownAdd:"Añadir una mascota",ownDrop:"o suelta aquí su archivo: un .mascot, una mascota de Codex o una hoja de Aseprite con su JSON",ownGuide:"Cómo \
-hacer una",ownLooking:"Mirándolo…",ownBy:"de {name}",ownFrom_codex:"De una mascota de Codex",ownFrom_aseprite:"De Aseprite",ownHas:"Dibujado: {n} animaciones. Lo demás se hace c\
-on ellas.",ownHasOne:"Dibujado: 1 animación. Lo demás se hace con ella.",ownExtras:"Trae: {list}.",ownN_wear:"atuendos",ownN_things:"cosas",ownN_foods:"bocaditos",ownN_secrets:"s\
-ecretos",ownN_scenes:"escenas con los demás",ownN_acts:"movimientos especiales",ownShow:"Mostrar",ownShow_idle:"De pie",ownShow_walk:"Andando",ownShow_writing:"Trabajando",ownShow_waiting:"\
+El modo silencioso los oculta ahora mismo.",group_who:"Mascotas",group_where:"Lugares",group_does:"Conducta",group_sound:"Sonido",group_progress:"Progreso",group_app:"App",sWho:"Qu\
+ién está aquí",sCredits:"Créditos",sOwn:"Tus propias mascotas",ownHelp:"Añade una que haya hecho alguien, o haz una tú: una imagen con unas pocas animaciones y una lista de lo \
+que sabe hacer. Sin programar.",ownAdd:"Añadir una mascota",ownDrop:"o suelta aquí su archivo: un .mascot, una mascota de Codex o una hoja de Aseprite con su JSON",ownGuide:"Cómo\
+ hacer una",ownLooking:"Mirándolo…",ownBy:"de {name}",ownFrom_codex:"De una mascota de Codex",ownFrom_aseprite:"De Aseprite",ownHas:"Dibujado: {n} animaciones. Lo demás se hace \
+con ellas.",ownHasOne:"Dibujado: 1 animación. Lo demás se hace con ella.",ownExtras:"Trae: {list}.",ownN_wear:"atuendos",ownN_things:"cosas",ownN_foods:"bocaditos",ownN_secrets:"\
+secretos",ownN_scenes:"escenas con los demás",ownN_acts:"movimientos especiales",ownShow:"Mostrar",ownShow_idle:"De pie",ownShow_walk:"Andando",ownShow_writing:"Trabajando",ownShow_waiting:"\
 Te necesita",ownShow_done:"Terminado",ownShow_failed:"Salió mal",ownShow_asleep:"Durmiendo",ownShow_party:"Bailando",ownIn:"Dejar entrar a {name}",ownInstead:"Sustituir a {name}",
 ownInsteadHelp:"{name} ya está aquí. La nueva conserva su nivel, sus bocaditos y sus secretos.",ownNo:"Ahora no",ownBad:"Esta todavía no puede mudarse",ownBadHelp:"Arregla esto \
 en el archivo y vuelve a soltarlo aquí:",ownTips:"Funciona. Algo podría mejorar:",ownMore:"Y {n} más.",ownFull:"No se ha podido guardar: {why}",ownHere:"Guardada solo en este na\
@@ -11805,10 +11809,10 @@ Ils arrivent tout seuls, ou quand tu fais quelque chose de malin. L’interrupte
 voir {name}",achievements:"Succès",achievementsHelp:"Chacun donne un peu d’expérience.",reached:"Atteint",progressOf:"{n} sur {all}",wardrobe:"Tenues",tryOn:"Essayer {name}",tryStop:"\
 Enlever",wearsNow:"Porte : {what}",tryHelp:"Clique sur quelque chose pour l’essayer. Tu ne paies que pour le garder.",pickHelp:"Un chapeau, une écharpe et d’autres choses vont en\
 semble.",rarity_common:"Commun",rarity_uncommon:"Peu commun",rarity_rare:"Rare",rarity_epic:"Épique",rarity_legendary:"Légendaire",wear_head:"Tête",wear_neck:"Cou",wear_hand:"Ma\
-in",wear_full:"Costumes",colours:"Couleurs",hiddenNow:"Le mode calme les cache en ce moment.",group_who:"Mascottes",group_where:"Lieux",group_does:"Attitude",group_sound:"Son",group_snacks:"\
-Friandises",group_app:"App",sWho:"Qui est là",sCredits:"Crédits",sOwn:"Tes propres mascottes",ownHelp:"Ajoutes-en une que quelqu’un a faite, ou fais-en une toi-même : une image a\
-vec quelques animations et une liste de ce qu’elle sait faire. Sans programmer.",ownAdd:"Ajouter une mascotte",ownDrop:"ou dépose son fichier ici : un .mascot, un animal de Codex\
- ou une planche d’Aseprite avec son JSON",ownGuide:"Comment en faire une",ownLooking:"Lecture en cours…",ownBy:"par {name}",ownFrom_codex:"D’un animal de Codex",ownFrom_aseprite:"\
+in",wear_full:"Costumes",colours:"Couleurs",hiddenNow:"Le mode calme les cache en ce moment.",group_who:"Mascottes",group_where:"Lieux",group_does:"Attitude",group_sound:"Son",group_progress:"\
+Progrès",group_app:"App",sWho:"Qui est là",sCredits:"Crédits",sOwn:"Tes propres mascottes",ownHelp:"Ajoutes-en une que quelqu’un a faite, ou fais-en une toi-même : une image ave\
+c quelques animations et une liste de ce qu’elle sait faire. Sans programmer.",ownAdd:"Ajouter une mascotte",ownDrop:"ou dépose son fichier ici : un .mascot, un animal de Codex o\
+u une planche d’Aseprite avec son JSON",ownGuide:"Comment en faire une",ownLooking:"Lecture en cours…",ownBy:"par {name}",ownFrom_codex:"D’un animal de Codex",ownFrom_aseprite:"\
 D’Aseprite",ownHas:"Dessiné : {n} animations. Le reste se joue avec celles-ci.",ownHasOne:"Dessiné : 1 animation. Le reste se joue avec elle.",ownExtras:"Apporte : {list}.",ownN_wear:"\
 tenues",ownN_things:"objets",ownN_foods:"friandises",ownN_secrets:"secrets",ownN_scenes:"scènes avec les autres",ownN_acts:"tours spéciaux",ownShow:"Montrer",ownShow_idle:"Debout",
 ownShow_walk:"Marche",ownShow_writing:"Travaille",ownShow_waiting:"A besoin de toi",ownShow_done:"A terminé",ownShow_failed:"A échoué",ownShow_asleep:"Dort",ownShow_party:"Danse",
@@ -12149,7 +12153,7 @@ secretsNone:"ひとりでに起きたり、うまいことをすると起きた�
 reached:"達成",progressOf:"{n}／{all}",wardrobe:"衣装",tryOn:"{name}を試着",tryStop:"脱ぐ",wearsNow:"着用中：{what}",tryHelp:"クリックで試着できます。払うのは、手に入れるときだけです。",
 pickHelp:"帽子やマフラーなどは組み合わせられます。",rarity_common:"ふつう",rarity_uncommon:"やや珍しい",rarity_rare:"レア",rarity_epic:"激レア",rarity_legendary:"\
 伝説",wear_head:"頭",wear_neck:"首",wear_hand:"手",wear_full:"着ぐるみ",colours:"色",hiddenNow:"今は静かモードで隠れています。",group_who:"マスコット",
-group_where:"場所",group_does:"行動",group_sound:"音",group_snacks:"おやつ",group_app:"アプリ",sWho:"ここにいる子",sCredits:"クレジット",sOwn:"自作のマスコット",
+group_where:"場所",group_does:"行動",group_sound:"音",group_progress:"進み具合",group_app:"アプリ",sWho:"ここにいる子",sCredits:"クレジット",sOwn:"自作のマスコット",
 ownHelp:"だれかが作ったマスコットを追加したり、自分で作ったりできます。必要なのは、いくつかの動きを描いた画像と、できることの一覧だけです。プログラミングは不要です。",
 ownAdd:"マスコットを追加",ownDrop:"またはファイルをここにドロップ：.mascot、Codexのペット、AsepriteのシートとそのJSON",ownGuide:"作り方",ownLooking:"\
 確認中…",ownBy:"作者：{name}",ownFrom_codex:"Codexのペットから",ownFrom_aseprite:"Asepriteから",ownHas:"描かれた動きは{n}個。残りはこれらで動かします。",
@@ -12489,10 +12493,10 @@ Todos encontrados",play:"Ver",byItself:"Por conta própria",byItselfOf:"{name} a
 ada uma rende um pouco de experiência.",reached:"Conseguida",progressOf:"{n} de {all}",wardrobe:"Roupas",tryOn:"Experimentar {name}",tryStop:"Tirar",wearsNow:"Usando: {what}",tryHelp:"\
 Clique em algo para experimentar. Você só paga para ficar com a peça.",pickHelp:"Um chapéu, um cachecol e mais podem ser usados juntos.",rarity_common:"Comum",rarity_uncommon:"\
 Incomum",rarity_rare:"Raro",rarity_epic:"Épico",rarity_legendary:"Lendário",wear_head:"Cabeça",wear_neck:"Pescoço",wear_hand:"Mão",wear_full:"Fantasias",colours:"Cores",hiddenNow:"\
-O modo silencioso está escondendo eles agora.",group_who:"Mascotes",group_where:"Lugares",group_does:"Conduta",group_sound:"Som",group_snacks:"Petiscos",group_app:"App",sWho:"Quem\
- está aqui",sCredits:"Créditos",sOwn:"Seus próprios mascotes",ownHelp:"Adicione um que alguém fez, ou faça o seu: uma imagem com algumas animações e uma lista do que ele sabe fa\
-zer. Sem programar.",ownAdd:"Adicionar um mascote",ownDrop:"ou solte o arquivo dele aqui: um .mascot, um pet do Codex ou uma folha do Aseprite com o JSON",ownGuide:"Como fazer um",
-ownLooking:"Olhando…",ownBy:"de {name}",ownFrom_codex:"De um pet do Codex",ownFrom_aseprite:"Do Aseprite",ownHas:"Desenhado: {n} animações. O resto é feito com elas.",ownHasOne:"\
+O modo silencioso está escondendo eles agora.",group_who:"Mascotes",group_where:"Lugares",group_does:"Conduta",group_sound:"Som",group_progress:"Progresso",group_app:"App",sWho:"Q\
+uem está aqui",sCredits:"Créditos",sOwn:"Seus próprios mascotes",ownHelp:"Adicione um que alguém fez, ou faça o seu: uma imagem com algumas animações e uma lista do que ele sabe\
+ fazer. Sem programar.",ownAdd:"Adicionar um mascote",ownDrop:"ou solte o arquivo dele aqui: um .mascot, um pet do Codex ou uma folha do Aseprite com o JSON",ownGuide:"Como fazer u\
+m",ownLooking:"Olhando…",ownBy:"de {name}",ownFrom_codex:"De um pet do Codex",ownFrom_aseprite:"Do Aseprite",ownHas:"Desenhado: {n} animações. O resto é feito com elas.",ownHasOne:"\
 Desenhado: 1 animação. O resto é feito com ela.",ownExtras:"Traz: {list}.",ownN_wear:"roupas",ownN_things:"coisas",ownN_foods:"petiscos",ownN_secrets:"segredos",ownN_scenes:"cen\
 as com os outros",ownN_acts:"movimentos especiais",ownShow:"Mostrar",ownShow_idle:"Parado",ownShow_walk:"Andando",ownShow_writing:"Trabalhando",ownShow_waiting:"Precisa de você",ownShow_done:"\
 Terminou",ownShow_failed:"Deu errado",ownShow_asleep:"Dormindo",ownShow_party:"Dançando",ownIn:"Deixar {name} entrar",ownInstead:"Substituir {name}",ownInsteadHelp:"{name} já está\
@@ -12830,8 +12834,8 @@ allFound:"Все найдены",play:"Показать",byItself:"Сам по �
 pickHelp:"Шляпу, шарф и другое можно носить вместе.",rarity_common:"Обычное",rarity_uncommon:"Необычное",rarity_rare:"Редкое",
 rarity_epic:"Эпическое",rarity_legendary:"Легендарное",wear_head:"Голова",wear_neck:"Шея",wear_hand:"Рука",wear_full:"Костюмы",colours:"Цвет\
 а",hiddenNow:"Сейчас их скрывает тихий режим.",group_who:"Маскоты",group_where:"Места",group_does:"Поведение",group_sound:"Звук",
-group_snacks:"Угощения",group_app:"Окно",sWho:"Кто здесь",sCredits:"Благодарности",sOwn:"Твои собственные маскоты",ownHelp:"Д\
-обавь маскота, которого кто-то сделал, или сделай своего: картинка с несколькими анимациями и список того, что он умеет. Без программирования.",
+group_progress:"Прогресс",group_app:"Окно",sWho:"Кто здесь",sCredits:"Благодарности",sOwn:"Твои собственные маскоты",ownHelp:"\
+Добавь маскота, которого кто-то сделал, или сделай своего: картинка с несколькими анимациями и список того, что он умеет. Без программирования.",
 ownAdd:"Добавить маскота",ownDrop:"или перетащи сюда его файл: .mascot, питомца Codex или лист Aseprite вместе с JSON",ownGuide:"\
 Как сделать своего",ownLooking:"Смотрю…",ownBy:"автор: {name}",ownFrom_codex:"Из питомца Codex",ownFrom_aseprite:"Из Aseprite",ownHas:"Нарис\
 овано анимаций: {n}. Остальное собрано из них.",ownHasOne:"Нарисована 1 анимация. Остальное собрано из неё.",
@@ -13235,7 +13239,7 @@ secretsNone:"它们会自己发生，或在你做了巧妙的事时发生。这�
 出现",byItselfOf:"{name}自动出现",replay:"再看一次{name}",achievements:"成就",achievementsHelp:"每个都会给一点经验。",reached:"已达成",progressOf:"{n}／{all\
 }",wardrobe:"服装",tryOn:"试穿{name}",tryStop:"脱下",wearsNow:"穿着：{what}",tryHelp:"点击就能试穿。想留下才需要付钱。",pickHelp:"帽子、围巾等可以搭配着穿。",
 rarity_common:"普通",rarity_uncommon:"少见",rarity_rare:"稀有",rarity_epic:"史诗",rarity_legendary:"传说",wear_head:"头",wear_neck:"脖子",wear_hand:"手",wear_full:"套装",
-colours:"颜色",hiddenNow:"安静模式正把它们藏起来。",group_who:"宠物",group_where:"位置",group_does:"行为",group_sound:"声音",group_snacks:"零食",group_app:"\
+colours:"颜色",hiddenNow:"安静模式正把它们藏起来。",group_who:"宠物",group_where:"位置",group_does:"行为",group_sound:"声音",group_progress:"进度",group_app:"\
 应用",sWho:"谁在这里",sCredits:"致谢",sOwn:"你自己的宠物",ownHelp:"添加别人做的宠物，或自己做一只：一张带几个动画的图片，加上一份它会做什么的清单。不用编程。",
 ownAdd:"添加宠物",ownDrop:"或把它的文件拖到这里：.mascot、Codex 宠物，或带 JSON 的 Aseprite 图集",ownGuide:"怎么做一只",ownLooking:"正在查看…",ownBy:"\
 作者：{name}",ownFrom_codex:"来自 Codex 宠物",ownFrom_aseprite:"来自 Aseprite",ownHas:"画了 {n} 个动画。其余动作由它们完成。",ownHasOne:"画了 1 个动画。其余动作由它完成。",

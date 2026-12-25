@@ -29,7 +29,7 @@ const NAMES = {
   yours: 'Your own',
 };
 /* the same groups in the same order as everywhere (docs/panel.md) */
-const GROUPS = ['who', 'where', 'does', 'sound', 'snacks', 'app'];
+const GROUPS = ['who', 'where', 'does', 'sound', 'progress', 'app'];
 const PLACES = [
   ['box', 'Message box'],
   ['beside', 'Beside the message box'],
@@ -904,7 +904,11 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
       ]);
     };
     const groups = {
-      who: () => [field('who', t('sWho'), t('whoHelp'), everybody()), field('size', t('size'), '', sizes())],
+      who: () => [
+        field('who', t('sWho'), t('whoHelp'), everybody()),
+        field('size', t('size'), '', sizes()),
+        tick('season', t('season')),
+      ],
       where: () => [
         field(
           'places',
@@ -929,16 +933,16 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
         slide('things', t('things'), t('thingsHelp')),
         choice('tidy', t('tidy'), minutes),
         choice('sleep', t('sleep'), minutes),
+        tick('hunger', t('hunger')),
         tick('bubbles', t('bubbles')),
         tick('eyes', t('eyes')),
         slide('helpers', t('helpers')),
       ],
       sound: () => [loudness(), choice('quiet', t('quiet'))],
-      snacks: () => [
-        tick('season', t('season')),
-        tick('snacks', t('earn')),
-        tick('hunger', t('hunger')),
+      progress: () => [
         tick('unlocked', t('unlocked'), t('unlockedHelp')),
+        tick('snacks', t('earn')),
+        field('again', t('sAgain'), t('againHelp'), again()),
       ],
       app: () => [
         beside(
@@ -957,7 +961,6 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
           t('resetHelp'),
           press('reset', t('resetDo'), () => ask('reset')),
         ),
-        field('again', t('sAgain'), t('againHelp'), again()),
         ...(about
           ? [
               field(

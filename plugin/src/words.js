@@ -165,7 +165,7 @@ export const WORDS = {
   group_where: 'Places',
   group_does: 'Behaviour',
   group_sound: 'Sound',
-  group_snacks: 'Snacks',
+  group_progress: 'Progress',
   group_app: 'App',
   sWho: 'Who is here',
   sCredits: 'Credits',

@@ -27,7 +27,7 @@ O instalador fica então em `desktop\dist`, com o nome `Pixel-Mascots-Setup-` e 
 
 - Clique em um mascote para fazer cócegas, arraste para qualquer lugar, clique com o botão direito para abrir o painel. O ícone ao lado do relógio também abre o painel.
 - **Settings › Places** diz, para cada programa em **Programs**, se eles podem ficar nas janelas dele. O DeepSeek Harness fica de fora desde o início, porque pode ter seus próprios mascotes.
-- **Settings › App** tem as telas que eles podem usar e se começam junto com o Windows.
+- As telas que eles podem usar também ficam lá. **Settings › App** diz se começam junto com o Windows.
 - Quando algo ocupa a tela toda, um jogo ou um filme, eles saem e voltam depois.
 
 <img src="../../guides/images/windows.png" width="320" alt="O painel do app: Cobble como pudim de Natal, e chapéus para experimentar">

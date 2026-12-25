@@ -3,8 +3,9 @@
 ## Unreleased
 
 - They speak your language: Chinese, Japanese, Spanish, French, German, Russian and Portuguese beside English. The panel, the settings, names, hints and speech bubbles follow the language of DeepSeek Harness, also when you change it while they are out. The page on **Plugins**, the README and the guides are translated too.
-- The settings have six tabs: Mascots, Places, Behaviour, Sound, Snacks and App. Every setting is one click away, where you used to unfold one group after the other. Games, Cosy and Pranks, the kinds of outfits, and secrets and achievements look like tabs too, no longer like buttons.
+- The settings have six tabs: Mascots, Places, Behaviour, Sound, Progress and App. Every setting is one click away, where you used to unfold one group after the other, and each is where you would look for it: opening everything and starting over are both under Progress, dressing for the season is under Mascots. Games, Cosy and Pranks, the kinds of outfits, and secrets and achievements look like tabs too, no longer like buttons.
 - They follow what the chat does. Thinking, using a tool, writing: they change over within a second or two, where they used to finish a whole round first and missed most of it. Tool calls that are over in a blink are seen too, somebody looks up when you send something, and winces when a tool fails.
+- "Clicks go through them" is a button at the top of the panel now, beside the moon.
 - You hear them from the side they are on. If you don't like that, switch to the same sound in both ears: Settings, Sound. The volume is there too, and under the loudspeaker at the top of the panel.
 - They are heard when they arrive, wherever sound is allowed from the start. Most browsers only allow it after your first click on the page.
 - Rest the pointer on something that lies around and it says what it is: its name, who brought it and what a click does. The same goes for snacks, coins and the ball.

@@ -184,6 +184,7 @@ export function createSettings(kit) {
       who: () => [
         h(Field, { label: t('sWho'), tall: true }, h(Arrivals, { off })),
         sizes(),
+        tick('season', t('season')),
         s.shelf && h(Field, { label: t('sOwn'), tall: true }, h(Own, { off })),
       ],
       where: () => [
@@ -201,10 +202,10 @@ export function createSettings(kit) {
         slide('things', t('things'), MAX_THINGS, t('thingsHelp')),
         pick('tidy', t('tidy'), minutesOr),
         pick('sleep', t('sleep'), minutesOr),
+        tick('hunger', t('hunger')),
         tick('bubbles', t('bubbles')),
         tick('eyes', t('eyes')),
         tick('shake', t('shake'), t('shakeHelp')),
-        tick('through', t('through'), t('throughHelp')),
         !kit.alone && slide('helpers', t('helpers'), MAX_HELPERS),
         s.rival?.here && h(Switch, { label: t('rival'), help: t('rivalHelp'), off, on: s.rival.on, set: x => s.rival.turn(x) }),
       ],
@@ -215,12 +216,7 @@ export function createSettings(kit) {
         hours(),
         !kit.alone && tick('quietTyping', t('quietTyping')),
       ],
-      snacks: () => [
-        tick('season', t('season')),
-        tick('snacks', t('earn')),
-        tick('hunger', t('hunger')),
-        tick('unlocked', t('unlocked'), t('unlockedHelp')),
-      ],
+      progress: () => [tick('unlocked', t('unlocked'), t('unlockedHelp')), tick('snacks', t('earn'))],
       app: () => [!kit.alone && pick('panel', t('panel'), undefined, t('panelHelp'))],
     };
     const now = picked.settings,
@@ -248,6 +244,7 @@ export function createSettings(kit) {
         ...GROUPS[now](),
         More && h(More, { off }),
         /* what can't be undone is always at the end */
+        now === 'progress' && h(Again, { off }),
         now === 'app' &&
           h(
             React.Fragment,
@@ -257,7 +254,6 @@ export function createSettings(kit) {
               { label: t('reset'), help: t('resetHelp') },
               h('button', { type: 'button', disabled: off, onClick: () => s.reset() }, t('resetDo')),
             ),
-            h(Again, { off }),
             h(
               Field,
               { label: t('sCredits'), tall: true },

@@ -22,7 +22,7 @@ const PAGES = [
     ['yours', 'Your own'],
   ],
   /* the same groups in the same order as everywhere (docs/panel.md) */
-  GROUPS = ['who', 'where', 'does', 'sound', 'snacks', 'app'],
+  GROUPS = ['who', 'where', 'does', 'sound', 'progress', 'app'],
   PLACES = [
     ['box', 'Message box'],
     ['sidebar', 'Sidebar'],
@@ -442,6 +442,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
               k => setOwn({ size: k, large: k === 'large' }),
             ),
           ),
+          section(tick('season', t('season'))),
         ],
         where: () => [
           line(
@@ -467,33 +468,12 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           many('things', t('things'), t('thingsHelp')),
           pick('tidy', t('tidy'), minutes),
           pick('sleep', t('sleep'), minutes),
-          section(tick('bubbles', t('bubbles')), tick('eyes', t('eyes'))),
+          section(tick('hunger', t('hunger')), tick('bubbles', t('bubbles')), tick('eyes', t('eyes'))),
           many('helpers', t('helpers')),
         ],
         sound: () => [pick('quiet', t('quiet')), say('There is no sound in the terminal.', { dim: true })],
-        snacks: () => [
-          section(
-            tick('season', t('season')),
-            tick('snacks', t('earn')),
-            tick('hunger', t('hunger')),
-            tick('unlocked', t('unlocked')),
-          ),
-        ],
-        app: () => [
-          line(
-            'Drawn as',
-            answers('blocks', BLOCKS, own().blocks, k => setOwn({ blocks: k })),
-            say(
-              own().blocks === 'auto'
-                ? `In this terminal that is ${WHAT[drawnAs()]}.`
-                : own().blocks === 'fine'
-                  ? 'Do you see empty boxes instead of a mascot? Then the font has no fine blocks yet.'
-                  : 'They look the same in every font.',
-              { dim: true },
-            ),
-          ),
-          section(box('quick', own().quick, 'Snacks in the sidebar', () => setOwn({ quick: !own().quick }), first)),
-          line(t('reset'), row([press('reset', t('resetDo'), () => ask('reset'))]), say(t('resetHelp'), { dim: true })),
+        progress: () => [
+          section(tick('unlocked', t('unlocked')), tick('snacks', t('earn'))),
           line(
             t('sAgain'),
             ...(see.sure
@@ -517,6 +497,22 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
                   note(t('againHelp')),
                 ]),
           ),
+        ],
+        app: () => [
+          line(
+            'Drawn as',
+            answers('blocks', BLOCKS, own().blocks, k => setOwn({ blocks: k })),
+            say(
+              own().blocks === 'auto'
+                ? `In this terminal that is ${WHAT[drawnAs()]}.`
+                : own().blocks === 'fine'
+                  ? 'Do you see empty boxes instead of a mascot? Then the font has no fine blocks yet.'
+                  : 'They look the same in every font.',
+              { dim: true },
+            ),
+          ),
+          section(box('quick', own().quick, 'Snacks in the sidebar', () => setOwn({ quick: !own().quick }), first)),
+          line(t('reset'), row([press('reset', t('resetDo'), () => ask('reset'))]), say(t('resetHelp'), { dim: true })),
           line(
             t('sCredits'),
             say(

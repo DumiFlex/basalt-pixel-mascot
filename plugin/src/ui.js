@@ -12,6 +12,8 @@ import { say } from './words.js';
 
 const TABS = ['care', 'looks', 'finds', 'settings'];
 const MOON = 'M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z';
+/* a pointer with nothing in its way */
+const THROUGH = 'M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z';
 /* more(kit): what another host adds to the settings, { extra }: a component for each group that gets one, by its name in
    settings.js, and `about` for the line at the very end.
    `alone` is for a host without a sidebar, chats or a text box: what is about those isn't there. acted(id) hears that you
@@ -204,7 +206,7 @@ export function createUi(React, store, marks, start, more) {
       own = s.save.pets[pack.id],
       level = levelOf(own.xp),
       pct = Math.floor(progress(own.xp) * 100),
-      { quiet } = s.settings;
+      { quiet, through } = s.settings;
     return h(
       'div',
       { className: 'pxm-hud' },
@@ -256,6 +258,23 @@ export function createUi(React, store, marks, start, more) {
           'svg',
           { viewBox: '0 0 12 13', width: 15, height: 16.25, shapeRendering: 'crispEdges', 'aria-hidden': true },
           h('path', { fill: 'currentColor', d: MOON }),
+        ),
+      ),
+      h(
+        'button',
+        {
+          type: 'button',
+          className: 'pxm-key',
+          disabled: !s.writable,
+          'aria-pressed': through,
+          'aria-label': t('through'),
+          title: `${t('through')}. ${t('throughHelp')}`,
+          onClick: () => s.set({ through: !through }),
+        },
+        h(
+          'svg',
+          { viewBox: '0 0 8 13', width: 10, height: 16.25, shapeRendering: 'crispEdges', 'aria-hidden': true },
+          h('path', { fill: 'currentColor', d: THROUGH }),
         ),
       ),
       h(Loud),
