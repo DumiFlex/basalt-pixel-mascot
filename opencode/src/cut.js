@@ -1,8 +1,8 @@
 /* What real pictures in a terminal (pixels.js) are cut and put together with */
 
 /* The cells that hold something of a painted sheet { w, h, px }: [x, y, w, h] in cells. k: how large a pixel is shown,
-   cell: how large a cell is, top: how far down the sheet starts */
-export function held({ w, h, px }, k, [cw, ch], top = 0) {
+   cell: how large a cell is, top: how far down the sheet starts, wall: a column nothing goes across */
+export function held({ w, h, px }, k, [cw, ch], top = 0, wall = 0) {
   const cols = Math.ceil((w * k) / cw),
     rows = Math.ceil((h * k + top) / ch),
     used = new Uint8Array(cols * rows),
@@ -22,17 +22,28 @@ export function held({ w, h, px }, k, [cw, ch], top = 0) {
       if (!used[y * cols + x]) continue;
       let e = x;
       /* a single free cell in between would only show half a word */
-      while (e < cols && (used[y * cols + e] || (e + 1 < cols && used[y * cols + e + 1]))) e++;
+      while (e < cols && (e !== wall || e === x) && (used[y * cols + e] || (e + 1 < cols && used[y * cols + e + 1]))) e++;
       const above = open.find(q => q[0] === x && q[2] === e - x);
       if (above) above[3]++;
       const q = above || [x, y, e - x, 1];
       if (!above) out.push(q);
       row.push(q);
-      x = e;
+      x = e === wall ? e - 1 : e;
     }
     open = row;
   }
   return out;
+}
+
+/* Whether a character that is drawn as a block fills this spot of its cell (x and y from 0 to 1). null: it is no block */
+export function filled(code, x, y) {
+  if (code === 0x2580) return y < 0.5;
+  if (code >= 0x2581 && code <= 0x2588) return y >= 1 - (code - 0x2580) / 8;
+  if (code >= 0x2589 && code <= 0x258f) return x < (0x2590 - code) / 8;
+  if (code === 0x2590) return x >= 0.5;
+  if (code < 0x2596 || code > 0x259f) return null;
+  /* the four quarters: upper left 1, upper right 2, lower left 4, lower right 8 */
+  return !!([4, 8, 1, 13, 9, 7, 11, 2, 6, 14][code - 0x2596] & ((x < 0.5 ? 1 : 2) << (y < 0.5 ? 0 : 2)));
 }
 
 /* paints { w, h, px } on { w, h, px }, k times as large; half steps are mixed out of what they touch */
