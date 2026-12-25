@@ -203,7 +203,7 @@ test('pull a little and ease off, and he has it again. A table that shakes is no
   const o = carrying();
   o.gus.take();
   o.go(320);
-  o.go(1000, t => (t < 200 ? 12 : 0));
+  o.go(3600, t => (t < 200 ? 12 : 0));
   assert.equal(o.freed, 0);
   assert.ok(Math.max(...o.tugs) > 60);
   assert.ok(Math.abs(o.p.x - 500) <= 2, 'back in his beak');

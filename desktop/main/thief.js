@@ -37,7 +37,7 @@ export function thief({ at, put, busy, freed, tug = () => {}, now = Date.now }) 
       has.last = t;
       has.worn = has.worn * Math.exp(-gone / REST) + Math.hypot(dx, dy);
       if (has.worn > SHAKES) has.fight ||= t;
-      else if (has.worn < 4) has.fight = 0; // you let him have it
+      else if (has.worn < SHAKES / 2) has.fight = 0; // you let him have it
       if (has.worn > GRIP || (has.fight && t - has.fight > FIGHT) || t - has.since > LONGEST || busy()) return free();
       has.x = has.x * slip + dx;
       has.y = has.y * slip + dy;

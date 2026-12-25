@@ -168,6 +168,14 @@ try {
   check('a firm pull always has it back', back.took && back.freed > 0 && back.freed < 2800, back);
   await until(async () => !(await spotted()).busy, 15000);
   /* carried over to the other window */
+  await climb('cobble', one.id);
+  Object.assign(
+    px,
+    await page.run(() => {
+      const p = pixelMascots.store.pet('cobble');
+      return { x: p.x, y: p.y - p.high * 0.4 };
+    }),
+  );
   await tell(`mouse ${Math.round(px.x * px.dpr)} ${Math.round(px.y * px.dpr)}`);
   await wait(500);
   await tell('down');
