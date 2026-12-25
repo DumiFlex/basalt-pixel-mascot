@@ -193,12 +193,16 @@ export function cursor() {
 }
 /* only for Gus, and only when you let him (thief.js) */
 export const point = (x, y) => !!SetCursorPos(Math.round(x), Math.round(y));
-/* Is the pointer in use? Something is dragged or drawn (a window has it to itself), a menu is open, or a program hides it */
+/* Is the pointer in use? Something is dragged or drawn (a window has it to itself), a menu is open, or a program hides it.
+   Says what it is, or nothing */
 export function pointerBusy() {
   const c = { cbSize: koffi.sizeof('CURSORINFO') };
-  if (!GetCursorInfo(c) || c.flags !== 1) return true;
+  if (!GetCursorInfo(c)) return 'unknown';
+  if (c.flags !== 1) return `hidden ${c.flags}`;
   const g = { cbSize: koffi.sizeof('GUITHREADINFO') };
-  return !!GetGUIThreadInfo(0, g) && (!!g.capture || !!g.moving || !!(g.flags & (0x2 | 0x4 | 0x10)));
+  if (!GetGUIThreadInfo(0, g)) return ''; // nobody has the keyboard
+  if (g.capture || g.moving) return 'held';
+  return g.flags & (0x2 | 0x4 | 0x10) ? 'menu' : '';
 }
 export const scaleOf = hwnd => (GetDpiForWindow(hwnd) || 96) / 96;
 /* only ever our own window */

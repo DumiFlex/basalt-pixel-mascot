@@ -131,7 +131,7 @@ try {
       await tell(`mouse ${Math.round(desk.w * px.dpr * 0.6)} ${Math.round(desk.h * px.dpr * 0.45)}`);
       await wait(400);
       const from = await spotted();
-      await page.run(() => pixelMascots.life.play('pointer'));
+      const plays = await page.run(() => pixelMascots.life.play('pointer'));
       const took = await until(async () => Math.abs((await spotted()).x - from.x) > 60, 16000);
       if (pull) {
         await tell(`mouse ${Math.round(from.x * px.dpr)} ${Math.round(from.y * px.dpr)}`);
@@ -141,7 +141,7 @@ try {
         await wait(3500);
       }
       const to = await spotted();
-      return { took: !!took, from, to, off: Math.abs(to.x - from.x) };
+      return { plays, took: !!took, from, to, off: Math.abs(to.x - from.x) };
     };
   const stolen = await steal(false);
   check('Gus flies off with the pointer', stolen.took && stolen.off > 200, stolen);
