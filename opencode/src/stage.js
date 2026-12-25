@@ -69,13 +69,14 @@ export function createStage({ packs, key, kept = {}, letters, density = 2, place
       emit('keydown', { type: 'keydown', isTrusted: true, target: layer });
       const { world } = stage.store || {};
       if (!world || world.mode() !== 'off') return;
+      /* also who is only on the way to bed */
       for (const p of world.pets)
-        if (p.asleep && !rubbing.has(p)) {
+        if (p.busy === 'sleep' && !rubbing.has(p)) {
           rubbing.add(p);
           /* not all in the same moment */
           setTimeout(() => {
             rubbing.delete(p);
-            if (p.asleep && !p.held && !p.gone) p.go(async () => p.loop(p.idle()));
+            if (p.busy === 'sleep' && !p.held && !p.gone) p.go(async () => p.loop(p.idle()));
           }, Math.random() * 2500);
         }
     },

@@ -2195,12 +2195,12 @@ settings?.pets||[],first={...kept2};pets.length>1&&(first.settings={...kept2.set
 setItem(`${key}.${k}`,JSON.stringify(first[k]));let store=stage2.store=createMascots({packs:packs3.map(reuse),key,t:say,starter:!0,places,quakes:()=>null,...more});cupboard.onWrite=
 (k,v)=>{let kind=k.slice(key.length+1);coming.length&&kind==="settings"||onKeep?.(kind,v)},stop=store.mount(layer)},calm=0,rubbing=new Set,stage2={store:null,get arriving(){return performance.
 now()<calm},state(x){told2=x},moment:kind=>seen.moments.push(kind),letters:l=>Object.assign(letters,l),wake(){emit("keydown",{type:"keydown",isTrusted:!0,target:layer});let{world}=stage2.
-store||{};if(!(!world||world.mode()!=="off"))for(let p of world.pets)p.asleep&&!rubbing.has(p)&&(rubbing.add(p),setTimeout(()=>{rubbing.delete(p),p.asleep&&!p.held&&!p.gone&&p.go(async()=>p.
-loop(p.idle()))},Math.random()*2500))},density:setDensity,point(type,x,y,button=0){type==="out"?emit("pointerout",{relatedTarget:null,pointerType:"mouse"}):point(type,x,y,button)},
-beat({width,height,focused=!0}){if(Object.assign(layer.style,{width:`${width}px`,height:`${height}px`}),!stage2.store)return start(),calm=performance.now()+1500,[];let{store}=stage2,
-{world}=store;thrift.together=Math.max(1,world.pets.length),thrift.spent=0,layer.focused=focused;let s=JSON.stringify(told2);told2&&s!==seen.state&&(seen.state=s,world.onState(told2));
-for(let kind of seen.moments.splice(0))world.onMoment(kind);return coming.length&&(calm=performance.now()+2500),run(),coming.length&&store.set({pets:[...store.settings.pets,coming.
-shift()]}),scene(performance.now())},stop(){stop?.(),stop=null}};return stage2}function createActor(packs3,still=()=>!1){let now2={n:null,id:"",f:0,opts:{},pet:"",last:0,asked:!1},props=null,px=null,idle=pack=>{let l=pack.states.idle;Object.assign(now2,{id:Math.
+store||{};if(!(!world||world.mode()!=="off"))for(let p of world.pets)p.busy==="sleep"&&!rubbing.has(p)&&(rubbing.add(p),setTimeout(()=>{rubbing.delete(p),p.busy==="sleep"&&!p.held&&
+!p.gone&&p.go(async()=>p.loop(p.idle()))},Math.random()*2500))},density:setDensity,point(type,x,y,button=0){type==="out"?emit("pointerout",{relatedTarget:null,pointerType:"mouse"}):
+point(type,x,y,button)},beat({width,height,focused=!0}){if(Object.assign(layer.style,{width:`${width}px`,height:`${height}px`}),!stage2.store)return start(),calm=performance.now()+
+1500,[];let{store}=stage2,{world}=store;thrift.together=Math.max(1,world.pets.length),thrift.spent=0,layer.focused=focused;let s=JSON.stringify(told2);told2&&s!==seen.state&&(seen.
+state=s,world.onState(told2));for(let kind of seen.moments.splice(0))world.onMoment(kind);return coming.length&&(calm=performance.now()+2500),run(),coming.length&&store.set({pets:[
+...store.settings.pets,coming.shift()]}),scene(performance.now())},stop(){stop?.(),stop=null}};return stage2}function createActor(packs3,still=()=>!1){let now2={n:null,id:"",f:0,opts:{},pet:"",last:0,asked:!1},props=null,px=null,idle=pack=>{let l=pack.states.idle;Object.assign(now2,{id:Math.
 random()<.7?l[0]:l[Math.floor(Math.random()*l.length)],f:0,opts:{},asked:!1})},act=(pack,id,opts)=>{pack.anims[id]||(id=pack.states[id]?.[0]),id&&Object.assign(now2,{id,opts,f:opts.
 skip?pack.intro(id):0,asked:!0,last:0})};return{set(p){props=p},tap(){let pack=packs3.find(p=>p.id===props?.pet);pack&&act(pack,"tap",{})},step(t){let pack=packs3.find(p=>p.id===props?.
 pet);if(!pack)return null;let[n=0,what,opts]=props.cue||[];if(now2.pet!==pack.id&&(now2.pet=pack.id,now2.n??=n,now2.last=0,idle(pack)),n!==now2.n&&(now2.n=n,act(pack,what,opts||{})),

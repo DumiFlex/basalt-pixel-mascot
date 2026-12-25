@@ -347,9 +347,16 @@ test('they go beside the message box, and wake up when somebody is back', async 
   for (const p of world.pets) p.sleep();
   await beats(4);
   assert.ok(world.pets.some(p => p.asleep));
+  /* one goes to bed first, and is still on the way when somebody comes back */
+  const random = Math.random;
+  Math.random = () => 0.1;
+  world.pets[0].sleep();
+  await beats(3);
+  Math.random = random;
+  assert.ok(world.pets[0].busy === 'sleep' && !world.pets[0].asleep);
   await beats(1, { awake: true });
   await beats(110);
-  assert.ok(!world.pets.some(p => p.asleep));
+  assert.ok(!world.pets.some(p => p.busy === 'sleep'));
   assert.ok(sent.length > 20);
   assert.equal(new Set(sent).size, sent.length, 'each picture goes over once');
   play.stop();
