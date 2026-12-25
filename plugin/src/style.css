@@ -556,7 +556,7 @@
   box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.4);
 }
 /* which plugin it came with */
-.pxm-from {
+.pxm-ui .pxm-from {
   display: inline-block;
   max-width: 100%;
   padding: 0 5px;
@@ -571,20 +571,23 @@
   color: var(--pxm-text);
   background: var(--pxm-tint);
 }
-/* at the top of a card, so faces and names stay level with their neighbours */
+/* at the top of a card, so faces and names stay level with their neighbours; under the number, where there is one */
 .pxm-ui .pxm-item > .pxm-from {
+  display: -webkit-box;
+  flex: none;
   margin: -5px 2px auto;
+  max-width: calc(100% - 4px);
+  line-height: 13px;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
-.pxm-item:has(> em) > .pxm-from {
-  align-self: flex-start;
-  max-width: calc(100% - 26px);
+.pxm-ui .pxm-item:has(> em) > .pxm-from {
+  margin-top: 13px;
 }
-.pxm-row button > .pxm-from,
-.pxm-field .pxm-from {
+.pxm-ui .pxm-row button > .pxm-from,
+.pxm-ui .pxm-field .pxm-from {
   margin-left: 6px;
-}
-.pxm-field .pxm-from {
-  display: inline-block;
 }
 .pxm-addons {
   display: flex;

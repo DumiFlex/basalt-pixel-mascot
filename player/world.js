@@ -271,7 +271,14 @@ export class World {
     for (const p of this.places)
       for (const e of p.elements?.() || []) {
         const r = e.isConnected && this.shown(e) ? e.getBoundingClientRect() : null;
-        if (!r || this.off.some(q => q.e.contains(e)) || r.width < 60 || r.right < b.left + 60 || r.left > b.right - 60) continue;
+        if (
+          !r ||
+          this.off.some(q => q.e !== e && q.e.contains(e)) ||
+          r.width < 60 ||
+          r.right < b.left + 60 ||
+          r.left > b.right - 60
+        )
+          continue;
         const y = (p.at?.(e) ?? (p.hang ? r.bottom : r.top)) - b.top;
         if (y < 0 || y > b.height + 1 || (!p.hang && y < 40)) continue;
         let n = this.ids.get(e);

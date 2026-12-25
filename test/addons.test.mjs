@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createMascots, packs } from '../dist/pixel-mascots.mjs';
 import { cleanSettings } from '../player/rules.js';
+import { createService } from '../plugin/src/service.js';
 import { hatsOf } from '../player/plays.js';
 import { starter } from '../tools/starter.mjs';
 
@@ -210,4 +211,64 @@ test('a plugin can bring a mascot of its own', async () => {
   assert.deepEqual(s.pack('morel').from, { id: 'demo', name: 'Demo' });
   h.remove();
   assert.equal(s.pack('morel'), undefined);
+});
+
+test('what happens elsewhere gets a reaction, as far as people want one', async () => {
+  const s = await make(),
+    h = s.extend(plug()),
+    done = [];
+  const pets = ['gus', 'moby'].map(id => ({ id, pack: s.pack(id), say: (...l) => done.push(['say', id, ...l]) }));
+  let calm = false,
+    busy = false;
+  s.world = {
+    pets,
+    apply() {},
+    settings: s.settings,
+    calm: asked => calm && !asked,
+    free: () => !busy,
+    scene: (_, { lead }) => done.push(['scene', lead.id]),
+    news: (p, text, tab, pic, click) => done.push(['news', p.id, text, click]),
+  };
+  assert.equal(h.react('show', { who: 'moby' }), true);
+  assert.deepEqual(done.splice(0), [['scene', 'moby']]);
+  assert.equal(h.react('show'), false, 'one plugin does not get them all the time');
+  assert.equal(h.react('show', { asked: true, who: 'cobble' }), false, 'who is not here plays nothing');
+  assert.equal(h.react([{ do: 'play', what: 'spin' }], { asked: true, who: 'gus' }), true);
+  busy = true;
+  done.length = 0;
+  assert.equal(h.react('show', { asked: true }), false);
+  assert.equal(h.react('show', { asked: true, who: 'gus', text: 'Hot!' }), true, 'it says it at least');
+  assert.deepEqual(done.splice(0), [['news', 'gus', 'Hot!', false]]);
+  s.world.settings = { ...s.settings, bubbles: false };
+  assert.equal(h.say('Hot!', { asked: true }), false, 'no bubbles, no words');
+  calm = true;
+  h.remove();
+  const quiet = s.extend(plug());
+  s.world.settings = s.settings;
+  busy = false;
+  assert.equal(quiet.react('show'), false);
+  quiet.remove();
+  assert.equal(quiet.react('show', { asked: true }), false, 'gone is gone');
+});
+
+test('a mistake of another plugin breaks neither of them', async () => {
+  const s = await make(),
+    service = createService(s),
+    told = [],
+    { error } = console;
+  console.error = (...l) => told.push(l);
+  try {
+    const bad = service.add({ id: 'demo' });
+    assert.match(bad.problems[0], /name/);
+    assert.equal(bad.react('show'), false);
+    bad.remove();
+    const good = service.add(plug());
+    assert.deepEqual(good.problems, []);
+    assert.equal(good.react('no such trick'), false);
+    good.remove();
+    assert.equal(told.length, 2);
+    assert.equal(s.addons.length, 0);
+  } finally {
+    console.error = error;
+  }
 });
