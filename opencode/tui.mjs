@@ -26,7 +26,9 @@ for(;list.parent&&list.parent!==b&&list.parent.height!==list.height&&list.overfl
 c)).filter(Boolean)}}return{list:null,cards:[]}}function sidebarOf(host){for(let b=host.parent,n=0;b&&n<8;b=b.parent,n++)if(solid(b)&&b.height>8)return b;return null}function createGround({
 size,page}){let kept=new WeakMap,element=rect=>({get isConnected(){return!!rect()},contains:()=>!1,getBoundingClientRect(){let[cw,ch]=size(),r=rect(),p=page(),[left,top]=[(r.x-p.x)*
 cw,Math.floor((r.y-p.y)*ch)];return{left,top,right:left+r.w*cw,bottom:top+r.h*ch,width:r.w*cw,height:r.h*ch}}});return{element,of(b){return kept.has(b)||kept.set(b,element(()=>b.isDestroyed?
-null:{x:b.x,y:b.y,w:b.width,h:b.height})),kept.get(b)}}}import{readFileSync}from"node:fs";import{createRequire}from"node:module";import{fileURLToPath}from"node:url";import{compileFunction}from"node:vm";var need=createRequire(import.meta.
+null:{x:b.x,y:b.y,w:b.width,h:b.height})),kept.get(b)}}}function depths(page,box,foot,least){let end=foot?foot.x:page.x+page.w,low=page.y+page.h,[a,b]=[box.x-page.x<least?page.x:box.
+x,end-box.x-box.w<least?end:box.x+box.w];return[{x:page.x,y:low,w:a-page.x},{x:a,y:box.y,w:b-a},{x:b,y:low,w:end-b},...foot?[{x:end,y:foot.y,w:page.x+page.w-end}]:[]].filter(q=>q.w>
+0)}import{readFileSync}from"node:fs";import{createRequire}from"node:module";import{fileURLToPath}from"node:url";import{compileFunction}from"node:vm";var need=createRequire(import.meta.
 url),load=name=>{let filename=fileURLToPath(new URL(`./packs/${name}`,import.meta.url)),module={exports:{}};return compileFunction(readFileSync(filename,"utf8"),["module","exports",
 "require"],{filename})(module,module.exports,x=>x.startsWith("./")?load(x.slice(2)):need(x)),module.exports},player=()=>load("stage.cjs");function createSignals({current,parentOf=()=>null,waiting=()=>[],onMoment=()=>{}}){let busy=new Map,packing=new Set,topOf=id=>{for(let n=0,up;n<8&&(up=parentOf(id));n++)id=up;return id},
 mine=id=>!current()||topOf(id)===topOf(current()),over=(id,how)=>{busy.delete(id),packing.delete(id),mine(id)&&!parentOf(id)&&onMoment(how)},HEARS={"execution.started":id=>busy.set(
@@ -161,17 +163,19 @@ beat(){if(!open||!root||root.isDestroyed||!stage.store?.world)return!1;let t=per
 id===see.pet)||menu.pets[0]||null,p&&(see.pet=p.id));let{cue,page,...rest}=see,looks=JSON.stringify([menu,own(),drawnAs(),rest,renderer.width,renderer.height,ctx.themeMode]);if(looks!==
 drawn&&t-down>600&&(rich=drawnAs()==="pictures"&&renderer.height>=26&&renderer.width>=60,root.height=high()+1,build(),drawn=looks),!canvas)return!1;let x=trying(),who=p||menu.others[0];
 actor.set({pet:who.id,wear:x&&see.trying.type==="wear"?x.worn:who.looks[0],colour:x&&see.trying.type==="colours"?x.id:who.looks[1],...cue?{cue}:{}});let a=actor.step(t);return a&&a.
-px!==shown?.px&&(shown=a,canvas.requestRender()),!0}}}var BEAT=40,REST=120,FIND=300,ROOM=6,FINE=/kitty|ghostty|foot/i,terminal_default=Plugin.define({id:"pixel-mascots",setup(ctx){let player2=player(),{renderer}=ctx,sheet=createSheet(
+px!==shown?.px&&(shown=a,canvas.requestRender()),!0}}}var BEAT=40,REST=120,FIND=300,LEAST=60,ROOM=6,FINE=/kitty|ghostty|foot/i,terminal_default=Plugin.define({id:"pixel-mascots",setup(ctx){let player2=player(),{renderer}=ctx,sheet=createSheet(
 player2),pixels=createPixels(ctx),[stored,store]=ctx.storage.store("mascots",{initial:{save:null,settings:null,greeted:!1,large:!1,blocks:"auto"}}),copy=v=>v?JSON.parse(JSON.stringify(
 v)):void 0,hosts=[],saved=null,keptAt=0,focused=!0,last="",page=null,place=null,side=null,list={list:null,cards:[]},foundAt=0,pieces=[],timer=null,gone=!1,look=()=>stored.blocks===
 "fine"||stored.blocks==="plain"?stored.blocks:pixels.ready?"pictures":FINE.test(`${renderer.capabilities?.terminal?.name} ${process.env.TERM} ${process.env.TERM_PROGRAM}`)?"fine":"\
 plain",scale=()=>Math.max(1,Math.round(pixels.cell()[1]/(stored.large?2.5:5))),grain=()=>look()==="pictures"?pixels.cell().map(x=>x/scale()):stored.large?[1,2]:[2,4],letters=()=>({
-w:grain()[0],h:grain()[1],most:30}),ground=createGround({size:grain,page:()=>page}),box=ground.element(()=>place&&{...place,h:3}),foot=ground.element(()=>{let b=bar();return b&&{x:b.
-x,y:side.y,w:b.width,h:1}}),bar=()=>side&&!side.isDestroyed?sidebarOf(side):null,messages=()=>{let{list:l,cards}=list;return l&&!l.isDestroyed?cards.filter(b=>!b.isDestroyed&&b.y>=
-l.y+ROOM&&b.y<l.y+l.height-1).map(ground.of):[]},stage=player2.createStage({packs:player2.packs,key:"opencode-pixel-mascots",kept:{save:copy(stored.save),settings:copy(stored.settings)},
-letters:letters(),density:1,still:()=>!1,places:[{id:"box",elements:()=>place?[box]:[]},{id:"sidebar",fresh:!0,elements:()=>bar()?[foot]:[]},{id:"chat",fresh:!0,high:!0,elements:messages},
-{id:"ceiling",fresh:!0,hang:!0}],defaults:{sound:!1,size:"small",places:["box","sidebar","chat","ceiling"]},onKeep(kind,v){saved={...saved,[kind]:JSON.parse(v)}},onOpen(){},onPanel(id,tab){
-return panel.show(tab||"care",id),!0}}),panel=createPanel({ctx,player:player2,stage,pixels,look,own:()=>({large:!!stored.large,blocks:stored.blocks||"auto"}),setOwn:change=>store(d=>void Object.
+w:grain()[0],h:grain()[1],most:30}),ground=createGround({size:grain,page:()=>page}),box=ground.element(()=>place&&{...place,h:3}),low=()=>{let b=bar();return b&&{x:b.x,y:side.y,w:b.
+width,h:1}},foot=ground.element(low),deep=()=>page&&place?depths(page,place,low(),Math.ceil(LEAST/grain()[0])):[],floors=[0,1,2,3].map(i=>ground.element(()=>deep()[i]&&{...deep()[i],
+h:1})),bar=()=>side&&!side.isDestroyed?sidebarOf(side):null,messages=()=>{let{list:l,cards}=list;return l&&!l.isDestroyed?cards.filter(b=>!b.isDestroyed&&b.y>=l.y+ROOM&&b.y<l.y+l.height-
+1).map(ground.of):[]},stage=player2.createStage({packs:player2.packs,key:"opencode-pixel-mascots",kept:{save:copy(stored.save),settings:copy(stored.settings)},letters:letters(),density:1,
+still:()=>!1,screens:()=>deep().map(q=>{let[w,h]=grain();return{x0:(q.x-page.x)*w,y0:0,x1:(q.x-page.x+q.w)*w,y1:Math.floor((q.y-page.y)*h)}}),places:[{id:"box",elements:()=>place?[
+box]:[]},{id:"sidebar",fresh:!0,elements:()=>bar()?[foot]:[]},{id:"chat",fresh:!0,high:!0,elements:messages},{id:"ceiling",fresh:!0,hang:!0},{id:"floor",elements:()=>floors.slice(0,
+deep().length)}],defaults:{sound:!1,size:"small",places:["box","sidebar","chat","ceiling"]},onKeep(kind,v){saved={...saved,[kind]:JSON.parse(v)}},onOpen(){},onPanel(id,tab){return panel.
+show(tab||"care",id),!0}}),panel=createPanel({ctx,player:player2,stage,pixels,look,own:()=>({large:!!stored.large,blocks:stored.blocks||"auto"}),setOwn:change=>store(d=>void Object.
 assign(d,change))}),{session}=ctx.data,current=()=>{let r=ctx.ui.router.current();return r.type==="session"?r.sessionID:null},signals=createSignals({current,parentOf:id=>session.get(
 id)?.parentID||null,waiting:()=>{let here=current();return(here?session.family(here):[]).filter(id=>session.permission.list(id)?.length||session.form.list(id)?.length)},onMoment:kind=>stage.
 moment(kind)}),ends=[ctx.data.listen(({details})=>signals.hear(details.type,details.data))],on=(name,fn)=>{renderer.on(name,fn),ends.push(()=>renderer.off(name,fn))};on("focus",()=>focused=

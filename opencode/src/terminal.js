@@ -7,7 +7,7 @@
 import { BoxRenderable } from '@opentui/core';
 import { Plugin } from '@opencode/plugin/tui';
 import { createSheet } from './blocks.js';
-import { createGround, messagesOf, pageOf, sidebarOf } from './ground.js';
+import { createGround, depths, messagesOf, pageOf, sidebarOf } from './ground.js';
 import { player as load } from './load.js';
 import { createSignals } from './signals.js';
 import { painter } from './paint.js';
@@ -17,6 +17,7 @@ import { createPanel } from './terminal-panel.js';
 const BEAT = 40, // ms from one look at them to the next
   REST = 120, // and while nothing moves
   FIND = 300, // and from one look for messages to the next
+  LEAST = 60, // drawn pixels nobody can stand on less than
   ROOM = 6, // how many rows of the list have to be over a message, for somebody on it
   FINE = /kitty|ghostty|foot/i; // these draw all eight parts of a cell themselves, whatever the font
 
@@ -61,10 +62,13 @@ export default Plugin.define({
     const ground = createGround({ size: grain, page: () => page }),
       box = ground.element(() => place && { ...place, h: 3 }),
       /* the sidebar is as high as the screen: they stand on its last lines */
-      foot = ground.element(() => {
+      low = () => {
         const b = bar();
         return b && { x: b.x, y: side.y, w: b.width, h: 1 };
-      }),
+      },
+      foot = ground.element(low),
+      deep = () => (page && place ? depths(page, place, low(), Math.ceil(LEAST / grain()[0])) : []),
+      floors = [0, 1, 2, 3].map(i => ground.element(() => deep()[i] && { ...deep()[i], h: 1 })),
       bar = () => (side && !side.isDestroyed ? sidebarOf(side) : null),
       /* those you can see */
       messages = () => {
@@ -80,11 +84,18 @@ export default Plugin.define({
       letters: letters(),
       density: 1,
       still: () => false,
+      screens: () =>
+        deep().map(q => {
+          const [w, h] = grain();
+          return { x0: (q.x - page.x) * w, y0: 0, x1: (q.x - page.x + q.w) * w, y1: Math.floor((q.y - page.y) * h) };
+        }),
       places: [
         { id: 'box', elements: () => (place ? [box] : []) },
         { id: 'sidebar', fresh: true, elements: () => (bar() ? [foot] : []) },
         { id: 'chat', fresh: true, high: true, elements: messages },
         { id: 'ceiling', fresh: true, hang: true },
+        /* whoever falls lands there: the bottom of the screen is behind the message box */
+        { id: 'floor', elements: () => floors.slice(0, deep().length) },
       ],
       defaults: { sound: false, size: 'small', places: ['box', 'sidebar', 'chat', 'ceiling'] },
       onKeep(kind, v) {
