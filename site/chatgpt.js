@@ -122,6 +122,8 @@ export function chatgpt(box, pack, { look, still, change }) {
   const title = make('h3'),
     get = button('Download for ChatGPT', download, 'main'),
     note = make('p', { className: 'cg-note', role: 'status' }),
+    small = make('canvas'),
+    mine = make('b'),
     address = make('code', { textContent: folder }),
     command = make('code', { className: 'cg-line', tabIndex: 0 }),
     copier = (name, from) => {
@@ -173,9 +175,11 @@ export function chatgpt(box, pack, { look, still, change }) {
       pet = petOf(pack, l, choice);
       screen.shown = '';
       laid = '';
-      const { id, name } = named(pack, l, choice);
-      title.textContent = name;
-      if (system) command.textContent = installer(id, system);
+      const made = named(pack, l, choice);
+      title.textContent = made.name;
+      mine.textContent = made.name;
+      show(small, pet.at(0, 0));
+      if (system) command.textContent = installer(made, system);
     }
     for (const b of states.children) b.ariaPressed = String(b.id === `cg-${state}`);
     says.textContent = `What ${pack.name} does ${NOW[state][1]}${state === 'idle' ? `. Pick up to ${TRICKS}.` : '.'}`;
@@ -230,6 +234,9 @@ export function chatgpt(box, pack, { look, still, change }) {
     w.postMessage({ id: pack.id });
   }
 
+  const mark = n => make('i', { textContent: n }),
+    spot = (name, n) => make('span', { className: n ? 'on' : '' }, name, ...(n ? [mark(n)] : [])),
+    todo = (what, rest, verb) => make('li', {}, `${verb} `, make('b', { textContent: what }), ` ${rest}`);
   const step = (name, ...text) => make('li', {}, make('b', { textContent: name }), ' ', ...text);
   box.append(
     make(
@@ -268,7 +275,7 @@ export function chatgpt(box, pack, { look, still, change }) {
               step('Download it', 'with the button above.'),
               step(
                 'Put it in the pets folder.',
-                `${windows ? 'Press Start, type PowerShell, open it' : mac ? 'Open Terminal' : 'Open a terminal'}, paste this line and press Enter. It unpacks the download there and opens the settings of ChatGPT.`,
+                `${windows ? 'Press Start, type PowerShell, open it' : mac ? 'Open Terminal' : 'Open a terminal'}, paste this line and press Enter. It unpacks the download there, says what comes next and opens the settings of ChatGPT.`,
                 command,
                 copier('Copy the command', command),
                 make(
@@ -291,14 +298,44 @@ export function chatgpt(box, pack, { look, still, change }) {
                   copier('Copy the address', address),
                 ),
               ),
-              step('Pick it.', 'In the settings under Mini & Pets, press the round arrow beside Create pet, then click it.'),
+              step(
+                'Pick it in ChatGPT.',
+                'The settings open on another page, and ChatGPT looks for new pets only when you tell it to:',
+                make(
+                  'div',
+                  {
+                    className: 'cg-where',
+                    role: 'img',
+                    ariaLabel:
+                      '1: Mini & Pets in the list on the left. 2: the round arrow next to My pets. 3: your pet. 4: Show mini at the top.',
+                  },
+                  make('div', { className: 'cg-menu' }, spot('General'), spot('Personalization'), spot('Mini & Pets', 1)),
+                  make(
+                    'div',
+                    { className: 'cg-page' },
+                    make('div', {}, make('strong', { textContent: 'Mini & Pets' }), spot('Show mini', 4)),
+                    make('div', {}, make('strong', { textContent: 'My pets' }), spot('↻', 2), spot('Create pet')),
+                    make('div', { className: 'cg-card' }, small, mine, mark(3)),
+                  ),
+                ),
+                make(
+                  'ol',
+                  { className: 'cg-press' },
+                  todo('Mini & Pets', 'on the left.', 'Click'),
+                  todo('the round arrow', 'next to My pets. It is called Refresh.', 'Press'),
+                  todo('your pet.', '', 'Click'),
+                  todo('Show mini', 'at the top, if nothing floats on your screen.', 'Press'),
+                ),
+              ),
             ),
         system
-          ? make('p', {
-              className: 'cg-note',
-              textContent:
-                'For the ChatGPT app on Windows, Mac and Linux, where it is still a preview. It stays on your computer and makes no sound. For another outfit or other moves, download it again: each one is a pet of its own.',
-            })
+          ? make(
+              'p',
+              { className: 'cg-note' },
+              'You need ',
+              make('a', { href: 'https://chatgpt.com/download', textContent: 'the ChatGPT app' }),
+              ' for Windows, Mac or Linux, where it is still a preview. If it is closed, the line starts it. The pet stays on your computer and makes no sound. For another outfit or other moves, download it again: each one is a pet of its own.',
+            )
           : '',
       ),
     ),

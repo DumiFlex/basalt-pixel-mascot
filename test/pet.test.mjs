@@ -145,7 +145,7 @@ for (const system of ['mac', 'linux'])
         pet = join(home, '.codex/pets/pixel-gus/pet.json'),
         bin = join(home, 'bin'),
         run = () =>
-          execFileSync('sh', ['-c', installer('pixel-gus', system)], {
+          execFileSync('sh', ['-c', installer({ id: 'pixel-gus', name: "Gus's crown" }, system)], {
             env: { PATH: `${bin}:${process.env.PATH}`, HOME: home },
             encoding: 'utf8',
           }),
@@ -172,7 +172,7 @@ for (const system of ['mac', 'linux'])
       for (const name of names) {
         put(name, name, !name.endsWith('.zip'));
         put(`pixel-gus-crown${name.slice(9)}`.replace('crown.zip', 'crown(9).zip'), 'another pet', !name.endsWith('.zip'));
-        assert.equal(run(), 'opened codex://settings\n');
+        assert.match(run(), /^Gus's crown is in [^]*3\. Click Gus's crown\.[^]*\nopened codex:\/\/settings\n$/);
         assert.equal(readFileSync(pet, 'utf8'), name);
       }
       rmSync(home, { recursive: true });
@@ -180,5 +180,7 @@ for (const system of ['mac', 'linux'])
   );
 
 test('the line for PowerShell looks for this pet only', () => {
-  assert.match(installer('pixel-gus', 'windows'), /\^pixel-gus\( \?\\\(\\d\+\\\)\)\?\\\.zip\$/);
+  const line = installer({ id: 'pixel-gus', name: "Gus's crown" }, 'windows');
+  assert.ok(line.includes("'  3. Click Gus''s crown.'"));
+  assert.match(line, /\^pixel-gus\( \?\\\(\\d\+\\\)\)\?\\\.zip\$/);
 });
