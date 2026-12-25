@@ -218,7 +218,7 @@
         ),
     },
     cues: {
-      run: { 4: 'thump', 16: 'thump', 28: 'thump', 40: 'thump', 34: 'grunt' },
+      run: { 34: 'grunt' },
       roll: { 4: 'crumble', 16: 'thump', 24: 'crumble' },
       hello: { 6: 'hello', 24: 'rustle', 40: 'rustle' },
       wave: { 4: 'hello' },
@@ -341,8 +341,6 @@
       read: { 12: 'page', 42: 'page' },
       search: { 20: 'grunt' },
       sleep: { 7: 'snore', 31: 'snore' },
-      walk: { 8: 'step', 20: 'step', 32: 'step', 44: 'step' },
-      carry: { 4: 'step', 20: 'step', 36: 'step' },
       peek: { 12: 'grunt' },
     },
   };

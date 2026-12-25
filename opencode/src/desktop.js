@@ -5,6 +5,7 @@
    also have the room beside it, down to the bottom of the window, and the title above. Everywhere else they walk along the
    bottom of the window. */
 import { createSignals } from './signals.js';
+import { createGlide } from './glide.js';
 import { createShelf } from './shelf.js';
 import { createSlots } from './slots.js';
 import { createPanel } from './panel.js';
@@ -21,6 +22,7 @@ const ID = 'pixel-mascots',
   DPR = 2, // so many pixels for each point, so pictures are sharp on every screen
   SIDE = 248, // how wide the sidebar is, which nobody says either
   BEAT = 0.028, // seconds from one look at them to the next
+  FRAME = 0.016, // and from one picture to the next while they move
   READS = 20, // minutes somebody reads without doing anything else
   LOOK = 500, // ms after which all is drawn again though nothing is new, to see what places there are
   REST = 0.07; // and while nothing moves, or somebody else has the screen
@@ -38,6 +40,7 @@ module.exports = plugin.defineWindow(ctx => {
   const changed = ctx.CreateSignal(),
     slots = createSlots(),
     shelf = createShelf(service('Images')),
+    glide = createGlide(),
     kept = { save: Store.Value('save', null), settings: Store.Value('settings', null) },
     greeted = Store.Value('greeted', false),
     quick = Store.Value('quick', true), // the button in the title bar
@@ -52,6 +55,8 @@ module.exports = plugin.defineWindow(ctx => {
     wide = {}, // how wide it is, as the pointer found it
     draft = false,
     held = null, // what the pointer has hold of
+    hand = [0, 0], // where the pointer is, or let go
+    carry = null, // which of the things it carries, and where it was when they were there
     dark = true;
 
   /* With the tabs in the sidebar the app keeps the title bar it built, often before we were here, and doesn't look whether our
@@ -201,6 +206,8 @@ module.exports = plugin.defineWindow(ctx => {
     called = false;
     return is;
   };
+  /* Whoever is carried goes along with the pointer at once, and doesn't wait until the server has heard of it */
+  const along = i => (carry && i >= carry.from && i < carry.to ? [hand[0] - carry.at[0], hand[1] - carry.at[1]] : null);
   const beat = async () => {
     const { low, land, ...to } = size(),
       state = signals.read(),
@@ -227,6 +234,7 @@ module.exports = plugin.defineWindow(ctx => {
         ? { forget: true, state, kept: { save: kept.save.Get() || undefined, settings: kept.settings.Get() || undefined } }
         : {}),
     };
+    const at = hand;
     const r = await Server.RpcAsync(ID, 'beat', input, { server: 'local', timeout: 10 });
     if (gone) return;
     const x = r?.ok ? (r.json?.data ?? r.json?.output ?? r.json) : null;
@@ -257,11 +265,25 @@ module.exports = plugin.defineWindow(ctx => {
     }
     lively = x.things || input.events.length ? 12 : lively - 1;
     if (x.things) things = x.things;
+    const dropped = carry && !x.carry;
+    glide.news(things.flatMap((q, i) => (q[0] === 'p' && !(i >= x.carry?.[0] && i < x.carry[1]) ? [[q[1], q[3], q[4]]] : [])));
+    carry = x.carry ? { from: x.carry[0], to: x.carry[1], at } : null;
     if (x.hits) hits = x.hits;
     const moved = box.w !== to.w || box.h !== to.h || box.low !== low;
     box = { ...to, low };
     panel.hear(x);
-    if (x.things || x.hits || moved || x.menu || x.named || x.actor || x.open || shelf.waits() || Date.now() - drawnAt > LOOK)
+    if (
+      x.things ||
+      x.hits ||
+      dropped ||
+      moved ||
+      x.menu ||
+      x.named ||
+      x.actor ||
+      x.open ||
+      shelf.waits() ||
+      Date.now() - drawnAt > LOOK
+    )
       draw();
     shelf.tidy();
   };
@@ -277,6 +299,13 @@ module.exports = plugin.defineWindow(ctx => {
       await task.wait(Math.max(0.004, (focused && lively > 0 ? BEAT : REST) - (Date.now() - t0) / 1000));
     }
   });
+  /* while somebody is on the way there is something to see between two beats */
+  task.spawn(async () => {
+    while (!gone) {
+      await task.wait(FRAME);
+      if (focused && glide.moving && Date.now() - drawnAt >= FRAME * 700) draw();
+    }
+  });
   ctx.Disposing?.Connect(() => {
     gone = true;
     Server.RpcAsync(ID, 'leave', { window: me }, { server: 'local' }).catch(() => {});
@@ -284,11 +313,23 @@ module.exports = plugin.defineWindow(ctx => {
   });
 
   /* ---- drawing them ---- */
-  const put = q => {
-    const [kind, ...v] = q;
+  const half = n => Math.round(n * DPR) / DPR;
+  const put = (q, i) => {
+    const [kind, ...v] = q,
+      by = along(i),
+      lag = kind === 'p' && !by ? glide.behind(v[0]) : [0, 0];
+    /* the place is always the same two numbers, only a picture has its own two before them */
+    if (by) {
+      const n = kind === 'p' ? 2 : 0;
+      v[n] += by[0];
+      v[n + 1] += by[1];
+    } else if (kind === 'p') {
+      v[2] = half(v[2] + lag[0]);
+      v[3] = half(v[3] + lag[1]);
+    }
     if (kind === 'p') {
       const [n, id, ...place] = v,
-        l = shelf.show(n, id, place).map(([image, [left, top, w, h, opacity, cut], seen]) => {
+        l = shelf.show(n, id, place, !!by).map(([image, [left, top, w, h, opacity, cut], seen]) => {
           const look = { image, w, h, fit: 'fill', opacity: opacity * seen };
           return cut
             ? ui.box(
@@ -363,11 +404,13 @@ module.exports = plugin.defineWindow(ctx => {
         [n, x, y, w, h] = r;
       const to = type => e => {
         if (type === 'down') held = r;
+        if (held) hand = [x + e.x, y + e.y];
         const last = events[events.length - 1],
           it = [type, x + e.x, y + e.y, e.button === 'right' ? 2 : e.button === 'middle' ? 1 : 0];
         if (type === 'move' && last?.[0] === 'move') events[events.length - 1] = it;
         else events.push(it);
         if (type === 'up') held = null;
+        if (carry && type === 'move') draw();
       };
       const out = e => {
         if (e.entered === false && !held) events.push(['out']);

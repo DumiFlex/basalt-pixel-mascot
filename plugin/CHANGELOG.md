@@ -18,12 +18,14 @@
 - Fixed: Cobble ate a mushroom whatever crystal you gave him. He eats that crystal now, and Nimbo charges with the very cable he was given. Everybody else already ate the right thing.
 - Fixed: with sounds switched off you still heard a little hop whenever a mascot jumped, for example back onto the message box after you dropped it beside it. Off is silent now.
 - Fixed: in quiet mode moving the volume still played a sample, and what was sounding when you switched quiet mode on or went to another tab went on for a moment. Quiet is silent now.
+- Putting Rollo under an edge is easier: drop him on it, a little above or a little below, and he hangs there.
 - Fixed: a chat that finished or failed while a mascot was in the air got no reaction.
 - Fixed: everybody froze when the browser no longer said how the screen is scaled, seen in Firefox. And a mistake in one mascot can't stop the others anymore: it leaves off what it was doing and carries on.
 - Fixed: with everybody sent away, the small window closed at every click in the settings. It stays open now, so you can bring them back.
 - Fixed: buttons beside each other in the settings moved a little when you picked one.
 - Everything you can press in the small window shows it when you point at it, also what is chosen already, switches and links. The words sit in the middle of their buttons.
 - Fixed: the bricks of Brick's chimney costume jumped about whenever he breathed. They hold still now, like the icicles above them, and so do the patterns of his and Nimbo's other costumes.
+- No more footsteps. Nobody hears a mascot walk, run or carry something anymore, on the ground or on the roof. You only hear feet when they belong to a gag, somebody sneaking up on somebody for example. A mascot of your own keeps the step sounds you gave it, and gets none by itself.
 
 ## 1.2.1
 

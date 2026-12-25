@@ -1976,11 +1976,15 @@ export class Pet {
       q.shake?.calm();
       this.root.classList.remove('pxm-held');
       this.air = false;
-      const up =
+      /* how far its head is under the edge it could hang from. You may push it right through: the title over a chat looks like a
+         roof to put it on */
+      const above = s => this.y - this.pack.body.h * this.cell - s.y,
+        up =
           this.pack.hang &&
           w
             .standing(this)
-            .find(s => s.hang && this.x >= s.x0 && this.x <= s.x1 && Math.abs(this.y - this.pack.body.h * this.cell - s.y) < 50),
+            .filter(s => s.hang && this.x >= s.x0 && this.x <= s.x1 && above(s) > -160 && above(s) < 80)
+            .sort((a, b) => Math.abs(above(a)) - Math.abs(above(b)))[0],
         y = this.y,
         x = this.x;
       this.go(async () => {
