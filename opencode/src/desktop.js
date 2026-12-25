@@ -230,12 +230,20 @@ module.exports = plugin.defineWindow(ctx => {
         l = shelf.show(n, id, place).map(([image, [left, top, w, h, opacity, cut], seen]) => {
           const look = { image, w, h, fit: 'fill', opacity: opacity * seen };
           return cut
-            ? ui.box({ pin: { left: left + cut[0], top: top + cut[1] }, w: cut[2] - cut[0], h: cut[3] - cut[1], clip: true }, [
-                ui.image({ ...look, pin: { left: -cut[0], top: -cut[1] } }),
-              ])
-            : ui.image({ ...look, pin: { left, top } });
+            ? ui.box(
+                {
+                  key: `${image}`,
+                  pin: { left: left + cut[0], top: top + cut[1] },
+                  w: cut[2] - cut[0],
+                  h: cut[3] - cut[1],
+                  clip: true,
+                },
+                [ui.image({ ...look, pin: { left: -cut[0], top: -cut[1] } })],
+              )
+            : ui.image({ ...look, key: `${image}`, pin: { left, top } });
         });
-      return l.length > 1 ? ui.box({ w: 0, h: 0, pin: { left: 0, top: 0 } }, l) : l[0];
+      /* each has a place of its own, or everybody after a thing that comes or goes would be painted anew */
+      return ui.box({ key: `who${n}`, w: 0, h: 0, pin: { left: 0, top: 0 } }, l);
     }
     if (kind === 'b') return ui.box({ pin: { left: v[0], top: v[1] }, w: v[2], h: v[3], fill: v[4], opacity: v[5] });
     if (kind === 's')
