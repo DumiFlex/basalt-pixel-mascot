@@ -124,13 +124,17 @@ try {
   await shot('6a-coin');
   await page.run(() => window.coin.live && pixelMascots.store.world.things.lift(window.coin));
   check('a coin says what it is when the pointer rests on it', /coin/i.test(tag || ''), [coin, tag]);
+  await wait(500);
+  const rests = await page.run(() => pixelMascots.store.world.pointer);
+  check('it is gone, and they still know where the pointer rests', !!rests && Math.abs(rests.x - coin[0] / px.dpr) < 3, rests);
   /* Gus flies off with the real pointer, and lets go when the mouse is moved */
   const spotted = () => page.run(() => ({ ...pixelMascots.store.world.pointer, busy: pixelMascots.store.pet('gus').busy })),
     steal = async pull => {
       await until(async () => !(await spotted()).busy, 15000);
       await tell(`mouse ${Math.round(desk.w * px.dpr * 0.6)} ${Math.round(desk.h * px.dpr * 0.45)}`);
       await wait(400);
-      const from = await spotted();
+      const from = await until(async () => (p => p.x !== undefined && p)(await spotted()), 5000);
+      if (!from) return { plays: false, took: false };
       const plays = await page.run(() => pixelMascots.life.play('pointer'));
       const took = await until(async () => Math.abs((await spotted()).x - from.x) > 60, 16000);
       if (pull) {
@@ -221,10 +225,9 @@ try {
   /* the panel */
   await page.run(() => pixelMascots.store.show('cobble', 'settings'));
   await wait(1200);
-  await page.run(() =>
-    document.querySelectorAll('.pxm-group').forEach(g => /^(Programs|Desktop)/.test(g.textContent) && (g.open = true)),
-  );
-  await page.run(() => document.querySelector('.pxm-groups').scrollIntoView());
+  const group = name =>
+    page.run(name => [...document.querySelectorAll('.pxm-top button')].find(b => b.textContent === name).click(), name);
+  await group('App');
   await wait(600);
   await shot('12-panel');
   /* the real pointer in it: the wheel scrolls it without a jump, and a switch goes over where it is */
@@ -242,6 +245,8 @@ try {
   });
   console.log('scrolling, ms between two pictures:', JSON.stringify(rolled));
   check('the wheel scrolls the panel, and never back', rolled.to > 300 && rolled.back === 0, rolled);
+  await group('Places');
+  await wait(300);
   await page.run(() => document.querySelector('.pxm-programs').scrollIntoView({ block: 'center' }));
   await wait(200);
   await tell(`mouse ${(await spot('.pxm-programs .pxm-switch')).join(' ')}`);

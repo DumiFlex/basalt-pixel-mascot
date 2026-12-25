@@ -160,16 +160,14 @@ export const WORDS = {
   wear_full: 'Costumes',
   colours: 'Colours',
   hiddenNow: 'Quiet mode is hiding them right now.',
+  /* the groups of the settings, the same in every version */
+  group_who: 'Mascots',
+  group_where: 'Places',
+  group_does: 'Behaviour',
+  group_sound: 'Sound',
+  group_snacks: 'Snacks',
+  group_app: 'App',
   sWho: 'Who is here',
-  sumWho: '{n} of {all}',
-  sumOwn: 'Add one',
-  sumMove: 'Wander: {much}',
-  sumLook: 'Secrets: {often}',
-  sumQuiet: 'Quiet: {quiet}, sound: {sound}',
-  sumOpen: 'Everything open',
-  sumEarn: 'Earned as you go',
-  sGame: 'Snacks and seasons',
-  sPanel: 'Panel and reset',
   sCredits: 'Credits',
   sOwn: 'Your own mascots',
   ownHelp:
@@ -217,8 +215,6 @@ export const WORDS = {
   ownYes: 'Yes, remove',
   ownKeep: 'Keep it',
   ownBroken: '{file} is kept, but can’t be used:',
-  sPlace: 'Moving about',
-  sQuiet: 'Quiet and sound',
   sSound: 'Sound',
   soundOn: 'Turn sound on',
   soundOff: 'Turn sound off',
@@ -229,7 +225,6 @@ export const WORDS = {
   ears_stereo: 'Stereo',
   ears_single: 'Single',
   volume: 'Volume',
-  sLook: 'Behaviour',
   size: 'Size',
   size_small: 'Tiny',
   size_compact: 'Small',
@@ -322,4 +317,9 @@ export const WORDS = {
   forgetHelp: 'After you dragged them around',
   forgetDo: 'Send',
 };
-export const say = (k, v = {}) => (WORDS[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+/* another language, see lang.js. What it doesn't have stays English */
+let other = {};
+export const speak = words => {
+  other = words || {};
+};
+export const say = (k, v = {}) => (other[k] ?? WORDS[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');

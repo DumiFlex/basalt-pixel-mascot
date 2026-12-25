@@ -49,6 +49,7 @@ export class World {
     settings,
     save,
     t,
+    line = text => text,
     onSave = () => {},
     onLevel = () => {},
     onPanel = () => {},
@@ -67,6 +68,7 @@ export class World {
       settings,
       save,
       t,
+      line,
       onSave,
       onLevel,
       onPanel,
@@ -153,6 +155,7 @@ export class World {
     };
     on('pointerup', up, { passive: true });
     on('pointercancel', up, { passive: true });
+    on('visibilitychange', () => this.sounds.obey()); // nothing is drawn any more, so nobody would ask
     on('blur', () => {
       this.pointer = null;
       this.yield();
@@ -425,7 +428,7 @@ export class World {
         on = !!near && !p.held && !at.down && !!this.control(x, y, true);
       if (at && !at.down && !p.silent && !p.air && Math.abs(far) < p.half + 36 && up > -8 && up < p.high + 34)
         p.nearTo = t + (at.touch ? 3000 : 400);
-      const close = !p.held && !p.silent && t < (p.nearTo || 0);
+      const close = !p.held && !p.silent && !this.settings.through && t < (p.nearTo || 0); // a button no click gets to is none
       if (on !== !!p.yields) p.root.classList.toggle('pxm-yield', (p.yields = on));
       if (close && !p.close) p.dotted = 0; // the button chooses its side anew
       if (close !== !!p.close) p.root.classList.toggle('pxm-near', (p.close = close));
@@ -745,6 +748,7 @@ export class World {
     const past = Math.max(0, (t - this.last) / 1000),
       dt = Math.min(0.05, past);
     this.last = t;
+    this.safely(() => this.sounds.obey());
     if (document.hidden) return;
     if (this.pets.length && this.odds.step(Math.min(1, past))) this.store();
     const look = this.settings.eyes && t - this.touched < 4000 ? this.look : null;

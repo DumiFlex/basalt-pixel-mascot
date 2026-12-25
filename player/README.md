@@ -49,6 +49,7 @@ mascots.world.onMoment('done');
 - **Holding still**: pass `still: () => boolean` when your page has a switch of its own; it is asked every time.
 - **Progress**: `mascots.save`, `wear(id, outfit)`, `colour(id, colour)`, `pet(id)`, `subscribe(fn)`. For lists of secrets and achievements there are `secretsOf(pack, own)` and `achievementsOf(pack, own)`; `icon(pack.id, id, got)` is the picture of an achievement as an image address, `pack.badge(id, got)` the same for `paint()`.
 - **Words**: pass `t: (key, values) => string` for `found` `badge` `snack` `level` `levelCoins` `coin` `coinToday` `coinFound` `seasonNew` `rewardNew` `needsYou` `needsYouIn` `doneIn` `failedIn` `ball` `ballTip` `coinTip` `thingTip` (a second line for the tag on what lies around, with the `name` of who brought it; left out when it is empty) and `open` (the name of the button on each mascot).
+- **Bubbles**: what they say is written in English, in the packs and in the scenes. Pass `line: text => string` to say it in another language; return the text itself when you have none for it.
 - **A panel** is up to the page. `open` and `show(id, tab)` say which one was asked for; the one for DSH is in [`plugin/src/ui.js`](../plugin/src/ui.js).
 - **Somewhere else to save**: `link({ write(kind, value) })`, and `receive(kind, value)` for what comes back. Two windows are merged, and nothing found is lost.
 - **Colours**: set `--pxm-bg` `--pxm-text` `--pxm-text-soft` `--pxm-line` `--pxm-accent` `--pxm-font` on the layer.

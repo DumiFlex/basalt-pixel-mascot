@@ -1,5 +1,7 @@
 # The mascots in OpenCode
 
+**English** · [中文](../zh/guides/opencode.md) · [日本語](../ja/guides/opencode.md) · [Español](../es/guides/opencode.md) · [Français](../fr/guides/opencode.md) · [Deutsch](../de/guides/opencode.md) · [Русский](../ru/guides/opencode.md) · [Português](../pt/guides/opencode.md)
+
 They live on the message box of [OpenCode](https://opencode.ai), in the desktop app and in the terminal, and show what your sessions are doing.
 
 In the desktop app:
@@ -38,7 +40,7 @@ You need OpenCode 2.6 or newer, and Git. The plugin is new and **not on npm yet*
 - `/mascots` opens their panel, `/feed` gives everybody a snack.
 - In the desktop app, the paw in the title bar has feeding, fetching and tricks.
 - In the terminal they are real pictures where it can show them (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 or newer), and block characters everywhere else.
-- In the way? **Settings** in the panel has a quiet mode.
+- In the way? **Settings › Sound** in the panel has a quiet mode.
 
 ## Update and remove
 
@@ -50,7 +52,7 @@ To remove it, take the line out of `plugins` and start OpenCode again. After tha
 
 - **Nobody is there:** check the path in `opencode.json`. It has to be the whole path and end in `/opencode`.
 - **Only the desktop app has none:** it asked whether to enable the plugin, and needs a yes, after every update too.
-- **They look blocky in the terminal:** the terminal can't show pictures, or you are inside tmux. **Settings › Drawn as** has finer blocks.
+- **They look blocky in the terminal:** the terminal can't show pictures, or you are inside tmux. **Settings › App** has finer blocks.
 - **They were gone after an update of OpenCode:** its plugin interface for the desktop app is still experimental. [Tell us](https://github.com/DumiFlex/pixel-mascots/issues).
 
 More about it is in [its README](../../opencode/README.md).

@@ -219,7 +219,7 @@
     },
     cues: {
       trumpet: { 0: 'part' },
-      run: { 1: 'gallop', 13: 'gallop', 20: 'tweet', 25: 'gallop', 37: 'gallop' },
+      run: { 20: 'tweet' },
       load: { 2: 'patter', 8: 'tweet', 20: 'patter', 32: 'tweet', 40: 'patter' },
       flee: { 5: 'alarm', 17: 'step', 29: 'tweet', 41: 'step' },
       wave: { 2: 'tweet' },
@@ -361,7 +361,6 @@
       dig: { 11: 'rustle', 30: 'rustle', 50: 'rustle', 70: 'rustle', 83: 'tweet' },
       sleep: { 11: 'snore', 35: 'purr', 59: 'snore', 83: 'purr' },
       bathnap: { 23: 'snore', 50: 'bubbles', 72: 'snore' },
-      walk: { 8: 'step', 20: 'step', 32: 'step', 44: 'step' },
       sneak: { 11: 'step', 31: 'step' },
       swim: { 2: 'splash', 26: 'splash' },
       float: { 1: 'bubbles' },

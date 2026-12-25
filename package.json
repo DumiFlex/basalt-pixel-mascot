@@ -11,7 +11,7 @@
     "start": "node tools/site.mjs",
     "build": "node tools/build.mjs && node tools/icons.mjs",
     "test": "node tools/build.mjs --check && node --test test/*.test.mjs",
-    "lint": "prettier --check player plugin/src opencode/src opencode/build.mjs test tools/*.mjs scripts desktop/main desktop/src desktop/try/*.mjs desktop/build.mjs desktop/page/*.css \"*.md\" \"opencode/*.md\" \"plugin/*.md\" \"desktop/*.md\" \"docs/CONTRIBUTING.md\" \"docs/guides/*.md\" mascots/README.md",
+    "lint": "prettier --check player plugin/src opencode/src opencode/build.mjs test tools/*.mjs scripts desktop/main desktop/src desktop/try/*.mjs desktop/build.mjs desktop/page/*.css \"*.md\" \"opencode/*.md\" \"plugin/*.md\" \"desktop/*.md\" \"docs/CONTRIBUTING.md\" \"docs/panel.md\" \"docs/guides/*.md\" \"docs/*/README.md\" \"docs/*/guides/*.md\" \"plugin/docs/**/*.md\" \"plugin/locale/*.json\" mascots/README.md",
     "check": "node tools/check.js",
     "sync": "node tools/sync.mjs",
     "stamp": "node tools/stamp.mjs"

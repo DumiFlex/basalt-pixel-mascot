@@ -316,7 +316,7 @@
       early: { 0: 'honk', 8: 'honk', 16: 'honk', 57: 'sorry' },
       croon: { 0: 'part' },
       micdrop: { 10: 'clink', 32: 'micdrop' },
-      run: { 1: 'honk', 8: 'patter', 16: 'patter', 25: 'honk', 31: 'hiss', 40: 'patter' },
+      run: { 1: 'honk', 25: 'honk', 31: 'hiss' },
       load: { 0: 'flap', 12: 'flap', 24: 'flap', 36: 'flap' },
       fly: { 1: 'flap', 13: 'honk', 25: 'flap' },
       flee: { 4: 'yelp', 16: 'step', 28: 'yelp', 40: 'step' },
@@ -472,7 +472,6 @@
       sway: { 10: 'rustle', 34: 'rustle', 50: 'rustle', 62: 'rustle' },
       stare: { 26: 'mutter', 50: 'mutter', 72: 'mutter' },
       think: { 11: 'mutter' },
-      pace: { 9: 'step', 25: 'step', 41: 'step', 57: 'step', 73: 'step' },
       ponder: { 3: 'tick', 15: 'tick', 27: 'tick', 39: 'tick' },
       work: {
         0: 'knock',
@@ -494,12 +493,10 @@
       dig: { 9: 'rustle', 15: 'rustle', 40: 'whoosh', 57: 'rustle', 63: 'rustle', 78: 'mutter' },
       sleep: { 11: 'snore', 35: 'mutter', 59: 'snore', 83: 'mutter' },
       oneleg: { 23: 'snore', 70: 'snore' },
-      walk: { 8: 'step', 20: 'step', 32: 'step', 44: 'step' },
       sneak: { 11: 'step', 35: 'step' },
       glide: { 5: 'wind' },
       roof: { 26: 'mutter', 74: 'mutter' },
       peek: { 15: 'mutter' },
-      carry: { 2: 'step', 18: 'step', 42: 'step' },
     },
   };
 }

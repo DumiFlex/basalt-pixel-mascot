@@ -5,7 +5,7 @@
 
    createPlay({ kept, options })   one window full of them
      beat({ w, h, dpr, still, focused, events: [[type, x, y, button]], state, moments, asks, wants, panel, forget })
-       gives { things, hits, pictures, sounds, kept, menu, named, actor }, each only when there is something new
+       gives { things, hits, carry, pictures, sounds, kept, menu, named, actor }, each only when there is something new
      stop() */
 import { createHash } from 'node:crypto';
 import { hits } from './page.js';
@@ -142,7 +142,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
     clear: async () => null, // a choir and a band need more than one voice at a time
     settle() {},
     hush() {
-      if (tune) sounds.push(null);
+      if (tune || !this.on || this.world.calm(true)) sounds.push(null); // silent from now on, so also what is short stops
       tune = null;
     },
     end() {
@@ -159,6 +159,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
       return { slow() {}, stop: () => tune === mine && this.hush() };
     },
     play(pack, name, side, { loud = 1, ease = 1, pet } = {}) {
+      if (!this.on) return 0; // here, because all of them come through here
       /* everybody hops in one after the other, and only one can be heard at a time: so just their hellos, each to its end */
       if (stage.arriving) {
         const t = performance.now();
@@ -327,8 +328,14 @@ export function createPlay({ kept = {}, options = {} } = {}) {
           } catch (e) {
             out.error = String(e?.stack || e);
           }
-      const l = things(list),
+      /* whoever the pointer carries, so the app can move them along without waiting for us: from which to which of the things */
+      const root = s?.world?.pets.find(p => p.held)?.root,
+        from = root ? list.findIndex(q => q.root === root) : -1,
+        to = list.findLastIndex(q => q.root === root) + 1,
+        parts = from < 0 ? [things(list)] : [[0, from], [from, to], [to]].map(q => things(list.slice(...q))), // prettier-ignore
+        l = parts.flat(),
         looks = JSON.stringify(l);
+      if (from >= 0) out.carry = [parts[0].length, parts[0].length + parts[1].length];
       if (looks !== lastThings) {
         lastThings = looks;
         out.things = l;

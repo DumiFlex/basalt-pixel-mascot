@@ -193,6 +193,14 @@ async function begin() {
       },
       true,
     );
+  /* In a browser the pointer is gone when it leaves the page. Here it is still on the screen, only over something else, and
+     nobody would hear of it again before it moves */
+  for (const x of ['pointerout', 'blur'])
+    addEventListener(x, e =>
+      setTimeout(() => {
+        if (at && !e.relatedTarget && store.world) store.world.pointer ||= { ...at, down: false, touch: false };
+      }),
+    );
   setInterval(touch, 100); // somebody walked under a pointer that stands still
   desktop.on('pointer', p => {
     at = p;

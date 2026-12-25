@@ -408,6 +408,8 @@ export class Sounds {
     if (t?.pet === pet) t.seen = this.time();
     this.settle(pet);
     if (pet.jumps === player.id) return;
+    /* nobody hears feet, unless it is part of a story: then it is heard sneaking */
+    if (player.id === pet.pack.moves?.sneak?.id && !told(pet) && !pet.answers) return;
     const { pack } = pet,
       len = pack.total(player.id) - pack.intro(player.id) - pack.outro(player.id),
       round = pack.anims[player.id].once ? 0 : Math.max(0, Math.floor((to - pack.intro(player.id)) / len)),
@@ -423,12 +425,14 @@ export class Sounds {
     w.t = t;
     return w;
   }
-  /* Steps, wings and wheels go on for as long as the way is long, and nobody wants to hear that. Going about by itself it is
-     heard for a few steps, softer each time, and softer still when there are more of them. 0 is not at all */
+  /* Wings and wheels go on for as long as the way is long, and nobody wants to hear that. Going about by itself it is
+     heard for a few rounds, softer each time, and softer still when there are more of them. 0 is not at all */
   tread(pet) {
     const n = this.under(pet).n++,
       crowd = pet.answers ? 1 : 1 + 0.25 * Math.max(0, this.world.pets.length - 1);
-    return (pet.answers || told(pet) ? at(TOLD, n) : STEPS[n] || 0) / crowd;
+    if (pet.answers || told(pet)) return at(TOLD, n) / crowd;
+    /* a run has a voice, a grunt or a honk: once is enough */
+    return (n && pet.player.id === pet.pack.moves?.run?.id ? 0 : STEPS[n] || 0) / crowd;
   }
   /* Nothing rings on without what made it. When a mascot goes on to something else, what still sounds from before dies
      away, unless it is as good as over; and so does whatever is long while things are being put away */
@@ -447,6 +451,12 @@ export class Sounds {
     if (v === this.tune) this.tune = null;
     this.fade(v, 0.12);
   }
+  /* Asked on every picture: when quiet mode begins or you go to another tab, what is sounding stops too */
+  obey() {
+    const was = this.silent;
+    this.silent = !this.on || !!this.world.calm(true) || document.hidden;
+    if (this.silent && was === false) this.hush();
+  }
   /* a scene was cut short, and what it sounded like goes with it */
   cut(scene) {
     for (const v of this.voices) if (v.scene === scene) this.leave(v, 0.2);
@@ -454,7 +464,7 @@ export class Sounds {
   /* What you see is what you hear. Only standing about makes no noise, unless you asked to see it; the everyday things are
      softer when they do them by themselves, and fade when they go on (ease); and when a lot is going on already, what you did yourself still comes through. */
   cue(pet, name, ease = 1) {
-    if (this.sings(pet) || !this.may || this.quiet(pet)) return;
+    if (!this.on || this.sings(pet) || !this.may || this.quiet(pet)) return;
     const { pack, player } = pet,
       { soft } = pack.sounds || {},
       asked = pet.answers,
@@ -837,7 +847,7 @@ export class Sounds {
     this.soon = setTimeout(() => {
       const pet = one(this.world.pets.filter(p => p.pack.sounds)),
         pack = pet?.pack || this.world.packs.find(p => p.sounds);
-      if (!this.on || !pack) return;
+      if (!this.on || !pack || this.world.calm(true)) return;
       this.hush();
       this.play(pack, pack.sounds.hello, pet ? this.side(pet) : 0); // from where it is, so you hear what stereo is
     }, 150);

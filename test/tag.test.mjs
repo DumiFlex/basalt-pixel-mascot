@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Tag } from '../player/tag.js';
+import { World } from '../player/world.js';
 
 /* two things on the ground and a pointer, with a clock of its own; the layer hands out elements that only remember */
 const ground = (t, words = { thingTip: 'more' }) => {
@@ -118,4 +119,21 @@ test('without words for it there is only the name, and a meal has only a name an
   g.tag.point(null);
   g.wait(600);
   assert.deepEqual(g.shown(), ['Ember crystal']);
+});
+
+test('the three dots come up beside who is under the pointer, unless clicks go through them all', () => {
+  const near = through => {
+    const on = [],
+      p = { x: 100, y: 100, half: 20, high: 40, root: { classList: { toggle: (k, v) => v && on.push(k) } } };
+    World.prototype.yield.call({
+      pointer: { x: 100, y: 80 },
+      layer: { getBoundingClientRect: () => ({ left: 0, top: 0 }) },
+      settings: { through },
+      control: () => null,
+      pets: [p],
+    });
+    return on;
+  };
+  assert.deepEqual(near(false), ['pxm-near']);
+  assert.deepEqual(near(true), []);
 });

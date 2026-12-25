@@ -44,7 +44,7 @@ PIXEL_MASCOTS.pip = {
   turn: 'dir', // 'dir': draw() gets dir and turns by itself. 'flip': the player mirrors it
   faces: 1, // with 'flip': the way the drawings look, 1 is right
 
-  anims: { hop: { name: 'Hopping', group: 'Moving', once: false } },
+  anims: { hop: { name: 'Hopping', group: 'Getting around', once: false } }, // group: one of the names in site/kinds.mjs
   draw: (id, frame, options) => pixels, // W * H colours, null where nothing is
   total: (id, cycles) => frames,
   intro: id => frames,
@@ -158,7 +158,8 @@ PIXEL_MASCOTS.gus.sounds = {
 - `sing: (k, n, d) => [...]` is one note of the carol in his voice (`n` a half tone, `d` seconds); without it he hums
 - `tone` is the half tone he talks at (60 is the middle C). His giggle and his squeak are made from it and `sing`
 - Every animation needs a sound in `cues` or `soft`. One that is silent on purpose is named in `QUIET` in `test/sound.test.mjs`; the tests fail for any other
-- Leave out what goes on for long, such as walking and working
+- No footsteps: walking, running, carrying and pacing make no step sound, for anybody. It gets annoying within minutes. Running may have a voice (a honk, a grunt), which is heard once when it sets off by itself. Feet are only heard in a story: `sneak` (silent outside of a scene), `flee`, or a gag of its own
+- Leave out what goes on for long, such as working
 
 ### `secrets`
 
