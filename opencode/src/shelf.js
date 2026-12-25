@@ -3,7 +3,7 @@
 const ROOM = 48e6, // bytes of decoded pictures at most
   LINE = 6, // pictures on their way at most
   WARM = 45, // ms until a picture is on the screen after it was asked for the first time
-  COLD = 2000, // and after so long without it that starts anew
+  COLD = 100, // and when it wasn't drawn for so long that starts anew, for then it may be gone from there again
   CLEAR = 0.01; // so clear that nobody sees it, and still it is painted
 export function createShelf(Images, now = Date.now) {
   const files = new Map(), // name -> [w, h, png as text], w and h in pixels
@@ -36,9 +36,9 @@ export function createShelf(Images, now = Date.now) {
   };
   /* A picture that is decoded still isn't there when it is drawn for the first time: the app leaves it out for a frame. So it
      is drawn where nobody sees it before it counts */
-  const warm = p => {
+  const warm = (p, waited) => {
     const t = now();
-    if (!p.ready || t - p.at > COLD) Object.assign(p, { from: t, times: 0 });
+    if (!p.ready || (!waited && t - p.at > COLD)) Object.assign(p, { from: t, times: 0 });
     p.at = t;
     return p.ready && ++p.times > 2 && t - p.from >= WARM;
   };
@@ -59,12 +59,13 @@ export function createShelf(Images, now = Date.now) {
       n = String(n);
       const l = lines.get(who) || [];
       lines.set(who, l);
+      let fresh = null; // nobody waited for this one yet, the others are drawn since they came
       if (l.at(-1)?.[0] === n) l.at(-1)[1] = place;
-      else l.push([n, place]);
+      else l.push((fresh = [n, place]));
       if (l.length > LINE) l.splice(1, l.length - LINE);
       const seen = l.map(q => get(q[0]));
       let i = l.length - 1;
-      const done = seen.map(p => !!p && warm(p));
+      const done = seen.map((p, j) => !!p && warm(p, l[j] !== fresh));
       while (i > 0 && !done[i]) i--;
       l.splice(0, i);
       if (done[i]) l[0][2] = true; // it was on the screen

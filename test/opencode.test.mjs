@@ -371,6 +371,24 @@ test('a mascot never blinks away while its next picture is on the way', () => {
   for (const [id, [n]] of seen.flat()) assert.equal(id, n);
 });
 
+test('a picture that comes back after a while is painted unseen first', () => {
+  const { shelf, file, look } = app();
+  shelf.take(file(1));
+  shelf.take(file(2));
+  for (let i = 0; i < 9; i++) look(1, [1]);
+  assert.equal(look(2, [2]).length, 1);
+  for (let i = 0; i < 9; i++) look(2, [2]);
+  /* the app forgot what the first looks like, so the second stays until the first is there again */
+  const back = shelf.show('gus', 1, [1]);
+  assert.deepEqual(
+    back.map(([, [n], opacity]) => [n, opacity]),
+    [
+      [2, 1],
+      [1, 0.01],
+    ],
+  );
+});
+
 test('a place of the app is gone only when it misses something new', () => {
   let t = 0;
   const slots = createSlots(() => t);

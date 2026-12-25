@@ -25,13 +25,14 @@ module.exports = plugin.defineWindow(ctx => {
     Sessions = service('Sessions'),
     Audio = service('Audio'),
     App = service('App'),
-    Store = service('Store');
+    Store = service('Store'),
+    Popover = service('Popover');
   const changed = ctx.CreateSignal(),
     slots = createSlots(),
     shelf = createShelf(service('Images')),
     kept = { save: Store.Value('save', null), settings: Store.Value('settings', null) },
     greeted = Store.Value('greeted', false),
-    quick = Store.Value('quick', true), // snacks in the sidebar
+    quick = Store.Value('quick', true), // the button in the title bar
     me = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
   let gone = false,
     focused = true,
@@ -65,6 +66,7 @@ module.exports = plugin.defineWindow(ctx => {
   Server.OnEvent('session.').Connect(e => signals.hear(e.type, e.data));
   ctx.FocusChanged?.Connect(on => {
     focused = on;
+    if (!on) Popover.Close();
   });
 
   /* ---- sounds, one at a time ---- */
@@ -77,6 +79,38 @@ module.exports = plugin.defineWindow(ctx => {
   };
 
   /* ---- the panel ---- */
+  /* The buttons behind the one in the title bar are a menu of the app, which closes it on a click outside and on Escape */
+  const tray = {
+    /* in the corner under the button: the app doesn't find anything of a plugin in the title bar by its key */
+    toggle: () => Popover.Toggle({ id: 'care', x: window.w - 12, y: 38, side: 'bottom', align: 'end', gap: 6 }),
+    close: () => Popover.Close(),
+    isOpen: () => Popover.IsOpen('care'),
+  };
+  ctx.AddPopover({
+    id: 'care',
+    width: 288,
+    render: view => {
+      changed.Version();
+      const inside = panel.quick({ dark: view.dark });
+      return (
+        inside &&
+        ui.col(
+          {
+            role: 'dialog',
+            label: 'Snacks and tricks',
+            w: 288,
+            px: 4,
+            py: 2,
+            fill: 'bg-base',
+            border: 'border-base',
+            radius: 6,
+            shadow: 'overlay',
+          },
+          [inside],
+        )
+      );
+    },
+  });
   const asks = [],
     panel = createPanel({
       ui,
@@ -84,6 +118,7 @@ module.exports = plugin.defineWindow(ctx => {
       ask: (...a) => asks.push(a),
       onChange: draw,
       quick: { get: () => quick.Get() !== false, set: v => quick.Set(v) },
+      menu: tray,
     });
 
   /* ---- a beat: what the pointer did goes over, and what is to be seen comes back ---- */
@@ -98,7 +133,8 @@ module.exports = plugin.defineWindow(ctx => {
     const h = Math.min(TALL, window.h * 0.6);
     /* as high as on the box, or they would fall down with a yelp whenever another page opens */
     if (!onBox()) return { w: window.w - aside(), h };
-    const w = wide[draft] || Math.min(draft ? 880 : 724, window.w - 48);
+    /* never wider than there is room beside the sidebar, for the pointer may have found it in a larger window */
+    const w = Math.min(wide[draft] || (draft ? 880 : 724), window.w - aside() - 48);
     return { w: Math.max(240, w), h };
   };
   /* another window kept something: these mascots hear of it */
@@ -286,7 +322,6 @@ module.exports = plugin.defineWindow(ctx => {
       if (!onBox() && box.w === window.w - aside())
         l.push(ui.box({ key: 'stage', pin: { left: aside(), bottom: 0 }, w: box.w, h: box.h }, all()));
       if (panel.open) l.push(panel.render({ dark, window }));
-      else if (panel.small && quick.Get() !== false) l.push(panel.card({ dark }));
       return l.length ? ui.box({ w: 'full', h: 'full' }, l) : null;
     },
   });
@@ -319,17 +354,17 @@ module.exports = plugin.defineWindow(ctx => {
     },
   });
 
+  /* nothing of ours lies in the sidebar. This only tells that there is one */
   ctx.AddSlot({
-    id: 'care',
+    id: 'side',
     at: 'sidebar.footer',
-    render: view => {
+    render: () => {
       changed.Version();
       slots.drew('side');
-      return quick.Get() === false ? null : panel.quick({ dark: view.dark });
+      return null;
     },
   });
 
-  /* with tabs at the top there is no sidebar */
   ctx.AddSlot({
     id: 'button',
     at: 'titlebar.end',
