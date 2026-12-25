@@ -31,7 +31,7 @@ m-shade":0,"pxm-say":6},FIRST={"pxm-pet":2,"pxm-thing":4,"pxm-ball":4,"pxm-littl
 Object.defineProperty(this,"e",{value:e,enumerable:!1})}setProperty(k,v){this[camel(k)]=v}set cssText(text2){for(let s of text2.split(";")){let i=s.indexOf(":");i>0&&(this[camel(s.
 slice(0,i).trim())]=s.slice(i+1).trim())}}},letters={w:8,h:16,most:30};function lines(text2,most=letters.most){if(String(text2).includes(`
 `))return text2.split(`
-`).flatMap(l2=>lines(l2,most));let out=[],l="";for(let w of String(text2).split(/\s+/)){for(;w.length>most;)l&&out.push(l),out.push(w.slice(0,most)),w=w.slice(most),l="";l&&l.length+
+`).flatMap(l2=>lines(l2,most+8));let out=[],l="";for(let w of String(text2).split(/\s+/)){for(;w.length>most;)l&&out.push(l),out.push(w.slice(0,most)),w=w.slice(most),l="";l&&l.length+
 1+w.length>most?(out.push(l),l=w):l=l?`${l} ${w}`:w}return l&&out.push(l),out}var count=0,Element=class{constructor(tag){Object.assign(this,{tagName:tag.toUpperCase(),kids:[],parentElement:null,
 names:new Set,told:{},style:new Style(this),n:++count}),this._text="",this.fades=null,tag==="canvas"&&Object.assign(this,{px:new Uint32Array(300*150),_w:300,_h:150,turn:0});let s=this.
 names;this.classList={add:(...l)=>l.forEach(x=>this.gets(x)),remove:(...l)=>l.forEach(x=>s.delete(x)),contains:x=>s.has(x),toggle:(x,on=!s.has(x))=>(on?this.gets(x):s.delete(x),on)}}gets(x){

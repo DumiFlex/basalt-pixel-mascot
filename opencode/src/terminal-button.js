@@ -78,6 +78,12 @@ export function createButtons({ renderer }, theme) {
         },
       });
       for (const c of children ? children(word) : [word]) if (c) b.add(c);
+      /* or its words count as selected, and OpenCode takes the next click only for undoing that */
+      const plainly = x => {
+        x.selectable = false;
+        x.getChildren().forEach(plainly);
+      };
+      plainly(b);
       return b;
     },
   };

@@ -1,17 +1,16 @@
-/* A few buttons in the terminal's sidebar: the snacks somebody has, a trick or two, and the way into the panel, so nobody has
-   to open a window over everything to feed them.
+/* One line in the terminal's sidebar: whose turn it is, a snack for them, the way into the panel, and a cross that takes the
+   line away. It takes no more room than that, for the sidebar is OpenCode's.
 
-   createCare({ ctx, player, stage, shown, open })
+   createCare({ ctx, player, stage, shown, hide, open })
      render()   what stands in the sidebar
      beat()     what it says is up to date
      feed()     everybody who is here gets a snack, for /feed */
 import { BoxRenderable, TextRenderable } from '@opentui/core';
 import { createButtons } from './terminal-button.js';
 
-const MOST = 3, // snacks beside each other
-  LOOK = 500; // ms from one look at what they have to the next
+const LOOK = 500; // ms from one look at what they have to the next
 
-export function createCare({ ctx, player, stage, shown, open }) {
+export function createCare({ ctx, player, stage, shown, hide, open }) {
   const { renderer } = ctx,
     theme = () => ctx.theme,
     buttons = createButtons(ctx, theme);
@@ -23,62 +22,36 @@ export function createCare({ ctx, player, stage, shown, open }) {
     player.ask(stage.store, ...a);
     at = 0;
   };
-  const row = (children, more) => {
-    const b = new BoxRenderable(renderer, {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      columnGap: 1,
-      rowGap: 1,
-      flexShrink: 0,
-      ...more,
-    });
+  const row = children => {
+    const b = new BoxRenderable(renderer, { flexDirection: 'row', flexWrap: 'no-wrap', columnGap: 1, flexShrink: 0 });
     for (const c of children) if (c) b.add(c);
     return b;
-  };
-  const say = (content, more) => new TextRenderable(renderer, { content, fg: theme().text.muted, wrapMode: 'word', ...more });
-  /* what there is most of comes first, but nothing jumps while they eat: in the order of the panel */
-  const has = p => {
-    const l = p.foods.filter(f => !f.price && f.left);
-    const best = [...l].sort((a, b) => b.left - a.left).slice(0, MOST);
-    return l.filter(f => best.includes(f));
   };
   const build = menu => {
     const p = menu.pets.find(x => x.foods),
       { press } = buttons,
-      snacks = has(p);
+      /* what there is most of */
+      [snack] = p.foods.filter(f => !f.price && f.left).sort((a, b) => b.left - a.left),
+      next = menu.pets[(menu.pets.indexOf(p) + 1) % menu.pets.length],
+      say = (content, fg) => new TextRenderable(renderer, { content, fg, wrapMode: 'none', flexShrink: 1 });
     for (const c of root.getChildren()) c.destroyRecursively();
-    const next = menu.pets[(menu.pets.indexOf(p) + 1) % menu.pets.length];
-    const parts = [
-      row(
-        [
-          say(p.name, { fg: theme().text.base, attributes: 1 }),
-          row(
-            [
-              menu.pets.length > 1 && press('next', 'Next', () => ((pet = next.id), (at = 0))),
-              press('open', 'Open', () => open(p.id)),
-            ],
-            { flexWrap: 'no-wrap' },
-          ),
-        ],
-        { flexWrap: 'no-wrap', justifyContent: 'space-between' },
-      ),
-      snacks.length
-        ? row(snacks.map(f => press(`feed-${f.id}`, `${f.name} ×${f.left}`, () => ask('feed', p.id, f.id))))
-        : say('No snacks left. Finished answers earn more.'),
+    root.add(menu.pets.length > 1 ? press('next', p.name, () => ((pet = next.id), (at = 0))) : say(p.name, theme().text.base));
+    root.add(
       row([
-        press('fetch', 'Bring me something', () => ask('fetch', p.id)),
-        press('trick', 'Show a trick', () => ask('trick', p.id)),
+        snack ? press('feed', `Feed ×${snack.left}`, () => ask('feed', p.id, snack.id)) : say('No snacks', theme().text.muted),
+        press('open', 'Open', () => open(p.id)),
+        press('hide', '×', () => (hide(), (at = 0))),
       ]),
-    ];
-    for (const c of parts) root.add(c);
+    );
   };
   return {
     render() {
       drawn = '';
       return (root = new BoxRenderable(renderer, {
         id: 'pixel-mascots-care',
-        flexDirection: 'column',
-        rowGap: 1,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        height: 1,
         flexShrink: 0,
         visible: false,
       }));

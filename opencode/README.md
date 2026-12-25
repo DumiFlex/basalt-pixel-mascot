@@ -2,8 +2,8 @@
 
 Seven small mascots that live on OpenCode's message box, in the desktop app and in the terminal. They show what your sessions are doing: thinking, writing, using a tool, sending out helpers, waiting for you, done or failed. In between they wander about, bring you things, eat, grow, play together and have secrets to find.
 
-<p><img src="docs/app.png" width="800" alt="The desktop app: the mascots on the message box, quick buttons in the sidebar, and the panel with Cobble on his stage"></p>
-<p><img src="docs/terminal.png" width="800" alt="The terminal: three mascots on the message box, Bruno in the sidebar, and above him the quick buttons for feeding"></p>
+<p><img src="docs/app.png" width="800" alt="The desktop app: the mascots on the message box, the paw in the title bar, and the panel with Nimbo on the stage"></p>
+<p><img src="docs/terminal.png" width="800" alt="The terminal: the mascots on the message box, and one line in the sidebar for feeding"></p>
 <p><img src="docs/terminal-places.png" width="800" alt="The terminal: Gus on a message, Rollo hanging under the tabs, Cobble in the sidebar and Bruno on the message box"></p>
 <p><img src="docs/terminal-panel.png" width="800" alt="The terminal: the panel with Cobble on his stage, portraits, snacks and things to do"></p>
 
@@ -21,7 +21,7 @@ It needs OpenCode 2.6 or newer. The desktop app asks once whether to enable the 
 
 - The first time, a window asks who moves in. The others follow for coins, which finished answers earn.
 - `/mascots` opens the panel, and so does "Pixel mascots" in the command palette. The three dots beside a mascot do the same.
-- `/feed` gives everybody a snack. Quick buttons for feeding, fetching and tricks are in the sidebar, and in the desktop app also behind the small mascot in the title bar. Settings can turn them off.
+- `/feed` gives everybody a snack. In the desktop app, the paw in the title bar opens a small menu for feeding, fetching and tricks; a click anywhere else closes it. In the terminal, one line in the sidebar feeds whoever's turn it is, and its cross takes the line away. Settings can turn both off and on. With the tabs in the sidebar, the app redraws its title bar only when you open another chat, so the paw can turn up or go that late.
 - What you want to watch, like feeding or a trick, closes the panel when it lies over them. Trying on clothes and settings leave it open.
 - Click them, stroke them, pick them up and put them down somewhere else.
 - In the terminal's panel, the arrows or Tab go from button to button, Enter presses, and 1 to 4 change the page.
