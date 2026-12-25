@@ -60,21 +60,33 @@ export function createSheet({ straight, turned, ink }) {
     H = 0,
     CW = 1, // pixels in a cell
     CH = 2,
+    K = 1, // how large a pixel is painted, so that things can move by less than one
+    [top, low] = [0, 0], // the rows that hold something
     px = new Uint32Array(0),
     words = [];
   const dot = (x, y, v, o = 1) => {
-    if (x >= 0 && y >= 0 && x < W && y < H && (v >>> 24) * o >= 128) px[y * W + x] = (v | 0xff000000) >>> 0;
+    if ((v >>> 24) * o < 128) return;
+    const [x0, x1] = [Math.max(0, Math.round(x * K)), Math.min(W, Math.round((x + 1) * K))],
+      [y0, y1] = [Math.max(0, Math.round(y * K)), Math.min(H, Math.round((y + 1) * K))];
+    if (x0 >= x1 || y0 >= y1) return;
+    [top, low] = [Math.min(top, y0), Math.max(low, y1)];
+    v = (v | 0xff000000) >>> 0;
+    if (x1 - x0 === 1) for (let j = y0; j < y1; j++) px[j * W + x0] = v;
+    else for (let j = y0; j < y1; j++) px.fill(v, j * W + x0, j * W + x1);
   };
+  const at = v => Math.round(v * K) / K;
   const picture = ({ m, e, w, h, cut, o }) => {
     if (!straight(m)) {
       const p = turned(e, m);
-      p?.px.forEach((v, i) => v && dot(Math.round(p.x + (i % p.w) * p.cell), Math.round(p.y + ((i / p.w) | 0) * p.cell), v, o));
+      p?.px.forEach(
+        (v, i) => v && dot(at(p.x) + Math.round((i % p.w) * p.cell), at(p.y) + Math.round(((i / p.w) | 0) * p.cell), v, o),
+      );
       return;
     }
     const c = cut?.map((v, i) => v / (i % 2 ? h / e.height : w / e.width)),
       wide = Math.round(Math.abs(m[0]) * e.width),
       tall = Math.round(Math.abs(m[3]) * e.height),
-      [x0, y0] = [Math.round(m[4]), Math.round(m[5])];
+      [x0, y0] = [at(m[4]), at(m[5])];
     for (let y = 0; y < tall; y++)
       for (let x = 0; x < wide; x++) {
         const a = Math.floor(((x + 0.5) * e.width) / wide),
@@ -98,12 +110,14 @@ export function createSheet({ straight, turned, ink }) {
       }
   };
   const sheet = {
-    /* w cells wide and h cells high, and empty. size: how many pixels a cell has across and down */
-    clear(w, h, size) {
+    /* w cells wide and h cells high, and empty. size: how many pixels a cell has across and down, k: how large each is painted */
+    clear(w, h, size, k = 1) {
       [CW, CH] = size;
-      const [a, b] = [Math.floor(w * CW), Math.floor(h * CH)];
+      K = k;
+      const [a, b] = [Math.floor(w * CW * K), Math.floor(h * CH * K)];
       if (a !== W || b !== H) px = new Uint32Array((W = a) * (H = b));
-      else px.fill(0);
+      else px.fill(0, top * W, low * W);
+      [top, low] = [H, 0];
       words = [];
     },
     /* a picture of the panel, as it is */
@@ -120,7 +134,7 @@ export function createSheet({ straight, turned, ink }) {
             k = Math.max(1, Math.round(q.h));
           for (let i = 0; i < n; i++)
             for (let j = 0; j < k; j++)
-              dot(Math.round(q.m[4] + q.m[0] * i + q.m[2] * j), Math.round(q.m[5] + q.m[1] * i + q.m[3] * j), v, q.o);
+              dot(at(q.m[4]) + Math.round(q.m[0] * i + q.m[2] * j), at(q.m[5]) + Math.round(q.m[1] * i + q.m[3] * j), v, q.o);
         } else if (q.kind === 'dots' && round) button(q);
         else if (q.kind !== 'shade') words.push(q);
       }
@@ -160,12 +174,12 @@ export function createSheet({ straight, turned, ink }) {
     /* the five cells of the three dots, each in the middle of its own, where their round button ends at the bottom */
     dots: ({ x, y, size }) => [Math.round((x + size / 2) / CW - 2.5), Math.floor((y + size - 1) / CH)],
     get painted() {
-      return { w: W, h: H, px };
+      return { w: W, h: H, px, rows: [Math.min(top, low), low] };
     },
     /* to see whether anything changed */
     sum() {
       let a = 2166136261;
-      for (let i = 0; i < px.length; i++) if (px[i]) a = Math.imul(a ^ px[i] ^ Math.imul(i, 2654435761), 16777619);
+      for (let i = top * W; i < low * W; i++) if (px[i]) a = Math.imul(a ^ px[i] ^ Math.imul(i, 2654435761), 16777619);
       return `${a} ${words.map(q => [Math.round(q.x / CW), Math.round(q.y / CH), q.lines || q.text || ''])}`;
     },
   };

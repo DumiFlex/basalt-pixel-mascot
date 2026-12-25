@@ -15,8 +15,10 @@ import { createPixels } from './pixels.js';
 import { createCare } from './terminal-care.js';
 import { createPanel } from './terminal-panel.js';
 
-const BEAT = 40, // ms from one look at them to the next
-  REST = 120, // and while nothing moves
+const BEAT = 20, // ms from one look at them to the next
+  REST = 120, // and once nothing has moved for a while:
+  CALM = 600,
+  LOOK = 120, // what is behind them is looked at so often, also while they stand still
   FIND = 300, // and from one look for messages to the next
   LITTLE = 28, // rows a window has to have for more than tiny ones
   EDGE = 5, // cells at the edges of the window nobody stands on
@@ -45,6 +47,9 @@ export default Plugin.define({
       side = null, // what stands in the sidebar
       list = { list: null, cards: [] }, // the messages
       foundAt = 0,
+      movedAt = 0,
+      paintedAt = 0,
+      seen = '',
       pieces = [], // the pictures over it
       timer = null,
       gone = false;
@@ -69,13 +74,10 @@ export default Plugin.define({
     /* drawn pixels in a cell, across and down, and how high the world is */
     const grain = () => (look() === 'pictures' ? pixels.cell().map(x => x / scale()) : size() === 'large' ? [1, 2] : [2, 4]),
       letters = () => ({ w: grain()[0], h: grain()[1], most: 30 });
-    /* they stay so far away from the edge of the window, or a tail would end there */
-    const inset = r => {
-      const [a, b] = [Math.max(r.x, page.x + EDGE), Math.min(r.x + r.w, page.x + page.w - EDGE)];
-      return { ...r, x: a, w: Math.max(1, b - a) };
-    };
-    const ground = createGround({ size: grain, page: () => page }),
-      box = ground.element(() => place && inset({ ...place, h: 3 })),
+    /* and in how many steps it moves on, so that they glide: one for each pixel of the screen, or for two or three of them */
+    const steps = () => (look() === 'pictures' ? [5, 4, 3, 2, 1].find(n => scale() % n === 0) : 1);
+    const ground = createGround({ size: grain, page: () => page, edge: EDGE }),
+      box = ground.element(() => place && { ...place, h: 3 }),
       /* the sidebar is as high as the screen: they stand on what is at its lower end */
       low = () => {
         const b = bar();
@@ -102,7 +104,7 @@ export default Plugin.define({
       screens: () =>
         deep().map(q => {
           const [w, h] = grain();
-          return { x0: (q.x - page.x) * w, y0: 0, x1: (q.x - page.x + q.w) * w, y1: Math.floor((q.y - page.y) * h) };
+          return { x0: (q.x - page.x) * w, y0: 0, x1: (q.x - page.x + q.w) * w, y1: (q.y - page.y) * h };
         }),
       places: [
         { id: 'box', elements: () => (place ? [box] : []) },
@@ -289,17 +291,16 @@ export default Plugin.define({
 
     /* A window of OpenCode's own darkens everything behind it, but not a picture, which leaves a hole. So they wait */
     const covered = () => ctx.keymap.mode.current() === 'modal';
-    /* a cell isn't a whole number of drawn pixels high: moved so that their feet end right on the message box */
     const cut = () => {
-      const y = place.y - page.y,
-        back = pixels.under(page.x, page.y, page.w, page.h, behind(), `${page.w} ${page.y} ${place.y} ${list.list?.scrollTop}`);
-      return pixels.cut(
-        sheet.painted,
-        scale(),
-        Math.round(y * pixels.cell()[1] - Math.floor(y * grain()[1]) * scale()),
-        back,
-        bar()?.x,
+      const back = pixels.under(
+        page.x,
+        page.y,
+        page.w,
+        page.h,
+        behind(),
+        `${page.w} ${page.y} ${place.y} ${list.list?.scrollTop}`,
       );
+      return pixels.cut(sheet.painted, scale() / steps(), 0, back, bar()?.x);
     };
     const beat = () => {
       const t0 = performance.now();
@@ -317,13 +318,19 @@ export default Plugin.define({
         stage.state(signals.read());
         const cells = grain();
         stage.letters(letters());
+        stage.density(steps());
         const list = stage.beat({ width: Math.floor(page.w * cells[0]), height: Math.floor(page.h * cells[1]), focused });
-        sheet.clear(page.w, page.h, cells);
-        sheet.scene(list, look() === 'pictures');
-        pieces = look() === 'pictures' && !covered() ? cut() : [];
-        const looks = `${sheet.sum()} ${page.y} ${place.x} ${place.y} ${look()} ${pieces.map(q => [q.x, q.y, q.key])}`;
-        moves = looks !== last;
-        last = looks;
+        const now = `${player.sign(list, steps())} ${Object.values(page)} ${place.x} ${place.y} ${look()} ${covered()} ${cells}`;
+        if (now !== seen || t0 - paintedAt > LOOK) {
+          seen = now;
+          paintedAt = t0;
+          sheet.clear(page.w, page.h, cells, steps());
+          sheet.scene(list, look() === 'pictures');
+          pieces = look() === 'pictures' && !covered() ? cut() : [];
+          const looks = `${sheet.sum()} ${page.y} ${place.x} ${place.y} ${look()} ${pieces.map(q => [q.x, q.y, q.key])}`;
+          moves = looks !== last;
+          last = looks;
+        }
         lay(box);
         if (side) lay(side, bar()?.x || 0);
         if (moves) box.requestRender();
@@ -336,7 +343,10 @@ export default Plugin.define({
       moves = panel.beat() || moves;
       care.beat();
       if (saved && t0 - keptAt > 1000) keep();
-      if (!gone) timer = setTimeout(turn, Math.max(5, (moves ? BEAT : REST) - (performance.now() - t0)));
+      if (moves) movedAt = t0;
+      /* a picture of theirs lasts longer than a beat, so one without a change is no rest yet. And OpenCode gets its share */
+      const took = performance.now() - t0;
+      if (!gone) timer = setTimeout(turn, Math.max(5, took, (t0 - movedAt < CALM ? BEAT : REST) - took));
     };
     const turn = () => {
       try {

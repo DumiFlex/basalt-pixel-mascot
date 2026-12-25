@@ -7,5 +7,5 @@ export { ask, menuOf } from './menu.js';
 export { picture } from './pictures.js';
 export { landscape } from './land.js';
 export { reuse } from './reuse.js';
-export { straight, turned } from './view.js';
+export { sign, straight, turned } from './view.js';
 export { packs } from 'mascots';

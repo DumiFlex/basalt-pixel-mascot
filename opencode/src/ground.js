@@ -64,10 +64,16 @@ export function under(host) {
 }
 
 /* What the player asks its places for: elements that say where they are. rect() gives { x, y, w, h } in cells, or null while
-   there is nothing. size: how many pixels a cell has */
-export function createGround({ size, page }) {
+   there is nothing. size: how many pixels a cell has, edge: so many cells at the edges of the page nobody stands on, or a
+   tail would end there */
+export function createGround({ size, page, edge = 0 }) {
   const kept = new WeakMap();
   const element = rect => ({
+    get pad() {
+      const r = rect(),
+        p = page();
+      return r && [r.x - p.x, p.x + p.w - r.x - r.w].map(free => Math.max(0, edge - free) * size()[0]);
+    },
     get isConnected() {
       return !!rect();
     },
@@ -76,7 +82,7 @@ export function createGround({ size, page }) {
       const [cw, ch] = size(),
         r = rect(),
         p = page(),
-        [left, top] = [(r.x - p.x) * cw, Math.floor((r.y - p.y) * ch)];
+        [left, top] = [(r.x - p.x) * cw, (r.y - p.y) * ch];
       return { left, top, right: left + r.w * cw, bottom: top + r.h * ch, width: r.w * cw, height: r.h * ch };
     },
   });
