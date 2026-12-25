@@ -454,6 +454,7 @@ test('the app hears whom the pointer carries, and Rollo hangs where he is put', 
   /* above the edge, far above it, and well under it */
   for (const y of [70, 0, 150]) {
     rollo.go(async () => rollo.loop(rollo.idle()));
+    if (rollo.side) Object.assign(rollo, { side: 0, x: 500 }); // it may still be looking round the corner
     await beats(2);
     const [x0, y0] = [rollo.x, rollo.y + (rollo.roof ? 30 : -20)];
     await beats(3, [['move', x0, y0, 0], ['down', x0, y0, 0], ['move', x0 + 10, y0, 0], ['move', 500, y, 0]]); // prettier-ignore
