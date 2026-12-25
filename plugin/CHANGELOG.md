@@ -22,6 +22,7 @@
 - The panel is tidier. The three dots sit in the middle of their button on every screen, and so do the moon and the loudspeaker. Buttons go down when you press them, sliders and times answer to the pointer, and the mascot on the stage gets up a little when you are about to tickle it.
 - In a narrow sidebar the mascots take a second row, they used to run off the side, and sliders get a line of their own. Headings look the same with and without the Claude Style plugin.
 - No two secrets of a mascot share the same hint anymore.
+- Nook, Brick and Nimbo take a third to half less of your processor to draw, and look exactly the same.
 - Fixed: Cobble ate a mushroom whatever crystal you gave him. He eats that crystal now, and Nimbo charges with the very cable he was given. Everybody else already ate the right thing.
 - Fixed: with sounds switched off you still heard a little hop whenever a mascot jumped, for example back onto the message box after you dropped it beside it. Off is silent now.
 - Fixed: in quiet mode moving the volume still played a sample, and what was sounding when you switched quiet mode on or went to another tab went on for a moment. Quiet is silent now.
