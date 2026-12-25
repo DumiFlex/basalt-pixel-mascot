@@ -851,15 +851,15 @@ f7fe0"),rect(d,u+1,v+1,7,6,"#3f7fe0"),art(d,u+2,v+2,["....#","#..#.",".##.."],{"
 AS",T+24,"#3a3f55");for(let[i,c]of[[0,"#e0303e"]])rect(d,x-5,T+36,11,3,c),rect(d,x+3,T+36,3,19,c),rect(d,x-3,T+44,8,3,c),rect(d,x-5,T+52,11,3,c)}else if(page==="robot"){rect(d,L+1,
 T+1,55,11,"#3f7fe0"),mid("ONE MORE",T+4,WHITE),mid("ARE YOU",T+19,"#3a3f55"),mid("A ROBOT?",T+28,"#3a3f55");for(let[u,t]of[[-23,"YES"],[3,"NO"]])rect(d,x+u,T+43,21,13,"#8a90a8"),rect(
 d,x+u+1,T+44,19,11,WHITE),word(d,x+u+11-(wide(t)>>1),T+47,t,"#3a3f55")}else rect(d,L+1,T+1,55,11,"#2ea05a"),mid("CLOSE",T+20,"#3a3f55"),mid("ENOUGH",T+29,"#3a3f55"),art(d,x-7,T+42,
-TICK.flatMap(r=>{let k=[...r].map(c=>c+c).join("");return[k,k]}),{"#":"#2ea05a"})});let seal=d=>{let gap=i=>!d[i],shut=(i,but)=>[1,-1,W,-W].every(k=>i+k===but||!gap(i+k));for(let y=1;y<
-H-1;y++)for(let x=1;x<W-1;x++){let i=y*W+x;if(gap(i)){if(shut(i))d[i]=INK;else for(let k of[1,W])if(gap(i+k)&&i+k+W<d.length&&shut(i,i+k)&&shut(i+k,i)){d[i]=d[i+k]=INK;break}}}return d},
-LONG=["keyboard","tome","book","cable","plug","cord","bank","gone","umbrella"];for(let k in ITEMS){let fn=ITEMS[k];ITEMS[k]=Object.assign((d,x,y,...a)=>planted(LONG.includes(k)?SC:
-1,x,y,(x2,y2)=>fn(d,x2,y2,...a)),fn)}for(let a of Object.values(A))a.speed&&(a.speed=Math.round(a.speed*.8*1e3)/1e3);let fpsOf=id=>A[id].fps||FPS,ANIMS=Object.keys(A),inLen=id=>(A[id]?.
-item?32:0)+(A[id]?.intro?.len||0),outLen=id=>(A[id]?.item&&A[id].back!=="gone"?32:0)+(A[id]?.outro?.len||0),total=(id,cycles=1,inHand)=>inLen(id)+outLen(id)-(inHand&&A[id].item?32:
-0)+A[id].len*cycles,ASIDE=9,GAZE=(P,{k,x,y})=>{P.face=lerp2(P.face,clamp(-x*.9,-.9,.9),k),P.lean+=2.4*x*k,P.lx=1.5*x*k,P.ly=1.5*y*k};function poseAt(id,f,o={}){let a=A[id],L=a.len,
-n=o.cycles||1,P={...REST};o.undo&&(f=total(id,n,o.inHand)-1-f);let part2=a,phase="loop",g=f,it=null,k=1;P.o=o,a.item&&o.inHand&&(f+=32);let S=a.item?32:0,I=a.intro?.len||0,E=a.outro?.
-len||0,end=S+I+L*n;if(f=Math.max(0,f),f<S?(phase="in",k=f/32):f<S+I?(part2=a.intro,g=f-S):f<end?g=f-S-I:f<end+E?(part2=a.outro,g=f-end):S?(phase="out",k=Math.max(0,1-(f-end-E+1)/32)):
-g=f-S-I-E,phase==="loop"){if(g=part2!==a?g:a.once?Math.min(g,L-1):(g%L+L)%L,Object.assign(P,part2.pose(g,o)),part2===a.outro&&E&&g<5){let q={...REST,...a.pose((o.cut??L-1)%L,o)};for(let key in REST)
+TICK.flatMap(r=>{let k=[...r].map(c=>c+c).join("");return[k,k]}),{"#":"#2ea05a"})});let seal=d=>{for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){let i=y*W+x;if(d[i]||!d[i-1]||!d[i-W])
+continue;let right=d[i+1],below=d[i+W];right&&below?d[i]=INK:below&&d[i+2]&&d[i+1+W]&&d[i+1-W]?d[i]=d[i+1]=INK:right&&d[i+W+1]&&d[i+W-1]&&d[i+2*W]&&(d[i]=d[i+W]=INK)}return d},LONG=[
+"keyboard","tome","book","cable","plug","cord","bank","gone","umbrella"];for(let k in ITEMS){let fn=ITEMS[k];ITEMS[k]=Object.assign((d,x,y,...a)=>planted(LONG.includes(k)?SC:1,x,y,
+(x2,y2)=>fn(d,x2,y2,...a)),fn)}for(let a of Object.values(A))a.speed&&(a.speed=Math.round(a.speed*.8*1e3)/1e3);let fpsOf=id=>A[id].fps||FPS,ANIMS=Object.keys(A),inLen=id=>(A[id]?.item?
+32:0)+(A[id]?.intro?.len||0),outLen=id=>(A[id]?.item&&A[id].back!=="gone"?32:0)+(A[id]?.outro?.len||0),total=(id,cycles=1,inHand)=>inLen(id)+outLen(id)-(inHand&&A[id].item?32:0)+A[id].
+len*cycles,ASIDE=9,GAZE=(P,{k,x,y})=>{P.face=lerp2(P.face,clamp(-x*.9,-.9,.9),k),P.lean+=2.4*x*k,P.lx=1.5*x*k,P.ly=1.5*y*k};function poseAt(id,f,o={}){let a=A[id],L=a.len,n=o.cycles||
+1,P={...REST};o.undo&&(f=total(id,n,o.inHand)-1-f);let part2=a,phase="loop",g=f,it=null,k=1;P.o=o,a.item&&o.inHand&&(f+=32);let S=a.item?32:0,I=a.intro?.len||0,E=a.outro?.len||0,end=S+
+I+L*n;if(f=Math.max(0,f),f<S?(phase="in",k=f/32):f<S+I?(part2=a.intro,g=f-S):f<end?g=f-S-I:f<end+E?(part2=a.outro,g=f-end):S?(phase="out",k=Math.max(0,1-(f-end-E+1)/32)):g=f-S-I-E,
+phase==="loop"){if(g=part2!==a?g:a.once?Math.min(g,L-1):(g%L+L)%L,Object.assign(P,part2.pose(g,o)),part2===a.outro&&E&&g<5){let q={...REST,...a.pose((o.cut??L-1)%L,o)};for(let key in REST)
 P[key]=lerp2(q[key],P[key],ease((g+1)/6))}}else{let q={...REST,...phase==="in"?(a.intro||a).pose(0,o):(a.outro||a).pose((a.outro||a).len-1,o)},m=go(k,.55,1);for(let key in REST)P[key]=
 lerp2(REST[key],q[key],m);P.sit=q.sit,it=pull(a,k,P,m)}P.eye||(P.eye=phase==="loop"&&!a.once&&(g%48===30||g%48===31)?"shut":"calm"),P.track&&o.lx!==void 0&&(P.lx=o.lx,P.ly=o.ly),o.
 gaze&&GAZE(P,o.gaze);let before=phase==="loop"?{...REST,...part2.pose(a.once||part2!==a?Math.max(0,g-2):(g-2+L)%L,o)}:P;if(P.vx=clamp((P.dx+(P.hx-before.hx)-before.dx)*.8,-4,4),P.vy=
