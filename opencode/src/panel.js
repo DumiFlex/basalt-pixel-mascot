@@ -362,11 +362,11 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
     if (image != null) l.push(ui.image({ key: 'land', image, pin: { left: 0, top: 0 }, w: w * CELL, h: h * CELL, fit: 'fill' }));
     if (p && onStage) {
       const [n, ...place] = onStage,
-        k = 3,
+        k = 2, // as in DeepSeek Harness: the tallest costume (64) fits, and stays clear of the coins
         poses = shelf.show('actor', n, place);
       if (poses.length)
         l.push(
-          ui.box({ key: 'shadow', pin: { left: across / 2 - 27, top: STAGE - LOW + 9 }, w: 54, h: 6, fill: '#00000033' }),
+          ui.box({ key: 'shadow', pin: { left: across / 2 - 18, top: STAGE - LOW + 10 }, w: 36, h: 4, fill: '#00000033' }),
           /* each picture in its own size, for the one before may be somebody else */
           ...poses.map(([image, [W, H, fx, fy], opacity]) =>
             ui.image({
@@ -384,9 +384,9 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
             key: 'tap',
             role: 'button',
             label: `Say hello to ${p.name}`,
-            pin: { left: across / 2 - 60, top: 48 },
-            w: 120,
-            h: STAGE - 56,
+            pin: { left: across / 2 - 48, top: STAGE - LOW + 14 - 128 },
+            w: 96,
+            h: 128,
             cursor: 'pointer',
             onPress: () => (ask('tap'), ask('hello', p.id)),
           }),
