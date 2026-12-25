@@ -98,6 +98,25 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
     }
     return ui.box({ w, h, align, justify: 'center', shrink: false }, inside ? [inside] : []);
   };
+  /* One of them in a place where somebody else, or another outfit, may have been before: that one stays until the new one is
+     here, so the place is never empty */
+  const portrait = (where, name, w, h) => {
+    let n = name,
+      size = null;
+    if (has(name)) {
+      const f = fitOf(name, w, h);
+      size = sizes.get(name).map(v => v * f);
+      n = `${Math.max(1, Math.min(8, Math.ceil(f * 2)))}:${name}`;
+      if (!shelf.has(n)) missing.add(n);
+    }
+    const l = none.has(name) ? [] : shelf.show(where, n, size);
+    return ui.box(
+      { w, h, shrink: false },
+      l.map(([image, [a, b], opacity]) =>
+        ui.image({ key: `${image}`, image, w: a, h: b, fit: 'fill', opacity, pin: { left: (w - a) / 2, top: h - b } }),
+      ),
+    );
+  };
   /* words in the pixel font. They are pictures, so there is a plain text until they are here */
   const pixels = (text, k, colour, edge = '-', more) => {
     const name = `text ${colour} ${edge} ${text}`,
@@ -229,28 +248,34 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
     );
 
   /* ---- the stage ---- */
+  const landOf = () => {
+    const [w, h] = [Math.ceil(across / CELL), Math.ceil(STAGE / CELL)];
+    return [`land ${w} ${h} ${dark ? 'dark' : 'light'}`, w, h];
+  };
   const stage = () => {
-    const w = Math.ceil(across / CELL),
-      h = Math.ceil(STAGE / CELL),
-      land = `land ${w} ${h} ${dark ? 'dark' : 'light'}`,
+    const [land, w, h] = landOf(),
       image = drawn(land, CELL);
     const l = [ui.box({ key: 'sky', pin: { left: 0, top: 0 }, w: across, h: STAGE, fill: dark ? '#251f49' : '#a3d0ef' })];
     if (image != null) l.push(ui.image({ key: 'land', image, pin: { left: 0, top: 0 }, w: w * CELL, h: h * CELL, fit: 'fill' }));
     if (p && onStage) {
-      const [n, W, H, fx, fy] = onStage,
-        s = 3,
-        [image] = shelf.show('actor', n) || [];
-      if (image != null)
+      const [n, ...place] = onStage,
+        k = 3,
+        poses = shelf.show('actor', n, place);
+      if (poses.length)
         l.push(
           ui.box({ key: 'shadow', pin: { left: across / 2 - 27, top: STAGE - LOW + 9 }, w: 54, h: 6, fill: '#00000033' }),
-          ui.image({
-            key: 'actor',
-            image,
-            pin: { left: Math.round(across / 2 - fx * s), top: STAGE - LOW + 14 - fy * s },
-            w: W * s,
-            h: H * s,
-            fit: 'fill',
-          }),
+          /* each picture in its own size, for the one before may be somebody else */
+          ...poses.map(([image, [W, H, fx, fy], opacity]) =>
+            ui.image({
+              key: `actor ${image}`,
+              image,
+              pin: { left: Math.round(across / 2 - fx * k), top: STAGE - LOW + 14 - fy * k },
+              w: W * k,
+              h: H * k,
+              fit: 'fill',
+              opacity,
+            }),
+          ),
           ui.box({
             key: 'tap',
             role: 'button',
@@ -323,7 +348,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
             onPress: () => look({ pet: x.id, trying: null, page: 0 }),
           },
           [
-            pic(looksOf(x), 44, 42),
+            portrait(`row ${x.id}`, looksOf(x), 44, 42),
             x === p && ui.box({ key: 'edge', pin: { left: 0, right: 0, bottom: 0 }, h: 3, fill: 'accent' }),
           ].filter(Boolean),
         ),
@@ -340,6 +365,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
           ]
         : []),
     ]);
+  const tabName = (id, on) => pixels(NAMES[id], 1.5, on ? (dark ? '#ffffff' : '#111111') : dark ? '#a0a0a0' : '#6a6a6a');
   const tabs = () =>
     ui.col({ key: 'tabs', w: across, shrink: false, pt: 10 }, [
       ui.row(
@@ -359,7 +385,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
               onPress: () => look({ tab: id, trying: null, page: 0, sure: false }),
             },
             [
-              pixels(NAMES[id], 1.5, see.tab === id ? (dark ? '#ffffff' : '#111111') : dark ? '#a0a0a0' : '#6a6a6a'),
+              tabName(id, see.tab === id),
               ui.box({ w: 'full', h: 3, fill: see.tab === id ? 'accent' : 'bg-base' }),
             ],
           ),
@@ -792,6 +818,19 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
     ),
   ];
 
+  /* What is seen first when the panel opens, or somebody else or another page is picked, is fetched before that */
+  const ready = () => {
+    drawn(landOf()[0], CELL);
+    for (const x of menu?.pets || []) {
+      pic(looksOf(x), 44, 42);
+      pixels(x.name, 2, '#ffffff', INK);
+      heading(`With ${x.name}`);
+      if (x.level) pixels(`Level ${x.level}`, 1.25, '#ffffff', INK);
+    }
+    for (const id of TABS) for (const on of [true, false]) tabName(id, on);
+    for (const text of ['Snacks', 'All together', 'Who is here', 'Size']) heading(text);
+  };
+
   return {
     get open() {
       return open;
@@ -839,6 +878,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
       dark = at.dark;
       const q = menu?.pets.find(x => x.foods);
       if (!q) return null;
+      ready();
       const has = q.foods.filter(f => !f.price && f.left),
         best = [...has].sort((a, b) => b.left - a.left).slice(0, 4),
         next = menu.pets[(menu.pets.indexOf(q) + 1) % menu.pets.length],
@@ -846,7 +886,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
         low = { h: 28, px: 10, fill };
       return ui.col({ key: 'mascot care', w: 'full', px: 8, py: 10, gap: 8 }, [
         ui.row({ w: 'full', align: 'center', gap: 6 }, [
-          pic(looksOf(q), 32, 28),
+          portrait('card', looksOf(q), 32, 28),
           say(q.name, { weight: 'semibold', grow: 1, noWrap: true }),
           ...(menu.pets.length > 1 ? [press('next', 'Next', () => look({ pet: next.id, trying: null, page: 0 }), low)] : []),
           press('open', 'Open', () => this.toggle('care', q.id), low),
@@ -883,6 +923,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
     button(at) {
       dark = at.dark;
       const q = menu?.pets.find(x => x.foods);
+      if (q) ready();
       return (
         q &&
         press('mascot button', `Look after ${q.name}`, () => ((little = open || !little), (open = false), onChange()), {
@@ -891,7 +932,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
           px: 0,
           help: 'Snacks and tricks',
           fill: little && !open ? 'surface-2' : undefined,
-          children: [pic(looksOf(q), 26, 24)],
+          children: [portrait('button', looksOf(q), 26, 24)],
         })
       );
     },
@@ -920,6 +961,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
       broad = at.window.w;
       across = Math.max(340, Math.min(440, Math.round(at.window.w * 0.017) * 20)); // about a third of the window, in steps of 20
       p = menu ? menu.pets.find(x => x.id === see.pet) || menu.pets[0] || null : null;
+      ready();
       const trying = tryingOf(),
         body = !menu ? [dim('One moment')] : !p ? first() : p.foods ? { care, looks, finds, settings }[see.tab]() : [];
       return ui.col(
