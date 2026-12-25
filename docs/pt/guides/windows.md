@@ -1,0 +1,44 @@
+# Os mascotes na sua área de trabalho do Windows
+
+[English](../../guides/windows.md) · [中文](../../zh/guides/windows.md) · [日本語](../../ja/guides/windows.md) · [Español](../../es/guides/windows.md) · [Français](../../fr/guides/windows.md) · [Deutsch](../../de/guides/windows.md) · [Русский](../../ru/guides/windows.md) · **Português**
+
+Um app só deles: eles andam na barra de tarefas e na borda de cima das suas janelas, seja qual for o programa.
+
+<img src="../../guides/images/windows.gif" width="800" alt="Uma área de trabalho do Windows: Cobble viaja em uma janela que se move, Rollo anda em outra, Bruno pula da barra de tarefas e Gus voa até uma janela">
+
+É uma primeira versão de teste para o Windows 10 e 11 e **ainda não foi lançada**, então não há download. Você mesmo pode compilar.
+
+## Compilar e instalar
+
+Você precisa do [Git](https://git-scm.com) e do [Node.js](https://nodejs.org) 24. No PowerShell:
+
+```powershell
+git clone https://github.com/DumiFlex/pixel-mascots.git
+cd pixel-mascots
+npm ci
+cd desktop
+npm ci
+npm run dist
+```
+
+O instalador fica então em `desktop\dist`, com o nome `Pixel-Mascots-Setup-` e a versão. Ninguém o assinou, então o Windows pode avisar: **Mais informações**, depois **Executar assim mesmo**. Para experimentar sem instalar, use `npm start` no lugar da última linha.
+
+## Primeiros passos
+
+- Clique em um mascote para fazer cócegas, arraste para qualquer lugar, clique com o botão direito para abrir o painel. O ícone ao lado do relógio também abre o painel.
+- **Settings › Places** diz, para cada programa em **Programs**, se eles podem ficar nas janelas dele. O DeepSeek Harness fica de fora desde o início, porque pode ter seus próprios mascotes.
+- **Settings › App** tem as telas que eles podem usar e se começam junto com o Windows.
+- Quando algo ocupa a tela toda, um jogo ou um filme, eles saem e voltam depois.
+
+<img src="../../guides/images/windows.png" width="320" alt="O painel do app: Cobble como pudim de Natal, e chapéus para experimentar">
+
+## Atualizar e remover
+
+Para atualizar, execute `git pull` na pasta `pixel-mascots`, compile de novo e execute o novo instalador. Para remover, desinstale **Pixel Mascots** nas configurações do Windows. Níveis e roupas ficam em `%APPDATA%\Pixel Mascots`; apague essa pasta se não quiser mais.
+
+## Se algo não estiver certo
+
+- **Eles não se mexem:** as animações estão desligadas no Windows. **Settings › App** tem um botão para que se mexam mesmo assim.
+- **Eles evitam um programa:** veja no fim de **Settings › Places**.
+
+O que ele sabe sobre você, e como é feito, está no [README dele](../../../desktop/README.md) (em inglês).

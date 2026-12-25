@@ -1,5 +1,7 @@
 # A mascot in ChatGPT
 
+**English** · [中文](../zh/guides/chatgpt.md) · [日本語](../ja/guides/chatgpt.md) · [Español](../es/guides/chatgpt.md) · [Français](../fr/guides/chatgpt.md) · [Deutsch](../de/guides/chatgpt.md) · [Русский](../ru/guides/chatgpt.md) · [Português](../pt/guides/chatgpt.md)
+
 The ChatGPT app for computers can keep a pet floating over your windows. You make one out of any mascot, dressed the way you like, on the mascot's page. There is nothing to install.
 
 <img src="images/chatgpt.gif" width="530" alt="Nimbo in the preview on the website: standing still, looking something up while a chat works, knocking when it needs you, dancing when an answer is there">

@@ -153,7 +153,7 @@ export class Scene {
     if (!w.settings.bubbles) return;
     const e = el('div', 'pxm-extra pxm-say pxm-tail', w.layer);
     e.setAttribute('role', 'status');
-    e.textContent = text;
+    e.textContent = w.line(text);
     e.style.setProperty('--far', '7px');
     this.parts.add(e);
     this.tick(() => {
@@ -239,7 +239,7 @@ export class Scene {
             d = Math.sign(this.eyes() - p.x);
           if (d) p.dir = d;
           if (text) {
-            this.says(p, text.replace('$', who.name), 1500, { loud: 0.35 });
+            this.says(p, this.world.line(text).replace('$', who.name), 1500, { loud: 0.35 });
           }
           await p.play(play, { rate: clamp(P.total(play) / P.fps(play) / 2.2, 1, 1.9) });
           p.loop(p.pick('quiet'));
