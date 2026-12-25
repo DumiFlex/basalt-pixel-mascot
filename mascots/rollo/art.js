@@ -514,6 +514,13 @@ const NECKS = {
   lei: { s: (a, x, y) => garland(a, [[x + 11, y + 2], [x + 8, y + 7], [x + 3, y + 10], [x - 2, y + 10]]), f: (a, x, y) => garland(a, [[x - 8, y + 7], [x - 4, y + 11], [x + 1, y + 12], [x + 6, y + 10], [x + 9, y + 6]]) },
   medal: { s: (a, x, y, f, up) => { strap(a, x, y, '#4f8df5', 3); sash(a, x + 1, y + 7, x + 4, y + 10); coin(a, x + 3, Math.min(y + (up ? 10 : 13), FLOOR - 5), f); }, f: (a, x, y, f, up) => { sash(a, x - 6, y + 6, x - 1, y + 10); sash(a, x + 6, y + 6, x + 1, y + 10); coin(a, x, Math.min(y + (up ? 10 : 13), FLOOR - 5), f); } },
 };
+/* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
+const lentOn = (a, x, y, p) => { const l = layer(); p.rows.forEach((r, j) => [...r].forEach((k, i) => { if (p.pal[k]) put(l, Math.round(x) + i - p.x, Math.round(y) + j - p.y, p.pal[k]); })); stamp(a, l, { shade: false }); };
+const tailor = {
+  bite: ['eat', 'apple'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
+  head: (id, p) => { if (p) HATS[id] = { s: (a, x, y) => lentOn(a, x + 3, y - 6, p), f: (a, x, y) => lentOn(a, x, y - 7, p), sink: 3 }; else delete HATS[id]; },
+  neck: (id, p) => { if (p) NECKS[id] = { s: (a, x, y) => lentOn(a, x + 3, Math.min(y + 9, FLOOR - 6), p), f: (a, x, y) => lentOn(a, x, Math.min(y + 9, FLOOR - 6), p) }; else delete NECKS[id]; },
+};
 function neckOn(a, draw, x, y, P, f) { const l = layer(); draw(l, Math.round(x), Math.round(y), f, P.hang2 || P.hang); l.forEach((c, i) => { if (c && i < FLOOR * W) a[i] = c; }); }
 const strapOf = (l, x, y, t) => { line(l, x + 9, y, x + 7, y + 5, 1, t); line(l, x + 7, y + 5, x + 1, y + 7, 1, t); };
 function strap(a, x, y, c, t) { const l = layer(); strapOf(l, x, y + 1, t); l.forEach((v, i) => { if (v) l[i] = c; }); stamp(a, l, { thin: l }); }
@@ -1037,7 +1044,7 @@ const rollo = {
   draw: (id, frame, opts = {}) => { const n = lengthOf(id), q = at(id, ((Math.floor(frame) % n) + n) % n, 1, opts.cut); return draw(id, q.f, { ...opts, t: q.t }); },
   total: id => lengthOf(id), loop: loopOf, intro: id => inOf(A[id]), outro: id => outOf(A[id]), fps: () => FPS,
   states: { idle: 'idle-calm', thinking: 'think-slots', writing: 'work-pencil', tool: 'build-hammer', search: 'search-glass', subagents: 'wait-wave', waiting: 'wait-sign', done: 'done-cheer', failed: 'stuck-dizzy', asleep: 'sleep-cap', hungry: 'hungry', eating: 'eat', full: 'full', playing: 'play-ball', growing: 'grow', quiet: 'quiet' },
-  items: Object.keys(ITEMS), ITEMS, rect, item, setColour,
+  items: Object.keys(ITEMS), ITEMS, rect, item, setColour, tailor,
   little: { scale: .5, tints: ['#22d3ee', '#fbbf24', '#f472b6', '#a78bfa', '#fb7a5b'], states: { arriving: 'walk', searching: 'search-glass', reading: 'search-book', writing: 'work-pencil', coding: 'work-laptop', thinking: 'think-slots', result: 'hold', done: 'done-cheer', waiting: 'wait-hop', failed: 'stuck-dizzy', asleep: 'sleep-flat' } },
 };
 (root.PIXEL_MASCOTS ??= {}).rollo = rollo;

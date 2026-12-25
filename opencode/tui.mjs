@@ -144,8 +144,9 @@ rn snacks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to h
 , snacks, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All\
  of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep ev\
 erything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",
-credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"\
-Send"},other={};var say=(k,v={})=>(other[k]??WORDS[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var PAGES=[["care","Care"],["looks","Outfits"],["finds","Finds"],["settings","Settings"]],RACKS=["head","neck","hand","full","colours"],KINDS=[["games","Games"],["cosy","Cosy"],["p\
+credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",fromPlugin:"From the plugin {name}",addons:"From other plugins",addonsHelp:"Sw\
+itch one off and nothing of it is here. What you bought is kept.",addonTells:"Tells them what is going on.",brings_places:"places",brings_outfits:"outfits",brings_colours:"colours",
+brings_snacks:"snacks",brings_tricks:"tricks",brings_mascots:"mascots",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"Send"},other={};var say=(k,v={})=>(other[k]??WORDS[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var PAGES=[["care","Care"],["looks","Outfits"],["finds","Finds"],["settings","Settings"]],RACKS=["head","neck","hand","full","colours"],KINDS=[["games","Games"],["cosy","Cosy"],["p\
 ranks","Pranks"],["yours","Your own"]],GROUPS=["who","where","does","sound","snacks","app"],PLACES=[["box","Message box"],["sidebar","Sidebar"],["chat","Your messages"],["ceiling",
 "Under the tabs"]],BLOCKS=[["auto","Automatic"],["fine","Fine blocks"],["plain","Plain blocks"]],WHAT={pictures:"real pictures",fine:"fine blocks",plain:"plain blocks"},STAGE=40,LOW=9,
 WHITE=4294967295,INK=4281013015,GOLD=4283285759;function createPanel({ctx,player:player2,stage,pixels,look:drawnAs,own,setOwn}){let{renderer}=ctx,sheet=createSheet(player2),actor=player2.
@@ -265,20 +266,20 @@ edge:EDGE}),box=ground.element(()=>place&&{...place,h:3}),low=()=>{let b=bar();r
 place,low(),Math.ceil(LEAST/grain()[0])):[],floors=[0,1,2,3].map(i=>ground.element(()=>deep()[i]&&{...deep()[i],h:1})),bar=()=>side&&!side.isDestroyed?sidebarOf(side):null,messages=()=>{
 let{list:l,cards}=list;return l&&!l.isDestroyed?cards.filter(b=>!b.isDestroyed&&b.y>=l.y+ROOM&&b.y<l.y+l.height-1).map(ground.of):[]},stage=player2.createStage({packs:player2.packs,
 key:"opencode-pixel-mascots",kept:{save:copy(stored.save),settings:copy(stored.settings)},letters:letters(),density:1,still:()=>!1,screens:()=>deep().map(q=>{let[w,h]=grain();return{
-x0:(q.x-page.x)*w,y0:0,x1:(q.x-page.x+q.w)*w,y1:(q.y-page.y)*h}}),places:[{id:"box",elements:()=>place?[box]:[]},{id:"sidebar",fresh:!0,elements:()=>bar()?[foot]:[]},{id:"chat",fresh:!0,
-high:!0,elements:messages},{id:"ceiling",fresh:!0,hang:!0},{id:"floor",elements:()=>floors.slice(0,deep().length)}],defaults:{sound:!1,size:"small",places:["box","sidebar","chat","\
-ceiling"]},onKeep(kind,v){saved={...saved,[kind]:JSON.parse(v)}},onOpen(){},onPanel(id,tab){return panel.show(tab||"care",id),!0}}),panel=createPanel({ctx,player:player2,stage,pixels,
-look,own:()=>({size:size(),blocks:stored.blocks||"auto",quick:stored.quick!==!1}),setOwn:change=>store(d=>void Object.assign(d,change))}),care=createCare({ctx,player:player2,stage,
-shown:()=>stored.quick!==!1,hide:()=>store(d=>void(d.quick=!1)),open:id=>panel.show("care",id)}),{session}=ctx.data,current=()=>{let r=ctx.ui.router.current();return r.type==="sess\
-ion"?r.sessionID:null},signals=createSignals({current,parentOf:id=>session.get(id)?.parentID||null,waiting:()=>{let here=current();return(here?session.family(here):[]).filter(id=>session.
-permission.list(id)?.length||session.form.list(id)?.length)},onMoment:kind=>stage.moment(kind)}),ends=[ctx.data.listen(({details})=>signals.hear(details.type,details.data))],on=(name,fn)=>{
-renderer.on(name,fn),ends.push(()=>renderer.off(name,fn))};on("focus",()=>focused=!0),on("blur",()=>focused=!1);let behind=()=>{let[r,g,b]=ctx.theme.background.base.toInts();return(b<<
-16|g<<8|r|4278190080)>>>0},draw=(buf,from=0)=>{let{x,y}=page,pictures=look()==="pictures",wall=bar()?.x||0,[cell,text]=painter(buf,x,y,from);pictures?(pixels.show(buf,pieces.filter(
-q=>from?q.x>=from:!wall||q.x<wall),x,y),covered()||sheet.words(text)):sheet.show(cell,text,behind(),look()==="fine")},host=(id,find)=>()=>{let box2=new BoxRenderable4(renderer,{id:`\
-pixel-mascots-${id}`,position:"absolute",left:0,top:0,width:id==="top"?"100%":1,height:1,renderAfter(buf){box2===hosts.at(-1)&&(place=find(box2),place&&(page=pageOf(box2,renderer.width,
-renderer.height),draw(buf)))}});if(box2.grips=[],hosts.push(box2),id!=="top")return box2;let flat=new BoxRenderable4(renderer,{width:"100%",height:0});return flat.add(box2),flat};ends.
-push(ctx.ui.slot({prepend:"session.composer.top",render:host("top",b=>({x:b.x,y:b.y,w:b.width}))}),ctx.ui.slot({prepend:"prompt.footer",render:input=>input.sessionID?null:host("hom\
-e",b=>{let up=b.parent;for(;up&&up.y>=b.y-1;)up=up.parent;return up&&{x:up.x,y:up.y,w:up.width}})()}),ctx.ui.slot({prepend:"sidebar.footer",render(){let box2=side=new BoxRenderable4(
+x0:(q.x-page.x)*w,y0:0,x1:(q.x-page.x+q.w)*w,y1:(q.y-page.y)*h}}),places:[{id:"box",elements:()=>place?[box]:[]},{id:"sidebar",fresh:!0,elements:()=>bar()?[foot]:[],shut:()=>[!0,!1]},
+{id:"chat",fresh:!0,high:!0,elements:messages},{id:"ceiling",fresh:!0,hang:!0},{id:"floor",elements:()=>floors.slice(0,deep().length)}],defaults:{sound:!1,size:"small",places:["box",
+"sidebar","chat","ceiling"]},onKeep(kind,v){saved={...saved,[kind]:JSON.parse(v)}},onOpen(){},onPanel(id,tab){return panel.show(tab||"care",id),!0}}),panel=createPanel({ctx,player:player2,
+stage,pixels,look,own:()=>({size:size(),blocks:stored.blocks||"auto",quick:stored.quick!==!1}),setOwn:change=>store(d=>void Object.assign(d,change))}),care=createCare({ctx,player:player2,
+stage,shown:()=>stored.quick!==!1,hide:()=>store(d=>void(d.quick=!1)),open:id=>panel.show("care",id)}),{session}=ctx.data,current=()=>{let r=ctx.ui.router.current();return r.type===
+"session"?r.sessionID:null},signals=createSignals({current,parentOf:id=>session.get(id)?.parentID||null,waiting:()=>{let here=current();return(here?session.family(here):[]).filter(
+id=>session.permission.list(id)?.length||session.form.list(id)?.length)},onMoment:kind=>stage.moment(kind)}),ends=[ctx.data.listen(({details})=>signals.hear(details.type,details.data))],
+on=(name,fn)=>{renderer.on(name,fn),ends.push(()=>renderer.off(name,fn))};on("focus",()=>focused=!0),on("blur",()=>focused=!1);let behind=()=>{let[r,g,b]=ctx.theme.background.base.
+toInts();return(b<<16|g<<8|r|4278190080)>>>0},draw=(buf,from=0)=>{let{x,y}=page,pictures=look()==="pictures",wall=bar()?.x||0,[cell,text]=painter(buf,x,y,from);pictures?(pixels.show(
+buf,pieces.filter(q=>from?q.x>=from:!wall||q.x<wall),x,y),covered()||sheet.words(text)):sheet.show(cell,text,behind(),look()==="fine")},host=(id,find)=>()=>{let box2=new BoxRenderable4(
+renderer,{id:`pixel-mascots-${id}`,position:"absolute",left:0,top:0,width:id==="top"?"100%":1,height:1,renderAfter(buf){box2===hosts.at(-1)&&(place=find(box2),place&&(page=pageOf(box2,
+renderer.width,renderer.height),draw(buf)))}});if(box2.grips=[],hosts.push(box2),id!=="top")return box2;let flat=new BoxRenderable4(renderer,{width:"100%",height:0});return flat.add(
+box2),flat};ends.push(ctx.ui.slot({prepend:"session.composer.top",render:host("top",b=>({x:b.x,y:b.y,w:b.width}))}),ctx.ui.slot({prepend:"prompt.footer",render:input=>input.sessionID?
+null:host("home",b=>{let up=b.parent;for(;up&&up.y>=b.y-1;)up=up.parent;return up&&{x:up.x,y:up.y,w:up.width}})()}),ctx.ui.slot({prepend:"sidebar.footer",render(){let box2=side=new BoxRenderable4(
 renderer,{id:"pixel-mascots-sidebar",position:"absolute",left:0,top:0,width:"100%",height:1,renderAfter(buf){box2===side&&page&&place&&bar()&&draw(buf,bar().x)}});box2.grips=[];let flat=new BoxRenderable4(
 renderer,{width:"100%",height:0});return flat.add(box2),flat}}),ctx.ui.slot({append:"sidebar.content",render:()=>care.render()}));let held2=null,point=(type,e,button=0)=>place&&stage.
 point(type,(e.x-page.x+.5)*grain()[0],(e.y-page.y+.5)*grain()[1],button),grip=box2=>{let g=new BoxRenderable4(renderer,{position:"absolute",left:0,top:0,width:1,height:1,onMouse(e){

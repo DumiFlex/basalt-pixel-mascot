@@ -31,7 +31,8 @@ It needs OpenCode 2.6 or newer. The [guide](https://github.com/DumiFlex/pixel-ma
 ## In the desktop app
 
 - In a session they walk on the message box and beside it, and Rollo hangs under the title. Settings › Places turns places off. On other pages they have the message box or the bottom of the window. OpenCode doesn't tell a plugin where messages or the sidebar are, so they can't stand on those.
-- Drop Rollo on or just below the title, and he hangs there. The others walk about on their own; Settings › Behaviour says how often.
+- Drop Rollo on or just below the title, and he hangs there. The others walk about on their own; Settings › Places says how much.
+- They come and go at the edge of the page: off the message box they jump, or fly. While the window is put away they hardly use the processor.
 - They stay awake while you write, send or change pages, and for 20 minutes while the app is in front. After that they fall asleep, and wake up when you are back.
 
 ## In the terminal

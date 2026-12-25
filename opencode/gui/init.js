@@ -78,8 +78,9 @@ rn snacks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to h
 , snacks, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All\
  of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep ev\
 erything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",
-credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"\
-Send"},other={};var say=(k,v={})=>(other[k]??WORDS[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var PAD=16,STAGE=184,ROOM=1420,CELL=3,LOW=9*CELL,INK="#17132b",TABS=["care","looks","finds","settings"],RACKS=["head","neck","hand","full","colours"],KINDS=["games","cosy","pranks",
+credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",fromPlugin:"From the plugin {name}",addons:"From other plugins",addonsHelp:"Sw\
+itch one off and nothing of it is here. What you bought is kept.",addonTells:"Tells them what is going on.",brings_places:"places",brings_outfits:"outfits",brings_colours:"colours",
+brings_snacks:"snacks",brings_tricks:"tricks",brings_mascots:"mascots",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"Send"},other={};var say=(k,v={})=>(other[k]??WORDS[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var PAD=16,STAGE=184,ROOM=1420,CELL=3,LOW=9*CELL,INK="#17132b",TABS=["care","looks","finds","settings"],RACKS=["head","neck","hand","full","colours"],KINDS=["games","cosy","pranks",
 "yours"],GROWS={small:.5,compact:.75,medium:1,large:1.5,huge:2},NAMES={care:"Care",looks:"Outfits",finds:"Finds",settings:"Settings",games:"Games",cosy:"Cosy",pranks:"Pranks",yours:"\
 Your own"},GROUPS=["who","where","does","sound","snacks","app"],PLACES=[["box","Message box"],["beside","Beside the message box"],["ceiling","Under the title"]];function createPanel({
 ui:ui2,shelf,ask,onChange,quick,menu:tray}){let pulled=null,across=440,open=!1,sliding=null,dragged=!1,menu=null,about=null,onStage=null,wear=null,none=new Set,sizes=new Map,broad=1200,
@@ -213,54 +214,55 @@ base",border:"border-base",radius:6,shadow:"overlay",clip:!0,onPress:()=>{},curs
 [],ui2.col({key:`body ${see.tab} ${see.tab==="settings"&&see.group} ${see.pet}`,grow:1,minH:0,w:"full",scrollY:!0},[ui2.col({pad:PAD,gap:see.tab==="settings"?14:20,...see.tab==="ca\
 re"||!p?{}:{pt:see.tab==="settings"?12:6},w:"full",shrink:!1},body.filter(Boolean))]),...trying?[offer(trying)]:[]]);return ui2.frame({key:"mascot panel",pin:{right:12,top:52},keys:[
 "Escape"],onKey:()=>(open=!1,look({}))},[card2])}}}var plugin=require("@opencode/plugin"),ui=require("@opencode/ui"),ID="pixel-mascots",HEAD=92,RIM=8,EDGE=12,ROWS=[90,21,240],LETTER=7.4,LEAST=70,DPR=2,SIDE=248,BEAT=.028,FRAME=.016,
-READS=20,LOOK=500,REST=.07;module.exports=plugin.defineWindow(ctx=>{let service=n=>ctx.GetService(n),Composer=service("Composer"),Server=service("Server"),Sessions=service("Session\
-s"),Audio=service("Audio"),App=service("App"),Layout=service("Layout"),Store=service("Store"),Popover=service("Popover"),changed=ctx.CreateSignal(),slots=createSlots(),shelf=createShelf(
+READS=20,LOOK=500,REST=.07,IDLE=.5;module.exports=plugin.defineWindow(ctx=>{let service=n=>ctx.GetService(n),Composer=service("Composer"),Server=service("Server"),Sessions=service(
+"Sessions"),Audio=service("Audio"),App=service("App"),Layout=service("Layout"),Store=service("Store"),Popover=service("Popover"),changed=ctx.CreateSignal(),slots=createSlots(),shelf=createShelf(
 service("Images")),glide=createGlide(),kept={save:Store.Value("save",null),settings:Store.Value("settings",null)},greeted=Store.Value("greeted",!1),quick=Store.Value("quick",!0),me=`${Date.
-now().toString(36)}-${Math.random().toString(36).slice(2)}`,gone=!1,focused=!0,things=[],hits=[],box={w:0,h:300,low:0},window={w:1200,h:800},drawnAt=0,wide={},draft=!1,held=null,hand=[
-0,0],carry=null,dark=!0,barAnew=()=>{let line=ctx.AddSlot({id:"line",at:"window.top",render:()=>ui.box({w:"full",h:1})});task.delay(.2,()=>line.Withdraw())},draw=()=>{slots.news(),
+now().toString(36)}-${Math.random().toString(36).slice(2)}`,gone=!1,focused=!0,things=[],hits=[],box={w:0,h:300,low:0},window={w:1200,h:800},drawnAt=0,shown=!0,wide={},draft=!1,held=null,
+hand=[0,0],carry=null,dark=!0,barAnew=()=>{let line=ctx.AddSlot({id:"line",at:"window.top",render:()=>ui.box({w:"full",h:1})});task.delay(.2,()=>line.Withdraw())},draw=()=>{slots.news(),
 drawnAt=Date.now(),changed.Fire()},moments=[],signals=createSignals({current:()=>Sessions.Routed()?.id||null,parentOf:id=>Sessions.Get(id)?.parentId||null,waiting:()=>Sessions.List().
 filter(s=>/^waiting/.test(s.status||"")).map(s=>s.id),onMoment:kind=>moments.push(kind)});Server.OnEvent("session.").Connect(e=>signals.hear(e.type,e.data)),ctx.FocusChanged?.Connect(
-on=>{focused=on,on&&here(),on||Popover.Close()});let clips=new Map,play=({k,volume,wav,stop})=>{if(stop)return Audio.Stop();wav&&clips.set(k,Uint8Array.fromBase64(wav));let x=clips.
-get(k);x&&Audio.PlayBytesAsync(x,"audio/wav",{volume}).catch(()=>{})},tray={toggle:()=>Popover.Toggle({id:"care",x:window.w-12,y:38,side:"bottom",align:"end",gap:6}),close:()=>Popover.
-Close(),isOpen:()=>Popover.IsOpen("care")};ctx.AddPopover({id:"care",width:288,render:view=>{changed.Version();let inside=panel.quick({dark:view.dark});return inside&&ui.col({role:"\
-dialog",label:"Snacks and tricks",w:288,px:4,py:2,fill:"bg-base",border:"border-base",radius:6,shadow:"overlay"},[inside])}});let asks=[],panel=createPanel({ui,shelf,ask:(...a)=>asks.
-push(a),onChange:draw,quick:{get:()=>quick.Get()!==!1,set:v=>(quick.Set(v),barAnew())},menu:tray}),events=[],fresh=!0,lively=0,told="",onBox=()=>slots.has("box"),aside=()=>slots.has(
-"side")&&window.w>3*SIDE?SIDE:0,deep=across=>{let text=Composer.Text()||"",row=Math.max(20,Math.floor((across-32)/LETTER)),lines=text.split(`
+on=>{focused=on,on&&here(),on||Popover.Close()}),App.VisibilityChanged?.Connect(on=>{shown=on,on&&draw()});let clips=new Map,play=({k,volume,wav,stop})=>{if(stop)return Audio.Stop();
+wav&&clips.set(k,Uint8Array.fromBase64(wav));let x=clips.get(k);x&&Audio.PlayBytesAsync(x,"audio/wav",{volume}).catch(()=>{})},tray={toggle:()=>Popover.Toggle({id:"care",x:window.w-
+12,y:38,side:"bottom",align:"end",gap:6}),close:()=>Popover.Close(),isOpen:()=>Popover.IsOpen("care")};ctx.AddPopover({id:"care",width:288,render:view=>{changed.Version();let inside=panel.
+quick({dark:view.dark});return inside&&ui.col({role:"dialog",label:"Snacks and tricks",w:288,px:4,py:2,fill:"bg-base",border:"border-base",radius:6,shadow:"overlay"},[inside])}});let asks=[],
+panel=createPanel({ui,shelf,ask:(...a)=>asks.push(a),onChange:draw,quick:{get:()=>quick.Get()!==!1,set:v=>(quick.Set(v),barAnew())},menu:tray}),events=[],fresh=!0,lively=0,told="",
+onBox=()=>slots.has("box"),aside=()=>slots.has("side")&&window.w>3*SIDE?SIDE:0,deep=across=>{let text=Composer.Text()||"",row=Math.max(20,Math.floor((across-32)/LETTER)),lines=text.
+split(`
 `).reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/row)),0);return Math.min(ROWS[0]+ROWS[1]*(lines-1),ROWS[2])},size=()=>{let h=Math.max(120,window.h-HEAD-ROWS[0]-EDGE-RIM),side=Layout.
-RegionOpen()?Layout.SideWidth():0,room=window.w-aside();if(!onBox())return{w:room,h,low:0};let w=Math.max(240,Math.min(wide[draft]||(draft?880:724),room-side-2*EDGE));if(draft)return{
-w,h,low:0};let main=Math.max(w,room-side-RIM),low=deep(w)+EDGE,left=(main-w)/2;return{w:main,h:h+low,low,land:{box:[left,left+w,h],beside:left<LEAST?[]:[[0,left,h+low],[left+w,main,
-h+low]],top:[0,main,Math.max(0,low-EDGE-ROWS[0])]}}},mine={};for(let k of["save","settings"])kept[k].Changed.Connect(v=>{JSON.stringify(v)!==mine[k]&&asks.push(["receive",k,v])});let used=Date.
-now(),called=!0,here=()=>{used=Date.now(),called=!0};for(let s of[Composer.TextChanged,Composer.Submitted,Composer.FocusChanged,App.RouteChanged])s?.Connect(here);let awake=()=>{let is=called||
-focused&&Date.now()-used<READS*6e4;return called=!1,is},along=i=>carry&&i>=carry.from&&i<carry.to?[hand[0]-carry.at[0],hand[1]-carry.at[1]]:null,beat=async()=>{let{low,land,...to}=size(),
-state=signals.read(),s=JSON.stringify(state),wants=panel.wants(),input={window:me,...to,...land?{land}:{},...awake()?{awake:!0}:{},dpr:DPR,still:App.ReducedMotion(),focused,events:events.
-splice(0),asks:asks.splice(0),moments:moments.splice(0),...s===told?{}:{state},...panel.open?{panel:panel.actor(),wants}:quick.Get()!==!1?{panel:{pet:panel.who,quick:!0},wants}:{},
-...fresh?{forget:!0,state,kept:{save:kept.save.Get()||void 0,settings:kept.settings.Get()||void 0}}:{}},at=hand,r=await Server.RpcAsync(ID,"beat",input,{server:"local",timeout:10});
-if(gone)return;let x=r?.ok?r.json?.data??r.json?.output??r.json:null;if(!x||x.lost){fresh=!0,x||(things=hits=[],draw(),await task.wait(3));return}fresh&&!greeted.Get()&&!kept.settings.
-Get()?.pets?.length&&(greeted.Set(!0),panel.toggle("care")),fresh=!1,told=s,x.error&&console.error(x.error),x.fresh&&shelf.forget(),x.pictures&&shelf.take(x.pictures),x.gone&&shelf.
-lose(x.gone),x.sound&&play(x.sound);for(let k in x.kept||{})mine[k]=JSON.stringify(x.kept[k]),kept[k].Set(x.kept[k]);lively=x.things||input.events.length?12:lively-1,x.things&&(things=
-x.things);let dropped=carry&&!x.carry;glide.news(things.flatMap((q,i)=>q[0]==="p"&&!(i>=x.carry?.[0]&&i<x.carry[1])?[[q[1],q[3],q[4]]]:[])),carry=x.carry?{from:x.carry[0],to:x.carry[1],
-at}:null,x.hits&&(hits=x.hits);let moved=box.w!==to.w||box.h!==to.h||box.low!==low;box={...to,low},panel.hear(x),(x.things||x.hits||dropped||moved||x.menu||x.named||x.actor||x.open||
-shelf.waits()||Date.now()-drawnAt>LOOK)&&draw(),shelf.tidy()};task.spawn(async()=>{for(;!gone;){let t0=Date.now();try{await beat()}catch(e){console.error(e?.stack||String(e)),await task.
-wait(2)}await task.wait(Math.max(.004,(focused&&lively>0?BEAT:REST)-(Date.now()-t0)/1e3))}}),task.spawn(async()=>{for(;!gone;)await task.wait(FRAME),focused&&glide.moving&&Date.now()-
-drawnAt>=FRAME*700&&draw()}),ctx.Disposing?.Connect(()=>{gone=!0,Server.RpcAsync(ID,"leave",{window:me},{server:"local"}).catch(()=>{}),shelf.clear()});let half=n=>Math.round(n*DPR)/
-DPR,put=(q,i)=>{let[kind,...v]=q,by=along(i),lag=kind==="p"&&!by?glide.behind(v[0]):[0,0];if(by){let n=kind==="p"?2:0;v[n]+=by[0],v[n+1]+=by[1]}else kind==="p"&&(v[2]=half(v[2]+lag[0]),
-v[3]=half(v[3]+lag[1]));if(kind==="p"){let[n,id,...place]=v,l=shelf.show(n,id,place,!!by).map(([image,[left,top,w,h,opacity,cut],seen])=>{let look={image,w,h,fit:"fill",opacity:opacity*
-seen};return cut?ui.box({key:`${image}`,pin:{left:left+cut[0],top:top+cut[1]},w:cut[2]-cut[0],h:cut[3]-cut[1],clip:!0},[ui.image({...look,pin:{left:-cut[0],top:-cut[1]}})]):ui.image(
-{...look,key:`${image}`,pin:{left,top}})});return ui.box({key:`who${n}`,w:0,h:0,pin:{left:0,top:0}},l)}if(kind==="b")return ui.box({pin:{left:v[0],top:v[1]},w:v[2],h:v[3],fill:v[4],
-opacity:v[5]});if(kind==="s")return ui.box({pin:{left:v[0],top:v[1]-3},w:v[2],h:v[3]+6,fill:"#fffaf0",border:"#2a2145",radius:4,opacity:v[6]},[ui.col({w:"full",h:"full",align:"cent\
-er",justify:"center"},v[4].map(l=>ui.text(l,{size:12,lineHeight:17,color:"#2a2145",weight:v[5]?"semibold":"medium",noWrap:!0})))]);if(kind==="w")return ui.text(v[2],{pin:{left:v[0],
-top:v[1]},size:13,weight:"semibold",color:v[3],opacity:v[4],noWrap:!0});if(kind==="d"){let n=2*Math.round(v[2]/2),at=[Math.round(v[0]),Math.round(v[1])],dot=i2=>ui.box({key:`dot${i2}`,
-pin:{left:at[0]+n/2-1+5*(i2-1),top:at[1]+n/2-1},w:2,h:2,fill:"#2a2145"});return ui.box({w:0,h:0,pin:{left:0,top:0}},[ui.box({key:"round",pin:{left:at[0],top:at[1]},w:n,h:n,fill:"#f\
-ffaf0",border:"#2a2145",radius:n/2}),...[0,1,2].map(dot)])}return null},grips=()=>(held&&!hits.some(q=>q[0]===held[0])?[...hits,held]:hits).map(q=>{let r=held?.[0]===q[0]?held:q,[n,
-x,y,w,h]=r,to=type=>e=>{type==="down"&&(held=r),held&&(hand=[x+e.x,y+e.y]);let last=events[events.length-1],it=[type,x+e.x,y+e.y,e.button==="right"?2:e.button==="middle"?1:0];type===
-"move"&&last?.[0]==="move"?events[events.length-1]=it:events.push(it),type==="up"&&(held=null),carry&&type==="move"&&draw()},out=e=>{e.entered===!1&&!held&&events.push(["out"])};return ui.
-box({key:`grip ${n}`,pin:{left:x,top:y},w,h,onHover:out},[ui.surface({w,h,cursor:"pointer",onPointerDown:to("down"),onPointerMove:to("move"),onPointerUp:to("up")})])}),all=()=>[...things.
-map(put).filter(Boolean),...grips()];ctx.AddSlot({id:"over",at:"window.overlay",render:(view,p)=>{changed.Version(),dark=view.dark,slots.all(),window={w:p.width||window.w,h:p.height||
-window.h};let l=[];return!onBox()&&!box.low&&box.w===window.w-aside()&&l.push(ui.box({key:"stage",pin:{left:aside(),bottom:0},w:box.w,h:box.h},all())),panel.open&&l.push(panel.render(
-{dark,window})),l.length?ui.box({w:"full",h:"full"},l):null}}),ctx.AddSlot({id:"box",at:"composer.before",render:(view,p)=>{changed.Version(),draft=!!p.draft,slots.drew("box");let gap=draft?
-12:4;return ui.row({w:"full",h:0,mb:-8,justify:"center"},[ui.surface({key:"ruler",pin:{left:0,right:0,bottom:-gap},h:10,onPointerMove:e=>{e.width>200&&(wide[draft]=e.width)}}),ui.box(
-{w:0,h:0},onBox()&&(box.low||box.w<window.w-aside())?[ui.box({pin:{left:-box.w/2,bottom:-gap-box.low},w:box.w,h:box.h},all())]:[])])}}),ctx.AddSlot({id:"side",at:"sidebar.footer",render:()=>(changed.
-Version(),slots.drew("side"),null)}),ctx.AddSlot({id:"button",at:"titlebar.end",render:view=>(changed.Version(),quick.Get()!==!1&&panel.button({dark:view.dark})||null)}),task.delay(
-1,barAnew),ctx.AddCommand({id:"feed",title:"Feed the mascots",description:"Everybody who is here gets a snack",keywords:"mascot pet snack",slash:{name:"feed"},run:()=>asks.push(["f\
-eedAll"])}),ctx.AddCommand({id:"panel",title:"Pixel mascots",description:"Feed them, dress them up, and their settings",keywords:"mascot pet cobble rollo bruno gus moby brick nimbo",
-slash:{name:"mascots"},run:()=>panel.toggle()})});
+RegionOpen()?Layout.SideWidth():0,room=window.w-aside();if(!onBox())return{w:room,h,low:0};let w=Math.max(240,Math.min(wide[draft]||(draft?880:724),room-side-2*EDGE)),main=Math.max(
+w,room-side-RIM),low=draft?Math.round(window.h*.6):deep(w)+EDGE,left=(main-w)/2,sides=[[0,left,h+low],[left+w,main,h+low]],roomy=!draft&&left>=LEAST;return{w:main,h:h+low,low,land:{
+box:[left,left+w,h],[roomy?"beside":"gaps"]:left?sides:[],...draft?{}:{top:[0,main,Math.max(0,low-EDGE-ROWS[0])]}}}},mine={};for(let k of["save","settings"])kept[k].Changed.Connect(
+v=>{JSON.stringify(v)!==mine[k]&&asks.push(["receive",k,v])});let used=Date.now(),called=!0,here=()=>{used=Date.now(),called=!0};for(let s of[Composer.TextChanged,Composer.Submitted,
+Composer.FocusChanged,App.RouteChanged])s?.Connect(here);let awake=()=>{let is=called||focused&&Date.now()-used<READS*6e4;return called=!1,is},along=i=>carry&&i>=carry.from&&i<carry.
+to?[hand[0]-carry.at[0],hand[1]-carry.at[1]]:null,beat=async()=>{let{low,land,...to}=size(),state=signals.read(),s=JSON.stringify(state),wants=panel.wants(),input={window:me,...to,
+...land?{land}:{},...awake()?{awake:!0}:{},dpr:DPR,still:App.ReducedMotion(),focused,events:events.splice(0),asks:asks.splice(0),moments:moments.splice(0),...s===told?{}:{state},...panel.
+open?{panel:panel.actor(),wants}:quick.Get()!==!1?{panel:{pet:panel.who,quick:!0},wants}:{},...fresh?{forget:!0,state,kept:{save:kept.save.Get()||void 0,settings:kept.settings.Get()||
+void 0}}:{}},at=hand,r=await Server.RpcAsync(ID,"beat",input,{server:"local",timeout:10});if(gone)return;let x=r?.ok?r.json?.data??r.json?.output??r.json:null;if(!x||x.lost){fresh=
+!0,x||(things=hits=[],draw(),await task.wait(3));return}fresh&&!greeted.Get()&&!kept.settings.Get()?.pets?.length&&(greeted.Set(!0),panel.toggle("care")),fresh=!1,told=s,x.error&&console.
+error(x.error),x.fresh&&shelf.forget(),x.pictures&&shelf.take(x.pictures),x.gone&&shelf.lose(x.gone),x.sound&&play(x.sound);for(let k in x.kept||{})mine[k]=JSON.stringify(x.kept[k]),
+kept[k].Set(x.kept[k]);lively=x.things||input.events.length?12:lively-1,x.things&&(things=x.things);let dropped=carry&&!x.carry;glide.news(things.flatMap((q,i)=>q[0]==="p"&&!(i>=x.
+carry?.[0]&&i<x.carry[1])?[[q[1],q[3],q[4]]]:[])),carry=x.carry?{from:x.carry[0],to:x.carry[1],at}:null,x.hits&&(hits=x.hits);let moved=box.w!==to.w||box.h!==to.h||box.low!==low;box=
+{...to,low},panel.hear(x),(x.things||x.hits||dropped||moved||x.menu||x.named||x.actor||x.open||shelf.waits()||Date.now()-drawnAt>LOOK)&&draw(),shelf.tidy()};task.spawn(async()=>{for(;!gone;){
+let t0=Date.now();try{await beat()}catch(e){console.error(e?.stack||String(e)),await task.wait(2)}await task.wait(Math.max(.004,(shown?lively>0?BEAT:REST:IDLE)-(Date.now()-t0)/1e3))}}),
+task.spawn(async()=>{for(;!gone;)await task.wait(FRAME),shown&&glide.moving&&Date.now()-drawnAt>=FRAME*700&&draw()}),ctx.Disposing?.Connect(()=>{gone=!0,Server.RpcAsync(ID,"leave",
+{window:me},{server:"local"}).catch(()=>{}),shelf.clear()});let half=n=>Math.round(n*DPR)/DPR,put=(q,i)=>{let[kind,...v]=q,by=along(i),lag=kind==="p"&&!by?glide.behind(v[0]):[0,0];
+if(by){let n=kind==="p"?2:0;v[n]+=by[0],v[n+1]+=by[1]}else kind==="p"&&(v[2]=half(v[2]+lag[0]),v[3]=half(v[3]+lag[1]));if(kind==="p"){let[n,id,...place]=v,l=shelf.show(n,id,place,!!by).
+map(([image,[left,top,w,h,opacity,cut],seen])=>{let look={image,w,h,fit:"fill",opacity:opacity*seen};return cut?ui.box({key:`${image}`,pin:{left:left+cut[0],top:top+cut[1]},w:cut[2]-
+cut[0],h:cut[3]-cut[1],clip:!0},[ui.image({...look,pin:{left:-cut[0],top:-cut[1]}})]):ui.image({...look,key:`${image}`,pin:{left,top}})});return ui.box({key:`who${n}`,w:0,h:0,pin:{
+left:0,top:0}},l)}if(kind==="b")return ui.box({pin:{left:v[0],top:v[1]},w:v[2],h:v[3],fill:v[4],opacity:v[5]});if(kind==="s")return ui.box({pin:{left:v[0],top:v[1]-3},w:v[2],h:v[3]+
+6,fill:"#fffaf0",border:"#2a2145",radius:4,opacity:v[6]},[ui.col({w:"full",h:"full",align:"center",justify:"center"},v[4].map(l=>ui.text(l,{size:12,lineHeight:17,color:"#2a2145",weight:v[5]?
+"semibold":"medium",noWrap:!0})))]);if(kind==="w")return ui.text(v[2],{pin:{left:v[0],top:v[1]},size:13,weight:"semibold",color:v[3],opacity:v[4],noWrap:!0});if(kind==="d"){let n=2*
+Math.round(v[2]/2),at=[Math.round(v[0]),Math.round(v[1])],dot=i2=>ui.box({key:`dot${i2}`,pin:{left:at[0]+n/2-1+5*(i2-1),top:at[1]+n/2-1},w:2,h:2,fill:"#2a2145"});return ui.box({w:0,
+h:0,pin:{left:0,top:0}},[ui.box({key:"round",pin:{left:at[0],top:at[1]},w:n,h:n,fill:"#fffaf0",border:"#2a2145",radius:n/2}),...[0,1,2].map(dot)])}return null},grips=()=>(held&&!hits.
+some(q=>q[0]===held[0])?[...hits,held]:hits).map(q=>{let r=held?.[0]===q[0]?held:q,[n,x,y,w,h]=r,to=type=>e=>{type==="down"&&(held=r),held&&(hand=[x+e.x,y+e.y]);let last=events[events.
+length-1],it=[type,x+e.x,y+e.y,e.button==="right"?2:e.button==="middle"?1:0];type==="move"&&last?.[0]==="move"?events[events.length-1]=it:events.push(it),type==="up"&&(held=null),carry&&
+type==="move"&&draw()},out=e=>{e.entered===!1&&!held&&events.push(["out"])};return ui.box({key:`grip ${n}`,pin:{left:x,top:y},w,h,onHover:out},[ui.surface({w,h,cursor:"pointer",onPointerDown:to(
+"down"),onPointerMove:to("move"),onPointerUp:to("up")})])}),all=()=>[...things.map(put).filter(Boolean),...grips()];ctx.AddSlot({id:"over",at:"window.overlay",render:(view,p)=>{changed.
+Version(),dark=view.dark,slots.all(),window={w:p.width||window.w,h:p.height||window.h};let l=[];return!onBox()&&!box.low&&box.w===window.w-aside()&&l.push(ui.box({key:"stage",pin:{
+left:aside(),bottom:0},w:box.w,h:box.h,clip:!0},all())),panel.open&&l.push(panel.render({dark,window})),l.length?ui.box({w:"full",h:"full"},l):null}}),ctx.AddSlot({id:"box",at:"com\
+poser.before",render:(view,p)=>{changed.Version(),draft=!!p.draft,slots.drew("box");let gap=draft?12:4;return ui.row({w:"full",h:0,mb:-8,justify:"center"},[ui.surface({key:"ruler",
+pin:{left:0,right:0,bottom:-gap},h:10,onPointerMove:e=>{e.width>200&&(wide[draft]=e.width)}}),ui.box({w:0,h:0},onBox()&&(box.low||box.w<window.w-aside())?[ui.box({pin:{left:-box.w/
+2,bottom:-gap-box.low},w:box.w,h:box.h},all())]:[])])}}),ctx.AddSlot({id:"side",at:"sidebar.footer",render:()=>(changed.Version(),slots.drew("side"),null)}),ctx.AddSlot({id:"button",
+at:"titlebar.end",render:view=>(changed.Version(),quick.Get()!==!1&&panel.button({dark:view.dark})||null)}),task.delay(1,barAnew),ctx.AddCommand({id:"feed",title:"Feed the mascots",
+description:"Everybody who is here gets a snack",keywords:"mascot pet snack",slash:{name:"feed"},run:()=>asks.push(["feedAll"])}),ctx.AddCommand({id:"panel",title:"Pixel mascots",description:"\
+Feed them, dress them up, and their settings",keywords:"mascot pet cobble rollo bruno gus moby brick nimbo",slash:{name:"mascots"},run:()=>panel.toggle()})});

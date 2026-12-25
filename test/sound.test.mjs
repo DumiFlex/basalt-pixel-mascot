@@ -219,6 +219,44 @@ test('a tune goes on for as long as the picture does, and no longer', () => {
   assert.equal(heard.length, 3, 'the page stands still');
   end();
 });
+test('a tune comes back when something kept it from going on', () => {
+  const { s, world, pet, wait, end } = stage(),
+    cobble = pet('cobble', { player: { id: 'moonride', rate: 1, length: 1e6, f: 4 } }),
+    seen = new Set(),
+    tunes = () => {
+      if (s.tune) seen.add(s.tune);
+      return seen.size;
+    },
+    go = f => {
+      cobble.player.f = f;
+      s.frames(cobble, f, f);
+    };
+  s.touch();
+  go(3);
+  assert.equal(tunes(), 1);
+  /* three others make a noise just when it starts over */
+  s.voices.push(...[1, 2, 3].map(() => ({ gain: { gain: { setTargetAtTime() {} } }, from: { stop() {} }, c: s.out })));
+  wait(100);
+  go(84);
+  s.tune.from.onended();
+  assert.equal(tunes(), 2, 'a crowd does not end it');
+  /* you type for a moment */
+  world.quiet = true;
+  go(90);
+  assert.equal(s.tune, null);
+  go(91);
+  assert.equal(tunes(), 2);
+  world.quiet = false;
+  go(92);
+  assert.equal(tunes(), 3);
+  /* he has arrived */
+  cobble.player.id = 'walk';
+  go(1);
+  assert.equal(s.tune, null);
+  go(2);
+  assert.equal(tunes(), 3, 'and that is the end of it');
+  end();
+});
 test('whoever you pick says hello, one at a time, and not in quiet mode', () => {
   const { s, world, heard, end } = stage(),
     [gus, rollo] = ['gus', 'rollo'].map(id => packs.find(p => p.id === id));
@@ -575,6 +613,7 @@ test('a mascot from a file, which has no sounds of its own, jumps without an err
       on: true,
       may: true,
       voices: [],
+      ready: new Map(),
       sings: () => false,
       quiet: () => false,
       side: () => 0,

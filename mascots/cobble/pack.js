@@ -14,7 +14,16 @@ const turned = (hex, deg) => {
   const h = (c ? (M === r ? ((g - b) / c + 6) % 6 : M === g ? (b - r) / c + 2 : (r - g) / c + 4) : 0) * 60 + deg, k = n => (n + h / 30) % 12, v = n => l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
   return '#' + [v(0), v(8), v(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
 };
+const hue = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), M = Math.max(r, g, b), m = Math.min(r, g, b), k = M - m; return k ? (M === r ? ((g - b) / k + 6) % 6 : M === g ? (b - r) / k + 2 : (r - g) / k + 4) * 60 : 0; };
 const LAVAS = Object.fromEntries(Object.entries(LAVA).map(([k, deg]) => [k, new Map(GLOW.map(c => [c, turned(c, deg)]))]));
+
+/* The cracks and the tip of the staff glow up and down, through colours that are in no list: the same mixes as in art.js, turned */
+const glowing = (P, deg, to) => {
+  const cool = mix(COLD, CLAY[1], P.clay), t = c => turned(c, deg), put = (a, b) => { if (a !== b && !to.has(a)) to.set(a, b); };
+  if (P.glow > .05) for (const [a, b] of [[L1, L2], [L2, WHITE]]) P.glow < 1 ? put(mix(cool, a, P.glow), mix(cool, t(a), P.glow)) : put(mix(a, b, P.glow - 1), t(mix(a, b, P.glow - 1)));
+  if (P.gem > .05) for (const a of GEM) P.gem < 1 ? put(mix('#5b5560', a, P.gem), mix('#5b5560', t(a), P.gem)) : put(mix(a, WHITE, (P.gem - 1) * .7), t(mix(a, WHITE, (P.gem - 1) * .7)));
+  return to;
+};
 
 /* One frame, easing out of the one before: the pose glides, what was around him shrinks away, a costume goes in a puff. */
 const worn_ = P => [P.hat, P.rod, P.moai, P.beard].join();
@@ -24,7 +33,7 @@ const frame = (id, f, o = {}) => {
   if (k < 1) { for (const key in REST) P[key] = lerp(was.P[key], P[key], ease(k)); if (A[last.id].curl && !A[id].curl && k < .8) curl(P, .8 - k); }
   const d = render(P, opts);
   if (k < 1) { if (last.left > 5 && last.id !== id && !opts.joined) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); } if (worn_(was.P) !== worn_(P)) puff(d, k * 5 - 1, 0, 18, 1.2); }
-  const c = LAVAS[o.lava]; if (c) for (let i = 0; i < d.length; i++) if (c.has(d[i])) d[i] = c.get(d[i]); d.P = P; d.o = opts; return d;
+  const c = LAVAS[o.lava] && glowing(P, LAVA[o.lava], new Map(LAVAS[o.lava])); if (c) for (let i = 0; i < d.length; i++) if (c.has(d[i])) d[i] = c.get(d[i]); d.P = P; d.o = opts; return d;
 };
 
 const THINGS = [
@@ -72,6 +81,8 @@ PIXEL_MASCOTS.cobble = {
   slots: SLOTS, brings: { santa: 'cane', frost: 'flake', woolly: 'crook' }, // the staff that comes with a hat, for when only the hat is taken
   colours: [{ id: 'lava', name: 'Lava', swatch: L1 }, { id: 'blue', name: 'Blue flame', swatch: turned(L1, LAVA.blue), rarity: 'common' }, { id: 'green', name: 'Green flame', swatch: turned(L1, LAVA.green), rarity: 'uncommon' }, { id: 'violet', name: 'Violet flame', swatch: turned(L1, LAVA.violet), rarity: 'rare' }],
   dress: (outfit, lava) => ({ outfit, lava }),
+  /* what comes from outside, see player/addons.js. Only what glows takes a colour, turned by as much as it is away from lava */
+  tailor: { ...tailor, colour: (id, c) => { if (!c) { delete LAVA[id]; delete LAVAS[id]; return; } const deg = (hue(c[1]) - hue(L1) + 360) % 360; LAVA[id] = deg; LAVAS[id] = new Map(GLOW.map(x => [x, turned(x, deg)])); } },
   secrets: [
     { id: 'pass', name: 'You shall not pass', hint: 'On a bridge, long ago' }, { id: 'champ', name: 'Went the distance', hint: 'All those stairs' }, { id: 'moai', name: 'From an island', hint: 'It is, after all, an easter egg' }, { id: 'sword', name: 'The sword in the stone', hint: 'Only one can pull it out' },
     { id: 'boulder', name: 'The temple of the boulder', hint: 'Run', play: SCENES.boulder }, { id: 'broom', name: 'The apprentice', hint: 'He asked for help with the cleaning' }, { id: 'saber', name: 'An elegant staff', hint: 'From a more civilized age' }, { id: 'snap', name: 'All six stones', hint: 'Perfectly balanced' },

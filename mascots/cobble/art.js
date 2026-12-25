@@ -442,6 +442,13 @@ function bareTop(d, T, R, lava, P, f, cover) {
   rect(d, 25, 18 + T, 5, 1, INK); rect(d, 26, 18 + T, 3, 1, lava); line(d, [[27, 19 + T], [28, 21 + T], [30, 22 + T], [30, 24 + T]], lava);
 }
 /* what only sits on top of the head doesn't slip down over the eyes when he nods off, as a hat with a brim does */
+/* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
+const lentOn = (d, x, y, p) => part(d, t => art(t, Math.round(x) - p.x, Math.round(y) - p.y, p.rows, p.pal));
+const tailor = {
+  bite: ['eat', 'shroom'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
+  head: (id, p) => { for (const l of [OPEN_TOP, ON_TOP]) if (p && !l.includes(id)) l.push(id); else if (!p && l.includes(id)) l.splice(l.indexOf(id), 1); if (p) NEW_HATS[id] = (d, q) => lentOn(d, ...q([26, 18]), p); else delete NEW_HATS[id]; },
+  neck: (id, p) => { if (p) NECK[id] = (d, g, c) => lentOn(d, 26 + c, 41 + g, p); else delete NECK[id]; },
+};
 const ON_TOP = ['party', 'flowers', 'crown', 'disco', 'quartz', 'cactus', 'beach', 'pudding', 'snow'];
 /* the tops that belong to the body: they don't fly up when he is dropped or shaken, only when something comes out of him */
 const STUCK = ['disco', 'quartz', 'cactus', 'beach', 'cauldron', 'pudding'], OPENS = ['coin', 'hattoss', 'pop', 'crystals', 'dragon', 'scarves'];
@@ -493,7 +500,7 @@ function figure(d, P, o) {
   const c = r(P.tx / 3);
   if (!skin) crack([[41, 31 + T], [38 + c, 32 + T], [37 + c, 36 + g], [34 + c, 37 + g], [33 + c, 41 + g]], [[37 + c, 36 + g], [40, 38 + g]], [[11, 34 + g], [14 + c, 35 + g], [15 + c, 38 + g], [18 + c, 39 + g]], [[15 + c, 38 + g], [14, 40 + g]], [[26, 43 + g], [26, 41 + g], [24, 40 + g]]);
   if (skin && PAINT[o.full].dome) dome(d, T, R);
-  else if ((P.bare || P.hat === 'none' || P.band || !P.hat && (P.hy < -3 || OPEN_TOP.includes(o.outfit))) && !o.under && !(P.crown > .05)) bareTop(d, T, R, lava, P, o.f || 0, P.plug || P.band || !P.hat && o.outfit === 'crown' && P.hy >= -3);
+  else if ((P.bare || P.hat === 'none' || P.band || !P.hat && (P.hy < -3 || OPEN_TOP.includes(o.outfit))) && !o.under && !(P.crown > .05)) bareTop(d, T, R, lava, P, o.f || 0, P.plug || P.band || !P.hat && (o.outfit === 'crown' || String(o.outfit).includes(':')) && P.hy >= -3);
   if (skin) PAINT[o.full].on(d, P, T, by, o.f || 0, o);
   if (o.sit) legs();
 

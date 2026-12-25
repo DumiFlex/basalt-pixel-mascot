@@ -304,6 +304,7 @@ function figure(d, P, o = {}) {
     if (on.includes('leaves')) inBody(P, () => { const x = 30 + P.hx * .3, y = Math.min(hang(50), 47 + Math.max(0, P.hy) * .5); part(d, l => ell(l, x, y + 1, 2.6, 3), WOOD.map((c, i) => mix(c, GOLD[i], .5)), { tidy: false }); part(d, l => rect(l, x - 3, y - 3, 6, 2), WOOD, { tidy: false }); });
     if (on.includes('goldbow')) inBody(P, () => { const x = 29 + P.hx * .3, y = Math.min(hang(49), 46.4 + Math.max(0, P.hy) * .5), g = Math.floor((o.f || 0) / 6) % 4; for (const k of [-1, 1]) { part(d, l => blob(l, [[x, y], [x + k * 7, y - 5.4], [x + k * 8.8, y], [x + k * 7, y + 5]]), GLITTER, { n: 2 }); for (const [i, [u, v]] of [[4, -1], [6, 2], [7, -3], [5, 1]].entries()) put(d, x + k * u, y + v, i === g ? WHITE : i === (g + 2) % 4 ? '#fff1b8' : GLITTER[1]); } part(d, l => ell(l, x, y, 2.4, 2.6), GLITTER, { tidy: false }); });
     if (on.includes('bow')) inBody(P, () => { const x = 29 + P.hx * .3, y = Math.min(hang(48.4), 46 + Math.max(0, P.hy) * .5); for (const k of [-1, 1]) { part(d, l => blob(l, [[x, y], [x + k * 7, y - 5.8], [x + k * 10, y - 4], [x + k * 10, y + 3.4], [x + k * 7, y + 5.2]]), GREEN, { n: 2 }); for (const [u, v] of [[4, -1], [7, -3], [7, 2], [9, 0]]) rect(d, x + k * u - .5, y + v, 1, 1, '#fff3a8'); } part(d, l => ell(l, x, y, 2.6, 3), GREEN, { tidy: false }); });
+    for (const k of on) if (LENT[k]) inBody(P, () => hung(d, 29 + P.hx * .3, Math.min(hang(48.4), 46 + Math.max(0, P.hy) * .5), LENT[k], P.face < 0));
   });
   if (P.bz !== 'under') bird();
 }
@@ -323,6 +324,14 @@ const leaves = (d, P, q) => { const low = v => (P.rot || P.dy ? v : Math.min(v, 
 let FLAT = 1; const crown = l => l.map(([x, y]) => [x, y > 18 ? y : 18 - (18 - y) * FLAT]);
 const HAY = ['#c08f3a', '#f0c869', '#ffe9a8'];
 const scarf = (d, P, q) => { const c = ['#2f7f8c', '#4fb3bf', '#a4e4e6'], low = v => (P.rot || P.dy ? v : Math.min(v, 54.8 - P.by)); part(d, l => blob(l, [[37, 40], [43, 39], [45 - P.vx, low(50)], [44 - P.vx, low(54)], [38 - P.vx, low(54)], [38, 46]]), c, { n: 2 }); line(d, 39 - P.vx, low(52), 44 - P.vx, low(52), WHITE); part(d, l => blob(l, [[33, 23 + q], [40, 24 + q], [44, 30 + q], [44, 38], [39, 45], [31, 49], [25, 47], [30, 36]]), c, { n: 2 }); for (const [a, b] of [[41, 28], [42, 36], [37, 44]]) line(d, a - 2, b, a + 2, b + (b > 40 ? 2 : -1), WHITE); };
+/* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
+const LENT = {}, tailor = {
+  bite: ['eat', 'melon'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
+  head: (id, p) => { if (p) HAT[id] = (d, X) => { const flip = X(1) > X(2); if (M[0] < .85) inked(d, X(26) - (flip ? p.w - 1 - p.x : p.x), 20 - p.y, p.rows, p.pal, flip); else hung(d, X(26), 20, p, flip); }; else delete HAT[id]; },
+  neck: (id, p) => { if (p) LENT[id] = p; else delete LENT[id]; },
+  colour: (id, c) => { if (c) COLOURS[id] = [c, [mix(c[0], INK, .2), mix(c[1], c[0], .55)], [mix(c[0], INK, .45), mix(c[0], INK, .25), c[0]], COLOURS.brown[3]]; else delete COLOURS[id]; },
+};
+const hung = (d, x, y, p, flip) => { const [u, v] = at(x, y); still(() => inked(d, Math.round(u) - (flip ? p.w - 1 - p.x : p.x), Math.round(v) - p.y, p.rows, p.pal, flip)); };
 const HAT = {
   santa: (d, X) => { part(d, l => blob(l, crown([[19, 20], [20, 13], [26, 8], [32, 9.4], [36, 13], [37, 16], [33, 14.6], [32, 19]]).map(([x, y]) => [X(x), y])), REDS, { n: 2 }); part(d, l => blob(l, [[17, 19.6], [25, 17], [32, 17.6], [32.6, 21.4], [25, 21.6], [18, 23.6]].map(([x, y]) => [X(x), y])), FUR); part(d, l => ell(l, X(36.5), 17.5, 2.8, 2.8), FUR, { tidy: false }); },
   winter: (d, X, front) => { const a = front ? 0 : -9 * DEG, c = Math.cos(a), z = Math.sin(a), w = front ? .9 : 1, p = l => l.map(([u, v]) => [X(24.6 + u * w * c - v * z), 22.6 + u * w * z + v * c]), up = v => v * FLAT, [px, py] = p([[1, up(-11.8)]])[0];
@@ -931,6 +940,6 @@ const kit = { as, REST, INK, WHITE, PAPER, layer, part, inked, ell, rect, line, 
 /* only the things of frame f, each on its own drawing: for tools/shape.js, which looks for one that turns into another */
 const things = (id, f, o = {}) => { const P = poseAt(id, f, o), { g, phase, it, part: q } = P._, a = A[id], alone = fn => { const l = layer(); still(() => fn(l)); return l; }; if (phase !== 'loop') return it && it.size !== 0 ? [alone(l => ITEMS[phase === 'out' && a.back || a.item](l, it.x, it.y))] : []; return ['bg', 'mid', 'held', 'fx'].filter(k => q[k]).map(k => alone(l => q[k](l, g, P, o))); };
 const seams = id => { const a = A[id], S = a.item ? PULL : 0, I = S + (a.intro?.len || 0), E = I + a.len; return [S, I, E, E + (a.outro?.len || 0)]; };
-const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, things, seams, layer, paint, Mascot, kit };
+const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, things, seams, layer, paint, Mascot, kit, tailor };
 if (typeof module !== 'undefined') module.exports = api; else (root.PIXEL_MASCOTS ??= {})[ID] = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

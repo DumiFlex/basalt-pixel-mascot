@@ -230,6 +230,13 @@ const postbag = (X, bx, by) => {
 /* the strap: a slanted band from the left shoulder to the bag */
 const strap = (x, y, x0, y0, x1, y1) => { const t = (y - y0) / (y1 - y0); return t >= 0 && t <= 1 ? Math.abs(x - lerp(x0, x1, t)) : 9; };
 const TWO = ['#2c7a72', '#43a89c', '#e6fff8'], SCARF = ['#2f6f9e', '#4a9bd0', '#9fd4f2', '#ffd45e'];
+/* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
+const tailor = {
+  bite: ['eat-waffle', 'waffle'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
+  head: (id, p) => { if (p) HATS[id] = () => [p.rows, p.pal, p.x, p.h - p.y]; else delete HATS[id]; },
+  neck: (id, p) => { if (p) WORN[id] = { last: ({ d, on }) => { const [u, v] = at(...on(CX, CLAY ? 44.6 : 46)); still(() => inked(d, Math.round(u) - p.x, Math.round(v) - p.y, p.rows, p.pal)); } }; else delete WORN[id]; },
+  colour: (id, c, eye) => { if (c) COLOURS[id] = { skin: c, top: [mix(c[1], c[2], .5), mix(c[2], WHITE, .35)], eye }; else delete COLOURS[id]; },
+};
 const SLOTS = { head: ['hardhat', 'cone', 'tophat', 'party', 'duck', 'chef', 'tungsten', 'crown', 'beanie', 'santa', 'rocket', 'hearts', 'nest', 'chocbunny', 'dropped', 'squirrel', 'candle'], neck: ['bowtie', 'scarf', 'shades', 'moustache', 'medal', 'lights'], full: ['hero', 'robot', 'blazer', 'toast', 'clock', 'letter', 'flowerbox', 'eggs', 'castle', 'crate', 'telly', 'chimney', 'postie'] };
 /* a star with five points, and the shield it sits on */
 const STAR = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.'], star5 = (l, x, y, c) => art(l, x - 4, y - 4, STAR, { '#': c });
@@ -991,6 +998,6 @@ const kit = { as, clayOf, SIZE, REST, INK, WHITE, PAPER, layer, part, inked, ell
 /* only the things of frame f, each on its own drawing: for tools/shape.js, which looks for one that turns into another */
 const things = (id, f, o = {}) => { const P = poseAt(id, f, o), { g, phase, it, part: q } = P._, a = A[id], alone = fn => { const l = layer(); still(() => fn(l)); return l; }; if (phase !== 'loop') return it && it.size !== 0 ? [alone(l => ITEMS[phase === 'out' && a.back || a.item](l, it.x, it.y))] : []; return ['bg', 'mid', 'held', 'fx'].filter(k => q[k]).map(k => alone(l => q[k](l, g, P, o))); };
 const seams = id => { const a = A[id], S = a.item ? PULL : 0, I = S + (a.intro?.len || 0), E = I + a.len; return [S, I, E, E + (a.outro?.len || 0)]; };
-const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, things, seams, layer, paint, Mascot, kit };
+const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, things, seams, layer, paint, Mascot, kit, tailor };
 if (typeof module !== 'undefined') module.exports = api; else (root.PIXEL_MASCOTS ??= {})[ID] = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
