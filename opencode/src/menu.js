@@ -43,9 +43,25 @@ const rackOf = pack => {
     ['head', 'neck', 'hand', 'full'].find(k => pack.slots?.[k]?.includes(x.id)) ||
     (pack.slots && !placed.includes(x.id) ? 'full' : 'head');
 };
+/* Everybody who is here gets what there is most of. Gives how many got something */
+export function feedAll(s) {
+  let fed = 0;
+  for (const id of s.settings.pets) {
+    const { snacks } = s.save.pets[id],
+      [best] = s
+        .pack(id)
+        .foods.filter(f => snacks[f.id] > 0)
+        .sort((a, b) => snacks[b.id] - snacks[a.id]);
+    if (!best) continue;
+    s.pet(id)?.feed(best.id);
+    fed++;
+  }
+  return fed;
+}
 /* What can be asked from the panel */
 const ASKS = {
   feed: (s, id, food) => s.pet(id)?.feed(food),
+  feedAll,
   trick: (s, id) => s.pet(id)?.trick(),
   secret: (s, id, what) => s.pet(id)?.secret(what),
   fetch: (s, id) => s.pet(id)?.fetch(),

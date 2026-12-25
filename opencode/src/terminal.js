@@ -7,16 +7,19 @@
 import { BoxRenderable } from '@opentui/core';
 import { Plugin } from '@opencode/plugin/tui';
 import { createSheet } from './blocks.js';
-import { createGround, depths, messagesOf, pageOf, sidebarOf } from './ground.js';
+import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from './ground.js';
 import { player as load } from './load.js';
 import { createSignals } from './signals.js';
 import { painter } from './paint.js';
 import { createPixels } from './pixels.js';
+import { createCare } from './terminal-care.js';
 import { createPanel } from './terminal-panel.js';
 
 const BEAT = 40, // ms from one look at them to the next
   REST = 120, // and while nothing moves
   FIND = 300, // and from one look for messages to the next
+  LITTLE = 28, // rows a window has to have for more than tiny ones
+  EDGE = 5, // cells at the edges of the window nobody stands on
   LEAST = 60, // drawn pixels nobody can stand on less than
   ROOM = 6, // how many rows of the list have to be over a message, for somebody on it
   FINE = /kitty|ghostty|foot/i; // these draw all eight parts of a cell themselves, whatever the font
@@ -29,7 +32,7 @@ export default Plugin.define({
       sheet = createSheet(player),
       pixels = createPixels(ctx),
       [stored, store] = ctx.storage.store('mascots', {
-        initial: { save: null, settings: null, greeted: false, large: false, blocks: 'auto' },
+        initial: { save: null, settings: null, greeted: false, large: false, size: '', blocks: 'auto', quick: true },
       }),
       copy = v => (v ? JSON.parse(JSON.stringify(v)) : undefined);
     let hosts = [], // what stands next to the message box, the newest last
@@ -54,17 +57,29 @@ export default Plugin.define({
         ? 'fine'
         : 'plain';
     };
-    /* how large a drawn pixel is on the screen, in a picture */
-    const scale = () => Math.max(1, Math.round(pixels.cell()[1] / (stored.large ? 2.5 : 5)));
+    /* tiny, small or large, as it was picked. It once was only whether they are large */
+    const size = () =>
+      (stored.size === 'tiny' && look() !== 'pictures' ? 'small' : stored.size) || (stored.large ? 'large' : 'small');
+    /* how large a drawn pixel is on the screen, in a picture. In a low window small ones are tiny, or they would fill it */
+    const scale = () =>
+      Math.max(
+        1,
+        Math.round(pixels.cell()[1] / (size() === 'large' ? 2.5 : size() === 'tiny' || renderer.height < LITTLE ? 7.5 : 5)),
+      );
     /* drawn pixels in a cell, across and down, and how high the world is */
-    const grain = () => (look() === 'pictures' ? pixels.cell().map(x => x / scale()) : stored.large ? [1, 2] : [2, 4]),
+    const grain = () => (look() === 'pictures' ? pixels.cell().map(x => x / scale()) : size() === 'large' ? [1, 2] : [2, 4]),
       letters = () => ({ w: grain()[0], h: grain()[1], most: 30 });
+    /* they stay so far away from the edge of the window, or a tail would end there */
+    const inset = r => {
+      const [a, b] = [Math.max(r.x, page.x + EDGE), Math.min(r.x + r.w, page.x + page.w - EDGE)];
+      return { ...r, x: a, w: Math.max(1, b - a) };
+    };
     const ground = createGround({ size: grain, page: () => page }),
-      box = ground.element(() => place && { ...place, h: 3 }),
-      /* the sidebar is as high as the screen: they stand on its last lines */
+      box = ground.element(() => place && inset({ ...place, h: 3 })),
+      /* the sidebar is as high as the screen: they stand on what is at its lower end */
       low = () => {
         const b = bar();
-        return b && { x: b.x, y: side.y, w: b.width, h: 1 };
+        return b && { x: b.x, y: under(side), w: b.width, h: 1 };
       },
       foot = ground.element(low),
       deep = () => (page && place ? depths(page, place, low(), Math.ceil(LEAST / grain()[0])) : []),
@@ -113,9 +128,11 @@ export default Plugin.define({
       stage,
       pixels,
       look,
-      own: () => ({ large: !!stored.large, blocks: stored.blocks || 'auto' }),
+      own: () => ({ size: size(), blocks: stored.blocks || 'auto', quick: stored.quick !== false }),
       setOwn: change => store(d => void Object.assign(d, change)),
     });
+
+    const care = createCare({ ctx, player, stage, shown: () => stored.quick !== false, open: id => panel.show('care', id) });
 
     /* ---- what OpenCode is doing ---- */
     const { session } = ctx.data;
@@ -222,6 +239,7 @@ export default Plugin.define({
           return flat;
         },
       }),
+      ctx.ui.slot({ append: 'sidebar.content', render: () => care.render() }),
     );
 
     /* ---- the pointer: something clear lies over each mascot and moves along ---- */
@@ -258,12 +276,13 @@ export default Plugin.define({
         [w, h] = grain();
       l.forEach((q, i) => {
         const g = box.grips[i] || grip(box),
-          [x, y] = q.dots ? sheet.dots({ x: q.x + 4, y: q.y + 4, size: q.w - 8 }) : [Math.floor(q.x / w), Math.floor(q.y / h)];
+          written = q.dots && look() !== 'pictures',
+          [x, y] = written ? sheet.dots({ x: q.x + 4, y: q.y + 4, size: q.w - 8 }) : [Math.floor(q.x / w), Math.floor(q.y / h)];
         g.visible = true;
         g.left = page.x - box.x + x;
         g.top = page.y - box.y + y;
-        g.width = q.dots ? 3 : Math.max(1, Math.ceil((q.x + q.w) / w) - x);
-        g.height = q.dots ? 1 : Math.max(1, Math.ceil((q.y + q.h) / h) - y);
+        g.width = written ? 5 : Math.max(1, Math.ceil((q.x + q.w) / w) - x);
+        g.height = written ? 1 : Math.max(1, Math.ceil((q.y + q.h) / h) - y);
       });
       box.grips.slice(l.length).forEach(g => (g.visible = false));
     };
@@ -296,11 +315,11 @@ export default Plugin.define({
       }
       if (box && page && place?.w > 10) {
         stage.state(signals.read());
-        const size = grain();
+        const cells = grain();
         stage.letters(letters());
-        const list = stage.beat({ width: Math.floor(page.w * size[0]), height: Math.floor(page.h * size[1]), focused });
-        sheet.clear(page.w, page.h, size);
-        sheet.scene(list);
+        const list = stage.beat({ width: Math.floor(page.w * cells[0]), height: Math.floor(page.h * cells[1]), focused });
+        sheet.clear(page.w, page.h, cells);
+        sheet.scene(list, look() === 'pictures');
         pieces = look() === 'pictures' && !covered() ? cut() : [];
         const looks = `${sheet.sum()} ${page.y} ${place.x} ${place.y} ${look()} ${pieces.map(q => [q.x, q.y, q.key])}`;
         moves = looks !== last;
@@ -315,6 +334,7 @@ export default Plugin.define({
         }
       }
       moves = panel.beat() || moves;
+      care.beat();
       if (saved && t0 - keptAt > 1000) keep();
       if (!gone) timer = setTimeout(turn, Math.max(5, (moves ? BEAT : REST) - (performance.now() - t0)));
     };
@@ -346,6 +366,22 @@ export default Plugin.define({
           palette: true,
           slash: { name: 'mascots' },
           run: () => panel.show(),
+        },
+        {
+          id: 'pixel-mascots.feed',
+          title: 'Feed the mascots',
+          description: 'Everybody who is here gets a snack',
+          group: 'Pixel mascots',
+          palette: true,
+          slash: { name: 'feed' },
+          run() {
+            if (!care.feed())
+              ctx.ui.toast.show({
+                title: 'Pixel mascots',
+                message: 'No snacks left. Finished answers earn more.',
+                variant: 'info',
+              });
+          },
         },
       ],
     }));

@@ -84,6 +84,19 @@ export function createSheet({ straight, turned, ink }) {
           dot(m[0] < 0 ? x0 - x - 1 : x0 + x, m[3] < 0 ? y0 - y - 1 : y0 + y, v, o);
       }
   };
+  /* the round button with the three dots. An odd number of pixels, so there is one in the middle */
+  const button = ({ x, y, size }) => {
+    const n = Math.max(9, Math.round((size - 1) / 2) * 2 + 1),
+      c = (n - 1) / 2,
+      [x0, y0] = [Math.round(x + (size - n) / 2), Math.round(y + (size - n) / 2)],
+      [wide, away] = n < 17 ? [0, 2] : [1, 4], // a dot is one pixel, or three, and so far from the next
+      dotted = (i, j) => Math.abs(j - c) <= wide && [-away, 0, away].some(m => Math.abs(i - c - m) <= wide);
+    for (let j = 0; j < n; j++)
+      for (let i = 0; i < n; i++) {
+        const far = Math.hypot(i - c, j - c);
+        if (far < n / 2 + 0.2) dot(x0 + i, y0 + j, far > n / 2 - 0.9 || dotted(i, j) ? INK : PAPER);
+      }
+  };
   const sheet = {
     /* w cells wide and h cells high, and empty. size: how many pixels a cell has across and down */
     clear(w, h, size) {
@@ -97,8 +110,8 @@ export function createSheet({ straight, turned, ink }) {
     stamp({ w, px: l }, x0, y0) {
       l.forEach((v, i) => v && dot(x0 + (i % w), y0 + ((i / w) | 0), typeof v === 'number' ? v : ink(v)));
     },
-    /* what scene() in view.js gives */
-    scene(list) {
+    /* what scene() in view.js gives. round: the three dots are painted too, instead of written */
+    scene(list, round) {
       for (const q of list) {
         if (q.kind === 'picture') picture(q);
         else if (q.kind === 'box') {
@@ -108,7 +121,8 @@ export function createSheet({ straight, turned, ink }) {
           for (let i = 0; i < n; i++)
             for (let j = 0; j < k; j++)
               dot(Math.round(q.m[4] + q.m[0] * i + q.m[2] * j), Math.round(q.m[5] + q.m[1] * i + q.m[3] * j), v, q.o);
-        } else if (q.kind !== 'shade') words.push(q);
+        } else if (q.kind === 'dots' && round) button(q);
+        else if (q.kind !== 'shade') words.push(q);
       }
     },
     /* cell(x, y, char, colour, the one under it or 0), text(x, y, text, colour, the one under it or 0, bold) */
@@ -140,11 +154,11 @@ export function createSheet({ straight, turned, ink }) {
           x = Math.max(0, Math.min(W / CW - wide - 2, x));
           q.lines.forEach((l, i) => text(x, y + i, ` ${l.padEnd(wide)} `, INK, PAPER, !!q.press));
         } else if (q.kind === 'word') text(x, y, q.text, ink(q.color), 0, true);
-        else text(...sheet.dots(q), ' ⋯ ', INK, PAPER, true);
+        else text(...sheet.dots(q), ' ··· ', INK, PAPER, true);
       }
     },
-    /* the three cells of the three dots, where their round button ends at the bottom */
-    dots: ({ x, y, size }) => [Math.round((x + size / 2) / CW - 1.5), Math.floor((y + size - 1) / CH)],
+    /* the five cells of the three dots, each in the middle of its own, where their round button ends at the bottom */
+    dots: ({ x, y, size }) => [Math.round((x + size / 2) / CW - 2.5), Math.floor((y + size - 1) / CH)],
     get painted() {
       return { w: W, h: H, px };
     },

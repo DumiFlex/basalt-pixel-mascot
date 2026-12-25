@@ -54,6 +54,15 @@ export function sidebarOf(host) {
   return null;
 }
 
+/* where what comes after our host begins. There is a row between them, and nobody stands on air */
+export function under(host) {
+  let own = host;
+  while (own.parent && own.parent.height === 0) own = own.parent;
+  const l = own.parent?.getChildren?.() || [];
+  const next = l.slice(l.indexOf(own) + 1).find(b => b.visible !== false && b.height > 0);
+  return next ? next.y : host.y;
+}
+
 /* What the player asks its places for: elements that say where they are. rect() gives { x, y, w, h } in cells, or null while
    there is nothing. size: how many pixels a cell has */
 export function createGround({ size, page }) {
