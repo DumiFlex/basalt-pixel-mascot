@@ -82,6 +82,8 @@ for (const p of packs)
     }
     /* player/referee.js plays this one by its name */
     if (make.protest) used.add('protest');
+    /* and quake() in player/world.js this one, for whoever is thrown into the air */
+    if (make.squeak) used.add('squeak');
     for (const name of Object.keys(make)) assert.ok(used.has(name), `nothing plays ${name}`);
     const all = Object.keys(p.anims),
       both = all.filter(id => cues[id] && soft[id]),
