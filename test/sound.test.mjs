@@ -166,7 +166,12 @@ function stage(settings = {}, slow = false) {
     createGain = node;
     createBuffer = (_, n, rate) => ({ duration: n / rate, copyToChannel() {} });
     createBufferSource = () => {
-      const from = { ...node(), playbackRate: { setTargetAtTime() {} }, start: () => heard.push(t), stop() {} };
+      const from = {
+        ...node(),
+        playbackRate: { setTargetAtTime() {} },
+        start: () => heard.push(t),
+        stop: () => (from.stopped = true),
+      };
       made.last = from;
       return from;
     };
@@ -539,7 +544,15 @@ test('nothing on a mascot is both worked out and written to', () => {
 
 test('a mascot from a file, which has no sounds of its own, jumps without an error', () => {
   const played = [],
-    s = { may: true, voices: [], sings: () => false, quiet: () => false, side: () => 0, play: (pack, name) => played.push(name) };
+    s = {
+      on: true,
+      may: true,
+      voices: [],
+      sings: () => false,
+      quiet: () => false,
+      side: () => 0,
+      play: (pack, name) => played.push(name),
+    };
   const pack = { states: { idle: ['idle'] } };
   Sounds.prototype.cue.call(s, { pack, player: { id: 'leap' }, answers: false }, 'hop');
   assert.deepEqual(played, ['hop']);
@@ -587,4 +600,58 @@ test('stereo or the same in both ears, also for what is playing already', () => 
   assert.equal(into.channelCountMode, 'explicit');
   assert.equal(cleanSettings({ ears: 'left' }, { ids: ['gus'], places: ['floor'] }).ears, 'stereo');
   end();
+});
+test('switched off, at no volume or in quiet mode nobody makes a sound, whatever they do', () => {
+  for (const [what, settings, quiet] of [
+    ['off', { sound: false }],
+    ['no volume', { volume: 0 }],
+    ['quiet', {}, true],
+  ])
+    for (const { id, anims, sounds } of packs) {
+      const { s, world, heard, pet, end } = stage(settings);
+      world.quiet = !!quiet;
+      s.touch();
+      for (const answers of [false, true]) {
+        const p = pet(id, { answers });
+        world.pets = [p];
+        for (const a of Object.keys(anims)) {
+          p.player = { id: a, f: 0, length: 200, rate: 1 };
+          s.prepare(p, a);
+          s.frames(p, 0, 200);
+        }
+        for (const name of [...Object.keys(SHARED), ...Object.keys(sounds?.make || {})]) {
+          s.cue(p, name);
+          s.effect(name, { by: p });
+          s.effect(name, { x: 5, asked: answers });
+          s.score(name, { asked: answers });
+        }
+        s.small({ pet: p, look: 1, x: 5 });
+        s.enter(p, answers);
+        s.hello(p.pack);
+      }
+      assert.equal(heard.length, 0, `${id}, ${what}`);
+      end();
+    }
+});
+test('what is sounding stops when you switch it off, make them quiet or go to another tab', () => {
+  for (const change of [
+    w => (w.settings.sound = false),
+    w => (w.settings.volume = 0),
+    w => (w.quiet = true),
+    () => (document.hidden = true),
+  ]) {
+    const { s, world, heard, made, pet, end } = stage(),
+      brick = pet('brick', { player: { id: 'groove', rate: 1, length: 192, f: 4 } });
+    s.touch();
+    s.obey();
+    s.frames(brick, 4, 4);
+    s.obey();
+    assert.equal(heard.length, 1);
+    assert.ok(!made.last.stopped, 'nothing changed yet');
+    change(world);
+    s.obey();
+    assert.ok(made.last.stopped);
+    assert.equal(s.tune, null);
+    end();
+  }
 });

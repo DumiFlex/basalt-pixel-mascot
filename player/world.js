@@ -153,6 +153,7 @@ export class World {
     };
     on('pointerup', up, { passive: true });
     on('pointercancel', up, { passive: true });
+    on('visibilitychange', () => this.sounds.obey()); // nothing is drawn any more, so nobody would ask
     on('blur', () => {
       this.pointer = null;
       this.yield();
@@ -745,6 +746,7 @@ export class World {
     const past = Math.max(0, (t - this.last) / 1000),
       dt = Math.min(0.05, past);
     this.last = t;
+    this.safely(() => this.sounds.obey());
     if (document.hidden) return;
     if (this.pets.length && this.odds.step(Math.min(1, past))) this.store();
     const look = this.settings.eyes && t - this.touched < 4000 ? this.look : null;

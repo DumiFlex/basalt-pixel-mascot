@@ -142,7 +142,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
     clear: async () => null, // a choir and a band need more than one voice at a time
     settle() {},
     hush() {
-      if (tune) sounds.push(null);
+      if (tune || !this.on || this.world.calm(true)) sounds.push(null); // silent from now on, so also what is short stops
       tune = null;
     },
     end() {
@@ -159,6 +159,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
       return { slow() {}, stop: () => tune === mine && this.hush() };
     },
     play(pack, name, side, { loud = 1, ease = 1, pet } = {}) {
+      if (!this.on) return 0; // here, because all of them come through here
       /* everybody hops in one after the other, and only one can be heard at a time: so just their hellos, each to its end */
       if (stage.arriving) {
         const t = performance.now();
