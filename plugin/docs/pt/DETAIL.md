@@ -6,7 +6,7 @@ Pequenos mascotes de pixel que vivem na sua janela. Eles ficam na caixa de mensa
 - **Rollo**, um camaleão que também pode se pendurar na barra de título
 - **Bruno**, uma capivara com um passarinho na cabeça que faz todo o trabalho
 - **Gus**, um ganso que pega coisas que não são dele
-- **Moby**, uma baleia pequena que engoliu quase tudo o que você perdeu
+- **Moby**, a nossa versão do DeepSeek: uma baleia pequena que engoliu quase tudo o que você perdeu
 - **Brick**, a nossa versão do Claude: um pequeno bloco de argila, sólido em todos os sentidos
 - **Nimbo**, a nossa versão do ChatGPT: uma nuvem com um rosto em uma tela, e um tempo que combina com o humor dele
 - **Nook**, a nossa versão do OpenCode: uma casinha com duas pernas, e quem mora nela

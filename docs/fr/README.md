@@ -64,7 +64,7 @@ Il y a 133 animations, chacune aussi en GIF dans [`mascots/gus/gifs/`](../../mas
 
 ## Moby
 
-Une petite baleine, d'après la baleine de DeepSeek. Tout ce que tu perds est sans doute dedans.
+Notre version de DeepSeek : une petite baleine. Tout ce que tu perds est sans doute dedans.
 
 <p><img src="../../mascots/moby/gifs/spout.gif" width="205" alt="Il souffle un jet d'eau"> <img src="../../mascots/moby/gifs/sonar.gif" width="286" alt="Il cherche quelque chose au sonar"> <img src="../../mascots/moby/gifs/crew.gif" width="289" alt="Avec son groupe"></p>
 

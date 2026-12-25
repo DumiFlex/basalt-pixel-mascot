@@ -6,7 +6,7 @@ Pequeñas mascotas de píxeles que viven en tu ventana. Están sobre el cuadro d
 - **Rollo**, un camaleón que también puede colgarse de la barra de título
 - **Bruno**, un capibara con un pájaro en la cabeza que hace todo el trabajo
 - **Gus**, un ganso que se lleva cosas que no son suyas
-- **Moby**, una ballena pequeña que se ha tragado casi todo lo que perdiste
+- **Moby**, nuestra versión de DeepSeek: una ballena pequeña que se ha tragado casi todo lo que perdiste
 - **Brick**, nuestra versión de Claude: un pequeño bloque de arcilla, sólido en todos los sentidos
 - **Nimbo**, nuestra versión de ChatGPT: una nube con una cara en una pantalla, y un tiempo a juego con su humor
 - **Nook**, nuestra versión de OpenCode: una casita con dos piernas, y el que vive en ella

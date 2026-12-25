@@ -64,7 +64,7 @@ Es gibt 133 Animationen, jede auch als GIF in [`mascots/gus/gifs/`](../../mascot
 
 ## Moby
 
-Ein kleiner Wal, nach dem Vorbild des DeepSeek-Wals. Alles, was du verlierst, ist wahrscheinlich in ihm.
+Unsere Version von DeepSeek: ein kleiner Wal. Alles, was du verlierst, ist wahrscheinlich in ihm.
 
 <p><img src="../../mascots/moby/gifs/spout.gif" width="205" alt="Bläst eine Fontäne"> <img src="../../mascots/moby/gifs/sonar.gif" width="286" alt="Sucht etwas mit Sonar"> <img src="../../mascots/moby/gifs/crew.gif" width="289" alt="Mit seiner Schule"></p>
 
