@@ -130,7 +130,7 @@ const TAKES = {
       x.loop(id);
       await x.wait(secs(x, id) * 400);
       hit = true;
-      x.world.quake(x, Math.max(0.5, x.pack.heavy || 0));
+      if (!x.pack.quakes?.[id]) x.world.quake(x, Math.max(0.5, x.pack.heavy || 0)); // else the drawing does it by itself
       await x.wait(secs(x, id) * 600);
       await x.act('tickle');
     }, 100);
