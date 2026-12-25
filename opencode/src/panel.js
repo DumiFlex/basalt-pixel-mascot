@@ -7,11 +7,9 @@
      button({ dark })                 what opens that menu
      actor(), wants(), hear(answer)   what goes over to the server with a beat, and what came back (wire.js) */
 import { say as t } from '../../plugin/src/words.js';
-<<<<<<< HEAD
-const AWAY = 'Nobody is out, and nothing runs. /mascots brings you back here.';
-=======
 import { AT_ONCE, nameOf } from './shelf.js';
->>>>>>> origin/dev
+
+const AWAY = 'Nobody is out, and nothing runs. /mascots brings you back here.';
 
 const PAD = 16,
   STAGE = 184, // how high the stage is, in px
