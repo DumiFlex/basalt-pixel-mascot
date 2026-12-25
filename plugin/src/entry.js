@@ -6,8 +6,10 @@ import font from './jersey-10.woff2';
 import { createSignals } from './signals.js';
 import { profile } from './profile.js';
 import { createUi } from './ui.js';
+import { rival } from './rival.js';
 import { spots, typing } from './spots.js';
 import { say } from './words.js';
+import { widths } from './width.js';
 
 const NAME = 'dsh-pixel-mascots',
   ROW = 'pixel-mascots';
@@ -79,7 +81,7 @@ window.__ModuleLoader__.load({
           },
           quakes: () => document.getElementById('root'),
           places: [box, { id: 'floor' }, foot, ...spots()],
-          defaults: { places: ['box', 'sidebar', 'chat', 'cards', 'ceiling'], sound: true },
+          defaults: { places: ['box', 'sidebar', 'chat', 'cards', 'panel', 'ceiling'], sound: true },
         });
         const shelf = createShelf({ store, name: NAME, url: 'pixel-mascots/files' });
         if (localStorage.getItem(`${NAME}.debug`)) window.pixelMascots = store; // to look inside from the console
@@ -119,6 +121,7 @@ window.__ModuleLoader__.load({
         }, `${NAME}: first mascot`);
         ctx.inject(['configForms'], scope => {
           scope.effect(() => profile(profileOf(scope), store), `${NAME}: profile`);
+          scope.effect(() => rival(id => scope.get('configForms')?.get(id), store), `${NAME}: Claude Style's mascot`);
         }); // whenever it turns up
         ctx.inject(['sidebarRight', 'sidebarRightTabs'], scope => {
           scope.effect(() => {
@@ -127,6 +130,7 @@ window.__ModuleLoader__.load({
               side = null;
             };
           }, `${NAME}: sidebar`);
+          scope.effect(() => widths(NAME), `${NAME}: sidebar width`);
           scope.effect(
             () =>
               scope.sidebarRightTabs.register({

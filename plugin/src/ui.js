@@ -372,6 +372,39 @@ export function createUi(React, store, marks, start, more) {
     );
   }
 
+  /* Another plugin has a mascot in the same spot. Asked once, and it takes nothing away from what you are doing */
+  function Rival() {
+    const s = useStore(),
+      ref = React.useRef(null);
+    /* above the message box, and above who stands on it */
+    React.useEffect(() => {
+      const put = () => {
+        const box = document.querySelector('[data-composer-card]')?.getBoundingClientRect(),
+          e = ref.current.style;
+        e.bottom =
+          box && box.top > innerHeight / 2
+            ? `${Math.round(innerHeight - box.top + 12 + Math.max(0, ...s.world.pets.map(p => p.high)))}px`
+            : '';
+        e.right = box ? `${Math.round(Math.max(16, innerWidth - box.right))}px` : '';
+      };
+      put();
+      const timer = setInterval(put, 500);
+      return () => clearInterval(timer);
+    }, []);
+    return h(
+      'div',
+      { ref, className: 'pxm-panel pxm-ui pxm-ask', role: 'region', 'aria-label': t('rivalAsk') },
+      h('h3', null, t('rivalAsk')),
+      h('p', null, t('rivalWhy')),
+      h(
+        'div',
+        { className: 'pxm-row' },
+        h('button', { type: 'button', onClick: () => s.set({ rival: 'keep' }) }, t('rivalKeep')),
+        h('button', { type: 'button', className: 'pxm-go', onClick: () => s.rival.turn(false) }, t('rivalOff')),
+      ),
+    );
+  }
+
   /* the small window */
   function Panel() {
     const s = useStore(),
@@ -403,7 +436,7 @@ export function createUi(React, store, marks, start, more) {
         { className: 'pxm-panel pxm-ui pxm-first', role: 'dialog', 'aria-label': t('first'), onKeyDown: escape(later) },
         h(First, { later }),
       );
-    if (!pack) return null;
+    if (!pack) return s.known && s.met.length && s.rival?.ask ? h(Rival) : null;
     return h(
       'div',
       {

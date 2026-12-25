@@ -34,6 +34,7 @@ export const DEFAULTS = {
   season: true,
   sound: false,
   volume: 5,
+  rival: '', // another plugin's mascot: '' not asked yet, 'keep' both, else what it was before we switched it off
 };
 export const CHOICES = {
   size: ['small', 'compact', 'medium', 'large', 'huge'],
@@ -73,6 +74,7 @@ export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
   if (Number.isFinite(s.things)) out.things = clamp(Math.round(s.things), 0, MAX_THINGS);
   if (Number.isFinite(s.helpers)) out.helpers = clamp(Math.round(s.helpers), 0, MAX_HELPERS);
   if (Number.isFinite(s.volume)) out.volume = clamp(Math.round(s.volume), 0, MAX_VOLUME);
+  if (typeof s.rival === 'string' && /^[a-z]{0,20}$/.test(s.rival)) out.rival = s.rival;
   for (const k of ['quietFrom', 'quietTo']) if (isTime(s[k])) out[k] = s[k];
   /* those that are not known are kept, at the end: a custom mascot is still being read when the page opens */
   if (Array.isArray(s.pets))
