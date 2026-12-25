@@ -4,6 +4,10 @@
 
 They live on the message box in the Code tab of the [Claude](https://claude.com/download) desktop app and react to what Claude is doing.
 
+<img src="images/claude.gif" width="800" alt="Brick lays bricks while a question is answered and dances when it is done. Gus and Rollo work beside him">
+
+Filmed in our test window, with a made-up chat.
+
 You need Claude Code 2.1.331 or newer. They show up in sessions on your own computer, not in the cloud and not in a terminal.
 
 ## Install

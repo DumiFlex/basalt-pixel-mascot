@@ -4,6 +4,10 @@
 
 Eles vivem na caixa de mensagem, na aba Code do app para computador do [Claude](https://claude.com/download), e reagem ao que o Claude está fazendo.
 
+<img src="../../guides/images/claude.gif" width="800" alt="Brick assenta tijolos enquanto uma pergunta é respondida e dança no fim. Gus e Rollo trabalham ao lado">
+
+Filmado na nossa janela de teste, com um chat inventado.
+
 Você precisa do Claude Code 2.1.331 ou mais recente. Eles aparecem nas sessões do seu próprio computador, não na nuvem nem em um terminal.
 
 ## Instalação

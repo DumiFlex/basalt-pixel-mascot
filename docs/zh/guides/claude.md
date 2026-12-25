@@ -4,6 +4,10 @@
 
 它们住在 [Claude](https://claude.com/download) 桌面应用 Code 标签页的消息框上，会对 Claude 正在做的事作出反应。
 
+<img src="../../guides/images/claude.gif" width="800" alt="回答问题时 Brick 在砌砖，完成后跳起舞来。Gus 和 Rollo 在旁边干活">
+
+在我们的测试窗口中录制，对话是虚构的。
+
 需要 Claude Code 2.1.331 或更高版本。它们只出现在你自己电脑上的会话里，云端会话和终端里没有。
 
 ## 安装

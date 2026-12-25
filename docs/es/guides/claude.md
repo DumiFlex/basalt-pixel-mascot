@@ -4,6 +4,10 @@
 
 Viven sobre el cuadro de mensaje, en la pestaña Code de la app de escritorio de [Claude](https://claude.com/download), y reaccionan a lo que hace Claude.
 
+<img src="../../guides/images/claude.gif" width="800" alt="Brick pone ladrillos mientras se responde una pregunta y baila al terminar. Gus y Rollo trabajan al lado">
+
+Grabado en nuestra ventana de pruebas, con un chat inventado.
+
 Necesitas Claude Code 2.1.331 o más reciente. Aparecen en las sesiones de tu propio ordenador, no en la nube ni en un terminal.
 
 ## Instalación

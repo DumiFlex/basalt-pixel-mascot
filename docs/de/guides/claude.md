@@ -4,6 +4,10 @@
 
 Sie leben auf dem Nachrichtenfeld im Code-Tab der Desktop-App von [Claude](https://claude.com/download) und reagieren auf das, was Claude tut.
 
+<img src="../../guides/images/claude.gif" width="800" alt="Brick mauert, während eine Frage beantwortet wird, und tanzt, wenn sie fertig ist. Gus und Rollo arbeiten daneben">
+
+Gefilmt in unserem Testfenster, mit einem erfundenen Chat.
+
 Du brauchst Claude Code 2.1.331 oder neuer. Sie erscheinen in Sitzungen auf deinem eigenen Computer, nicht in der Cloud und nicht im Terminal.
 
 ## Installation

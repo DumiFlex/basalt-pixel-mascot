@@ -4,6 +4,10 @@
 
 Elles vivent sur la zone de message, dans l'onglet Code de l'app de bureau de [Claude](https://claude.com/download), et réagissent à ce que fait Claude.
 
+<img src="../../guides/images/claude.gif" width="800" alt="Brick pose des briques pendant qu'une question reçoit sa réponse et danse quand c'est fini. Gus et Rollo travaillent à côté">
+
+Filmé dans notre fenêtre de test, avec un chat inventé.
+
 Il te faut Claude Code 2.1.331 ou plus récent. Elles apparaissent dans les sessions sur ton propre ordinateur, pas dans le cloud ni dans un terminal.
 
 ## Installation
