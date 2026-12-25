@@ -647,34 +647,33 @@ export class World {
       this.toy = new Ball(this, pet);
     }
   }
-  /* Somebody heavy came down: whoever and whatever stands on the same edge is thrown in the air. The page itself shakes
-     only when you asked for it, and then nobody stays down */
+  /* Somebody heavy came down: whoever and whatever stands near is thrown in the air, wherever it stands. The page itself
+     shakes only when you want it */
   quake(from, force = 1, asked = false, on = from.key) {
     if (this.still) return;
-    const px = 1.5 + 10.5 * force,
-      all = this.settings.shake || asked,
-      near = key => all || key === on;
-    if (all)
+    if (this.settings.shake) {
+      const px = 1.5 + 10.5 * force;
       this.quakes({ on, force })?.animate(
         [0, px, -px * 0.6, px * 0.35, -px * 0.2, 0].map(y => ({ transform: `translateY(${y}px)` })),
         { duration: 340 },
       );
+    }
     /* How much of it arrives: all of it right beside, less with every step away. The harder it hits, the further it goes */
     const reach = 160 + 640 * force,
       felt = (x, y) => force * Math.max(0, 1 - Math.max(0, Math.hypot(x - from.x, y - from.y) - from.half) / reach);
     const yOf = key => this.surface(key)?.y ?? from.y;
     for (const t of this.things.set) {
-      const k = !t.by && near(t.surface) ? felt(t.x, yOf(t.surface)) : 0;
+      const k = !t.by ? felt(t.x, yOf(t.surface)) : 0;
       if (k < 0.02) continue;
       t.alt = Math.max(1, t.alt);
       t.v = -(Math.min(260, 520 * k) + 260 * k * Math.random());
       if (k > 0.3) t.vx = Math.sign(t.x - from.x || 1) * 160 * k;
     }
     for (const l of this.littles) {
-      const k = near(l.surface) ? felt(l.x, yOf(l.surface)) : 0;
+      const k = felt(l.x, yOf(l.surface));
       if (!l.lift && !l.leaving && k > 0.02) l.hop(16 + 26 * k);
     }
-    if (this.toy && !this.toy.held && near(this.toy.surface)) {
+    if (this.toy && !this.toy.held) {
       const k = felt(this.toy.x, yOf(this.toy.surface));
       this.toy.vy = -500 * k;
       this.toy.vx += Math.sign(this.toy.x - from.x || 1) * 260 * k;
@@ -685,7 +684,7 @@ export class World {
     const weight = p => p.pack.heavy || 0;
     let thrown = 0;
     for (const p of this.pets) {
-      if (p === from || !near(p.key) || p.held || p.air || p.silent || p.roof || p.sink || p.side) continue;
+      if (p === from || p.held || p.air || p.silent || p.roof || p.sink || p.side) continue;
       if (p.flat < 1 || weight(p) > weight(from) || (from.cast && p.cast === from.cast)) continue;
       const k = felt(p.x, p.y) * (1 - 0.6 * weight(p));
       if (k < 0.01) continue;
