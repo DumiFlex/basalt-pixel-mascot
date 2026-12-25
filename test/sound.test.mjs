@@ -544,7 +544,15 @@ test('nothing on a mascot is both worked out and written to', () => {
 
 test('a mascot from a file, which has no sounds of its own, jumps without an error', () => {
   const played = [],
-    s = { may: true, voices: [], sings: () => false, quiet: () => false, side: () => 0, play: (pack, name) => played.push(name) };
+    s = {
+      on: true,
+      may: true,
+      voices: [],
+      sings: () => false,
+      quiet: () => false,
+      side: () => 0,
+      play: (pack, name) => played.push(name),
+    };
   const pack = { states: { idle: ['idle'] } };
   Sounds.prototype.cue.call(s, { pack, player: { id: 'leap' }, answers: false }, 'hop');
   assert.deepEqual(played, ['hop']);

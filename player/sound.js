@@ -460,7 +460,7 @@ export class Sounds {
   /* What you see is what you hear. Only standing about makes no noise, unless you asked to see it; the everyday things are
      softer when they do them by themselves, and fade when they go on (ease); and when a lot is going on already, what you did yourself still comes through. */
   cue(pet, name, ease = 1) {
-    if (this.sings(pet) || !this.may || this.quiet(pet)) return;
+    if (!this.on || this.sings(pet) || !this.may || this.quiet(pet)) return;
     const { pack, player } = pet,
       { soft } = pack.sounds || {},
       asked = pet.answers,

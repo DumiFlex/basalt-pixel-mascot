@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { inflateSync } from 'node:zlib';
 import { beat } from '../opencode/server.mjs';
+import { SHARED } from '../player/sound.js';
 import { createSheet, quarters } from '../opencode/src/blocks.js';
 import { filled, held, stamp } from '../opencode/src/cut.js';
 import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from '../opencode/src/ground.js';
@@ -468,4 +469,66 @@ test('a place of the app is gone only when it misses something new', () => {
   t += 300;
   slots.all();
   assert.ok(!slots.has('box'), 'the window is drawn again and again without it');
+});
+test('with sounds off, at no volume or in quiet mode the app gets no sound, also not when they jump to the ceiling and back', async () => {
+  const { createPlay } = createRequire(import.meta.url)('../opencode/packs/stage.cjs'),
+    settings = { pets: ['rollo'], places: ['box'], knows: ['box', 'floor'], sound: true, volume: 5 },
+    play = createPlay({ kept: { save: { met: ['rollo'] }, settings } }),
+    land = { box: [150, 850, 500], beside: [[0, 150, 600], [850, 1000, 600]], top: [0, 1000, 0] }, // prettier-ignore
+    beats = async n => {
+      const heard = [];
+      for (let i = 0; i < n; i++) {
+        const x = play.beat({
+          w: 1000,
+          h: 600,
+          dpr: 2,
+          land,
+          focused: true,
+          state: { state: 'idle', helpers: [], waiting: null },
+        });
+        if (x?.sound?.k) heard.push(x.sound.k);
+        await new Promise(r => setTimeout(r, 20));
+      }
+      return heard;
+    };
+  await beats(120);
+  const { store } = play.stage,
+    { world } = store,
+    { sounds } = world,
+    rollo = world.pets[0],
+    trip = async asked => {
+      const heard = [];
+      for (const place of ['ceiling', 'box']) {
+        rollo.go(() =>
+          rollo.jump(
+            world.surfaces().find(s => s.place === place),
+            400,
+          ),
+        );
+        rollo.asked = asked;
+        heard.push(...(await beats(55)));
+      }
+      return heard;
+    };
+  assert.ok((await trip(true)).length, 'with sounds on you hear him jump');
+  for (const [what, change, back] of [
+    ['off', { sound: false }, { sound: true }],
+    ['no volume', { volume: 0 }, { volume: 5 }],
+    ['quiet', { quiet: 'calm' }, { quiet: 'off' }],
+  ]) {
+    store.set(change);
+    await beats(2);
+    const heard = await trip(what !== 'off');
+    for (const name of [...Object.keys(SHARED), ...Object.keys(rollo.pack.sounds.make)]) {
+      sounds.cue(rollo, name);
+      sounds.effect(name, { by: rollo, asked: true });
+      sounds.score(name, { asked: true });
+    }
+    store.hello('rollo');
+    heard.push(...(await beats(3)));
+    assert.deepEqual(heard, [], what);
+    store.set(back);
+    await beats(15);
+  }
+  play.stop();
 });
