@@ -4,7 +4,7 @@ export const WORDS = {
   snackNew: 'They will find these too',
   sumEarn: 'Found as you go',
   earn: 'Find snacks',
-  soundHelp: 'Like an old handheld. All the way down is off, and there are none while you type, in quiet mode or in full screen.',
+  soundHelp: 'Like an old handheld. All the way down is off, and there are none in quiet mode or in full screen.',
   hush: 'Quiet for now, they only peek over the edge',
   place_floor: 'On the taskbar',
   place_windows: 'On top of your windows',
@@ -17,6 +17,7 @@ export const WORDS = {
   shakeHelp: 'Everybody feels it when somebody heavy lands, on other windows too',
   ownHere: 'Kept in this app only. Save it as a file to use it somewhere else.',
 
+  sPanel: 'Reset',
   sApps: 'Programs',
   appsHelp: 'Switch one off, and nobody stands on its windows or in front of them.',
   sumApps: '{n} left alone',

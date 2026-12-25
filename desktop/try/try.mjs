@@ -1,91 +1,19 @@
 /* Tries the built app on a real Windows with real windows, a real pointer and pictures of the screen:
      node desktop/try/try.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
    Runs in GitHub Actions (desktop.yml). Don't use the mouse meanwhile. */
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { begin, check, climb as climbOn, cost, failed, scrolling, until, wait } from './kit.mjs';
 
-const [exe, out] = process.argv.slice(2).map(p => path.resolve(p)),
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mascots-')),
-  data = path.join(dir, 'data'),
-  PORT = 9333,
-  wait = ms => new Promise(ok => setTimeout(ok, ms));
+const [exe, out] = process.argv.slice(2).map(p => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
-const failed = [];
-const check = (what, ok, more = '') => {
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${more === '' ? '' : `  ${JSON.stringify(more)}`}`);
-  if (!ok) failed.push(what);
-};
-const until = async (fn, ms = 15000) => {
-  for (const t = Date.now(); Date.now() - t < ms; await wait(100)) {
-    const x = await fn().catch(() => null);
-    if (x) return x;
-  }
-  return null;
-};
-/* the windows */
-const ps = spawn(
-  'powershell',
-  ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', fileURLToPath(new URL('windows.ps1', import.meta.url)), '-Dir', dir],
-  { stdio: 'inherit' },
-);
-const tell = async line => {
-  fs.writeFileSync(path.join(dir, 'do.tmp'), line);
-  fs.renameSync(path.join(dir, 'do.tmp'), path.join(dir, 'do.txt'));
-  const f = path.join(dir, 'done.txt');
-  if (!(await until(async () => fs.existsSync(f), 30000))) throw new Error(`no answer to: ${line}`);
-  const x = fs.readFileSync(f, 'utf8');
-  fs.rmSync(f);
-  if (x.startsWith('failed')) throw new Error(`${line}: ${x}`);
-  return x;
-};
-const ask = async () => JSON.parse(await tell('ask'));
-const shot = n => tell(`shot ${path.join(out, `${n}.png`)}`);
-/* the app */
-const launch = () =>
-  spawn(exe, [`--remote-debugging-port=${PORT}`], {
-    env: { ...process.env, PIXEL_MASCOTS_DATA: data, PIXEL_MASCOTS_LOG: '1', ELECTRON_ENABLE_LOGGING: '1' },
-    stdio: 'inherit',
-  });
 /* the machine has animations turned off, as servers do: this also tries the switch for that */
-fs.mkdirSync(path.join(data, 'mascots'), { recursive: true });
-fs.writeFileSync(path.join(data, 'mascots/app.json'), JSON.stringify({ move: true }));
+const { data, ps, tell, launch, connect } = begin({ exe, port: 9333, own: { move: true } }),
+  ask = async () => JSON.parse(await tell('ask')),
+  shot = n => tell(`shot ${path.join(out, `${n}.png`)}`),
+  climb = (id, win) => climbOn(page, id, win);
 let app = null,
   page = null;
-async function connect() {
-  const target = await until(
-    async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find(t => t.type === 'page'),
-    60000,
-  );
-  if (!target) throw new Error('the app has no page');
-  const ws = new WebSocket(target.webSocketDebuggerUrl),
-    waits = new Map();
-  let n = 0;
-  await new Promise((ok, no) => ((ws.onopen = ok), (ws.onerror = no)));
-  ws.onmessage = e => {
-    const m = JSON.parse(e.data);
-    waits.get(m.id)?.(m);
-    waits.delete(m.id);
-  };
-  return {
-    close: () => ws.close(),
-    run: (fn, ...args) =>
-      new Promise((ok, no) => {
-        waits.set(++n, m =>
-          m.result?.exceptionDetails ? no(new Error(JSON.stringify(m.result.exceptionDetails))) : ok(m.result?.result?.value),
-        );
-        ws.send(
-          JSON.stringify({
-            id: n,
-            method: 'Runtime.evaluate',
-            params: { expression: `(${fn})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true },
-          }),
-        );
-      }),
-  };
-}
 const where = () =>
   page.run(() =>
     pixelMascots.store.world.pets.map(p => ({
@@ -97,22 +25,6 @@ const where = () =>
       air: p.air,
       win: pixelMascots.desk.under(p)?.win ?? 0,
     })),
-  );
-/* onto one of the windows, whatever they are doing */
-const climb = (id, win) =>
-  page.run(
-    async (id, win) => {
-      const { store, desk } = pixelMascots,
-        p = store.pet(id),
-        s = store.world.surfaces().find(q => desk.lineOf(q.el)?.win === win);
-      if (!s) return false;
-      p.go(() => p.jump(s, (s.x0 + s.x1) / 2));
-      for (let i = 0; i < 80 && p.key !== s.key; i++) await new Promise(ok => setTimeout(ok, 50));
-      await new Promise(ok => setTimeout(ok, 1300));
-      return desk.under(p)?.win === win;
-    },
-    id,
-    win,
   );
 const calm = () => page.run(() => pixelMascots.store.set({ wander: 'none', surprises: 'never', things: 0 }));
 
@@ -278,6 +190,45 @@ try {
   await page.run(() => document.querySelector('.pxm-groups').scrollIntoView());
   await wait(600);
   await shot('12-panel');
+  /* the real pointer in it: the wheel scrolls it without a jump, and a switch goes over where it is */
+  const spot = q =>
+    page.run(q => {
+      const l = [...document.querySelectorAll(q)],
+        b = document.querySelector('.pxm-body').getBoundingClientRect(),
+        r = l.map(e => e.getBoundingClientRect()).find(r => r.top > b.top + 40 && r.bottom < b.bottom - 40) || b;
+      return [(r.left + r.width / 2) * devicePixelRatio, (r.top + r.height / 2) * devicePixelRatio].map(Math.round);
+    }, q);
+  await tell(`mouse ${(await spot('.pxm-none')).join(' ')}`);
+  await wait(300);
+  const rolled = await scrolling(page, async () => {
+    for (let i = 0; i < 6; i++) await tell('wheel -120');
+  });
+  console.log('scrolling, ms between two pictures:', JSON.stringify(rolled));
+  check('the wheel scrolls the panel, and never back', rolled.to > 300 && rolled.back === 0, rolled);
+  await page.run(() => document.querySelector('.pxm-programs').scrollIntoView({ block: 'center' }));
+  await wait(200);
+  await tell(`mouse ${(await spot('.pxm-programs .pxm-switch')).join(' ')}`);
+  await wait(300);
+  const state = () =>
+      page.run(() => {
+        const e = document.querySelector('.pxm-switch:hover');
+        return (
+          e && { on: e.checked, y: Math.round(e.getBoundingClientRect().y), top: document.querySelector('.pxm-body').scrollTop }
+        );
+      }),
+    lit = await state();
+  await tell('down');
+  await tell('up');
+  await wait(400);
+  const flipped = await state();
+  check(
+    'a switch goes over where it is, and nothing moves',
+    lit && flipped?.on === !lit.on && flipped.y === lit.y && flipped.top === lit.top,
+    [lit, flipped],
+  );
+  await tell('down');
+  await tell('up');
+  await wait(300);
   await page.run(() => pixelMascots.store.show('cobble', 'looks'));
   await wait(900);
   await shot('12b-outfits');
@@ -298,32 +249,8 @@ try {
 
   /* what it costs */
   await tell('mouse 5 5');
-  const cost = () =>
-    new Promise(ok => {
-      let s = '';
-      const p = spawn('powershell', [
-        '-NoProfile',
-        '-Command',
-        `Get-Process 'Pixel Mascots' | ForEach-Object { "$($_.CPU) $($_.WorkingSet64)" }`,
-      ]);
-      p.stdout.on('data', d => (s += d));
-      p.on('close', () =>
-        ok(
-          s
-            .trim()
-            .split(/\r?\n/)
-            .map(l => l.split(' ').map(x => Number(x.replace(',', '.'))))
-            .reduce((a, [c, m]) => [a[0] + c, a[1] + m], [0, 0]),
-        ),
-      );
-    });
-  const [c0] = await cost(),
-    t0 = Date.now();
-  await wait(12000);
-  const [c1, mem] = await cost();
-  console.log(
-    `processor: ${(((c1 - c0) / ((Date.now() - t0) / 1000)) * 100).toFixed(0)}% of one core (no graphics card here), memory: ${Math.round(mem / 1048576)} MB`,
-  );
+  const used = await cost(12);
+  console.log(`processor: ${used.processor}% of one core (no graphics card here), memory: ${used.memory} MB`);
 
   /* it remembers */
   page.close();

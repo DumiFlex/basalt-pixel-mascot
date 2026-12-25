@@ -69,6 +69,7 @@ export function createPages(kit) {
                 pet.feed(f.id);
                 act(pack, f.after || f.eat, { item: f.id, skip: f.skip });
                 s.tell();
+                kit.acted?.(pack.id);
               },
             },
             h(Thing, { pack, id: f.id }),
@@ -122,6 +123,7 @@ export function createPages(kit) {
     const go = k => {
       w.start(k, pet);
       act(pack, 'party');
+      kit.acted?.();
     };
     return h(
       'section',
@@ -155,7 +157,8 @@ export function createPages(kit) {
       pet = s.pet(pack.id),
       ok = free(s, pack),
       count = k => own.n[k] || 0;
-    const does = (name, fn, more = {}) => h('button', { key: name, type: 'button', disabled: !ok, onClick: fn, ...more }, name);
+    const does = (name, fn, more = {}) =>
+      h('button', { key: name, type: 'button', disabled: !ok, onClick: () => (fn(), kit.acted?.(pack.id)), ...more }, name);
     return h(
       React.Fragment,
       null,

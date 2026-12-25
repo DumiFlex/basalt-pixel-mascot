@@ -190,7 +190,7 @@ export function createSettings(kit) {
           pick('surprises', t('surprisesOften')),
           slide('things', t('things'), MAX_THINGS, t('thingsHelp')),
           pick('tidy', t('tidy'), minutesOr),
-          slide('helpers', t('helpers'), MAX_HELPERS),
+          !kit.alone && slide('helpers', t('helpers'), MAX_HELPERS),
           pick('sleep', t('sleep'), minutesOr),
           tick('bubbles', t('bubbles')),
           tick('eyes', t('eyes')),
@@ -210,7 +210,7 @@ export function createSettings(kit) {
           },
           h(Field, { label: t('sound'), help: t('soundHelp') }, h(Level, { off }), h('output', null, v.sound ? v.volume : 0)),
           pick('quiet', t('quiet')),
-          tick('quietTyping', t('quietTyping')),
+          !kit.alone && tick('quietTyping', t('quietTyping')),
           h(
             Field,
             { label: t('quietHours'), help: t('quietHoursHelp'), tall: true },
@@ -244,8 +244,8 @@ export function createSettings(kit) {
         ),
         h(
           Group,
-          { id: 'panel', title: t('sPanel'), sum: t(`panel_${v.panel}`) },
-          pick('panel', t('panel'), undefined, t('panelHelp')),
+          { id: 'panel', title: t('sPanel'), sum: !kit.alone && t(`panel_${v.panel}`) },
+          !kit.alone && pick('panel', t('panel'), undefined, t('panelHelp')),
           h(
             Field,
             { label: t('reset'), help: t('resetHelp') },
