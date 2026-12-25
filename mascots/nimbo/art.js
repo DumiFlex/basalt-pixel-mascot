@@ -320,13 +320,15 @@ const edge = (P, y) => { if (CLAY) return 20 * shape(P)[0]; const [g, h] = shape
 /* reaching out to a side, his arm comes from behind him: only what is past his body is seen */
 const beside = (P, i) => { const [x, y] = hand0(P, i), m = B(P, CX, y)[0]; return (i ? x - m : m - x) > edge(P, y) + 1; };
 const inFront = (P, i) => { const [x, y] = hand9(P, i), w = CLAY ? 17 : 21; if (CLAY && !P.free && (y < TOPY + 2 || Math.abs(x - B(P, CX, y)[0]) > 18.5 * shape(P)[0])) return 0; return P[i ? 'z2' : 'z1'] ?? (Math.abs(x - CX - (P.lean ? -(LOW - y) * Math.tan(P.lean * DEG) : 0)) < w && y > TOPY && y < LOW + 8); };
+/* in whole pixels, how far his top is from where it is when he stands still */
+const step = n => Math.round(n * SC) / SC, topRise = P => step(P.by + (LOW - TOPY) * (1 - shape(P)[1]));
 /* repaints his body: fn(x, y, tone) gets a spot on him in the drawing's own numbers and answers a colour, or nothing.
    tone is 0 in the shade, 1 flat, 2 in the light */
 const repaint = (d, s, P, SKIN, fn) => {
   const [a, b, c, e, tx, ty] = M, q = a * e - b * c, [w, h, t] = shape(P);
   /* Upright, his patterns move with him by whole pixels, the upper half with his top and the lower half with his feet. Stretched
      along with every breath, a line one pixel thin would come and go */
-  const firm = !turned(), step = n => Math.round(n * SC) / SC, up = step(P.by + (LOW - TOPY) * (1 - h)), low = step(P.by), waist = (TOPY + LOW) / 2;
+  const firm = !turned(), up = topRise(P), low = step(P.by), waist = (TOPY + LOW) / 2;
   for (let i = 0; i < s.length; i++) if (s[i]) { const n = SKIN.indexOf(d[i]); if (n < 0) continue; const X = UX(i % W - OX) - tx, Y = UY((i / W | 0) - OY) - ty, u = (e * X - c * Y) / q, v = (a * Y - b * X) / q, k = (LOW + P.by - v), y0 = LOW - k / h, y = firm ? v - (y0 < waist ? up : low) : y0, x = firm && Math.abs(w - 1) < .05 ? u + step(k * t) : CX + (u + k * t - CX) / w, r = fn(x, y, n); if (r) d[i] = Array.isArray(r) ? r[n] : r; }
 };
 /* a shopkeeper's blue blazer, white shirt and red tie; k: how far it is on, from the bottom up */

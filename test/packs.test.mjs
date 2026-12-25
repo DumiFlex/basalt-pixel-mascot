@@ -394,3 +394,19 @@ test("no line of mortar gets lost while Brick breathes in his chimney's bricks",
     now.forEach((y, i) => assert.ok(Math.abs(y - was[i]) < 2, `line ${i} of picture ${f}`));
   }
 });
+
+test('the icicles stay as far below the snow on his cap while Brick bobs', () => {
+  const p = packs.find(q => q.id === 'brick'),
+    gap = f => {
+      const px = p.draw('sway', f, { outfit: 'chimney', dir: 1 }),
+        count = (y, ...cols) => px.slice(y * p.W, (y + 1) * p.W).filter(c => cols.includes(c)).length;
+      let y = 0;
+      while (count(y, '#ffffff', '#cdd6ee') < 21) y++;
+      while (count(y, '#ffffff', '#cdd6ee') > 20) y++;
+      const under = y;
+      while (count(y, '#e3c3b4') < 10) y++;
+      return y - under;
+    },
+    was = gap(0);
+  for (let f = 1; f < 96; f++) assert.equal(gap(f), was, `picture ${f}`);
+});
