@@ -90,7 +90,7 @@ Our take on OpenCode: a small house on two legs, and somebody is home. What he n
 
 <p><img src="mascots/nook/gifs/blinds.gif" width="190" alt="Letting the blinds down and peeking through"> <img src="mascots/nook/gifs/baba.gif" width="190" alt="On chicken legs, like his relative in the woods"> <img src="mascots/nook/gifs/crew.gif" width="290" alt="With the small houses"></p>
 
-There are 138 animations, each also a GIF in [`mascots/nook/gifs/`](mascots/nook/gifs).
+There are 139 animations, each also a GIF in [`mascots/nook/gifs/`](mascots/nook/gifs).
 
 ## Your own
 

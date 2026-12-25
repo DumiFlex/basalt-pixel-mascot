@@ -90,7 +90,7 @@
 
 <p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="放下百叶窗，从缝里偷看"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="长着鸡脚，像他森林里的亲戚"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="和小房子们"></p>
 
-共有 138 个动画，每个在 [`mascots/nook/gifs/`](../../mascots/nook/gifs) 里也有 GIF。
+共有 139 个动画，每个在 [`mascots/nook/gifs/`](../../mascots/nook/gifs) 里也有 GIF。
 
 ## 你自己的
 

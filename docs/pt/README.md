@@ -90,7 +90,7 @@ A nossa versão do OpenCode: uma casinha com duas pernas, e tem alguém em casa.
 
 <p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="Baixa a persiana e espia por ela"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="Com pés de galinha, como o parente dele na floresta"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="Com as casinhas"></p>
 
-São 138 animações, cada uma também em GIF em [`mascots/nook/gifs/`](../../mascots/nook/gifs).
+São 139 animações, cada uma também em GIF em [`mascots/nook/gifs/`](../../mascots/nook/gifs).
 
 ## Os seus
 
