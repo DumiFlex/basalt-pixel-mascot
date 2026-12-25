@@ -412,7 +412,9 @@ module.exports = plugin.defineWindow(ctx => {
           });
       /* each has a place of its own, or everybody after a thing that comes or goes would be painted anew */
       const key = `who${n}`;
-      return to ? from(key, to[0], l) : ui.box({ key, ...AT_ONCE, w: 0, h: 0, pin: { left: 0, top: 0 } }, l);
+      return to
+        ? from(key, to[0], l)
+        : ui.box({ key: `${key} ${Math.round(far)}`, ...AT_ONCE, w: 0, h: 0, pin: { left: 0, top: 0 } }, l);
     }
     if (kind === 'b') return ui.box({ ...AT_ONCE, pin: { left: v[0], top: v[1] }, w: v[2], h: v[3], fill: v[4], opacity: v[5] });
     if (kind === 's')
@@ -465,12 +467,14 @@ module.exports = plugin.defineWindow(ctx => {
     }
     return null;
   };
-  /* What is placed from a share of the width of what it lies in */
+  /* What is placed from a share of the width of what it lies in. After a click the app lets everything glide to its new place,
+     but not a picture that is new inside of it, which would start from the old one. So another share is another thing, and
+     that is there at once. The same goes for all that moves along with a side panel */
   const from = (key, share, l) =>
     share > 0 && share < 1
-      ? ui.row({ key, ...AT_ONCE, h: 0, pin: { left: 0, right: 0, top: 0 } }, [
-          ui.box({ w: `${share * 100}%`, h: 0 }),
-          ui.box({ w: 0, h: 0 }, l),
+      ? ui.row({ key: `${key} ${share}`, ...AT_ONCE, h: 0, pin: { left: 0, right: 0, top: 0 } }, [
+          ui.box({ ...AT_ONCE, w: `${share * 100}%`, h: 0 }),
+          ui.box({ ...AT_ONCE, w: 0, h: 0 }, l),
         ])
       : ui.box({ key: `${key} ${share}`, ...AT_ONCE, w: 0, h: 0, pin: { top: 0, ...(share ? { right: 0 } : { left: 0 }) } }, l);
   /* What can be taken hold of. It stays where it was while it is held, so that the pointer keeps its bearings */
@@ -522,7 +526,7 @@ module.exports = plugin.defineWindow(ctx => {
     });
     if (!onto) return [...seen, ...grips(is, now)];
     return [
-      ...seen.map((q, i) => (Array.isArray(q) ? from(`loose${i}`, 0.5, q) : q)),
+      ...seen.map((q, i) => (Array.isArray(q) ? from(`loose${i} ${now.page}`, 0.5, q) : q)),
       from('grips', 0.5, grips(is, now, middle)),
     ];
   };
@@ -543,7 +547,7 @@ module.exports = plugin.defineWindow(ctx => {
         l.push(
           ui.box(
             {
-              key: 'aside',
+              key: `aside ${at.start + at.page}`,
               ...AT_ONCE,
               pin: { left: at.start + at.page, bottom: RIM },
               w: window.w - RIM - at.start - at.page,
