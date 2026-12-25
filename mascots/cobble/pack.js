@@ -39,7 +39,7 @@ PIXEL_MASCOTS.cobble = {
   gaze: { speed: 4.5, patience: 16, turns: false }, // how it looks at the pointer, see player/gaze.js
   peeks: 0, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
-    idle: ['idle', 'idle', 'sway', 'stars'], quiet: ['idle'], bedtime: ['stone'], peek: ['peek'], snowy: ['snowman', 'lights', 'carols'], moment: ['hatslip', 'relight', 'chip', 'yawn', 'firefly', 'twirl', 'sneeze', 'glow', 'cairn', 'pushups', 'solo', 'slam', 'fishing', 'marshmallow', 'bubble'],
+    idle: ['idle', 'idle', 'sway', 'stars'], quiet: ['idle'], bedtime: ['stone'], peek: ['peek'], over: ['over'], snowy: ['snowman', 'lights', 'carols'], moment: ['hatslip', 'relight', 'chip', 'yawn', 'firefly', 'twirl', 'sneeze', 'glow', 'cairn', 'pushups', 'solo', 'slam', 'fishing', 'marshmallow', 'bubble'],
     thinking: ['think', 'ponder', 'deep', 'guess'], writing: ['work', 'scribe', 'turbo', 'juggle', 'gauge'], tool: ['read', 'search', 'cast'], subagents: ['conduct'], calling: ['tapcall'], thanks: ['cheer'], compacting: ['quantize', 'charge', 'load'],
     waiting: ['wave', 'ask', 'knock', 'tap-foot'], done: ['fireworks', 'hattoss', 'dance'], failed: ['cold', 'dizzy', 'grumpy', 'overload'], asleep: ['sleep', 'campfire'], tale: ['tale'], waking: ['wake', 'stretch'], tap: ['hearts', 'bow'], tickle: ['giggle', 'pop'],
     hungry: ['rumble', 'crave', 'lowfire', 'plate', 'tempted'], full: ['stuffed', 'hearts', 'crystals'], kick: ['giggle'], growing: ['charge', 'glow'], hello: ['hello'], coin: ['coin'], meet: ['bow', 'hearts', 'wave', 'dance'], give: ['give'], take: ['take'], woozy: ['dizzy'], drag: ['drag'], shaken: ['shaken'], air: ['fall'], land: ['land'],

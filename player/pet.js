@@ -280,7 +280,7 @@ export class Pet {
     if (busy !== 'held') {
       await this.recover();
       if (r !== this.run) return;
-      if (dozing && !['tap', 'sleep', 'thrown'].includes(busy)) await this.act('waking', { rate: 1.5 });
+      if (dozing && !['tap', 'sleep', 'thrown', 'over'].includes(busy)) await this.act('waking', { rate: 1.5 });
     }
     try {
       await fn();
@@ -1171,6 +1171,7 @@ export class Pet {
     this.turned = now() + Math.random() * 450; // not all of them at the same instant
     if (was === 'idle') this.alert = this === this.world.pets[0];
     if (this.held || ((this.busy === 'moment' || this.busy === 'secret') && status !== 'waiting')) return;
+    if (this.busy === 'over' && status !== 'waiting') return; // quiet hours: only when a chat needs you it comes up
     if (status === 'idle') {
       if (this.busy === 'work')
         this.go(async () => {
@@ -1285,6 +1286,30 @@ export class Pet {
       await this.back();
     }, 'moment');
   }
+  /* ---- quiet hours ----
+     It goes down behind the edge it stands on and looks over it, each in its own way: the drawing for `over` does all of
+     that. Without one it stands there as it is, only lower (see put) */
+  get ducks() {
+    return (
+      this.world.mode() === 'peek' &&
+      !!this.pack.states.over &&
+      this.status !== 'waiting' &&
+      !this.roof &&
+      !this.held &&
+      !this.air &&
+      !this.gone &&
+      !this.side
+    );
+  }
+  duckDown() {
+    this.go(async () => {
+      await this.away();
+      this.loop(this.pick('over'));
+      await this.every(() => !this.ducks);
+      await this.away();
+      await this.back();
+    }, 'over');
+  }
   /* ---- by itself ---- */
   think(t) {
     const w = this.world,
@@ -1317,6 +1342,7 @@ export class Pet {
         return;
       }
     }
+    if (this.ducks && ['', 'work', 'sleep'].includes(this.busy)) return this.duckDown();
     if (!this.asleep && t - (this.ate ??= t) >= 60000) {
       this.ate = t;
       if (this.own.empty < HUNGRY) {
@@ -1849,7 +1875,7 @@ export class Pet {
       v = this.world.view(x, s ? s.y : this.y),
       wide = b.offsetWidth,
       high = b.offsetHeight,
-      body = this.high * (1 - this.sink),
+      body = this.high * (1 - Math.max(this.sink, this.busy === 'over' ? 0.5 : 0)),
       hang = !!s?.hang,
       top = s ? s.y : this.y,
       [lo, hi, over] = [v.x0 + 6, v.x1 - 6, v.y0 + 6],
@@ -2159,7 +2185,9 @@ export class Pet {
       feet = roof ? p.hang.feet : p.feet,
       flat = this.flat ?? 1,
       lane = this.lane || 0, // px in front of the others, on a race track
-      peek = w.mode() === 'peek' && this.status !== 'waiting' && !this.held && !this.air ? 0.55 : 0;
+      over = this.busy === 'over', // it is down there by itself, in the drawing
+      peek =
+        w.mode() === 'peek' && this.status !== 'waiting' && !this.held && !this.air && (roof || !p.states.over) ? 0.55 : 0;
     this.low = (this.low ?? peek) + (peek - (this.low ?? peek)) * Math.min(1, dt * 6);
     if (Math.abs(peek - this.low) < 0.01) this.low = peek;
     const sink = Math.max(ease(this.sink), this.low),
@@ -2184,13 +2212,15 @@ export class Pet {
       flat,
       lane,
       this.row,
+      over,
     ].join();
     if (key !== this.drawn) {
       this.drawn = key;
       const s = this.canvas.style,
         h = this.hit.style,
         bw = p.body.w * c,
-        bh = Math.max(0, this.high - off),
+        seen = over ? p.body.h * c * 0.5 : off, // how much of it is behind the edge
+        bh = Math.max(0, this.high - seen),
         top = roof ? this.y : this.y - bh;
       this.root.style.visibility = hide ? 'hidden' : '';
       this.root.style.zIndex = this.row || '';
@@ -2213,7 +2243,7 @@ export class Pet {
       h.width = Math.max(0, x1 - x0) + 'px';
       h.height = Math.max(14, bh) + 'px';
       h.transform = `translate(${crisp(x0)}px,${crisp(top)}px)`;
-      if (this.close) this.dots(off, lane);
+      if (this.close) this.dots(seen, lane);
     }
     if (this.bubble && this.silent) this.hush();
     else if (this.bubble) this.placeBubble();

@@ -305,7 +305,7 @@ export function cuesIn(pack, id, from, to, all = Infinity) {
   const a = pack.intro(id),
     len = pack.total(id) - a - pack.outro(id),
     out = [],
-    end = ends ? all - pack.outro(id) : Infinity;
+    end = all - pack.outro(id);
   for (let f = from; ends && f <= to; f++) {
     const name = f < a ? ends.first?.[f] : f >= end && ends.last?.[f - end];
     if (name) out.push(name);

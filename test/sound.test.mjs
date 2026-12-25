@@ -269,7 +269,7 @@ test('what you see is what you hear, and what you did comes through a crowd', ()
   const { s, heard, pet, end } = stage(),
     play = (id, anim, f, x) => s.frames(pet(id, { player: { id: anim, t0: 0 }, ...x }), f, f);
   s.touch();
-  play('gus', 'work', 12);
+  play('gus', 'work', 62);
   assert.equal(heard.length, 1, 'typing by himself');
   play('gus', 'idle', 13);
   assert.equal(heard.length, 1, 'just standing there');
