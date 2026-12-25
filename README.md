@@ -34,7 +34,7 @@ A living pixel art version of the mascot of [Basalt](https://github.com/jesdga95
 
 <p><img src="mascots/cobble/gifs/hello.gif" width="212" alt="Waving hello"> <img src="mascots/cobble/gifs/crew.gif" width="277" alt="Running the pebble crew"> <img src="mascots/cobble/gifs/slam.gif" width="290" alt="Shaking the ground"></p>
 
-There are 125 animations: waiting, getting peckish, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, 28 easter eggs (every mascot has that many) and more. Each one is also a GIF in [`mascots/cobble/gifs/`](mascots/cobble/gifs).
+There are 126 animations: waiting, getting peckish, loading a model, thinking, writing, using tools, running a crew of pebbles as subagents, done, failed, asleep, 28 easter eggs (every mascot has that many) and more. Each one is also a GIF in [`mascots/cobble/gifs/`](mascots/cobble/gifs).
 
 ## Rollo
 
@@ -42,7 +42,7 @@ A chameleon, and the mascot of the ComfyUI Wildcard Pipeline. He walks on whatev
 
 <p><img src="mascots/rollo/gifs/hello.gif" width="168" alt="Saying hello"> <img src="mascots/rollo/gifs/work-laptop.gif" width="210" alt="At a laptop"> <img src="mascots/rollo/gifs/hang-gum.gif" width="224" alt="Bubble gum, upside down"></p>
 
-There are 155 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
+There are 162 animations, each also a GIF in [`mascots/rollo/gifs/`](mascots/rollo/gifs).
 
 ## Bruno
 
@@ -50,7 +50,7 @@ A capybara, and the bird that lives on him. He does the lying down, the bird doe
 
 <p><img src="mascots/bruno/gifs/work.gif" width="266" alt="The bird types"> <img src="mascots/bruno/gifs/bath.gif" width="266" alt="A hot bath"> <img src="mascots/bruno/gifs/crew.gif" width="200" alt="Giving the little ones a lift"></p>
 
-There are 128 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bruno/gifs).
+There are 129 animations, each also a GIF in [`mascots/bruno/gifs/`](mascots/bruno/gifs).
 
 ## Gus
 
@@ -58,7 +58,7 @@ A goose. He knows what he did.
 
 <p><img src="mascots/gus/gifs/honk.gif" width="245" alt="Honking"> <img src="mascots/gus/gifs/window.gif" width="259" alt="Dragging in a window"> <img src="mascots/gus/gifs/crew.gif" width="270" alt="Marching with the goslings"></p>
 
-There are 131 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
+There are 133 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
 
 ## Moby
 
@@ -66,7 +66,7 @@ A small whale, based on the DeepSeek whale. Everything you lose is probably in h
 
 <p><img src="mascots/moby/gifs/spout.gif" width="205" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="286" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="289" alt="With his pod"></p>
 
-There are 129 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
+There are 130 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby/gifs).
 
 ## Brick
 
@@ -74,7 +74,7 @@ Our take on Claude: a small block of clay. He was here first, says Brick.
 
 <p><img src="mascots/brick/gifs/click.gif" width="196" alt="Snapping his pincers"> <img src="mascots/brick/gifs/oz.gif" width="340" alt="Four red shoes from Oz"> <img src="mascots/brick/gifs/crew.gif" width="244" alt="With the small blocks"></p>
 
-There are 133 animations, each also a GIF in [`mascots/brick/gifs/`](mascots/brick/gifs).
+There are 134 animations, each also a GIF in [`mascots/brick/gifs/`](mascots/brick/gifs).
 
 ## Nimbo
 
@@ -82,7 +82,7 @@ Our take on ChatGPT: a cloud with a face on a screen. He was here first, says Ni
 
 <p><img src="mascots/nimbo/gifs/drizzle.gif" width="200" alt="A light drizzle"> <img src="mascots/nimbo/gifs/thunder.gif" width="266" alt="One thunderclap"> <img src="mascots/nimbo/gifs/crew.gif" width="314" alt="With the small clouds"></p>
 
-There are 139 animations, each also a GIF in [`mascots/nimbo/gifs/`](mascots/nimbo/gifs).
+There are 140 animations, each also a GIF in [`mascots/nimbo/gifs/`](mascots/nimbo/gifs).
 
 ## Nook
 
@@ -90,7 +90,7 @@ Our take on OpenCode: a small house on two legs, and somebody is home. What he n
 
 <p><img src="mascots/nook/gifs/blinds.gif" width="190" alt="Letting the blinds down and peeking through"> <img src="mascots/nook/gifs/baba.gif" width="190" alt="On chicken legs, like his relative in the woods"> <img src="mascots/nook/gifs/crew.gif" width="290" alt="With the small houses"></p>
 
-There are 138 animations, each also a GIF in [`mascots/nook/gifs/`](mascots/nook/gifs).
+There are 139 animations, each also a GIF in [`mascots/nook/gifs/`](mascots/nook/gifs).
 
 ## Your own
 

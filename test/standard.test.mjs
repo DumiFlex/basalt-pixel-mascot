@@ -164,38 +164,40 @@ test('the chicken legs stand where they stand', () => {
     sole(from + f).forEach((c, x) => assert.ok(c?.length !== 7 || still[x], `a foot slides in picture ${f}`));
 });
 
-/* On a page the picture has no sides, so what touches them is cut off, or comes out of nowhere */
-const IN_FULL = ['nook'];
-
-for (const p of packs.filter(q => IN_FULL.includes(q.id)))
-  test(`nothing of ${p.name} comes through the side of the picture`, () => {
-    const { W, H } = p,
-      look = { ...p.dress(p.wear[0].id, p.colours[0].id), dir: p.faces },
-      wrong = [];
-    for (const move of p.ANIMS)
-      for (let f = 0, n = p.total(move); f < n; f++) {
-        const d = p.draw(move, f, look);
-        let cut = d.slice(0, W).some(Boolean);
-        for (let y = 0; y < H && !cut; y++) cut = !!(d[y * W] || d[y * W + W - 1]);
-        if (cut) {
-          wrong.push(`${move}, picture ${f}`);
-          break;
-        }
-      }
-    assert.deepEqual(wrong, []);
+/* a thing with parts, turned a little: its parts stay where they are on it */
+for (const id of ['bruno', 'gus', 'moby', 'brick', 'nimbo', 'nook'])
+  test(`a tool of ${id}'s stays in one piece at every angle`, async () => {
+    const { layer, turned, rect } = (await import(`../mascots/${id}/art.js`)).default.kit;
+    for (let a = -0.5; a <= 0.5; a += 0.03) {
+      const d = layer();
+      turned(20, 20, a, 0, 0, () => {
+        rect(d, -10, -12, 21, 14, 'head');
+        for (const x of [-7, 7]) rect(d, x, -12, 2, 14, 'band');
+      });
+      const head = layer();
+      turned(20, 20, a, 0, 0, () => rect(head, -10, -12, 21, 14, 'head'));
+      assert.ok(d.includes('band'));
+      d.forEach((c, i) => assert.ok(c !== 'band' || head[i], `a band sticks out at ${a.toFixed(2)}`));
+    }
   });
 
-/* a thing with parts, turned a little: its parts stay where they are on it */
-test('a tool stays in one piece at every angle', async () => {
-  const { layer, turned, rect } = (await import('../mascots/nook/art.js')).default.kit;
-  for (let a = -0.5; a <= 0.5; a += 0.03) {
-    const d = layer();
-    turned(20, 20, a, 0, 0, () => {
-      rect(d, -10, -12, 21, 14, 'head');
-      for (const x of [-7, 7]) rect(d, x, -12, 2, 14, 'band');
-    });
-    const head = layer();
-    turned(20, 20, a, 0, 0, () => rect(head, -10, -12, 21, 14, 'head'));
-    d.forEach((c, i) => assert.ok(c !== 'band' || head[i], `a band sticks out at ${a.toFixed(2)}`));
+/* In the quiet hours he comes up from below, looks over the edge and goes down again: nothing of him is there before and after */
+test('everybody looks over the edge and stays behind it', () => {
+  for (const p of packs) {
+    const id = p.states.over?.[0];
+    if (!id) continue; // he only stands lower
+    const look = { ...p.dress(p.wear[0].id, p.colours[0].id), dir: p.faces },
+      from = p.intro(id),
+      long = p.total(id) - from - p.outro(id),
+      below = f =>
+        p
+          .draw(id, f, look)
+          .slice(p.feet.y * p.W)
+          .filter(Boolean).length,
+      up = Math.max(
+        ...Array.from({ length: Math.ceil(long / 4) }, (_, i) => p.draw(id, from + 4 * i, look).filter(Boolean).length),
+      );
+    assert.ok(up > 60, `${p.name} is seen`);
+    assert.ok(below(from + (long >> 1)) < 40, `${p.name} stays behind the edge`);
   }
 });

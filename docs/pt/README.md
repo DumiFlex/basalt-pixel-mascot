@@ -34,7 +34,7 @@ Uma versão viva, em pixel art, do mascote do [Basalt](https://github.com/jesdga
 
 <p><img src="../../mascots/cobble/gifs/hello.gif" width="212" alt="Acenando"> <img src="../../mascots/cobble/gifs/crew.gif" width="277" alt="Comandando a turma de pedrinhas"> <img src="../../mascots/cobble/gifs/slam.gif" width="290" alt="Fazendo o chão tremer"></p>
 
-São 125 animações: esperar, ficar com fome, carregar um modelo, pensar, escrever, usar ferramentas, comandar uma turma de pedrinhas como subagentes, pronto, falhou, dormindo, 28 easter eggs (cada mascote tem esse tanto) e mais. Cada uma também é um GIF em [`mascots/cobble/gifs/`](../../mascots/cobble/gifs).
+São 126 animações: esperar, ficar com fome, carregar um modelo, pensar, escrever, usar ferramentas, comandar uma turma de pedrinhas como subagentes, pronto, falhou, dormindo, 28 easter eggs (cada mascote tem esse tanto) e mais. Cada uma também é um GIF em [`mascots/cobble/gifs/`](../../mascots/cobble/gifs).
 
 ## Rollo
 
@@ -42,7 +42,7 @@ Um camaleão, e o mascote do ComfyUI Wildcard Pipeline. Ele anda em tudo o que v
 
 <p><img src="../../mascots/rollo/gifs/hello.gif" width="168" alt="Dizendo oi"> <img src="../../mascots/rollo/gifs/work-laptop.gif" width="210" alt="No notebook"> <img src="../../mascots/rollo/gifs/hang-gum.gif" width="224" alt="Chiclete, de cabeça para baixo"></p>
 
-São 155 animações, cada uma também em GIF em [`mascots/rollo/gifs/`](../../mascots/rollo/gifs).
+São 162 animações, cada uma também em GIF em [`mascots/rollo/gifs/`](../../mascots/rollo/gifs).
 
 ## Bruno
 
@@ -50,7 +50,7 @@ Uma capivara, e o passarinho que mora nela. Ele cuida de ficar deitado, o passar
 
 <p><img src="../../mascots/bruno/gifs/work.gif" width="266" alt="O passarinho digita"> <img src="../../mascots/bruno/gifs/bath.gif" width="266" alt="Um banho quente"> <img src="../../mascots/bruno/gifs/crew.gif" width="200" alt="Dando carona aos pequenos"></p>
 
-São 128 animações, cada uma também em GIF em [`mascots/bruno/gifs/`](../../mascots/bruno/gifs).
+São 129 animações, cada uma também em GIF em [`mascots/bruno/gifs/`](../../mascots/bruno/gifs).
 
 ## Gus
 
@@ -58,7 +58,7 @@ Um ganso. Ele sabe o que fez.
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="Grasnando"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="Arrastando uma janela"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="Marchando com os filhotes"></p>
 
-São 131 animações, cada uma também em GIF em [`mascots/gus/gifs/`](../../mascots/gus/gifs).
+São 133 animações, cada uma também em GIF em [`mascots/gus/gifs/`](../../mascots/gus/gifs).
 
 ## Moby
 
@@ -66,7 +66,7 @@ Uma baleia pequena, baseada na baleia do DeepSeek. Tudo o que você perde provav
 
 <p><img src="../../mascots/moby/gifs/spout.gif" width="205" alt="Soltando um jato d'água"> <img src="../../mascots/moby/gifs/sonar.gif" width="286" alt="Procurando algo com o sonar"> <img src="../../mascots/moby/gifs/crew.gif" width="289" alt="Com o seu grupo"></p>
 
-São 129 animações, cada uma também em GIF em [`mascots/moby/gifs/`](../../mascots/moby/gifs).
+São 130 animações, cada uma também em GIF em [`mascots/moby/gifs/`](../../mascots/moby/gifs).
 
 ## Brick
 
@@ -74,7 +74,7 @@ A nossa versão do Claude: um pequeno bloco de argila. Ele chegou primeiro, diz 
 
 <p><img src="../../mascots/brick/gifs/click.gif" width="196" alt="Estalando as pinças"> <img src="../../mascots/brick/gifs/oz.gif" width="340" alt="Quatro sapatos vermelhos de Oz"> <img src="../../mascots/brick/gifs/crew.gif" width="244" alt="Com os bloquinhos"></p>
 
-São 133 animações, cada uma também em GIF em [`mascots/brick/gifs/`](../../mascots/brick/gifs).
+São 134 animações, cada uma também em GIF em [`mascots/brick/gifs/`](../../mascots/brick/gifs).
 
 ## Nimbo
 
@@ -82,7 +82,7 @@ A nossa versão do ChatGPT: uma nuvem com um rosto em uma tela. Ele chegou prime
 
 <p><img src="../../mascots/nimbo/gifs/drizzle.gif" width="200" alt="Uma garoa leve"> <img src="../../mascots/nimbo/gifs/thunder.gif" width="266" alt="Um trovão"> <img src="../../mascots/nimbo/gifs/crew.gif" width="314" alt="Com as nuvenzinhas"></p>
 
-São 139 animações, cada uma também em GIF em [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs).
+São 140 animações, cada uma também em GIF em [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs).
 
 ## Nook
 
@@ -90,7 +90,7 @@ A nossa versão do OpenCode: uma casinha com duas pernas, e tem alguém em casa.
 
 <p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="Baixa a persiana e espia por ela"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="Com pés de galinha, como o parente dele na floresta"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="Com as casinhas"></p>
 
-São 138 animações, cada uma também em GIF em [`mascots/nook/gifs/`](../../mascots/nook/gifs).
+São 139 animações, cada uma também em GIF em [`mascots/nook/gifs/`](../../mascots/nook/gifs).
 
 ## Os seus
 

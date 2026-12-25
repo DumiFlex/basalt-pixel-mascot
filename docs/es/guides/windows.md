@@ -25,7 +25,7 @@ El instalador queda en `desktop\dist`, con el nombre `Pixel-Mascots-Setup-` y la
 
 ## Primeros pasos
 
-- Haz clic en una mascota para hacerle cosquillas, arrástrala adonde quieras, haz clic derecho para su panel. El icono junto al reloj también abre el panel.
+- Haz clic en una mascota para hacerle cosquillas, arrástrala adonde quieras, haz clic derecho para su panel. El icono junto al reloj también abre el panel. En su menú las mandas a todas fuera y las traes de vuelta.
 - **Settings › Places** dice de cada programa, en **Programs**, si pueden estar sobre sus ventanas. DeepSeek Harness queda fuera desde el principio, porque puede tener sus propias mascotas.
 - Allí están también las pantallas que pueden usar. **Settings › App** dice si arrancan con Windows.
 - Cuando algo llena la pantalla, un juego o una película, se van y vuelven después.

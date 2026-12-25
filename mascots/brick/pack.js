@@ -22,11 +22,11 @@ Object.assign(SOLO, {
 const hats = LOOKS.head.filter(c => !['rocket', 'hearts', 'nest', 'chocbunny', 'dropped', 'squirrel', 'candle'].includes(c));
 Object.assign(own, {
   about: 'Our take on Claude: a small block of clay, solid in every sense', basedOn: { what: 'Claude, and on Clawd, the mascot of Claude Code', owner: 'Anthropic' }, feet: { x: 36 + LEFT, y: GROUND + 1 + TOP }, body: { w: 34, h: 28, over: 8, reach: 24 }, turn: 'flip', faces: -1,
-  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && (36 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, undo: true, stands: id => ANIM[id]?.at && (36 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
   gaze: { speed: 5, patience: 14, turns: false }, // how it looks at the pointer, see player/gaze.js
   peeks: 0, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
-    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], moment: ['jump', 'click', 'bits', 'dent', 'tall', 'measure', 'groove', 'pebble', 'yawn', 'sneeze', 'ball', 'yoyo'],
+    idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], over: ['over'], moment: ['jump', 'click', 'bits', 'dent', 'tall', 'measure', 'groove', 'pebble', 'yawn', 'sneeze', 'ball', 'yoyo'],
     thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['hammer', 'drill', 'read'], subagents: ['hammer', 'measure', 'work'], calling: ['clang'], thanks: ['party'], compacting: ['press', 'load'],
     waiting: ['wave', 'clang', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'crack', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'poked'], tickle: ['ruffle', 'pinch'],
     hungry: ['hungry', 'tummy', 'beg', 'melt'], full: ['full'], kick: ['stomp'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'click', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],

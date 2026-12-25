@@ -34,7 +34,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 
 <p><img src="../../mascots/cobble/gifs/hello.gif" width="212" alt="手を振ってあいさつ"> <img src="../../mascots/cobble/gifs/crew.gif" width="277" alt="小石の仲間を指揮"> <img src="../../mascots/cobble/gifs/slam.gif" width="290" alt="地面を揺らす"></p>
 
-アニメーションは125種類あります。待つ、おなかがすく、モデルを読み込む、考える、書く、ツールを使う、小石の仲間をサブエージェントとして動かす、完了、失敗、眠る、28個のイースターエッグ（どのマスコットにも同じ数）など。どれも [`mascots/cobble/gifs/`](../../mascots/cobble/gifs) に GIF があります。
+アニメーションは126種類あります。待つ、おなかがすく、モデルを読み込む、考える、書く、ツールを使う、小石の仲間をサブエージェントとして動かす、完了、失敗、眠る、28個のイースターエッグ（どのマスコットにも同じ数）など。どれも [`mascots/cobble/gifs/`](../../mascots/cobble/gifs) に GIF があります。
 
 ## Rollo
 
@@ -42,7 +42,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 
 <p><img src="../../mascots/rollo/gifs/hello.gif" width="168" alt="あいさつ"> <img src="../../mascots/rollo/gifs/work-laptop.gif" width="210" alt="ノートパソコンで作業"> <img src="../../mascots/rollo/gifs/hang-gum.gif" width="224" alt="逆さまで風船ガム"></p>
 
-アニメーションは 155 種類あり、どれも [`mascots/rollo/gifs/`](../../mascots/rollo/gifs) に GIF があります。
+アニメーションは 162 種類あり、どれも [`mascots/rollo/gifs/`](../../mascots/rollo/gifs) に GIF があります。
 
 ## Bruno
 
@@ -50,7 +50,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 
 <p><img src="../../mascots/bruno/gifs/work.gif" width="266" alt="鳥がタイピング"> <img src="../../mascots/bruno/gifs/bath.gif" width="266" alt="あたたかいお風呂"> <img src="../../mascots/bruno/gifs/crew.gif" width="200" alt="小さな仲間を乗せて"></p>
 
-アニメーションは 128 種類あり、どれも [`mascots/bruno/gifs/`](../../mascots/bruno/gifs) に GIF があります。
+アニメーションは 129 種類あり、どれも [`mascots/bruno/gifs/`](../../mascots/bruno/gifs) に GIF があります。
 
 ## Gus
 
@@ -58,7 +58,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="ガーと鳴く"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="ウィンドウを引っぱってくる"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="ひなたちと行進"></p>
 
-アニメーションは 131 種類あり、どれも [`mascots/gus/gifs/`](../../mascots/gus/gifs) に GIF があります。
+アニメーションは 133 種類あり、どれも [`mascots/gus/gifs/`](../../mascots/gus/gifs) に GIF があります。
 
 ## Moby
 
@@ -66,7 +66,7 @@ DeepSeek のクジラをもとにした小さなクジラです。なくした�
 
 <p><img src="../../mascots/moby/gifs/spout.gif" width="205" alt="潮を吹く"> <img src="../../mascots/moby/gifs/sonar.gif" width="286" alt="ソナーで探しもの"> <img src="../../mascots/moby/gifs/crew.gif" width="289" alt="群れといっしょに"></p>
 
-アニメーションは 129 種類あり、どれも [`mascots/moby/gifs/`](../../mascots/moby/gifs) に GIF があります。
+アニメーションは 130 種類あり、どれも [`mascots/moby/gifs/`](../../mascots/moby/gifs) に GIF があります。
 
 ## Brick
 
@@ -74,7 +74,7 @@ DeepSeek のクジラをもとにした小さなクジラです。なくした�
 
 <p><img src="../../mascots/brick/gifs/click.gif" width="196" alt="はさみをカチカチ"> <img src="../../mascots/brick/gifs/oz.gif" width="340" alt="オズの赤いくつを4つ"> <img src="../../mascots/brick/gifs/crew.gif" width="244" alt="小さなブロックたちと"></p>
 
-アニメーションは 133 種類あり、どれも [`mascots/brick/gifs/`](../../mascots/brick/gifs) に GIF があります。
+アニメーションは 134 種類あり、どれも [`mascots/brick/gifs/`](../../mascots/brick/gifs) に GIF があります。
 
 ## Nimbo
 
@@ -82,7 +82,7 @@ DeepSeek のクジラをもとにした小さなクジラです。なくした�
 
 <p><img src="../../mascots/nimbo/gifs/drizzle.gif" width="200" alt="しとしと小雨"> <img src="../../mascots/nimbo/gifs/thunder.gif" width="266" alt="雷がひとつ"> <img src="../../mascots/nimbo/gifs/crew.gif" width="314" alt="小さな雲たちと"></p>
 
-アニメーションは 139 種類あり、どれも [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs) に GIF があります。
+アニメーションは 140 種類あり、どれも [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs) に GIF があります。
 
 ## Nook
 
@@ -90,7 +90,7 @@ DeepSeek のクジラをもとにした小さなクジラです。なくした�
 
 <p><img src="../../mascots/nook/gifs/blinds.gif" width="190" alt="ブラインドを下ろしてのぞき見"> <img src="../../mascots/nook/gifs/baba.gif" width="190" alt="森の親戚のようにニワトリの足で"> <img src="../../mascots/nook/gifs/crew.gif" width="290" alt="小さな家たちと"></p>
 
-アニメーションは 138 種類あり、どれも [`mascots/nook/gifs/`](../../mascots/nook/gifs) に GIF があります。
+アニメーションは 139 種類あり、どれも [`mascots/nook/gifs/`](../../mascots/nook/gifs) に GIF があります。
 
 ## 自分のマスコット
 

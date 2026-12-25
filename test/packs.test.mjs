@@ -55,7 +55,7 @@ const drawn = (px, w, h) => {
   assert.ok(px.some(Boolean), 'empty picture');
 };
 /* the versions with helpers drawn in are for pictures: on a page the real little ones come */
-const PICTURES = ['call', 'crew', 'teach', 'thanks'];
+const PICTURES = ['call', 'crew', 'teach', 'thanks', ...['call', 'watch', 'teach', 'thanks'].map(k => `team-${k}`)];
 const read = f => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 const PLAYER = readdirSync('player')
   .filter(f => f.endsWith('.js') && !/icon|format|custom|open/.test(f))
