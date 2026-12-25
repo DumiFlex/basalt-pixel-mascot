@@ -231,6 +231,8 @@ async function begin() {
     setInterval(() => {
       const l = [...new Set(store.world.pets.map(p => desk.under(p)?.win).filter(Boolean))];
       if (was !== (was = l.join())) desktop.say('riding', l);
+      /* switched off, and the last one has left */
+      if (store.world.empty && !store.world.raf && !open) desktop.say('rest');
     }, 120);
   };
   desktop.on('desk', d => {
@@ -253,6 +255,7 @@ async function begin() {
   });
   desktop.on('panel', show);
   desktop.on('home', () => store.goHome());
+  desktop.on('out', on => store.set({ on }));
   window.pixelMascots = {
     store,
     desk,
