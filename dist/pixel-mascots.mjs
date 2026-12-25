@@ -10840,7 +10840,7 @@ return;let[hx,hy]=f<34?palm(P,0):[14,30],t=ramp(f,34,46),b=arc(ramp(f,46,51))*5+
 gone,y=f<34?lerp3(SILLY-3+12*(1-go(f,22,26)),hy-6,m):lerp3(hy-6,51,t*t)-10*arc(t)-b,fn2=(l,u=x)=>spin(l,u,y,f<34?1:Math.cos((f-34)*.7));f<27?inOpening(d,P,fn2):come2(d,x,fn2),f>46&&
 dust(d,f-46,2,5),f>50&&f<58&&twinkle(d,f-48,[[-6,42,0],[10,45,3]])}});let putIn=(d,f,P,item)=>{let g=ramp(f,76,84),fn2=l=>ITEMS[item](l,35,Math.round(lerp3(48,SILLY-1,go(f,70,76))+
 18*g));g<1&&(g>0?inOpening(d,P,fn2):fn2(d))};for(let n of["soup","noodles"]){let own3=A["eat-"+n].held;again("eat-"+n,{held:(d,f,P)=>f<70?own3(d,f,P):putIn(d,f,P,n)})}{let own3=A["\
-eat-pie"].held,whole1=ITEMS.pie;again("eat-pie",{held:(d,f,P)=>{if(f>=70)return putIn(d,f,P,"tin");if(f<28)return own3(d,f,P);let l=layer();ITEMS.pie=(a2,x,y)=>{ITEMS.tin(l,x,y),whole1(
+eat-pie"].held;again("eat-pie",{held:(d,f,P)=>{if(f>=70)return putIn(d,f,P,"tin");if(f<28)return own3(d,f,P);let l=layer(),whole1=ITEMS.pie;ITEMS.pie=(a2,x,y)=>{ITEMS.tin(l,x,y),whole1(
 a2,x,y);let t=layer();ITEMS.tin(t,x,y),t.forEach((c,i)=>{c&&a2[i]===c&&(a2[i]=null)})};try{let u=layer();own3(u,f,P),l.forEach((c,i)=>{c&&(d[i]=c)}),u.forEach((c,i)=>{c&&(d[i]=c)})}finally{
 ITEMS.pie=whole1}}})}again("grow",{fx:(d,f)=>{for(let i=0;i<8;i++){let k=f-6-i*3;k>0&&k<18&&star(d,36+30*Math.cos(i*2.4),52-k*2.2,k>5&&k<12?1:0)}}});let BELLOWS=(d,x,y,w,f)=>SQUEEZE(
 d,x-w,x+w,y,f),opened=u=>lerp3(1.5,16,u);{let at0={len:34,pose:f=>{let k=go(f,19,26),w=go(f,25,33),q={...H1(34-opened(w),49),...H22(38+opened(w),49)};return{in:18*go(f,0,5)*(1-go(f,

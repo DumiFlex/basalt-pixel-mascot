@@ -648,9 +648,9 @@ MIDDLE,x,ease(t)),v=lerp2(SILLY+16*(1-r),55,t*t)-12*arc(t),fn=l=>baby(l,u,v,f,{k
 let[hx,hy]=f<34?palm(P,0):[14,30],t=ramp(f,34,46),b=arc(ramp(f,46,51))*5+arc(ramp(f,51,54))*2,gone=ramp(f,57,70)**2,m=go(f,26,29),x=f<34?lerp2(MIDDLE,hx,m):lerp2(hx,2,t)-52*gone,y=f<
 34?lerp2(SILLY-3+12*(1-go(f,22,26)),hy-6,m):lerp2(hy-6,51,t*t)-10*arc(t)-b,fn=(l,u=x)=>spin(l,u,y,f<34?1:Math.cos((f-34)*.7));f<27?inOpening(d,P,fn):come(d,x,fn),f>46&&dust(d,f-46,
 2,5),f>50&&f<58&&twinkle(d,f-48,[[-6,42,0],[10,45,3]])}});let putIn=(d,f,P,item)=>{let g=ramp(f,76,84),fn=l=>ITEMS[item](l,35,Math.round(lerp2(48,SILLY-1,go(f,70,76))+18*g));g<1&&(g>
-0?inOpening(d,P,fn):fn(d))};for(let n of["soup","noodles"]){let own2=A["eat-"+n].held;again("eat-"+n,{held:(d,f,P)=>f<70?own2(d,f,P):putIn(d,f,P,n)})}{let own2=A["eat-pie"].held,whole1=ITEMS.
-pie;again("eat-pie",{held:(d,f,P)=>{if(f>=70)return putIn(d,f,P,"tin");if(f<28)return own2(d,f,P);let l=layer();ITEMS.pie=(a,x,y)=>{ITEMS.tin(l,x,y),whole1(a,x,y);let t=layer();ITEMS.
-tin(t,x,y),t.forEach((c,i)=>{c&&a[i]===c&&(a[i]=null)})};try{let u=layer();own2(u,f,P),l.forEach((c,i)=>{c&&(d[i]=c)}),u.forEach((c,i)=>{c&&(d[i]=c)})}finally{ITEMS.pie=whole1}}})}
+0?inOpening(d,P,fn):fn(d))};for(let n of["soup","noodles"]){let own2=A["eat-"+n].held;again("eat-"+n,{held:(d,f,P)=>f<70?own2(d,f,P):putIn(d,f,P,n)})}{let own2=A["eat-pie"].held;again(
+"eat-pie",{held:(d,f,P)=>{if(f>=70)return putIn(d,f,P,"tin");if(f<28)return own2(d,f,P);let l=layer(),whole1=ITEMS.pie;ITEMS.pie=(a,x,y)=>{ITEMS.tin(l,x,y),whole1(a,x,y);let t=layer();
+ITEMS.tin(t,x,y),t.forEach((c,i)=>{c&&a[i]===c&&(a[i]=null)})};try{let u=layer();own2(u,f,P),l.forEach((c,i)=>{c&&(d[i]=c)}),u.forEach((c,i)=>{c&&(d[i]=c)})}finally{ITEMS.pie=whole1}}})}
 again("grow",{fx:(d,f)=>{for(let i=0;i<8;i++){let k=f-6-i*3;k>0&&k<18&&star(d,36+30*Math.cos(i*2.4),52-k*2.2,k>5&&k<12?1:0)}}});let BELLOWS=(d,x,y,w,f)=>SQUEEZE(d,x-w,x+w,y,f),opened=u=>lerp2(
 1.5,16,u);{let at0={len:34,pose:f=>{let k=go(f,19,26),w=go(f,25,33),q={...H1(34-opened(w),49),...H2(38+opened(w),49)};return{in:18*go(f,0,5)*(1-go(f,12,18)),...mul(q,k),reach:f>11?
 1:0,eye:"open",ly:k>0?1:0}},held:(d,f,P)=>{if(f<12)return;let k=go(f,19,25),w=go(f,25,33),y=lerp2(SILLY-9+20*(1-go(f,12,18)),49,k),fn=l=>BELLOWS(l,36,y,opened(w),-1);f<19?inOpening(
