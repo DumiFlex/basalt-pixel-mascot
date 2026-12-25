@@ -9998,7 +9998,7 @@ p),p.badge=(a2,got)=>badge(id2,a2,got),p});var style_default2=`/* DSH's own colo
 }
 .pxm-ui .pxm-tabs button {
   min-height: 40px;
-  padding: 5px 10px 3px 11px;
+  padding: 5px 10px 2px 11px;
   border-bottom: 4px solid transparent;
   border-radius: 0;
   background: none;

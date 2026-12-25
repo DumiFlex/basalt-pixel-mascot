@@ -10,7 +10,7 @@ The same mascots, living on your desktop instead of in a page. They walk along t
 - **Leave a screen** that shows something in full screen, a game or a film, and come back afterwards.
 - **Dance** while music plays, get hungry with a low battery, go to bed early at night, and welcome you back.
 
-Clicks go through to your windows, except on a mascot itself. Click one to tickle it, drag it anywhere, right-click it for its panel. The icon by the clock opens the panel too.
+Clicks go through to your windows, except on a mascot itself. Click one to tickle it, drag it anywhere, right-click it for its panel. The icon by the clock opens the panel too. When you ask a mascot for something and it stands behind the panel, the panel closes, so you can see it.
 
 **Settings › Programs** says for every program whether they may stand on its edges or stay off it. DeepSeek Harness is left alone from the start, because it can have mascots of its own. When you use it in a browser, the browser is the program.
 
