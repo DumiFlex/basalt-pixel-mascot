@@ -12,6 +12,7 @@
 - You can switch all of them off without removing the plugin: **Show mascots**, the first setting. Nobody is drawn or heard then and nothing runs, also after a restart, and levels and finds stay. The switch is on the **Plugins** page too, under Pixel mascots, so you find it again. Sending the last one out does the same.
 - "Clicks go through them" is a button at the top of the panel now, beside the moon.
 - You hear them from the side they are on. If you don't like that, switch to the same sound in both ears: Settings, Sound. The volume is there too, and under the loudspeaker at the top of the panel.
+- Fixed: music stops when the instrument or the hat is put away. In two of Rollo's secrets it began once more at that moment. And whoever you pull out of the band is not heard in it anymore.
 - When somebody heavy lands, everybody near it wobbles, hops or flies, wherever they stand. That needs no setting anymore. The one that is left only decides whether the window shakes too.
 - They are heard when they arrive, wherever sound is allowed from the start. Most browsers only allow it after your first click on the page.
 - Rest the pointer on something that lies around and it says what it is: its name, who brought it and what a click does. The same goes for snacks, coins and the ball.

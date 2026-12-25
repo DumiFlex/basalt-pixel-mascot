@@ -439,12 +439,15 @@ export class Sounds {
   /* Nothing rings on without what made it. When a mascot goes on to something else, what still sounds from before dies
      away, unless it is as good as over; and so does whatever is long while things are being put away */
   settle(pet) {
-    const { id, f } = pet.player,
-      { pack } = pet,
-      a = pack.anims[id],
-      packing = a?.once && f >= pack.total(id) - pack.outro(id);
-    for (const v of this.voices) if (v.pet === pet) this.leave(v, v.id !== id ? 0.35 : packing ? 0.8 : Infinity);
-    if (packing && this.tune?.pet === pet && this.tune.id === id) this.leave(this.tune, 0.8);
+    const { id } = pet.player,
+      packing = this.packing(pet);
+    for (const v of this.voices) if (v.pet === pet) this.leave(v, v.id !== id ? 0.35 : packing && !v.packing ? 0.8 : Infinity);
+    if (packing && this.tune?.pet === pet && this.tune.id === id) this.leave(this.tune, 0.2);
+  }
+  /* is it putting away what it had in its hands? */
+  packing({ pack, player: { id, f, on, length = pack.total(id) } }) {
+    const out = on ? 0 : pack.outro(id);
+    return out > 0 && f + 1 >= length - out;
   }
   /* Its tune goes on for as long as the picture does, however far it has to go. When it was over or cut off at a moment
      it couldn't start anew, you were typing or somebody else had the stage, it does so as soon as it can */
@@ -712,7 +715,8 @@ export class Sounds {
   /* does what it does go round for another second at least? */
   lasts(pet) {
     const p = pet.player;
-    return !pet.gone && !pet.pack.anims[p.id].once && (p.length - p.f) / (pet.pack.fps(p.id) * p.rate) >= 1;
+    const left = p.length - (p.on ? 0 : pet.pack.outro(p.id)) - p.f; // nobody plays on what is being put away
+    return !pet.gone && !pet.pack.anims[p.id].once && left / (pet.pack.fps(p.id) * p.rate) >= 1;
   }
   /* A tune is over and what it belongs to goes round once more: then so does the tune. Not when the page stands still */
   goes({ pet, id, seen }) {
@@ -736,7 +740,7 @@ export class Sounds {
     const from = c.createBufferSource(),
       gain = c.createGain(),
       pan = c.createStereoPanner?.(),
-      voice = { from, gain, c };
+      voice = { from, gain, c, packing: !!pet && this.packing(pet) };
     from.buffer = x;
     from.playbackRate.value = pitch * (tune ? 1 : 0.96 + Math.random() * 0.08); // never twice exactly the same
     gain.gain.value = (loud * gainOf(this.world.settings.volume)) / (1 + this.voices.length * 0.3);
