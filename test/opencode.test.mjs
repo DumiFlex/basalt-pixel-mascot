@@ -10,6 +10,7 @@ import { filled, held, stamp } from '../opencode/src/cut.js';
 import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from '../opencode/src/ground.js';
 import { feedAll } from '../opencode/src/menu.js';
 import { png } from '../opencode/src/png.js';
+import { reuse, thrift } from '../opencode/src/reuse.js';
 import { createGlide } from '../opencode/src/glide.js';
 import { createSidebar } from '../opencode/src/sidebar.js';
 import { createSlide, ride } from '../opencode/src/slide.js';
@@ -754,4 +755,54 @@ test('a shut sidebar is no sidebar, though the app draws what is in it', () => {
   assert.equal(at(look, 1920, 1000, { like: 'b' }), 300, 'another session has another chat');
   assert.equal(at(look, 700, 100), 0, 'no room for one');
   assert.equal(at(createSidebar(), 1200, 480), 240, 'nobody can tell in a narrow window');
+});
+
+test('a drawing is used again wherever they stand, unless it asks how much room there is', () => {
+  let drawn = 0;
+  const pack = reuse({
+      id: 'one',
+      anims: { walk: {}, speak: {} },
+      moves: { walk: { id: 'walk' } },
+      intro: () => 0,
+      outro: () => 0,
+      total: (id, n = 1) => 12 * n,
+      draw: (id, f, { room }) => [++drawn, id, f, id === 'speak' ? room[0] : 0],
+    }),
+    at = (id, f, left) => pack.draw(id, f, { cycles: 1e6, room: [left, 100, 50] });
+  thrift.turn(1);
+  const first = at('walk', 3, 10);
+  assert.equal(at('walk', 3, 11), first, 'a step further');
+  assert.equal(at('walk', 15, 12), first, 'the next round of a walk');
+  assert.equal(drawn, 1);
+  assert.equal(at('speak', 3, 10)[3], 10);
+  assert.equal(at('speak', 3, 40)[3], 40, 'this one depends on the room');
+  assert.equal(at('speak', 3, 10)[3], 10);
+  assert.equal(drawn, 3);
+});
+test('the last in line has new pictures too, and whoever walks has one for every step', () => {
+  const slow = id =>
+      reuse({
+        id,
+        anims: { idle: {}, walk: {} },
+        moves: { walk: { id: 'walk' } },
+        intro: () => 0,
+        outro: () => 0,
+        total: (_, n = 1) => 1000 * n,
+        draw(_, f) {
+          for (const t = performance.now() + 5; performance.now() < t;);
+          return [f];
+        },
+      }),
+    all = ['a', 'b', 'c', 'd', 'e'].map(slow),
+    seen = { last: new Set(), walk: new Set() };
+  for (let f = 0; f < 30; f++) {
+    thrift.turn(all.length);
+    all.forEach((p, i) => {
+      const px = p.draw(i === 3 ? 'walk' : 'idle', f, { cycles: 1e6 });
+      if (i === 3) seen.walk.add(px[0]);
+      if (i === 4) seen.last.add(px[0]);
+    });
+  }
+  assert.equal(seen.walk.size, 30);
+  assert.ok(seen.last.size > 5, `${seen.last.size} pictures of 30`);
 });

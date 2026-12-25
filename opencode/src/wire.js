@@ -209,7 +209,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
 
   /* ---- the mascots ---- */
   const stage = createStage({
-    packs,
+    packs: all, // it has a drawer round each itself
     key: 'opencode-pixel-mascots',
     kept,
     letters: { w: 7, h: 17, most: 30 },

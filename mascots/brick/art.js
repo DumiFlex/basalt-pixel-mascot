@@ -900,8 +900,14 @@ add('rave', EGG, 'The crabs are gone', { len: 144, once: 1, keep: 1, pose: f => 
 
 /* one or two empty pixels shut in between drawn ones are gaps between two parts, not something to look through */
 const seal = d => {
-  const gap = i => !d[i], shut = (i, but) => [1, -1, W, -W].every(k => i + k === but || !gap(i + k));
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!gap(i)) continue; if (shut(i)) d[i] = INK; else for (const k of [1, W]) if (gap(i + k) && i + k + W < d.length && shut(i, i + k) && shut(i + k, i)) { d[i] = d[i + k] = INK; break; } } return d;
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x; if (d[i] || !d[i - 1] || !d[i - W]) continue;
+    const right = d[i + 1], below = d[i + W];
+    if (right && below) d[i] = INK;
+    else if (below && d[i + 2] && d[i + 1 + W] && d[i + 1 - W]) d[i] = d[i + 1] = INK;
+    else if (right && d[i + W + 1] && d[i + W - 1] && d[i + 2 * W]) d[i] = d[i + W] = INK;
+  }
+  return d;
 };
 
 /* what he holds is either as big as he makes it, or a small thing that looks the same with every mascot. Both sit still in his hand */
