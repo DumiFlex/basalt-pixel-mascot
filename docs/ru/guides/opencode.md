@@ -6,11 +6,11 @@
 
 В приложении для компьютера:
 
-<img src="../../guides/images/opencode-desktop.gif" width="800" alt="Приложение OpenCode: все семеро ходят по полю сообщения, а некоторые спускаются и стоят рядом">
+<img src="../../guides/images/opencode-desktop.gif" width="800" alt="Приложение OpenCode: пока готовится ответ, Nook развешивает листки на верёвке, а в конце машет клетчатым флагом. Рядом стоят Bruno и Gus">
 
 В терминале:
 
-<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode в терминале: Bruno, Gus, Rollo и Cobble на поле сообщения. Gus слетает вниз и возвращается, Rollo спрыгивает">
+<img src="../../guides/images/opencode-terminal.gif" width="800" alt="OpenCode в терминале: когда ответ готов, Nook разрезает ленту и запускает фейерверк, рядом Rollo">
 
 Нужны OpenCode 2.6 или новее и Git. Плагин новый, и его **ещё нет в npm**, поэтому пока он добавляется из копии этого репозитория.
 

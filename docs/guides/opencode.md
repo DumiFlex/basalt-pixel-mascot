@@ -6,11 +6,11 @@ They live on the message box of [OpenCode](https://opencode.ai), in the desktop 
 
 In the desktop app:
 
-<img src="images/opencode-desktop.gif" width="800" alt="OpenCode's desktop app: all seven walk on the message box, and some go down and stand beside it">
+<img src="images/opencode-desktop.gif" width="800" alt="OpenCode's desktop app: Nook hangs papers on a line while a question is answered and waves a chequered flag when it is done. Bruno and Gus stand beside him">
 
 In the terminal:
 
-<img src="images/opencode-terminal.gif" width="800" alt="OpenCode in the terminal: Bruno, Gus, Rollo and Cobble on the message box. Gus flies down and comes back, Rollo jumps off">
+<img src="images/opencode-terminal.gif" width="800" alt="OpenCode in the terminal: Nook cuts a ribbon and sets off fireworks when the answer is done, Rollo beside him">
 
 You need OpenCode 2.6 or newer, and Git. The plugin is new and **not on npm yet**, so for now you add it from a copy of this repository.
 
