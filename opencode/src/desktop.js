@@ -2,11 +2,11 @@
    live in the server's part of this plugin (server.js); here the pointer goes over, and what is to be seen comes back.
 
    While there is a message box they live on it, in the slot right above it, so they move along with it. In a session they
-   also have the room beside it, down to the bottom of the window, and the title above. Everywhere else they walk along the
+   also have the room beside it, down to the bottom of the window, also in the side panel, and the title above. Everywhere else they walk along the
    bottom of the window. */
 import { createSignals } from './signals.js';
 import { createGlide } from './glide.js';
-import { createShelf } from './shelf.js';
+import { AT_ONCE, createShelf, nameOf } from './shelf.js';
 import { createSlots } from './slots.js';
 import { createPanel } from './panel.js';
 
@@ -14,10 +14,12 @@ const plugin = require('@opencode/plugin'),
   ui = require('@opencode/ui');
 const ID = 'pixel-mascots',
   HEAD = 92, // how high the title bar and the title of a session are
-  RIM = 8, // around the page of a session
+  RIM = 8, // around the page of a session, and between it and the side panel
+  SOLE = 3, // so far over the bottom of the page they stand, for the strip over the message box ends that far over it
   EDGE = 12, // the app keeps this much free around the message box
   ROWS = [90, 21, 240], // how high the message box is with one line in it, each further line, and at most
   LETTER = 7.4, // how wide a letter is in it, about
+  NEAR = 40, // so far a thing may still be from where it is said to be: on the way, or a word as wide as it is
   LEAST = 70, // a place beside the message box narrower than this is none
   DPR = 2, // so many pixels for each point, so pictures are sharp on every screen
   SIDE = 248, // how wide the sidebar is, which nobody says either
@@ -50,7 +52,7 @@ module.exports = plugin.defineWindow(ctx => {
     focused = true,
     things = [],
     hits = [],
-    box = { w: 0, h: 300, low: 0 }, // where they are: low is how far down under the top of the message box
+    box = { w: 0, h: 300, low: 0, page: 0 }, // where they are: low is how far down under the top of the message box, page how far the page goes
     window = { w: 1200, h: 800 },
     drawnAt = 0, // when there was something new to draw
     shown = true, // not while the window is put away, or covered where the system says so
@@ -167,27 +169,32 @@ module.exports = plugin.defineWindow(ctx => {
   const size = () => {
     /* always as high over what they stand on, or they would fall down with a yelp whenever another page opens */
     const h = Math.max(120, window.h - HEAD - ROWS[0] - EDGE - RIM),
-      side = Layout.RegionOpen() ? Layout.SideWidth() : 0,
+      side = Layout.RegionOpen() ? Layout.SideWidth() + RIM : 0,
       room = window.w - aside();
-    if (!onBox()) return { w: room, h, low: 0 };
+    if (!onBox()) return { w: room, h, low: 0, page: room };
     /* never wider than there is room beside the sidebar, for the pointer may have found it in a larger window */
     const w = Math.max(240, Math.min(wide[draft] || (draft ? 880 : 724), room - side - 2 * EDGE)),
       main = Math.max(w, room - side - RIM),
       /* before the first message the box is in the middle of the page, and what is too much down there the page cuts off */
       low = draft ? Math.round(window.h * 0.6) : deep(w) + EDGE,
       left = (main - w) / 2,
+      /* the side panel stands on the same ground as the page, so they walk on into it. Before the first message nobody knows
+         how high over that ground the message box is */
+      all = draft ? main : Math.max(main, room - RIM),
       sides = [
         [0, left, h + low],
-        [left + w, main, h + low],
+        [left + w, all, h + low],
       ],
-      roomy = !draft && left >= LEAST;
+      roomy = q => !draft && q[1] - q[0] >= LEAST;
     return {
-      w: main,
+      w: all,
       h: h + low,
       low,
+      page: main,
       land: {
         box: [left, left + w, h],
-        [roomy ? 'beside' : 'gaps']: left ? sides : [],
+        beside: sides.filter(roomy),
+        gaps: sides.filter(q => !roomy(q)),
         ...(draft ? {} : { top: [0, main, Math.max(0, low - EDGE - ROWS[0])] }),
       },
     };
@@ -215,7 +222,7 @@ module.exports = plugin.defineWindow(ctx => {
   /* Whoever is carried goes along with the pointer at once, and doesn't wait until the server has heard of it */
   const along = i => (carry && i >= carry.from && i < carry.to ? [hand[0] - carry.at[0], hand[1] - carry.at[1]] : null);
   const beat = async () => {
-    const { low, land, ...to } = size(),
+    const { low, land, page, ...to } = size(),
       state = signals.read(),
       s = JSON.stringify(state),
       wants = panel.wants();
@@ -275,8 +282,8 @@ module.exports = plugin.defineWindow(ctx => {
     glide.news(things.flatMap((q, i) => (q[0] === 'p' && !(i >= x.carry?.[0] && i < x.carry[1]) ? [[q[1], q[3], q[4]]] : [])));
     carry = x.carry ? { from: x.carry[0], to: x.carry[1], at } : null;
     if (x.hits) hits = x.hits;
-    const moved = box.w !== to.w || box.h !== to.h || box.low !== low;
-    box = { ...to, low };
+    const moved = box.w !== to.w || box.h !== to.h || box.low !== low || box.page !== page;
+    box = { ...to, low, page };
     panel.hear(x);
     if (
       x.things ||
@@ -336,11 +343,13 @@ module.exports = plugin.defineWindow(ctx => {
     if (kind === 'p') {
       const [n, id, ...place] = v,
         l = shelf.show(n, id, place, !!by).map(([image, [left, top, w, h, opacity, cut], seen]) => {
-          const look = { image, w, h, fit: 'fill', opacity: opacity * seen };
+          const look = { image, w, h, fit: 'fill', opacity: opacity * seen, ...AT_ONCE },
+            key = nameOf(image, seen);
           return cut
             ? ui.box(
                 {
-                  key: `${image}`,
+                  key,
+                  ...AT_ONCE,
                   pin: { left: left + cut[0], top: top + cut[1] },
                   w: cut[2] - cut[0],
                   h: cut[3] - cut[1],
@@ -348,15 +357,16 @@ module.exports = plugin.defineWindow(ctx => {
                 },
                 [ui.image({ ...look, pin: { left: -cut[0], top: -cut[1] } })],
               )
-            : ui.image({ ...look, key: `${image}`, pin: { left, top } });
+            : ui.image({ ...look, key, pin: { left, top } });
         });
       /* each has a place of its own, or everybody after a thing that comes or goes would be painted anew */
-      return ui.box({ key: `who${n}`, w: 0, h: 0, pin: { left: 0, top: 0 } }, l);
+      return ui.box({ key: `who${n}`, ...AT_ONCE, w: 0, h: 0, pin: { left: 0, top: 0 } }, l);
     }
-    if (kind === 'b') return ui.box({ pin: { left: v[0], top: v[1] }, w: v[2], h: v[3], fill: v[4], opacity: v[5] });
+    if (kind === 'b') return ui.box({ ...AT_ONCE, pin: { left: v[0], top: v[1] }, w: v[2], h: v[3], fill: v[4], opacity: v[5] });
     if (kind === 's')
       return ui.box(
         {
+          ...AT_ONCE,
           pin: { left: v[0], top: v[1] - 3 },
           w: v[2],
           h: v[3] + 6,
@@ -376,6 +386,7 @@ module.exports = plugin.defineWindow(ctx => {
       );
     if (kind === 'w')
       return ui.text(v[2], {
+        ...AT_ONCE,
         pin: { left: v[0], top: v[1] },
         size: 13,
         weight: 'semibold',
@@ -395,7 +406,7 @@ module.exports = plugin.defineWindow(ctx => {
             h: 2,
             fill: '#2a2145',
           });
-      return ui.box({ w: 0, h: 0, pin: { left: 0, top: 0 } }, [
+      return ui.box({ ...AT_ONCE, w: 0, h: 0, pin: { left: 0, top: 0 } }, [
         ui.box({ key: 'round', pin: { left: at[0], top: at[1] }, w: n, h: n, fill: '#fffaf0', border: '#2a2145', radius: n / 2 }),
         ...[0, 1, 2].map(dot),
       ]);
@@ -403,11 +414,12 @@ module.exports = plugin.defineWindow(ctx => {
     return null;
   };
   /* What can be taken hold of. It stays where it was while it is held, so that the pointer keeps its bearings */
-  const grips = () => {
+  const grips = is => {
     const l = held && !hits.some(q => q[0] === held[0]) ? [...hits, held] : hits;
-    return l.map(q => {
+    return l.flatMap(q => {
       const r = held?.[0] === q[0] ? held : q,
         [n, x, y, w, h] = r;
+      if (!is(x, x + w)) return [];
       const to = type => e => {
         if (type === 'down') held = r;
         if (held) hand = [x + e.x, y + e.y];
@@ -426,7 +438,21 @@ module.exports = plugin.defineWindow(ctx => {
       ]);
     });
   };
-  const all = () => [...things.map(put).filter(Boolean), ...grips()];
+  /* What is to be seen from there to there. The page cuts off what goes past its end, so what is in the side panel is drawn
+     a second time, over the window */
+  const all = (from = -Infinity, to = Infinity) => {
+    const is = (a, b) => b > from && a < to;
+    return [
+      ...things
+        .map((q, i) => {
+          const [x, , w = 0] = q.slice(q[0] === 'p' ? 3 : 1),
+            by = along(i)?.[0] || 0;
+          return is(x + by - NEAR, x + by + (w > 0 ? w : 0) + NEAR) && put(q, i);
+        })
+        .filter(Boolean),
+      ...grips(is),
+    ];
+  };
 
   ctx.AddSlot({
     id: 'over',
@@ -439,6 +465,13 @@ module.exports = plugin.defineWindow(ctx => {
       const l = [];
       if (!onBox() && !box.low && box.w === window.w - aside())
         l.push(ui.box({ key: 'stage', pin: { left: aside(), bottom: 0 }, w: box.w, h: box.h, clip: true }, all()));
+      if (onBox() && box.w > box.page)
+        l.push(
+          ui.box(
+            { key: 'aside', pin: { left: aside() + box.page, bottom: RIM }, w: box.w - box.page, h: box.h + SOLE, clip: true },
+            [ui.box({ pin: { left: -box.page, top: 0 }, w: box.w, h: box.h }, all(box.page))],
+          ),
+        );
       if (panel.open) l.push(panel.render({ dark, window }));
       return l.length ? ui.box({ w: 'full', h: 'full' }, l) : null;
     },
@@ -465,7 +498,7 @@ module.exports = plugin.defineWindow(ctx => {
         ui.box(
           { w: 0, h: 0 },
           onBox() && (box.low || box.w < window.w - aside())
-            ? [ui.box({ pin: { left: -box.w / 2, bottom: -gap - box.low }, w: box.w, h: box.h }, all())]
+            ? [ui.box({ pin: { left: -box.page / 2, bottom: -gap - box.low }, w: box.w, h: box.h }, all(-Infinity, box.page))]
             : [],
         ),
       ]);

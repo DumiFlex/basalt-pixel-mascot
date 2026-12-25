@@ -7,6 +7,7 @@
      button({ dark })                 what opens that menu
      actor(), wants(), hear(answer)   what goes over to the server with a beat, and what came back (wire.js) */
 import { say as t } from '../../plugin/src/words.js';
+import { AT_ONCE, nameOf } from './shelf.js';
 
 const PAD = 16,
   STAGE = 184, // how high the stage is, in px
@@ -128,7 +129,16 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
     return ui.box(
       { w, h, shrink: false },
       l.map(([image, [a, b], opacity]) =>
-        ui.image({ key: `${image}`, image, w: a, h: b, fit: 'fill', opacity, pin: { left: (w - a) / 2, top: (h - b) * sit } }),
+        ui.image({
+          key: nameOf(image, opacity),
+          ...AT_ONCE,
+          image,
+          w: a,
+          h: b,
+          fit: 'fill',
+          opacity,
+          pin: { left: (w - a) / 2, top: (h - b) * sit },
+        }),
       ),
     );
   };
@@ -150,11 +160,18 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
     if (!shelf.has(n)) missing.add(n);
     return ui.box(
       { w, h, shrink: false, label: text },
-      shelf
-        .show(where, n, [w, h])
-        .map(([image, [a, b], opacity]) =>
-          ui.image({ key: `${image}`, image, w: a, h: b, fit: 'fill', opacity, pin: { left: 0, top: 0 } }),
-        ),
+      shelf.show(where, n, [w, h]).map(([image, [a, b], opacity]) =>
+        ui.image({
+          key: nameOf(image, opacity),
+          ...AT_ONCE,
+          image,
+          w: a,
+          h: b,
+          fit: 'fill',
+          opacity,
+          pin: { left: 0, top: 0 },
+        }),
+      ),
     );
   };
   const heading = text => pixels(text, 1.5, dark ? '#f2f2f2' : '#1c1c1c');
@@ -351,7 +368,8 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
           /* each picture in its own size, for the one before may be somebody else */
           ...poses.map(([image, [W, H, fx, fy], opacity]) =>
             ui.image({
-              key: `actor ${image}`,
+              key: `actor ${nameOf(image, opacity)}`,
+              ...AT_ONCE,
               image,
               pin: { left: Math.round(across / 2 - fx * k), top: STAGE - LOW + 14 - fy * k },
               w: W * k,

@@ -11,7 +11,7 @@ import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from '../o
 import { feedAll } from '../opencode/src/menu.js';
 import { png } from '../opencode/src/png.js';
 import { createGlide } from '../opencode/src/glide.js';
-import { createShelf } from '../opencode/src/shelf.js';
+import { createShelf, nameOf } from '../opencode/src/shelf.js';
 import { createSignals } from '../opencode/src/signals.js';
 import { createSlots } from '../opencode/src/slots.js';
 import { sign, straight, turned } from '../opencode/src/view.js';
@@ -380,6 +380,7 @@ const app = (decode = 20) => {
     ids = 0;
   const loaded = new Map(),
     painted = new Map(),
+    drawn = [], // everything it was told to draw, as [id, how clear]
     shelf = createShelf(
       {
         FromEncoded: () => (loaded.set(++ids, t + decode), ids),
@@ -393,11 +394,12 @@ const app = (decode = 20) => {
   const look = (n, place) => {
     t += 28;
     return shelf.show('gus', n, place).flatMap(([id, at, opacity]) => {
+      drawn.push([id, opacity]);
       if (!painted.has(id) && t >= loaded.get(id)) painted.set(id, t + 38);
       return opacity === 1 && t >= painted.get(id) ? [[id, at]] : [];
     });
   };
-  return { shelf, file, look };
+  return { shelf, file, look, drawn };
 };
 
 test('a mascot gets on without waiting for its next picture', () => {
@@ -522,6 +524,18 @@ test('a picture that comes back after a while is painted unseen first', () => {
   );
 });
 
+test('what the app draws of a picture never changes how clear it is, for it would fade that', () => {
+  const { shelf, file, look, drawn } = app(),
+    clear = {};
+  for (let i = 0; i < 90; i++) {
+    const n = 1 + Math.floor(i / 30);
+    shelf.take(file(n));
+    look(n, [n]);
+  }
+  for (const [image, seen] of drawn) assert.equal((clear[nameOf(image, seen)] ??= seen), seen);
+  assert.equal(Object.values(clear).filter(o => o === 1).length, 3, 'all three were seen');
+});
+
 test('a place of the app is gone only when it misses something new', () => {
   let t = 0;
   const slots = createSlots(() => t);
@@ -621,6 +635,7 @@ test('they come and go at the edge of the window, never at the one of the messag
     'a little room beside it': { box: [50, 950, 600], gaps: sides(50, 950) },
     'before the first message': { box: [100, 900, 300], gaps: sides(100, 900) },
     'a large window': { box: [200, 800, 600], beside: sides(200, 800) },
+    'a narrow page and the side panel': { box: [12, 588, 600], gaps: [[0, 12, 700]], beside: [[588, 1000, 700]] },
   };
   await Promise.all(
     Object.entries(lands).map(async ([name, land]) => {
@@ -637,7 +652,7 @@ test('they come and go at the edge of the window, never at the one of the messag
       await beats(() => ++start > 10);
       const { world } = play.stage.store,
         places = world.surfaces().filter(s => s.place === 'box' || s.place === 'beside');
-      assert.equal(places.length, land.beside ? 3 : 1);
+      assert.equal(places.length, 1 + (land.beside?.length || 0));
       /* nothing else comes in between */
       const go = world.pets.map(p => p.go.bind(p));
       for (const p of world.pets) p.go = async () => {};
