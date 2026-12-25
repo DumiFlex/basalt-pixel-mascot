@@ -2,8 +2,13 @@
 
 They live on the message box of [OpenCode](https://opencode.ai), in the desktop app and in the terminal, and show what your sessions are doing.
 
-<img src="../../opencode/docs/app.png" width="800" alt="OpenCode's desktop app: the mascots on the message box and their panel">
-<img src="../../opencode/docs/terminal.png" width="800" alt="OpenCode in the terminal: the mascots on the message box">
+In the desktop app:
+
+<img src="images/opencode-desktop.gif" width="800" alt="OpenCode's desktop app: all seven walk on the message box, and some go down and stand beside it">
+
+In the terminal:
+
+<img src="images/opencode-terminal.gif" width="800" alt="OpenCode in the terminal: Bruno, Gus, Rollo and Cobble on the message box. Gus flies down and comes back, Rollo jumps off">
 
 You need OpenCode 2.6 or newer, and Git. The plugin is new and **not on npm yet**, so for now you add it from a copy of this repository.
 
