@@ -17,126 +17,196 @@ null},show(who,n,place){n=String(n);let l=lines.get(who)||[];lines.set(who,l);le
 0&&!done[i];)i--;return l.splice(0,i),done[i]&&(l[0][2]=!0),(l.length>1||!done[i])&&(waiting=!0),l.map(([,at,shown],j)=>{let p=seen[i+j];return p&&[p.id,at,j===0&&shown&&p.ready?1:
 .01]}).filter(Boolean)},waits(){let is=waiting;return waiting=!1,is},tidy(){for(let name of[...there.keys()]){if(used<48e6)break;drop(name)}},forget:()=>files.clear(),clear(){files.
 clear(),lines.clear();for(let name of[...there.keys()])drop(name)}}}function createSlots(now=Date.now){let there=new Map;return{news(){for(let[name,late]of there)late||there.set(name,[now(),0])},drew:name=>void there.set(name,null),all(){for(let[name,
-late]of there)late&&++late[1]>1&&now()-late[0]>400&&there.delete(name)},has:name=>there.has(name)}}var INK="#17132b",TABS=["care","looks","finds","settings"],RACKS=["head","neck","hand","full","colours"],KINDS=["games","cosy","pranks","yours"],GROWS={small:.5,compact:.75,medium:1,
-large:1.5,huge:2},NAMES={care:"Care",looks:"Outfits",finds:"Finds",settings:"Settings",games:"Games",cosy:"Cosy",pranks:"Pranks",yours:"Your own",size:{small:"Tiny",compact:"Small",
-medium:"Medium",large:"Large",huge:"Huge"},wander:{none:"Stay put",little:"A little",some:"Some",lots:"Everywhere"},side:{auto:"Automatic",left:"Left",middle:"Middle",right:"Right"},
-surprises:{never:"Never",rarely:"Rarely",sometimes:"Sometimes",often:"Often"},quiet:{off:"Off",calm:"Sit still",peek:"Only peek",hidden:"Hide"}},PLACES=[["box","On the message box"],
-["beside","Beside the message box"],["ceiling","Under the title"]];function createPanel({ui:ui2,shelf,ask,onChange,quick,menu:tray}){let across=440,open=!1,sliding=null,dragged=!1,
-menu=null,onStage=null,wear=null,none=new Set,sizes=new Map,broad=1200,missing=new Set,see={pet:"",tab:"care",rack:"head",kind:"",finds:"secrets",trying:null,cue:null,page:0,sure:!1},
-look=change=>{Object.assign(see,change),onChange()},act=(what,opts)=>look({cue:[(see.cue?.[0]||0)+1,what,opts||{}]}),show=(play,...a)=>{if(ask(...a),broad-across<1420)open=!1;else if(play)
-return act(...play);onChange()},dark=!0,p=null,say=(text,more)=>ui2.text(String(text),{size:13,lineHeight:18,color:"text-strong",wrap:!0,...more}),dim=(text,more)=>say(text,{size:12,
-lineHeight:17,color:"text-base",...more}),col=(children,more)=>ui2.col({gap:8,w:"full",...more},children.filter(Boolean)),row=(children,more)=>ui2.row({gap:8,align:"center",...more},
-children.filter(Boolean)),has=name=>sizes.has(name)?!0:(none.has(name)||missing.add(name),!1),drawn=(name,f)=>has(name)?(name=`${Math.max(1,Math.min(8,Math.ceil(f*2)))}:${name}`,shelf.
-has(name)?shelf.still(name):(missing.add(name),null)):null,fitOf=(name,w,h)=>{if(!has(name))return 1/0;let f=Math.min(w/sizes.get(name)[0],h/sizes.get(name)[1]);return f<1?f:Math.floor(
-f*2)/2},pic=(name,w,h,k=0,align="end")=>{let inside=null;if(has(name)){let[a,b]=sizes.get(name),f=Math.min(k||1/0,fitOf(name,w,h)),image=drawn(name,f);image!=null&&(inside=ui2.image(
-{image,w:a*f,h:b*f,fit:"fill"}))}return ui2.box({w,h,align,justify:"center",shrink:!1},inside?[inside]:[])},portrait=(where,name,w,h,sit=1)=>{let n=name,size=null;if(has(name)){let f=fitOf(
-name,w,h);size=sizes.get(name).map(v=>v*f),n=`${Math.max(1,Math.min(8,Math.ceil(f*2)))}:${name}`,shelf.has(n)||missing.add(n)}let l=none.has(name)?[]:shelf.show(where,n,size);return ui2.
-box({w,h,shrink:!1},l.map(([image,[a,b],opacity])=>ui2.image({key:`${image}`,image,w:a,h:b,fit:"fill",opacity,pin:{left:(w-a)/2,top:(h-b)*sit}})))},pixels=(text,k,colour,edge="-",more)=>{
-let name=`text ${colour} ${edge} ${text}`,image=drawn(name,k),[w,h]=sizes.get(name)||[];return image!=null?ui2.image({image,w:w*k,h:h*k,fit:"fill",label:text,...more}):say(text,{weight:"\
-bold",...more})},named=(where,text,k,colour,edge="-")=>{let name=`text ${colour} ${edge} ${text}`;if(!has(name))return pixels(text,k,colour,edge);let[w,h]=sizes.get(name).map(v=>v*
-k),n=`${Math.ceil(k*2)}:${name}`;return shelf.has(n)||missing.add(n),ui2.box({w,h,shrink:!1,label:text},shelf.show(where,n,[w,h]).map(([image,[a,b],opacity])=>ui2.image({key:`${image}`,
-image,w:a,h:b,fit:"fill",opacity,pin:{left:0,top:0}})))},heading=text=>pixels(text,1.5,dark?"#f2f2f2":"#1c1c1c"),coin=()=>{let image=drawn("coin",1.5);return image!=null?ui2.image(
-{image,w:13.5,h:13.5,fit:"fill"}):ui2.box({w:13.5,h:13.5})},price=n=>row([coin(),say(n,{weight:"semibold"})],{gap:5}),press=(key,text,run,{variant="soft",children,...more}={})=>ui2.
-row({key,role:"button",label:text,h:32,px:variant==="link"?8:12,...variant==="link"?{mr:-8}:{},gap:6,align:"center",justify:"center",shrink:!1,radius:4,cursor:"pointer",...variant===
-"primary"?{fill:"accent",hover:"accent-hover"}:variant==="on"?{fill:"text-strong",hover:"text-base"}:variant==="link"||variant==="bare"?{hover:"surface-hover"}:{fill:"surface-1",hover:"\
-surface-3",press:"surface-press"},onPress:run,...more},children||[say(text,{noWrap:!0,weight:variant==="soft"?"regular":"medium",color:variant==="primary"?"#ffffff":variant==="on"?
-"bg-base":variant==="link"?"accent":"text-strong"})]),chips=(id,list,now,pick)=>row(list.map(([k,name])=>press(`${id}-${k}`,name,()=>pick(k),{variant:k===now?"on":"soft",h:30})),{wrap:!0,
-gap:6}),cards=(list,most)=>{let n=across<400?most-1:most,wide=Math.floor((across-32-8*(n-1))/n);return ui2.row({wrap:!0,gap:8,w:"full"},list.map(f=>f(wide)))},card=(key,label,onPress,children,{
-wide,h,on,rare}={})=>ui2.col({key,role:"button",label,w:wide,h,px:4,pt:8,pb:8,gap:4,align:"center",justify:"end",radius:4,clip:!0,cursor:"pointer",fill:on?"accent-subtle":"surface-\
-1",hover:on?"surface-3":"surface-2",press:"surface-press",border:on?"accent":"border-weak",borderWidth:on?2:1,onPress},[...children.filter(Boolean),ui2.box({key:"edge",pin:{left:0,
-right:0,bottom:0},h:3,fill:rare||(on?"accent":"border-weak")})]),small=text=>say(text,{size:12,lineHeight:16,textAlign:"center",maxLines:2,w:"full"}),bar=(part2,w,colour="accent")=>ui2.
-box({w,h:6,fill:"surface-2"},[ui2.box({w:Math.max(0,Math.round((typeof w=="number"?w:across-120)*Math.min(1,part2))),h:6,fill:colour})]),looksOf=x=>`wear ${x.id} ${x.looks[0]} ${x.
-looks[1]}`,PAW=["..##.##..","..##.##..","##.....##","##.###.##","..#####..",".#######.",".#######.","..##.##.."],ICON={close:["#.....#",".#...#.","..#.#..","...#...","..#.#..",".#.\
-..#.","#.....#"],sound:["...#...","..##..#","####.#.","####.#.","####.#.","..##..#","...#..."],mute:["...#...","..##...","####.#.","####..#","####.#.","..##...","...#..."],sun:["..\
-.#...",".#...#.","..###..","#.###.#","..###..",".#...#.","...#..."],moon:["..###..",".##....","##.....","##.....","##....#",".#####.","..###.."]},dots=(lines,fill,at=0)=>lines.flatMap(
-(l,y)=>[...l].map((c,x)=>c==="#"&&ui2.box({key:`${x} ${y}`,pin:{left:at+x*2,top:at+y*2},w:2,h:2,fill})).filter(Boolean)),icon=(key,name,label,run,lit)=>ui2.box({key,role:"button",label,
-help:label,w:32,h:32,radius:4,fill:lit?"#ffc04d":`${INK}b0`,hover:lit?"#ffd27d":INK,cursor:"pointer",onPress:run},dots(ICON[name],lit?INK:"#ffffff",9)),landOf=()=>{let[w,h]=[Math.ceil(
-across/3),Math.ceil(61.333333333333336)];return[`land ${w} ${h} ${dark?"dark":"light"}`,w,h]},stage=()=>{let[land,w,h]=landOf(),image=drawn(land,3),rests=menu&&menu.settings.quiet!==
-"off",l=[ui2.box({key:"sky",pin:{left:0,top:0},w:across,h:184,fill:dark?"#251f49":"#a3d0ef"})];if(image!=null&&l.push(ui2.image({key:"land",image,pin:{left:0,top:0},w:w*3,h:h*3,fit:"\
-fill"})),p&&onStage){let[n,...place]=onStage,k=3,poses=shelf.show("actor",n,place);poses.length&&l.push(ui2.box({key:"shadow",pin:{left:across/2-27,top:166},w:54,h:6,fill:"#0000003\
-3"}),...poses.map(([image2,[W,H,fx,fy],opacity])=>ui2.image({key:`actor ${image2}`,image:image2,pin:{left:Math.round(across/2-fx*k),top:171-fy*k},w:W*k,h:H*k,fit:"fill",opacity})),
-ui2.box({key:"tap",role:"button",label:`Say hello to ${p.name}`,pin:{left:across/2-60,top:48},w:120,h:128,cursor:"pointer",onPress:()=>(ask("tap"),ask("hello",p.id))}))}return l.push(
-ui2.col({key:"plate",pin:{left:16,top:12},gap:5},p?[named("name",p.name,2,"#ffffff",INK),ui2.box({w:108,h:8,fill:`${INK}99`},[ui2.box({w:Math.round(108*(p.part||0)),h:6,fill:"#ffc0\
-4d"})]),p.level&&named("level",`Level ${p.level}`,1.25,"#ffffff",INK)].filter(Boolean):[pixels("Who moves in first?",2,"#ffffff",INK)]),ui2.row({key:"tools",pin:{right:12,top:12},gap:6,
-align:"center"},[menu&&p&&ui2.row({h:32,px:10,gap:7,align:"center",radius:4,fill:`${INK}b0`,label:`${menu.coins} coins`},[coin(),pixels(menu.coins,1.5,"#ffffff")]),menu&&p&&icon("m\
-oon",rests?"moon":"sun",rests?"They sit still. Let them walk again":"They walk about. Let them sit still",()=>ask("set",{quiet:rests?"off":"calm"}),rests),menu&&p&&icon("sound",menu.
-settings.sound?"sound":"mute",menu.settings.sound?"Turn sounds off":"Turn sounds on",()=>ask("set",{sound:!menu.settings.sound})),icon("close","close","Close",()=>(open=!1,look({})))].
-filter(Boolean))),ui2.box({key:"stage",w:across,h:184,clip:!0,shrink:!1},l)},who=()=>ui2.row({key:"who",px:16,pt:10,gap:6,align:"end",shrink:!1,wrap:!0},[...menu.pets.map(x=>ui2.box(
-{key:x.id,role:"button",label:x.name,h:50,w:50,align:"center",justify:"center",cursor:"pointer",radius:4,clip:!0,hover:x===p?"surface-3":"surface-1",press:"surface-press",...x===p?
-{fill:"accent-subtle"}:{},onPress:()=>look({pet:x.id,trying:null,page:0})},[portrait(`row ${x.id}`,looksOf(x),44,42),x===p&&ui2.box({key:"edge",pin:{left:0,right:0,bottom:0},h:3,fill:"\
-accent"})].filter(Boolean))),...menu.others.length?[press("more","+",()=>look({tab:"settings",page:0}),{w:34,h:50,px:0,fill:void 0,hover:"surface-1"})]:[]]),tabName=(id,on)=>pixels(
-NAMES[id],1.5,on?dark?"#ffffff":"#111111":dark?"#a0a0a0":"#6a6a6a"),tabs=()=>ui2.col({key:"tabs",w:across,shrink:!1,pt:10},[ui2.row({px:8,gap:2},TABS.map(id=>ui2.col({key:id,role:"\
-tab",label:NAMES[id],cursor:"pointer",gap:5,px:8,pt:6,hover:"surface-1",press:"surface-press",onPress:()=>look({tab:id,trying:null,page:0,sure:!1})},[tabName(id,see.tab===id),ui2.box(
-{w:"full",h:3,fill:see.tab===id?"accent":"bg-base"})]))),ui2.box({w:"full",h:1,fill:"border-weak"})]),tryOn=(type,x)=>look({trying:see.trying?.id===x.id?null:{pet:p.id,type,id:x.id}}),
-tryingOf=()=>p?.foods&&see.trying?.pet===p.id?p[see.trying.type].find(x=>x.id===see.trying.id&&x.price):null,offer=x=>ui2.row({key:"offer",px:16,py:12,gap:8,align:"center",shrink:!1,
-fill:"surface-1",border:"border-weak"},[ui2.col({grow:1,minW:0},[say(x.name,{weight:"semibold"}),dim(x.about)]),press("not-now",see.trying.type==="foods"?"Not now":"Take off",()=>look(
-{trying:null}),{fill:"surface-2",hover:"surface-3"}),x.price>menu.coins?dim(`${x.price-menu.coins} coins short`):press("buy",`Buy for ${x.price} coins`,()=>{let{type}=see.trying;ask(
-"buy",p.id,type,x.id),type!=="foods"&&ask(type==="wear"?"put":"colour",p.id,x.id),see.trying=null,type!=="foods"?act("party"):onChange()},{variant:"primary",children:[say("Buy",{color:"\
-#ffffff",weight:"medium"}),coin(),say(x.price,{color:"#ffffff",weight:"semibold"})]})]),part=(list,most)=>{let n=Math.ceil(list.length/most),at=Math.min(see.page,n-1);return[list.slice(
-at*most,(at+1)*most),n>1&&chips("page",Array.from({length:n},(_,i)=>[i,`${i*most+1} to ${Math.min(list.length,(i+1)*most)}`]),at,i=>look({page:i}))]},care=()=>{let kinds=KINDS.filter(
-k=>menu.scenes.some(s=>s[2]===k)),kind=kinds.includes(see.kind)?see.kind:kinds[0];return[col([row([heading("Snacks"),dim("Finished answers earn more")],{justify:"between",w:"full"}),
-cards(p.foods.map(f=>wide=>card(`food-${f.id}`,f.price?`${f.name}, ${f.price} coins`:`${f.name}, ${f.left} left`,()=>{if(f.price)return tryOn("foods",f);f.left&&show(f.play,"feed",
-p.id,f.id)},[pic(`thing ${p.id} ${f.id}`,40,48,0,"center"),small(f.name),f.price?price(f.price):ui2.box({key:"left",pin:{right:8,top:6}},[dim(f.left)])],{wide,h:106,rare:f.rare,on:see.
-trying?.id===f.id})),4)]),col([named("with",`With ${p.name}`,1.5,dark?"#f2f2f2":"#1c1c1c"),row([press("fetch","Bring me something",()=>show(null,"fetch",p.id)),press("trick","Show \
-a trick",()=>show(["moment"],"trick",p.id)),...p.acts.map(([id,name,play])=>press(`act-${id}`,name,()=>show([play],"act",p.id,id))),press("ball",menu.ball?"Stop ball":"Play ball",()=>show(
-menu.ball?null:["kick"],"ball",p.id))],{wrap:!0}),dim(p.mood)]),kinds.length&&col([row([heading("All together"),press("any","Surprise me",()=>show(null,"scene",menu.scenes[Math.floor(
-Math.random()*menu.scenes.length)][0],p.id),{variant:"link",h:24})],{justify:"between",w:"full"}),chips("kind",kinds.map(k=>[k,NAMES[k]]),kind,k=>look({kind:k})),row(menu.scenes.filter(
-s=>s[2]===kind).map(([id,name])=>press(`scene-${id}`,name,()=>show(null,"scene",id,p.id))),{wrap:!0})])]},looks=()=>{let racks=RACKS.filter(k2=>k2==="colours"?p.colours.length:p.wear.
-some(x=>x.rack===k2)),rack=racks.includes(see.rack)?see.rack:racks[0],type=rack==="colours"?"colours":"wear",[list,more]=part(type==="colours"?p.colours:p.wear.filter(x=>x.rack===rack),
-16),nameOf=x=>type==="wear"?`wear ${p.id} ${x.alone} ${p.looks[1]}`:`wear ${p.id} ${p.plain} ${x.id}`,k=Math.min(...list.map(x=>fitOf(nameOf(x),88,76)));return[chips("rack",racks.map(
-r=>[r,r==="colours"?"Colours":p.racks[r]]),rack,r=>look({rack:r,trying:null,page:0})),dim(menu.settings.unlocked?"A hat, a scarf and more can go together.":"Click something to try \
-it on. You pay only to keep it."),cards(list.map(x=>wide=>card(`${type}-${x.id}`,x.price?`Try on ${x.name}, ${x.price} coins`:x.name,()=>{if(x.price)return tryOn(type,x);ask(type===
-"wear"?"put":"colour",p.id,x.id),look({trying:null})},[pic(nameOf(x),88,82,Number.isFinite(k)?k:0,"center"),small(x.name),x.price?price(x.price):dim(x.on?"Wears it":"Yours")],{wide,
-h:146,rare:x.rare,on:see.trying?see.trying.id===x.id:!!x.on})),4),more]},finds=()=>{let found=p.secrets.filter(x=>x.found).length,got=p.badges.filter(x=>x.got).length,kind=see.finds,
-[have,all]=kind==="secrets"?[found,p.secrets.length]:[got,p.badges.length],item=(key,left,name,more2,right)=>col([ui2.row({gap:12,align:"center",w:"full",py:8},[left,ui2.col({grow:1,
-minW:0,gap:2},[say(name,{weight:"semibold"}),...more2]),...right?[right]:[]]),ui2.box({w:"full",h:1,fill:"border-weak"})],{key,gap:0}),[list,more]=part(kind==="secrets"?[...p.secrets].
-sort((a,b)=>!!b.found-!!a.found||(a.level||0)-(b.level||0)):[...p.badges].sort((a,b)=>!!b.got-!!a.got||b.n/b.of-a.n/a.of),12),unknown=()=>ui2.box({w:48,h:44,align:"center",justify:"\
-center",fill:"surface-1",radius:4,shrink:!1},[pixels("?",1.5,"#8a8a8a")]);return[chips("finds",[["secrets",`Secrets ${found}/${p.secrets.length}`],["badges",`Achievements ${got}/${p.
-badges.length}`]],kind,k=>look({finds:k,page:0})),row([bar(have/all,across-32-84),dim(have<all?`${all-have} to go`:"All found")],{gap:12}),dim(kind==="secrets"?"They happen by them\
-selves, or when you do something clever. The switch says whether one may play by itself.":"Each one gives a little experience.",{w:"full"}),col(kind==="secrets"?list.map(x=>x.found?
-item(x.id,pic(x.drawn?`play ${p.id} ${x.id} ${x.wear}`:`wear ${p.id} ${x.wear} ${p.looks[1]}`,48,48),x.name,[dim(x.hint)],ui2.col({align:"end",gap:4,shrink:!1},[...x.always?[]:[press(
-"play","Play",()=>show(x.drawn?[x.id,{wear:x.wear}]:null,"secret",p.id,x.id),{variant:"link",h:20})],row([dim("By itself"),ui2.switch({checked:!x.off,label:`${x.name} by itself`,onChange:()=>ask(
+late]of there)late&&++late[1]>1&&now()-late[0]>400&&there.delete(name)},has:name=>there.has(name)}}var WORDS={found:"You found a secret: {name}",badge:"Achievement: {name}",snack:"I got a snack: {name}",level:"Level {n}!",levelCoins:"Level {n}! Coins for you: {coins}",coin:"A co\
+in",coinTip:"Click to pick it up",coinToday:"Your coin for today",coinFound:"Look what I found!",seasonNew:"New for the season: {what}",rewardNew:"A present for you: {what}",coins:"\
+Coins: {n}",coinsHelp:"Every new level brings a coin, and so does every day you see them. Now and then one of them finds one. The rarer something is, the more it costs. Season clot\
+hes are free once their season is here.",buyFor:"Buy {name} for {n}",buy:"Buy",short:"{n} coins short",free_newyear:"Free at New Year",free_valentine:"Free on Valentine's",free_spring:"\
+Free in spring",free_easter:"Free at Easter",free_summer:"Free in summer",free_autumn:"Free in autumn",free_halloween:"Free at Halloween",free_christmas:"Free at Christmas",free_winter:"\
+Free in winter",needsYou:"A chat needs you",needsYouIn:"“{name}” needs you",doneIn:"“{name}” is done",failedIn:"“{name}” ran into a problem",open:"Open {name}'s panel",
+ball:"Ball",ballTip:"Drag it to throw it",thingTip:`Brought by {name}
+Click to use, right-click to remove`,care:"Care",finds:"Finds",looks:"Outfits",settings:"Settings",close:"Close",name:"Name",rename:"Click to give it another name",levelLine:"Level\
+ {n}, {pct}% to the next",topLevel:"Level {n}, as high as it goes",snacks:"Snacks",snacksHelp:"Finished answers earn more",snackNew:"Answers will earn these too",left:"{n} left",atLevel:"\
+Level {n}",fromLevel:"Not found yet, from level {n}",notYet:"Not found yet",with:"With {name}",poke:"Tickle {name}",playBall:"Play ball",ballAway:"Put the ball away",bring:"Bring m\
+e something",trick:"Show a trick",room:"There is room for one more!",first:"Who moves in first?",firstHelp:"The others follow later, once you know each other better.",more:"Somebod\
+y new can move in",moreHelp:"There is room for one more. Pick who comes next.",moreDo:"Choose",sooner:"Somebody new",soonerHelp:"Somebody new moves in for free when your mascots ha\
+ve {of} levels together. Now: {n}. Or right away, for coins.",whoHelp:"Click one to let it in or send it out for a while.",free:"Free",take:"Take {name}",later:"Later",rival:"Claud\
+e Style's own mascot",rivalHelp:"The little one the Claude Style plugin puts on the message box.",rivalAsk:"One mascot too many?",rivalWhy:"Claude Style also puts a mascot on the m\
+essage box, right where yours like to be. You can change this later in our settings.",rivalOff:"Turn off Claude Style's",rivalKeep:"Keep both",everybody:"All together",surprise:"Su\
+rprise me",kind_games:"Games",kind_cosy:"Cosy",kind_pranks:"Pranks",kind_yours:"Your own",all_party:"Have a party",all_heroes:"Heroes, assemble",all_race:"Run a race",all_snow:"Sno\
+wball fight",all_chase:"Chase somebody",all_wake:"Wake a sleeper",all_fish:"Steal a fish",all_ice:"Slide on the ice",all_lullaby:"Sing a lullaby",all_tower:"Build a tower",all_campfire:"\
+Light a campfire",all_fountain:"Ride the fountain",all_bath:"Share a hot bath",all_ride:"Give a ride",all_hat:"Swap a hat",all_tongue:"Snatch a snack",all_revenge:"Get even",all_peck:"\
+Set the bird on somebody",all_nest:"Move into a hat",all_spell:"Enchant a snack",all_setfree:"Let the fish go",all_morning:"Say good morning",all_hatjet:"Juggle a hat",all_hide:"Hi\
+de and seek",all_goal:"Play football",all_copy:"Copycat",all_band:"Start a band",all_carol:"Sing a carol",all_story:"Tell a scary story",all_photo:"Take a group photo",all_yawn:"Pa\
+ss on a yawn",all_share:"Share something",all_sit:"Sit together",all_huff:"Have a sulk",all_block:"Stand in the way",all_unplug:"Pull the plug",all_soak:"Rain on somebody",all_shock:"\
+Give a small shock",all_behind:"Tap and hide",all_shove:"Shove somebody along",all_steal:"Steal the show",friendsWith:"Friends with {names}.",rivalsWith:"Not on speaking terms with\
+ {names}.",noTies:"Nobody is a friend or a rival yet. That comes with what they do together.",hush:"Quiet for now, they only peek over the edge",unhush:"End quiet",stats:"Fed {fed}\
+ times, played {played} times, days in a row: {days}.",peckish:"Could eat something.",content:"Well fed.",secrets:"Secrets",secretsHelp:"They happen by themselves, or when you do s\
+omething clever. The switch says whether one may play by itself.",secretsNone:"They happen by themselves, or when you do something clever. Here is a hint for each.",toGo:"{n} to go",
+allFound:"All found",play:"Play",byItself:"By itself",byItselfOf:"{name} plays by itself",replay:"Show {name} again",achievements:"Achievements",achievementsHelp:"Each one gives a \
+little experience.",reached:"Reached",progressOf:"{n} of {all}",wardrobe:"Outfits",tryOn:"Try on {name}",tryStop:"Take off",wearsNow:"Wears: {what}",tryHelp:"Click something to try\
+ it on. You pay only to keep it.",pickHelp:"A hat, a scarf and more can go together.",rarity_common:"Common",rarity_uncommon:"Uncommon",rarity_rare:"Rare",rarity_epic:"Epic",rarity_legendary:"\
+Legendary",wear_head:"Head",wear_neck:"Neck",wear_hand:"Hand",wear_full:"Costumes",colours:"Colours",hiddenNow:"Quiet mode is hiding them right now.",group_who:"Mascots",group_where:"\
+Places",group_does:"Behaviour",group_sound:"Sound",group_snacks:"Snacks",group_app:"App",sWho:"Who is here",sCredits:"Credits",sOwn:"Your own mascots",ownHelp:"Add one that somebod\
+y made, or make one yourself: a picture with a few animations and a list of what it can do. No programming.",ownAdd:"Add a mascot",ownDrop:"or drop its file here: a .mascot, a Code\
+x pet, or a sheet from Aseprite with its JSON",ownGuide:"How to make one",ownLooking:"Looking at it...",ownBy:"by {name}",ownFrom_codex:"From a Codex pet",ownFrom_aseprite:"From As\
+eprite",ownHas:"Drawn: {n} animations. The rest is played with those.",ownHasOne:"Drawn: 1 animation. The rest is played with it.",ownExtras:"Brings {list}.",ownN_wear:"outfits",ownN_things:"\
+things",ownN_foods:"snacks",ownN_secrets:"secrets",ownN_scenes:"scenes with the others",ownN_acts:"special moves",ownShow:"Show",ownShow_idle:"Standing",ownShow_walk:"Walking",ownShow_writing:"\
+Working",ownShow_waiting:"Needs you",ownShow_done:"Finished",ownShow_failed:"Went wrong",ownShow_asleep:"Sleeping",ownShow_party:"Dancing",ownIn:"Let {name} move in",ownInstead:"Re\
+place {name}",ownInsteadHelp:"{name} is here already. The new one keeps its level, snacks and secrets.",ownNo:"Not now",ownBad:"This one can’t move in yet",ownBadHelp:"Fix this i\
+n the file, then drop it here again:",ownTips:"It works. Something could be better:",ownMore:"And {n} more.",ownFull:"It couldn’t be kept: {why}",ownHere:"Kept in this browser on\
+ly. Save it as a file to use it somewhere else.",ownSave:"Save as file",ownSaveOf:"Save {name} as a file",ownOut:"Remove",ownOutOf:"Remove {name}",ownSure:"Remove {name}? Its level\
+ and secrets are kept in case it comes back, the file is not.",ownYes:"Yes, remove",ownKeep:"Keep it",ownBroken:"{file} is kept, but can’t be used:",sSound:"Sound",soundOn:"Turn \
+sound on",soundOff:"Turn sound off",sound:"Volume",soundHelp:"How loud all of them are. All the way down is off, and they make no sound while you type or in quiet mode.",ears:"Ster\
+eo or single",earsHelp:"Stereo comes from the side they are on. Single sounds the same in both ears.",ears_stereo:"Stereo",ears_single:"Single",volume:"Volume",size:"Size",size_small:"\
+Tiny",size_compact:"Small",size_medium:"Medium",size_large:"Large",size_huge:"Huge",places:"Where they may go",place_box:"Message box",place_floor:"Bottom of the window",place_sidebar:"\
+Sidebar",place_chat:"Your messages in the chat",place_cards:"Cards on the start page and in the sidebar",place_panel:"Cards beside the chat",place_ceiling:"Under the title bar and \
+the cards beside the chat (only those who can hang)",placesHelp:"Click where they may go. Messages and the start page are for those who fly, but you can put anybody there.",lastPlace:"\
+They need at least one place",map_box:"Message box",map_floor:"Bottom of the window",map_sidebar:"Sidebar",map_chat:"Messages",map_cards:"Start page",map_panel:"Beside the chat",map_ceiling:"\
+Title bar",wander:"How much they wander",wander_none:"Stay put",wander_little:"A little",wander_some:"Some",wander_lots:"Everywhere",side:"Home side",side_auto:"Automatic",side_left:"\
+Left",side_middle:"Middle",side_right:"Right",sideHelp:"Drag a mascot to give it its own spot.",things:"Things lying around",thingsHelp:"All mascots together.",shake:"Shake the win\
+dow when something heavy lands",shakeHelp:"And it throws everybody in the air, not only those beside it.",panel:"Open this panel in",panel_side:"The sidebar",panel_window:"A small \
+window",panelHelp:"Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their secrets",tidy:"Tidied up after",
+helpers:"Helpers for subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"Sometimes",surprises_often:"\
+Often",quiet:"Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"Quiet hours",quietHoursHelp:"\
+They peek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Look at the pointer",through:"Clicks go through them",throughHelp:"You can still op\
+en this from Plugins.",season:"Dress for the season",unlocked:"Open everything now",unlockedHelp:"Every mascot, outfit, colour and snack",hunger:"Get peckish now and then",earn:"Ea\
+rn snacks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Start over",againHelp:"Wipes level\
+, snacks, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All\
+ of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep ev\
+erything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",
+credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"\
+Send"},say=(k,v={})=>(WORDS[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var PAD=16,STAGE=184,ROOM=1420,CELL=3,LOW=9*CELL,INK="#17132b",TABS=["care","looks","finds","settings"],RACKS=["head","neck","hand","full","colours"],KINDS=["games","cosy","pranks",
+"yours"],GROWS={small:.5,compact:.75,medium:1,large:1.5,huge:2},NAMES={care:"Care",looks:"Outfits",finds:"Finds",settings:"Settings",games:"Games",cosy:"Cosy",pranks:"Pranks",yours:"\
+Your own"},GROUPS=["who","where","does","sound","snacks","app"],PLACES=[["box","Message box"],["beside","Beside the message box"],["ceiling","Under the title"]];function createPanel({
+ui:ui2,shelf,ask,onChange,quick,menu:tray}){let pulled=null,across=440,open=!1,sliding=null,dragged=!1,menu=null,onStage=null,wear=null,none=new Set,sizes=new Map,broad=1200,missing=new Set,
+see={pet:"",tab:"care",rack:"head",kind:"",finds:"secrets",group:"who",trying:null,cue:null,page:0,sure:""},look=change=>{Object.assign(see,change),onChange()},act=(what,opts)=>look(
+{cue:[(see.cue?.[0]||0)+1,what,opts||{}]}),show=(play,...a)=>{if(ask(...a),broad-across<ROOM)open=!1;else if(play)return act(...play);onChange()},dark=!0,p=null,say2=(text,more)=>ui2.
+text(String(text),{size:13,lineHeight:18,color:"text-strong",wrap:!0,...more}),dim=(text,more)=>say2(text,{size:12,lineHeight:17,color:"text-base",...more}),col=(children,more)=>ui2.
+col({gap:8,w:"full",...more},children.filter(Boolean)),row=(children,more)=>ui2.row({gap:8,align:"center",...more},children.filter(Boolean)),has=name=>sizes.has(name)?!0:(none.has(
+name)||missing.add(name),!1),drawn=(name,f)=>has(name)?(name=`${Math.max(1,Math.min(8,Math.ceil(f*2)))}:${name}`,shelf.has(name)?shelf.still(name):(missing.add(name),null)):null,fitOf=(name,w,h)=>{
+if(!has(name))return 1/0;let f=Math.min(w/sizes.get(name)[0],h/sizes.get(name)[1]);return f<1?f:Math.floor(f*2)/2},pic=(name,w,h,k=0,align="end")=>{let inside=null;if(has(name)){let[
+a,b]=sizes.get(name),f=Math.min(k||1/0,fitOf(name,w,h)),image=drawn(name,f);image!=null&&(inside=ui2.image({image,w:a*f,h:b*f,fit:"fill"}))}return ui2.box({w,h,align,justify:"cente\
+r",shrink:!1},inside?[inside]:[])},portrait=(where,name,w,h,sit=1)=>{let n=name,size=null;if(has(name)){let f=fitOf(name,w,h);size=sizes.get(name).map(v=>v*f),n=`${Math.max(1,Math.
+min(8,Math.ceil(f*2)))}:${name}`,shelf.has(n)||missing.add(n)}let l=none.has(name)?[]:shelf.show(where,n,size);return ui2.box({w,h,shrink:!1},l.map(([image,[a,b],opacity])=>ui2.image(
+{key:`${image}`,image,w:a,h:b,fit:"fill",opacity,pin:{left:(w-a)/2,top:(h-b)*sit}})))},pixels=(text,k,colour,edge="-",more)=>{let name=`text ${colour} ${edge} ${text}`,image=drawn(
+name,k),[w,h]=sizes.get(name)||[];return image!=null?ui2.image({image,w:w*k,h:h*k,fit:"fill",label:text,...more}):say2(text,{weight:"bold",...more})},named=(where,text,k,colour,edge="\
+-")=>{let name=`text ${colour} ${edge} ${text}`;if(!has(name))return pixels(text,k,colour,edge);let[w,h]=sizes.get(name).map(v=>v*k),n=`${Math.ceil(k*2)}:${name}`;return shelf.has(
+n)||missing.add(n),ui2.box({w,h,shrink:!1,label:text},shelf.show(where,n,[w,h]).map(([image,[a,b],opacity])=>ui2.image({key:`${image}`,image,w:a,h:b,fit:"fill",opacity,pin:{left:0,
+top:0}})))},heading=text=>pixels(text,1.5,dark?"#f2f2f2":"#1c1c1c"),coin=()=>{let image=drawn("coin",1.5);return image!=null?ui2.image({image,w:13.5,h:13.5,fit:"fill"}):ui2.box({w:13.5,
+h:13.5})},price=n=>row([coin(),say2(n,{weight:"semibold"})],{gap:5}),press=(key,text,run,{variant="soft",children,...more}={})=>ui2.row({key,role:"button",label:text,h:32,px:variant===
+"link"?8:12,...variant==="link"?{mr:-8}:{},gap:6,align:"center",justify:"center",shrink:!1,radius:4,cursor:"pointer",...variant==="primary"?{fill:"accent",hover:"accent-hover"}:variant===
+"link"||variant==="bare"?{hover:"surface-hover"}:{fill:"surface-1",hover:"surface-3",press:"surface-press"},onPress:run,...more},children||[say2(text,{noWrap:!0,weight:variant==="s\
+oft"?"regular":"medium",color:variant==="primary"?"#ffffff":variant==="link"?"accent":"text-strong"})]),kinds=(id,list,now,pick)=>ui2.col({key:`kinds ${id}`,w:"full",shrink:!1},[ui2.
+box({key:"line",pin:{left:0,right:0,bottom:0},h:1,fill:"border-weak"}),ui2.row({key:"tabs",wrap:!0,w:"full"},list.map(([k,name])=>ui2.col({key:`${id}-${k}`,role:"tab",label:name,h:32,
+mr:16,justify:"between",shrink:!1,cursor:"pointer",onPress:()=>pick(k)},[ui2.box({h:30,align:"center"},[say2(name,{noWrap:!0,color:k===now?"text-strong":"text-base",weight:k===now?
+"medium":"regular"})]),ui2.box({w:"full",h:2,...k===now?{fill:"accent"}:{}})])))]),answers=(id,list,now,pick)=>ui2.row({key:`answers ${id}`,w:"full",radius:4,fill:"surface-1"},list.
+map(([k,name])=>ui2.box({key:`${id}-${k}`,role:"button",label:name,h:32,px:6,grow:1,align:"center",justify:"center",radius:4,cursor:"pointer",...k===now?{fill:"accent-subtle",border:"\
+accent"}:{hover:"surface-2",press:"surface-press"},onPress:()=>pick(k)},[say2(name,{noWrap:!0,weight:k===now?"medium":"regular"})]))),cards=(list,most)=>{let n=across<400?most-1:most,
+wide=Math.floor((across-2*PAD-8*(n-1))/n);return ui2.row({wrap:!0,gap:8,w:"full"},list.map(f=>f(wide)))},card=(key,label,onPress,children,{wide,h,on,rare}={})=>ui2.col({key,role:"b\
+utton",label,w:wide,h,px:4,pt:8,pb:8,gap:4,align:"center",justify:"end",radius:4,clip:!0,cursor:"pointer",fill:on?"accent-subtle":"surface-1",hover:on?"surface-3":"surface-2",press:"\
+surface-press",border:on?"accent":"border-weak",borderWidth:on?2:1,onPress},[...children.filter(Boolean),ui2.box({key:"edge",pin:{left:0,right:0,bottom:0},h:3,fill:rare||(on?"accen\
+t":"border-weak")})]),small=text=>say2(text,{size:12,lineHeight:16,textAlign:"center",maxLines:2,w:"full"}),bar=(part2,w,colour="accent")=>ui2.box({w,h:6,fill:"surface-2"},[ui2.box(
+{w:Math.max(0,Math.round((typeof w=="number"?w:across-120)*Math.min(1,part2))),h:6,fill:colour})]),looksOf=x=>`wear ${x.id} ${x.looks[0]} ${x.looks[1]}`,PAW=["..##.##..","..##.##..",
+"##.....##","##.###.##","..#####..",".#######.",".#######.","..##.##.."],ICON={close:["#.....#",".#...#.","..#.#..","...#...","..#.#..",".#...#.","#.....#"],sound:["...#...","..##.\
+.#","####.#.","####.#.","####.#.","..##..#","...#..."],mute:["...#...","..##...","####.#.","####..#","####.#.","..##...","...#..."],sun:["...#...",".#...#.","..###..","#.###.#","..\
+###..",".#...#.","...#..."],moon:["..###..",".##....","##.....","##.....","##....#",".#####.","..###.."]},dots=(lines,fill,at=0)=>lines.flatMap((l,y)=>[...l].map((c,x)=>c==="#"&&ui2.
+box({key:`${x} ${y}`,pin:{left:at+x*2,top:at+y*2},w:2,h:2,fill})).filter(Boolean)),icon=(key,name,label,run,lit)=>ui2.box({key,role:"button",label,help:label,w:32,h:32,radius:4,fill:lit?
+"#ffc04d":`${INK}b0`,hover:lit?"#ffd27d":INK,cursor:"pointer",onPress:run},dots(ICON[name],lit?INK:"#ffffff",9)),landOf=()=>{let[w,h]=[Math.ceil(across/CELL),Math.ceil(STAGE/CELL)];
+return[`land ${w} ${h} ${dark?"dark":"light"}`,w,h]},stage=()=>{let[land,w,h]=landOf(),image=drawn(land,CELL),rests=menu&&menu.settings.quiet!=="off",l=[ui2.box({key:"sky",pin:{left:0,
+top:0},w:across,h:STAGE,fill:dark?"#251f49":"#a3d0ef"})];if(image!=null&&l.push(ui2.image({key:"land",image,pin:{left:0,top:0},w:w*CELL,h:h*CELL,fit:"fill"})),p&&onStage){let[n,...place]=onStage,
+k=3,poses=shelf.show("actor",n,place);poses.length&&l.push(ui2.box({key:"shadow",pin:{left:across/2-27,top:STAGE-LOW+9},w:54,h:6,fill:"#00000033"}),...poses.map(([image2,[W,H,fx,fy],
+opacity])=>ui2.image({key:`actor ${image2}`,image:image2,pin:{left:Math.round(across/2-fx*k),top:STAGE-LOW+14-fy*k},w:W*k,h:H*k,fit:"fill",opacity})),ui2.box({key:"tap",role:"butto\
+n",label:`Say hello to ${p.name}`,pin:{left:across/2-60,top:48},w:120,h:STAGE-56,cursor:"pointer",onPress:()=>(ask("tap"),ask("hello",p.id))}))}return l.push(ui2.col({key:"plate",pin:{
+left:PAD,top:12},gap:5},p?[named("name",p.name,2,"#ffffff",INK),ui2.box({w:108,h:8,fill:`${INK}99`},[ui2.box({w:Math.round(108*(p.part||0)),h:6,fill:"#ffc04d"})]),p.level&&named("l\
+evel",`Level ${p.level}`,1.25,"#ffffff",INK)].filter(Boolean):[pixels("Who moves in first?",2,"#ffffff",INK)]),ui2.row({key:"tools",pin:{right:12,top:12},gap:6,align:"center"},[menu&&
+p&&ui2.row({h:32,px:10,gap:7,align:"center",radius:4,fill:`${INK}b0`,label:`${menu.coins} coins`},[coin(),pixels(menu.coins,1.5,"#ffffff")]),menu&&p&&icon("moon",rests?"moon":"sun",
+rests?"They sit still. Let them walk again":"They walk about. Let them sit still",()=>ask("set",{quiet:rests?"off":"calm"}),rests),menu&&p&&icon("sound",menu.settings.sound?"sound":
+"mute",menu.settings.sound?"Turn sounds off":"Turn sounds on",()=>ask("set",{sound:!menu.settings.sound})),icon("close","close","Close",()=>(open=!1,look({})))].filter(Boolean))),ui2.
+box({key:"stage",w:across,h:STAGE,clip:!0,shrink:!1},l)},who=()=>ui2.row({key:"who",px:PAD,pt:10,gap:6,align:"end",shrink:!1,wrap:!0},[...menu.pets.map(x=>ui2.box({key:x.id,role:"b\
+utton",label:x.name,h:50,w:50,align:"center",justify:"center",cursor:"pointer",radius:4,clip:!0,hover:x===p?"surface-3":"surface-1",press:"surface-press",...x===p?{fill:"accent-sub\
+tle"}:{},onPress:()=>look({pet:x.id,trying:null,page:0})},[portrait(`row ${x.id}`,looksOf(x),44,42),x===p&&ui2.box({key:"edge",pin:{left:0,right:0,bottom:0},h:3,fill:"accent"})].filter(
+Boolean))),...menu.others.length?[press("more","+",()=>look({tab:"settings",group:"who",page:0}),{w:34,h:50,px:0,fill:void 0,hover:"surface-1"})]:[]]),tabName=(id,on)=>pixels(NAMES[id],
+1.5,on?dark?"#ffffff":"#111111":dark?"#a0a0a0":"#6a6a6a"),tabs=()=>ui2.col({key:"tabs",w:across,shrink:!1,pt:10},[ui2.row({px:PAD-8,gap:2},TABS.map(id=>ui2.col({key:id,role:"tab",label:NAMES[id],
+cursor:"pointer",gap:5,px:8,pt:6,hover:"surface-1",press:"surface-press",onPress:()=>look({tab:id,trying:null,page:0,sure:""})},[tabName(id,see.tab===id),ui2.box({w:"full",h:3,fill:see.
+tab===id?"accent":"bg-base"})]))),ui2.box({w:"full",h:1,fill:"border-weak"})]),tryOn=(type,x)=>look({trying:see.trying?.id===x.id?null:{pet:p.id,type,id:x.id}}),tryingOf=()=>p?.foods&&
+see.trying?.pet===p.id?p[see.trying.type].find(x=>x.id===see.trying.id&&x.price):null,offer=x=>ui2.row({key:"offer",px:PAD,py:12,gap:8,align:"center",shrink:!1,fill:"surface-1",border:"\
+border-weak"},[ui2.col({grow:1,minW:0},[say2(x.name,{weight:"semibold"}),dim(x.about)]),press("not-now",see.trying.type==="foods"?"Not now":"Take off",()=>look({trying:null}),{fill:"\
+surface-2",hover:"surface-3"}),x.price>menu.coins?dim(`${x.price-menu.coins} coins short`):press("buy",`Buy for ${x.price} coins`,()=>{let{type}=see.trying;ask("buy",p.id,type,x.id),
+type!=="foods"&&ask(type==="wear"?"put":"colour",p.id,x.id),see.trying=null,type!=="foods"?act("party"):onChange()},{variant:"primary",children:[say2("Buy",{color:"#ffffff",weight:"\
+medium"}),coin(),say2(x.price,{color:"#ffffff",weight:"semibold"})]})]),part=(list,most)=>{let n=Math.ceil(list.length/most),at=Math.min(see.page,n-1);return[list.slice(at*most,(at+
+1)*most),n>1&&kinds("page",Array.from({length:n},(_,i)=>[i,`${i*most+1} to ${Math.min(list.length,(i+1)*most)}`]),at,i=>look({page:i}))]},care=()=>{let list=KINDS.filter(k=>menu.scenes.
+some(s=>s[2]===k)),kind=list.includes(see.kind)?see.kind:list[0];return[col([row([heading("Snacks"),dim("Finished answers earn more")],{justify:"between",w:"full"}),cards(p.foods.map(
+f=>wide=>card(`food-${f.id}`,f.price?`${f.name}, ${f.price} coins`:`${f.name}, ${f.left} left`,()=>{if(f.price)return tryOn("foods",f);f.left&&show(f.play,"feed",p.id,f.id)},[pic(`\
+thing ${p.id} ${f.id}`,40,48,0,"center"),small(f.name),f.price?price(f.price):ui2.box({key:"left",pin:{right:8,top:6}},[dim(f.left)])],{wide,h:106,rare:f.rare,on:see.trying?.id===f.
+id})),4)]),col([named("with",`With ${p.name}`,1.5,dark?"#f2f2f2":"#1c1c1c"),row([press("fetch","Bring me something",()=>show(null,"fetch",p.id)),press("trick","Show a trick",()=>show(
+["moment"],"trick",p.id)),...p.acts.map(([id,name,play])=>press(`act-${id}`,name,()=>show([play],"act",p.id,id))),press("ball",say(menu.ball?"ballAway":"playBall"),()=>show(menu.ball?
+null:["kick"],"ball",p.id))],{wrap:!0}),dim(p.mood)]),list.length&&col([row([heading("All together"),press("any","Surprise me",()=>show(null,"scene",menu.scenes[Math.floor(Math.random()*
+menu.scenes.length)][0],p.id),{variant:"link",h:24})],{justify:"between",w:"full"}),kinds("kind",list.map(k=>[k,NAMES[k]]),kind,k=>look({kind:k})),row(menu.scenes.filter(s=>s[2]===
+kind).map(([id,name])=>press(`scene-${id}`,name,()=>show(null,"scene",id,p.id))),{wrap:!0})])]},looks=()=>{let racks=RACKS.filter(k2=>k2==="colours"?p.colours.length:p.wear.some(x=>x.
+rack===k2)),rack=racks.includes(see.rack)?see.rack:racks[0],type=rack==="colours"?"colours":"wear",[list,more]=part(type==="colours"?p.colours:p.wear.filter(x=>x.rack===rack),16),nameOf=x=>type===
+"wear"?`wear ${p.id} ${x.alone} ${p.looks[1]}`:`wear ${p.id} ${p.plain} ${x.id}`,k=Math.min(...list.map(x=>fitOf(nameOf(x),88,76)));return[kinds("rack",racks.map(r=>[r,r==="colours"?
+"Colours":p.racks[r]]),rack,r=>look({rack:r,trying:null,page:0})),dim(menu.settings.unlocked?"A hat, a scarf and more can go together.":"Click something to try it on. You pay only \
+to keep it."),cards(list.map(x=>wide=>card(`${type}-${x.id}`,x.price?`Try on ${x.name}, ${x.price} coins`:x.name,()=>{if(x.price)return tryOn(type,x);ask(type==="wear"?"put":"colou\
+r",p.id,x.id),look({trying:null})},[pic(nameOf(x),88,82,Number.isFinite(k)?k:0,"center"),small(x.name),x.price?price(x.price):dim(x.on?"Wears it":"Yours")],{wide,h:146,rare:x.rare,
+on:see.trying?see.trying.id===x.id:!!x.on})),4),more]},finds=()=>{let found=p.secrets.filter(x=>x.found).length,got=p.badges.filter(x=>x.got).length,kind=see.finds,[have,all]=kind===
+"secrets"?[found,p.secrets.length]:[got,p.badges.length],item=(key,left,name,more2,right)=>col([ui2.row({gap:12,align:"center",w:"full",py:8},[left,ui2.col({grow:1,minW:0,gap:2},[say2(
+name,{weight:"semibold"}),...more2]),...right?[right]:[]]),ui2.box({w:"full",h:1,fill:"border-weak"})],{key,gap:0}),[list,more]=part(kind==="secrets"?[...p.secrets].sort((a,b)=>!!b.
+found-!!a.found||(a.level||0)-(b.level||0)):[...p.badges].sort((a,b)=>!!b.got-!!a.got||b.n/b.of-a.n/a.of),12),unknown=()=>ui2.box({w:48,h:44,align:"center",justify:"center",fill:"s\
+urface-1",radius:4,shrink:!1},[pixels("?",1.5,"#8a8a8a")]);return[kinds("finds",[["secrets",`Secrets ${found}/${p.secrets.length}`],["badges",`Achievements ${got}/${p.badges.length}`]],
+kind,k=>look({finds:k,page:0})),row([bar(have/all,across-2*PAD-84),dim(have<all?`${all-have} to go`:"All found")],{gap:12}),dim(kind==="secrets"?"They happen by themselves, or when\
+ you do something clever. The switch says whether one may play by itself.":"Each one gives a little experience.",{w:"full"}),col(kind==="secrets"?list.map(x=>x.found?item(x.id,pic(
+x.drawn?`play ${p.id} ${x.id} ${x.wear}`:`wear ${p.id} ${x.wear} ${p.looks[1]}`,48,48),x.name,[dim(x.hint)],ui2.col({align:"end",gap:4,shrink:!1},[...x.always?[]:[press("play","Pla\
+y",()=>show(x.drawn?[x.id,{wear:x.wear}]:null,"secret",p.id,x.id),{variant:"link",h:20})],row([dim("By itself"),ui2.switch({checked:!x.off,label:`${x.name} by itself`,onChange:()=>ask(
 "mute",p.id,x.id,!x.off)})])])):item(x.id,unknown(),x.hint,[dim(x.level?`Not found yet, from level ${x.level}`:"Not found yet")])):list.map(a=>item(a.id,pic(`badge ${p.id} ${a.id} ${a.
 got?"got":"not"}`,48,48),a.name,[dim(a.how),...!a.got&&a.of>1?[bar(a.n/a.of,160)]:[]],dim(a.got?"Reached":a.of>1?`${a.n} of ${a.of}`:""))),{gap:0}),more]},settings=()=>{let v=menu.
-settings,set=(k,x)=>ask("set",{[k]:x}),choice=(k,name)=>col([say(name,{weight:"medium"}),chips(k,menu.choices[k].map(x=>[x,NAMES[k]?.[x]||String(x)]),v[k],x=>set(k,x))],{gap:6,key:k}),
-loudness=()=>{let now=sliding??(v.sound?v.volume:0);return ui2.row({key:"volume",align:"center",w:"full",h:28,gap:12},[say("Volume",{grow:1}),ui2.slider({w:160,value:now,min:0,max:10,
-step:1,help:"Volume",onChange:e=>{let n=Math.round(e.numberValue);sliding=n,dragged=!e.committed,e.committed&&ask("set",n?{volume:n,sound:!0}:{sound:!1}),onChange()}}),say(now,{w:18,
-textAlign:"end"})])},tick=(k,name)=>ui2.row({key:k,justify:"between",align:"center",w:"full",h:28},[say(name),ui2.switch({checked:!!v[k],label:name,onChange:()=>set(k,!v[k])})]),place=(id,name)=>{
-let on=v.places.includes(id),l=on?v.places.filter(x=>x!==id):[...v.places,id];return ui2.row({key:`at-${id}`,justify:"between",align:"center",w:"full",h:28},[say(name),ui2.switch({
-checked:on,label:name,disabled:!l.length,onChange:()=>l.length&&set("places",l)})])};return[col([heading("Who is here"),dim("Click one to let it in or send it out for a while."),cards(
-[...menu.all.map(id=>wide=>{let here=menu.pets.find(x2=>x2.id===id),x=here||menu.others.find(q=>q.id===id),free=here||x.met||v.unlocked;return card(`who-${id}`,here?`${x.name} is h\
-ere`:`Let ${x.name} in`,()=>{free?here?menu.pets.length>1&&set("pets",v.pets.filter(y=>y!==id)):set("pets",[...v.pets,id]):ask("choose",id)},[pic(looksOf(x),72,60),small(x.name),here?
-dim("Here"):free?dim("Out"):menu.roomPrice?price(menu.roomPrice):dim("Can move in")],{wide,h:118,on:!!here})})],4)]),col([heading("Size"),cards(menu.choices.size.map(x=>wide=>card(
-`size-${x}`,NAMES.size[x],()=>set("size",x),[pic(looksOf(p),wide-10,76,GROWS[x]/2*Math.min(3,fitOf(looksOf(p),wide-10,76))),small(NAMES.size[x])],{wide,h:116,on:v.size===x})),5)]),
-col([heading("Moving about"),choice("wander","How much they wander"),col([say("Where they may go",{weight:"medium"}),...PLACES.map(([id,name])=>place(id,name))],{gap:2}),choice("si\
-de","Home side"),col([row([press("home","Everybody back home",()=>ask("home"))]),dim("After you dragged them around")],{gap:6})],{gap:12}),col([heading("Sounds"),tick("sound","Let \
-them make sounds"),loudness()],{gap:6}),col([heading("Behaviour"),choice("surprises","Secrets happen"),choice("quiet","Quiet mode"),col([tick("bubbles","Speech bubbles"),tick("eyes",
-"Look at the pointer")],{gap:2})],{gap:12}),col([heading("Snacks and seasons"),tick("season","Dress for the season"),tick("snacks","Earn snacks"),tick("hunger","Get peckish now and\
- then"),tick("unlocked","Open everything now"),ui2.row({key:"quick",justify:"between",align:"center",w:"full",h:28},[say("Button in the title bar"),ui2.switch({checked:quick.get(),
-label:"Button in the title bar",onChange:()=>(quick.set(!quick.get()),onChange())})])],{gap:4}),row(see.sure?[dim(`${p.name} forgets everything. Really?`,{grow:1}),press("no","No",
-()=>look({sure:!1})),press("yes","Start over",()=>(ask("restart",p.id),look({sure:!1,tab:"care"})),{variant:"primary"})]:[press("over",`Start over with ${p.name}`,()=>look({sure:!0}))]),
-dim("Cobble is a fan-made mascot based on Basalt, Brick on Claude and Nimbo on ChatGPT. Not affiliated with any of them.")]},first=()=>[dim("Pick one. The others follow later, once\
- you know each other better.",{size:13}),cards(menu.others.map(x=>wide=>card(`in-${x.id}`,`${x.name}. ${x.about||""}`,()=>ask("choose",x.id),[pic(looksOf(x),112,92),heading(x.name),
-ui2.box({h:48,w:"full",px:6},[dim(x.about||" ",{textAlign:"center",maxLines:3,w:"full"})])],{wide,h:192})),2)],ready=()=>{drawn(landOf()[0],3);for(let x of menu?.pets||[])pic(looksOf(
-x),44,42),pixels(x.name,2,"#ffffff",INK),heading(`With ${x.name}`),x.level&&pixels(`Level ${x.level}`,1.25,"#ffffff",INK);for(let id of TABS)for(let on of[!0,!1])tabName(id,on);for(let text of[
-"Snacks","All together","Who is here","Size"])heading(text)};return{get open(){return open},toggle(tab,pet){open=tab?!0:!open,open&&tray.close(),see.trying=null,tab&&Object.assign(
-see,{tab:TABS.includes(tab)?tab:"care",pet:pet||see.pet,page:0}),onChange()},actor(){let x=menu?.pets.find(q=>q.id===see.pet)||menu?.pets[0];if(!x)return{pet:""};let trying=tryingOf();
+settings,set=(k,x)=>ask("set",{[k]:x}),field=(key,name,help,...more)=>col([col([say2(name,{weight:"medium"}),help&&dim(help)],{gap:2}),...more],{key}),beside=(key,name,help,right)=>ui2.
+row({key,justify:"between",align:"center",gap:12,w:"full"},[ui2.col({grow:1,minW:0,gap:2},[say2(name,{weight:"medium"}),...help?[dim(help)]:[]]),right]),choice=(k,name,wordOf=x=>say(
+`${k}_${x}`),help)=>field(k,name,help,answers(k,menu.choices[k].map(x=>[x,wordOf(x)]),v[k],x=>set(k,x))),minutes=x=>x?say("min",{n:x}):say("never"),slide=(k,name,help)=>{let now=pulled?.
+k===k?pulled.n:v[k];return beside(k,name,help,ui2.row({align:"center",gap:12,shrink:!1},[ui2.slider({w:140,value:now,min:0,max:menu.most[k],step:1,help:name,onChange:e=>{let n=Math.
+round(e.numberValue);pulled={k,n,held:!e.committed},e.committed&&set(k,n),onChange()}}),say2(now,{w:18,textAlign:"end"})]))},loudness=()=>{let now=sliding??(v.sound?v.volume:0);return beside(
+"volume",say("sound"),"How loud all of them are. All the way down is off, and in quiet mode they make no sound.",ui2.row({align:"center",gap:12,shrink:!1},[ui2.slider({w:140,value:now,
+min:0,max:10,step:1,help:say("sound"),onChange:e=>{let n=Math.round(e.numberValue);sliding=n,dragged=!e.committed,e.committed&&ask("set",n?{volume:n,sound:!0}:{sound:!1}),onChange()}}),
+say2(now,{w:18,textAlign:"end"})]))},tick=(k,name,help)=>beside(k,name,help,ui2.switch({checked:!!v[k],label:name,onChange:()=>set(k,!v[k])})),place=(id,name)=>{let on=v.places.includes(
+id),l=on?v.places.filter(x=>x!==id):[...v.places,id];return ui2.row({key:`at-${id}`,justify:"between",align:"center",w:"full",h:28},[say2(name),ui2.switch({checked:on,label:name,disabled:!l.
+length,...l.length?{}:{help:say("lastPlace")},onChange:()=>l.length&&set("places",l)})])},free=x=>menu.pets.includes(x)||x.met||v.unlocked,everybody=()=>cards(menu.all.map(id=>wide=>{
+let here=menu.pets.find(x2=>x2.id===id),x=here||menu.others.find(q=>q.id===id);return card(`who-${id}`,here?`${x.name} is here`:`Let ${x.name} in`,()=>{free(x)?here?menu.pets.length>
+1&&set("pets",v.pets.filter(y=>y!==id)):set("pets",[...v.pets,id]):ask("choose",id)},[pic(looksOf(x),72,60),small(x.name),here?dim("Here"):free(x)?dim("Out"):menu.roomPrice?price(menu.
+roomPrice):dim("Can move in")],{wide,h:118,on:!!here})}),4),sizes2=()=>cards(menu.choices.size.map(x=>wide=>card(`size-${x}`,say(`size_${x}`),()=>set("size",x),[pic(looksOf(p),wide-
+10,76,GROWS[x]/2*Math.min(3,fitOf(looksOf(p),wide-10,76))),small(say(`size_${x}`))],{wide,h:116,on:v.size===x})),5),again=()=>{if(!see.sure)return row([...menu.all.map(id=>menu.pets.
+find(x=>x.id===id)||menu.others.find(x=>x.id===id&&x.met)).filter(Boolean).map(x=>press(`over-${x.id}`,x.name,()=>look({sure:x.id}))),press("over-all",say("againAll"),()=>look({sure:"\
+all"}))],{wrap:!0});let{name}=[...menu.pets,...menu.others].find(x=>x.id===see.sure)||{};return col([say2(name?say("againSure",{name}):say("againSureAll"),{weight:"medium"}),row([press(
+"yes",say("againYes"),()=>(ask("restart",name?see.sure:void 0),look({sure:"",tab:"care",page:0})),{variant:"primary"}),press("no",say("againNo"),()=>look({sure:""}))],{wrap:!0})])};
+return{who:()=>[field("who",say("sWho"),say("whoHelp"),everybody()),field("size",say("size"),"",sizes2())],where:()=>[field("places",say("places"),"",col(PLACES.map(([id,name])=>place(
+id,name)),{gap:2})),choice("wander",say("wander")),choice("side",say("side"),void 0,say("sideHelp")),beside("home",say("forget"),say("forgetHelp"),press("home",say("forgetDo"),()=>ask(
+"home")))],does:()=>[choice("surprises",say("surprisesOften")),slide("things",say("things"),say("thingsHelp")),choice("tidy",say("tidy"),minutes),choice("sleep",say("sleep"),minutes),
+tick("bubbles",say("bubbles")),tick("eyes",say("eyes")),slide("helpers",say("helpers"))],sound:()=>[loudness(),choice("quiet",say("quiet"))],snacks:()=>[tick("season",say("season")),
+tick("snacks",say("earn")),tick("hunger",say("hunger")),tick("unlocked",say("unlocked"),say("unlockedHelp"))],app:()=>[beside("quick","Button in the title bar","The paw for snacks \
+and tricks",ui2.switch({checked:quick.get(),label:"Button in the title bar",onChange:()=>(quick.set(!quick.get()),onChange())})),beside("reset",say("reset"),say("resetHelp"),press(
+"reset",say("resetDo"),()=>ask("reset"))),field("again",say("sAgain"),say("againHelp"),again()),field("credits",say("sCredits"),"",dim("Cobble is a fan-made mascot based on Basalt,\
+ Brick on Claude and Nimbo on ChatGPT. Not affiliated with any of them."))]}[see.group]().flatMap((x,i)=>i?[ui2.box({key:`line ${i}`,w:"full",h:1,fill:"border-weak"}),x]:[x])},group=()=>ui2.
+box({key:"group",px:PAD,pt:6,w:"full",shrink:!1},[kinds("group",GROUPS.map(k=>[k,say(`group_${k}`)]),see.group,k=>look({group:k,sure:""}))]),first=()=>[dim("Pick one. The others fo\
+llow later, once you know each other better.",{size:13}),cards(menu.others.map(x=>wide=>card(`in-${x.id}`,`${x.name}. ${x.about||""}`,()=>ask("choose",x.id),[pic(looksOf(x),112,92),
+heading(x.name),ui2.box({h:48,w:"full",px:6},[dim(x.about||" ",{textAlign:"center",maxLines:3,w:"full"})])],{wide,h:192})),2)],ready=()=>{drawn(landOf()[0],CELL);for(let x of menu?.
+pets||[])pic(looksOf(x),44,42),pixels(x.name,2,"#ffffff",INK),heading(`With ${x.name}`),x.level&&pixels(`Level ${x.level}`,1.25,"#ffffff",INK);for(let id of TABS)for(let on of[!0,!1])
+tabName(id,on);for(let text of["Snacks","All together"])heading(text)};return{get open(){return open},toggle(tab,pet){open=tab?!0:!open,open&&tray.close(),see.trying=null,tab&&Object.
+assign(see,{tab:TABS.includes(tab)?tab:"care",pet:pet||see.pet,page:0}),onChange()},actor(){let x=menu?.pets.find(q=>q.id===see.pet)||menu?.pets[0];if(!x)return{pet:""};let trying=tryingOf();
 return wear=[trying&&see.trying.type==="wear"?trying.worn:x.looks[0],trying&&see.trying.type==="colours"?trying.id:x.looks[1]],{pet:x.id,wear:wear[0],colour:wear[1],...see.cue?{cue:see.
 cue}:{}}},wants(){for(let x of missing)(sizes.has(x)||none.has(x)||shelf.has(x))&&missing.delete(x);return[...missing].slice(0,40)},hear(x){x.fresh&&none.clear(),x.menu&&(menu=x.menu),
-x.menu&&!dragged&&(sliding=null),x.actor&&(onStage=x.actor);for(let name in x.named||{}){let p2=x.named[name];p2?p2[2]?shelf.take({[name]:p2}):sizes.set(name,p2):none.add(name)}x.open&&
-this.toggle(x.open[1],x.open[0])},get who(){return see.pet||menu?.pets[0]?.id||""},quick(at){dark=at.dark;let q=menu?.pets.find(x=>x.foods);if(!q)return null;ready();let has2=q.foods.
-filter(f=>!f.price&&f.left),best=[...has2].sort((a,b)=>b.left-a.left).slice(0,4),next=menu.pets[(menu.pets.indexOf(q)+1)%menu.pets.length],fill="surface-2",low={h:28,px:10,fill};return ui2.
-col({key:"mascot care",w:"full",px:8,py:10,gap:8},[ui2.row({w:"full",align:"center",gap:6},[portrait("card",looksOf(q),32,28),say(q.name,{weight:"semibold",grow:1,noWrap:!0}),...menu.
-pets.length>1?[press("next","Next",()=>look({pet:next.id,trying:null,page:0}),low)]:[],press("open","Open",()=>this.toggle("care",q.id),low)]),ui2.row({w:"full",wrap:!0,gap:6,align:"\
-center"},best.length?has2.filter(f=>best.includes(f)).map((f,i)=>press(`feed-${f.id}`,`Feed ${q.name}: ${f.name}, ${f.left} left`,()=>ask("feed",q.id,f.id),{h:32,px:8,fill,help:f.name,
-helpSide:"top",children:[portrait(`snack ${i}`,`thing ${q.id} ${f.id}`,22,22,.5),say(`×${f.left}`,{size:12,lineHeight:16})]})):[dim("No snacks left. Finished answers earn more.")]),
-ui2.row({w:"full",wrap:!0,gap:6},[press("fetch","Bring me something",()=>ask("fetch",q.id),low),press("trick","Show a trick",()=>ask("trick",q.id),low)])])},button(at){return dark=
-at.dark,ready(),press("mascot-button","Look after the mascots",()=>(open&&(open=!1,onChange()),tray.toggle()),{w:32,h:28,px:0,help:"Snacks and tricks",variant:"bare",children:[ui2.
-box({w:18,h:16,shrink:!1},dots(PAW,"text-base"))]})},render(at){dark=at.dark,broad=at.window.w,across=Math.max(340,Math.min(440,Math.round(at.window.w*.017)*20)),p=menu&&(menu.pets.
-find(x=>x.id===see.pet)||menu.pets[0])||null,ready();let trying=tryingOf(),body=menu?p?p.foods?{care,looks,finds,settings}[see.tab]():[]:first():[dim("One moment")],card2=ui2.col({
-role:"dialog",label:"Pixel mascots",w:across,h:Math.min(760,at.window.h-64),fill:"bg-base",border:"border-base",radius:6,shadow:"overlay",clip:!0,onPress:()=>{},cursor:"default"},[
-stage(),...p?[who()]:[],...p?[tabs()]:[],ui2.col({key:`body ${see.tab} ${see.pet}`,grow:1,minH:0,w:"full",scrollY:!0},[ui2.col({pad:16,gap:20,w:"full",shrink:!1},body.filter(Boolean))]),
-...trying?[offer(trying)]:[]]);return ui2.frame({key:"mascot panel",pin:{right:12,top:52},keys:["Escape"],onKey:()=>(open=!1,look({}))},[card2])}}}var plugin=require("@opencode/plugin"),ui=require("@opencode/ui"),ID="pixel-mascots",HEAD=92,RIM=8,EDGE=12,ROWS=[90,21,240],LETTER=7.4,LEAST=70,DPR=2,SIDE=248,BEAT=.028,READS=20,LOOK=500,
+x.menu&&!dragged&&(sliding=null),x.menu&&!pulled?.held&&(pulled=null),x.actor&&(onStage=x.actor);for(let name in x.named||{}){let p2=x.named[name];p2?p2[2]?shelf.take({[name]:p2}):
+sizes.set(name,p2):none.add(name)}x.open&&this.toggle(x.open[1],x.open[0])},get who(){return see.pet||menu?.pets[0]?.id||""},quick(at){dark=at.dark;let q=menu?.pets.find(x=>x.foods);
+if(!q)return null;ready();let has2=q.foods.filter(f=>!f.price&&f.left),best=[...has2].sort((a,b)=>b.left-a.left).slice(0,4),next=menu.pets[(menu.pets.indexOf(q)+1)%menu.pets.length],
+fill="surface-2",low={h:28,px:10,fill};return ui2.col({key:"mascot care",w:"full",px:8,py:10,gap:8},[ui2.row({w:"full",align:"center",gap:6},[portrait("card",looksOf(q),32,28),say2(
+q.name,{weight:"semibold",grow:1,noWrap:!0}),...menu.pets.length>1?[press("next","Next",()=>look({pet:next.id,trying:null,page:0}),low)]:[],press("open","Open",()=>this.toggle("car\
+e",q.id),low)]),ui2.row({w:"full",wrap:!0,gap:6,align:"center"},best.length?has2.filter(f=>best.includes(f)).map((f,i)=>press(`feed-${f.id}`,`Feed ${q.name}: ${f.name}, ${f.left} l\
+eft`,()=>ask("feed",q.id,f.id),{h:32,px:8,fill,help:f.name,helpSide:"top",children:[portrait(`snack ${i}`,`thing ${q.id} ${f.id}`,22,22,.5),say2(`×${f.left}`,{size:12,lineHeight:16})]})):
+[dim("No snacks left. Finished answers earn more.")]),ui2.row({w:"full",wrap:!0,gap:6},[press("fetch","Bring me something",()=>ask("fetch",q.id),low),press("trick","Show a trick",()=>ask(
+"trick",q.id),low)])])},button(at){return dark=at.dark,ready(),press("mascot-button","Look after the mascots",()=>(open&&(open=!1,onChange()),tray.toggle()),{w:32,h:28,px:0,help:"S\
+nacks and tricks",variant:"bare",children:[ui2.box({w:18,h:16,shrink:!1},dots(PAW,"text-base"))]})},render(at){dark=at.dark,broad=at.window.w,across=Math.max(340,Math.min(440,Math.
+round(at.window.w*.017)*20)),p=menu&&(menu.pets.find(x=>x.id===see.pet)||menu.pets[0])||null,ready();let trying=tryingOf(),body=menu?p?p.foods?{care,looks,finds,settings}[see.tab]():
+[]:first():[dim("One moment")],card2=ui2.col({role:"dialog",label:"Pixel mascots",w:across,h:Math.min(760,at.window.h-64),fill:"bg-base",border:"border-base",radius:6,shadow:"overl\
+ay",clip:!0,onPress:()=>{},cursor:"default"},[stage(),...p?[who()]:[],...p?[tabs()]:[],...p?.foods&&see.tab==="settings"?[group()]:[],ui2.col({key:`body ${see.tab} ${see.tab==="set\
+tings"&&see.group} ${see.pet}`,grow:1,minH:0,w:"full",scrollY:!0},[ui2.col({pad:PAD,gap:see.tab==="settings"?14:20,...see.tab==="care"||!p?{}:{pt:see.tab==="settings"?12:6},w:"full",
+shrink:!1},body.filter(Boolean))]),...trying?[offer(trying)]:[]]);return ui2.frame({key:"mascot panel",pin:{right:12,top:52},keys:["Escape"],onKey:()=>(open=!1,look({}))},[card2])}}}var plugin=require("@opencode/plugin"),ui=require("@opencode/ui"),ID="pixel-mascots",HEAD=92,RIM=8,EDGE=12,ROWS=[90,21,240],LETTER=7.4,LEAST=70,DPR=2,SIDE=248,BEAT=.028,READS=20,LOOK=500,
 REST=.07;module.exports=plugin.defineWindow(ctx=>{let service=n=>ctx.GetService(n),Composer=service("Composer"),Server=service("Server"),Sessions=service("Sessions"),Audio=service(
 "Audio"),App=service("App"),Layout=service("Layout"),Store=service("Store"),Popover=service("Popover"),changed=ctx.CreateSignal(),slots=createSlots(),shelf=createShelf(service("Ima\
 ges")),kept={save:Store.Value("save",null),settings:Store.Value("settings",null)},greeted=Store.Value("greeted",!1),quick=Store.Value("quick",!0),me=`${Date.now().toString(36)}-${Math.
