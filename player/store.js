@@ -1,6 +1,6 @@
 /* Settings and progress for one page: kept in this browser right away and, when the host has a place for them, there too.
 
-   createMascots({ packs, places, key, defaults, t, homeSide, onOpen, onPanel, still, quakes, screens, heard }) gives a store:
+   createMascots({ packs, places, key, defaults, t, line, homeSide, onOpen, onPanel, still, quakes, screens, heard }) gives a store:
      mount(layer)  starts the mascots on an element, returns a function that stops them
      link(remote)  a second place to keep things: { write(kind, value) }; then call receive(kind, value) with what it sends
      still()       says whether to hold still; without it the browser's own setting counts
@@ -9,6 +9,7 @@
      award(id)  gives every mascot what its pack has with `reward: id`, for good; true when that was new
      starter   you begin with one mascot of your choice, and the others move in later: met, choose(id), room, next
      cast      more mascots who can't be had here, but may drop by in a scene of somebody else
+     line(text)  another language for what is said in bubbles and is written down here or in a pack, in English
      quakes()  the element that shakes when something heavy lands (the setting "shake")
      screens(), heard()  for a layer over several screens, see world.js
      extend(description)  what another plugin brings, see addons.js; gives { react, say, remove }. addons: what there is
@@ -50,6 +51,7 @@ export function createMascots({
   key = 'pixel-mascots',
   defaults = {},
   t,
+  line,
   homeSide,
   onOpen,
   onPanel,
@@ -359,6 +361,7 @@ export function createMascots({
         settings: s.settings,
         save: s.save,
         t,
+        line,
         homeSide,
         still,
         onOpen,

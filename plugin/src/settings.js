@@ -228,6 +228,7 @@ export function createSettings(kit) {
         h(Field, { label: t('sWho'), tall: true }, h(Arrivals, { off })),
         sizes(),
         s.shelf && h(Field, { label: t('sOwn'), tall: true }, h(Own, { off })),
+        others(s, off),
       ],
       where: () => [
         h(Field, { label: t('places'), help: t('placesHelp'), tall: true }, h(Map, { off })),
@@ -265,7 +266,7 @@ export function createSettings(kit) {
         tick('hunger', t('hunger')),
         tick('unlocked', t('unlocked'), t('unlockedHelp')),
       ],
-      app: () => [!kit.alone && pick('panel', t('panel'), undefined, t('panelHelp')), others(s, off)],
+      app: () => [!kit.alone && pick('panel', t('panel'), undefined, t('panelHelp'))],
     };
     const now = picked.settings,
       More = extra[now];

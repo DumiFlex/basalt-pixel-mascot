@@ -327,4 +327,9 @@ export const WORDS = {
   forgetHelp: 'After you dragged them around',
   forgetDo: 'Send',
 };
-export const say = (k, v = {}) => (WORDS[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+/* another language, see lang.js. What it doesn't have stays English */
+let other = {};
+export const speak = words => {
+  other = words || {};
+};
+export const say = (k, v = {}) => (other[k] ?? WORDS[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
