@@ -1,0 +1,11 @@
+{
+  "name": "pixel-mascots",
+  "displayName": "Pixel Mascots",
+  "description": "Pixel mascots that live on your message box in the desktop app, react to what Claude is doing, and like snacks and outfits. Fan made, not affiliated with Anthropic.",
+  "author": { "name": "DumiFlex" },
+  "homepage": "https://dumiflex.github.io/pixel-mascots/",
+  "repository": "https://github.com/DumiFlex/pixel-mascots",
+  "license": "MIT",
+  "engines": { "claude-code": ">=2.1.331" },
+  "types": "./types/index.d.ts"
+}

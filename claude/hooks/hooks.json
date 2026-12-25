@@ -1,0 +1,4 @@
+{
+  "description": "Pixel mascots",
+  "modules": ["./register.js"]
+}
