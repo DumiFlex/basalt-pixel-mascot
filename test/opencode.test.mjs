@@ -5,7 +5,7 @@ import { inflateSync } from 'node:zlib';
 import { beat } from '../opencode/server.mjs';
 import { createSheet, quarters } from '../opencode/src/blocks.js';
 import { filled, held, stamp } from '../opencode/src/cut.js';
-import { createGround, messagesOf, pageOf, sidebarOf } from '../opencode/src/ground.js';
+import { createGround, depths, messagesOf, pageOf, sidebarOf } from '../opencode/src/ground.js';
 import { png } from '../opencode/src/png.js';
 import { createSignals } from '../opencode/src/signals.js';
 
@@ -212,6 +212,26 @@ test('the places in the terminal are found in what OpenCode draws', () => {
   assert.equal(ground.of(asked).getBoundingClientRect().top, 5);
   asked.y = 12;
   assert.equal(ground.of(asked).getBoundingClientRect().top, 55, 'it scrolled');
+});
+test('whoever falls in the terminal lands where you can see it', () => {
+  const page = { x: 0, y: 1, w: 160, h: 43 };
+  assert.deepEqual(
+    depths(page, { x: 45, y: 22, w: 75 }, null, 20),
+    [
+      { x: 0, y: 44, w: 45 },
+      { x: 45, y: 22, w: 75 },
+      { x: 120, y: 44, w: 40 },
+    ],
+    'beside the box at the start, down to the bottom',
+  );
+  assert.deepEqual(
+    depths(page, { x: 2, y: 37, w: 114 }, { x: 118, y: 42 }, 20),
+    [
+      { x: 0, y: 37, w: 118 },
+      { x: 118, y: 42, w: 42 },
+    ],
+    'in a session, on the box or in the sidebar',
+  );
 });
 test('who is here is always listed in the same order', async () => {
   const list = async pets => {
