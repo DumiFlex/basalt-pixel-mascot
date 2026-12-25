@@ -86,7 +86,7 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 
 ## In ChatGPT
 
-The ChatGPT app for Windows and Mac can keep a pet floating over your windows. Every mascot's page has a **For ChatGPT** tab that makes one out of the mascot as you dressed it: pick what it plays when a chat works, needs you, is done or failed, download it and put it in the app's pets folder. Nothing to install. [`site/pet.mjs`](site/pet.mjs) says what such a pet is.
+The ChatGPT app for Windows, Mac and Linux can keep a pet floating over your windows. Every mascot's page has a **For ChatGPT** tab that makes one out of the mascot as you dressed it: pick what it plays when a chat works, needs you, is done or failed, download it, and a line for the terminal puts it in the app's pets folder. Nothing to install. [`site/pet.mjs`](site/pet.mjs) says what such a pet is.
 
 ## On your Windows desktop
 

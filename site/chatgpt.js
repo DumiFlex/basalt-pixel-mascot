@@ -21,11 +21,20 @@ const NOW = {
 const FEW = 12,
   FPS = 16;
 
+/* which line for the terminal fits. '' on a phone or tablet; an iPad says that it is a Mac */
+const systemOf = ({ userAgentData, userAgent, platform, maxTouchPoints }) => {
+  const name = userAgentData?.platform || platform || '';
+  if (/android|iphone|ipad|ipod/i.test(userAgent) || (/mac/i.test(name) && maxTouchPoints > 1)) return '';
+  return /mac/i.test(name) ? 'mac' : /linux|bsd|cros|chrome os/i.test(name) ? 'linux' : 'windows';
+};
+
 /* look(): { wear, colour } of the one on the stage. change(): shows the outfits */
 export function chatgpt(box, pack, { look, still, change }) {
   const key = `pixel-mascots-chatgpt-${pack.id}`,
-    mac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform),
-    folder = mac ? '~/.codex/pets' : '%USERPROFILE%\\.codex\\pets';
+    system = systemOf(navigator),
+    mac = system === 'mac',
+    windows = system === 'windows',
+    folder = windows ? '%USERPROFILE%\\.codex\\pets' : '~/.codex/pets';
   let choice = {},
     state = 'idle',
     since = 0,
@@ -166,7 +175,7 @@ export function chatgpt(box, pack, { look, still, change }) {
       laid = '';
       const { id, name } = named(pack, l, choice);
       title.textContent = name;
-      command.textContent = installer(id, mac);
+      if (system) command.textContent = installer(id, system);
     }
     for (const b of states.children) b.ariaPressed = String(b.id === `cg-${state}`);
     says.textContent = `What ${pack.name} does ${NOW[state][1]}${state === 'idle' ? `. Pick up to ${TRICKS}.` : '.'}`;
@@ -244,36 +253,53 @@ export function chatgpt(box, pack, { look, still, change }) {
         make('p', {
           textContent: `Take ${pack.name} to the ChatGPT app, dressed as on the stage above. As a floating pet ${pack.name} stays over your windows and reacts to your chats.`,
         }),
-        make('div', { className: 'cg-go' }, get, button('Change the outfit', change, 'mix')),
+        make('div', { className: 'cg-go' }, system ? get : '', button('Change the outfit', change, 'mix')),
         note,
-        make(
-          'ol',
-          {},
-          step('Download it', 'with the button above.'),
-          step(
-            'Put it in the pets folder.',
-            mac
-              ? 'Open Terminal, paste this line and press Enter. It unpacks the download there and opens the settings of ChatGPT.'
-              : 'Press Start, type PowerShell, open it, paste this line and press Enter. It unpacks the download there and opens the settings of ChatGPT.',
-            command,
-            copier('Copy the command', command),
-            make(
-              'details',
+        !system
+          ? make(
+              'p',
               {},
-              make('summary', { textContent: 'Or by hand' }),
-              'Open Mini & Pets in the settings of ChatGPT once, then open the download and drag the folder in it to ',
-              address,
-              mac ? '. In Finder, Go to Folder takes you there.' : '. Paste that into the address bar of a folder window.',
-              copier('Copy the address', address),
+              make('b', { textContent: 'Open this page on a computer.' }),
+              ' Floating pets need the ChatGPT app for Windows, Mac or Linux, not the one for phones.',
+            )
+          : make(
+              'ol',
+              {},
+              step('Download it', 'with the button above.'),
+              step(
+                'Put it in the pets folder.',
+                `${windows ? 'Press Start, type PowerShell, open it' : mac ? 'Open Terminal' : 'Open a terminal'}, paste this line and press Enter. It unpacks the download there and opens the settings of ChatGPT.`,
+                command,
+                copier('Copy the command', command),
+                make(
+                  'p',
+                  { className: 'cg-why' },
+                  make('b', { textContent: 'Why a command?' }),
+                  ' The ChatGPT app has no button to import a finished pet. It looks for pets in a folder on your computer, and this line puts yours there. It downloads nothing and changes nothing else.',
+                ),
+                make(
+                  'details',
+                  {},
+                  make('summary', { textContent: 'Or by hand' }),
+                  'Open Mini & Pets in the settings of ChatGPT once, then open the download and drag the folder in it to ',
+                  address,
+                  mac
+                    ? '. In Finder, Go to Folder takes you there.'
+                    : windows
+                      ? '. Paste that into the address bar of a folder window.'
+                      : '. Press Ctrl+L in a folder window to type that.',
+                  copier('Copy the address', address),
+                ),
+              ),
+              step('Pick it.', 'In the settings under Mini & Pets, press the round arrow beside Create pet, then click it.'),
             ),
-          ),
-          step('Pick it.', 'In the settings under Mini & Pets, press the round arrow beside Create pet, then click it.'),
-        ),
-        make('p', {
-          className: 'cg-note',
-          textContent:
-            'For the ChatGPT app on Windows and Mac. It stays on your computer and makes no sound. For another outfit or other moves, download it again: each one is a pet of its own.',
-        }),
+        system
+          ? make('p', {
+              className: 'cg-note',
+              textContent:
+                'For the ChatGPT app on Windows, Mac and Linux, where it is still a preview. It stays on your computer and makes no sound. For another outfit or other moves, download it again: each one is a pet of its own.',
+            })
+          : '',
       ),
     ),
     make(

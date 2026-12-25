@@ -361,15 +361,27 @@ export const manifest = (pack, look, choice) => {
   };
 };
 
-/* A line for PowerShell or the Mac's Terminal that takes the download to where the app looks for pets, then opens the app's
-   settings. Nothing is fetched and nothing needs to be installed: both systems can unpack a zip.
-   A browser that already has a file of that name adds a number, and Safari unpacks it right away. */
-export const installer = (id, mac) =>
-  mac
-    ? `cd ~/Downloads && mkdir -p ~/.codex/pets && if [ -d ${id} ]; then cp -R ${id} ~/.codex/pets/; else unzip -oq ${id}.zip -d ~/.codex/pets; fi && open codex://settings`
-    : [
-        `$zip = gci ((New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path) | ? Name -match '^${id}( ?\\(\\d+\\))?\\.zip$' | sort LastWriteTime | select -Last 1`,
-        `$pets = "$HOME\\.codex\\pets"`,
-        `mkdir $pets -Force | Out-Null`,
-        `if ($zip) { & "$env:SystemRoot\\System32\\tar.exe" -xf $zip.FullName -C $pets; start codex://settings } else { 'Not in your downloads yet: ${id}.zip' }`,
-      ].join('; ');
+/* A line for PowerShell ('windows') or the Terminal ('mac', 'linux') that takes the newest download of this pet to where the
+   app looks for pets, then opens the app's settings. Nothing is fetched and nothing needs to be installed.
+   A browser that already has a file of that name adds a number; Safari unpacks the zip right away, into "name 2" the second
+   time. Not every Linux has unzip, but Python is there. */
+export const installer = (id, system) => {
+  if (system === 'windows')
+    return [
+      `$zip = gci ((New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path) | ? Name -match '^${id}( ?\\(\\d+\\))?\\.zip$' | sort LastWriteTime | select -Last 1`,
+      `$pets = "$HOME\\.codex\\pets"`,
+      `mkdir $pets -Force | Out-Null`,
+      `if ($zip) { & "$env:SystemRoot\\System32\\tar.exe" -xf $zip.FullName -C $pets; start codex://settings } else { 'Not in your downloads yet: ${id}.zip' }`,
+    ].join('; ');
+  const linux = system === 'linux',
+    names = [`${id}.zip`, `${id}(*).zip`, `${id} (*).zip`, ...(linux ? [] : [id, `${id} [0-9]*`])];
+  return [
+    `got="$(find ${linux ? '"$(xdg-user-dir DOWNLOAD)"' : '~/Downloads'} -maxdepth 1 \\( ${names.map(n => `-name '${n}'`).join(' -o ')} \\) -exec ls -td {} + | head -n 1)"`,
+    `pets=~/.codex/pets`,
+    `mkdir -p "$pets/${id}"`,
+    `if [ -z "$got" ]; then rmdir "$pets/${id}" 2>/dev/null; echo 'Not in your downloads yet: ${id}.zip'; ` +
+      (linux
+        ? `else unzip -oq "$got" -d "$pets" || python3 -m zipfile -e "$got" "$pets"; xdg-open codex://settings; fi`
+        : `elif [ -d "$got" ]; then cp -R "$got/." "$pets/${id}/"; open codex://settings; else unzip -oq "$got" -d "$pets"; open codex://settings; fi`),
+  ].join('; ');
+};

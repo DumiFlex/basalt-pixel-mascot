@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inflateSync, crc32 } from 'node:zlib';
@@ -135,19 +135,50 @@ test('the zip has the files in it as they are', () => {
   assert.equal(at, end);
 });
 
-test('the line for the terminal takes the download to the pets', { skip: process.platform === 'win32' }, () => {
-  const home = mkdtempSync(join(tmpdir(), 'pet-')),
-    run = () => {
-      const line = installer('pixel-gus-crown', true).replace('open codex://settings', 'true');
-      execFileSync('sh', ['-c', line], { env: { ...process.env, HOME: home } });
-      return readFileSync(join(home, '.codex/pets/pixel-gus-crown/pet.json'), 'utf8');
-    };
-  mkdirSync(join(home, 'Downloads/pixel-gus-crown'), { recursive: true });
-  writeFileSync(join(home, 'Downloads/pixel-gus-crown/pet.json'), 'unpacked');
-  assert.equal(run(), 'unpacked', 'Safari unpacks it');
-  rmSync(join(home, 'Downloads/pixel-gus-crown'), { recursive: true });
-  writeFileSync(join(home, 'Downloads/pixel-gus-crown.zip'), zip([['pixel-gus-crown/pet.json', Buffer.from('zip')]]));
-  assert.equal(run(), 'zip');
-  rmSync(home, { recursive: true });
-  assert.match(installer('pixel-gus', false), /\^pixel-gus\( \?\\\(\\d\+\\\)\)\?\\\.zip\$/);
+for (const system of ['mac', 'linux'])
+  test(
+    `the line for the terminal takes the newest download to the pets: ${system}`,
+    { skip: process.platform === 'win32' },
+    () => {
+      const home = mkdtempSync(join(tmpdir(), 'pet-')),
+        down = join(home, 'Downloads'),
+        pet = join(home, '.codex/pets/pixel-gus/pet.json'),
+        bin = join(home, 'bin'),
+        run = () =>
+          execFileSync('sh', ['-c', installer('pixel-gus', system)], {
+            env: { PATH: `${bin}:${process.env.PATH}`, HOME: home },
+            encoding: 'utf8',
+          }),
+        fake = (name, text) => writeFileSync(join(bin, name), `#!/bin/sh\n${text}\n`, { mode: 0o755 });
+      let clock = 1e9;
+      const put = (name, text, folder) => {
+        const at = join(down, name);
+        if (folder) {
+          mkdirSync(at);
+          writeFileSync(join(at, 'pet.json'), text);
+        } else writeFileSync(at, zip([['pixel-gus/pet.json', Buffer.from(text)]]));
+        utimesSync(at, (clock += 60), clock);
+      };
+      mkdirSync(down);
+      mkdirSync(bin);
+      fake('open', 'echo opened $1');
+      fake('xdg-open', 'echo opened $1');
+      fake('xdg-user-dir', 'echo "$HOME/Downloads"');
+      put('pixel-gus-crown.zip', 'another pet');
+      assert.match(run(), /^Not in your downloads yet: pixel-gus\.zip/);
+      assert.ok(!existsSync(join(home, '.codex/pets/pixel-gus')));
+      const names = ['pixel-gus.zip', 'pixel-gus(1).zip', 'pixel-gus (2).zip'];
+      if (system === 'mac') names.push('pixel-gus', 'pixel-gus 2');
+      for (const name of names) {
+        put(name, name, !name.endsWith('.zip'));
+        put(`pixel-gus-crown${name.slice(9)}`.replace('crown.zip', 'crown(9).zip'), 'another pet', !name.endsWith('.zip'));
+        assert.equal(run(), 'opened codex://settings\n');
+        assert.equal(readFileSync(pet, 'utf8'), name);
+      }
+      rmSync(home, { recursive: true });
+    },
+  );
+
+test('the line for PowerShell looks for this pet only', () => {
+  assert.match(installer('pixel-gus', 'windows'), /\^pixel-gus\( \?\\\(\\d\+\\\)\)\?\\\.zip\$/);
 });
