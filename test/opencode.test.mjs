@@ -334,7 +334,7 @@ test('they go beside the message box, and wake up when somebody is back', async 
       for (let i = 0; i < n; i++) {
         const x = play.beat({ w: 1000, h: 600, dpr: 2, land, state: { state: 'idle', helpers: [], waiting: null }, ...more });
         for (const [, , file] of Object.values(x.pictures || {})) sent.push(file);
-        if (x.sound) heard.push(x.sound.k);
+        if (x.sound && play.stage.arriving) heard.push(x.sound.k);
         await new Promise(r => setTimeout(r, 25));
       }
     };
@@ -589,7 +589,7 @@ test('with sounds off, at no volume or in quiet mode the app gets no sound, also
     ['quiet', { quiet: 'calm' }, { quiet: 'off' }],
   ]) {
     store.set(change);
-    await beats(2);
+    await beats(8); // what was made before that is still on its way, one with each beat
     const heard = await trip(what !== 'off');
     for (const name of [...Object.keys(SHARED), ...Object.keys(rollo.pack.sounds.make)]) {
       sounds.cue(rollo, name);
