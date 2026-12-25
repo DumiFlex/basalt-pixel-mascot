@@ -266,28 +266,28 @@ window.w-start-RIM)},x,wide2);return{page,start,by(x,wide2){let[share,off]=on(x,
 "p"&&!by?glide.behind(v[0]):[0,0],n=kind==="p"?2:0;v[n]+=far;let shift=to?to[1]-v[n]:0;if(by?(v[n]+=by[0],v[n+1]+=by[1]):kind==="p"&&(v[2]=half(v[2]+lag[0]),v[3]=half(v[3]+lag[1])),
 kind==="p"){let[n2,id,...place]=v,l=shelf.show(n2,id,place,!!by||!!far||slides()||Date.now()-turned<TURN).map(([image,[left,top,w,h,opacity,cut],seen])=>{let look={image,w,h,fit:"f\
 ill",opacity:opacity*seen,...AT_ONCE},key2=nameOf(image,seen);return cut?ui.box({key:key2,...AT_ONCE,pin:{left:left+shift+cut[0],top:top+cut[1]},w:cut[2]-cut[0],h:cut[3]-cut[1],clip:!0},
-[ui.image({...look,pin:{left:-cut[0],top:-cut[1]}})]):ui.image({...look,key:key2,pin:{left:left+shift,top}})}),key=`who${n2}`;return to?from(key,to[0],l):ui.box({key,...AT_ONCE,w:0,
-h:0,pin:{left:0,top:0}},l)}if(kind==="b")return ui.box({...AT_ONCE,pin:{left:v[0],top:v[1]},w:v[2],h:v[3],fill:v[4],opacity:v[5]});if(kind==="s")return ui.box({...AT_ONCE,pin:{left:v[0],
-top:v[1]-3},w:v[2],h:v[3]+6,fill:"#fffaf0",border:"#2a2145",radius:4,opacity:v[6]},[ui.col({w:"full",h:"full",align:"center",justify:"center"},v[4].map(l=>ui.text(l,{size:12,lineHeight:17,
-color:"#2a2145",weight:v[5]?"semibold":"medium",noWrap:!0})))]);if(kind==="w")return ui.text(v[2],{...AT_ONCE,pin:{left:v[0],top:v[1]},size:13,weight:"semibold",color:v[3],opacity:v[4],
-noWrap:!0});if(kind==="d"){let n2=2*Math.round(v[2]/2),at=[Math.round(v[0]),Math.round(v[1])],dot=i2=>ui.box({key:`dot${i2}`,pin:{left:at[0]+n2/2-1+5*(i2-1),top:at[1]+n2/2-1},w:2,h:2,
-fill:"#2a2145"});return ui.box({...AT_ONCE,w:0,h:0,pin:{left:0,top:0}},[ui.box({key:"round",pin:{left:at[0],top:at[1]},w:n2,h:n2,fill:"#fffaf0",border:"#2a2145",radius:n2/2}),...[0,
-1,2].map(dot)])}return null},from=(key,share,l)=>share>0&&share<1?ui.row({key,...AT_ONCE,h:0,pin:{left:0,right:0,top:0}},[ui.box({w:`${share*100}%`,h:0}),ui.box({w:0,h:0},l)]):ui.box(
-{key:`${key} ${share}`,...AT_ONCE,w:0,h:0,pin:{top:0,...share?{right:0}:{left:0}}},l),grips=(is,now2,shift=0)=>(held&&!hits.some(q=>q[0]===held[0])?[...hits,held]:hits).flatMap(q=>{
-let r=held?.[0]===q[0]?held:q,[n,at,y,w,h]=r,x=at+now2.by(at,w);if(!is(x,x+w))return[];let to=type=>e=>{type==="down"&&(held=r),held&&(hand=[x+e.x,y+e.y]);let last=events[events.length-
-1],it=[type,x+e.x,y+e.y,e.button==="right"?2:e.button==="middle"?1:0];type==="move"&&last?.[0]==="move"?events[events.length-1]=it:events.push(it),type==="up"&&(held=null),carry&&type===
-"move"&&draw()},out=e=>{e.entered===!1&&!held&&events.push(["out"])};return ui.box({key:`grip ${n}`,pin:{left:x-shift,top:y},w,h,onHover:out},[ui.surface({w,h,cursor:"pointer",onPointerDown:to(
-"down"),onPointerMove:to("move"),onPointerUp:to("up")})])}),all=(now2,start=-1/0,end=1/0,onto=!1)=>{let is=(a,b)=>b>start&&a<end,middle=now2.page/2,seen=[],loose=null;return things.
-forEach((q,i)=>{let[x,,w=0]=q.slice(q[0]==="p"?3:1),wide2=w>0?w:0,far=now2.by(x,wide2),at=x+far+(along(i)?.[0]||0);if(is(at-NEAR,at+wide2+NEAR)){if(!onto)return seen.push(put(q,i,far));
-if(q[0]==="p")return loose=null,seen.push(put(q,i,far,now2.on(x,wide2)));loose||seen.push(loose=[]),loose.push(put(q,i,far-middle))}}),onto?[...seen.map((q,i)=>Array.isArray(q)?from(
-`loose${i}`,.5,q):q),from("grips",.5,grips(is,now2,middle))]:[...seen,...grips(is,now2)]};ctx.AddSlot({id:"over",at:"window.overlay",render:(view,p)=>{changed.Version(),dark=view.dark,
-slots.all(),window={w:p.width||window.w,h:p.height||window.h};let l=[];!onBox()&&!box.low&&box.w===window.w-aside()&&l.push(ui.box({key:"stage",pin:{left:aside(),bottom:0},w:box.w,
-h:box.h,clip:!0},all(now())));let at=now();return onBox()&&!draft&&window.w-RIM-at.start>at.page&&l.push(ui.box({key:"aside",...AT_ONCE,pin:{left:at.start+at.page,bottom:RIM},w:window.
-w-RIM-at.start-at.page,h:box.h+SOLE,clip:!0},[ui.box({...AT_ONCE,pin:{left:-at.page,top:0},w:box.w,h:box.h},all(at,at.page))])),panel.open&&l.push(panel.render({dark,window})),ui.box(
-{...AT_ONCE,w:"full",h:"full"},l)}}),ctx.AddSlot({id:"box",at:"composer.before",render:(view,p)=>{changed.Version(),draft=!!p.draft,slots.drew("box");let gap=draft?12:4,at=now();return ui.
-row({w:"full",h:0,mb:-8,justify:"center"},[ui.surface({key:"ruler",pin:{left:0,right:0,bottom:-gap},h:10,onPointerMove:e=>{e.width>200&&(wide[draft]=e.width)}}),ui.box({key:"them",
-...AT_ONCE,pin:{left:0,right:0,bottom:-gap-box.low},h:box.h},onBox()&&(box.low||box.w<window.w-aside())?all(at,-1/0,at.page,!0):[])])}}),ctx.AddSlot({id:"side",at:"sidebar.footer",
-render:()=>(changed.Version(),slots.drew("side"),null)}),ctx.AddSlot({id:"button",at:"titlebar.end",render:view=>(changed.Version(),quick.Get()!==!1&&panel.button({dark:view.dark})||
-null)}),task.delay(1,barAnew),ctx.AddCommand({id:"feed",title:"Feed the mascots",description:"Everybody who is here gets a snack",keywords:"mascot pet snack",slash:{name:"feed"},run:()=>asks.
-push(["feedAll"])}),ctx.AddCommand({id:"panel",title:"Pixel mascots",description:"Feed them, dress them up, and their settings",keywords:"mascot pet cobble rollo bruno gus moby bri\
-ck nimbo nook",slash:{name:"mascots"},run:()=>panel.toggle()})});
+[ui.image({...look,pin:{left:-cut[0],top:-cut[1]}})]):ui.image({...look,key:key2,pin:{left:left+shift,top}})}),key=`who${n2}`;return to?from(key,to[0],l):ui.box({key:`${key} ${Math.
+round(far)}`,...AT_ONCE,w:0,h:0,pin:{left:0,top:0}},l)}if(kind==="b")return ui.box({...AT_ONCE,pin:{left:v[0],top:v[1]},w:v[2],h:v[3],fill:v[4],opacity:v[5]});if(kind==="s")return ui.
+box({...AT_ONCE,pin:{left:v[0],top:v[1]-3},w:v[2],h:v[3]+6,fill:"#fffaf0",border:"#2a2145",radius:4,opacity:v[6]},[ui.col({w:"full",h:"full",align:"center",justify:"center"},v[4].map(
+l=>ui.text(l,{size:12,lineHeight:17,color:"#2a2145",weight:v[5]?"semibold":"medium",noWrap:!0})))]);if(kind==="w")return ui.text(v[2],{...AT_ONCE,pin:{left:v[0],top:v[1]},size:13,weight:"\
+semibold",color:v[3],opacity:v[4],noWrap:!0});if(kind==="d"){let n2=2*Math.round(v[2]/2),at=[Math.round(v[0]),Math.round(v[1])],dot=i2=>ui.box({key:`dot${i2}`,pin:{left:at[0]+n2/2-
+1+5*(i2-1),top:at[1]+n2/2-1},w:2,h:2,fill:"#2a2145"});return ui.box({...AT_ONCE,w:0,h:0,pin:{left:0,top:0}},[ui.box({key:"round",pin:{left:at[0],top:at[1]},w:n2,h:n2,fill:"#fffaf0",
+border:"#2a2145",radius:n2/2}),...[0,1,2].map(dot)])}return null},from=(key,share,l)=>share>0&&share<1?ui.row({key:`${key} ${share}`,...AT_ONCE,h:0,pin:{left:0,right:0,top:0}},[ui.
+box({...AT_ONCE,w:`${share*100}%`,h:0}),ui.box({...AT_ONCE,w:0,h:0},l)]):ui.box({key:`${key} ${share}`,...AT_ONCE,w:0,h:0,pin:{top:0,...share?{right:0}:{left:0}}},l),grips=(is,now2,shift=0)=>(held&&
+!hits.some(q=>q[0]===held[0])?[...hits,held]:hits).flatMap(q=>{let r=held?.[0]===q[0]?held:q,[n,at,y,w,h]=r,x=at+now2.by(at,w);if(!is(x,x+w))return[];let to=type=>e=>{type==="down"&&
+(held=r),held&&(hand=[x+e.x,y+e.y]);let last=events[events.length-1],it=[type,x+e.x,y+e.y,e.button==="right"?2:e.button==="middle"?1:0];type==="move"&&last?.[0]==="move"?events[events.
+length-1]=it:events.push(it),type==="up"&&(held=null),carry&&type==="move"&&draw()},out=e=>{e.entered===!1&&!held&&events.push(["out"])};return ui.box({key:`grip ${n}`,pin:{left:x-
+shift,top:y},w,h,onHover:out},[ui.surface({w,h,cursor:"pointer",onPointerDown:to("down"),onPointerMove:to("move"),onPointerUp:to("up")})])}),all=(now2,start=-1/0,end=1/0,onto=!1)=>{
+let is=(a,b)=>b>start&&a<end,middle=now2.page/2,seen=[],loose=null;return things.forEach((q,i)=>{let[x,,w=0]=q.slice(q[0]==="p"?3:1),wide2=w>0?w:0,far=now2.by(x,wide2),at=x+far+(along(
+i)?.[0]||0);if(is(at-NEAR,at+wide2+NEAR)){if(!onto)return seen.push(put(q,i,far));if(q[0]==="p")return loose=null,seen.push(put(q,i,far,now2.on(x,wide2)));loose||seen.push(loose=[]),
+loose.push(put(q,i,far-middle))}}),onto?[...seen.map((q,i)=>Array.isArray(q)?from(`loose${i} ${now2.page}`,.5,q):q),from("grips",.5,grips(is,now2,middle))]:[...seen,...grips(is,now2)]};
+ctx.AddSlot({id:"over",at:"window.overlay",render:(view,p)=>{changed.Version(),dark=view.dark,slots.all(),window={w:p.width||window.w,h:p.height||window.h};let l=[];!onBox()&&!box.
+low&&box.w===window.w-aside()&&l.push(ui.box({key:"stage",pin:{left:aside(),bottom:0},w:box.w,h:box.h,clip:!0},all(now())));let at=now();return onBox()&&!draft&&window.w-RIM-at.start>
+at.page&&l.push(ui.box({key:`aside ${at.start+at.page}`,...AT_ONCE,pin:{left:at.start+at.page,bottom:RIM},w:window.w-RIM-at.start-at.page,h:box.h+SOLE,clip:!0},[ui.box({...AT_ONCE,
+pin:{left:-at.page,top:0},w:box.w,h:box.h},all(at,at.page))])),panel.open&&l.push(panel.render({dark,window})),ui.box({...AT_ONCE,w:"full",h:"full"},l)}}),ctx.AddSlot({id:"box",at:"\
+composer.before",render:(view,p)=>{changed.Version(),draft=!!p.draft,slots.drew("box");let gap=draft?12:4,at=now();return ui.row({w:"full",h:0,mb:-8,justify:"center"},[ui.surface({
+key:"ruler",pin:{left:0,right:0,bottom:-gap},h:10,onPointerMove:e=>{e.width>200&&(wide[draft]=e.width)}}),ui.box({key:"them",...AT_ONCE,pin:{left:0,right:0,bottom:-gap-box.low},h:box.
+h},onBox()&&(box.low||box.w<window.w-aside())?all(at,-1/0,at.page,!0):[])])}}),ctx.AddSlot({id:"side",at:"sidebar.footer",render:()=>(changed.Version(),slots.drew("side"),null)}),ctx.
+AddSlot({id:"button",at:"titlebar.end",render:view=>(changed.Version(),quick.Get()!==!1&&panel.button({dark:view.dark})||null)}),task.delay(1,barAnew),ctx.AddCommand({id:"feed",title:"\
+Feed the mascots",description:"Everybody who is here gets a snack",keywords:"mascot pet snack",slash:{name:"feed"},run:()=>asks.push(["feedAll"])}),ctx.AddCommand({id:"panel",title:"\
+Pixel mascots",description:"Feed them, dress them up, and their settings",keywords:"mascot pet cobble rollo bruno gus moby brick nimbo nook",slash:{name:"mascots"},run:()=>panel.toggle()})});
