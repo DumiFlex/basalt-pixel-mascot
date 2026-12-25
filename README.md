@@ -132,10 +132,10 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 | [`starter/`](starter)   | A mascot made of pictures to start your own from, and every field of the format                                                                              |
 | [`dist/`](dist)         | The player and all mascots in one file, made by `npm run build`                                                                                              |
 | [`test/`](test)         | Tests, run with `npm test`                                                                                                                                   |
-| [`site/`](site)         | The live pages' script, styles and pictures; the `.html` pages stay in the root for GitHub Pages                                                             |
+| [`site/`](site)         | The website: its pages in `pages/`, and their scripts, styles and pictures                                                                                   |
 | [`tools/`](tools)       | Builds the files above, checks an animation for jumps and clipping, draws contact sheets, makes the GIFs                                                     |
 
-To run the pages on your computer, serve the folder (`python -m http.server`) and open `index.html`, or `rollo.html`, `bruno.html`, `gus.html`, `moby.html`, `brick.html`, `nimbo.html`, `together.html` or `make.html`.
+To see the website on your computer, run `npm start` (needs Node) and open the address it prints.
 
 ## Tools
 
@@ -150,7 +150,7 @@ node tools/film/film.mjs takes                  # films the scenes of the banner
 node tools/film/edit.mjs takes out              # and cuts them: banner.gif (goes to site/), banner.mp4, long.mp4 with sound (needs ffmpeg)
 ```
 
-How to work on this repository, and how a new version comes out: [CONTRIBUTING.md](CONTRIBUTING.md).
+How to work on this repository, and how a new version comes out: [CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
 ## Credits
 
