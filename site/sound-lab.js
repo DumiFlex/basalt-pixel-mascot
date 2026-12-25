@@ -19,6 +19,7 @@ const SAYS = {
     guitar: 'Guitar',
     keys: 'Keyboard',
     marimba: 'Marimba',
+    accordion: 'Accordion',
     tuba: 'Tuba',
     drums: 'Drums',
     microphone: 'Sings lead',

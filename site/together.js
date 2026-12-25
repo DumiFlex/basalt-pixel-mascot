@@ -121,6 +121,7 @@ const here = () => world.pets.filter(p => !p.gone),
         ['Juggle a hat', 'hatjet'],
         ['Say good morning', 'morning'],
         ['Stand in the way', 'block'],
+        ['Drop in on Nook', 'housecall'],
         ['Pull the plug', 'unplug'],
         ['Rain on somebody', 'soak'],
         ['Give a small shock', 'shock'],
@@ -161,6 +162,7 @@ const LEADS = {
   unplug: 'brick',
   soak: 'nimbo',
   shock: 'nimbo',
+  housecall: 'nook',
 };
 async function start(id, secret) {
   const lead = LEADS[id],
@@ -219,6 +221,7 @@ const WHO = {
     moby: ['moby.html', 'A small whale who has swallowed most of what you lost. He sings.'],
     brick: ['brick.html', 'Our take on Claude: a block of clay. He was here first.'],
     nimbo: ['nimbo.html', 'Our take on ChatGPT: a cloud with a face on a screen. He was here first, too.'],
+    nook: ['nook.html', 'Our take on OpenCode: a small house, and somebody is home. The others keep dropping in.'],
   },
   TIES = [
     ['Gus chases people', 'Rollo turns invisible, Cobble stomps, and Bruno does not move at all.', 'chase'],
@@ -253,6 +256,11 @@ const WHO = {
     ['Moby lets the fish go', 'Somebody sat there all day for it. They get a shell instead.', 'setfree'],
     ['Moby is up early', 'He has a foghorn, and he wishes everybody a good morning.', 'morning'],
     ['Moby juggles hats', 'Up it goes on his fountain, with everybody watching but its owner.', 'hatjet'],
+    [
+      'Nook is always open',
+      'Somebody hops in through the window. It gets loud in there, and then they come out again.',
+      'housecall',
+    ],
     ['The boulder is loose', 'They run, jump over it, or get knocked flat.', 'boulder', true],
   ];
 const movers = [];
