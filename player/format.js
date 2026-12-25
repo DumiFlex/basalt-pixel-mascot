@@ -67,6 +67,7 @@ export const STATES = {
   snubbed: 'Is offended',
   take: 'Takes something in its hand',
   peek: 'Looks in from the side of the page',
+  over: 'Looks over the edge in quiet hours. Without it: stands there, only lower',
   bedtime: 'Goes to bed',
   goodbye: 'Leaves for good',
   takeoff: 'Runs up before it flies',

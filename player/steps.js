@@ -198,7 +198,8 @@ export function runner({ pics, mixed, has }) {
               await fly(480, t =>
                 it.at(lerp(x0, x1, t), lerp(y0, y1, t) - (x.at === 'up' ? 0 : 46 * u * hill(t)) + (it.h / 2) * (q ? 1 : 0)),
               );
-              it.away(x.at === 'ahead' || !x.at ? 900 : 120);
+              if (x.at === 'ahead' || !x.at) s.wait(700).then(() => it.down());
+              else it.away(120);
             }
           }),
         );
@@ -219,7 +220,9 @@ export function runner({ pics, mixed, has }) {
                       ? p.x + p.dir * side * (p.reach + 6 * u)
                       : p.x,
             it = s.prop(pics[x.picture], px, x.at === 'above' ? p.y - p.high - 6 * u : p.air ? p.y : g.y);
-          if (x.ms) setTimeout(() => it.away(), s.still ? 300 : x.ms);
+          const lies = x.at !== 'above' && !p.air;
+          if (lies) it.up();
+          if (x.ms) setTimeout(() => (lies ? it.down() : it.away()), s.still ? 300 : x.ms);
         }
         return s._();
       },

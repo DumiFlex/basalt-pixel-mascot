@@ -372,7 +372,7 @@ export class Scene {
     e.classList.add(thief ? 'pxm-top' : 'pxm-among');
     top[behind ? 'before' : 'after'](e);
   }
-  /* a still picture of the pack's: a pipe, a cookie on the ground. Returns { el, at(x, y), away() } with x, y its bottom middle.
+  /* a still picture of the pack's: a pipe, a cookie on the ground. Returns { el, at(x, y), up(), down(), away() } with x, y its bottom middle.
      of: the mascot it belongs to, or several, see among(). cell: how large one of its pixels is, when that isn't the usual */
   prop(pic, x, y, cls = '', { of, behind, cell } = {}) {
     const c = el('canvas', 'pxm-extra ' + cls, this.world.layer),
@@ -381,7 +381,9 @@ export class Scene {
     if (of) this.among(c, of, behind);
     c.style.width = pic.w * k + 'px';
     this.parts.add(c);
+    let last = [x, y];
     const at = (a, b, low = 0, turn = 0, size = 1) => {
+      last = [a, b];
       c.style.transform =
         `translate(${crisp(a - (pic.w * k) / 2)}px,${crisp(b - pic.h * k + low)}px)` +
         (turn || size !== 1 ? ` rotate(${turn}rad) scale(${size})` : '');
@@ -389,7 +391,17 @@ export class Scene {
       c.style.clipPath = low ? `inset(0 0 ${low}px)` : '';
     };
     at(x, y);
-    return { el: c, at, h: pic.h * k, away: (ms = 200) => this.drop(c, ms) };
+    const h = pic.h * k,
+      away = (ms = 200) => this.drop(c, ms);
+    return {
+      el: c,
+      at,
+      h,
+      away,
+      /* a thing that lies on the ground comes up from behind its edge, and goes down there again */
+      up: (ms = 320) => this.carry(ms, t => at(...last, h * (1 - ease(t)))),
+      down: (ms = 320) => this.carry(ms, t => at(...last, h * ease(t))).then(() => away(0)),
+    };
   }
   /* a plain rectangle with a style of its own */
   box(x, y, w, h, css) {

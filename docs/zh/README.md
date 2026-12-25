@@ -34,7 +34,7 @@
 
 <p><img src="../../mascots/cobble/gifs/hello.gif" width="212" alt="挥手打招呼"> <img src="../../mascots/cobble/gifs/crew.gif" width="277" alt="指挥小石子队"> <img src="../../mascots/cobble/gifs/slam.gif" width="290" alt="震动地面"></p>
 
-共有 125 个动画：等待、有点饿、加载模型、思考、写作、使用工具、把一队小石子当作子代理指挥、完成、失败、睡着、28 个彩蛋（每只吉祥物都有这么多）等等。每个动画在 [`mascots/cobble/gifs/`](../../mascots/cobble/gifs) 里也有 GIF。
+共有 126 个动画：等待、有点饿、加载模型、思考、写作、使用工具、把一队小石子当作子代理指挥、完成、失败、睡着、28 个彩蛋（每只吉祥物都有这么多）等等。每个动画在 [`mascots/cobble/gifs/`](../../mascots/cobble/gifs) 里也有 GIF。
 
 ## Rollo
 
@@ -42,7 +42,7 @@
 
 <p><img src="../../mascots/rollo/gifs/hello.gif" width="168" alt="打招呼"> <img src="../../mascots/rollo/gifs/work-laptop.gif" width="210" alt="在笔记本电脑前"> <img src="../../mascots/rollo/gifs/hang-gum.gif" width="224" alt="倒挂着吹泡泡糖"></p>
 
-共有 155 个动画，每个在 [`mascots/rollo/gifs/`](../../mascots/rollo/gifs) 里也有 GIF。
+共有 162 个动画，每个在 [`mascots/rollo/gifs/`](../../mascots/rollo/gifs) 里也有 GIF。
 
 ## Bruno
 
@@ -50,7 +50,7 @@
 
 <p><img src="../../mascots/bruno/gifs/work.gif" width="266" alt="小鸟在打字"> <img src="../../mascots/bruno/gifs/bath.gif" width="266" alt="泡热水澡"> <img src="../../mascots/bruno/gifs/crew.gif" width="200" alt="背着小家伙们"></p>
 
-共有 128 个动画，每个在 [`mascots/bruno/gifs/`](../../mascots/bruno/gifs) 里也有 GIF。
+共有 129 个动画，每个在 [`mascots/bruno/gifs/`](../../mascots/bruno/gifs) 里也有 GIF。
 
 ## Gus
 
@@ -58,7 +58,7 @@
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="嘎嘎叫"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="拖来一个窗口"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="和小鹅们一起行进"></p>
 
-共有 131 个动画，每个在 [`mascots/gus/gifs/`](../../mascots/gus/gifs) 里也有 GIF。
+共有 133 个动画，每个在 [`mascots/gus/gifs/`](../../mascots/gus/gifs) 里也有 GIF。
 
 ## Moby
 
@@ -66,7 +66,7 @@
 
 <p><img src="../../mascots/moby/gifs/spout.gif" width="205" alt="喷水"> <img src="../../mascots/moby/gifs/sonar.gif" width="286" alt="用声呐找东西"> <img src="../../mascots/moby/gifs/crew.gif" width="289" alt="和他的鲸群"></p>
 
-共有 129 个动画，每个在 [`mascots/moby/gifs/`](../../mascots/moby/gifs) 里也有 GIF。
+共有 130 个动画，每个在 [`mascots/moby/gifs/`](../../mascots/moby/gifs) 里也有 GIF。
 
 ## Brick
 
@@ -74,7 +74,7 @@
 
 <p><img src="../../mascots/brick/gifs/click.gif" width="196" alt="夹夹钳子"> <img src="../../mascots/brick/gifs/oz.gif" width="340" alt="来自奥兹国的四只红鞋"> <img src="../../mascots/brick/gifs/crew.gif" width="244" alt="和小方块们"></p>
 
-共有 133 个动画，每个在 [`mascots/brick/gifs/`](../../mascots/brick/gifs) 里也有 GIF。
+共有 134 个动画，每个在 [`mascots/brick/gifs/`](../../mascots/brick/gifs) 里也有 GIF。
 
 ## Nimbo
 
@@ -82,7 +82,7 @@
 
 <p><img src="../../mascots/nimbo/gifs/drizzle.gif" width="200" alt="毛毛细雨"> <img src="../../mascots/nimbo/gifs/thunder.gif" width="266" alt="一声响雷"> <img src="../../mascots/nimbo/gifs/crew.gif" width="314" alt="和小云朵们"></p>
 
-共有 139 个动画，每个在 [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs) 里也有 GIF。
+共有 140 个动画，每个在 [`mascots/nimbo/gifs/`](../../mascots/nimbo/gifs) 里也有 GIF。
 
 ## Nook
 

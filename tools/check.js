@@ -4,10 +4,12 @@
    jump    more of the picture changes in one frame than usual
    in/out  that many pixels appear or vanish away from anything that was there
    seam    a loop whose last frame does not meet its first
+   air     something as big as a prop comes out of nowhere (or goes there), see air.js
    edge    drawn up against the side of the canvas, so probably cut off */
 const [name = 'cobble', only] = process.argv.slice(2),
   m = require('./load')(name),
-  { W, H } = m;
+  { W, H } = m,
+  air = require('./air');
 const solid = c => c && c.length < 9;
 const near = (d, i, r) => {
   const x = i % W,
@@ -45,6 +47,9 @@ for (const id of only ? only.split(',') : m.ids) {
       .map((d, i) => [i + 1, fresh(d, F[i])])
       .filter(([, n]) => n > 20),
   );
+  const { comes, goes } = air(F, W, H);
+  list('air in', comes);
+  list('air out', goes);
   if (!once && !m.props(id)) {
     const n = changed(F[F.length - 1], F[0]);
     if (n > Math.max(100, usual * 3)) notes.push('seam ' + n);

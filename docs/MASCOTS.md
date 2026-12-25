@@ -4,7 +4,7 @@ What a mascot of this project has, how it behaves and where it has to turn up, s
 
 - How the files are built and what every field means: [mascots/README.md](../mascots/README.md).
 - This is about the mascots that come with the project. For one that people make themselves, see [starter](../starter/README.md).
-- What can be counted is checked by `test/standard.test.mjs`. The rest needs your eyes.
+- What can be counted is checked by `test/standard.test.mjs` and `test/sides.test.mjs`. The rest needs your eyes.
 
 ## The order
 
