@@ -1,60 +1,606 @@
 /* The page of any mascot that lives in the player. Goes on top of style.css. */
-.friend { --bg: #17201f; --s1: #1e2a28; --s2: #293835; --line: #3b4f4a; --ink: #f1f7ee; --mut: #b2c2ba; --lava: #7fd858; --gold: #ffd45e; --on: #2f6b3a; }
-.friend[data-mascot='bruno'] { --bg: #211c26; --s1: #2a2431; --s2: #3a3143; --line: #55475f; --ink: #f8f0ea; --mut: #c8b9c4; --lava: #f0a24a; --on: #7a4a2c; }
-.friend[data-mascot='gus'] { --bg: #17212b; --s1: #1e2b38; --s2: #2a3b4b; --line: #3e5569; --ink: #eef5fa; --mut: #b0c1cd; --lava: #ff9d3c; --on: #1f5f80; }
-.friend[data-mascot='cobble'] { --bg: #211c22; --s1: #2b252d; --s2: #383039; --line: #4b414c; --ink: #f7f0e8; --mut: #c0b4bb; --lava: #ff7a33; --gold: #ffc04d; --on: #8a3214; }
-.weather { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
-.tenant { position: absolute; overflow: hidden; pointer-events: none; }
-.friend .stage { background: #101a20; }
-.friend .box { background: var(--s1); border-color: var(--line); }
-.friend .box input { background: var(--bg); }
-.friend .box input::placeholder { color: var(--mut); }
-.friend :is(.box button, .main) { color: #14160d; }
-.friend #msgs { top: 34px; }
-.friend #msgs div { background: var(--s2); }
-.friend #msgs .me { background: var(--on); }
-.friend #msgs .st { background: color-mix(in srgb, var(--bg) 82%, transparent); }
-#layer { position: absolute; inset: 0; z-index: 4; --pxm-bg: #f6fbef; --pxm-text: #16241c; --pxm-text-soft: #46584c; --pxm-line: #cddcc4; --pxm-accent: #ffd45e; --pxm-font: "Atkinson Hyperlegible", system-ui, sans-serif; }
-.surprise span { left: 0; right: 0; text-align: center; }
-.surprise.rollo span { top: 92px; text-shadow: 3px 0 #173a22, -3px 0 #173a22, 0 3px #173a22, 0 -3px #173a22; }
-.surprise.bruno span { top: 88px; text-shadow: 3px 0 #4a2c14, 0 3px #4a2c14; }
-.surprise.gus span { top: 64px; text-shadow: 3px 0 #6b1021, 0 3px #6b1021; }
-#branch { position: absolute; inset: 0 0 auto; height: 20px; }
-.friend fieldset button { min-height: 44px; background: var(--s2); border-radius: 4px; padding: 6px 14px; display: flex; align-items: center; gap: 9px; }
-.friend fieldset button:hover { background: var(--line); }
-.friend fieldset [aria-pressed='true'] { background: var(--on); }
-.friend fieldset canvas { height: 30px; width: auto; }
-.friend .dot { width: 16px; height: 16px; border-radius: 4px; }
-.friend .g canvas { aspect-ratio: var(--shape, 1); }
-.friend pre { background: #0f1716; color: #dcead8; }
-@media (max-width: 760px) { .friend #msgs { padding-inline: 12px; } }
-.friend[data-mascot='moby'] { --bg: #131d30; --s1: #1a273f; --s2: #253653; --line: #3a5075; --ink: #edf4fd; --mut: #aebfd6; --lava: #7cc4ff; --gold: #ffe08a; --on: #22579c; }
-.friend[data-mascot='together'] { --bg: #1a1a30; --s1: #22223e; --s2: #30305a; --line: #48487a; --ink: #f4f2fc; --mut: #bcb9d6; --lava: #ffc56b; --on: #6a4a9c; }
-.friend[data-mascot='together'] .stage { height: min(620px, 78vh); }
-/* nothing to type here, so only a strip of ground */
-[data-mascot='together'] .box { height: 24px; }
-.friend[data-mascot='brick'] { --bg: #241b20; --s1: #2e2329; --s2: #40313a; --line: #604a55; --ink: #fbf0ea; --mut: #cfb8b4; --lava: #f59a78; --on: #94432b; }
-.friend[data-mascot='nimbo'] { --bg: #1d1a33; --s1: #262244; --s2: #353060; --line: #504a88; --ink: #f1f1fd; --mut: #b9b7dc; --lava: #9db0ff; --on: #4353b8; }
-.surprise.brick span { top: 84px; text-shadow: 3px 0 #45202a, 0 3px #45202a; }
-.surprise.nimbo span { top: 80px; text-shadow: 3px 0 #2a2350, 0 3px #2a2350, -3px 0 #2a2350, 0 -3px #2a2350; }
-.surprise.moby span { top: 90px; text-shadow: 3px 0 #17305c, 0 3px #17305c; }
-#who canvas { height: 32px; }
-.crew { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 40px; margin-top: 26px; }
-@media (max-width: 1000px) { .crew { grid-template-columns: repeat(2, 1fr); } }
-.crew a { display: grid; grid-template-rows: 130px auto 1fr; gap: 6px; padding: 14px; margin: -14px; border-radius: 4px; color: var(--ink); text-decoration: none; }
-.crew a:hover { background: var(--s2); }
-.crew canvas { align-self: end; width: 100%; max-width: 230px; margin-inline: auto; }
-.crew img { align-self: end; justify-self: center; height: 104px; image-rendering: pixelated; }
-.crew p { font-size: 16px; }
-.ties { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 6px 40px; margin: 26px 0 0; }
-.ties div { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; grid-template-rows: auto 1fr; padding: 14px 0; border-top: 1px solid var(--line); }
-.ties dt { font-weight: 700; }
-.ties dd { margin: 0; color: var(--mut); font-size: 16px; grid-row: 2; }
-.ties button { grid-row: 1 / 3; grid-column: 2; align-self: center; min-height: 44px; padding: 6px 15px; border-radius: 4px; background: var(--s2); }
-.ties button:hover { background: var(--line); }
+.friend {
+  --bg: #17201f;
+  --s1: #1e2a28;
+  --s2: #293835;
+  --line: #3b4f4a;
+  --ink: #f1f7ee;
+  --mut: #b2c2ba;
+  --lava: #7fd858;
+  --gold: #ffd45e;
+  --on: #2f6b3a;
+}
+.friend[data-mascot='bruno'] {
+  --bg: #211c26;
+  --s1: #2a2431;
+  --s2: #3a3143;
+  --line: #55475f;
+  --ink: #f8f0ea;
+  --mut: #c8b9c4;
+  --lava: #f0a24a;
+  --on: #7a4a2c;
+}
+.friend[data-mascot='gus'] {
+  --bg: #17212b;
+  --s1: #1e2b38;
+  --s2: #2a3b4b;
+  --line: #3e5569;
+  --ink: #eef5fa;
+  --mut: #b0c1cd;
+  --lava: #ff9d3c;
+  --on: #1f5f80;
+}
+.friend[data-mascot='cobble'] {
+  --bg: #211c22;
+  --s1: #2b252d;
+  --s2: #383039;
+  --line: #4b414c;
+  --ink: #f7f0e8;
+  --mut: #c0b4bb;
+  --lava: #ff7a33;
+  --gold: #ffc04d;
+  --on: #8a3214;
+}
+.weather {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+}
+.tenant {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+.friend .stage {
+  background: #101a20;
+}
+.friend .box {
+  background: var(--s1);
+  border-color: var(--line);
+}
+.friend .box input {
+  background: var(--bg);
+}
+.friend .box input::placeholder {
+  color: var(--mut);
+}
+.friend :is(.box button, .main) {
+  color: #14160d;
+}
+.friend #msgs {
+  top: 34px;
+}
+.friend #msgs div {
+  background: var(--s2);
+}
+.friend #msgs .me {
+  background: var(--on);
+}
+.friend #msgs .st {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+}
+#layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  --pxm-bg: #f6fbef;
+  --pxm-text: #16241c;
+  --pxm-text-soft: #46584c;
+  --pxm-line: #cddcc4;
+  --pxm-accent: #ffd45e;
+  --pxm-font: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+.surprise span {
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+.surprise.rollo span {
+  top: 92px;
+  text-shadow:
+    3px 0 #173a22,
+    -3px 0 #173a22,
+    0 3px #173a22,
+    0 -3px #173a22;
+}
+.surprise.bruno span {
+  top: 88px;
+  text-shadow:
+    3px 0 #4a2c14,
+    0 3px #4a2c14;
+}
+.surprise.gus span {
+  top: 64px;
+  text-shadow:
+    3px 0 #6b1021,
+    0 3px #6b1021;
+}
+#branch {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 20px;
+}
+.friend fieldset button {
+  min-height: 44px;
+  background: var(--s2);
+  border-radius: 4px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.friend fieldset button:hover {
+  background: var(--line);
+}
+.friend fieldset [aria-pressed='true'] {
+  background: var(--on);
+}
+.friend fieldset canvas {
+  height: 30px;
+  width: auto;
+}
+.friend .dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+.friend .g canvas {
+  aspect-ratio: var(--shape, 1);
+}
+.friend pre {
+  background: #0f1716;
+  color: #dcead8;
+}
 @media (max-width: 760px) {
-  .friend[data-mascot='together'] .stage { height: 400px; min-height: 0; }
-  .crew { grid-template-columns: 1fr; gap: 6px; }
-  .crew a { grid-template: auto 1fr / 110px 1fr; margin: 0; padding: 8px 0; gap: 0 14px; }
-  .crew :is(canvas, img) { grid-row: 1 / 3; align-self: center; justify-self: center; max-height: 90px; }
+  .friend #msgs {
+    padding-inline: 12px;
+  }
+}
+.friend[data-mascot='moby'] {
+  --bg: #131d30;
+  --s1: #1a273f;
+  --s2: #253653;
+  --line: #3a5075;
+  --ink: #edf4fd;
+  --mut: #aebfd6;
+  --lava: #7cc4ff;
+  --gold: #ffe08a;
+  --on: #22579c;
+}
+.friend[data-mascot='together'] {
+  --bg: #1a1a30;
+  --s1: #22223e;
+  --s2: #30305a;
+  --line: #48487a;
+  --ink: #f4f2fc;
+  --mut: #bcb9d6;
+  --lava: #ffc56b;
+  --on: #6a4a9c;
+}
+.friend[data-mascot='together'] .stage {
+  height: min(620px, 78vh);
+}
+/* nothing to type here, so only a strip of ground */
+[data-mascot='together'] .box {
+  height: 24px;
+}
+.friend[data-mascot='brick'] {
+  --bg: #241b20;
+  --s1: #2e2329;
+  --s2: #40313a;
+  --line: #604a55;
+  --ink: #fbf0ea;
+  --mut: #cfb8b4;
+  --lava: #f59a78;
+  --on: #94432b;
+}
+.friend[data-mascot='nimbo'] {
+  --bg: #1d1a33;
+  --s1: #262244;
+  --s2: #353060;
+  --line: #504a88;
+  --ink: #f1f1fd;
+  --mut: #b9b7dc;
+  --lava: #9db0ff;
+  --on: #4353b8;
+}
+.surprise.brick span {
+  top: 84px;
+  text-shadow:
+    3px 0 #45202a,
+    0 3px #45202a;
+}
+.surprise.nimbo span {
+  top: 80px;
+  text-shadow:
+    3px 0 #2a2350,
+    0 3px #2a2350,
+    -3px 0 #2a2350,
+    0 -3px #2a2350;
+}
+.surprise.moby span {
+  top: 90px;
+  text-shadow:
+    3px 0 #17305c,
+    0 3px #17305c;
+}
+#who canvas {
+  height: 32px;
+}
+.crew {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px 40px;
+  margin-top: 26px;
+}
+@media (max-width: 1000px) {
+  .crew {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.crew a {
+  display: grid;
+  grid-template-rows: 130px auto 1fr;
+  gap: 6px;
+  padding: 14px;
+  margin: -14px;
+  border-radius: 4px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.crew a:hover {
+  background: var(--s2);
+}
+.crew canvas {
+  align-self: end;
+  width: 100%;
+  max-width: 230px;
+  margin-inline: auto;
+}
+.crew img {
+  align-self: end;
+  justify-self: center;
+  height: 104px;
+  image-rendering: pixelated;
+}
+.crew p {
+  font-size: 16px;
+}
+.ties {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 6px 40px;
+  margin: 26px 0 0;
+}
+.ties div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 16px;
+  grid-template-rows: auto 1fr;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.ties dt {
+  font-weight: 700;
+}
+.ties dd {
+  margin: 0;
+  color: var(--mut);
+  font-size: 16px;
+  grid-row: 2;
+}
+.ties button {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: center;
+  min-height: 44px;
+  padding: 6px 15px;
+  border-radius: 4px;
+  background: var(--s2);
+}
+.ties button:hover {
+  background: var(--line);
+}
+@media (max-width: 760px) {
+  .friend[data-mascot='together'] .stage {
+    height: 400px;
+    min-height: 0;
+  }
+  .crew {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .crew a {
+    grid-template: auto 1fr / 110px 1fr;
+    margin: 0;
+    padding: 8px 0;
+    gap: 0 14px;
+  }
+  .crew :is(canvas, img) {
+    grid-row: 1 / 3;
+    align-self: center;
+    justify-self: center;
+    max-height: 90px;
+  }
+}
+/* the tab with the pet for ChatGPT */
+.cg {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px 40px;
+  align-items: start;
+}
+.cg-app {
+  position: relative;
+  height: 330px;
+  margin-bottom: 14px;
+  border-radius: 4px;
+  background: #181818;
+  overflow: hidden;
+}
+.cg-pet {
+  position: absolute;
+  right: 50%;
+  bottom: 96px;
+  width: 192px;
+  transform: translateX(50%);
+}
+.cg-bar {
+  position: absolute;
+  inset: auto 28px 24px;
+  height: 72px;
+  border-radius: 22px;
+  background: #303030;
+  color: #a6a6a6;
+  padding: 14px 18px;
+  font:
+    15px system-ui,
+    sans-serif;
+}
+.cg-bar i {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ececec;
+}
+.cg-side h3 {
+  font:
+    34px/1.05 'Jersey 10',
+    ui-monospace,
+    monospace;
+  margin: 0 0 8px;
+}
+.cg-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 10px;
+}
+.cg-go .main {
+  min-width: 212px;
+  font-variant-numeric: tabular-nums;
+}
+.cg-side ol {
+  margin: 14px 0;
+  padding-left: 22px;
+  color: var(--mut);
+}
+.cg-side li {
+  margin: 10px 0;
+}
+.cg-side li b {
+  color: var(--ink);
+}
+.cg-side code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--s2);
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.cg-side li button {
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 4px 13px;
+  border-radius: 4px;
+  background: var(--s2);
+  color: var(--ink);
+  display: block;
+}
+.cg-side li button:hover {
+  background: var(--line);
+}
+/* one line, however long: it is for copying, and can be read by scrolling */
+.cg-side .cg-line {
+  display: block;
+  margin-top: 8px;
+  padding: 9px 11px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+.cg-side .cg-why {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+.cg-side details {
+  margin-top: 8px;
+}
+.cg-side summary {
+  cursor: pointer;
+  color: var(--gold);
+  padding: 4px 0;
+}
+/* where to click in the settings of ChatGPT, drawn small */
+.cg-where {
+  display: flex;
+  margin: 12px 0;
+  border-radius: 8px;
+  background: #181818;
+  color: #a6a6a6;
+  overflow: hidden;
+  font:
+    13px/1.3 system-ui,
+    sans-serif;
+}
+.cg-menu {
+  flex: none;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 8px;
+  background: #212121;
+}
+.cg-menu span,
+.cg-page span {
+  position: relative;
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+.cg-page {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+}
+.cg-page div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.cg-where strong {
+  flex: 1;
+  color: #ececec;
+}
+.cg-where .on {
+  background: #383838;
+  color: #fff;
+}
+.cg-page .cg-card {
+  position: relative;
+  flex-direction: column;
+  width: 150px;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #5a5a5a;
+  border-radius: 8px;
+  text-align: center;
+}
+.cg-card canvas {
+  width: 72px;
+}
+.cg-side .cg-where i {
+  display: inline-block;
+  width: 18px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1a1a1a;
+  font:
+    700 12px/18px system-ui,
+    sans-serif;
+  text-align: center;
+}
+.cg-side .cg-card i {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+}
+.cg-side .cg-press {
+  margin: 0;
+}
+.cg-side .cg-press li {
+  margin: 4px 0;
+}
+.cg-note {
+  font-size: 15px;
+}
+.cg-note:empty {
+  display: none;
+}
+.cg-plays {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.cg-plays .pick {
+  align-items: center;
+}
+.cg-what {
+  color: var(--ink);
+  font-weight: 700;
+}
+.cg-opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  min-height: 44px;
+}
+.cg-opts label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.cg-opts input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--lava);
+}
+.cg-moves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.cg-moves button {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 10px;
+  border-radius: 4px;
+  background: var(--s2);
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: center;
+}
+.cg-moves button:hover:not([aria-pressed='true']) {
+  background: var(--line);
+}
+.cg-moves [aria-pressed='true'] {
+  background: var(--on);
+}
+.cg-moves canvas {
+  width: 128px;
+  height: 138px;
+}
+@media (max-width: 860px) {
+  .cg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cg-app {
+    height: 300px;
+  }
+}
+@media (max-width: 760px) {
+  .cg-moves {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 8px;
+  }
+  .cg-moves canvas {
+    width: 96px;
+    height: 103.5px;
+  }
 }

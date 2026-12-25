@@ -84,6 +84,10 @@ There are also stickers, 128 x 128 pixels, 22 for each mascot. The pages have th
 
 [`opencode/`](opencode) puts them on the message box of [OpenCode](https://opencode.ai), in the desktop app and in the terminal, where they are drawn with block characters. It is new and not on npm yet; [its README](opencode/README.md) says how to try it.
 
+## In ChatGPT
+
+The ChatGPT app for Windows, Mac and Linux can keep a pet floating over your windows. Every mascot's page has a **For ChatGPT** tab that makes one out of the mascot as you dressed it: pick what it plays when a chat works, needs you, is done or failed, download it, and a line for the terminal puts it in the app's pets folder. Nothing to install. [`site/pet.mjs`](site/pet.mjs) says what such a pet is.
+
 ## On your Windows desktop
 
 [`desktop/`](desktop) is a first test version of them as an app: they walk along your taskbar and the edges of your windows, ride along when you move one, and leave a screen that shows something in full screen. It isn't released yet, [its README](desktop/README.md) says how to build it.

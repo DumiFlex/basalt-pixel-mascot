@@ -13,7 +13,7 @@ const stamp = text => +/\?v=(\d+)/.exec(text)[1];
 
 function restamp() {
   const v = stamp(read('gus.html')) + 1,
-    files = [...readdirSync(root).filter(f => /^\w+\.html$/.test(f)), ...readdirSync(new URL('site/', root)).filter(f => f.endsWith('.js')).map(f => `site/${f}`)]; // prettier-ignore
+    files = [...readdirSync(root).filter(f => /^\w+\.html$/.test(f)), ...readdirSync(new URL('site/', root)).filter(f => /\.m?js$/.test(f)).map(f => `site/${f}`)]; // prettier-ignore
   for (const f of files) {
     const was = read(f),
       is = was.replace(/\?v=\d+/g, `?v=${v}`);
@@ -30,6 +30,7 @@ function check(ref) {
     '--',
     '*.html',
     'site/*.js',
+    'site/*.mjs',
     'site/*.css',
     'dist',
     'mascots/*.js',

@@ -2,6 +2,7 @@
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, icon as badge, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
 import { FRIENDS } from './friends.js?v=128';
+import { chatgpt } from './chatgpt.js?v=128';
 import { emojis } from './emojis.js?v=128';
 import { gallery } from './gallery.js?v=128';
 import { sameLevel, sounds } from './sounds.js?v=128';
@@ -67,7 +68,9 @@ $('food').append(...pack.foods.map(f => button(f.name, () => { own().snacks[f.id
 const marks = [wardrobe($('wear'), pack, { button, isOn: x => mascots.isOn(id, x), putOn: x => mascots.putOn(id, x), colour: () => me().colour, paintIt: x => mascots.colour(id, x) })];
 
 /* ---- the tabs under the stage ---- */
-const panels = tabs($('deck'), [{ name: 'Play', body: $('play') }, { name: 'Outfits', body: $('wear') }, { name: 'Secrets', body: $('hints') }, { name: 'Achievements', body: $('badges') }]);
+const pets = make('div', { id: 'pets' });
+const panels = tabs($('deck'), [{ name: 'Play', body: $('play') }, { name: 'Outfits', body: $('wear') }, { name: 'For ChatGPT', body: pets }, { name: 'Secrets', body: $('hints') }, { name: 'Achievements', body: $('badges') }]);
+chatgpt(pets, pack, { look: () => ({ wear: me().wears, colour: me().colour }), still, change: () => panels.open('Outfits') });
 
 /* ---- what has been found ---- */
 function finds() {
