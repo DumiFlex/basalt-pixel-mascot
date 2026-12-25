@@ -2,19 +2,24 @@
 
 /* The cells that hold something of a painted sheet { w, h, px }: [x, y, w, h] in cells. k: how large a pixel is shown,
    cell: how large a cell is, top: how far down the sheet starts, wall: a column nothing goes across */
-export function held({ w, h, px }, k, [cw, ch], top = 0, wall = 0) {
+export function held({ w, h, px, rows: [from, to] = [0, h] }, k, [cw, ch], top = 0, wall = 0) {
   const cols = Math.ceil((w * k) / cw),
     rows = Math.ceil((h * k + top) / ch),
     used = new Uint8Array(cols * rows),
     out = [];
-  for (let y = 0; y < h; y++)
+  const across = Array.from({ length: w }, (_, x) => [
+    Math.floor((x * k) / cw),
+    Math.min(cols - 1, Math.ceil(((x + 1) * k) / cw) - 1),
+  ]);
+  for (let y = from; y < to; y++) {
+    const y0 = Math.max(0, Math.floor((y * k + top) / ch)),
+      y1 = Math.min(rows - 1, Math.ceil(((y + 1) * k + top) / ch) - 1);
     for (let x = 0; x < w; x++) {
       if (!px[y * w + x]) continue;
-      const [x0, y0] = [Math.floor((x * k) / cw), Math.floor((y * k + top) / ch)],
-        x1 = Math.min(cols - 1, Math.ceil(((x + 1) * k) / cw) - 1),
-        y1 = Math.min(rows - 1, Math.ceil(((y + 1) * k + top) / ch) - 1);
-      for (let j = Math.max(0, y0); j <= y1; j++) for (let i = x0; i <= x1; i++) used[j * cols + i] = 1;
+      const [x0, x1] = across[x];
+      for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) used[j * cols + i] = 1;
     }
+  }
   let open = [];
   for (let y = 0; y < rows; y++) {
     const row = [];

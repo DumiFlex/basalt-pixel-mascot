@@ -8,7 +8,7 @@
      actor(), wants(), hear(answer)   what goes over to the server with a beat, and what came back (wire.js) */
 const PAD = 16,
   STAGE = 184, // how high the stage is, in px
-  ROOM = 660, // so much of the window has to be free beside the panel, for it to stay when they act
+  ROOM = 1420, // so wide is the window beside the panel when it covers nothing of the message box, and then it stays when they act
   CELL = 3, // how large a drawn pixel of the landscape is
   LOW = 9 * CELL, // how high its ground is, as in land.js
   INK = '#17132b';
@@ -36,6 +36,8 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
   let across = 440; // how wide it is, in px
   let open = false,
     little = false, // the small card is there
+    sliding = null, // the volume, from when it is being dragged until it has come back from the server
+    dragged = false,
     menu = null,
     onStage = null,
     wear = null, // what the one on the stage has on
@@ -636,6 +638,29 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
         ],
         { gap: 6, key: k },
       );
+    /* all the way down is off. The new level counts once it is let go, and then they sound a sample */
+    const loudness = () => {
+      const now = sliding ?? (v.sound ? v.volume : 0);
+      return ui.row({ key: 'volume', align: 'center', w: 'full', h: 28, gap: 12 }, [
+        say('Volume', { grow: 1 }),
+        ui.slider({
+          w: 160,
+          value: now,
+          min: 0,
+          max: 10,
+          step: 1,
+          help: 'Volume',
+          onChange: e => {
+            const n = Math.round(e.numberValue);
+            sliding = n;
+            dragged = !e.committed;
+            if (e.committed) ask('set', n ? { volume: n, sound: true } : { sound: false });
+            onChange();
+          },
+        }),
+        say(now, { w: 18, textAlign: 'end' }),
+      ]);
+    };
     const tick = (k, name) =>
       ui.row({ key: k, justify: 'between', align: 'center', w: 'full', h: 28 }, [
         say(name),
@@ -703,7 +728,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
         ],
         { gap: 12 },
       ),
-      col([heading('Sounds'), tick('sound', 'Let them make sounds')], { gap: 6 }),
+      col([heading('Sounds'), tick('sound', 'Let them make sounds'), loudness()], { gap: 6 }),
       col(
         [
           heading('Behaviour'),
@@ -773,6 +798,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
     },
     toggle(tab, pet) {
       open = tab ? true : !open;
+      if (open) little = false;
       see.trying = null;
       if (tab) Object.assign(see, { tab: TABS.includes(tab) ? tab : 'care', pet: pet || see.pet, page: 0 });
       onChange();
@@ -795,6 +821,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
     hear(x) {
       if (x.fresh) none.clear();
       if (x.menu) menu = x.menu;
+      if (x.menu && !dragged) sliding = null;
       if (x.actor) onStage = x.actor;
       for (const name in x.named || {}) {
         const p = x.named[name];
@@ -815,7 +842,8 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
       const has = q.foods.filter(f => !f.price && f.left),
         best = [...has].sort((a, b) => b.left - a.left).slice(0, 4),
         next = menu.pets[(menu.pets.indexOf(q) + 1) % menu.pets.length],
-        low = { h: 28, px: 10 };
+        fill = 'surface-2', // the sidebar has the colour buttons have elsewhere
+        low = { h: 28, px: 10, fill };
       return ui.col({ key: 'mascot care', w: 'full', px: 8, py: 10, gap: 8 }, [
         ui.row({ w: 'full', align: 'center', gap: 6 }, [
           pic(looksOf(q), 32, 28),
@@ -832,6 +860,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick }) {
                   press(`feed-${f.id}`, `Feed ${q.name}: ${f.name}, ${f.left} left`, () => ask('feed', q.id, f.id), {
                     h: 32,
                     px: 8,
+                    fill,
                     help: f.name,
                     helpSide: 'top',
                     children: [

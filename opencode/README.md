@@ -2,7 +2,7 @@
 
 Seven small mascots that live on OpenCode's message box, in the desktop app and in the terminal. They show what your sessions are doing: thinking, writing, using a tool, sending out helpers, waiting for you, done or failed. In between they wander about, bring you things, eat, grow, play together and have secrets to find.
 
-<p><img src="docs/app.png" width="800" alt="The desktop app: four mascots on the message box, and the panel with Cobble on his stage"></p>
+<p><img src="docs/app.png" width="800" alt="The desktop app: the mascots on the message box, quick buttons in the sidebar, and the panel with Cobble on his stage"></p>
 <p><img src="docs/terminal.png" width="800" alt="The terminal: three mascots on the message box, Bruno in the sidebar, and above him the quick buttons for feeding"></p>
 <p><img src="docs/terminal-places.png" width="800" alt="The terminal: Gus on a message, Rollo hanging under the tabs, Cobble in the sidebar and Bruno on the message box"></p>
 <p><img src="docs/terminal-panel.png" width="800" alt="The terminal: the panel with Cobble on his stage, portraits, snacks and things to do"></p>
@@ -25,6 +25,7 @@ It needs OpenCode 2.6 or newer. The desktop app asks once whether to enable the 
 - What you want to watch, like feeding or a trick, closes the panel when it lies over them. Trying on clothes and settings leave it open.
 - Click them, stroke them, pick them up and put them down somewhere else.
 - In the terminal's panel, the arrows or Tab go from button to button, Enter presses, and 1 to 4 change the page.
+- In the app they can make sounds. Settings has a switch and the volume.
 - Are they in the way? Settings has a quiet mode: sit still, only peek or hide.
 
 ## In the terminal

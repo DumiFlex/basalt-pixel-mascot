@@ -103,6 +103,7 @@ export function menuOf(s, pet) {
         'season',
         'unlocked',
         'sound',
+        'volume',
         'pets',
         'things',
         'helpers',

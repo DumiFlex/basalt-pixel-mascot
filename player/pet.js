@@ -162,8 +162,10 @@ export class Pet {
     return s.hang || s.high ? this.world.reach(this).find(q => !q.hang && !q.high) || this.world.surface('floor') : s;
   }
   range(s = this.ground) {
-    const a = s.x0 + this.half,
-      b = s.x1 - this.half;
+    /* pad: how far they keep away from its ends, [left, right], where a tail would be cut off */
+    const [l, r] = s.pad || [0, 0],
+      a = s.x0 + this.half + l,
+      b = s.x1 - this.half - r;
     return a < b ? [a, b] : [(s.x0 + s.x1) / 2, (s.x0 + s.x1) / 2];
   }
   homeX(s = this.ground) {

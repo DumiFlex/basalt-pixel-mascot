@@ -63,6 +63,7 @@ export function createStage({ packs, key, kept = {}, letters, density = 2, place
     },
     moment: kind => seen.moments.push(kind),
     letters: l => Object.assign(size, l),
+    density: setDensity,
     point(type, x, y, button = 0) {
       if (type === 'out') emit('pointerout', { relatedTarget: null, pointerType: 'mouse' });
       else point(type, x, y, button);
@@ -77,6 +78,7 @@ export function createStage({ packs, key, kept = {}, letters, density = 2, place
       const { store } = stage,
         { world } = store;
       thrift.together = Math.max(1, world.pets.length);
+      thrift.spent = 0;
       layer.focused = focused;
       const s = JSON.stringify(told);
       if (told && s !== seen.state) {
