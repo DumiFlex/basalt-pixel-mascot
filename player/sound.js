@@ -366,10 +366,22 @@ export class Sounds {
   get on() {
     return !!this.Context && this.world.settings.sound && this.world.settings.volume > 0;
   }
-  /* A browser only lets a page make noise after you have clicked or typed on it. Until then they are silent, and nothing
-     is saved up for later. */
+  /* Most browsers only let a page make noise after you have clicked or typed on it. Until then they are silent, and nothing
+     is saved up for later. Some places allow it from the start, an app of its own for example: there speakers run unasked. */
   get may() {
-    return this.touched || !!globalThis.navigator?.userActivation?.hasBeenActive;
+    this.free ||= this.out?.state === 'running';
+    return this.touched || !!globalThis.navigator?.userActivation?.hasBeenActive || this.free;
+  }
+  /* is this such a place? Asked once, when the first of them moves, so that you hear them arrive */
+  probe() {
+    if (this.probed || this.may) return;
+    this.probed = true;
+    if (globalThis.navigator?.getAutoplayPolicy?.('audiocontext') === 'disallowed') return;
+    try {
+      this.out ||= new this.Context();
+    } catch {
+      this.Context = null; // no speakers here
+    }
   }
   touch(e) {
     if (e?.isTrusted === false) return;
@@ -486,7 +498,10 @@ export class Sounds {
   stage(c, k) {
     const all = c.createGain(),
       vol = () => (this.on && !this.quiet({ answers: true }) ? gainOf(this.world.settings.volume) * k : 0),
-      watch = setInterval(() => all.gain.setTargetAtTime(vol(), c.currentTime, 0.08), 200);
+      watch = setInterval(() => {
+        all.gain.setTargetAtTime(vol(), c.currentTime, 0.08);
+        this.ears();
+      }, 200);
     all.gain.value = vol();
     all.connect(this.desk(c));
     clearTimeout(this.nap);
@@ -643,7 +658,10 @@ export class Sounds {
   /* Everything goes through here. When a lot of them are loud at once it leans on the loudest bits instead of letting the
      speakers crack; on its own a sound passes unchanged. */
   desk(c) {
-    if (this.table?.c === c) return this.table.into;
+    if (this.table?.c === c) {
+      this.ears();
+      return this.table.into;
+    }
     const into = c.createGain(),
       bend = c.createWaveShaper?.();
     if (bend) {
@@ -652,7 +670,17 @@ export class Sounds {
       into.connect(bend).connect(c.destination);
     } else into.connect(c.destination);
     this.table = { c, into };
+    this.ears();
     return into;
+  }
+  /* Stereo, or both ears the same: then the desk has one channel, and the speakers make two equal ones of it. It counts for
+     what is already playing too. */
+  ears() {
+    const into = this.table?.into,
+      n = this.world.settings.ears === 'single' ? 1 : 2;
+    if (!into || into.channelCount === n) return;
+    into.channelCount = n;
+    into.channelCountMode = 'explicit';
   }
   side(pet) {
     const w = this.world.layer?.clientWidth;
@@ -783,7 +811,9 @@ export class Sounds {
   /* an animation begins: its sounds are worked out, and the speakers woken, before they are due */
   prepare(pet, id) {
     const { pack } = pet;
-    if (!this.on || !this.may || this.quiet(pet)) return;
+    if (!this.on || this.quiet(pet)) return;
+    this.probe();
+    if (!this.may) return;
     const { cues, soft, ends } = pack.sounds || {},
       names = [cues?.[id], soft?.[id], ends?.[id]?.first, ends?.[id]?.last].flatMap(x => Object.values(x || {}));
     if (!names.length) return;
@@ -805,10 +835,11 @@ export class Sounds {
     if (!this.on) return;
     this.touch();
     this.soon = setTimeout(() => {
-      const pack = (one(this.world.pets.filter(p => p.pack.sounds)) || {}).pack || this.world.packs.find(p => p.sounds);
+      const pet = one(this.world.pets.filter(p => p.pack.sounds)),
+        pack = pet?.pack || this.world.packs.find(p => p.sounds);
       if (!this.on || !pack) return;
       this.hush();
-      this.play(pack, pack.sounds.hello);
+      this.play(pack, pack.sounds.hello, pet ? this.side(pet) : 0); // from where it is, so you hear what stereo is
     }, 150);
   }
   /* You picked somebody: that is what it sounds like. Call it from the click. Whoever you picked just before stops. */
