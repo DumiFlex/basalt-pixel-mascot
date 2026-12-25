@@ -540,8 +540,7 @@ export class Pet {
     return !this.world.still && !this.roof && !this.air && !!this.world.surface(this.on) && this.world.mode() === 'off';
   }
   get nearer() {
-    const s = this.ground;
-    return this.x - s.x0 < s.x1 - this.x ? -1 : 1;
+    return this.world.nearer(this.ground, this.x);
   }
   /* where it stands when the last of it is past the end */
   past(side) {
@@ -754,16 +753,17 @@ export class Pet {
   }
   /* where it can look round the corner: here, or on something else it gets to that ends at the edge of the page */
   corner() {
-    const open = s => !this.world.ledge(s, -1) || !this.world.ledge(s, 1);
+    const open = s => this.world.exits(s, -1) || this.world.exits(s, 1);
     return this.aside ? [this.ground, ...this.world.reach(this).filter(s => !s.hang && !s.high)].find(open) : null;
   }
   /* it walks out of the page, waits a moment, looks round the corner, and comes back in */
   lurk(s) {
     this.go(async () => {
       if (s.key !== this.on) await this.jump(s, clamp(this.x, s.x0, s.x1));
-      const side = this.ledge(this.nearer) ? -this.nearer : this.nearer,
+      const out = d => this.world.exits(this.ground, d),
+        side = out(this.nearer) ? this.nearer : -this.nearer,
         back = this.x;
-      if (this.ledge(side)) return;
+      if (!out(side)) return;
       const m = this.pack.moves;
       this.side = side;
       await this.stride(this.past(side), (Math.abs(this.past(side) - this.x) > 260 && m.run) || m.walk);
@@ -919,12 +919,32 @@ export class Pet {
       return;
     }
     if (s) this.land(s, this.x);
-    else this.land(w.surface('floor', this.x), this.x);
+    else {
+      const f = w.surface('floor', this.x);
+      if (this.x < f.x0 - this.half || this.x > f.x1 + this.half) return this.climb(f);
+      this.land(f, this.x);
+    }
     if (was && was !== this.on) this.stray = now() + 5000 + Math.random() * 9000;
     if (slides) await this.glide(slides);
     else await this.touch();
     if (hurt) await this.act(this.has('woozy') ? 'woozy' : 'failed');
     if (!s && !w.standing(this).includes(this.ground)) await this.jump(this.fallback());
+  }
+  /* there is no ground under it: it falls out of the window, and comes back up onto the nearest */
+  async climb(s) {
+    const { layer } = this.world,
+      side = this.x > s.x1 ? 1 : -1;
+    let vy = 700;
+    await this.every(dt => {
+      vy += GRAVITY * dt;
+      this.y += vy * dt;
+      return this.y > layer.clientHeight + this.high * 1.3;
+    });
+    this.gone = true;
+    this.sink = 1;
+    this.land(s, clamp(side > 0 ? s.x1 : s.x0, ...this.range(s)));
+    await this.wait(400);
+    await this.enter();
   }
   /* whose head it just came down on */
   below(before) {

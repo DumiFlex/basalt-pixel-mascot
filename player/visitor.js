@@ -137,7 +137,7 @@ export class Visitor {
     this.hush();
     const s = this.ground;
     if (s && !this.world.still) {
-      side = this.side || side || (this.x - s.x0 < s.x1 - this.x ? -1 : 1);
+      side = this.side || side || this.world.nearer(s, this.x);
       if (!this.side && this.ledge(side)) {
         await this.walk(side > 0 ? s.x1 - this.half : s.x0 + this.half);
         if (this.ground) await this.leap(side, true);

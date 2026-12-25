@@ -37,6 +37,7 @@ export class World {
        at     where the edge is, in window pixels, when it isn't the top (or with hang the bottom) of the element
        of     { x0, x1 } of the whole thing the edge belongs to, in window pixels, when something lies over a part of it: what
               is covered is no longer there to stand on, but whoever stands on the rest isn't pushed along
+       shut   [left, right] of an element: whether something is in the way at that end, so nobody comes or goes there
        apart  two of them side by side stay two ledges, also when there is hardly a gap: each can move on its own
      'floor' and 'ceiling' are the edges of the layer, unless their place finds elements of its own.
      screens() for a layer over several screens: [{ x0, y0, x1, y1 }] of each, in pixels of the layer. Without it the layer
@@ -247,7 +248,7 @@ export class World {
     this.measured = this.last;
     const b = this.layer.getBoundingClientRect(),
       out = [],
-      add = (place, key, x0, x1, y, { hang, high, of, apart } = {}, e = null) => {
+      add = (place, key, x0, x1, y, { hang, high, of, apart, shut } = {}, e = null) => {
         const all = e && of?.(e),
           part = all ? { key, x0: all.x0 - b.left, x1: all.x1 - b.left, y } : { key, x0, x1, y };
         out.push({
@@ -260,6 +261,7 @@ export class World {
           high: !!high,
           cut: !!all,
           apart: !!apart,
+          shut: (e && shut?.(e)) || [false, false],
           el: e,
           pad: e?.pad,
           parts: [part],
@@ -383,6 +385,16 @@ export class World {
       x = side > 0 ? s.x1 : s.x0;
     if (all?.length) return all.some(q => x + side * 14 > q.x0 && x + side * 14 < q.x1 && s.y - 20 > q.y0 && s.y - 20 < q.y1);
     return s.place !== 'floor' && (side > 0 ? x < this.layer.clientWidth - 12 : x > 12);
+  }
+  /* by which end somebody at x leaves, or comes back: the nearer one, unless something is in the way there */
+  nearer(s, x) {
+    const side = x - s.x0 < s.x1 - x ? -1 : 1,
+      [l, r] = s.shut || [];
+    return (side < 0 ? l && !r : r && !l) ? -side : side;
+  }
+  /* is that end the way out: neither an edge to jump off, nor is something in the way? */
+  exits(s, side) {
+    return !s.shut?.[side < 0 ? 0 : 1] && !this.ledge(s, side);
   }
   /* where this mascot may be right now, best first */
   /* the ones it gets to without you */
