@@ -127,11 +127,13 @@ for (const p of [...packs, (await starter()).pack])
           assert.ok(p.intro(x.use) > 0, `${x.id} vanishes when it is used`);
       for (const x of p.foods) known(x.eat);
       /* and they eat what they were given: its colours are there, or nearly, at some moment of the meal */
-      const near = (a, b) => [1, 3, 5].every(i => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) < 3);
+      const near = (a, b) =>
+        [1, 3, 5].every(i => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) < 3);
       for (const x of p.foods) {
         const colours = [...new Set(p.thing(x.id).px.filter(Boolean))],
           seen = new Set();
-        for (let f = 0; f < p.total(x.eat, 1); f++) for (const c of p.draw(x.eat, f, { item: x.id, skip: x.skip })) if (c) seen.add(c);
+        for (let f = 0; f < p.total(x.eat, 1); f++)
+          for (const c of p.draw(x.eat, f, { item: x.id, skip: x.skip })) if (c) seen.add(c);
         const there = colours.filter(c => [...seen].some(q => near(c, q))).length;
         assert.ok(there >= colours.length * 0.7, `${p.id} eats ${x.id}: ${there} of ${colours.length} colours`);
       }
