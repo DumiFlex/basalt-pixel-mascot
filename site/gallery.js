@@ -1,20 +1,16 @@
-/* Turns the long list of animations, one row per group, into one grid with a search field and a button per group. */
+/* Turns the long list of animations, by kind, into one grid with a search field and a button per group. */
 const FIRST = 24,
   make = (tag, props = {}, ...kids) => {
     const e = Object.assign(document.createElement(tag), props);
     e.append(...kids);
     return e;
   };
-export function gallery(box) {
+/* groups: [{ name, about, tiles }]. extra: tiles that only a search finds */
+export function gallery(box, groups, extra = []) {
   const grid = make('div', { className: 'g' }),
-    groups = [...box.querySelectorAll('.row')].map(row => ({
-      name: row.querySelector('h3').textContent,
-      about: row.querySelector('p').textContent,
-      tiles: [...row.querySelector('.g').children],
-    })),
-    tiles = groups.flatMap(g =>
-      g.tiles.map(el => ({ el, group: g, name: el.querySelector('button').textContent.toLowerCase() })),
-    );
+    tile = (el, g, piece) => ({ el, group: g, piece, name: el.querySelector('button').textContent.toLowerCase() }),
+    listed = groups.flatMap(g => g.tiles.map(el => tile(el, g))),
+    tiles = [...listed, ...extra.map(el => tile(el, null, true))];
   let group = null,
     all = false;
   const find = make('input', {
@@ -24,9 +20,9 @@ export function gallery(box) {
       ariaLabel: 'Search the animations',
     }),
     about = make('p', { className: 'say', ariaLive: 'polite' }),
-    more = make('button', { type: 'button', className: 'main', textContent: `Show all ${tiles.length}` });
+    more = make('button', { type: 'button', className: 'main', textContent: `Show all ${listed.length}` });
   const chip = (name, g) => {
-    const b = make('button', { type: 'button' }, name, make('small', { textContent: g ? g.tiles.length : tiles.length }));
+    const b = make('button', { type: 'button' }, name, make('small', { textContent: g ? g.tiles.length : listed.length }));
     b.onclick = () => {
       group = g;
       find.value = '';
@@ -41,14 +37,14 @@ export function gallery(box) {
       'select',
       { ariaLabel: 'Kind of animation' },
       ...['All', ...groups.map(g => g.name)].map((name, i) =>
-        make('option', { value: i, textContent: `${name} (${(groups[i - 1] || { tiles }).tiles.length})` }),
+        make('option', { value: i, textContent: `${name} (${groups[i - 1]?.tiles.length ?? listed.length})` }),
       ),
     );
   list.onchange = () => chips.children[list.value].click();
   function show() {
     const word = find.value.trim().toLowerCase(),
       hits = tiles.filter(t =>
-        word ? t.name.includes(word) || t.group.name.toLowerCase().includes(word) : !group || t.group === group,
+        word ? t.name.includes(word) || !!t.group?.name.toLowerCase().includes(word) : !t.piece && (!group || t.group === group),
       ),
       cut = !word && !group && !all ? FIRST : Infinity,
       on = new Set(hits.slice(0, cut));

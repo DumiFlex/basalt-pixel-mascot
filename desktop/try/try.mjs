@@ -221,10 +221,9 @@ try {
   /* the panel */
   await page.run(() => pixelMascots.store.show('cobble', 'settings'));
   await wait(1200);
-  await page.run(() =>
-    document.querySelectorAll('.pxm-group').forEach(g => /^(Programs|Desktop)/.test(g.textContent) && (g.open = true)),
-  );
-  await page.run(() => document.querySelector('.pxm-groups').scrollIntoView());
+  const group = name =>
+    page.run(name => [...document.querySelectorAll('.pxm-top button')].find(b => b.textContent === name).click(), name);
+  await group('App');
   await wait(600);
   await shot('12-panel');
   /* the real pointer in it: the wheel scrolls it without a jump, and a switch goes over where it is */
@@ -242,6 +241,8 @@ try {
   });
   console.log('scrolling, ms between two pictures:', JSON.stringify(rolled));
   check('the wheel scrolls the panel, and never back', rolled.to > 300 && rolled.back === 0, rolled);
+  await group('Places');
+  await wait(300);
   await page.run(() => document.querySelector('.pxm-programs').scrollIntoView({ block: 'center' }));
   await wait(200);
   await tell(`mouse ${(await spot('.pxm-programs .pxm-switch')).join(' ')}`);

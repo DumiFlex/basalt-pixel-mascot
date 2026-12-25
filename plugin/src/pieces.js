@@ -95,19 +95,37 @@ export function createPieces({ React, h, t, useStore }) {
     );
   }
 
-  /* one of a few kinds, to see less at once */
-  const Kinds = ({ label, list, now, pick }) =>
-    h(
+  /* Small tabs: they change what you look at, and never what a mascot does. The arrow keys go from one to the next */
+  const Kinds = ({ label, list, now, pick, className = '' }) => {
+    const ref = React.useRef(null),
+      ids = list.map(([id]) => id);
+    const keys = e => {
+      const i = ids.indexOf(now),
+        next = { ArrowRight: ids[i + 1] ?? ids[0], ArrowLeft: ids[i - 1] ?? ids.at(-1), Home: ids[0], End: ids.at(-1) }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      pick(next);
+      ref.current.children[ids.indexOf(next)].focus();
+    };
+    return h(
       'div',
-      { className: 'pxm-row', role: 'group', 'aria-label': label },
+      { ref, className: `pxm-kinds ${className}`, role: 'tablist', 'aria-label': label, onKeyDown: keys },
       list.map(([id, name]) =>
         h(
           'button',
-          { key: id, type: 'button', className: 'pxm-chip', 'aria-pressed': now === id, onClick: () => pick(id) },
+          {
+            key: id,
+            type: 'button',
+            role: 'tab',
+            tabIndex: now === id ? 0 : -1,
+            'aria-selected': now === id,
+            onClick: () => pick(id),
+          },
           name,
         ),
       ),
     );
+  };
 
   /* ---- settings ---- */
   const Field = ({ label, help, tall, children }) =>
