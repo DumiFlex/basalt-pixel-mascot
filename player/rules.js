@@ -8,6 +8,7 @@ export const MAX_THINGS = 8,
   MAX_SNACKS = 99;
 
 export const DEFAULTS = {
+  on: true, // off: nobody is drawn or heard, and nothing runs
   pets: [],
   muted: [],
   places: [],
@@ -48,7 +49,7 @@ export const CHOICES = {
   panel: ['side', 'window'],
   ears: ['stereo', 'single'],
 };
-const SWITCHES = ['bubbles', 'quietTyping', 'eyes', 'through', 'shake', 'snacks', 'hunger', 'season', 'unlocked', 'sound'];
+const SWITCHES = ['on', 'bubbles', 'quietTyping', 'eyes', 'through', 'shake', 'snacks', 'hunger', 'season', 'unlocked', 'sound'];
 
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 export const one = list => list[Math.floor(Math.random() * list.length)];

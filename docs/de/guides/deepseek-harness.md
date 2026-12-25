@@ -32,7 +32,7 @@ Starte DSH danach neu.
 - Wenn ein Chat dich braucht, sagt es dir ein Maskottchen. Klicke darauf, um diesen Chat zu öffnen.
 - Die anderen ziehen ein, wenn deine Level aufsteigen. In den **Einstellungen** im Panel kannst du alles sofort öffnen.
 
-Zu viel los? Der Mond oben im Panel macht sie ruhig, der Lautsprecher schaltet den Ton aus.
+Zu viel los? Der Mond oben im Panel macht sie ruhig, der Lautsprecher schaltet den Ton aus. Lieber gar niemand? **Einstellungen › Maskottchen › Maskottchen zeigen** schickt alle weg, bis du es wieder einschaltest. Level und Kleidung bleiben.
 
 ## Aktualisieren und entfernen
 

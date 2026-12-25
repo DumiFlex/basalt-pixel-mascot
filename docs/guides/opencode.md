@@ -41,6 +41,7 @@ You need OpenCode 2.6 or newer, and Git. The plugin is new and **not on npm yet*
 - In the desktop app, the paw in the title bar has feeding, fetching and tricks.
 - In the terminal they are real pictures where it can show them (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 or newer), and block characters everywhere else.
 - In the way? **Settings › Sound** in the panel has a quiet mode.
+- Rather nobody at all? **Settings › Mascots › Show mascots** sends them all away until you switch it on again. Levels and clothes stay.
 
 ## Update and remove
 

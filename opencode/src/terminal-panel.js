@@ -7,6 +7,7 @@ import { stamp } from './cut.js';
 import { painter } from './paint.js';
 import { createButtons } from './terminal-button.js';
 import { say as t } from '../../plugin/src/words.js';
+const AWAY = 'Nobody is out, and nothing runs. /mascots brings you back here.';
 
 const PAGES = [
     ['care', 'Care'],
@@ -406,8 +407,10 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
         tick = (k, name) => box(k, v[k], name, () => set(k, !v[k]), first),
         met = menu.all.map(id => menu.pets.find(x => x.id === id) || menu.others.find(x => x.id === id && x.met)).filter(Boolean),
         sure = met.find(x => x.id === see.sure);
+      if (!v.on) return [section(tick('on', t('on')), say(AWAY, { dim: true }))];
       const groups = {
         who: () => [
+          section(tick('on', t('on')), say(t('onHelp'), { dim: true })),
           section(
             head(t('sWho')),
             say(t('whoHelp'), { dim: true, marginBottom: 1 }),
@@ -420,7 +423,9 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
                 const run = () => {
                   if (!free) ask('choose', id);
                   else if (!here) set('pets', [...v.pets, id]);
-                  else if (menu.pets.length > 1)
+                  else if (menu.pets.length < 2)
+                    set('on', false); // the last one out switches the light off
+                  else
                     set(
                       'pets',
                       v.pets.filter(y => y !== id),
@@ -607,6 +612,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
         }),
       ),
       menu.others.length > 0 &&
+        menu.settings.on &&
         press('more', '+', () => look({ tab: 'settings', group: 'who', trying: null }), { plain: true, w, h: 3 }),
     ];
     if (crowd && p) for (const c of portraits(face())) if (c) crowd.add(c);
@@ -623,23 +629,26 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           id => look({ pet: id, trying: null }),
         ),
       row(
-        PAGES.map(([id, name], i) => {
-          const on = see.tab === id,
-            colour = on ? (dark() ? '#ffffff' : '#111111') : dark() ? '#a0a0a0' : '#6a6a6a';
-          return press(`tab-${id}`, `${i + 1} ${name}`, () => look({ tab: id, trying: null, sure: '' }), {
-            on,
-            plain: true,
-            ...(rich
-              ? { h: 2, children: () => [pixelWords(name, colour, on && int(theme().text.action.primary.selected))] }
-              : {}),
-          });
-        }).concat(crowd && renderer.width >= 90 ? [col([], { flexGrow: 1 }), press('close', '×', close)] : []),
+        (menu.settings.on ? PAGES : [])
+          .map(([id, name], i) => {
+            const on = see.tab === id,
+              colour = on ? (dark() ? '#ffffff' : '#111111') : dark() ? '#a0a0a0' : '#6a6a6a';
+            return press(`tab-${id}`, `${i + 1} ${name}`, () => look({ tab: id, trying: null, sure: '' }), {
+              on,
+              plain: true,
+              ...(rich
+                ? { h: 2, children: () => [pixelWords(name, colour, on && int(theme().text.action.primary.selected))] }
+                : {}),
+            });
+          })
+          .concat(crowd && renderer.width >= 90 ? [col([], { flexGrow: 1 }), press('close', '×', close)] : []),
         rich
           ? { marginBottom: 1, columnGap: crowd ? 1 : 2, marginTop: crowd ? 0 : 1, flexWrap: 'no-wrap' }
           : { marginTop: 1, marginBottom: 1 },
       ),
       /* stays in reach while a long group scrolls under it */
       p.foods &&
+        menu.settings.on &&
         see.tab === 'settings' &&
         kinds(
           'group',
@@ -649,7 +658,8 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           { marginBottom: 1 },
         ),
     ];
-    for (const c of !menu ? [say('One moment')] : !p ? first() : p.foods ? pages[see.tab]() : []) if (c) body.add(c);
+    for (const c of !menu ? [say('One moment')] : !p ? first() : p.foods ? pages[menu.settings.on ? see.tab : 'settings']() : [])
+      if (c) body.add(c);
     for (const c of [
       !canvas && p && say(`${p.name}, level ${p.level || 1}, ${coins(menu.coins)}`, { bold: true }),
       ...(pagesBar || []),

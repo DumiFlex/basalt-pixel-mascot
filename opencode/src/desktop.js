@@ -26,7 +26,7 @@ const ID = 'pixel-mascots',
   READS = 20, // minutes somebody reads without doing anything else
   LOOK = 500, // ms after which all is drawn again though nothing is new, to see what places there are
   REST = 0.07, // and while nothing moves
-  IDLE = 0.5; // and while nobody can see the app
+  IDLE = 0.5; // and while nobody can see the app, or they are switched off
 
 module.exports = plugin.defineWindow(ctx => {
   const service = n => ctx.GetService(n),
@@ -293,6 +293,8 @@ module.exports = plugin.defineWindow(ctx => {
       draw();
     shelf.tidy();
   };
+  /* switched off, and the last one has walked out */
+  const away = () => kept.settings.Get()?.on === false && !panel.open && !things.length;
   task.spawn(async () => {
     while (!gone) {
       const t0 = Date.now();
@@ -302,7 +304,7 @@ module.exports = plugin.defineWindow(ctx => {
         console.error(e?.stack || String(e));
         await task.wait(2);
       }
-      await task.wait(Math.max(0.004, (!shown ? IDLE : lively > 0 ? BEAT : REST) - (Date.now() - t0) / 1000));
+      await task.wait(Math.max(0.004, (!shown || away() ? IDLE : lively > 0 ? BEAT : REST) - (Date.now() - t0) / 1000));
     }
   });
   /* while somebody is on the way there is something to see between two beats */

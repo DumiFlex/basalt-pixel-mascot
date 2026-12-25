@@ -109,7 +109,7 @@ export function createSettings(kit) {
     React.useEffect(() => {
       if (!picked.sent) return;
       picked.sent = false;
-      ref.current.querySelector('[aria-selected=true]').focus({ preventScroll: true });
+      ref.current.querySelector('[aria-selected=true]')?.focus({ preventScroll: true });
     });
     const pick = (k, label, name = x => t(`${k}_${x}`), help) =>
       h(OneOf, { label, help, off, now: v[k], list: CHOICES[k].map(x => [x, name(x)]), set: x => s.set({ [k]: x }) });
@@ -182,6 +182,7 @@ export function createSettings(kit) {
        else moves (docs/panel.md) */
     const GROUPS = {
       who: () => [
+        tick('on', t('on'), t('onHelp')),
         h(Field, { label: t('sWho'), tall: true }, h(Arrivals, { off })),
         sizes(),
         tick('season', t('season')),
@@ -228,6 +229,8 @@ export function createSettings(kit) {
       const page = ref.current.closest('.pxm-body');
       if (page) page.scrollTop = 0;
     };
+    if (!v.on)
+      return h('div', { ref, className: 'pxm-settings' }, h('div', { className: 'pxm-set' }, tick('on', t('on'), t('away'))));
     return h(
       'div',
       { ref, className: 'pxm-settings' },

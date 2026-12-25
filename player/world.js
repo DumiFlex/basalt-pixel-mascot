@@ -181,9 +181,21 @@ export class World {
     const tick = t2 => {
       this.raf = requestAnimationFrame(tick);
       this.step(t2);
+      if (this.off && !this.parting.size) this.rest();
     };
+    this.wake = () => (this.raf ||= requestAnimationFrame(tick));
     this.apply(settings);
-    this.raf = requestAnimationFrame(tick);
+    this.wake();
+  }
+  /* all of them were switched off: once the last one has walked out, nothing is drawn and no clock runs */
+  get off() {
+    return this.settings.on === false;
+  }
+  rest() {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.sounds.close();
+    this.layer.classList.add('pxm-hidden');
   }
   /* asked every time, so a switch on the page works right away */
   get still() {
@@ -192,12 +204,14 @@ export class World {
   /* ---- settings ---- */
   apply(s) {
     this.settings = s;
+    const pets = this.off ? [] : s.pets;
+    if (!this.off) this.wake();
     this.unit = unitOf(s.size);
     this.layer.classList.toggle('pxm-through', s.through);
     this.layer.classList.toggle('pxm-hidden', this.mode() === 'hidden');
     this.measured = 0;
     for (const p of [...this.pets])
-      if (!s.pets.includes(p.id)) {
+      if (!pets.includes(p.id)) {
         this.things.set.forEach(t => t.by === p && this.together.put(t));
         this.parting.add(p);
         p.leave();
@@ -207,7 +221,7 @@ export class World {
         });
       }
     for (const pack of this.packs)
-      if (s.pets.includes(pack.id) && !this.pets.some(p => p.id === pack.id)) {
+      if (pets.includes(pack.id) && !this.pets.some(p => p.id === pack.id)) {
         for (const q of [...this.parting]) if (q.id === pack.id) q.remove(); // it changed its mind
         const p = new Pet(this, pack);
         this.pets.push(p);
@@ -219,7 +233,7 @@ export class World {
       if (!s.bubbles && !p.asking) p.hush();
     }
     this.share();
-    this.things.trim(s.things);
+    this.things.trim(this.off ? 0 : s.things);
     if (!this.sounds.on) this.sounds.close();
     this.sync();
   }
@@ -514,7 +528,7 @@ export class World {
     }
   }
   sync() {
-    this.crew.sync(this.mode() === 'hidden' ? [] : this.state.helpers.slice(0, this.settings.helpers));
+    this.crew.sync(this.off || this.mode() === 'hidden' ? [] : this.state.helpers.slice(0, this.settings.helpers));
     this.ask();
   }
   /* The first mascot asks for you, once for every question: after you pressed it, or have the chat open in front of you, that is enough. */

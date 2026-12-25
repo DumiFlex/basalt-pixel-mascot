@@ -125,7 +125,9 @@ export function createUi(React, store, marks, start, more) {
             'aria-pressed': met ? here : sel === p.id,
             onClick: () => {
               const out = met ? here : sel === p.id && !first;
-              if (met) s.set({ pets: here ? s.settings.pets.filter(x => x !== p.id) : [...s.settings.pets, p.id] });
+              /* the last one out switches the light off */
+              if (met && here && s.settings.pets.length < 2) s.set({ on: false });
+              else if (met) s.set({ pets: here ? s.settings.pets.filter(x => x !== p.id) : [...s.settings.pets, p.id] });
               else setSel(out ? null : p.id);
               if (!out) s.hello(p.id);
             },
@@ -315,7 +317,8 @@ export function createUi(React, store, marks, start, more) {
       now = trying.now?.pet === id && tab === 'looks' ? trying.now : null,
       wear = now?.type === 'wear' ? putOn(pack, s.wears(pack), now.x.id) : s.wears(pack),
       colour = now?.type === 'colours' ? now.x.id : coloured(pack, own, s.settings),
-      View = { care: Care, finds: Finds, looks: Looks, settings: Settings }[tab] || Care;
+      off = !s.settings.on,
+      View = off ? Settings : { care: Care, finds: Finds, looks: Looks, settings: Settings }[tab] || Care;
     return h(
       'div',
       { ref, className: 'pxm-inside', onKeyDown: keys },
@@ -356,7 +359,8 @@ export function createUi(React, store, marks, start, more) {
             }),
           );
         }),
-        (s.roomPrice !== null || s.settings.pets.length < s.packs.length) &&
+        !off &&
+          (s.roomPrice !== null || s.settings.pets.length < s.packs.length) &&
           h(
             'button',
             {
@@ -369,32 +373,33 @@ export function createUi(React, store, marks, start, more) {
             '+',
           ),
       ),
-      h(
-        'div',
-        { role: 'tablist', className: 'pxm-tabs' },
-        TABS.map(x =>
-          h(
-            'button',
-            {
-              key: x,
-              type: 'button',
-              role: 'tab',
-              'data-tab': x,
-              tabIndex: x === tab ? 0 : -1,
-              'aria-selected': x === tab,
-              onClick: () => turn(x),
-            },
-            t(x),
+      !off &&
+        h(
+          'div',
+          { role: 'tablist', className: 'pxm-tabs' },
+          TABS.map(x =>
+            h(
+              'button',
+              {
+                key: x,
+                type: 'button',
+                role: 'tab',
+                'data-tab': x,
+                tabIndex: x === tab ? 0 : -1,
+                'aria-selected': x === tab,
+                onClick: () => turn(x),
+              },
+              t(x),
+            ),
           ),
         ),
-      ),
       /* another page begins at its top */
       h(
         'div',
         { key: tab + (tab === 'settings' ? '' : id), className: 'pxm-body', role: 'tabpanel', 'aria-label': t(tab) },
         h(View, { pack }),
       ),
-      tab === 'looks' && h(Till, { pack }),
+      !off && tab === 'looks' && h(Till, { pack }),
     );
   }
 

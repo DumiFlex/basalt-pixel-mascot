@@ -29,6 +29,7 @@ O instalador fica então em `desktop\dist`, com o nome `Pixel-Mascots-Setup-` e 
 - **Settings › Places** diz, para cada programa em **Programs**, se eles podem ficar nas janelas dele. O DeepSeek Harness fica de fora desde o início, porque pode ter seus próprios mascotes.
 - As telas que eles podem usar também ficam lá. **Settings › App** diz se começam junto com o Windows.
 - Quando algo ocupa a tela toda, um jogo ou um filme, eles saem e voltam depois.
+- Prefere não ver ninguém? **Settings › Mascots › Show mascots** manda todos embora até você ligar de novo. Os níveis e as roupas ficam.
 
 <img src="../../guides/images/windows.png" width="320" alt="O painel do app: Cobble como pudim de Natal, e chapéus para experimentar">
 

@@ -17,6 +17,7 @@ import { createPanel } from './terminal-panel.js';
 
 const BEAT = 20, // ms from one look at them to the next
   REST = 120, // and once nothing has moved for a while:
+  AWAY = 500, // and while they are switched off
   CALM = 600,
   LOOK = 120, // what is behind them is looked at so often, also while they stand still
   FIND = 300, // and from one look for messages to the next
@@ -357,7 +358,7 @@ export default Plugin.define({
       if (moves) movedAt = t0;
       /* a picture of theirs lasts longer than a beat, so one without a change is no rest yet. And OpenCode gets its share */
       const took = performance.now() - t0;
-      if (!gone) timer = setTimeout(turn, Math.max(5, took, (t0 - movedAt < CALM ? BEAT : REST) - took));
+      if (!gone) timer = setTimeout(turn, Math.max(5, took, (t0 - movedAt < CALM ? BEAT : stage.store?.settings.on === false ? AWAY : REST) - took));
     };
     const turn = () => {
       try {
@@ -399,7 +400,7 @@ export default Plugin.define({
             if (!care.feed())
               ctx.ui.toast.show({
                 title: 'Pixel mascots',
-                message: 'No snacks left. Finished answers earn more.',
+                message: stage.store?.settings.on === false ? 'All of them are away. /mascots brings them back.' : 'No snacks left. Finished answers earn more.',
                 variant: 'info',
               });
           },

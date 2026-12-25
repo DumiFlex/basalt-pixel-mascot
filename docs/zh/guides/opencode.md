@@ -41,6 +41,7 @@
 - 在桌面应用中，标题栏的爪印可以喂食、让它们取东西和表演把戏。
 - 在终端里，能显示图片的地方（Kitty、Ghostty、WezTerm、foot、Windows Terminal 1.22 或更高版本）是真正的图片，其他地方用方块字符。
 - 碍事了？面板的 **Settings › Sound** 里有安静模式。
+- 想一个都不要？关掉 **Settings › Mascots › Show mascots**，它们就全部离开，直到你重新打开。等级和衣服会保留。
 
 ## 更新和移除
 
