@@ -41,7 +41,7 @@ Você precisa do OpenCode 2.6 ou mais recente, e do Git. O plugin é novo e **ai
 - No app para computador, a patinha na barra de título tem comida, buscar coisas e truques.
 - No terminal são imagens de verdade onde ele consegue mostrá-las (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 ou mais recente), e caracteres de bloco nos outros.
 - Atrapalhando? **Settings › Sound**, no painel, tem um modo silencioso.
-- Prefere não ver ninguém? **Settings › Mascots › Show mascots** manda todos embora até você ligar de novo. Os níveis e as roupas ficam.
+- Prefere não ver ninguém? Desligue **Settings › Mascots › Show mascots** e todos vão embora até você ligar de novo. Os níveis e as roupas ficam.
 
 ## Atualizar e remover
 

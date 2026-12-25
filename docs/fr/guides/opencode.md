@@ -41,7 +41,7 @@ Il te faut OpenCode 2.6 ou plus récent, et Git. Le plugin est nouveau et **pas 
 - Dans l'app de bureau, la patte dans la barre de titre permet de nourrir, de faire rapporter et de demander des tours.
 - Dans le terminal, ce sont de vraies images là où il sait les afficher (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 ou plus récent), et des caractères pleins partout ailleurs.
 - Elles gênent ? **Settings › Sound** dans le panneau a un mode calme.
-- Tu préfères ne voir personne ? **Settings › Mascots › Show mascots** les fait toutes partir jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
+- Tu préfères ne voir personne ? Désactive **Settings › Mascots › Show mascots** et elles partent toutes jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
 
 ## Mettre à jour et supprimer
 

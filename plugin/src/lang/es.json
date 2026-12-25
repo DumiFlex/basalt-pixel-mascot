@@ -65,7 +65,7 @@
     "soonerHelp": "Alguien nuevo se muda gratis cuando tus mascotas suman {of} niveles. Ahora: {n}. O ya mismo, por monedas.",
     "on": "Mostrar mascotas",
     "onHelp": "Todas a la vez. Los niveles y hallazgos se quedan",
-    "away": "No hay nadie fuera y nada funciona. Este interruptor también está en la página Complementos, en Mascotas de píxeles.",
+    "away": "No hay nadie fuera y no se ejecuta nada. Este interruptor también está en la página Complementos, en Mascotas de píxeles.",
     "whoHelp": "Haz clic en uno para dejarlo entrar o mandarlo fuera un rato.",
     "free": "Gratis",
     "take": "Quedarme con {name}",

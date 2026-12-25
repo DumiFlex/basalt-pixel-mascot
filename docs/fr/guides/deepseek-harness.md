@@ -32,7 +32,7 @@ Redémarre DSH ensuite.
 - Quand un chat a besoin de toi, une mascotte le dit. Clique dessus pour ouvrir ce chat.
 - Les autres emménagent quand les tiennes gagnent des niveaux. Les **Réglages** du panneau peuvent tout ouvrir tout de suite.
 
-Trop d'agitation ? La lune en haut du panneau les calme, le haut-parleur coupe les sons. Tu préfères ne voir personne ? **Réglages › Mascottes › Afficher les mascottes** les fait toutes partir jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
+Trop d'agitation ? La lune en haut du panneau les calme, le haut-parleur coupe les sons. Tu préfères ne voir personne ? Désactive **Réglages › Mascottes › Afficher les mascottes** et elles partent toutes jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
 
 ## Mettre à jour et supprimer
 

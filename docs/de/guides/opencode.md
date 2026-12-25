@@ -41,7 +41,7 @@ Du brauchst OpenCode 2.6 oder neuer und Git. Das Plugin ist neu und **noch nicht
 - In der Desktop-App gibt es über die Pfote in der Titelleiste Füttern, Bringen und Tricks.
 - Im Terminal sind es echte Bilder, wo es sie anzeigen kann (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 oder neuer), und überall sonst Blockzeichen.
 - Sind sie im Weg? Unter **Settings › Sound** im Panel gibt es einen Ruhemodus.
-- Lieber gar niemand? **Settings › Mascots › Show mascots** schickt alle weg, bis du es wieder einschaltest. Level und Kleidung bleiben.
+- Lieber gar niemand? Schalte **Settings › Mascots › Show mascots** aus, dann gehen alle weg, bis du es wieder einschaltest. Level und Kleidung bleiben.
 
 ## Aktualisieren und entfernen
 

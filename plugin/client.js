@@ -12412,12 +12412,12 @@ worten bringen dann auch diese",left:"noch {n}",atLevel:"Level {n}",fromLevel:"N
 n",playBall:"Ball spielen",ballAway:"Ball wegräumen",bring:"Bring mir etwas",trick:"Zeig einen Trick",room:"Es ist noch Platz für einen!",first:"Wer zieht zuerst ein?",firstHelp:"\
 Die anderen kommen später dazu, wenn ihr euch besser kennt.",more:"Jemand Neues kann einziehen",moreHelp:"Es ist noch Platz für einen. Such aus, wer als Nächstes kommt.",moreDo:"\
 Aussuchen",sooner:"Jemand Neues",soonerHelp:"Jemand Neues zieht gratis ein, wenn deine Maskottchen zusammen {of} Level haben. Jetzt: {n}. Oder sofort, gegen Münzen.",on:"Maskottch\
-en zeigen",onHelp:"Alle auf einmal. Level und Fundstücke bleiben",away:"Niemand ist da, und nichts läuft. Diesen Schalter findest du auch auf der Seite Plugins unter Pixel-Maskott\
-chen.",whoHelp:"Klick einen an, um ihn hereinzulassen oder eine Weile hinauszuschicken.",free:"Gratis",take:"{name} nehmen",later:"Später",rival:"Das Maskottchen von Claude Style",
-rivalHelp:"Der Kleine, den das Plugin Claude Style auf das Nachrichtenfeld setzt.",rivalAsk:"Ein Maskottchen zu viel?",rivalWhy:"Claude Style setzt auch ein Maskottchen auf das Nac\
-hrichtenfeld, genau dorthin, wo deine gern sind. Du kannst das später in unseren Einstellungen ändern.",rivalOff:"Das von Claude Style ausschalten",rivalKeep:"Beide behalten",everybody:"\
-Alle zusammen",surprise:"Überrasch mich",kind_games:"Spiele",kind_cosy:"Gemütlich",kind_pranks:"Streiche",kind_yours:"Deine eigenen",all_party:"Eine Party feiern",all_heroes:"Hel\
-den, versammelt euch",all_race:"Um die Wette laufen",all_snow:"Schneeballschlacht",all_chase:"Jemanden jagen",all_wake:"Einen Schläfer wecken",all_fish:"Einen Fisch klauen",all_ice:"\
+en zeigen",onHelp:"Alle auf einmal. Level und Funde bleiben",away:"Niemand ist da, und nichts läuft. Diesen Schalter findest du auch auf der Seite Plugins unter Pixel-Maskottchen.",
+whoHelp:"Klick einen an, um ihn hereinzulassen oder eine Weile hinauszuschicken.",free:"Gratis",take:"{name} nehmen",later:"Später",rival:"Das Maskottchen von Claude Style",rivalHelp:"\
+Der Kleine, den das Plugin Claude Style auf das Nachrichtenfeld setzt.",rivalAsk:"Ein Maskottchen zu viel?",rivalWhy:"Claude Style setzt auch ein Maskottchen auf das Nachrichtenfel\
+d, genau dorthin, wo deine gern sind. Du kannst das später in unseren Einstellungen ändern.",rivalOff:"Das von Claude Style ausschalten",rivalKeep:"Beide behalten",everybody:"All\
+e zusammen",surprise:"Überrasch mich",kind_games:"Spiele",kind_cosy:"Gemütlich",kind_pranks:"Streiche",kind_yours:"Deine eigenen",all_party:"Eine Party feiern",all_heroes:"Helden\
+, versammelt euch",all_race:"Um die Wette laufen",all_snow:"Schneeballschlacht",all_chase:"Jemanden jagen",all_wake:"Einen Schläfer wecken",all_fish:"Einen Fisch klauen",all_ice:"\
 Auf dem Eis rutschen",all_lullaby:"Ein Schlaflied singen",all_tower:"Einen Turm bauen",all_campfire:"Ein Lagerfeuer machen",all_fountain:"Auf der Fontäne reiten",all_bath:"Zusamme\
 n heiß baden",all_ride:"Jemanden mitnehmen",all_hat:"Hüte tauschen",all_tongue:"Einen Snack wegschnappen",all_revenge:"Es heimzahlen",all_peck:"Den Vogel auf jemanden hetzen",all_nest:"\
 In einen Hut einziehen",all_spell:"Einen Snack verzaubern",all_setfree:"Den Fisch freilassen",all_morning:"Guten Morgen sagen",all_hatjet:"Mit einem Hut jonglieren",all_hide:"Verst\
@@ -12791,8 +12791,8 @@ nombre",levelLine:"Nivel {n}, {pct} % para el siguiente",topLevel:"Nivel {n}, el
 r cosquillas a {name}",playBall:"Jugar a la pelota",ballAway:"Guardar la pelota",bring:"Tráeme algo",trick:"Haz un truco",room:"¡Hay sitio para uno más!",first:"¿Quién se muda p\
 rimero?",firstHelp:"Los demás vendrán más adelante, cuando os conozcáis mejor.",more:"Puede mudarse alguien nuevo",moreHelp:"Hay sitio para uno más. Elige quién viene ahora.",
 moreDo:"Elegir",sooner:"Alguien nuevo",soonerHelp:"Alguien nuevo se muda gratis cuando tus mascotas suman {of} niveles. Ahora: {n}. O ya mismo, por monedas.",on:"Mostrar mascotas",
-onHelp:"Todas a la vez. Los niveles y hallazgos se quedan",away:"No hay nadie fuera y nada funciona. Este interruptor también está en la página Complementos, en Mascotas de píxeles\
-.",whoHelp:"Haz clic en uno para dejarlo entrar o mandarlo fuera un rato.",free:"Gratis",take:"Quedarme con {name}",later:"Más tarde",rival:"La mascota de Claude Style",rivalHelp:"\
+onHelp:"Todas a la vez. Los niveles y hallazgos se quedan",away:"No hay nadie fuera y no se ejecuta nada. Este interruptor también está en la página Complementos, en Mascotas de pí\
+xeles.",whoHelp:"Haz clic en uno para dejarlo entrar o mandarlo fuera un rato.",free:"Gratis",take:"Quedarme con {name}",later:"Más tarde",rival:"La mascota de Claude Style",rivalHelp:"\
 La pequeña que el complemento Claude Style pone en el cuadro de mensaje.",rivalAsk:"¿Una mascota de más?",rivalWhy:"Claude Style también pone una mascota en el cuadro de mensaje\
 , justo donde les gusta estar a las tuyas. Puedes cambiarlo después en nuestros ajustes.",rivalOff:"Desactivar la de Claude Style",rivalKeep:"Conservar las dos",everybody:"Todos j\
 untos",surprise:"Sorpréndeme",kind_games:"Juegos",kind_cosy:"Tranquilo",kind_pranks:"Travesuras",kind_yours:"Las tuyas",all_party:"Hacer una fiesta",all_heroes:"Héroes, reuníos",
@@ -13944,12 +13944,12 @@ zer estes",left:"restam {n}",atLevel:"Nível {n}",fromLevel:"Ainda não encontra
 {name}",playBall:"Jogar bola",ballAway:"Guardar a bola",bring:"Me traga algo",trick:"Faça um truque",room:"Tem lugar para mais um!",first:"Quem se muda primeiro?",firstHelp:"Os ou\
 tros vêm mais tarde, quando vocês se conhecerem melhor.",more:"Alguém novo pode se mudar",moreHelp:"Tem lugar para mais um. Escolha quem vem agora.",moreDo:"Escolher",sooner:"Al\
 guém novo",soonerHelp:"Alguém novo se muda de graça quando seus mascotes somam {of} níveis. Agora: {n}. Ou já, por moedas.",on:"Mostrar mascotes",onHelp:"Todos de uma vez. Nív\
-eis e achados ficam",away:"Não há ninguém por aqui e nada está rodando. Este botão também fica na página Plug-ins, em Mascotes de pixel.",whoHelp:"Clique em um deles para de\
-ixar entrar ou mandar para fora por um tempo.",free:"Grátis",take:"Ficar com {name}",later:"Mais tarde",rival:"O mascote do Claude Style",rivalHelp:"O pequeno que o plug-in Claude\
- Style coloca na caixa de mensagem.",rivalAsk:"Um mascote a mais?",rivalWhy:"O Claude Style também coloca um mascote na caixa de mensagem, bem onde os seus gostam de ficar. Você po\
-de mudar isso depois nas nossas configurações.",rivalOff:"Desligar o do Claude Style",rivalKeep:"Manter os dois",everybody:"Todos juntos",surprise:"Me surpreenda",kind_games:"Jog\
-os",kind_cosy:"Aconchego",kind_pranks:"Travessuras",kind_yours:"Os seus",all_party:"Fazer uma festa",all_heroes:"Heróis, reunir",all_race:"Apostar corrida",all_snow:"Guerra de bol\
-as de neve",all_chase:"Perseguir alguém",all_wake:"Acordar um dorminhoco",all_fish:"Roubar um peixe",all_ice:"Deslizar no gelo",all_lullaby:"Cantar uma canção de ninar",all_tower:"\
+eis e achados ficam",away:"Não há ninguém por aqui e nada está rodando. Esta opção também fica na página Plug-ins, em Mascotes de pixel.",whoHelp:"Clique em um deles para d\
+eixar entrar ou mandar para fora por um tempo.",free:"Grátis",take:"Ficar com {name}",later:"Mais tarde",rival:"O mascote do Claude Style",rivalHelp:"O pequeno que o plug-in Claud\
+e Style coloca na caixa de mensagem.",rivalAsk:"Um mascote a mais?",rivalWhy:"O Claude Style também coloca um mascote na caixa de mensagem, bem onde os seus gostam de ficar. Você p\
+ode mudar isso depois nas nossas configurações.",rivalOff:"Desligar o do Claude Style",rivalKeep:"Manter os dois",everybody:"Todos juntos",surprise:"Me surpreenda",kind_games:"Jo\
+gos",kind_cosy:"Aconchego",kind_pranks:"Travessuras",kind_yours:"Os seus",all_party:"Fazer uma festa",all_heroes:"Heróis, reunir",all_race:"Apostar corrida",all_snow:"Guerra de bo\
+las de neve",all_chase:"Perseguir alguém",all_wake:"Acordar um dorminhoco",all_fish:"Roubar um peixe",all_ice:"Deslizar no gelo",all_lullaby:"Cantar uma canção de ninar",all_tower:"\
 Construir uma torre",all_campfire:"Acender uma fogueira",all_fountain:"Andar no jato de água",all_bath:"Dividir um banho quente",all_ride:"Levar alguém",all_hat:"Trocar de chapéu",
 all_tongue:"Surrupiar um petisco",all_revenge:"Pedir revanche",all_peck:"Mandar o pássaro em alguém",all_nest:"Morar num chapéu",all_spell:"Enfeitiçar um petisco",all_setfree:"\
 Soltar o peixe",all_morning:"Dar bom-dia",all_hatjet:"Fazer malabarismo com um chapéu",all_hide:"Brincar de esconde-esconde",all_goal:"Jogar futebol",all_copy:"Imitar um ao outro",
@@ -14321,7 +14321,7 @@ coinFound:"Смотри, что я нашёл!",seasonNew:"Новое к сез�
 ть место ещё для одного!",first:"Кто заселится первым?",firstHelp:"Остальные придут позже, когда вы узнаете друг друга получше.",
 more:"Может заселиться кто-то новый",moreHelp:"Есть место ещё для одного. Выбери, кто будет следующим.",moreDo:"\
 Выбрать",sooner:"Кто-то новый",soonerHelp:"Новый маскот заселится бесплатно, когда у твоих вместе будет уровней: {of}. Сейчас: {n}. Или сразу, за монеты.",
-on:"Показывать маскотов",onHelp:"Всех сразу. Уровни и находки останутся",away:"Никого нет, и ничего не работает. Этот переключател\
+on:"Показывать маскотов",onHelp:"Всех сразу. Уровни и находки останутся",away:"Никого нет, и ничего не запущено. Этот переключател\
 ь есть и на странице Плагины, в разделе Пиксельные маскоты.",whoHelp:"Нажми на маскота, чтобы впустить его или ненадолго отправить п\
 огулять.",free:"Бесплатно",take:"Взять: {name}",later:"Позже",rival:"Маскот Claude Style",rivalHelp:"Малыш, которого плагин Claude Style сажает на п\
 оле сообщения.",rivalAsk:"Один маскот лишний?",rivalWhy:"Claude Style тоже сажает маскота на поле сообщения, как раз туда, где любят стоять твои. Это мо\
