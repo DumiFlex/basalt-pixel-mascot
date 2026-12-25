@@ -52,7 +52,7 @@ export function createShelf(Images, now = Date.now) {
   };
   /* a picture that was at one place, with its feet at another */
   const stand = (was, to, carried) => {
-    if (was === to || !(to.length > 3)) return was;
+    if (was === to || !was || !(to?.length > 3)) return was; // of new clothes nobody may know the size yet
     const x = to[0] + (to[2] - was[2]) / 2,
       y = to[1] + to[3] - was[3];
     return carried || Math.hypot(x - was[0], y - was[1]) < FAR ? [x, y, ...was.slice(2)] : was;

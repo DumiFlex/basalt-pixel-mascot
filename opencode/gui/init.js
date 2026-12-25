@@ -14,13 +14,14 @@ keys())seen.has(who)||at.delete(who)},behind(who){let q=at.get(who);if(!q)return
 used=0,waiting=!1,drop=name=>{let p=there.get(name);p&&(Images.Release(p.id),used-=p.size,there.delete(name))},get=name=>{let p=there.get(name);if(p)there.delete(name);else{let file=files.
 get(name);if(!file)return null;let id=Images.FromEncoded(Uint8Array.fromBase64(file[2]));if(id==null)return null;p={id,size:file[0]*file[1]*4,ready:!1,from:0,at:0,times:0},used+=p.
 size}there.set(name,p);let{status}=Images.State(p.id);return p.ready=status==="loaded",p.failed=status==="failed",p},warm=(p,waited)=>{let t=now();return(!p.ready||!waited&&t-p.at>
-100)&&Object.assign(p,{from:t,times:0}),p.at=t,p.ready&&++p.times>2&&t-p.from>=45},stand=(was,to,carried)=>{if(was===to||!(to.length>3))return was;let x=to[0]+(to[2]-was[2])/2,y=to[1]+
-to[3]-was[3];return carried||Math.hypot(x-was[0],y-was[1])<90?[x,y,...was.slice(2)]:was};return{take(l){for(let n in l)files.set(n,l[n])},lose:l=>l.forEach(n=>files.delete(String(n))),
-has:name=>files.has(name)||there.has(name),still(name){let p=get(name);return p?.ready?p.id:null},show(who,n,place,carried){n=String(n);let l=lines.get(who)||[];lines.set(who,l);let fresh=null;
-l.at(-1)?.[0]===n?l.at(-1)[1]=place:l.push(fresh=[n,place]);for(let j=l.length-2;j>0;j--)(!get(l[j][0])||there.get(l[j][0]).failed)&&l.splice(j,1);l.length>6&&l.splice(-2,1);let seen=l.
-map(q=>get(q[0])),i=l.length-1,done=seen.map((p,j)=>!!p&&warm(p,l[j]!==fresh));for(;i>0&&!done[i];)i--;return l.splice(0,i),done[i]&&(l[0][2]=!0),(l.length>1||!done[i])&&(waiting=!0),
-l.map(([,was,shown],j)=>{let p=seen[i+j],at=stand(was,place,carried);return p&&[p.id,at,j===0&&shown&&p.ready?1:.01]}).filter(Boolean)},waits(){let is=waiting;return waiting=!1,is},
-tidy(){for(let name of[...there.keys()]){if(used<48e6)break;drop(name)}},forget:()=>files.clear(),clear(){files.clear(),lines.clear();for(let name of[...there.keys()])drop(name)}}}function createSlide(now=Date.now){let way=null,spot=()=>{if(now()-way.since>2*600)return way.to;let t=(now()-way.since)/1e3*(2*Math.PI/.3);return way.to+(way.from-way.to)*(1+t)*Math.
+100)&&Object.assign(p,{from:t,times:0}),p.at=t,p.ready&&++p.times>2&&t-p.from>=45},stand=(was,to,carried)=>{if(was===to||!was||!(to?.length>3))return was;let x=to[0]+(to[2]-was[2])/
+2,y=to[1]+to[3]-was[3];return carried||Math.hypot(x-was[0],y-was[1])<90?[x,y,...was.slice(2)]:was};return{take(l){for(let n in l)files.set(n,l[n])},lose:l=>l.forEach(n=>files.delete(
+String(n))),has:name=>files.has(name)||there.has(name),still(name){let p=get(name);return p?.ready?p.id:null},show(who,n,place,carried){n=String(n);let l=lines.get(who)||[];lines.set(
+who,l);let fresh=null;l.at(-1)?.[0]===n?l.at(-1)[1]=place:l.push(fresh=[n,place]);for(let j=l.length-2;j>0;j--)(!get(l[j][0])||there.get(l[j][0]).failed)&&l.splice(j,1);l.length>6&&
+l.splice(-2,1);let seen=l.map(q=>get(q[0])),i=l.length-1,done=seen.map((p,j)=>!!p&&warm(p,l[j]!==fresh));for(;i>0&&!done[i];)i--;return l.splice(0,i),done[i]&&(l[0][2]=!0),(l.length>
+1||!done[i])&&(waiting=!0),l.map(([,was,shown],j)=>{let p=seen[i+j],at=stand(was,place,carried);return p&&[p.id,at,j===0&&shown&&p.ready?1:.01]}).filter(Boolean)},waits(){let is=waiting;
+return waiting=!1,is},tidy(){for(let name of[...there.keys()]){if(used<48e6)break;drop(name)}},forget:()=>files.clear(),clear(){files.clear(),lines.clear();for(let name of[...there.
+keys()])drop(name)}}}function createSlide(now=Date.now){let way=null,spot=()=>{if(now()-way.since>2*600)return way.to;let t=(now()-way.since)/1e3*(2*Math.PI/.3);return way.to+(way.from-way.to)*(1+t)*Math.
 exp(-t)};return{to(wide,like,still){return way?.like!==like||still?way={from:wide,to:wide,like,since:-1/0}:way.to!==wide&&(way={from:spot(),to:wide,like,since:now()}),spot()},get on(){
 return!!way&&now()-way.since<600}}}function ride(was,is,x,wide){let c=x+wide/2;if(c<=was.left)return[0,(was.left?c/was.left-1:0)*is.left-wide/2];if(c<was.right)return[(c-was.left)/
 (was.right-was.left),-wide/2];let room=was.w-was.right;return[1,(room?(c-was.right)/room:0)*(is.w-is.right)-wide/2]}var NARROW=[480,800],USUAL=240,LEAST=136,MOST=640;function createSidebar(){let was=null,wide=null,fits=n=>n!==null&&n>=LEAST&&n<=MOST;return({window,side,drawn,like})=>{if(!drawn||
