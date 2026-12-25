@@ -25,7 +25,8 @@ const ID = 'pixel-mascots',
   FRAME = 0.016, // and from one picture to the next while they move
   READS = 20, // minutes somebody reads without doing anything else
   LOOK = 500, // ms after which all is drawn again though nothing is new, to see what places there are
-  REST = 0.07; // and while nothing moves, or somebody else has the screen
+  REST = 0.07, // and while nothing moves
+  IDLE = 0.5; // and while nobody can see the app
 
 module.exports = plugin.defineWindow(ctx => {
   const service = n => ctx.GetService(n),
@@ -52,6 +53,7 @@ module.exports = plugin.defineWindow(ctx => {
     box = { w: 0, h: 300, low: 0 }, // where they are: low is how far down under the top of the message box
     window = { w: 1200, h: 800 },
     drawnAt = 0, // when there was something new to draw
+    shown = true, // not while the window is put away, or covered where the system says so
     wide = {}, // how wide it is, as the pointer found it
     draft = false,
     held = null, // what the pointer has hold of
@@ -88,6 +90,11 @@ module.exports = plugin.defineWindow(ctx => {
     focused = on;
     if (on) here();
     if (!on) Popover.Close();
+  });
+
+  App.VisibilityChanged?.Connect(on => {
+    shown = on;
+    if (on) draw();
   });
 
   /* ---- sounds, one at a time ---- */
@@ -164,25 +171,24 @@ module.exports = plugin.defineWindow(ctx => {
       room = window.w - aside();
     if (!onBox()) return { w: room, h, low: 0 };
     /* never wider than there is room beside the sidebar, for the pointer may have found it in a larger window */
-    const w = Math.max(240, Math.min(wide[draft] || (draft ? 880 : 724), room - side - 2 * EDGE));
-    if (draft) return { w, h, low: 0 };
-    const main = Math.max(w, room - side - RIM),
-      low = deep(w) + EDGE,
-      left = (main - w) / 2;
+    const w = Math.max(240, Math.min(wide[draft] || (draft ? 880 : 724), room - side - 2 * EDGE)),
+      main = Math.max(w, room - side - RIM),
+      /* before the first message the box is in the middle of the page, and what is too much down there the page cuts off */
+      low = draft ? Math.round(window.h * 0.6) : deep(w) + EDGE,
+      left = (main - w) / 2,
+      sides = [
+        [0, left, h + low],
+        [left + w, main, h + low],
+      ],
+      roomy = !draft && left >= LEAST;
     return {
       w: main,
       h: h + low,
       low,
       land: {
         box: [left, left + w, h],
-        beside:
-          left < LEAST
-            ? []
-            : [
-                [0, left, h + low],
-                [left + w, main, h + low],
-              ],
-        top: [0, main, Math.max(0, low - EDGE - ROWS[0])],
+        [roomy ? 'beside' : 'gaps']: left ? sides : [],
+        ...(draft ? {} : { top: [0, main, Math.max(0, low - EDGE - ROWS[0])] }),
       },
     };
   };
@@ -296,14 +302,14 @@ module.exports = plugin.defineWindow(ctx => {
         console.error(e?.stack || String(e));
         await task.wait(2);
       }
-      await task.wait(Math.max(0.004, (focused && lively > 0 ? BEAT : REST) - (Date.now() - t0) / 1000));
+      await task.wait(Math.max(0.004, (!shown ? IDLE : lively > 0 ? BEAT : REST) - (Date.now() - t0) / 1000));
     }
   });
   /* while somebody is on the way there is something to see between two beats */
   task.spawn(async () => {
     while (!gone) {
       await task.wait(FRAME);
-      if (focused && glide.moving && Date.now() - drawnAt >= FRAME * 700) draw();
+      if (shown && glide.moving && Date.now() - drawnAt >= FRAME * 700) draw();
     }
   });
   ctx.Disposing?.Connect(() => {
@@ -432,7 +438,7 @@ module.exports = plugin.defineWindow(ctx => {
       window = { w: p.width || window.w, h: p.height || window.h };
       const l = [];
       if (!onBox() && !box.low && box.w === window.w - aside())
-        l.push(ui.box({ key: 'stage', pin: { left: aside(), bottom: 0 }, w: box.w, h: box.h }, all()));
+        l.push(ui.box({ key: 'stage', pin: { left: aside(), bottom: 0 }, w: box.w, h: box.h, clip: true }, all()));
       if (panel.open) l.push(panel.render({ dark, window }));
       return l.length ? ui.box({ w: 'full', h: 'full' }, l) : null;
     },

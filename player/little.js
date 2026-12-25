@@ -85,8 +85,7 @@ export class Little {
     return !this.below && !this.lift && !!this.ground && !this.world.still;
   }
   get nearer() {
-    const s = this.ground;
-    return this.x - s.x0 < s.x1 - this.x ? -1 : 1;
+    return this.world.nearer(this.ground, this.x);
   }
   past(side) {
     const s = this.ground,
