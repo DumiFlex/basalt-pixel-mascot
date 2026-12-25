@@ -108,7 +108,7 @@ export default Plugin.define({
         }),
       places: [
         { id: 'box', elements: () => (place ? [box] : []) },
-        { id: 'sidebar', fresh: true, elements: () => (bar() ? [foot] : []) },
+        { id: 'sidebar', fresh: true, elements: () => (bar() ? [foot] : []), shut: () => [true, false] },
         { id: 'chat', fresh: true, high: true, elements: messages },
         { id: 'ceiling', fresh: true, hang: true },
         /* whoever falls lands there: the bottom of the screen is behind the message box */
