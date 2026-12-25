@@ -1,4 +1,4 @@
-/* What other DSH plugins get: ctx.pixelMascots (docs/guides/other-plugins.md). A mistake in somebody's description is told in
+/* What other DSH plugins get: ctx.pixelMascots (docs/other-plugins.md). A mistake in somebody's description is told in
    the console and breaks neither their plugin nor ours: they get a handle that does nothing, with what was wrong in `problems`. */
 const nothing = why => ({ problems: [why], react: () => false, say: () => false, remove() {} });
 

@@ -2649,8 +2649,8 @@ top}=this.layer.getBoundingClientRect();return this.off.find(({r})=>r.left<x1+le
 x,y,x,y);if(off2)return off2;let b=this.layer.getBoundingClientRect(),e=document.elementsFromPoint?.(x+b.left,y+b.top).find(q=>!this.layer.contains(q)),a=e?.closest("a[href]");return!e||
 a?links&&a?a:null:e.closest(CONTROLS)||(getComputedStyle(e).cursor==="pointer"?e:null)}yield(){let at4=this.pointer,b=at4&&this.layer.getBoundingClientRect(),x=at4&&at4.x-b.left,y=at4&&
 at4.y-b.top,t=now();for(let p of this.pets){let up=at4&&(p.roof?y-p.y:p.y-y),far=at4&&x-p.x,near3=at4&&Math.abs(far)<p.half+6&&up>-2&&up<p.high+6,on=!!near3&&!p.held&&!at4.down&&!!this.
-control(x,y,!0);at4&&!at4.down&&!p.silent&&!p.air&&Math.abs(far)<p.half+36&&up>-8&&up<p.high+34&&(p.nearTo=t+(at4.touch?3e3:400));let close=!p.held&&!p.silent&&t<(p.nearTo||0);on!==
-!!p.yields&&p.root.classList.toggle("pxm-yield",p.yields=on),close&&!p.close&&(p.dotted=0),close!==!!p.close&&p.root.classList.toggle("pxm-near",p.close=close)}}covers(p,x,s,talk=!0){
+control(x,y,!0);at4&&!at4.down&&!p.silent&&!p.air&&Math.abs(far)<p.half+36&&up>-8&&up<p.high+34&&(p.nearTo=t+(at4.touch?3e3:400));let close=!p.held&&!p.silent&&!this.settings.through&&
+t<(p.nearTo||0);on!==!!p.yields&&p.root.classList.toggle("pxm-yield",p.yields=on),close&&!p.close&&(p.dotted=0),close!==!!p.close&&p.root.classList.toggle("pxm-near",p.close=close)}}covers(p,x,s,talk=!0){
 let high=p.pack.body.h*p.cell,wide2=p.half+4*this.unit;if(this.kept(x-wide2,s.hang?s.y+2:s.y-high,x+wide2,s.hang?s.y+high:s.y-2))return!0;for(let up of[.12,.5,.92,1+(p.pack.body.over??
 8)/p.pack.body.h])for(let side of[-1,0,1])if(this.control(x+side*wide2,s.hang?s.y+high*up:s.y-high*up))return!0;let b=p.asking&&p.bubble;if(!b||!talk)return!1;let at4=p.bubbleAt(x,
 s);return[.1,.5,.9].some(k=>[.15,.85].some(m=>this.control(at4.x+k*b.offsetWidth,at4.y+m*b.offsetHeight)))}clear(p,s,near3=p.x){let[a,b]=p.range(s),l=[];for(let x=a;x<=b;x+=24)l.push(

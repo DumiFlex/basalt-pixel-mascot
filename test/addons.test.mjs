@@ -272,3 +272,18 @@ test('a mistake of another plugin breaks neither of them', async () => {
     console.error = error;
   }
 });
+test('the example of the guide works on everybody', async () => {
+  const guide = readFileSync(new URL('../docs/other-plugins.md', import.meta.url), 'utf8'),
+    code = guide.match(/const things = (\{[^]*?\n\});/)[1],
+    s = await make(),
+    before = trace(s),
+    { problems, remove } = createService(s).add(new Function(`return ${code}`)());
+  assert.deepEqual(problems, []);
+  for (const p of packs)
+    assert.ok(
+      s.pack(p.id).wear.some(w => w.id === 'my-builds:helmet'),
+      p.id,
+    );
+  remove();
+  assert.equal(trace(s), before);
+});

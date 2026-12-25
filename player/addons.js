@@ -5,7 +5,7 @@
      remove()            takes all of it out again. What people bought or wore is kept for when it comes back
      react(what, opts)   one of them plays the name of a trick, or a list of steps; opts: { who, text, asked, onClick }
      say(text, opts)     one of them says something; opts: { who, onClick }
-   Everything in the description is written down in docs/guides/other-plugins.md. Something wrong in it throws, and says where.
+   Everything in the description is written down in docs/other-plugins.md. Something wrong in it throws, and says where.
 
    Things are called `plugin:thing` from then on, so two plugins never get in each other's way, and carry `from: { id, name }`
    for the badge. People can leave a plugin out (the setting `without`): then nothing of it is there, and react() does nothing. */
