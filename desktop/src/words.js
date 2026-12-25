@@ -40,7 +40,7 @@ export const WORDS = {
   musicHelp: 'The app only learns whether something plays, not what',
   pointer: 'Gus may take your pointer',
   pointerHelp:
-    'Now and then he flies off with it for a moment. Move the mouse and he lets go. Never while you drag, type or play',
+    'Now and then he flies off with it for a moment. Pull the mouse and he pulls back, but a firm pull always wins. Never while you drag, type or play',
   power: 'Mind the battery',
   night: 'Early to bed at night',
   private: 'Hide from recordings',
@@ -57,6 +57,9 @@ export const WORDS = {
   mine: 'Mine!',
   tooFast: 'Too fast.',
   gaveBack: 'You can have it back.',
+  letGo: 'Let go!',
+  notYours: 'No! Mine!',
+  mineToo: 'I had it first!',
   gotAway: 'I wasn’t done with that!',
   whoa: 'Whoa!',
   hey: 'Hey!',

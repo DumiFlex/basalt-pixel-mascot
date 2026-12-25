@@ -158,6 +158,14 @@ const ID = 'moby', NAME = 'Moby', SHADE = 38, WIDE = 20, PULL = 24;
 /* something for his head and something for his face or tail go together ("scarf+sailor"); a costume goes with nothing */
 const SLOTS = { head: ['sailor', 'winter', 'santa', 'party', 'pirate', 'crown', 'tophat', 'octopus', 'viking', 'rocket', 'tulip', 'bunny', 'sunhat', 'umbrella', 'witch'], neck: ['snorkel', 'scarf', 'bow', 'monocle', 'ring', 'flowers', 'balloons'], full: ['giant', 'sub', 'firework', 'cupid', 'meadow', 'egg', 'island', 'toadstool', 'bones', 'ginger', 'postie'] };
 const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = o => (o?.outfit || 'plain').split('+'), ON_TOP = { firework: 'rocket', egg: 'chick', island: 'island', toadstool: 'toadstool', postie: 'postie' }, hatOf = o => wears(o).find(k => SLOTS.head.includes(k)) || ON_TOP[wears(o)[0]];
+/* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
+const LENT = {}, tailor = {
+  bite: ['eat', 'shrimp'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
+  head: (id, p) => { if (p) { HATS[id] = [p.rows, p.pal, p.x, p.h - 1 - p.y]; TALL[id] = p.y; } else { delete HATS[id]; delete TALL[id]; } },
+  neck: (id, p) => { if (p) LENT[id] = p; else delete LENT[id]; },
+  colour: (id, c, eye) => { if (c) COLOURS[id] = [c, [mix(c[2], WHITE, .55), '#ffffff'], [mix(c[0], INK, .15), mix(c[1], c[0], .5)], c[2], eye]; else delete COLOURS[id]; },
+};
+const hung = (d, x, y, p, flip) => { const [u, v] = at(x, y); still(() => inked(d, Math.round(u) - (flip ? p.w - 1 - p.x : p.x), Math.round(v) - p.y, p.rows, p.pal, flip)); };
 /* skin, belly (shade, base), far fin, freckles, and the eye when ink would not show */
 const COLOURS = {
   blue: [['#3546c4', '#4f6bff', '#8ea4ff'], ['#b4dcfb', '#ffffff'], ['#2c3aa3', '#3f55dd'], '#8ea4ff'],
@@ -398,7 +406,7 @@ function figure(d, P, o = {}) {
     if (on.includes('meadow')) meadow(d, P, f, hat || o.colour === 'narwhal');
     if (on.includes('firework')) sparkler(d, fq, f);
     const horn = o.colour === 'narwhal' && !on.some(k => SUITS[k]);                   // a hat makes room for the horn
-    if (hat) { const [x, y0] = B(P, 33 - 1.5 * P.face + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : seatTilted(s, x, y0), h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], put2 = () => inked(d, u - (g[2] ?? 6), v - g[0].length + 2, g[0], g[1]); if (M[0] < .85) inked(d, x - (g[2] ?? 6), y - h - g[0].length + 2, g[0], g[1]); else still(put2); }
+    if (hat) { const [x, y0] = B(P, 33 - 1.5 * P.face + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : seatTilted(s, x, y0), h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], low = 2 + (g[3] || 0), put2 = () => inked(d, u - (g[2] ?? 6), v - g[0].length + low, g[0], g[1]); if (M[0] < .85) inked(d, x - (g[2] ?? 6), y - h - g[0].length + low, g[0], g[1]); else still(put2); }
     if (horn) tusk(d, P);
     const down = at(...swing(P, 62.8, 43))[1] < FLOOR - 1, lean = Math.atan2(M[1], M[0]);                            // his tail is above the ground, however far he tips over
     const rest = ([x, y], w, h) => { const a = lean + P.tail * DEG, over = down ? at(x, y)[1] + h * Math.abs(Math.cos(a)) + w * Math.abs(Math.sin(a)) - FLOOR + 1 : 0; return over > 0 ? [x - Math.min(over, 9) * Math.sin(lean), y - Math.min(over, 9) * Math.cos(lean)] : [x, y]; };     // what he wears on his tail lies on the floor, not in it
@@ -420,6 +428,7 @@ function figure(d, P, o = {}) {
       }));
     }
     if (on.includes('bow')) { const a = rest(swing(P, 63, 42.6), 10, 6); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { for (const k of [-1, 1]) part(d, l => blob(l, [[k, .6], [k * 5, 4], [k * 7.6, 8], [k * 3, 7.4], [k * .4, 3]]), [REDS[0], REDS[0], REDS[1]], { tidy: false }); for (const k of [-1, 1]) { part(d, l => blob(l, [[0, 0], [k * 5, -5.6], [k * 9.6, -6], [k * 10.6, -.4], [k * 9.4, 4.4], [k * 5, 4]]), REDS, { tidy: false }); for (const [x, y] of [[5, -2.4], [8, 1], [8, -4]]) rect(d, k * x - .5, y, 1, 1, WHITE); } part(d, l => ell(l, 0, -.4, 2.6, 2.8), REDS, { tidy: false }); }); }
+    for (const k of on) if (LENT[k]) { const p = LENT[k]; hung(d, ...rest(swing(P, 63, 42.6), p.w / 2, p.h - p.y), p); }
     if (down) under.forEach((c, i) => { d[(FLOOR + OY + 1) * W + i] = c; });   // nothing on his tail goes through the floor
     o.onHim?.(d, P);
     { const q = 9 * (1 - clamp(P.face)); fin(d, P, 43 + 4 * (1 - clamp(P.face / .42)), 48.6, 52.4 + 3 * (1 - clamp(P.face / .42)) + P.n1x, 54.4 + P.n1y, SKIN, 7); if (on.includes('bones')) paw(d, P); if (on.includes('ginger')) { const k = 1 - clamp(P.face / .42), [a, b] = B(P, 43 + 4 * k, 48.6), x = 52.4 - 43 + 3 * k - 4 * k + P.n1x, y = 5.8 + P.n1y, e = onFloor(P) ? Math.min(b + y, 54) : b + y; for (const q of [.5, .72]) { const u = lerp(a, a + x, q), v = lerp(b, e, q), n = Math.hypot(x, e - b) || 1, p = -(e - b) / n * 2, w = x / n * 2; line(d, u - p, v - w, u + p, v + w, WHITE, 1); } } };
@@ -942,6 +951,6 @@ const hold = (d, id, x, y, k = 1, fx = 0, fy = 55) => {
 const task = (d, i, x, y, f) => { const n = i % 3; if (n === 0) { part(d, l => rect(l, x - 4, y, 7, 1), GREY, { tidy: false }); part(d, l => line(l, x - 4, y - 1, x - 6, y - 6, 1, 2), GREY, { tidy: false }); if (f % 12 < 7) put(d, x - 4, y - 4, '#8fd6ff'); } else if (n === 1) { part(d, l => { rect(l, x - 5, y - 1, 9, 2); }, ['#8b62e0'], { tidy: false }); rect(d, x - 4, y - 2, 3, 1, PAPER); rect(d, x, y - 2, 3, 1, PAPER); if (f % 24 < 5) line(d, x - 1, y - 2, x - 1 + (f % 24) - 2, y - 5, WHITE); } else { const u = x - 2 + Math.round(2 * Math.sin(f / 6)); part(d, l => { rect(l, u - 2, y - 4, 4, 4); line(l, u + 2, y, u + 4, y + 1); }, ['#a9e0ff'], { tidy: false }); } };
 const infoOf = () => Object.fromEntries(ANIMS.map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])), introOf = id => (A[id]?.item ? PULL : 0), outroOf = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0);
 const kit = { as, REST, INK, WHITE, PAPER, layer, part, inked, ell, rect, line, blob, poly, still, lerp, ease, clamp, wave, ITEMS, frame, crop, picture, task, infoOf, introOf, outroOf, ...EXTRA };
-const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, layer, paint, Mascot, kit };
+const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, layer, paint, Mascot, kit, tailor };
 if (typeof module !== 'undefined') module.exports = api; else (root.PIXEL_MASCOTS ??= {})[ID] = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

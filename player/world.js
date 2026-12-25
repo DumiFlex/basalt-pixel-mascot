@@ -60,6 +60,7 @@ export class World {
     quakes = () => layer,
     screens,
     heard,
+    avoid = () => [],
   }) {
     Object.assign(this, {
       layer,
@@ -78,6 +79,7 @@ export class World {
       quakes,
       screens,
       heard,
+      avoid,
       pets: [],
       parting: new Set(), // switched off, and on their way out
       littles: new Set(),
@@ -181,14 +183,14 @@ export class World {
     const tick = t2 => {
       this.raf = requestAnimationFrame(tick);
       this.step(t2);
-      if (this.off && !this.parting.size) this.rest();
+      if (this.empty && !this.parting.size) this.rest();
     };
     this.wake = () => (this.raf ||= requestAnimationFrame(tick));
     this.apply(settings);
     this.wake();
   }
   /* all of them were switched off: once the last one has walked out, nothing is drawn and no clock runs */
-  get off() {
+  get empty() {
     return this.settings.on === false;
   }
   rest() {
@@ -204,8 +206,8 @@ export class World {
   /* ---- settings ---- */
   apply(s) {
     this.settings = s;
-    const pets = this.off ? [] : s.pets;
-    if (!this.off) this.wake();
+    const pets = this.empty ? [] : s.pets;
+    if (!this.empty) this.wake();
     this.unit = unitOf(s.size);
     this.layer.classList.toggle('pxm-through', s.through);
     this.layer.classList.toggle('pxm-hidden', this.mode() === 'hidden');
@@ -233,7 +235,7 @@ export class World {
       if (!s.bubbles && !p.asking) p.hush();
     }
     this.share();
-    this.things.trim(this.off ? 0 : s.things);
+    this.things.trim(this.empty ? 0 : s.things);
     if (!this.sounds.on) this.sounds.close();
     this.sync();
   }
@@ -262,6 +264,7 @@ export class World {
   surfaces() {
     if (this.measured === this.last) return this.all;
     this.measured = this.last;
+    this.off = (this.avoid?.() || []).filter(e => e.isConnected && this.shown(e)).map(e => ({ e, r: e.getBoundingClientRect() }));
     const b = this.layer.getBoundingClientRect(),
       out = [],
       add = (place, key, x0, x1, y, { hang, high, of, apart, shut } = {}, e = null) => {
@@ -286,7 +289,14 @@ export class World {
     for (const p of this.places)
       for (const e of p.elements?.() || []) {
         const r = e.isConnected && this.shown(e) ? e.getBoundingClientRect() : null;
-        if (!r || r.width < 60 || r.right < b.left + 60 || r.left > b.right - 60) continue;
+        if (
+          !r ||
+          this.off.some(q => q.e !== e && q.e.contains(e)) ||
+          r.width < 60 ||
+          r.right < b.left + 60 ||
+          r.left > b.right - 60
+        )
+          continue;
         const y = (p.at?.(e) ?? (p.hang ? r.bottom : r.top)) - b.top;
         if (y < 0 || y > b.height + 1 || (!p.hang && y < 40)) continue;
         let n = this.ids.get(e);
@@ -431,8 +441,19 @@ export class World {
     const l = this.surfaces().filter(s => this.settings.places.includes(s.place) && (!s.hang || pet.pack.hang));
     return l.some(s => !s.hang) ? l : [...l, this.surface('floor')];
   }
+  /* what somebody asked them to keep off, in this box of the layer */
+  kept(x0, y0, x1, y1) {
+    this.surfaces();
+    if (!this.off.length) return null;
+    const { left, top } = this.layer.getBoundingClientRect();
+    return (
+      this.off.find(({ r }) => r.left < x1 + left && r.right > x0 + left && r.top < y1 + top && r.bottom > y0 + top)?.e || null
+    );
+  }
   /* the control of the page at this point of the layer, whatever of ours is in front of it */
   control(x, y, links = false) {
+    const off = this.kept(x, y, x, y);
+    if (off) return off;
     const b = this.layer.getBoundingClientRect(),
       e = document.elementsFromPoint?.(x + b.left, y + b.top).find(q => !this.layer.contains(q)),
       a = e?.closest('a[href]');
@@ -464,6 +485,7 @@ export class World {
   covers(p, x, s, talk = true) {
     const high = p.pack.body.h * p.cell,
       wide = p.half + 4 * this.unit; // a staff or a tail sticks out a little
+    if (this.kept(x - wide, s.hang ? s.y + 2 : s.y - high, x + wide, s.hang ? s.y + high : s.y - 2)) return true;
     for (const up of [0.12, 0.5, 0.92, 1 + (p.pack.body.over ?? 8) / p.pack.body.h])
       for (const side of [-1, 0, 1]) if (this.control(x + side * wide, s.hang ? s.y + high * up : s.y - high * up)) return true;
     const b = p.asking && p.bubble;
@@ -528,7 +550,7 @@ export class World {
     }
   }
   sync() {
-    this.crew.sync(this.off || this.mode() === 'hidden' ? [] : this.state.helpers.slice(0, this.settings.helpers));
+    this.crew.sync(this.empty || this.mode() === 'hidden' ? [] : this.state.helpers.slice(0, this.settings.helpers));
     this.ask();
   }
   /* The first mascot asks for you, once for every question: after you pressed it, or have the chat open in front of you, that is enough. */
@@ -601,11 +623,21 @@ export class World {
     this.news(p, this.t('found', { name: p.called(s.name) }));
     this.check(p);
   }
+  /* has it time for something? busy: also while it works, but never while it waits for you */
+  free(p, busy = false) {
+    return (
+      (busy ? p.status !== 'waiting' && !p.asking : p.status === 'idle') &&
+      !p.held &&
+      !p.air &&
+      !p.silent &&
+      !p.gone &&
+      !['secret', 'group'].includes(p.busy)
+    );
+  }
   /* A scene of the page's own, played by whoever is free, or by `lead`. play gets the stage, like a secret's does. With a
      `name` it counts as something found: they say so, and it earns what a secret earns. False when nobody can. */
-  scene(play, { lead, name } = {}) {
-    const can = p => p && p.status === 'idle' && !p.held && !p.air && !p.silent && !['secret', 'group'].includes(p.busy),
-      p = lead ? can(lead) && lead : one(this.pets.filter(can));
+  scene(play, { lead, name, busy } = {}) {
+    const p = lead ? this.free(lead, busy) && lead : one(this.pets.filter(q => this.free(q)));
     if (!p || this.mode() !== 'off') return false;
     p.go(async () => {
       await p.down();
@@ -625,7 +657,7 @@ export class World {
     }
     this.store();
   }
-  /* news waits for its turn, so nothing talks over anything */
+  /* news waits for its turn, so nothing talks over anything. act: what a click does, else it opens the panel; false: nothing */
   news(p, text, tab = 'finds', pic = '', act = null) {
     (p.queue ??= []).push([text, tab, pic, act]);
     if (p.telling) return;
@@ -641,7 +673,7 @@ export class World {
         setTimeout(next, 400);
         return;
       }
-      if (!p.asking) p.say(s[0], s[3] || (() => this.onPanel(p.id, s[1])), 5000, null, s[2]);
+      if (!p.asking) p.say(s[0], s[3] === false ? null : s[3] || (() => this.onPanel(p.id, s[1])), 5000, null, s[2]);
       setTimeout(next, 5300);
     };
     setTimeout(next, 700);

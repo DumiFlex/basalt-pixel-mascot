@@ -568,6 +568,44 @@
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.4);
 }
+/* which plugin it came with */
+.pxm-ui .pxm-from {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: var(--pxm-text);
+  background: var(--pxm-tint);
+}
+/* at the top of a card, so faces and names stay level with their neighbours; under the number, where there is one */
+.pxm-ui .pxm-item > .pxm-from {
+  display: -webkit-box;
+  flex: none;
+  margin: -5px 2px auto;
+  max-width: calc(100% - 4px);
+  line-height: 13px;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pxm-ui .pxm-item:has(> em) > .pxm-from {
+  margin-top: 13px;
+}
+.pxm-ui .pxm-row button > .pxm-from,
+.pxm-ui .pxm-field .pxm-from {
+  margin-left: 6px;
+}
+.pxm-addons {
+  display: flex;
+  flex-direction: column;
+}
 /* those without a price keep its line free, so faces and names stand level with their neighbours */
 .pxm-ui .pxm-grid:has(.pxm-shop) .pxm-item:not(.pxm-shop) {
   padding-bottom: 29px;

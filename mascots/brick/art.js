@@ -227,6 +227,13 @@ const postbag = (X, bx, by) => {
 /* the strap: a slanted band from the left shoulder to the bag */
 const strap = (x, y, x0, y0, x1, y1) => { const t = (y - y0) / (y1 - y0); return t >= 0 && t <= 1 ? Math.abs(x - lerp(x0, x1, t)) : 9; };
 const TWO = ['#2c7a72', '#43a89c', '#e6fff8'], SCARF = ['#2f6f9e', '#4a9bd0', '#9fd4f2', '#ffd45e'];
+/* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
+const tailor = {
+  bite: ['eat-waffle', 'waffle'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
+  head: (id, p) => { if (p) HATS[id] = () => [p.rows, p.pal, p.x, p.h - p.y]; else delete HATS[id]; },
+  neck: (id, p) => { if (p) WORN[id] = { last: ({ d, on }) => { const [u, v] = at(...on(CX, CLAY ? 44.6 : 46)); still(() => inked(d, Math.round(u) - p.x, Math.round(v) - p.y, p.rows, p.pal)); } }; else delete WORN[id]; },
+  colour: (id, c, eye) => { if (c) COLOURS[id] = { skin: c, top: [mix(c[1], c[2], .5), mix(c[2], WHITE, .35)], eye }; else delete COLOURS[id]; },
+};
 const SLOTS = { head: ['hardhat', 'cone', 'tophat', 'party', 'duck', 'chef', 'tungsten', 'crown', 'beanie', 'santa', 'rocket', 'hearts', 'nest', 'chocbunny', 'dropped', 'squirrel', 'candle'], neck: ['bowtie', 'scarf', 'shades', 'moustache', 'medal', 'lights'], full: ['hero', 'robot', 'blazer', 'toast', 'clock', 'letter', 'flowerbox', 'eggs', 'castle', 'crate', 'telly', 'chimney', 'postie'] };
 /* a star with five points, and the shield it sits on */
 const STAR = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.'], star5 = (l, x, y, c) => art(l, x - 4, y - 4, STAR, { '#': c });
@@ -913,6 +920,6 @@ const picture = (w, h, fn) => { const l = layer(), o = [SX, SY]; SX = SY = 0; fn
 const task = (d, i, x, y, f) => { const n = i % 3; if (n === 0) { part(d, l => rect(l, x - 4, y, 7, 1), GREY, { tidy: false }); part(d, l => line(l, x - 4, y - 1, x - 6, y - 6, 1, 2), GREY, { tidy: false }); if (f % 12 < 7) put(d, x - 4, y - 4, '#8fd6ff'); } else if (n === 1) { part(d, l => { rect(l, x - 5, y - 1, 9, 2); }, ['#8b62e0'], { tidy: false }); rect(d, x - 4, y - 2, 3, 1, PAPER); rect(d, x, y - 2, 3, 1, PAPER); if (f % 24 < 5) line(d, x - 1, y - 2, x - 1 + (f % 24) - 2, y - 5, WHITE); } else { const u = x - 2 + Math.round(2 * Math.sin(f / 6)); part(d, l => { rect(l, u - 2, y - 4, 4, 4); line(l, u + 2, y, u + 4, y + 1); }, ['#a9e0ff'], { tidy: false }); } };
 const infoOf = () => Object.fromEntries(ANIMS.map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])), introOf = id => (A[id]?.item ? PULL : 0), outroOf = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0);
 const kit = { as, clayOf, SIZE, REST, INK, WHITE, PAPER, layer, part, inked, ell, rect, line, blob, poly, still, lerp, ease, clamp, wave, ITEMS, whole, steady, cell, frame, crop, picture, task, infoOf, introOf, outroOf, ...EXTRA };
-const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, layer, paint, Mascot, kit };
+const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, layer, paint, Mascot, kit, tailor };
 if (typeof module !== 'undefined') module.exports = api; else (root.PIXEL_MASCOTS ??= {})[ID] = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
