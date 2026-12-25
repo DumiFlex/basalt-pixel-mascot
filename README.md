@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="site/banner.gif" width="100%" alt="All seven mascots in a row. Rollo comes down on a wire for a cookie, Brick cuts it, Gus gets the blame and eats the cookie. A boulder rolls over most of them, and at the end there is a group photo."></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="site/banner.gif" width="100%" alt="All eight mascots in a row. Rollo comes down on a wire for a cookie, Brick cuts it, Gus gets the blame and eats the cookie. A boulder rolls over most of them, and at the end there is a group photo."></a>
 
 # Pixel mascots
 

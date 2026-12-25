@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="一列に並んで何かたくらんでいる7体のマスコット"></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="一列に並んで何かたくらんでいる8体のマスコット"></a>
 
 # DeepSeek Harness のピクセルマスコット
 

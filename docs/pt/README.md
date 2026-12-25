@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="Os sete mascotes em fila. Rollo desce por um cabo atrás de um biscoito, Brick corta o cabo, Gus leva a culpa e come o biscoito. Uma pedra rola por cima de quase todos, e no fim há uma foto em grupo."></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="Os oito mascotes em fila. Rollo desce por um cabo atrás de um biscoito, Brick corta o cabo, Gus leva a culpa e come o biscoito. Uma pedra rola por cima de quase todos, e no fim há uma foto em grupo."></a>
 
 # Mascotes de pixel
 

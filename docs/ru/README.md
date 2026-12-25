@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="Все семь маскотов в ряд. Rollo спускается на тросе за печеньем, Brick перерезает трос, виноватым считают Gus, и он съедает печенье. Валун прокатывается почти по всем, а в конце общая фотография."></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="Все восемь маскотов в ряд. Rollo спускается на тросе за печеньем, Brick перерезает трос, виноватым считают Gus, и он съедает печенье. Валун прокатывается почти по всем, а в конце общая фотография."></a>
 
 # Пиксельные маскоты
 

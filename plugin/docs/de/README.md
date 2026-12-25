@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="Alle sieben Maskottchen in einer Reihe, sie führen nichts Gutes im Schilde"></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="Alle acht Maskottchen in einer Reihe, sie führen nichts Gutes im Schilde"></a>
 
 # Pixel-Maskottchen für DeepSeek Harness
 

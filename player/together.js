@@ -609,14 +609,16 @@ export class Together {
     const near = l.filter(s => size(s) >= wide * 0.9).sort((a, b) => Math.abs(a.y - here.y) - Math.abs(b.y - here.y));
     return near[0] || l.sort((a, b) => size(b) - size(a))[0] || here;
   }
-  /* side by side around the middle of where they are, in the order they stand in. free: room to keep at the lead's right */
-  async gather(stage, guests, free = 0) {
+  /* side by side around the middle of where they are, in the order they stand in. free: room to keep at the lead's right.
+     edge: room to keep beside all of them, on the left when it is negative */
+  async gather(stage, guests, free = 0, edge = 0) {
     const lead = stage.pet,
       all = [lead, ...guests.map(g => g.pet)].sort((a, b) => a.x - b.x),
-      wide = all.reduce((n, p) => n + p.half * 2.7, free),
+      wide = all.reduce((n, p) => n + p.half * 2.7, free + Math.abs(edge)),
       s = this.stage(lead, wide),
       k = Math.min(1, (s.x1 - s.x0) / wide);
     let x = clamp(lead.x - (wide * k) / 2, s.x0, Math.max(s.x0, s.x1 - wide * k));
+    if (edge < 0) x -= edge * k;
     const spots = new Map();
     for (const p of all) {
       spots.set(p, x + p.half * 1.35 * k);

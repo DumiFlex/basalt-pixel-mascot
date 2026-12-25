@@ -1609,7 +1609,7 @@ export const PLAYS = {
         all = everyone(s, l),
         [a, b] = p.range(),
         d = p.x - a < b - p.x ? -1 : 1;
-      await s.gather(l);
+      await s.gather(l, 0, d * 30 * u); // with room for the camera
       const own = p.x,
         x = clamp(
           d < 0 ? Math.min(...all.map(q => q.x - q.half)) - 34 * u : Math.max(...all.map(q => q.x + q.half)) + 34 * u,

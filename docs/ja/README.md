@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="7体のマスコットが一列に並んでいます。Rollo がクッキーを取りにワイヤーで降りてきて、Brick がワイヤーを切り、Gus が疑われてクッキーを食べます。大きな岩がほとんどのみんなの上を転がり、最後に集合写真を撮ります。"></a>
+<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="8体のマスコットが一列に並んでいます。Rollo がクッキーを取りにワイヤーで降りてきて、Brick がワイヤーを切り、Gus が疑われてクッキーを食べます。大きな岩がほとんどのみんなの上を転がり、最後に集合写真を撮ります。"></a>
 
 # ピクセルマスコット
 
