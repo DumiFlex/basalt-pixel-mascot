@@ -51,6 +51,9 @@ let SC = SIZE, SX = CX * (1 - SIZE), SY = (FLOOR + 1) * (1 - SIZE);
 const PX = u => (u + .5) * SC + SX - .5, PY = v => (v + .5) * SC + SY - .5, UX = p => (p + .5 - SX) / SC - .5, UY = p => (p + .5 - SY) / SC - .5;
 const scaled = (k, x, y, fn) => { const o = [SC, SX, SY], [u, v] = at(x, y), p = Math.round(PX(u)), q = Math.round(PY(v)); SC = k; SX = 0; SY = 0; SX = p - PX(u); SY = q - PY(v); try { return fn(); } finally { [SC, SX, SY] = o; } };
 const whole = (x, y, fn) => scaled(1, x, y, fn), steady = (x, y, fn) => scaled(SC, x, y, fn);
+/* a thing always stands on whole pixels, wherever it is carried: half a pixel to the side would give it another outline, and it
+   would wobble on its way */
+const planted = (k, x, y, fn) => { const o = M, z = [SC, SX, SY], a = Math.round(x), b = Math.round(y), [u, v] = at(x, y), p = Math.round(PX(u)), q = Math.round(PY(v)); M = [...o.slice(0, 4), CX - o[0] * a - o[2] * b, FLOOR - o[1] * a - o[3] * b]; SC = k; SX = SY = 0; SX = p - PX(CX); SY = q - PY(FLOOR); try { return fn(a, b); } finally { M = o; [SC, SX, SY] = z; } };
 const still = fn => { const o = M; M = [1, 0, 0, 1, 0, 0]; fn(); M = o; };
 const rawp = (l, x, y, c) => { x = Math.round(x) + OX; y = Math.round(y) + OY; if (x >= 0 && y >= 0 && x < W && y < H) l[y * W + x] = c; };
 const raw = (l, x, y, c) => rawp(l, PX(SC === 1 ? x : Math.round(x)), PY(SC === 1 ? y : Math.round(y)), c);
@@ -176,18 +179,19 @@ const laptop = (d, x, y, k, f, glow) => {                // (x, y) front edge of
   part(d, l => rect(l, x, y - 1, 16, 2), GREY, { tidy: false }); const a = lerp(0, 104, k) * DEG, c = Math.cos(a), s = -Math.sin(a), n = 12;
   part(d, l => { for (let i = 0; i <= n; i++) { rect(l, x + 1 + c * i, y - 2 + s * i, 2, 1); } }, ['#3c3e4c', '#5a5b67', '#8a8c9c'], { tidy: false }); if (glow && k > .9) for (let i = 2; i < 11; i++) put(d, x + 3 + c * i, y - 2 + s * i, (f + i) % 12 < 6 ? '#8fd6ff' : '#5b9bec');
 };
-const book = (d, x, y, k, f) => {                        // on the floor, seen a little from above; k 0 shut to 1 open
-  const w = 11, h = 7;
-  if (k < 1) {                                          // the cover swings over from the right half to the left
-    const a = Math.PI * ease(k), u = Math.cos(a) * 12, v = Math.sin(a) * 8, C = ['#5a3fa8', '#8b62e0', '#b496f5'];
-    part(d, l => rect(l, x - 1, y - h + 3, w + 2, h - 2), C, { tidy: false }); rect(d, x + 1, y - h + 2, w - 1, h - 2, PAPER); for (let i = 0; i < 2; i++) rect(d, x + 3, y - h + 3 + i * 2, w - 5, 1, '#a9a3c9');
-    if (Math.abs(u) < 1.5) part(d, l => line(l, x, y - 1, x, y - h - v + 3, 1, 2), C, { tidy: false }); else { part(d, l => poly(l, [[x, y - h + 3], [x + u, y - h + 3 - v], [x + u, y + .9 - v], [x, y + .9]]), C, { tidy: false }); if (u < 0) poly(d, [[x - 1, y - h + 2], [x + u + 2, y - h + 2 - v], [x + u + 2, y - .1 - v], [x - 1, y - .1]], PAPER); else if (k < .3) rect(d, x + 4, y - h + 5 - v, 5, 1, GOLD[1]); }
-    return;
-  }
-  part(d, l => { poly(l, [[x - w - 1, y - h + 3], [x + w + 2, y - h + 3], [x + w + 1, y + .9], [x - w, y + .9]]); }, ['#5a3fa8', '#8b62e0', '#8b62e0'], { tidy: false });
-  for (const s of [-1, 1]) { const a = x + (s < 0 ? -w + 1 : 1); rect(d, a, y - h + 2 - (k > .8 ? 1 : 0), w - 1, h - 2, PAPER); for (let i = 0; i < 2; i++) rect(d, a + 2, y - h + 3 + i * 2, w - 5, 1, '#a9a3c9'); } line(d, x, y - h + 2, x, y, '#5a3fa8');
-  const p = (f % 24) / 9; if (k > .95 && p < 1) { const a = Math.PI * p, u = Math.cos(a) * 9, v = Math.sin(a) * 6; poly(d, [[x, y - h + 1], [x + u, y - h + 1 - v], [x + u, y - 1 - v], [x, y - 1]], WHITE); line(d, x + u, y - h + 1 - v, x + u, y - 2 - v, INK); }
-};
+/* a book on the floor, seen a little from above; k 0 shut to 1 open, f turns its pages. It is drawn column by column on whole pixels,
+   so the cover and the pages keep their size all the way over, and shut or open it is always the same book */
+const book = (d, x, y, k, f) => planted(1, x, y, (x, y) => {
+  const w = Math.round(12 * SIZE), h = 4, C = ['#5a3fa8', '#8b62e0', '#b496f5'], LINES = '#a9a3c9', a = Math.PI * ease(clamp(k));
+  const leaf = (u, v, n, tones, opt, b = 0) => { const m = Math.round(Math.abs(u)), up = c => (m ? Math.round(v * c / m) : 0); part(d, l => { if (m < 2) rect(l, x, y - b - n + 1 - v, 1, n + v); else for (let c = 0; c <= m; c++) rect(l, x + Math.sign(u) * c, y - b - n + 1 - up(c), 1, n); }, tones, { tidy: false, ...opt }); return (from, to, j, c) => { for (let i = from; i <= Math.min(to, m - 1); i++) rect(d, x + Math.sign(u) * i, y - b - j - up(i), 1, 1, c); }; };
+  const page = (on, n) => { for (let j = 2; j <= n; j++) on(1, w - 2, j, PAPER); for (let j = n - 1; j > 1; j -= 2) on(3, w - 4, j, LINES); };
+  if (k < .04) { part(d, l => rect(l, x, y - h + 1, w, h), C, { tidy: false }); rect(d, x - 1, y - h + 1, 1, h, INK); rect(d, x + Math.round(w * .35), y - (h >> 1), Math.round(w * .4), 1, GOLD[1]); return; }
+  page(leaf(w, 0, h + 1, C), h);
+  if (k >= 1) page(leaf(-w, 0, h + 1, C), h);
+  else { const u = Math.cos(a) * w, v = Math.round(Math.sin(a) * w * .66), on = leaf(u, v, h, C); if (u < -2) page(on, h - 1); else if (u > 3) on(Math.round(u * .35), Math.round(u * .75), h >> 1, GOLD[1]); }
+  rect(d, x, y - h, 1, h + 1, C[0]);
+  const p = (f % 24) / 9; if (k > .95 && p > 0 && p < 1) { const t = Math.PI * p, u = Math.cos(t) * (w - 2), on = leaf(u, Math.round(Math.sin(t) * w * .5), h - 2, ['#d9cfae', PAPER, WHITE], { ink: '#8f8bb8' }, 3); if (Math.abs(u) > 5) on(3, w - 5, 1, LINES); }
+});
 const flame = (d, f, x, y, h = 9, w = 4) => { const s = (n, o) => Math.sin(TAU * (f * n / 24 + o)); part(d, l => blob(l, [[x - w, y - 2], [x - w * .8, y - h * .5], [x - 1 + s(3, .2), y - h - s(2, 0)], [x + w * .7, y - h * .55], [x + w, y - 2], [x, y + .9]]), ['#dc3a1a', '#ff7a1f', '#ffb545'], { ink: null }); blob(d, [[x - w * .5, y - 1], [x + s(2, .4) * .6, y - h * .6 - s(3, .1)], [x + w * .5, y - 1], [x, y + .9]], '#ffe08a'); };
 
 /* what is left of something after a few bites from the right */
@@ -349,13 +353,14 @@ const repaint = (d, s, P, SKIN, fn) => {
 const SLEEVE = ['#1c2a5c', '#2f438c', '#5a70c0'];
 const jacket = (X, k) => X.repaint((x, y, n) => { const u = Math.abs(x - 36), v = 48.6 - y; if (y < lerp(50, 39.2, k)) return 0; if (u < 1.5 && y > 40.6) return u < .8 && y < 43 ? '#ff8a8c' : '#d62f3f'; if (u < v * .72) return n ? '#ffffff' : '#c9cbe6'; if (u < v * .72 + 1.5) return SLEEVE[2]; return y > 44 && y < 45.3 && x > 46 && x < 50 ? '#ffffff' : u < 3.2 && y > 45 && x > 36 ? '#ffd045' : SLEEVE[n ? 1 : 0]; });
 /* he keeps everything in himself: a drawer in his front. What is still inside only shows above the edge of it */
-const DRAWER = [36, 39], drawerTop = P => 5.2 * Math.min(1, P.drawer);
-const drawer = (d, P, SKIN, inside) => {
-  const k = P.drawer, [x, y] = B(P, ...DRAWER), o = drawerTop(P), w = 24, top = y + o;
-  part(d, l => rect(l, x - w / 2, y, w, o + 2), [mix(SKIN[0], INK, .75), mix(SKIN[0], INK, .62), mix(SKIN[0], INK, .8)], { tidy: false });
-  if (inside) { const t = layer(); inside(t); const v = Math.round(PY(at(x, top)[1])) + OY; for (let i = 0; i < v * W; i++) if (t[i]) d[i] = t[i]; }
-  part(d, l => rect(l, x - w / 2 - k, top, w + 2 * k, 8), SKIN, { tidy: false }); part(d, l => rect(l, x - 2, top + 3, 5, 2), GREY, { tidy: false, ink: mix(SKIN[0], INK, .4) });
-};
+const DRAWER = [36, 41.6], drawerTop = P => Math.round(4 * Math.min(1, P.drawer)) / SC;
+const drawer = (d, P, SKIN, inside) => { const t = inside && layer(); if (t) inside(t); planted(SC, ...B(P, ...DRAWER), (x, y) => {
+  /* it slides out under his eyes and never up into them. Shut it is only a faint line, and the line gets darker as it opens */
+  const k = clamp(P.drawer), o = drawerTop(P), w = 24, top = y + o, seam = mix(SKIN[0], INK, clamp(.25 + k * 2));
+  part(d, l => rect(l, x - w / 2, y, w, o + 2), [mix(SKIN[0], INK, .75), mix(SKIN[0], INK, .62), mix(SKIN[0], INK, .8)], { tidy: false, ink: seam });
+  if (t) { const v = Math.round(PY(at(x, top)[1])) + OY; for (let i = 0; i < v * W; i++) if (t[i]) d[i] = t[i]; }
+  part(d, l => rect(l, x - w / 2, top, w, 6.5), SKIN, { tidy: false, ink: seam }); rect(d, x - 2, top + 2, 5, 1, mix(SKIN[1], '#c3c6d4', clamp(k * 3))); rect(d, x - 2, top + 3.3, 5, 1, mix(SKIN[1], INK, .55 * clamp(k * 3)));
+}); };
 /* what he wears never goes through the floor: upside down he stands on his hat, and a cape or a scarf that is too long ends on the ground */
 const GROUND = OY + FLOOR + 1;
 function figure(d, P, o = {}) {
@@ -404,7 +409,7 @@ const putHat = (X, name) => { const [rows, pal, cx = rows[0].length >> 1, deep =
 const IN = [35, 45], aside = (p, q, k) => [lerp(p[0], q[0], k), lerp(p[1], q[1], k)];
 const pull = (a, k, P, m) => {
   const h = (a.high || TALL[a.item] || 8 / SIZE), [tx, ty] = a.at, sit = P.a1x, sat = P.a1y, tug = bump(k, .1, .14, .15, .18), far = bump(k, 0, .1, .54, .66), near = go(k, .16, .28), up = go(k, .3, .44), out = go(k, .44, .62), low = go(k, .6, .84), off = go(k, .88, 1), shut = bump(k, .5, .55, .56, .64);
-  P.drawer = .16 * tug + bump(k, .18, .25, .5, .55); P.lean += -5 * tug + 3 * shut; P.sq += .05 * shut; P.face = lerp(P.face, .1, bump(k, 0, .1, .4, .6)); P.ly = k < .9 ? 1 : 0; P.lx = k > .5 && k < .9 ? -1 : 0;
+  P.drawer = Math.max(.22 * bump(k, .06, .13, .5, .62), bump(k, .18, .3, .48, .6)); P.lean += -5 * tug + 3 * shut; P.sq += .05 * shut; P.face = lerp(P.face, .1, bump(k, 0, .1, .4, .6)); P.ly = k < .9 ? 1 : 0; P.lx = k > .5 && k < .9 ? -1 : 0;
   Object.assign(P, mul(H2(lerp(46, 43, tug), 47 + 4 * bump(k, .18, .25, .5, .55)), far)); P.w2 = lerp(2.9, 1.5 * Math.PI, far); P.z2 = 1;
   let [x, y] = aside(aside(aside(HANDS[0], [IN[0], IN[1] - 4], near), [IN[0] - 3, IN[1] - 6 - h], up), [12, Math.min(36, 46 - h)], out); y -= 5 * arc(near); [x, y] = aside([x, y], [tx + 1, ty - h - 3], low); const q = H1(x, y); P.a1x = lerp(q.a1x, sit, off); P.a1y = lerp(q.a1y, sat, off) - 4 * arc(off); P.w1 = lerp(-2.9, DOWN, near); if (k > .94) delete P.w1; P.z1 = 1; P.free = k > .28 && k < .62 ? 1 : 0; P.eye = tug > .1 || k > .14 && k < .2 ? 'mad' : 'calm';
   const [u, v] = palm(P, 0); return k < .3 ? { x: IN[0], y: IN[1] + h, inside: 1 } : { x: k < .84 ? u : tx, y: k < .84 ? Math.min(ty, v + h - 1) : ty, inside: k < .44, beak: k >= .44 };
@@ -610,8 +615,9 @@ add('pebble', 'Small moments', 'Finds a small relative', { len: 112, once: 1, po
 // loading a model
 add('load', 'Loading a model', 'Gets baked', { pose: f => { const k = .5 + .5 * Math.sin(TAU * f / 48 - 1.57); return { gloom: .5 * k, tint: '#ff8a3d', sq: -.03 * k + .02 * wave(f, 6), dx: .5 * wave(f, 12) * k, eye: k > .55 ? 'shut' : 'half', by: 2 }; }, intro: { len: 12, pose: f => ({ ly: 1, eye: f > 6 ? 'wide' : 'open', by: 2 * go(f, 0, 12) }), bg: (d, f) => { for (let i = 0; i < 6; i++) if (f > i) flame(d, f + i * 5, 14 + i * 9, 57, 10 * ramp(f, i, i + 6), 4.6 * ramp(f, i - 2, i + 5)); } }, bg: (d, f) => { for (let i = 0; i < 6; i++) flame(d, f + i * 5, 14 + i * 9, 57, 10 + 4 * Math.sin(f / 5 + i * 2), 4.6); }, fx: (d, f) => { for (let i = 0; i < 5; i++) flame(d, f + i * 7 + 3, 18 + i * 9, 57, 6, 3.4); steam(d, f, CX, 18, 3, 13); } });
 /* papers go in on the left, a small brick comes out */
-const sheetAt = (d, x, y, a) => inFrame(x, y, a, 0, 0, () => { part(d, l => rect(l, -4, -4, 8, 8), ['#d9cfae', PAPER, WHITE], { tidy: false }); for (const j of [-2, 0, 2]) rect(d, -2, j, 5, 1, '#8f8bb8'); });
-add('press', 'Loading a model', 'Presses papers into a brick', { len: 48, pose: f => { const u = bump(f, 0, 12, 18, 22), s = bump(f, 21, 23, 27, 34); return { dy: -13 * u, sq: .22 * s, ...mul(UP, u), eye: f > 20 && f < 30 ? 'shut' : 'mad', ly: 1, ...(u > .2 ? feet(0, 1.5) : {}) }; }, bg: (d, f) => { if (f < 23) for (let i = 0; i < 4; i++) { const k = ramp(f, i * 1.5, 10 + i * 1.5), low = f > 20 ? (f - 20) * 1.5 : 0; if (k > 0) { const l = layer(); sheetAt(l, lerp(-16 - i * 4, 27 + i * 6, k), lerp(64, 52 - i, k) + low - 26 * arc(k), (hash(i) - .5) * .5); under(l, 57.4); l.forEach((c, i) => { if (c) d[i] = c; }); } } }, fx: (d, f) => { dust(d, f - 22, CX, 22); if (f > 26) { const t = ramp(f, 26, 47); rise(d, 1 - ramp(f, 41, 47), 8, d => part(d, l => rect(l, Math.round(lerp(48, 94, t)), 51 - 5 * Math.abs(Math.sin(t * 7)) * (1 - t), 9, 5), BRK, { tidy: false })); } } });
+/* a sheet of paper in the air sways instead of turning, so its lines stay lines */
+const sheetAt = (d, x, y, sway) => planted(1, x, y + 3, (x, y) => { const side = j => Math.round(sway * (j / 7 - .5)); part(d, l => { for (let j = 0; j < 7; j++) rect(l, x - 4 + side(j), y - 6 + j, 7, 1); }, ['#d9cfae', PAPER, WHITE], { tidy: false }); for (const j of [2, 4]) rect(d, x - 2 + side(j), y - 6 + j, j > 3 ? 3 : 4, 1, '#8f8bb8'); });
+add('press', 'Loading a model', 'Presses papers into a brick', { len: 48, pose: f => { const u = bump(f, 0, 12, 18, 22), s = bump(f, 21, 23, 27, 34); return { dy: -13 * u, sq: .22 * s, ...mul(UP, u), eye: f > 20 && f < 30 ? 'shut' : 'mad', ly: 1, ...(u > .2 ? feet(0, 1.5) : {}) }; }, bg: (d, f) => { if (f < 23) for (let i = 0; i < 4; i++) { const k = ramp(f, i * 1.5, 10 + i * 1.5), low = f > 20 ? (f - 20) * 1.5 : 0; if (k > 0) { const l = layer(); sheetAt(l, lerp(-16 - i * 4, 27 + i * 6, k), lerp(64, 52 - i, k) + low - 26 * arc(k), 2.6 * Math.sin(k * 9 + i) * arc(k)); under(l, 57.4); l.forEach((c, i) => { if (c) d[i] = c; }); } } }, fx: (d, f) => { dust(d, f - 22, CX, 22); if (f > 26) { const t = ramp(f, 26, 47); rise(d, 1 - ramp(f, 41, 47), 8, d => part(d, l => rect(l, Math.round(lerp(48, 94, t)), 51 - 5 * Math.abs(Math.sin(t * 7)) * (1 - t), 9, 5), BRK, { tidy: false })); } } });
 
 // thinking
 add('think', 'Thinking', 'Taps his forehead', { pose: f => { const s = f % 12 < 3 ? 1 : 0; return { ...breathe(f), ...H1(28, 14 + s), w1: -Math.PI, z1: 1, face: 0, ly: -1, lx: -1, eye: f > 30 && f < 33 ? 'shut' : 'open' }; }, fx: (d, f) => dots(d, f) });
@@ -666,7 +672,7 @@ add('drill', 'Using tools', 'Drills into it', { pose: f => ({ ...BORE, dx: .8 * 
 // needs you
 const LIDS = (d, P) => { for (const i of [0, 1]) { const [x, y] = palm(P, i), m = i ? -1 : 1; part(d, l => ell(l, x + 3 * m, y - 1, 2.6, 8), GOLD, { tidy: false }); rect(d, x + (i ? -1 : 0), y - 2, 2, 3, GOLD[0]); } };
 const lidsOut = f => (f < 4 || f > 55 ? 0 : f < 9 || f > 50 ? 1 : 2);
-add('clang', 'Needs you', 'Bangs two lids', { len: 60, pose: f => { const k = Math.max(...[20, 29, 38].map(s => bump(f, s - 5, s, s + 1, s + 5))), a = go(f, 0, 6) * (1 - go(f, 53, 59)), u = go(f, 7, 15) * (1 - go(f, 44, 52)), X = lerp(29, 7 + 20 * k, u), Y = lerp(42, 9, u); return { drawer: bump(f, 2, 6, 10, 14) + bump(f, 45, 49, 54, 58), a1x: (X - HANDS[0][0]) * a, a1y: (Y - HANDS[0][1]) * a, a2x: (72 - X - HANDS[1][0]) * a, a2y: (Y - HANDS[1][1]) * a, w1: lerp(lerp(-2.9, DOWN, a), .5, u), w2: lerp(lerp(2.9, -DOWN, a), -.5, u), z1: 1, z2: 1, sq: .05 * k, eye: k > .6 ? 'shut' : 'open', face: 0 }; }, inside: (d, f, P) => { if (lidsOut(f) === 1) LIDS(d, P); }, held: (d, f, P) => { if (lidsOut(f) === 2) LIDS(d, P); }, fx: (d, f) => { for (const s of [20, 29, 38]) bang(d, f - s, CX, 4, 12); if (f > 20 && f < 54) says(d, 24, -21, 'HEY', Math.min(ramp(f, 20, 25), 1 - ramp(f, 46, 53))); } });
+add('clang', 'Needs you', 'Bangs two lids', { len: 60, pose: f => { const k = Math.max(...[20, 29, 38].map(s => bump(f, s - 5, s, s + 1, s + 5))), a = go(f, 0, 6) * (1 - go(f, 53, 59)), u = ramp(f, 7, 15) * (1 - ramp(f, 44, 52)), X = lerp(29, 7 + 20 * k, go(u, .4, 1)), Y = lerp(42, 9, u); return { free: 1, drawer: bump(f, 2, 6, 12, 16) + bump(f, 43, 47, 54, 58), a1x: (X - HANDS[0][0]) * a, a1y: (Y - HANDS[0][1]) * a, a2x: (72 - X - HANDS[1][0]) * a, a2y: (Y - HANDS[1][1]) * a, w1: lerp(lerp(-2.9, DOWN, a), .5, u), w2: lerp(lerp(2.9, -DOWN, a), -.5, u), z1: 1, z2: 1, sq: .05 * k, eye: k > .6 ? 'shut' : 'open', face: 0 }; }, inside: (d, f, P) => { if (lidsOut(f) === 1) LIDS(d, P); }, held: (d, f, P) => { if (lidsOut(f) === 2) LIDS(d, P); }, fx: (d, f) => { for (const s of [20, 29, 38]) bang(d, f - s, CX, 4, 12); if (f > 20 && f < 54) says(d, 24, -21, 'HEY', Math.min(ramp(f, 20, 25), 1 - ramp(f, 46, 53))); } });
 add('stomp', 'Needs you', 'Stamps all four feet', { len: 48, pose: f => { const u = i => 5 * Math.max(0, Math.sin(TAU * (f / 12 + i / 4))); return { f1y: -u(0), f2y: -u(1), f3y: -u(2), f4y: -u(3), sq: .03 * wave(f, 8), a1y: -3 + 3 * wave(f, 4), a2y: -3 - 3 * wave(f, 4), a1x: -2, a2x: 2, eye: f % 48 > 30 ? 'open' : 'mad', face: 0 }; }, fx: (d, f) => { dust(d, f % 6, CX, 12); } });
 
 // done
@@ -900,7 +906,7 @@ const seal = d => {
 
 /* what he holds is either as big as he makes it, or a small thing that looks the same with every mascot. Both sit still in his hand */
 const LONG = ['bricks', 'laptop', 'tome', 'book', 'clay', 'plank', 'cable', 'plug', 'cord', 'bank', 'gone', 'umbrella'];
-for (const k in ITEMS) { const fn = ITEMS[k]; ITEMS[k] = (d, x, y, ...a) => (LONG.includes(k) ? steady : whole)(x, y, () => fn(d, x, y, ...a)); }
+for (const k in ITEMS) { const fn = ITEMS[k]; ITEMS[k] = Object.assign((d, x, y, ...a) => planted(LONG.includes(k) ? SC : 1, x, y, (x, y) => fn(d, x, y, ...a)), fn); }
 
 /* how far he gets in a frame, in pixels of the picture */
 for (const a of Object.values(A)) if (a.speed) a.speed = Math.round(a.speed * SIZE * 1000) / 1000;

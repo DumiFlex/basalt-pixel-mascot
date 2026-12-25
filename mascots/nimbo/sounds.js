@@ -262,7 +262,7 @@
       skate: { 2: 'ice', 26: 'ice' },
       fluff: { 18: 'whoosh', 39: 'whoosh', 46: 'pop' },
       bow: { 11: 'rain', 25: 'twinkle', 26: 'musicbox', 83: 'happy' },
-      zip: { 10: 'slurp', 26: 'slurp', 42: 'slurp' },
+      zip: { 10: 'slurp', 22: 'slurp', 34: 'slurp', 67: 'rustle', 76: 'rustle', 85: 'rustle' },
       snore: { 4: 'musicbox', 11: 'snore', 59: 'snore', 72: 'hm' },
       cables: { 9: 'zap', 33: 'zap', 58: 'ping' },
       roll: { 3: 'boing', 30: 'boing' },
@@ -306,7 +306,7 @@
     /* while a thing is taken out, and put away again */
     ends: {
       read: { first: { 40: 'page' } },
-      zip: { first: { 4: 'rustle' } },
+      zip: { first: { 12: 'rustle', 18: 'rustle', 24: 'rustle' } },
     },
     soft: {
       idle: { 3: 'hm' },
