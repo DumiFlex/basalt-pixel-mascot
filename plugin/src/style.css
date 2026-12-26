@@ -507,6 +507,11 @@
   font: 23px/1 var(--pxm-pixel);
   color: var(--pxm-text-soft);
 }
+/* five of them in languages with longer words */
+.pxm-ui .pxm-tabs:is(:lang(es), :lang(fr), :lang(pt)) button {
+  padding-inline: 5px;
+  font-size: 20px;
+}
 /* The pixel letters are Latin only, and small for their size: other scripts come in DSH's own letters, which are not */
 .pxm-ui.pxm-ui.pxm-ui.pxm-ui:is(:lang(ru), :lang(ja), :lang(zh)) :is(h3, .pxm-group summary b, .pxm-tabs button) {
   font: 600 15px/1.2 var(--pxm-font);
@@ -900,13 +905,80 @@
   display: flex;
   flex-direction: column;
 }
-.pxm-tips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-}
 .pxm-credits {
   gap: 8px;
+}
+/* ---- about: paper, also where everything else is dark ---- */
+.pxm-about {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pxm-about > .pxm-field {
+  padding: 0;
+  min-height: 0;
+}
+.pxm-ui .pxm-letter {
+  --pxm-text: #33202c;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px 14px;
+  border-radius: 3px;
+  background: #fff6e2;
+  box-shadow: 0 3px 0 #d9c3a4;
+  color: #3a2b22;
+}
+.pxm-ui .pxm-letter p {
+  margin: 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.pxm-letter ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px 4px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pxm-letter li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.pxm-letter b,
+.pxm-ui .pxm-stamps a {
+  font: 18px/1 var(--pxm-pixel);
+}
+.pxm-stamps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.pxm-ui .pxm-stamps a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 4px 8px;
+  border: 3px dashed #d9b98c;
+  background: #fff;
+  color: #33202c;
+  text-decoration: none;
+}
+.pxm-ui .pxm-stamps a:hover {
+  border-color: #b9772f;
+  background: #fffaf0;
+}
+.pxm-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
 }
 .pxm-field {
   display: flex;
@@ -1145,6 +1217,15 @@ label.pxm-field {
   .pxm-id .pxm-bar,
   .pxm-id > span {
     display: none;
+  }
+}
+@container pxm (width < 400px) {
+  .pxm-ui .pxm-tabs {
+    padding-inline: 4px;
+  }
+  .pxm-ui .pxm-tabs button {
+    padding-inline: 6px;
+    font-size: 20px;
   }
 }
 @container pxm (width < 330px) {

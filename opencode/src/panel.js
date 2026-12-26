@@ -6,7 +6,7 @@
      quick({ dark })                  a few buttons, for the menu in the title bar
      button({ dark })                 what opens that menu
      actor(), wants(), hear(answer)   what goes over to the server with a beat, and what came back (wire.js) */
-import { TIPS } from '../../plugin/src/tips.js';
+import { LINKS, TIPS, partsOf } from '../../plugin/src/tips.js';
 import { say as t } from '../../plugin/src/words.js';
 import { AT_ONCE, nameOf } from './shelf.js';
 
@@ -21,7 +21,7 @@ const PAD = 16,
   CELL = 3, // how large a drawn pixel of the landscape is
   LOW = 9 * CELL, // how high its ground is, as in land.js
   INK = '#17132b';
-const TABS = ['care', 'looks', 'finds', 'settings'],
+const TABS = ['care', 'looks', 'finds', 'settings', 'about'],
   RACKS = ['head', 'neck', 'hand', 'full', 'colours'],
   KINDS = ['games', 'cosy', 'pranks', 'yours'],
   GROWS = { small: 0.5, compact: 0.75, medium: 1, large: 1.5, huge: 2 };
@@ -30,6 +30,7 @@ const NAMES = {
   looks: 'Outfits',
   finds: 'Finds',
   settings: 'Settings',
+  about: t('about'),
   games: 'Games',
   cosy: 'Cosy',
   pranks: 'Pranks',
@@ -49,7 +50,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
     sliding = null, // the volume, from when it is being dragged until it has come back from the server
     dragged = false,
     menu = null,
-    about = null, // which version this is
+    runs = null, // which version this is
     onStage = null,
     wear = null, // what the one on the stage has on
     none = new Set(), // pictures there are none of
@@ -155,7 +156,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
       [w, h] = sizes.get(name) || [];
     return image != null
       ? ui.image({ image, w: w * k, h: h * k, fit: 'fill', label: text, ...more })
-      : say(text, { weight: 'bold', ...more });
+      : say(text, { weight: 'bold', color: colour, ...more });
   };
   /* words that change where they are: the ones before stay until these are here */
   const named = (where, text, k, colour, edge = '-') => {
@@ -477,7 +478,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           ]
         : []),
     ]);
-  /* there is a newer version. On every page until you close it, and then still in the settings */
+  /* there is a newer version. On every page until you close it, and then still under About */
   const toUpdate = () => ((open = false), look({}), update()),
     link = (key, text, run) =>
       ui.box({ key, role: 'link', label: text, cursor: 'pointer', shrink: false, onPress: run }, [
@@ -1008,25 +1009,6 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         field('again', t('sAgain'), t('againHelp'), again()),
       ],
       app: () => [
-        ...(about
-          ? [
-              beside(
-                'version',
-                t('version', { v: about.version }),
-                [
-                  about.at && `From ${about.at}.`,
-                  about.newer
-                    ? 'A newer one is already on this computer: restart OpenCode to use it.'
-                    : menu.newer && `${t('newerNew')}. ${UPDATES}`,
-                ]
-                  .filter(Boolean)
-                  .join(' '),
-                menu.newer && !about.newer
-                  ? press('update', t('update'), toUpdate, { variant: 'primary' })
-                  : ui.box({ w: 0, h: 0 }),
-              ),
-            ]
-          : []),
         ...(menu.looks ? [tick('updates', t('updates'), LOOKS)] : []),
         beside(
           'quick',
@@ -1044,29 +1026,105 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           t('resetHelp'),
           press('reset', t('resetDo'), () => ask('reset')),
         ),
-        field(
-          'tips',
-          t('sTips'),
-          t('tipsHelp'),
-          ui.row(
-            { gap: 16, wrap: true },
-            TIPS.map(x => link(`tip-${x.id}`, x.name, () => visit(x.url))),
-          ),
-        ),
-        field(
-          'credits',
-          t('sCredits'),
-          '',
-          dim(
-            'Salty is a fan-made mascot based on Basalt, Moby on the DeepSeek whale, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.',
-          ),
-        ),
       ],
     };
     return groups[see.group]().flatMap((x, i) =>
       i ? [ui.box({ key: `line ${i}`, w: 'full', h: 1, fill: 'border-weak' }), x] : [x],
     );
   };
+  /* a letter from everybody with the ways to leave a tip as its stamps, which version runs, whose they are, and where to read
+     more. The paper is as light in the dark as it is in the light */
+  const PAPER = { fill: '#fff6e0', edge: '#d9c3a4', ink: '#33202c' };
+  const paper = () => {
+    const wide = across - 2 * PAD - 32,
+      each = Math.floor(wide / 4),
+      stamp = Math.floor((wide - 16) / 3);
+    const lines = [];
+    for (let i = 0; i < menu.crew.length; i += 4) lines.push(menu.crew.slice(i, i + 4));
+    return ui.col(
+      { key: 'letter', w: 'full', pad: 16, gap: 10, fill: PAPER.fill, border: PAPER.edge, radius: 4, shrink: false },
+      [
+        pixels(t('letterTo'), 1.5, PAPER.ink),
+        say(t('letter'), { color: PAPER.ink, lineHeight: 20 }),
+        ...lines.map((l, i) =>
+          ui.row(
+            { key: `crew ${i}` },
+            l.map(x =>
+              ui.col({ key: x.id, w: each, gap: 3, align: 'center' }, [
+                pic(looksOf(x), each - 6, 48, 1),
+                pixels(x.name, 1, PAPER.ink),
+              ]),
+            ),
+          ),
+        ),
+        ui.row(
+          { gap: 8 },
+          TIPS.map(x =>
+            ui.col(
+              {
+                key: `tip-${x.id}`,
+                role: 'link',
+                label: `${t('sTips')}: ${x.name}`,
+                help: x.name,
+                cursor: 'pointer',
+                w: stamp,
+                py: 10,
+                gap: 6,
+                align: 'center',
+                fill: '#ffffff',
+                hover: '#fffaf0',
+                border: PAPER.edge,
+                radius: 2,
+                onPress: () => visit(x.url),
+              },
+              [
+                ui.box(
+                  { w: 36, h: 33, shrink: false },
+                  partsOf(x.id).map(([a, b, w, fill]) =>
+                    ui.box({ key: `${a} ${b}`, pin: { left: a * 3, top: b * 3 }, w: w * 3, h: 3, fill }),
+                  ),
+                ),
+                pixels(x.short, 1, PAPER.ink),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  };
+  const about = () => [
+    paper(),
+    runs &&
+      ui.row({ key: 'version', justify: 'between', align: 'center', gap: 12, w: 'full' }, [
+        ui.col({ grow: 1, minW: 0, gap: 2 }, [
+          say(t('version', { v: runs.version }), { weight: 'medium' }),
+          dim(
+            [
+              runs.at && `From ${runs.at}.`,
+              runs.newer
+                ? 'A newer one is already on this computer: restart OpenCode to use it.'
+                : menu.newer && `${t('newerNew')}. ${UPDATES}`,
+            ]
+              .filter(Boolean)
+              .join(' '),
+          ),
+        ]),
+        ...(menu.newer && !runs.newer ? [press('update', t('update'), toUpdate, { variant: 'primary' })] : []),
+      ]),
+    col(
+      [
+        heading(t('sCredits')),
+        dim(
+          'Salty is a fan-made mascot based on Basalt, Moby on the DeepSeek whale, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.',
+        ),
+      ],
+      { key: 'credits', gap: 6 },
+    ),
+    ui.row(
+      { key: 'links', gap: 16, wrap: true },
+      LINKS.map(([k, url]) => link(k, t(k), () => visit(url))),
+    ),
+  ];
   /* stays in reach while a long group scrolls under it */
   const group = () =>
     ui.box({ key: 'group', px: PAD, pt: 6, w: 'full', shrink: false }, [
@@ -1141,7 +1199,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
     hear(x) {
       if (x.fresh) none.clear();
       if (x.menu) menu = x.menu;
-      if (x.about) about = x.about;
+      if (x.about) runs = x.about;
       if (x.menu && !dragged) sliding = null;
       if (x.menu && !pulled?.held) pulled = null;
       if (x.actor) onStage = x.actor;
@@ -1231,7 +1289,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           : !p
             ? first()
             : p.foods
-              ? { care, looks, finds, settings }[off ? 'settings' : see.tab]()
+              ? { care, looks, finds, settings, about }[off ? 'settings' : see.tab]()
               : [];
       const card = ui.col(
         {

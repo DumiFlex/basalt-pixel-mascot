@@ -1,5 +1,5 @@
 /* What the panel shows, as plain data. The hooks draw it, because buttons only work there; the mascots live in here. */
-import { TIPS } from '../../plugin/src/tips.js';
+import { LINKS, TIPS, crewOf, stampOf } from '../../plugin/src/tips.js';
 import { achievementsOf, secretsOf } from '../../player/book.js';
 import {
   CHOICES,
@@ -56,8 +56,9 @@ const WORDS = Object.fromEntries(
       'againYes',
       'againNo',
       'sTips',
-      'tipsHelp',
       'sCredits',
+      'letterTo',
+      'letter',
     ],
   ].map(k => [k, t(k)]),
 );
@@ -132,7 +133,9 @@ export function menuOf(s, pet) {
       ...s.packs.filter(p => s.met.includes(p.id)).map(p => [p.id, s.nameOf(p.id), t('againSure', { name: s.nameOf(p.id) })]),
       ['all', t('againAll'), t('againSureAll')],
     ],
-    tips: TIPS,
+    tips: TIPS.map(x => ({ ...x, stamp: stampOf(x.id, 2) })),
+    links: LINKS.map(([k, href]) => ({ href, label: t(k) })),
+    crew: crewOf(s.packs), // who signs the letter
     credits: [
       ...s.packs
         .filter(p => p.basedOn || p.inspiredBy)

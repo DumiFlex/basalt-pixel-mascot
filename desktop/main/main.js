@@ -25,8 +25,8 @@ import { shaker } from './shaker.js';
 import { thief } from './thief.js';
 import * as win from './win.js';
 
-/* where the links for a tip go that are not on GitHub (plugin/src/tips.js) */
-const TIP = /^https:\/\/(ko-fi\.com\/dumiflex|paypal\.me\/DumiFlex)$/;
+/* where the links on the page About go that are not on GitHub (plugin/src/tips.js) */
+const TIP = /^https:\/\/(ko-fi\.com\/dumiflex|paypal\.me\/DumiFlex|wp\.dumiflex\.dev\/impressum)$/;
 const here = path.dirname(fileURLToPath(import.meta.url)),
   FAST = 16, // ms between two looks while a window moves
   SLOW = 60, // and while nothing does

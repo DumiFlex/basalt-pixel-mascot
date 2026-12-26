@@ -1,5 +1,5 @@
 /* Built by claude/build.mjs. Change claude/src, player/ or mascots/, not this file. */
-/* The panel in the desktop app: a stage with the mascot on it, and under it care, outfits, finds and settings. It is the
+/* The panel in the desktop app: a stage with the mascot on it, and under it care, outfits, finds, settings and about. It is the
    "Stage" look of the DSH plugin (plugin/src), out of what Claude lets a mod draw. */
 import { GROUND, bar, coinPicture, landscape, line, plate, purse, title } from './land.js';
 
@@ -19,6 +19,7 @@ export const TABS = [
   ['looks', 'Outfits'],
   ['finds', 'Finds'],
   ['settings', 'Settings'],
+  ['about', 'About'],
 ];
 const RACKS = ['head', 'neck', 'hand', 'full', 'colours'],
   GROUPS = ['who', 'where', 'does', 'sound', 'progress', 'app'],
@@ -495,7 +496,7 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
     NEWS = 48,
     left = height - STAGE - SPACE - 38 - SPACE - (tall + 20 + SPACE) - (isNews ? NEWS + SPACE : 0);
   const link = x => Link({ href: x.notes, label: menu.words.whatsNew });
-  /* there is a newer version: on every page until you close it, and then still in the settings, which is where it says how */
+  /* there is a newer version: on every page until you close it, and then still under About, which is where it says how */
   const news = () =>
     Box({
       flexDirection: 'row',
@@ -510,7 +511,7 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
         col([say(menu.newer.name, { weight: 'semibold' }), link(menu.newer)], { flexShrink: 1 }),
         row(
           [
-            press('update', menu.words.update, () => to.look({ tab: 'settings', group: 'app', page: 0, sure: '' }), {
+            press('update', menu.words.update, () => to.look({ tab: 'about', page: 0, sure: '' }), {
               variant: 'primary',
             }),
             press('hide', '×', () => to.ask('dismiss'), { plain: true }),
@@ -947,20 +948,6 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
       /* what can't be undone is always at the end */
       progress: () => [tick('unlocked', w.unlocked, w.unlockedHelp), tick('snacks', w.earn), again],
       app: () => [
-        menu.newer
-          ? [
-              20 + 20 + written(HOW) + 44 + 12,
-              () =>
-                section(
-                  [
-                    col([say(menu.newer.name, { weight: 'medium' }), dim(`${menu.version} runs here.`)]),
-                    dim(HOW),
-                    col(UPDATE.map(l => say(l, { mono: true, size: 'footnote' }))),
-                  ],
-                  { rowGap: 'xs' },
-                ),
-            ]
-          : menu.version && [20, () => say(menu.version, { weight: 'medium' })],
         tick('updates', w.updates, w.updatesHelp),
         [
           ROW + (far ? 0 : 16),
@@ -971,11 +958,6 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
               press('reset', w.resetDo, () => to.ask('reset')),
             ),
         ],
-        [
-          20 + written(w.tipsHelp) + 8 + 20,
-          () => section([col(named(w.sTips, w.tipsHelp)), row(menu.tips.map(x => Link({ href: x.url, label: x.name })))]),
-        ],
-        [20 + written(menu.credits), () => col(named(w.sCredits, menu.credits))],
       ],
     };
     if (!v.on) return [tick('on', w.on, AWAY)[1]()];
@@ -984,12 +966,84 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
       rowsIn(pages[group]().filter(Boolean), room),
     ];
   };
+  /* a letter from everybody with the ways to leave a tip, which version runs, whose they are, and where to read more */
+  const about = () => {
+    const w = menu.words,
+      inner = width - 32,
+      each = Math.floor(inner / (inner >= 440 ? 8 : 4)),
+      text = Math.ceil((w.letter.length * 7.6) / inner) * 20,
+      rows = Math.ceil(menu.crew.length / Math.floor(inner / each));
+    const letter = [
+      24 + HEAD + 8 + text + 12 + rows * 68 - 4 + 12 + 46,
+      () =>
+        Box({
+          flexDirection: 'column',
+          rowGap: 12 / cell.h,
+          width: width / cell.w,
+          paddingX: 15 / cell.w,
+          paddingY: 11 / cell.h,
+          borderStyle: 'round',
+          borderColor: '#d9a45c99',
+          backgroundColor: '#f7c2341a',
+          children: [
+            col([head(w.letterTo), say(w.letter)], { rowGap: 8 / cell.h }),
+            Box({
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              rowGap: 4 / cell.h,
+              children: menu.crew.map(x =>
+                Box({
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  width: each / cell.w,
+                  children: [pic(looksOf(x.id, x.looks), Math.min(64, each - 6), 0, 44), dim(x.name, { dimColor: false })],
+                }),
+              ),
+            }),
+            Box({
+              flexDirection: 'row',
+              columnGap: 24 / cell.w,
+              children: menu.tips.map(x =>
+                col([image({ source: x.stamp, width: 24, height: 22 }, x.name), Link({ href: x.url, label: x.name })], {
+                  alignItems: 'center',
+                  rowGap: 4 / cell.h,
+                }),
+              ),
+            }),
+          ],
+        }),
+    ];
+    return [
+      rowsIn(
+        [
+          letter,
+          menu.newer
+            ? [
+                20 + 20 + written(HOW) + 44 + 12,
+                () =>
+                  section(
+                    [
+                      col([say(menu.newer.name, { weight: 'medium' }), dim(`${menu.version} runs here.`)]),
+                      dim(HOW),
+                      col(UPDATE.map(l => say(l, { mono: true, size: 'footnote' }))),
+                    ],
+                    { rowGap: 'xs' },
+                  ),
+              ]
+            : menu.version && [20, () => say(menu.version, { weight: 'medium' })],
+          [20 + written(menu.credits), () => col([say(w.sCredits, { weight: 'medium' }), dim(menu.credits)])],
+          [20, () => row(menu.links.map(x => Link(x)))],
+        ].filter(Boolean),
+        left,
+      ),
+    ];
+  };
   return col(
     [
       stage,
       isNews && news(),
       ...(out ? [who(), tabs] : settings()),
-      ...(out && here ? { care, looks, finds, settings }[see.tab]() : []),
+      ...(out && here ? { care, looks, finds, settings, about }[see.tab]() : []),
     ],
     {
       rowGap: 'md',

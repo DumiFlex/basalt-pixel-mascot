@@ -1,16 +1,18 @@
 /* The panel and the settings card. Both read the same store, so they always agree.
      stage.js     the mascot at the top      pages.js     care, outfits and finds
      settings.js  the settings               own.js       mascots people add
+     about.js     who made them, and tips
      pieces.js    the small parts of all of them */
 import { speaker } from '../../player/speaker.js';
 import { MAX_LEVEL, MAX_VOLUME, coloured, levelOf, progress, putOn } from '../../player/rules.js';
+import { createAbout } from './about.js';
 import { createPages } from './pages.js';
 import { CROSS, createPieces } from './pieces.js';
 import { createSettings } from './settings.js';
 import { createStage } from './stage.js';
 import { say } from './words.js';
 
-const TABS = ['care', 'looks', 'finds', 'settings'];
+const TABS = ['care', 'looks', 'finds', 'settings', 'about'];
 const MOON = 'M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z';
 /* a pointer with nothing in its way */
 const THROUGH = 'M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z';
@@ -201,7 +203,8 @@ export function createUi(React, store, marks, start, more) {
   }
 
   const { Care, Finds, Looks, Till } = createPages(kit),
-    Settings = createSettings(kit);
+    Settings = createSettings(kit),
+    About = createAbout(kit);
 
   /* what lies over the stage: who this is, and the switches you want at hand on every page */
   function Hud({ pack, close }) {
@@ -308,7 +311,7 @@ export function createUi(React, store, marks, start, more) {
       if (!e.target.dataset.tab || !/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) return;
       e.preventDefault();
       const i = TABS.indexOf(tab),
-        next = { ArrowRight: TABS[(i + 1) % 4], ArrowLeft: TABS[(i + 3) % 4], Home: TABS[0], End: TABS[3] }[e.key];
+        next = { ArrowRight: TABS[i + 1] || TABS[0], ArrowLeft: TABS.at(i - 1), Home: TABS[0], End: TABS.at(-1) }[e.key];
       turn(next);
       ref.current.querySelector(`[data-tab=${next}]`).focus();
     };
@@ -319,7 +322,7 @@ export function createUi(React, store, marks, start, more) {
       wear = now?.type === 'wear' ? putOn(pack, s.wears(pack), now.x.id) : s.wears(pack),
       colour = now?.type === 'colours' ? now.x.id : coloured(pack, own, s.settings),
       off = !s.settings.on,
-      View = off ? Settings : { care: Care, finds: Finds, looks: Looks, settings: Settings }[tab] || Care;
+      View = off ? Settings : { care: Care, finds: Finds, looks: Looks, settings: Settings, about: About }[tab] || Care;
     return h(
       'div',
       { ref, className: 'pxm-inside', onKeyDown: keys },
@@ -398,7 +401,12 @@ export function createUi(React, store, marks, start, more) {
       /* another page begins at its top */
       h(
         'div',
-        { key: tab + (tab === 'settings' ? '' : id), className: 'pxm-body', role: 'tabpanel', 'aria-label': t(tab) },
+        {
+          key: tab + (['settings', 'about'].includes(tab) ? '' : id),
+          className: 'pxm-body',
+          role: 'tabpanel',
+          'aria-label': t(tab),
+        },
         h(View, { pack }),
       ),
       !off && tab === 'looks' && h(Till, { pack }),

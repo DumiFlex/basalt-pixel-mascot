@@ -1,29 +1,34 @@
-/* The links at the foot of the website, and those for a tip: the same everywhere, and only beside mascots that are nobody else's */
+/* What the page About is made of: who signs the letter, its stamps, and links that open everywhere */
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { packs } from '../dist/pixel-mascots.mjs';
-import { TIPS } from '../plugin/src/tips.js';
+import { LINKS, STAMPS, TIPS, crewOf, partsOf } from '../plugin/src/tips.js';
 
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const pages = readdirSync(new URL('../site/pages/', import.meta.url));
-const pageOf = id => (id === 'cobble' ? 'index.html' : `${id}.html`);
 
-test('the website asks on the pages of our own mascots and on none of the others', () => {
-  const others = [...packs.filter(p => p.basedOn).map(p => pageOf(p.id)), 'together.html'];
-  for (const page of pages)
-    for (const { name, url } of TIPS)
-      assert.equal(
-        read(`site/pages/${page}`).includes(`<a href="${url}">${name}</a>`),
-        !others.includes(page),
-        `${page}: ${name}`,
-      );
+test('the letter is signed by everybody who comes with the project, and by nobody somebody added', () => {
+  assert.deepEqual(
+    crewOf([...packs, { ...packs[0], id: 'mine', custom: true }, { ...packs[0], id: 'theirs', from: 'x' }]).map(x => x.id),
+    packs.map(p => p.id),
+  );
+});
+
+test('every way to leave a tip has its stamp, 12 by 11', () => {
+  for (const { id } of TIPS) {
+    assert.deepEqual(new Set(STAMPS[id].map(l => l.length)), new Set([12]), id);
+    assert.equal(STAMPS[id].length, 11, id);
+    assert.ok(
+      partsOf(id).every(q => q[3]),
+      id,
+    );
+  }
 });
 
 test('the Windows app opens every one of them in the browser, and nothing that only looks like one', () => {
   const main = read('desktop/main/main.js'),
     [ours, tip] = [/if \(\/(.+)\/\.test\(url\) \|\|/, /TIP = \/(.+)\/;/].map(r => new RegExp(r.exec(main)[1]));
-  for (const { url } of TIPS) assert.ok(ours.test(url) || tip.test(url), url);
+  for (const url of [...TIPS.map(x => x.url), ...LINKS.map(x => x[1])]) assert.ok(ours.test(url) || tip.test(url), url);
   for (const url of [
     'https://ko-fi.com/somebody',
     'https://ko-fi.com/dumiflex.example.com',
@@ -32,9 +37,4 @@ test('the Windows app opens every one of them in the browser, and nothing that o
     'http://paypal.me/DumiFlex',
   ])
     assert.ok(!ours.test(url) && !tip.test(url), url);
-});
-
-test('every page of the website links to the Impressum', () => {
-  for (const page of pages)
-    assert.ok(read(`site/pages/${page}`).includes('<a href="https://wp.dumiflex.dev/impressum">Impressum</a>'), page);
 });

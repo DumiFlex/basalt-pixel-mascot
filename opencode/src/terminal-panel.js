@@ -1,12 +1,12 @@
 /* The panel in the terminal: a window of OpenCode's own with the mascot on its stage, and care, outfits, finds and settings.
    With real pictures (pixels.js) it looks like the one of the app: a wide stage, portraits, headings in pixel letters, and
-   cards that show what is on them. In blocks, or in a small window, the stage stands beside words. For the mouse as well as for the keys: arrows or Tab, Enter, and 1 to 4 for the pages. */
+   cards that show what is on them. In blocks, or in a small window, the stage stands beside words. For the mouse as well as for the keys: arrows or Tab, Enter, and 1 to 5 for the pages. */
 import { BoxRenderable, ScrollBoxRenderable, TextRenderable } from '@opentui/core';
 import { createSheet } from './blocks.js';
 import { stamp } from './cut.js';
 import { painter } from './paint.js';
 import { createButtons } from './terminal-button.js';
-import { TIPS } from '../../plugin/src/tips.js';
+import { LINKS, TIPS } from '../../plugin/src/tips.js';
 import { say as t } from '../../plugin/src/words.js';
 const LOOKS = 'OpenCode looks once a day by itself. This is only about whether they tell you.';
 const AWAY = 'Nobody is out, and nothing runs. /mascots brings you back here.';
@@ -16,6 +16,7 @@ const PAGES = [
     ['looks', 'Outfits'],
     ['finds', 'Finds'],
     ['settings', 'Settings'],
+    ['about', t('about')],
   ],
   RACKS = ['head', 'neck', 'hand', 'full', 'colours'],
   KINDS = [
@@ -38,6 +39,7 @@ const PAGES = [
     ['plain', 'Plain blocks'],
   ],
   WHAT = { pictures: 'real pictures', fine: 'fine blocks', plain: 'plain blocks' },
+  CREW = 9, // how wide each of them is under the letter
   STAGE = 40, // how wide the stage is beside words
   LOW = 9, // how high its ground is, as in land.js
   WHITE = 0xffffffff,
@@ -506,14 +508,6 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           ),
         ],
         app: () => [
-          menu.version &&
-            line(
-              t('version', { v: menu.version }),
-              menu.newer
-                ? row([say(t('newerNew')), again('app-update')])
-                : !panel.told && say('There is no newer one that OpenCode knows of.', { dim: true }),
-              panel.told && say(panel.told, { dim: true }),
-            ),
           menu.looks && section(tick('updates', t('updates')), say(LOOKS, { dim: true })),
           line(
             'Drawn as',
@@ -529,21 +523,44 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           ),
           section(box('quick', own().quick, 'Snacks in the sidebar', () => setOwn({ quick: !own().quick }), first)),
           line(t('reset'), row([press('reset', t('resetDo'), () => ask('reset'))]), say(t('resetHelp'), { dim: true })),
-          line(
-            t('sTips'),
-            row(TIPS.map(x => press(`tip-${x.id}`, x.name, () => visit(x.url)))),
-            say(t('tipsHelp'), { dim: true }),
-          ),
-          line(
-            t('sCredits'),
-            say(
-              'Salty is a fan-made mascot based on Basalt, Moby on the DeepSeek whale, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.',
-              { dim: true },
-            ),
-          ),
         ],
       };
       return groups[see.group]();
+    },
+    /* a letter from everybody with the ways to leave a tip, which version runs, whose they are, and where to read more */
+    about() {
+      return [
+        section(
+          head(t('letterTo')),
+          say(t('letter'), { marginTop: rich ? 0 : 1 }),
+          rich
+            ? row(
+                menu.crew.map(x => col([pic(looksOf(x), CREW, 3), say(x.name)], { width: CREW, alignItems: 'center' })),
+                { marginTop: 1, columnGap: 1 },
+              )
+            : say(menu.crew.map(x => x.name).join(', '), { bold: true, marginTop: 1 }),
+          row(
+            TIPS.map(x => press(`tip-${x.id}`, x.name, () => visit(x.url), { main: true })),
+            { marginTop: 1 },
+          ),
+        ),
+        menu.version &&
+          line(
+            t('version', { v: menu.version }),
+            menu.newer
+              ? row([say(t('newerNew')), again('app-update')])
+              : !panel.told && say('There is no newer one that OpenCode knows of.', { dim: true }),
+            panel.told && say(panel.told, { dim: true }),
+          ),
+        line(
+          t('sCredits'),
+          say(
+            'Salty is a fan-made mascot based on Basalt, Moby on the DeepSeek whale, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.',
+            { dim: true },
+          ),
+        ),
+        row(LINKS.map(([k, url]) => press(`link-${k}`, t(k), () => visit(url)))),
+      ];
     },
   };
   const first = () => [
@@ -678,7 +695,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
       if (c) body.add(c);
     for (const c of [
       p && menu.newer && !menu.newer.hid && fresh(),
-      p && panel.told && see.tab !== 'settings' && say(panel.told, { marginBottom: 1 }),
+      p && panel.told && see.tab !== 'about' && say(panel.told, { marginBottom: 1 }),
       !canvas && p && say(`${p.name}, level ${p.level || 1}, ${coins(menu.coins)}`, { bold: true }),
       ...(pagesBar || []),
     ])
@@ -687,7 +704,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
   };
   const again = key =>
     press(key, panel.updating ? 'One moment' : t('update'), () => update(), { main: !panel.updating, dim: panel.updating });
-  /* there is a newer version. On every page until you close it, and then still in the settings */
+  /* there is a newer version. On every page until you close it, and then still under About */
   const fresh = () =>
     row(
       [
