@@ -59,7 +59,7 @@ Go through every move with a thing in it picture by picture and check all of the
 
 - Small ones, visitors and things on the ground climb up from behind the edge everybody stands on, a few steps away from him, and walk from there. They leave by going down behind it again.
 - Clothes end like clothes do: with a hem, a fringe or a torn edge that follows the body, never in a straight cut across it.
-- What a mascot has on stays with it. Nook's hats belong to the house: when he looks out of the roof, a hand pushes the hat off the hatch and pulls it back later. It never turns up on somebody else's head.
+- What a mascot has on stays with it. Nook's hats belong to the house: when he looks out of the roof, a hand pushes the hat off the hatch and pulls it back later. It never turns up on somebody else's head. The house goes down once and stays at that height: what opens is the roof, the hatch, or the bow of the love lock and then its hatch.
 - What belongs in the sky, such as a moon, rises from behind him.
 - A tool doesn't float: somebody holds it.
 

@@ -1,6 +1,7 @@
 /* Nook looks out through his roof in quiet hours: what is on the roof is the house's, so it stays there and he pushes it aside */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { packs } from '../dist/pixel-mascots.mjs';
 
 const nook = packs.find(p => p.id === 'nook'),
@@ -43,4 +44,23 @@ test('a costume with a roof is opened like a lid, and he looks out of the house'
     assert.ok(beside(OPEN) > beside(UP) + 60, `${suit}: the roof stands up`);
     assert.ok(beside(SHUT) < beside(UP) + 30, `${suit}: and lies where it was`);
   }
+});
+
+test('in quiet hours the house stays where it is, and only the roof opens', () => {
+  const { A } = createRequire(import.meta.url)('../mascots/nook/art.js');
+  for (const outfit of ['plain', 'tophat', 'washing', 'lovelock', 'birdhouse', 'igloo', 'gingerbread']) {
+    const down = Array.from({ length: A.over.len }, (_, f) => A.over.pose(f, { outfit }).sunk);
+    assert.equal(new Set(down).size, 1, outfit);
+    assert.equal(A.over.intro.pose(A.over.intro.len - 1, { outfit }).sunk, down[0], `${outfit}: it goes down just that far`);
+    assert.equal(A.over.outro.pose(0, { outfit }).sunk, down[0], outfit);
+  }
+});
+
+test('the love lock opens its bow first, and then the hatch', () => {
+  const { A } = createRequire(import.meta.url)('../mascots/nook/art.js'),
+    bow = f => A.over.pose(f, { outfit: 'lovelock' }).bow;
+  assert.equal(bow(0), 0);
+  assert.equal(bow(42), 1);
+  assert.equal(bow(186), 1);
+  assert.equal(bow(A.over.len - 1), 0);
 });
