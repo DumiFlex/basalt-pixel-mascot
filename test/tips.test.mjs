@@ -24,6 +24,12 @@ test('the Windows app opens every one of them in the browser, and nothing that o
   const main = read('desktop/main/main.js'),
     [ours, tip] = [/if \(\/(.+)\/\.test\(url\) \|\|/, /TIP = \/(.+)\/;/].map(r => new RegExp(r.exec(main)[1]));
   for (const { url } of TIPS) assert.ok(ours.test(url) || tip.test(url), url);
-  for (const url of ['https://paypal.me/somebody', 'https://paypal.me/DumiFlex.example.com', 'http://paypal.me/DumiFlex'])
+  for (const url of [
+    'https://ko-fi.com/somebody',
+    'https://ko-fi.com/dumiflex.example.com',
+    'https://paypal.me/somebody',
+    'https://paypal.me/DumiFlex.example.com',
+    'http://paypal.me/DumiFlex',
+  ])
     assert.ok(!ours.test(url) && !tip.test(url), url);
 });
