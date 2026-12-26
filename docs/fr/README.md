@@ -60,7 +60,7 @@ Une oie. Il sait ce qu'il a fait.
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="Il cacarde"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="Il traîne une fenêtre"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="Il défile avec les oisons"></p>
 
-Il y a 133 animations, chacune aussi en GIF dans [`mascots/gus/gifs/`](../../mascots/gus/gifs).
+Il y a 136 animations, chacune aussi en GIF dans [`mascots/gus/gifs/`](../../mascots/gus/gifs).
 
 ## Moby
 

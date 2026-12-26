@@ -60,7 +60,7 @@ Un ganso. Sabe lo que ha hecho.
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="Grazna"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="Arrastra una ventana"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="Desfila con los ansarinos"></p>
 
-Hay 133 animaciones, cada una también como GIF en [`mascots/gus/gifs/`](../../mascots/gus/gifs).
+Hay 136 animaciones, cada una también como GIF en [`mascots/gus/gifs/`](../../mascots/gus/gifs).
 
 ## Moby
 

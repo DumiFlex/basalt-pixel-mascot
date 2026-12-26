@@ -113,6 +113,7 @@
     "all_revenge": "Взять реванш",
     "all_peck": "Наслать птицу на кого-то",
     "all_nest": "Поселиться в шляпе",
+    "all_squatter": "Занять гнездо",
     "all_spell": "Заколдовать угощение",
     "all_setfree": "Отпустить рыбу",
     "all_morning": "Поздороваться утром",
@@ -1557,6 +1558,20 @@
     "A parcel for you. Very good corners.": "Тебе посылка. Отличные углы.",
     "Air mail for you.": "Тебе авиапочта.",
     "It did not fit through my door. So it must be yours.": "Она не пролезла в мою дверь. Значит, твоя.",
-    "A parcel for you!": "Тебе посылка!"
+    "A parcel for you!": "Тебе посылка!",
+    "A nest": "Гнездо",
+    "That is MY nest.": "Это МОЁ гнездо.",
+    "Out. Now.": "Вон. Сейчас же.",
+    "I built that. Myself.": "Я сам его построил. Сам.",
+    "Excuse me?": "Простите?",
+    "Mine.": "Моё.",
+    "Still warm. Disgusting.": "Ещё тёплое. Гадость.",
+    "As it should be.": "Вот так и надо.",
+    "Then nobody gets it.": "Тогда никому не достанется.",
+    "My nest, my rules.": "Моё гнездо, мои правила.",
+    "Fine. I have a cushion.": "Ладно. Зато есть подушка.",
+    "I can wait.": "Я подожду.",
+    "I was just leaving.": "Я как раз собирался уходить.",
+    "Hm. Nobody.": "Хм. Никого."
   }
 }

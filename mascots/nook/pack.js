@@ -3,7 +3,7 @@ const own = PIXEL_MASCOTS.nook, { kit, COLOURS: SKINS, W: PIC_W, H: PIC_H, OX: L
 const { lerp } = kit, SNOWY = ['beanie', 'santa', 'scarf', 'stuck'], LOOKS = own.SLOTS;
 const hats = LOOKS.head.filter(c => !['beanie', 'santa', 'stuck', 'horseshoe', 'lovebirds', 'stork', 'ears', 'parasol', 'swallows', 'witch'].includes(c));
 Object.assign(own, {
-  about: 'Our take on OpenCode: a small house on two legs, and somebody is home', basedOn: { what: 'the OpenCode logo', owner: 'the OpenCode project' }, feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 31, h: 37, over: 8, reach: 24 }, turn: 'flip', faces: -1,
+  about: 'Our take on OpenCode: a small house on two legs, and somebody is home', basedOn: { what: 'the OpenCode logo', owner: 'the OpenCode project' }, feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { seat: 4, w: 31, h: 37, over: 8, reach: 24 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => kit.frame(id, f, o), intro: kit.introOf, outro: kit.outroOf, hold: id => ANIM[id]?.up, stands: id => ANIM[id]?.at && (38.5 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
   gaze: { speed: 6, patience: 18, turns: false }, // how he looks at the pointer, see player/gaze.js. The house stays where it is, he goes to that side of the window
   peeks: .03, // how far his feet stay behind the edge of the page when he looks round the corner, in body widths

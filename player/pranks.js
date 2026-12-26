@@ -11,15 +11,15 @@ const rnd = (a, b) => a + Math.random() * (b - a),
   away = p => p.pack.moves.flee || p.pack.moves.run || p.pack.moves.walk,
   secs = (p, id) => p.pack.total(id) / p.pack.fps(id);
 const beside = (p, q, k = 0.95) => (p.half + q.half) * k;
-const face = (p, q) => {
+export const face = (p, q) => {
   p.dir = q.x < p.x ? -1 : 1;
 };
 /* it stands there and does something until the other one is ready */
-const until = (p, ok, most = 8000) => {
+export const until = (p, ok, most = 8000) => {
   const t0 = now();
   return p.every(() => ok() || now() - t0 > most);
 };
-const shout = p => p.act(has(p, 'shout') ? 'shout' : 'hello', { rate: 1.3 });
+export const shout = p => p.act(has(p, 'shout') ? 'shout' : 'hello', { rate: 1.3 });
 /* goes after somebody who moves, until it is there or `stop` says so */
 const after = (p, q, m, stop = () => false, k = 0.95) => {
   p.loop(m.id, { rate: m.rate });
@@ -33,7 +33,7 @@ const after = (p, q, m, stop = () => false, k = 0.95) => {
   });
 };
 /* one that is hit so hard that it flies, and gets up again */
-const flung = async (p, dir, force = 1) => {
+export const flung = async (p, dir, force = 1) => {
   await p.fall(dir * 240 * force, -520 * force);
 };
 
@@ -189,7 +189,7 @@ async function flight(s, p, g, legs) {
   }
   if (g.here) await s._(after(p, q, m));
 }
-const take = q => {
+export const take = q => {
   const l = ['unmoved', 'hide', 'stomp'].filter(k => has(q, k));
   return l.length && (l[0] === 'unmoved' || Math.random() < 0.6) ? one(l) : 'run';
 };

@@ -3,6 +3,7 @@
 const BEHIND = 1,
   AMONG = 2,
   TOP = 3;
+export { AMONG };
 
 /* the scene for others to look at that it plays in, as its lead or as somebody who takes part */
 export const showOf = p => {

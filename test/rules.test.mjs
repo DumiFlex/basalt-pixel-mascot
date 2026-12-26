@@ -605,3 +605,18 @@ test('they are shown unless you switch them off, and that is kept', () => {
   s.set({ on: false });
   assert.deepEqual([s.settings.on, s.settings.pets.length], [false, 2]);
 });
+test('stereo stays when you chose it, and starting over forgets that', () => {
+  const s = store();
+  s.set({ volume: 3 });
+  assert.deepEqual([s.settings.ears, s.settings.ownEars], ['single', undefined]);
+  s.set({ ears: 'stereo' });
+  s.set({ volume: 4 });
+  assert.equal(s.settings.ears, 'stereo');
+  s.receive('settings', JSON.parse(JSON.stringify(s.settings)));
+  assert.equal(s.settings.ears, 'stereo', 'also in another window');
+  s.receive('settings', { ...s.settings, ownEars: undefined });
+  assert.equal(s.settings.ears, 'single', 'from before it was asked');
+  s.set({ ears: 'stereo' });
+  s.reset();
+  assert.deepEqual([s.settings.ears, s.settings.ownEars], ['single', undefined]);
+});

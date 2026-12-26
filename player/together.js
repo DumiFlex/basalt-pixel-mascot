@@ -13,6 +13,7 @@ import { PLAYS } from './plays.js';
 import { PESKY } from './pesky.js';
 import { MISCHIEF } from './mischief.js';
 import { HOUSECALLS } from './neighbours.js';
+import { NESTS } from './nest.js';
 import { TWISTS } from './twists.js';
 
 const COLOURS = ['#ff5f6d', '#ffd45e', '#5fd0c0', '#c39bff', '#7fd46a', '#6cc4ec'];
@@ -308,7 +309,7 @@ export const GROUP = {
 };
 
 /* everything somebody has in mind with somebody else */
-const SCENES = { ...PRANKS, ...PLAYS, ...PESKY, ...MISCHIEF, ...HOUSECALLS };
+const SCENES = { ...PRANKS, ...PLAYS, ...PESKY, ...MISCHIEF, ...HOUSECALLS, ...NESTS };
 /* who a scene of a custom mascot can be with; anything else is the id of a mascot */
 const KIND = {
   anyone: () => true,
@@ -359,6 +360,7 @@ const MOODS = {
   chase: -2,
   wake: -2,
   fish: -2,
+  squatter: -1,
 };
 const LONGEST = 75000, // no scene goes on for longer, whatever happens in it
   NEAR = 380, // how far away somebody still notices, at normal size
@@ -525,7 +527,9 @@ export class Together {
     return l.some(p => make.lead(p) && l.some(q => q !== p && (!make.with || make.with(q, p))));
   }
   partners(id, lead, asked) {
-    const make = this.scene(id);
+    const make = this.scene(id),
+      picked = make.pick?.(lead);
+    if (picked) return picked.filter(p => !p.held && !p.air && p.status === 'idle');
     return (make.sleepers && !asked ? this.asleep(lead) : this.others(lead, asked)).filter(p => !make.with || make.with(p, lead));
   }
   asleep(lead) {

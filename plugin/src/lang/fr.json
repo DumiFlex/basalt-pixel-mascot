@@ -113,6 +113,7 @@
     "all_revenge": "Prendre sa revanche",
     "all_peck": "Lâcher l’oiseau sur quelqu’un",
     "all_nest": "Emménager dans un chapeau",
+    "all_squatter": "Squatter le nid",
     "all_spell": "Ensorceler une friandise",
     "all_setfree": "Relâcher le poisson",
     "all_morning": "Dire bonjour",
@@ -1557,6 +1558,20 @@
     "A parcel for you. Very good corners.": "Un colis pour toi. De très beaux coins.",
     "Air mail for you.": "Du courrier par avion pour toi.",
     "It did not fit through my door. So it must be yours.": "Il ne passait pas par ma porte. Il est donc à toi.",
-    "A parcel for you!": "Un colis pour toi !"
+    "A parcel for you!": "Un colis pour toi !",
+    "A nest": "Un nid",
+    "That is MY nest.": "C'est MON nid.",
+    "Out. Now.": "Dehors. Tout de suite.",
+    "I built that. Myself.": "Je l'ai construit. Tout seul.",
+    "Excuse me?": "Pardon ?",
+    "Mine.": "À moi.",
+    "Still warm. Disgusting.": "Encore chaud. Dégoûtant.",
+    "As it should be.": "Comme il se doit.",
+    "Then nobody gets it.": "Alors personne ne l'aura.",
+    "My nest, my rules.": "Mon nid, mes règles.",
+    "Fine. I have a cushion.": "Très bien. J'ai un coussin.",
+    "I can wait.": "Je peux attendre.",
+    "I was just leaving.": "J'allais justement partir.",
+    "Hm. Nobody.": "Hum. Personne."
   }
 }

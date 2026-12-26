@@ -113,6 +113,7 @@
     "all_revenge": "仕返しをする",
     "all_peck": "鳥をけしかける",
     "all_nest": "帽子に引っ越す",
+    "all_squatter": "巣に居座る",
     "all_spell": "おやつに魔法をかける",
     "all_setfree": "魚を逃がす",
     "all_morning": "おはようを言う",
@@ -1557,6 +1558,20 @@
     "A parcel for you. Very good corners.": "きみに小包。とてもいい角だ。",
     "Air mail for you.": "きみに航空便。",
     "It did not fit through my door. So it must be yours.": "うちのドアを通らなかった。だから、きみのだね。",
-    "A parcel for you!": "きみに小包！"
+    "A parcel for you!": "きみに小包！",
+    "A nest": "巣",
+    "That is MY nest.": "それは、ぼくの巣だ。",
+    "Out. Now.": "出てって。今すぐ。",
+    "I built that. Myself.": "ぼくが作ったんだ。ひとりで。",
+    "Excuse me?": "はあ？",
+    "Mine.": "ぼくの。",
+    "Still warm. Disgusting.": "まだあったかい。気持ち悪い。",
+    "As it should be.": "こうでなくちゃ。",
+    "Then nobody gets it.": "じゃあ、だれにもやらない。",
+    "My nest, my rules.": "ぼくの巣、ぼくのルール。",
+    "Fine. I have a cushion.": "まあいい。クッションができた。",
+    "I can wait.": "待てるよ。",
+    "I was just leaving.": "ちょうど帰るところでした。",
+    "Hm. Nobody.": "ふむ。だれもいない。"
   }
 }

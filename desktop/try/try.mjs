@@ -392,14 +392,19 @@ try {
   const seen = () => page.run(() => document.visibilityState === 'visible'),
     outs = () => page.run(() => pixelMascots.store.world.pets.length);
   await page.run(() => pixelMascots.store.set({ on: false }));
-  check('switched off, they leave and the window goes', !!(await until(async () => !(await seen()), 30000)), await outs());
+  /* the whole page goes, so there is nobody left to ask */
+  const pages = async () => (await (await fetch('http://127.0.0.1:9333/json')).json()).filter(t => t.type === 'page').length;
+  check('switched off, they leave and the window goes', !!(await until(async () => !(await pages()), 30000)), await pages());
+  page.close();
   await wait(1000);
   const nothing = await cost(6);
   check('and nothing runs meanwhile', nothing.processor < 3, nothing);
   launch();
+  page = await connect();
   check('the panel still opens', !!(await until(() => page.run(() => !!document.querySelector('.pxm-panel')), 8000)));
   await wait(1200);
   await shot('12d-switched-off');
+  check('with everything they had', (await page.run(() => pixelMascots.store.nameOf('cobble'))) === 'Boulder');
   check('without bringing them back', (await outs()) === 0 && (await page.run(() => !pixelMascots.store.settings.on)));
   await page.run(() => document.querySelector('.pxm-panel .pxm-switch').click());
   check('the switch there does', !!(await until(async () => (await outs()) === 4, 8000)), await outs());

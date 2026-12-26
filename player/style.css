@@ -26,6 +26,12 @@
 .pxm-layer .pxm-yield .pxm-art {
   opacity: 0.3;
 }
+.pxm-layer canvas.pxm-yield {
+  opacity: 0.3;
+}
+.pxm-layer button.pxm-yield {
+  pointer-events: none;
+}
 .pxm-layer .pxm-yield .pxm-hit {
   pointer-events: none;
 }
