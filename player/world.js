@@ -85,7 +85,7 @@ export class World {
       screens,
       heard,
       avoid,
-      naps, // () => true while the page would call wake() for whatever moves on it, see nap.js
+      naps, // while the page calls wake() for whatever moves on it: () => how many ms before a frame it has to be asked for one, else false
       stirred: now(),
       pets: [],
       parting: new Set(), // switched off, and on their way out
@@ -193,13 +193,19 @@ export class World {
     );
     const tick = t2 => {
       this.raf = requestAnimationFrame(tick);
-      this.step(t2);
+      /* the first frame after a nap may say it began before the picture was due, and then nobody would change it */
+      this.step(this.dozed ? Math.max(t2, now()) : t2);
+      this.dozed = false;
       if (this.empty && !this.parting.size) return this.rest();
-      const ms = this.naps?.() ? nap(this, t2) : 0;
+      const early = this.naps?.() ?? false,
+        ms = early === false ? 0 : nap(this, this.last);
       if (!ms) return;
       cancelAnimationFrame(this.raf);
       this.raf = 0;
-      this.dozes = setTimeout(this.wake, ms);
+      this.dozed = true;
+      /* a browser is only exact about short waits, so the last bit is one of its own */
+      const due = this.last + ms - early;
+      this.dozes = setTimeout(() => (this.dozes = setTimeout(this.wake, due - now())), due - now() - 25);
     };
     /* something moves, or is about to */
     this.wake = () => {
