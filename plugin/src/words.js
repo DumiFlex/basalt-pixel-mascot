@@ -306,6 +306,7 @@ export const WORDS = {
   to: 'To',
   bubbles: 'Speech bubbles',
   eyes: 'Look at the pointer',
+  company: 'Keep me company while I type',
   through: 'Clicks go through them',
   throughHelp: 'You can still open this from Plugins.',
   season: 'Dress for the season',

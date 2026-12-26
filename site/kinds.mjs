@@ -6,6 +6,12 @@ export const KINDS = [
   { name: 'Small moments', about: 'Now and then, while waiting', least: 6, most: 14 },
   { name: 'Toys and hobbies', about: 'What he does with his things, or just because', least: 8, most: 14 },
   { name: 'Listening to music', about: 'There is music on. They hear it, they do not have to dance', least: 2, most: 3 },
+  {
+    name: 'While you type',
+    about: 'They keep you company, one types along now and then, and a nod when you are done',
+    least: 3,
+    most: 3,
+  },
   { name: 'Loading a model', about: 'Before the first answer, and making room in a long chat', least: 2, most: 4 },
   { name: 'Thinking', about: 'Reading and reasoning', least: 3, most: 5 },
   { name: 'Using tools', about: 'Looking something up, or changing files', least: 3, most: 5 },
@@ -76,6 +82,7 @@ const SAME = {
   ...to('Getting around', 'takeoff touchdown'),
   ...to('With the others', 'flee drums keys'),
   ...to('Listening to music', 'tunes nod'),
+  ...to('While you type', 'mind types well'),
   ...to('Toys and hobbies', 'story'),
 };
 const OWN = {

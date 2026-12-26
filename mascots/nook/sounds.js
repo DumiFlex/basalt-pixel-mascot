@@ -62,6 +62,7 @@
       blast: k => k.mix([k.chip(0, 0.05, 6000, { w: 'noise', g: 1.2 }), k.chip(0.01, 0.4, [[0, 3000], [1, 300]], { w: 'noise', env: k.FADE }), k.chip(0.01, 0.2, [[0, 160], [1, 50]], { w: k.TRI, env: k.DOWN, g: 1.5 })], { loud: 0.8 }), // prettier-ignore
     },
     ends: {
+      types: { first: { 8: 'creak', 18: 'thump' }, last: { 4: 'creak' } },
       tunes: { first: { 2: 'creak', 14: 'click', 19: 'click' }, last: { 14: 'click', 20: 'creak' } },
       bell: { first: got, last: thrown },
       sign: { first: { ...got, 30: 'slide' }, last: thrown },
@@ -82,6 +83,7 @@
       nightcap: { first: { 6: 'yawn', 34: 'click' } },
     },
     cues: {
+      well: { 6: 'click', 16: 'click' },
       tunes: { 0: 'groove' },
       nod: { 0: 'groove' },
       run: { 10: 'rummage' },
@@ -196,6 +198,7 @@
     },
     /* what he does all day: softer, unless you asked to see it */
     soft: {
+      types: { 3: 'key', 8: 'key', 13: 'key', 18: 'key', 23: 'key', 28: 'key', 33: 'key', 38: 'key', 41: 'ding', 51: 'key', 56: 'key', 61: 'key', 66: 'key', 71: 'key', 76: 'key', 81: 'key', 86: 'key', 89: 'ding' }, // prettier-ignore
       idle: { 30: 'hm' },
       sway: { 24: 'creak', 72: 'creak' },
       sneak: { 12: 'creak', 36: 'creak' },

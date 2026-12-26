@@ -940,6 +940,7 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
         tick('hunger', w.hunger),
         tick('bubbles', w.bubbles),
         tick('eyes', w.eyes),
+        tick('company', w.company),
         choice('helpers', w.helpers),
       ],
       sound: () => [...(menu.audio ? [volume, choice('ears', w.ears, w.earsHelp)] : []), choice('quiet', w.quiet)],

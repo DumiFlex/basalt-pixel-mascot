@@ -15,6 +15,7 @@ import { Ball, Things } from './things.js';
 import { Tag } from './tag.js';
 import { Together } from './together.js';
 import { Sounds } from './sound.js';
+import { Company } from './company.js';
 import { Odds } from './odds.js';
 import { order } from './order.js';
 import { Post } from './post.js';
@@ -31,6 +32,9 @@ const shifted = (was, is) =>
   });
 
 /* what a mascot must never stand in front of for long */
+/* where you write */
+const TEXT =
+  'textarea, [contenteditable]:not([contenteditable=false]), input:not([type=range], [type=checkbox], [type=radio], [type=color], [type=file])';
 const CONTROLS =
   'button, input, select, textarea, [role=button], [role=radio], [role=checkbox], [role=option], [role=menuitem], [role=tab], [contenteditable=true]';
 export class World {
@@ -117,6 +121,7 @@ export class World {
     this.crew = new Crew(this);
     this.together = new Together(this);
     this.sounds = new Sounds(this);
+    this.company = new Company(this);
     this.offs = [];
     const on = (name, fn, o) => {
         addEventListener(name, fn, o);
@@ -185,9 +190,15 @@ export class World {
     for (const e of ['pointerup', 'click', 'keydown']) on(e, q => this.sounds.touch(q), { passive: true, capture: true });
     on(
       'input',
-      () => {
+      e => {
         touch();
         this.typed = now();
+        /* a slider is no text */
+        const x = e.target?.closest?.(TEXT);
+        if (!x || this.layer.contains(x)) return;
+        const r = x.getBoundingClientRect(),
+          b = layer.getBoundingClientRect();
+        this.company.note({ x0: r.left - b.left, x1: r.right - b.left, y0: r.top - b.top, y1: r.bottom - b.top });
       },
       true,
     );
@@ -280,6 +291,15 @@ export class World {
   }
   mode() {
     return quietMode(this.settings);
+  }
+  /* for a host that hears of your typing in another way. place: see Company.note(), or the name of the place you write in */
+  types(place) {
+    if (typeof place === 'string') {
+      const s = this.surfaces().find(s => s.place === place);
+      place = s && { x0: s.x0, x1: s.x1, y0: s.y, y1: s.y + 40 };
+    }
+    this.touched = this.typed = now();
+    this.company.note(place);
   }
   /* asked: you clicked something, so you are done typing */
   calm(asked) {
@@ -853,6 +873,7 @@ export class World {
     this.thought = t;
     this.yield(); // it may have walked there while the pointer stood still
     for (const p of this.pets) this.safely(() => p.think(t), p);
+    this.safely(() => this.company.step(t));
     this.ask();
     this.safely(() => this.post.step(t));
     if (this.settings.tidy) this.things.old(this.settings.tidy * 60000);

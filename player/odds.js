@@ -35,6 +35,21 @@ export const WAKE = { minutes: 15, chance: 0.6 };
 /* one mascot is hungry in front of you no more often than this */
 export const HUNGER = 12;
 
+/* While you type, in seconds: after `least` it counts as typing. Until they settle down beside you, how long you have to be at it before one of them types along
+   for the first time and until the next one does, and how long that lasts. It stops when you have stopped for `stops`, and
+   you are done after `pause`. A stretch of `long` gets a nod, one in `nods` at most */
+export const TYPING = {
+  least: 1.5,
+  settle: [2.5, 7],
+  first: [45, 90],
+  again: [150, 300],
+  along: [12, 22],
+  stops: 5,
+  pause: 10,
+  long: 45,
+  nods: 180,
+};
+
 /* Gags that are only funny when they are rare. The first time comes with this chance, after that they need so many hours
    on screen in between. Someone who asks for the scene gets them by chance */
 export const RARE = {

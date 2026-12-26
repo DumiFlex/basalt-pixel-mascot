@@ -998,6 +998,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         tick('hunger', t('hunger')),
         tick('bubbles', t('bubbles')),
         tick('eyes', t('eyes')),
+        tick('company', t('company')),
         slide('helpers', t('helpers')),
       ],
       sound: () => [loudness(), choice('quiet', t('quiet'))],

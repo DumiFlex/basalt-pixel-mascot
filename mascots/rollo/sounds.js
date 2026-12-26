@@ -168,6 +168,7 @@
         ),
     },
     cues: {
+      well: { 5: 'coo' },
       tunes: { 0: 'groove' },
       nod: { 0: 'groove' },
       'team-call': { 6: 'coo', 28: 'coo', 56: 'glad' },
@@ -311,6 +312,7 @@
       tunes: { first: { 5: 'rustle', 12: 'tick' }, last: { 2: 'tick', 8: 'rustle' } },
     },
     soft: {
+      types: { 1: 'tongue', 9: 'tongue', 17: 'tongue', 25: 'tongue', 33: 'tongue', 41: 'tongue' },
       'idle-calm': { 13: 'coo' },
       'idle-sway': { 13: 'coo' },
       'idle-front': { 13: 'hello' },

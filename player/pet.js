@@ -1220,7 +1220,11 @@ export class Pet {
     }
     if (this.busy === 'work' && status !== 'waiting' && was !== 'waiting') return; // see turnTo
     if (this.busy === 'act' && was !== 'idle' && status !== 'waiting') return; // a step out of the way: it works on after that
-    this.go(() => this.work(), 'work');
+    const sat = this.busy === 'mind';
+    this.go(async () => {
+      if (sat && status !== 'waiting') await this.world.company.nod(this); // you have sent it
+      await this.work();
+    }, 'work');
   }
   /* what it should be seen doing. Many tool calls are over in a blink, and still each of them happened */
   get doing() {
@@ -1381,7 +1385,7 @@ export class Pet {
         return;
       }
     }
-    if (this.ducks && ['', 'work', 'sleep'].includes(this.busy)) return this.duckDown();
+    if (this.ducks && ['', 'work', 'sleep', 'mind'].includes(this.busy)) return this.duckDown();
     if (!this.asleep && t - (this.ate ??= t) >= 60000) {
       this.ate = t;
       if (this.own.empty < HUNGRY) {
@@ -1468,7 +1472,7 @@ export class Pet {
   }
   /* standing in front of a button, or in somebody else, is fine for a moment, staying there is not */
   makeWay(t) {
-    if ((this.busy && !['work', 'sleep', 'hello'].includes(this.busy)) || this.gone) {
+    if ((this.busy && !['work', 'sleep', 'hello', 'mind'].includes(this.busy)) || this.gone || this.passing === this.run) {
       this.inWay = 0;
       return false;
     }
@@ -2253,8 +2257,9 @@ export class Pet {
   step(t, dt, look) {
     /* Rollo's eyes go along in nearly everything he does; the others look with more than their eyes, and only while they
        have nothing else to do */
-    const eyes =
-        look && !this.asleep && this.pack.gaze?.eyes
+    const minds = this.world.company?.look(this, dt),
+      eyes =
+        look && this.busy !== 'mind' && !this.asleep && this.pack.gaze?.eyes
           ? {
               lx: clamp((look.x - this.x) / 160, -1.4, 1.4) * (this.pack.turn === 'flip' && this.flip ? -1 : 1),
               ly: clamp((look.y - this.y + this.pack.body.h * this.cell * 0.6) / 160, -1, 1),
@@ -2267,7 +2272,7 @@ export class Pet {
     /* whatever went wrong: nobody stays behind in a scene that is over */
     if (!this.part || this.part.open || this.busy !== 'group') this.late = 0;
     else if (t - (this.late ||= t) > 9000) this.go(() => this.back());
-    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), flip, room: this.margins });
+    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), ...minds, flip, room: this.margins });
     if (this.moves.length) {
       const l = this.moves,
         r = this.run;

@@ -218,6 +218,7 @@
         ),
     },
     cues: {
+      well: { 10: 'rustle' },
       tunes: { 0: 'groove' },
       nod: { 0: 'groove' },
       run: { 34: 'grunt' },
@@ -335,6 +336,7 @@
       tunes: { first: { 4: 'rustle', 11: 'thud' }, last: { 2: 'thud', 9: 'rustle' } },
     },
     soft: {
+      types: { 2: 'gem', 11: 'gem', 19: 'gem', 27: 'gem', 39: 'gem', 47: 'gem', 55: 'gem', 63: 'gem', 79: 'gem', 87: 'gem' }, // prettier-ignore
       idle: { 12: 'grunt' },
       sway: { 13: 'lullaby' },
       stars: { 12: 'twinkle' },

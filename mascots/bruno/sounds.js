@@ -218,6 +218,7 @@
         ),
     },
     cues: {
+      well: { 9: 'tweet' },
       tunes: { 0: 'groove' },
       nod: { 0: 'groove' },
       trumpet: { 0: 'part' },
@@ -335,6 +336,7 @@
       party: { first: { 9: 'rustle' } },
     },
     soft: {
+      types: { 0: 'key', 7: 'key', 14: 'key', 21: 'key', 38: 'thump', 48: 'key', 55: 'key', 62: 'key', 69: 'key', 86: 'thump' }, // prettier-ignore
       idle: { 11: 'hm' },
       sway: { 11: 'tweet', 30: 'step', 45: 'step', 59: 'tweet', 80: 'tweet' },
       stare: { 26: 'hm', 50: 'tweet', 70: 'hm' },

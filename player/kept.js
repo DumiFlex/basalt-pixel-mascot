@@ -27,9 +27,12 @@ export const LIVELY = {
 /* The rounds are only alike when nothing else is going on: these change how the mascot looks, and anything not in here may
    just as well move something. What comes from a plugin of somebody else is called plugin:thing, and nobody knows what it does */
 const WORN = ['outfit', 'hat', 'neck', 'suit', 'face'],
-  CALM = [...WORN, 'colour', 'lava', 'dir', 'flip', 'shadow'];
+  CALM = [...WORN, 'colour', 'lava', 'dir', 'flip', 'shadow'],
+  AT = ['gaze', 'lx', 'ly', 'settled']; // looks at one spot, and has arrived there
 export const calm = (pack, o) =>
-  Object.keys(o).every(k => CALM.includes(k) || o[k] === undefined || o[k] === null || o[k] === false) &&
+  Object.keys(o).every(
+    k => CALM.includes(k) || (o.settled && AT.includes(k)) || o[k] === undefined || o[k] === null || o[k] === false,
+  ) &&
   !WORN.some(k => o[k] && `${o[k]}`.split('+').some(x => x.includes(':') || LIVELY[pack.id]?.includes(x))) &&
   !`${o.colour || ''}`.includes(':');
 
@@ -155,7 +158,7 @@ export class Album {
   /* The picture for this frame. `drawn` is there when it had to be drawn, and then it is what the pack gave. */
   get(pack, id, f, o) {
     /* somebody looks at your pointer: a little different every time, so there is no point in keeping it */
-    let name = o.gaze || o.lx !== undefined || pack.custom ? '' : this.name(pack, id, f, o);
+    let name = (!o.settled && (o.gaze || o.lx !== undefined)) || pack.custom ? '' : this.name(pack, id, f, o);
     if (!name) return { drawn: pack.draw(id, f, o) };
     let kept = this.find(name);
     if (kept === ROOM) kept = this.find((name += ` ${o.room}`));

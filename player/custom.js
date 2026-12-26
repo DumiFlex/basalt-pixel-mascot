@@ -21,6 +21,7 @@ import { WORDS } from './voices.js';
 const STAND = {
   idle: {},
   quiet: { use: ['idle'] },
+  mind: { use: ['quiet', 'idle'] },
   moment: { use: ['happy', 'wave'], move: 'nod' },
   thinking: { use: ['work'], move: 'nod', slow: 2, mark: 'thinking' },
   writing: { use: ['work'], move: 'nod', mark: 'writing' },

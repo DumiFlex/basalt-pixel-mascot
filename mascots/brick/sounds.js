@@ -147,6 +147,7 @@
         ),
     },
     cues: {
+      well: { 11: 'click' },
       tunes: { 0: 'groove' },
       nod: { 0: 'groove' },
       run: { 20: 'click' },
@@ -336,6 +337,7 @@
     /* what he does all day: softer, unless you asked to see it */
     /* while a thing is taken out, and put away again */
     ends: {
+      types: { first: { 2: 'slide' }, last: { 5: 'slide' } },
       tunes: { first: { 4: 'creak', 15: 'knock', 21: 'tick' }, last: { 6: 'creak', 14: 'knock' } },
       work: { first: { 4: 'creak', 15: 'knock', 44: 'tick' }, last: { 14: 'knock' } },
       rush: { first: { 4: 'creak', 15: 'knock', 44: 'tick' }, last: { 14: 'knock' } },
@@ -347,6 +349,7 @@
       hammer: { first: { 4: 'creak', 15: 'knock' } },
     },
     soft: {
+      types: { 0: 'key', 6: 'key', 12: 'key', 18: 'key', 24: 'key', 30: 'key', 36: 'key', 42: 'key', 48: 'key', 54: 'key', 60: 'key', 66: 'key', 72: 'key', 78: 'key', 84: 'key', 90: 'key' }, // prettier-ignore
       idle: { 3: 'hm' },
       sway: { 25: 'knock' },
       stare: { 29: 'hm', 74: 'hm' },

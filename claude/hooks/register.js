@@ -37,6 +37,7 @@ let kept = null, // what they had when this session began; the stage has the new
   rulers = 2, // how many of them are still counting
   edge = true, // whether it can be asked where the message box ends
   newer = null, // { version } of a newer one than this
+  typed = 0, // when something in the message box changed
   news = null, // [n, { save?, settings? }]: what another session changed, for the stage
   asks = [],
   moments = [],
@@ -244,7 +245,7 @@ export function register(on, options = {}) {
   on('command.run', { command: 'mascots' }, async ($, e) => {
     const word = (e.args || '').trim();
     if (word === 'facts')
-      return { text: JSON.stringify({ given, shift, facts, cell, page, pane, faults, round, state: stateOf(doing) }) };
+      return { text: JSON.stringify({ given, shift, typed, facts, cell, page, pane, faults, round, state: stateOf(doing) }) };
     if (TABS.some(([id]) => id === word)) see.tab = word;
     await open($, { focus: true });
     return {};
@@ -255,6 +256,16 @@ export function register(on, options = {}) {
     if (e.agentId) doing.helpers.set(e.agentId, 1);
     else Object.assign(doing, { turn: true, phase: 'thinking', tools: 0 });
     changed($);
+    return next(e);
+  });
+  /* Something in the message box changed. What is in there isn't looked at, and nobody waits for this. Once a second is enough */
+  on('prompt.edit', ($, e, next) => {
+    (async () => {
+      const t = await $.clock.now();
+      if (t - typed < 1000) return;
+      typed = t;
+      await stageAgain($);
+    })().catch(() => {});
     return next(e);
   });
   on('turn.step', async function* ($, e, next) {
@@ -361,6 +372,7 @@ export function register(on, options = {}) {
                       state: stateOf(doing),
                       moments,
                       asks,
+                      typed,
                       news,
                       version: VERSION,
                       newer,

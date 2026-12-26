@@ -213,6 +213,12 @@ export default Plugin.define({
     };
     on('focus', () => (focused = true));
     on('blur', () => (focused = false));
+    /* that a key was pressed. Which one isn't looked at */
+    const key = k => {
+      if (k.eventType !== 'release' && !panel.open) stage.typing();
+    };
+    renderer.keyInput.on('keypress', key);
+    ends.push(() => renderer.keyInput.off('keypress', key));
 
     const behind = () => {
       const [r, g, b] = ctx.theme.background.base.toInts();

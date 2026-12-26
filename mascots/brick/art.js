@@ -950,6 +950,16 @@ add('tunes', 'Listening to music', 'Has loudspeakers built in', { len: 64, keep:
   intro: { len: 28, pose: f => { const p = bump(f, 0, 6, 12, 18); return { face: .3 - .3 * go(f, 0, 6), sq: .05 * bump(f, 3, 6, 7, 10), ly: f < 18 ? 1 : 0, eyesUp: LIFT * go(f, 5, 14), eye: f > 3 && f < 6 ? 'mad' : f > 20 ? 'half' : 'open', a1y: -4 * p - 3 * go(f, 18, 27), a2y: -4 * p - 3 * go(f, 18, 27) }; }, onHead: (l, X, f, P, o) => { if (bagged(o)) speakers(l, 12, P, go(f, 7, 20)); }, fx: (d, f, P, o) => { if (!bagged(o)) speakers(d, 12, P, go(f, 7, 20)); } } });
 add('nod', 'Listening to music', 'Clicks along', { len: 64, pose: f => { const s = tapping(f); return { by: 1.1 * kick(f), lean: 4 * sway(f), a1y: -5 - 2 * s, a1x: -1, a2y: 0, w1: -2.6, eye: f > 40 ? 'happy' : 'half' }; }, bg: (d, f) => tones(d, f, [[0, 26, 26, -1, 0, 0], [32, 46, 26, 1, 1, 1]]), fx: (d, f, P) => { const [x, y] = palm(P, 0); snaps(d, f % 16 - 9, x - 2, y - 3); } });
 
+const YOURS = 'While you type', line2 = f => lerp(-1, 1, ramp(f % 48, 4, 40)) * (1 - go(f % 48, 42, 47)) - go(f % 48, 42, 47);
+add('mind', YOURS, 'Lifts a pincer at every new line', { len: 96, pose: f => ({ by: 5.5, lean: 1.5 * wave(f, 1), ...breathe(f), ...H1(12 - 3 * bump(f % 48, 35, 39, 42, 47), 48 - 20 * bump(f % 48, 35, 39, 42, 47)), ...H2(60, 48), ly: 1, lx: line2(f), face: 0, eye: f > 84 && f < 88 ? 'shut' : 'calm' }) });
+
+add('well', YOURS, 'Clicks, done', { len: 32, once: 1, pose: f => { const k = bump(f, 0, 7, 22, 31); return { a1x: -4 * k, a1y: -22 * k - (f > 10 && f < 14 ? 1 : 0), w1: lerp(-2.9, 0, k), sq: .05 * bump(f, 9, 11, 12, 16), eye: f > 9 && f < 24 ? 'happy' : 'calm' }; } });
+
+/* his drawer is a keyboard tray */
+const TRAY = f => (d, _, P) => { const x = 25, y = 40.8; part(d, l => rect(l, x, y, 22, 6), ['#1d2233', '#2f3750', '#59648c'], { tidy: false }); for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) rect(d, x + 1.6 + i * 2.35 + j * .6, y + 1.2 + j * 2.4, 1, 1, f >= 0 && (Math.floor(f / 6) * 5 + 2) % 18 === i + j * 9 ? '#ffd45e' : '#8fa0d8'); };
+const TRAYS = f => { const a = tap(f, 12), b = tap(f + 6, 12); return { drawer: 1, ...H1(29 + (Math.floor(f / 12) % 2) * 2, 39 + 2 * a), ...H2(43 - (Math.floor((f + 6) / 12) % 2) * 2, 39 + 2 * b), z1: 1, z2: 1, w1: -2.7, w2: 2.7, low: 1, face: 0, ly: 1, by: 0 }; };
+add('types', YOURS, 'Pulls out his keyboard drawer', { len: 96, keep: 1, pose: f => ({ ...TRAYS(f), lx: line2(f), eyesUp: 3, eye: f > 84 && f < 88 ? 'shut' : 'calm' }), inside: (d, f, P) => TRAY(f)(d, f, P), intro: { len: 16, pose: f => { const T = TRAYS(0); return { ...glide(f, [0, {}], [4, {}], [15, { ...T, drawer: 0 }]), drawer: keys(f, [1, 0], [9, 1]), z1: 1, z2: 1, low: 1, ly: 1 }; }, inside: (d, f, P) => TRAY(-99)(d, f, P) } });
+
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;

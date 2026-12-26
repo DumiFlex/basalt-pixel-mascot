@@ -50,3 +50,30 @@ test('they live beside the prompt', async ($, on) => {
   expect((await ui.findAll({ type: 'Box', in: 'stage-0' })).length).toBeGreaterThan(50);
   expect(kept.has('save')).toBe(true);
 });
+
+/* they hear that something was written, and what it was goes on as it is */
+test('writing something changes nothing about what is written', async ($, on) => {
+  const kept = new Map(),
+    before = 'nobody reads ',
+    after = { text: 'nobody reads this', cursor: 17 };
+  on('session.start', () => ({ cwd: '/work' }));
+  on('store.get', (_, e) => ({ value: kept.get(e.key) }));
+  on('store.set', () => ({ value: undefined }));
+  on('command.register', () => ({ value: undefined }));
+  let asked = 0;
+  on('clock.now', () => {
+    asked++;
+    return { value: 1e12 };
+  });
+  const got = [];
+  on('prompt.edit', (_, e) => {
+    got.push(e);
+    return after;
+  });
+  await $.session.start({ surface: 'desktop', isInteractive: true, cwd: '/work' });
+  const e = { text: before, cursor: 13, start: 13, end: 13, inputText: 'this', origin: { kind: 'composer' } };
+  asked = 0;
+  expect(await $.prompt.edit(e as never)).toEqual(after);
+  expect(got).toEqual([e]);
+  expect(asked).toBeGreaterThan(0); // and they noticed
+});

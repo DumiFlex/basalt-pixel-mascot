@@ -362,6 +362,11 @@ test('they go beside the message box, and wake up when somebody is back', async 
   await beats(1, { awake: true });
   await beats(110);
   assert.ok(!world.pets.some(p => p.busy === 'sleep'));
+  /* something in the message box changed: they look at the box */
+  await beats(1, { typed: true });
+  const { company } = world;
+  assert.ok(performance.now() - company.last < 500);
+  assert.deepEqual([company.place.x0, company.place.x1, company.place.y0], [at.box[0].x0, at.box[0].x1, 500]);
   assert.ok(sent.length > 20);
   assert.equal(new Set(sent).size, sent.length, 'each picture goes over once');
   play.stop();

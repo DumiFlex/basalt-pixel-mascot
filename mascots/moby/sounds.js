@@ -348,6 +348,7 @@
         ),
     },
     cues: {
+      well: { 13: 'slap' },
       tunes: { 0: 'groove' },
       nod: { 0: 'groove' },
       tuba: { 0: 'part' },
@@ -499,6 +500,7 @@
       read: { first: { 40: 'page' } },
     },
     soft: {
+      types: { 4: 'tick', 14: 'tick', 24: 'tick', 34: 'puff', 44: 'tick', 54: 'tick', 64: 'puff', 70: 'tick' }, // prettier-ignore
       idle: { 15: 'hm' },
       sway: { 18: 'slap', 42: 'slap', 66: 'slap' },
       stare: { 22: 'hm', 70: 'hm' },

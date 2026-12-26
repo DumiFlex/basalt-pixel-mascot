@@ -334,6 +334,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
       for (const e of x.events || []) stage.point(...e);
       land = x.land || { box: [0, x.w, x.h] };
       if (x.awake) stage.wake();
+      if (x.typed) stage.typing();
       if (x.state) stage.state(x.state);
       for (const m of x.moments || []) stage.moment(m);
       if (x.news) news = x.news;

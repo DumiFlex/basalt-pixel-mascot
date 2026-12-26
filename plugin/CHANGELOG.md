@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New: they keep you company while you type. After a few seconds they settle down and look to where you write, wherever on the page that is: Salty holds a light for you, Nook leaves his lamp on, and Gus peeks and then pretends he never did. When you go on for longer, one of them types along now and then: Moby sends it in Morse, Gus has a single key, Bruno's bird has the letters while he does the space bar. And when you stop after a long stretch, you get a small nod. They only know that you type, never what. **Settings › Behaviour › Keep me company while I type** turns it off.
 - New: they listen to music. Nimbo turns into an equalizer, Brick has loudspeakers built in, Rollo and Bruno wear headphones, Gus drags a boombox along, Moby has a radio and a fountain that goes with the tune, Salty conducts his gramophone, and Nook has a party in the house. Or they only nod along. “Listen to music” in the panel brings them together: they find a place with room for their things, take them out one after another, and all move to the same beat.
 - Fixed: small mascots rested too close to wide ones, so Gus could stand in front of Bruno.
 - Fixed: snacks and other things on the ground vanished when somebody got to them, and were taken out of a pocket the next moment. Now they are picked up from exactly where they lie.

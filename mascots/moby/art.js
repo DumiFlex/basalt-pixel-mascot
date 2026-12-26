@@ -940,6 +940,17 @@ add('tunes', 'Listening to music', 'His fountain goes with the tune', { len: 64,
   intro: { len: 16, pose: f => ({ lean: 3 * go(f, 0, 10), fat: .05 * bump(f, 0, 7, 9, 13), smile: 1, eye: f > 4 ? 'shut' : 'open', tail: 0 }), bg: (d, f, P) => { pool(d, 40, 26, go(f, 8, 15)); wireless(d, 2, 55, -1, go(f, 0, 6)); if (f > 7) fountains(d, 12, P, go(f, 7, 15)); } } });
 add('nod', 'Listening to music', 'His tail keeps time', { len: 64, pose: f => ({ tail: 11 * sway(f), lean: 1.4 * kick(f, 16), sq: .035 * kick(f), n1y: -2.5 * tapping(f), eye: f > 40 ? 'happy' : 'shut', smile: 1 }), bg: (d, f) => tones(d, f, [[0, 26, 33, -1, 0, 0], [32, 40, 33, 1, 1, 1]]) });
 
+const YOURS = 'While you type', line2 = f => lerp(-1, 1, ramp(f % 48, 4, 40)) * (1 - go(f % 48, 42, 47)) - go(f % 48, 42, 47);
+add('mind', YOURS, 'Chin on his fins', { len: 96, pose: f => ({ sq: .1 + (wave(f, 1) > .3 ? .02 : 0), lean: -2, n1x: -5, n1y: 1, n2x: -4, n2y: 1, ly: 1, lx: line2(f), tail: -18 + 6 * Math.sin(TAU * f / 48), eye: f > 86 && f < 90 ? 'shut' : 'calm', smile: f > 60 }) });
+add('well', YOURS, 'A small pat with his tail', { len: 32, once: 1, pose: f => ({ tail: glide(f, [0, {}], [8, { tail: -16 }], [13, { tail: 14 }], [18, { tail: 10 }], [31, {}]).tail, eye: f > 6 && f < 26 ? 'happy' : 'calm', smile: f > 6 && f < 28, sq: .04 * bump(f, 11, 13, 14, 20) }), fx: (d, f) => dust(d, f - 13, 62, 7) });
+
+/* a brass telegraph key: tap for a dot, hold for a dash */
+const BRASS = ['#9c6a1c', '#e0a93a', '#ffe39a'];
+const telegraph = (d, x, y, k = 0) => { const Y = y - 5 + Math.round(2 * k); part(d, l => rect(l, x - 8, y - 2, 18, 3), WOOD, { tidy: false }); part(d, l => rect(l, x + 5, y - 6, 3, 4), BRASS, { tidy: false }); line(d, x - 4, Y, x + 8, y - 6, BRASS[1], 2); line(d, x - 4, Y, x + 8, y - 6, BRASS[2], 1); part(d, l => rect(l, x - 7, Y - 3, 5, 3), ['#23253a', '#4a4e6e', '#8a90b8'], { tidy: false }); };
+ITEMS.telegraph = (d, x, y) => telegraph(d, x, y);
+const MORSE = [[4, 3], [14, 3], [24, 11], [44, 3], [54, 11], [70, 3]], SEND = [2, 55], keyed = f => Math.max(...MORSE.map(([s, n]) => bump(f, s - 3, s, s + n, s + n + 3)));
+add('types', YOURS, 'Sends it in Morse', { len: 96, keep: 1, item: 'telegraph', at: SEND, high: 10, pose: f => { const k = keyed(f); return { ...reachTo(-3, 43.5 + 3 * k, -6), lean: 1, sq: .03 * k, ly: 1, lx: -1, tail: -6 + 8 * k, eye: f > 80 && f < 92 ? 'happy' : 'calm', smile: f > 78 }; }, bg: (d, f, P) => { telegraph(d, ...SEND, keyed(f)); const [x, y] = hole(P); for (const [s, n] of MORSE) { const g = f - s - n; if (g >= 0 && g < 20) { const r = n > 5 ? 3.6 : 1.7; airy(d, x + 1.6 * Math.sin(g / 4 + s), y - 3 - r - g * 1.1, r * Math.min(1, (g + 2) / 4) * (g > 17 ? .6 : 1)); } } } });
+
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;
