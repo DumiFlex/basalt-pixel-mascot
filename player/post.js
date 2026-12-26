@@ -1,6 +1,7 @@
 /* A new version of whatever the mascots live in. The host finds out about it and says so with store.offer(); a mascot then
    brings a parcel, once, and whoever unpacks it is shown what is new. The panel has it as well, for as long as it is new. */
 import { borrow } from './hands.js';
+import { one } from './rules.js';
 import { DAY } from './util.js';
 
 const INK = { k: '#5a3a1c', c: '#c98f4e', d: '#a8723a', r: '#e2483f' },
@@ -23,7 +24,9 @@ const OFFICE = { id: 'post', thing: () => PICTURE };
 
 const FIRST = 20000, // ms the page is open before anybody brings something
   THERE = 60000, // ms since you last did something here: nobody brings it to an empty room
-  AGAIN = 600000; // ms until the next try, when it got lost on the way
+  AGAIN = 600000, // ms until the next try, when it got lost on the way
+  /* ms from one time somebody points at it to the next. After the last one it just lies there: you have seen it by then */
+  POINTS = [45000, 180000, 600000, 1800000];
 
 /* is version a later than b? Only what is released counts, so 1.4.0-beta.2 is no later than 1.4.0 */
 export function later(a, b) {
@@ -88,6 +91,7 @@ export class Post {
     this.mail = mail;
     this.next = 0;
     this.way = null; // who is on the way with it, and what it was doing then (pet.run)
+    this.points = null; // { of, n, at, by } how often somebody has pointed at it, when the next time is, and who did last
     this.opens = null; // the same for who unpacks it
   }
   get thing() {
@@ -112,6 +116,7 @@ export class Post {
     if (lies) {
       this.next = t + AGAIN;
       this.way = null;
+      this.remind(lies, t);
       return;
     }
     if (this.way) {
@@ -122,11 +127,26 @@ export class Post {
     if (this.opens || t < this.next || t - w.born < FIRST || t - w.touched > THERE || w.calm() || !w.settings.things) return;
     this.bring();
   }
-  /* Somebody who has nothing else to do goes and gets it. Gives who that is */
+  /* It lies there and nobody has opened it. Now and then somebody goes there, makes it hop and says whose it is; only you
+     can open it. Somebody else each time, if there is anybody */
+  remind(lies, t) {
+    const w = this.world;
+    if (this.points?.of !== lies) this.points = { of: lies, n: 0, at: t + POINTS[0], by: lies.pet };
+    const { points: q } = this;
+    if (t < q.at || this.opens || lies.by || w.still || w.calm() || t - w.touched > THERE) return;
+    const l = w.pets.filter(p => w.free(p) && !p.busy && !p.asleep && !p.roof && p.key === lies.surface),
+      /* whoever stands beside it already, or two would stand in one place */
+      p = l.find(x => Math.abs(x.x - lies.x) < x.half * 3) || one(l.filter(x => x !== q.by)) || l[0];
+    if (!p) return;
+    q.by = p;
+    q.at = t + (POINTS[++q.n] ?? Infinity);
+    p.present(lies);
+  }
+  /* Somebody who has nothing else to do goes and gets it, anybody who can hold it. Gives who that is */
   bring() {
     const w = this.world,
       l = w.pets.filter(p => w.free(p) && !p.busy && !p.asleep && !p.roof),
-      p = l.find(q => q.pack.hands) || l[0];
+      p = one(l.filter(q => q.pack.hands)) || one(l);
     if (!p || w.things.mail || !this.mail?.due()) return null;
     this.mail.brought();
     if (w.still) w.things.drop(p, this.thing);

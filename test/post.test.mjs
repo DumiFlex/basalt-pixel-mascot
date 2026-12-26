@@ -181,6 +181,51 @@ test('somebody brings it, but not at once, not to an empty room and not when it 
   assert.equal(p.sent, 1, 'on the way already');
 });
 
+test('anybody with hands may be the one who brings it', () => {
+  const seen = new Set();
+  for (let i = 0; i < 60; i++) {
+    const { w, p, post } = place({ touched: 30000 });
+    const others = ['cobble', 'brick'].map(id => ({ ...p, id, pack: packs.find(q => q.id === id) }));
+    const mole = { ...p, id: 'mole', pack: {} };
+    w.pets.unshift(mole);
+    w.pets.push(...others);
+    w.free = () => true;
+    seen.add(post.bring().id);
+  }
+  assert.deepEqual([...seen].sort(), ['brick', 'cobble', 'gus']);
+});
+
+test('while it lies there somebody points at it now and then, less and less, and nobody opens it for you', () => {
+  const { w, p, mail, said, post } = place({ touched: -1e9 }),
+    brick = { ...p, id: 'brick' };
+  w.pets.push(brick);
+  w.free = () => true;
+  const by = [];
+  for (const q of w.pets) q.present = () => by.push([q.id, Math.round(now / 1000)]);
+  let now = 0;
+  w.things.drop(p, post.thing);
+  const until = s => {
+    for (; now <= s * 1000; now += 1000) post.step(now);
+  };
+  until(300);
+  assert.deepEqual(by, [], 'not while you are away');
+  w.calm = () => true;
+  w.touched = 1e12;
+  until(400);
+  assert.deepEqual(by, [], 'not when it should be quiet');
+  w.calm = () => false;
+  until(20000);
+  assert.deepEqual(by, [
+    ['brick', 401],
+    ['gus', 581],
+    ['brick', 1181],
+    ['gus', 2981],
+  ]);
+  assert.ok(w.things.mail);
+  assert.ok(mail.news);
+  assert.deepEqual(said, []);
+});
+
 test('called away with it, somebody tries again a little later', () => {
   const { w, p, post } = place({ touched: 30000 });
   post.step(30000);

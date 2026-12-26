@@ -1676,6 +1676,19 @@ export class Pet {
     this.go(async () => {
       await this.down();
       await this.bring(t, item);
+      if (t.mail) await this.offer();
+    });
+  }
+  /* it makes you look at the parcel */
+  async offer() {
+    this.say(one(this.pack.post || ['A parcel for you!']));
+    await this.act('waiting');
+  }
+  present(t) {
+    this.go(async () => {
+      if (!(await this.approach(t, this.pack.body.reach ? this.reach : this.half + 6))) return;
+      this.world.things.kick(t, 0, 190);
+      await this.offer();
     });
   }
   /* out by the nearer side, back in with it, and down it goes */

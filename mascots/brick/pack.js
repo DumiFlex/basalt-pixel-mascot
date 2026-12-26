@@ -75,6 +75,7 @@ Object.assign(own, {
     { id: 'click-25', name: 'Click, click', how: 'See him snap his pincers 25 times', when: { count: 'anim:click', of: 25 } }, { id: 'lump-5', name: 'You are what you eat', how: 'Give him 5 lumps of clay', when: { count: 'feed:lump', of: 5 } }, { id: 'bricks-10', name: 'Building permit', how: 'Give him small bricks 10 times', when: { count: 'item:bricks', of: 10 } }, { id: 'cactus-5', name: 'Free hugs', how: 'Give him the cactus 5 times', when: { count: 'item:cactus', of: 5 } },
     { id: 'hats', name: 'A flat place for a hat', how: 'Try on every hat', when: { each: hats.map(c => 'wear:' + c) } }, { id: 'thrown', name: 'Flies like a brick', how: 'Throw him into the wall and into space', when: { secretsOf: ['wall', 'space'] } }, { id: 'museum', name: 'Museum piece', how: 'Find the pyramid, the army, the thinker and the dig', when: { secretsOf: ['pyramid', 'army', 'thinker', 'dig'] } }, { id: 'glazes', name: 'Every glaze', how: 'Try on all of his colours', when: { each: own.OUTFITS && Object.keys(SKINS).map(c => 'colour:' + c) } },
   ],
+  post: ['A parcel for you. Very good corners.'],    // beside a parcel nobody has opened yet (player/post.js)
   sayings: ['It says: this side up.', 'I kept this one. It is flat.', 'Measure twice. Then ask somebody.', 'A list of walls I like. It is long.', 'Good corners. That is all it says.', 'Dear Brick, please get off my foot.'],
   /* the small blocks */
   little: {

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- You hear about new versions. When there is one, a mascot brings a parcel: click it, and it is unpacked and shows you what there is. The panel has a line with **Update** and **What is new** for as long as you haven't updated, and a cross hides it until the next version.
+- You hear about new versions. When there is one, a mascot brings a parcel: click it, and it is unpacked and shows you what there is. Until then somebody reminds you of it now and then, less and less. The panel has a line with **Update** and **What is new** for as long as you haven't updated, and a cross hides it until the next version.
 - Settings, App says which version is running, and **Tell me about new versions** turns the parcel and the line off. The plugin asks for the newest version once a day, through DeepSeek Harness, and sends nothing about you.
 
 ## 1.3.0 — 2026-12-25
