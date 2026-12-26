@@ -195,6 +195,7 @@ export function createMascots({
     set(change) {
       /* one that isn't there yet keeps its place */
       const later = (k, known) => [...(change[k] || s.settings[k]), ...wish[k].filter(id => !known.includes(id))];
+      if ('ears' in change) change = { ...change, ownEars: true };
       wish = cleanSettings({ ...wish, ...change, pets: later('pets', rules.ids), places: later('places', rules.places) }, rules);
       write('settings', wish);
       remote?.write('settings', wish);
