@@ -248,10 +248,12 @@ async function begin() {
   setInterval(() => ask(open), 500);
   desktop.on('freed', () => life?.freed());
   desktop.on('tug', p => life?.tugged(p));
+  let playing = false; // it may have started before anybody was here
   const start = () => {
     store.mount(layer);
     shelf.start();
     life = createLife({ store, desk, own: () => own, say, desktop });
+    life.music(playing);
     store.known = true;
     store.tell();
     let was = '';
@@ -259,7 +261,10 @@ async function begin() {
       const l = [...new Set(store.world.pets.map(p => desk.under(p)?.win).filter(Boolean))];
       if (was !== (was = l.join())) desktop.say('riding', l);
       /* switched off, and the last one has left */
-      if (store.world.empty && !store.world.raf && !open) desktop.say('rest');
+      if (store.world.empty && !store.world.raf && !open) {
+        store.push(); // this page goes, so nothing may still wait to be written down
+        desktop.say('rest');
+      }
     }, 120);
   };
   desktop.on('desk', d => {
@@ -274,7 +279,10 @@ async function begin() {
     if (open) frame();
   });
   desktop.on('idle', s => life?.idle(s));
-  desktop.on('music', on => life?.music(on));
+  desktop.on('music', on => {
+    playing = on;
+    life?.music(on);
+  });
   desktop.on('locked', on => (locked = on));
   desktop.on('own', o => {
     own = o;

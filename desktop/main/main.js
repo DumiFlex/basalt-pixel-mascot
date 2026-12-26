@@ -45,6 +45,7 @@ function start() {
     hwnd = 0,
     ready = false,
     panel = false,
+    solid = false, // the pointer is on something of ours
     out = store.read('settings')?.on !== false, // the first switch in the settings, and the one in the tray
     rest = false, // they were switched off and the last one has left: nothing runs until you open the panel
     timer = 0,
@@ -61,7 +62,12 @@ function start() {
     music = false,
     listener = null,
     tray = null;
-  const send = (kind, value) => ready && !overlay.isDestroyed() && overlay.webContents.send(kind, value);
+  /* what the page is told while it is still being read waits for it: that you opened the panel, or want them back */
+  const waiting = new Map();
+  const send = (kind, value) => {
+    if (ready && overlay && !overlay.isDestroyed()) overlay.webContents.send(kind, value);
+    else if (['panel', 'out'].includes(kind)) waiting.set(kind, value);
+  };
 
   /* ---- the window ---- */
   /* everything is counted from the top left corner of all screens together, at the scale of the main one */
@@ -100,7 +106,7 @@ function start() {
     page.session.setPermissionRequestHandler((_, what, ok) => ok(false));
     page.on('render-process-gone', () => {
       ready = false;
-      setTimeout(() => app.quitting || page.reload(), 1000);
+      setTimeout(() => app.quitting || page.isDestroyed() || page.reload(), 1000);
     });
     if (process.env.PIXEL_MASCOTS_LOG) page.on('console-message', e => console.log('page:', e.message));
     overlay.on('close', e => {
@@ -110,10 +116,22 @@ function start() {
     overlay.on('blur', () => panel && !app.quitting && typing(false));
     overlay.loadFile(path.join(here, '../page/index.html'));
   }
+  /* Nobody is out: the page goes too, and gives back what it took. It is read again when you open the panel or call them */
+  function shut() {
+    ready = solid = false;
+    panel = false;
+    shown = null;
+    sized = '';
+    riding = [];
+    overlay?.destroy();
+    overlay = null;
+    hwnd = 0;
+  }
   /* Over the screens they can be on, or away when there is none. While the panel is open it stays the way it is, whatever
      fills a screen meanwhile (a program for screenshots does, for as long as you choose): the panel would jump with it */
   let sized = '';
   function place(free) {
+    if (!overlay) return;
     const now = JSON.stringify(all()),
       rect = rest || locked ? null : panel && shown && sized === now ? shown : around(free);
     sized = now;
@@ -209,8 +227,7 @@ function start() {
     timer = setTimeout(turn, t - lastMove < 1500 ? FAST : locked ? ALL : SLOW);
   }
   /* The pointer, while clicks pass through and the page hears nothing of it */
-  let point = '',
-    solid = false;
+  let point = '';
   setInterval(() => {
     if (!shown || solid) return;
     const p = win.cursor(),
@@ -287,6 +304,9 @@ function start() {
       ready = true;
       said = '';
       send('music', music);
+      look(true); // where everything is comes first
+      for (const [kind, value] of waiting) send(kind, value);
+      waiting.clear();
     }),
   );
   ipcMain.on(
@@ -300,14 +320,15 @@ function start() {
       menu();
     }),
   );
-  /* The page says when nobody is out anymore. The window goes, and with it every look at windows, pointer and music */
+  /* The page says when nobody is out anymore. The window goes with its page, and with it every look at windows, pointer and music */
   const sleep = on => {
     if (rest === on) return;
     rest = on;
     said = '';
     listen();
-    if (rest) return place([]);
+    if (rest) return shut();
     lastAll = lastScreens = 0;
+    open();
     turn();
   };
   ipcMain.on(
@@ -411,6 +432,7 @@ function start() {
   };
   const settings = tab => {
     sleep(false);
+    if (!ready) return send('panel', tab || true);
     setTimeout(() => send('panel', tab || true), 120);
   };
   function menu() {
@@ -435,7 +457,7 @@ function start() {
     app.quitting = true;
     shakes.stop();
   });
-  app.on('window-all-closed', () => app.quit());
+  app.on('window-all-closed', () => rest || app.quit());
   open();
   listen();
   turn();
