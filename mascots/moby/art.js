@@ -922,20 +922,24 @@ const seal = d => {
 
 /* ---- one frame ---- */
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
-/* ---- music: a beat is 8 frames, 120 a minute ---- */
-const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2;
-/* a small wireless that doesn't mind getting wet */
-const wireless = (d, x, y, f) => { const z = f >= 0 && kick(f) > .4 ? 1 : 0, X = x - 7, Y = y - 9; line(d, X + 11, Y, X + 13, Y - 6, '#8a8c9c', 1); rect(d, X + 13, Y - 7, 1, 1, '#ff5d73'); part(d, l => rect(l, X, Y, 14, 10), ['#c98a1b', '#ffc94d', '#ffe9a0'], { tidy: false }); ell(d, X + 4.5, Y + 5, 3, 3, INK); ell(d, X + 4.5, Y + 5, 1.6 + z * .7, 1.6 + z * .7, '#8a8c9c'); rect(d, X + 9, Y + 2, 4, 2, '#fbf5ea'); rect(d, X + 10 + (f >= 0 ? Math.floor(f / 16) % 2 : 0), Y + 2, 1, 2, '#ff5d73'); for (const i of [0, 2]) rect(d, X + 9 + i, Y + 6, 1, 1, '#8a5a1b'); };
-ITEMS.wireless = (d, x, y) => wireless(d, x, y, -1);
-/* a fountain like the ones in a park: three jets that go up and down with the tune, in colours */
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
+/* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 31) art(d, Math.round(x + dir * k * .32 + 1.8 * Math.sin(k / 4.5)), Math.round(y - k * .7), two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.'], { '#': TONES[c] + (k > 28 ? '55' : k > 25 ? 'aa' : '') }); } };
+/* a small wireless that doesn't mind getting wet. up: how far its aerial is out */
+const wireless = (d, x, y, f, up = 1) => { const z = f >= 0 && kick(f) > .4 ? 1 : 0, X = x - 7, Y = y - 9; if (up > 0) { line(d, X + 11, Y, X + 11 + 2 * up, Y - 7 * up, '#8a8c9c', 1); rect(d, X + 11 + 2 * up, Y - 7 * up - 1, 1, 1, '#ff5d73'); }
+  part(d, l => rect(l, X, Y, 15, 10), ['#c98a1b', '#ffc94d', '#ffe9a0'], { tidy: false }); ell(d, X + 4.5, Y + 5, 3.4, 3.4, '#8a5a1b'); ell(d, X + 4.5, Y + 5, 2.7, 2.7, INK); ell(d, X + 4.5, Y + 5, 1.4 + z * .8, 1.4 + z * .8, '#8a8c9c'); rect(d, X + 9, Y + 2, 5, 3, '#8a5a1b'); rect(d, X + 9, Y + 2, 5, 2, '#fbf5ea'); rect(d, X + 10 + (f >= 0 ? Math.floor(f / 16) % 3 : 0), Y + 2, 1, 2, '#ff5d73'); for (const i of [0, 2, 4]) rect(d, X + 9 + i, Y + 7, 1, 1, '#8a5a1b'); };
+ITEMS.wireless = (d, x, y) => wireless(d, x, y, -1, 0);
+/* a fountain like the ones in a park: three jets that go up and down with the tune, in colours. It is behind him, so whatever he has on his head stays dry */
 const JETS = [['#ff9db0', '#ffd6df'], ['#8fd6ff', '#ffffff'], ['#b8f0a0', '#efffe6']];
-const jet = (d, f, x, y, h, dir, [c, w]) => { if (h < 2) return; for (let i = 0; i <= h; i++) { const t = i / h, u = x + dir * t * t * 7; rect(d, Math.round(u - .5), Math.round(y - i), 2, 1, (i + f) % 5 < 2 ? w : c); } for (let i = 0; i < 6; i++) { const k = ((f + i * 3) % 12) / 12, s = i % 2 ? 1 : -1; raw(d, x + dir * 7 + s * (1 + 5 * k), y - h - 2 * arc(k) + 12 * k * k, i % 3 ? c : w); } ell(d, x + dir * 7, y - h, 2, 1.4, w); };
-const heights = f => [6 + 15 * kick(f + 8, 16), 9 + 17 * kick(f, 16) + 3 * kick(f + 4), 6 + 12 * kick(f + 8, 16) + 5 * kick(f + 4)];
+const jet = (d, f, x, y, h, dir, [c, w]) => { if (h < 2) return; const wide = 5 + h * .22, at = t => [x + dir * wide * t, y - h * (1 - (1 - t) ** 2)]; for (let i = 0; i <= h * 1.3; i++) { const [u, v] = dir ? at(i / (h * 1.3)) : [x, y - i / 1.3]; rect(d, Math.round(u - .5), Math.round(v), 2, 1, (Math.floor(i / 1.3) + 64 - f) % 5 < 2 ? w : c); } const [tx, ty] = dir ? at(1) : [x, y - h]; ell(d, tx, ty, 1.8, 1.2, w);
+  for (let i = 0; i < 6; i++) { const k = ((f + i * 8 / 3) % 16) / 16, s = dir || (i % 2 ? 1 : -1); raw(d, tx + s * (1 + 6 * k), ty - 3 * arc(k) + 13 * k * k, i % 3 ? c : w); } };
+const heights = f => [6 + 13 * kick(f + 8, 16), 9 + 16 * kick(f, 16) + 3 * kick(f + 4), 6 + 13 * kick(f + 8, 16)];
 const fountains = (d, f, P, k) => { const [x, y] = hole(P), h = heights(f); [-1, 1, 0].forEach(s => jet(d, f, x + s * 1.4, y, h[s + 1] * k, s, JETS[s + 1])); };
-add('listen', 'Music', 'His fountain dances to it', { len: 64, keep: 1, item: 'wireless', at: [3, 55], high: 17, pose: f => { const k = kick(f, 16); return { lean: 3, sq: .05 * k, tail: 12 * Math.sin(TAU * f / 32), n1y: -3 - 3 * kick(f + 8, 16), n1x: -1, eye: 'shut', smile: 1 }; }, bg: (d, f) => { pool(d, 40, 26, 1); wireless(d, 3, 55, f); }, fx: (d, f, P) => { fountains(d, f, P, 1); notes(d, f % 48, 0, 34, 2); },
-  intro: { len: 16, pose: f => ({ lean: 3 * go(f, 0, 10), fat: .05 * bump(f, 0, 7, 9, 13), smile: 1, eye: f > 4 ? 'shut' : 'open', tail: 0 }), bg: (d, f) => { pool(d, 40, 26, go(f, 8, 15)); wireless(d, 3, 55, -1); }, fx: (d, f, P) => { if (f > 7) fountains(d, 12, P, go(f, 7, 15)); } } });
-add('listen-near', 'Music', 'Beats time with his tail', { len: 64, keep: 1, pose: f => { const g = f % 16, u = g < 8 ? go(g, 0, 7) : 1 - (g - 8) / 2; return { tail: lerp(38, -24, clamp(u)), sq: .05 * bump(g, 9, 10, 11, 15), dy: -1.6 * arc(clamp((g - 10) / 5)), n1y: -5 * kick(f), eye: 'happy', smile: 1 }; }, fx: (d, f) => dust(d, f % 16 - 10, 60, 6) });
-add('listen-calm', 'Music', 'His tail keeps time', { len: 64, pose: f => ({ tail: 9 * Math.sin(TAU * f / 16), sq: .03 * kick(f, 16), n1y: f % 16 > 7 && f % 16 < 11 ? -2.5 : 0, eye: f > 40 ? 'happy' : 'shut', smile: 1 }) });
+add('listen', 'Music', 'His fountain goes with the tune', { len: 64, keep: 1, item: 'wireless', at: [2, 55], high: 11, pose: f => { const k = kick(f, 16); return { lean: 3, sq: .04 * k, tail: 10 * sway(f), n1y: -3 * tapping(f), eye: 'shut', smile: 1 }; }, bg: (d, f, P) => { tones(d, f, [[0, -4, 44, -1, 0, 1], [16, 3, 44, 1, 1, 0], [32, -2, 44, -1, 1, 2]]); pool(d, 40, 26, 1); wireless(d, 2, 55, f); fountains(d, f, P, 1); },
+  intro: { len: 16, pose: f => ({ lean: 3 * go(f, 0, 10), fat: .05 * bump(f, 0, 7, 9, 13), smile: 1, eye: f > 4 ? 'shut' : 'open', tail: 0 }), bg: (d, f, P) => { pool(d, 40, 26, go(f, 8, 15)); wireless(d, 2, 55, -1, go(f, 0, 6)); if (f > 7) fountains(d, 12, P, go(f, 7, 15)); } } });
+add('nod', 'Music', 'His tail keeps time', { len: 64, pose: f => ({ tail: 11 * sway(f), lean: 1.4 * kick(f, 16), sq: .035 * kick(f), n1y: -2.5 * tapping(f), eye: f > 40 ? 'happy' : 'shut', smile: 1 }), bg: (d, f) => tones(d, f, [[0, 26, 33, -1, 0, 0], [32, 40, 33, 1, 1, 1]]) });
 
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;

@@ -1086,19 +1086,22 @@ const NEXT = 6, posing = (id, f, o) => {
   const P = posed(id, f, o), { phase, k, g } = P._; if (!A[id].stays || o.inHand || !(phase === 'in' && k > .9 || phase === 'loop' && g < NEXT && f < PULL + NEXT)) return P;
   const from = Math.ceil(PULL * .9), p = posed(id, from, o), q = posed(id, PULL + NEXT, o), t = ease((f - from) / (PULL + NEXT - from)); P.a1x = lerp(p.a1x, q.a1x, t); P.a1y = lerp(p.a1y, q.a1y, t); return P;
 };
-/* ---- music: a beat is 8 frames, 120 a minute ---- */
-const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2;
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
+/* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 31) art(d, Math.round(x + dir * k * .32 + 1.8 * Math.sin(k / 4.5)), Math.round(y - k * .7), two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.'], { '#': TONES[c] + (k > 28 ? '55' : k > 25 ? 'aa' : '') }); } };
 /* a party in the house: coloured light, and all you see of him is his shape with headphones on */
 const DISCO = [['#ff4f8b', '#ff9ac0'], ['#3f7bff', '#9cc0ff'], ['#ffb52e', '#ffe08a'], ['#7a4dff', '#c3a6ff']];
+const dancer = (t, x, y, up) => { const K = '#221c30', C = '#f4f1ea'; rect(t, x + 1, y - 1, 5, 1, C); rect(t, x, y, 1, 2, C); rect(t, x + 6, y, 1, 2, C); rect(t, x + 1, y, 5, 7, K); for (const i of [-1, 6]) rect(t, x + i, y + 2, 2, 3, C); rect(t, x + 2, y + 7, 3, 1, K); rect(t, x, y + 8, 7, 1, K); rect(t, x - 1, y + 9, 9, 16, K); if (up) { rect(t, x + 8, y + 3, 1, 7, K); rect(t, x + 7, y + 8, 1, 2, K); } };
 const lightsOn = (d, f, P, k = 1, him = 1) => inOpening(d, P, t => pixels(() => inFrame(Math.round(P.dx * SIZE), Math.round((P.dy + dip(P)) * SIZE), 0, 0, 0, () => {
   const [c, h] = DISCO[Math.floor(f / 8) % 4]; rect(t, OPX, OPY, OPW, OPH, k < 1 ? mix('#17131f', c, k) : c);
-  if (k >= 1) for (const s of [-1, 1]) { const a = (Math.sin(TAU * f / 32) * .5 + s * .35), x = OPX + OPW / 2; poly(t, [[x - .5, OPY], [x + 1.5, OPY], [x + 1 + Math.tan(a) * 18 + 2.4, OPY + 18], [x + Math.tan(a) * 18 - 2.4, OPY + 18]], h); }
-  if (him > 0) { const y = OPY + 7 + Math.round(2 * kick(f)) + Math.round(14 * (1 - him)), x = OPX + 3 + Math.round(1.4 * Math.sin(TAU * f / 32)), K = '#221c30', up = f % 16 > 7 && f % 16 < 13; rect(t, x, y, 6, 6, K); rect(t, x, y - 1, 6, 1, K); rect(t, x - 1, y, 1, 4, K); rect(t, x + 6, y, 1, 4, K); for (const i of [-1, 6]) rect(t, x + i, y + 1, 1, 3, '#f4f1ea'); rect(t, x + 1, y + 6, 4, 1, K); rect(t, x - 1, y + 7, 8, 12, K); if (up) rect(t, x + 7, y + 2, 1, 7, K); }
+  if (k >= 1) for (const s of [-1, 1]) { const a = sway(f) * .5 + s * .35, x = OPX + OPW / 2; poly(t, [[x - .5, OPY], [x + 1.5, OPY], [x + 1 + Math.tan(a) * 18 + 2.4, OPY + 18], [x + Math.tan(a) * 18 - 2.4, OPY + 18]], h); }
+  if (him > 0) dancer(t, OPX + 2 + Math.round(1.4 * sway(f)), OPY + 6 + Math.round(1.6 * kick(f)) + Math.round(13 * (1 - him)), him >= 1 && f % 16 > 7 && f % 16 < 13);
 })));
-add('listen', 'Music', 'Has a party in the house', { len: 64, keep: 1, pose: f => { const k = kick(f, 16), n = kick(f + 8, 16); return { steady: 1, in: 18, sq: .09 * k + .03 * n, fat: .05 * k, dy: -2.4 * arc(clamp((f % 16 - 9) / 6)), lean: 1.6 * Math.sin(TAU * f / 32), eye: 'shut' }; }, fx: (d, f, P) => { lightsOn(d, f, P); dust(d, f % 16 - 15, CX, 14); notes(d, f % 48, 4, 14, 3); },
+add('listen', 'Music', 'Has a party in the house', { len: 64, keep: 1, pose: f => { const k = kick(f, 16), n = kick(f + 8, 16); return { steady: 1, in: 18, sq: .07 * k + .03 * n, fat: .04 * k, dy: -2.4 * arc(clamp((f % 16 - 9) / 6)), lean: 1.6 * sway(f), eye: 'shut' }; }, bg: (d, f) => tones(d, f, [[0, 30, 24, -1, 0, 1], [16, 46, 22, 1, 1, 0], [32, 34, 22, -1, 1, 2]]), fx: (d, f, P) => { lightsOn(d, f, P); dust(d, f % 16 - 15, CX, 14); },
   intro: { len: 30, pose: f => ({ steady: 1, in: 18 * go(f, 2, 12), eye: f < 3 ? 'open' : 'happy' }), fx: (d, f, P) => { if (f > 12) lightsOn(d, 0, P, go(f, 13, 18), go(f, 18, 29)); } } });
-add('listen-near', 'Music', 'Finds it too loud', { len: 128, keep: 1, pose: f => { const k = kick(f, 16), b = 1 - bump(f, 40, 46, 84, 90); return { sq: .08 * k, dy: -2.6 * arc(clamp((f % 16) / 7)), blind: b > .98 ? 1 : b, lean: 1.2 * k * (Math.floor(f / 16) % 2 ? 1 : -1), eye: 'mad', lx: -1, face: .5, in: 0 }; }, fx: (d, f) => dust(d, f % 16 - 7, CX, 15) });
-add('listen-calm', 'Music', 'Drums his fingers on the sill', { len: 64, pose: f => ({ a1y: f % 8 < 3 ? 0 : -1.6, a2y: f % 16 > 7 && f % 16 < 11 ? 0 : -1.6, side: Math.round(1.2 * Math.sin(TAU * f / 32)), in: 1.2 * kick(f), steady: 1, eye: f > 36 ? 'happy' : 'shut' }) });
+add('nod', 'Music', 'Drums his fingers on the sill', { len: 64, pose: f => ({ a1y: f % 8 < 3 ? 0 : -1.6, a2y: f % 16 > 7 && f % 16 < 11 ? 0 : -1.6, side: Math.round(1.3 * sway(f)), lean: 1.4 * sway(f), in: 1.2 * kick(f), steady: 1, eye: f > 36 ? 'happy' : 'shut' }), bg: (d, f) => tones(d, f, [[0, 32, 24, -1, 0, 0], [32, 46, 22, 1, 1, 1]]) });
 
 function poseAt(id, f, o = {}) {
   const P = posing(id, f, o), T = total(id, o.cycles || 1, o.inHand), near = new Map([[0, P]]), at = n => { if (!near.has(n)) near.set(n, f + n < 0 || f + n >= T ? null : posing(id, f + n, o)); return near.get(n); };

@@ -867,18 +867,20 @@ const seal = d => {
 
 /* ---- one frame ---- */
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
-/* ---- music: a beat is 8 frames, 120 a minute ---- */
-const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2;
-const CANS = ['#1f7f86', '#38b6b8', '#9be8e0'];
-/* headphones over his head: the band, and the near cup on his ear. (x, y) is the top of the band */
-const cans = (d, x, y, both) => { part(d, l => curve(l, [[x - 6, y + 6], [x - 5.6, y - 2], [x + 5.6, y - 2], [x + 6, y + 6]], 2, 2), ['#4a4c5c', '#7a7c8e', '#c3c6d4'], { tidy: false }); if (both) part(d, l => ell(l, x - 6, y + 7, 2.4, 3.6), CANS, { tidy: false }); part(d, l => ell(l, x + 6, y + 7, 3.2, 4), CANS, { tidy: false }); rect(d, x + 5, y + 5, 2, 4, CANS[2]); };
-const WEARS = [27.5, 19.5];
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
+/* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 31) art(d, Math.round(x + dir * k * .32 + 1.8 * Math.sin(k / 4.5)), Math.round(y - k * .7), two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.'], { '#': TONES[c] + (k > 28 ? '55' : k > 25 ? 'aa' : '') }); } };
+const CANS = ['#1f7f86', '#38b6b8', '#9be8e0'], BAND = ['#4a4c5c', '#7a7c8e', '#c3c6d4'];
+/* headphones. (x, y) is the top of the band when you see them from the front, open 1. On his head, open 0, you see them from the side: the near cup on his cheek, and the band goes up over his head and down behind it */
+const cans = (d, x, y, open = 1) => { const near = x + 6, w = 6 * open; if (open > .25) { part(d, l => curve(l, [[near - 2 * w, y + 6], [near - 2 * w + .4, y - 2], [near - .4, y - 2], [near, y + 6]], 2, 2), BAND, { tidy: false }); part(d, l => ell(l, near - 2 * w, y + 7, 2.4, 3.6), CANS, { tidy: false }); } else part(d, l => rect(l, near - 1, y - 1, 2, 7), BAND, { tidy: false }); part(d, l => ell(l, near, y + 7, 3.2, 4), CANS, { tidy: false }); rect(d, near - 1, y + 5, 2, 4, CANS[2]); };
+const WEARS = [27, 19.5];
 /* Bruno hardly moves. The bird does it for him */
-const hears = f => { const n = Math.floor(f / 8), g = f % 8, k = kick(f); return { hy: Math.round(1.4 * kick(f, 16)), eye: 'shut', up: 0 + 5 * arc(clamp(g / 6)), ba: 13 * (n % 2 ? 1 : -1) * (1 - .4 * k), bf: n % 8 > 3 ? -1 : 1, flap: n > 5 ? .5 + .5 * Math.sin(f * TAU / 4) : 0, bo: n > 5 && g < 5 ? 1 : 0, beye: 'happy' }; };
-add('listen', 'Music', 'Listens, and the bird goes wild', { len: 64, keep: 1, pose: hears, onHead: d => cans(d, ...WEARS), fx: (d, f) => notes(d, f, 0, 16, 2),
-  intro: { len: 52, pose: (f, o) => { const P = { ...REST, o }, [x, y] = perch(P, o), way = oneGo(f / 51, [[0, x, y], [.12, x + 10, y - 12], [.26, 47, 26], [.38, 47, 26], [.56, 40, -2], [.74, WEARS[0], -2], [.86, WEARS[0], 11], [.94, x, y], [1, x, y]]); return { free: 1, bx: way[0], by2: way[1], bz: f > 9 && f < 21 ? 'under' : 0, flap: f < 1 || f > 48 ? 0 : beat(f), bf: f > 1 && f < 14 ? -1 : 1, eye: f > 44 ? 'shut' : 'calm', hy: Math.round(bump(f, 42, 44, 45, 48)) }; }, mid: (d, f, P) => { if (f > 15 && f < 21) cans(d, P.bx, P.by2 + 3, 1); }, onHead: (d, X, f, P) => { if (f > 43) cans(d, ...WEARS); }, fx: (d, f, P) => { if (f > 20 && f < 44) cans(d, P.bx, P.by2 + 3, 1); } } });
-add('listen-near', 'Music', 'Sleeps through it, the bird does not', { len: 64, keep: 1, pose: f => { const g = f % 16; return { ...A.sleep.pose(f * 1.5), up: 8 * arc(clamp(g / 8)), flap: g < 9 ? beat(f) : 0, beye: g < 8 ? 'wide' : 'mad', ba: g < 8 ? -10 : 0, bo: g > 8 && g < 13 ? 1 : 0, dy: -.9 * arc(clamp(g / 5)) }; }, fx: (d, f, P) => { const [x, y] = spot(P, 14, 18); zz(d, f * .75 % 48, x - 4, y - 2); } });
-add('listen-calm', 'Music', 'His ear keeps time', { len: 64, pose: f => ({ ear: f % 16 > 7 && f % 16 < 11 ? 1 : 0, hy: Math.round(kick(f, 16)), eye: 'shut', up: f % 16 < 7 ? 2.4 * arc((f % 16) / 7) : 0, ba: 7 * Math.sin(TAU * f / 32), beye: 'happy' }) });
+const hears = f => { const n = Math.floor(f / 8), g = f % 8, k = kick(f); return { hy: Math.round(1.4 * kick(f, 16)), lean: .8 * sway(f), eye: 'shut', up: 5 * arc(clamp(g / 6)), ba: 13 * (n % 2 ? 1 : -1) * (1 - .4 * k), bf: n % 8 > 3 ? -1 : 1, flap: n > 5 ? .5 + .5 * Math.sin(f * TAU / 4) : 0, bo: n > 5 && g < 5 ? 1 : 0, beye: 'happy' }; };
+add('listen', 'Music', 'Listens, and the bird goes wild', { len: 64, keep: 1, pose: hears, onHead: d => cans(d, ...WEARS, 0), bg: (d, f) => tones(d, f, [[0, 14, 28, -1, 0, 3], [16, 48, 26, 1, 1, 0], [32, 16, 28, -1, 1, 1]]),
+  intro: { len: 52, pose: (f, o) => { const P = { ...REST, o }, [x, y] = perch(P, o), way = oneGo(f / 51, [[0, x, y], [.12, x + 10, y - 12], [.26, 47, 26], [.38, 47, 26], [.56, 40, -2], [.74, WEARS[0], -4], [.86, WEARS[0], 11], [.94, x, y], [1, x, y]]); return { free: 1, bx: way[0], by2: way[1], bz: f > 9 && f < 21 ? 'under' : 0, flap: f < 1 || f > 48 ? 0 : beat(f), bf: f > 1 && f < 14 ? -1 : 1, eye: f > 44 ? 'shut' : 'calm', hy: Math.round(bump(f, 42, 44, 45, 48)) }; }, mid: (d, f, P) => { if (f > 15 && f < 21) cans(d, P.bx, P.by2 + 3, 1); }, onHead: (d, X, f, P) => { if (f > 43) cans(d, ...WEARS, 0); }, fx: (d, f, P) => { if (f > 20 && f < 44) cans(d, P.bx, P.by2 + 3, 1 - go(f, 35, 42)); } } });
+add('nod', 'Music', 'His ear keeps time', { len: 64, pose: f => ({ ear: f % 16 > 7 && f % 16 < 11 ? 1 : 0, hy: Math.round(1.2 * kick(f)), lean: 1.2 * sway(f), eye: 'shut', up: f % 16 < 7 ? 2.4 * arc((f % 16) / 7) : 0, ba: 8 * sway(f), beye: 'happy' }), bg: (d, f) => tones(d, f, [[0, 15, 28, -1, 0, 0], [32, 46, 26, 1, 1, 1]]) });
 
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;

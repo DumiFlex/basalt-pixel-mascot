@@ -729,14 +729,15 @@ function blend(q, p, k, up) {
   if (k < .5) { out.mouth = q.mouth; out.tail = q.tail; if (p.walk === undefined) out.walk = q.walk; }
   return { ...out, fill };
 }
-/* ---- music: a beat is 6 frames here, 120 a minute ---- */
-const kick = (f, n = 6) => (1 - ((f % n) + n) % n / n) ** 2;
+/* ---- music: a beat is 6 frames here, 120 a minute, like everybody's. swing goes left and right once in four beats ---- */
+const swing = f => Math.sin(TAU * f / 24), tapped = f => (f % 12 > 5 && f % 12 < 9 ? 2 : 0);
 /* every beat sends a ring of colour from his headphones down to the tip of his tail */
 const LOUD = [null, '#22d3ee', '#a78bfa', '#f472b6'], rings = f => (x, y) => LOUD[((Math.floor((f * 3 - Math.hypot(x - 30, y - 30)) / 18) % 4) + 4) % 4] || GREEN;
-const floats = (d, f) => { for (const q of [0, 24]) { const k = (f + q) % 48; if (k > 2 && k < 40) art(d, 9 + Math.round(k / 6 + wave(k, 3)), 26 - Math.round(k / 2.4), upright(q ? ['.##', '.#.', '.#.', '##.', '##.'] : ['.###', '.#.#', '.#.#', '####', '#.#.']), { '#': kind(q / 24 + 1) }); } };
-A.listen = { group: 'Music', name: 'Wears the music', len: 48, stash: 1, pose: f => ({ phones: true, eye: 'shut', mouth: f > 35 ? 'grin' : 'smile', hy: f % 6 < 3 ? 1 : 0, hx: f % 24 < 12 ? 0 : 1, tap: f % 12 < 6 ? 2 : 0, curl: .5 * wave(f, 4), fill: rings(f) }), after: (d, f, P, o) => { if ((o.t ?? 1) >= 1) floats(d, f); } };
-A['listen-near'] = { group: 'Music', name: 'Feels it with his feet', len: 48, pose: f => ({ front: true, eye: f > 35 ? 'happy' : 'wide', lx: 0, ly: 0, mouth: 'grin', armL: 1 + .8 * wave(f, 4), hx: Math.round(2 * wave(f, 2)), br: f % 6 < 3 ? 1 : 0, dy: -Math.round(3 * arc((f % 12) / 12)), fill: (x, y) => LOUD[(Math.floor(f / 6) + Math.floor(y / 8)) % 4] || GREEN }) };
-A['listen-calm'] = { group: 'Music', name: 'Bobs along', len: 48, pose: f => ({ eye: f > 30 ? 'happy' : 'shut', hy: f % 6 < 3 ? 1 : 0, tap: f % 12 < 6 ? 2 : 0, curl: .35 * wave(f, 4) }) };
+/* Notes float up from behind him, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 23) art(d, Math.round(x + dir * k * .4 + 1.6 * Math.sin(k / 3.4)), Math.round(y - k * .85), upright(two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.']), { '#': TONES[c] + (k > 20 ? '55' : k > 18 ? 'aa' : '') }); } };
+A.listen = { group: 'Music', name: 'Wears the music', len: 48, stash: 1, pose: f => ({ phones: true, eye: 'shut', mouth: f > 35 ? 'grin' : 'smile', hy: f % 6 < 3 ? 1 : 0, hx: Math.round(swing(f)), tap: tapped(f), curl: .5 * swing(f), fill: rings(f) }), under: (d, f, P, o) => { if ((o.t ?? 1) >= 1) tones(d, f, [[0, 25, 27, -1.2, 0, 0], [12, 38, 30, .5, 1, 1], [24, 25, 27, -1.2, 1, 2]]); } };
+A.nod = { group: 'Music', name: 'Bobs along', len: 48, pose: f => ({ eye: f > 30 ? 'happy' : 'shut', hy: f % 6 < 3 ? 1 : 0, hx: Math.round(swing(f)), tap: tapped(f), curl: .35 * swing(f) }), under: (d, f) => tones(d, f, [[0, 25, 27, -1.2, 0, 0], [24, 38, 30, .5, 1, 1]]) };
 
 /* o.from: the pose to come from, o.src: what he was doing, o.mix: how far along he is, o.turn: 1 while he turns round */
 function draw(id, frame, o = {}) { const own = GREEN, was = UP, back = BACK, room = ROOM, suit = SUIT; if (o.suit === 'postie') o = { ...o, suit: '', hat: 'postcap', neck: 'satchel' }; SUIT = o.suit && !o.tint && !SPIDER.has(id) && SUITS[o.suit] || null; if (SUIT?.hat && !o.hat) o = { ...o, hat: SUIT.hat }; UP = !!o.up; BACK = !!o.flip; ROOM = o.up ? null : o.room; if (o.tint) GREEN = o.tint; try { return paintRollo(id, frame, o); } finally { SUIT = suit; GREEN = own; UP = was; BACK = back; ROOM = room; } }

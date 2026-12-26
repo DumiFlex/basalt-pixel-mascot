@@ -1151,20 +1151,24 @@ const JOIN = { call: ['crew', 'conduct'], crew: ['crew', 'thanks'], carry: ['giv
 const GAZE = (P, { k, x, y }) => { P.tx = lerp(P.tx, 3 * x, k); P.lx = 1.8 * x * k; P.ly = 1.3 * y * k; P.tilt += (x < 0 ? 1.2 : 1.6) * x * k; P.hx += (x < 0 ? .3 : 1) * x * k; P.hy += (y < 0 ? 1.4 * y : -.6 * y) * k - .5 * Math.abs(x) * k; P.tipx += (y < 0 ? -1.6 * x : 1.2 * x) * k; };
 /* ---- one frame ----
    Returns the pose (numbers and words) at frame f of an animation. */
-/* ---- music: a beat is 8 frames, 120 a minute ---- */
-const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2;
-/* a gramophone, of course: a box with a crank, a record that turns, and a big brass horn */
-const gramophone = (d, x, y, f) => { const k = f >= 0 ? kick(f, 16) : 0, z = Math.round(k * 1.4);
-  part(d, t => rect(t, x - 7, y - 6, 15, 7, WOOD[1])); rect(d, x - 6, y - 5, 13, 1, WOOD[2]); rect(d, x - 1, y - 3, 3, 2, '#ffc94d');
-  part(d, t => rect(t, x - 7, y - 8, 11, 2, '#2b2836')); if (f >= 0) rect(d, x - 6 + Math.floor(f / 3) % 8, y - 8, 2, 1, '#8f8bb8'); else rect(d, x - 4, y - 8, 2, 1, '#8f8bb8');
-  part(d, t => { line(t, [[x + 5, y - 8], [x + 6, y - 12], [x + 4, y - 15]], '#c98a1b'); line(t, [[x + 6, y - 8], [x + 7, y - 12], [x + 5, y - 15]], '#ffc94d'); });
-  part(d, t => { poly(t, [[x + 5, y - 13], [x + 7, y - 16], [x - 2 - z, y - 27 - z], [x - 12 - z, y - 17 + z]], '#ffc94d'); ell(t, x - 6.5 - z, y - 21, 4 + z * .6, 6.6 + z, '#ffe9a0'); ell(t, x - 6.5 - z, y - 21, 2.6 + z * .6, 5 + z, '#a8661a'); });
-};
-ITEMS.gramophone = (d, x, y) => gramophone(d, x, y, -1);
-const tunes = (d, f, x, y) => { for (const q of [0, 16, 32]) { const k = (f + q) % 48; if (k < 38) art(d, x + k * .3 + 2 * Math.sin(k / 5), y - k * .5, q === 16 ? ['.##', '.#.', '.#.', '##.', '##.'] : ['.####', '.#..#', '.#..#', '##.##', '##.##'], { '#': ['#ffd166', '#ffa53d', '#ff9db0'][q / 16] }); } };
-add('listen', 'Music', 'Conducts his gramophone', { len: 64, keep: 1, item: 'gramophone', at: [60, 47], pose: f => { const s = Math.sin(TAU * f / 32), c = Math.sin(TAU * f / 16); return { sit: 1, by: 2, ax: 40 + 4 * s, ay: 30 - 5 * Math.abs(c), hx: Math.round(1.4 * s), hy: -Math.round(2.4 * kick(f, 16)), tilt: 1.2 * s, br: kick(f, 16) > .5 ? 1 : 0, eye: 'shut', mouth: f > 47 ? 'o' : 'smile', glow: .8 + 1.1 * kick(f, 16), gem: .8 + 1.2 * kick(f + 8, 16) }; }, bg: (d, f) => gramophone(d, 60, 47, f), fx: (d, f) => tunes(d, f, 50, 18) });
-add('listen-near', 'Music', 'Pulls his hat over his ears', { len: 64, keep: 1, pose: f => { const k = kick(f), m = f > 40 && f < 56; return { hy: 7 - Math.round(2.6 * k), by: 1, dx: k > .5 ? (f % 2 ? 1 : 0) : 0, tilt: k * (Math.floor(f / 8) % 2 ? 1 : -1), ax: 41, ay: 29 - 2 * k, eye: 'shut', mouth: m ? 'wavy' : 'sad', glow: .4 + .7 * k, ...staff(0, m && f % 8 < 3 ? -3 : 0) }; } });
-add('listen-calm', 'Music', 'Taps with his staff', { len: 64, pose: f => { const up = f % 16 > 8 ? arc((f % 16 - 8) / 8) : 0; return { ...staff(0, -Math.round(4 * up)), gem: .8 + 1.4 * kick(f, 16), glow: .9 + .4 * kick(f, 16), hy: f % 8 < 3 ? 1 : 0, br: f % 16 < 4 ? 1 : 0, eye: f > 40 ? 'happy' : 'shut' }; } });
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
+/* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 31) art(d, Math.round(x + dir * k * .32 + 1.8 * Math.sin(k / 4.5)), Math.round(y - k * .7), two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.'], { '#': TONES[c] + (k > 28 ? '55' : k > 25 ? 'aa' : '') }); } };
+/* a gramophone, of course. In his hat it is a box with the horn folded flat on the lid; the horn swings up over its hinge (up 0 to 1) and opens like an umbrella (wide 0 to 1), away from his hat */
+const gramophone = (d, x, y, f, up = 1, wide = 1) => { const k = f >= 0 ? kick(f, 16) : 0, z = k * 1.2 * wide;
+  const horn = () => { const X = x + 6, Y = y - 9 + up, a = (-180 + 110 * up) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), at = (u, v) => [X + u * c - v * s, Y + u * s + v * c], half = 1 + (6 + z) * wide, r = 14;
+    part(d, t => poly(t, [at(0, -.8), at(8, -1.4), at(r, -half), at(r, half), at(8, 1.4), at(0, .8)], '#ffc94d')); for (let i = 0; i <= 20; i++) { const [p, q] = at(r - 1 + .6 * Math.cos(i), -half + 1 + (half * 2 - 2) * i / 20); put(d, p, q, '#fff0b8'); } if (wide > .5) part(d, t => { for (let i = -20; i <= 20; i++) { const v = i / 20; line(t, [at(r - .4, v * (half - .6)), at(r + 1.6 * Math.sqrt(1 - v * v), v * (half - .6))], '#a8661a'); } }); };
+  if (up >= .6) horn();
+  part(d, t => rect(t, x - 7, y - 6, 15, 7, WOOD[1])); rect(d, x - 6, y - 5, 13, 1, WOOD[2]); rect(d, x - 5, y - 3, 11, 1, WOOD[0]); rect(d, x - 1, y - 3, 3, 2, '#ffc94d');
+  part(d, t => rect(t, x - 7, y - 8, 11, 2, '#2b2836')); rect(d, x - (f >= 0 ? 6 - Math.floor(f / 4) % 8 : 4), y - 8, 2, 1, '#8f8bb8');
+  if (up < .6) horn(); };
+ITEMS.gramophone = (d, x, y) => gramophone(d, x, y, -1, 0, 0);
+const HORN = [55, 47];
+const standing = P => { const { age, left } = P._, k = Math.min(age, left); return [ease(ramp(k, 0, 6)), ease(ramp(k, 5, 11))]; };
+add('listen', 'Music', 'Conducts his gramophone', { len: 64, keep: 1, item: 'gramophone', at: HORN, pose: f => { const s = sway(f), c = Math.sin(TAU * f / 16); return { sit: 1, by: 2, ax: 41 + 2.4 * s, ay: 37 - 4 * Math.abs(c), hx: Math.round(1.4 * s), hy: -Math.round(2.2 * kick(f, 16)), tilt: 1.4 * s, br: kick(f, 16) > .5 ? 1 : 0, eye: 'shut', mouth: f > 47 ? 'o' : 'smile', glow: .8 + 1.1 * kick(f, 16), gem: .8 + 1.2 * kick(f + 8, 16) }; }, bg: (d, f, P) => { const [u, w] = standing(P); if (w >= 1) tones(d, f, [[0, 62, 20, -.4, 0, 0], [16, 60, 21, .3, 1, 2], [32, 62, 20, -.6, 1, 1]]); gramophone(d, ...HORN, w < 1 ? -1 : f, u, w); } });
+add('nod', 'Music', 'Taps with his staff', { len: 64, pose: f => { const up = f % 16 > 8 ? arc((f % 16 - 8) / 8) : 0; return { ...staff(0, -Math.round(4 * up)), gem: .8 + 1.4 * kick(f, 16), glow: .9 + .4 * kick(f, 16), hx: Math.round(1.3 * sway(f)), tilt: 1.4 * sway(f), hy: f % 8 < 3 ? 1 : 0, br: f % 16 < 4 ? 1 : 0, eye: f > 40 ? 'happy' : 'shut' }; }, bg: (d, f) => tones(d, f, [[0, 19, 16, -1.3, 0, 0], [32, 34, 14, 1, 1, 1]]) });
 
 function poseAt(id, f, o = {}) {
   const a = A[id], L = a.len, n = o.cycles || 1, P = { ...REST, eye: undefined, mouth: 'smile', hold: 1 }; let phase = 'loop', g = f, it = null, k = 1;
