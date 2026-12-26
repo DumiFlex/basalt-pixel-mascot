@@ -313,8 +313,15 @@ const crown = P => spot(P, () => B(P, CX, TOPY)), tip = P => spot(P, () => B(P, 
 const joint = (P, i) => B(P, ...SHOULDER[i]);
 /* the hand follows his body, then goes where the pose sends it */
 const hand9 = (P, i) => { const [x, y] = B(P, ...HANDS[i]); return [x + P[i ? 'a2x' : 'a1x'], y + P[i ? 'a2y' : 'a1y']]; };
-/* a hand in front of the block goes round his eyes, never over them: past them low, or over the top of his head */
-const hand0 = (P, i) => { let [x, y] = hand9(P, i); if (CLAY && P.o && !P.free && inFront(P, i)) for (const [u, v] of EYES(P)) { const k = ease(clamp((11 - Math.abs(x - u + .5)) / 5)); if (k && Math.abs(y - v) < 16) y = lerp(y, y < v - 6 ? Math.min(y, v - 13) : Math.max(y, v + 14), k); } return [x, y]; };
+/* from 0 at a to 1 at b, without a corner */
+const between = (v, a, b) => ease(clamp((v - a) / (b - a)));
+/* a hand in front of the block goes round his eyes on its own side, never over them and without a leap */
+const hand1 = (P, i) => {
+  let [x, y] = hand9(P, i); if (!CLAY || P.free || !P.o || P[i ? 'z2' : 'z1'] === 0) return [x, y];
+  const s = i ? 1 : -1; for (const [u, v] of EYES(P)) { const n = 1 - between(Math.abs(x - u + .5), 5, 11), q = y - v; if (!n || q <= -13 || q >= 13) continue; const k = between(q, -13, 13); x = lerp(x, u + s * Math.max(s * (x - u), 36 * k * (1 - k)), n); y = lerp(y, v + lerp(-13, 13, k), n); }
+  return [x, y];
+};
+const hand0 = (P, i) => { const h = hand1(P, i), k = P.steady?.[i]; return k ? [h[0] + k[0], h[1] + k[1]] : h; };
 const under = (d, y, above = false) => { for (let q = 0; q < H; q++) { const v = UY(q - OY); if (above ? v < y : v > y) d.fill(null, q * W, (q + 1) * W); } };   // nothing shows below the floor (or above a line)
 const palm = (P, i) => spot(P, () => { const [x, y] = hand0(P, i), a = CLAY ? aim(P, i) : 0; return CLAY ? [x + Math.sin(a) * 4, y - Math.cos(a) * 4] : [x, y]; });
 const only = (d, s, fn) => { const m = layer(); fn(m); m.forEach((c, i) => { if (c && s[i] && s[i] !== INK) d[i] = c; }); };
@@ -324,9 +331,10 @@ const settle = r => { let m = -99; for (const [x, y] of CORNERS) m = Math.max(m,
 const mixAll = (r, to, k) => (k > .02 ? r.map((c, i) => mix(c, to[i], k)) : r), GLOOM = ['#3b4157', '#5b637f', '#858fb0'];
 /* pictures worked out pixel by pixel: fn gives the letter for every spot */
 const elbow = (P, i) => {
-  const s = joint(P, i).slice(), h = hand0(P, i), out = i ? 1 : -1, dx = h[0] - s[0], dy = h[1] - s[1], r = Math.hypot(dx, dy) || 1, a = [s[0] + dx * .15 + out * 5, s[1] + dy * .2 + (dy < -2 ? 2 : -1)], b = [h[0] - dx * .25 + out * Math.max(0, 4 - r * .1) * (Math.abs(dx) < 9 ? .4 : 0), h[1] - dy * .3];
-  /* in front of the block his arm goes round his eyes: over the top of his head, or low past them */
-  const k = CLAY ? clamp(-out * dx / 9) : 0; if (k) { const up = clamp((26 - h[1]) / 4), low = 47; if (inFront(P, i)) s[1] = lerp(s[1], 44, clamp(k * 3) * (1 - up)); const [p, q] = [lerp(s[1] + 10, s[1] - 22, up), lerp(Math.max(low, h[1]), h[1] - 14, up)]; a[0] = lerp(a[0], s[0] + out * lerp(2, 12, up), k); a[1] = lerp(a[1], p, k); b[0] = lerp(b[0], h[0] + out * lerp(8, 3, up), k); b[1] = lerp(b[1], q, k); }
+  const s = joint(P, i).slice(), h = hand0(P, i), out = i ? 1 : -1, dx = h[0] - s[0], dy = h[1] - s[1], r = Math.hypot(dx, dy) || 1, a = [s[0] + dx * .15 + out * 5, s[1] + dy * .2 + lerp(-1, 2, between(-dy, -2, 6))], b = [h[0] - dx * .25 + out * Math.max(0, 4 - r * .1) * .4 * (1 - between(Math.abs(dx), 5, 13)), h[1] - dy * .3];
+  /* in front of the block his arm goes round his eyes: over the top of his head, or low past them (P.low: always low) */
+  const up = between(32 - h[1], 0, 12) * (1 - (P.low || 0)), n = CLAY ? between(comeIn(P, i), -3, 7) * (1 - up) : 0, k = CLAY ? between(-out * dx, 0, 10) : 0; if (n) { s[1] = lerp(s[1], 44, n); s[0] += out * 1.4 * n; a[1] = lerp(a[1], Math.max(a[1], 45), n); }
+  if (k) { const low = 47; const [p, q] = [lerp(s[1] + 10, s[1] - 22, up), lerp(Math.max(low, h[1]), h[1] - 14, up)]; a[0] = lerp(a[0], s[0] + out * lerp(2, 12, up), k); a[1] = lerp(a[1], p, k); b[0] = lerp(b[0], h[0] + out * lerp(8, 3, up), k); b[1] = lerp(b[1], q, k); }
   return [s, a, b, h];
 };
 const aim = (P, i) => { const c = elbow(P, i), dx = c[3][0] - c[2][0], dy = c[3][1] - c[2][1]; return P[i ? 'w2' : 'w1'] ?? Math.atan2(dx, -dy); };
@@ -335,9 +343,10 @@ const arm = (d, P, i, ramp) => {
 };
 /* how far his body goes to one side at this height */
 const edge = (P, y) => { if (CLAY) return 20 * shape(P)[0]; const [g, h] = shape(P); let m = 0; for (const [a, b, c, e] of P.puffs || PUFFS) { const v = (y - B(P, a, b)[1]) / (e * h); if (Math.abs(v) < 1) m = Math.max(m, Math.abs(a - CX) * g + c * g * Math.sqrt(1 - v * v)); } return m; };
-/* reaching out to a side, his arm comes from behind him: only what is past his body is seen */
-const beside = (P, i) => { const [x, y] = hand0(P, i), m = B(P, CX, y)[0]; return (i ? x - m : m - x) > edge(P, y) + 1; };
-const inFront = (P, i) => { const [x, y] = hand9(P, i), w = CLAY ? 17 : 21; if (CLAY && !P.free && (y < TOPY + 2 || Math.abs(x - B(P, CX, y)[0]) > 18.5 * shape(P)[0])) return 0; return P[i ? 'z2' : 'z1'] ?? (Math.abs(x - CX - (P.lean ? -(LOW - y) * Math.tan(P.lean * DEG) : 0)) < w && y > TOPY && y < LOW + 8); };
+/* How far a hand has come in over him. Past his edge his arm is behind him. Coming in, the hand passes in front of the edge first and the
+   arm follows it bit by bit, so an arm never leaps from behind him to in front of him */
+const comeIn = (P, i) => { const z = P[i ? 'z2' : 'z1'], [x, y] = hand0(P, i), m = edge(P, y) - Math.abs(x - B(P, CX, y)[0]); return z === 0 ? -9 : Math.min(m, z ? 99 : LOW + 8 - y, CLAY && !P.free ? y - TOPY - 2 : 99); };
+const inFront = (P, i) => P[i ? 'z2' : 'z1'] ?? comeIn(P, i) > -3;
 /* in whole pixels, how far his top is from where it is when he stands still */
 const step = n => Math.round(n * SC) / SC, topRise = P => step(P.by + (LOW - TOPY) * (1 - shape(P)[1]));
 /* repaints his body: fn(x, y, tone) gets a spot on him in the drawing's own numbers and answers a colour, or nothing.
@@ -379,7 +388,7 @@ function dress(d, P, o = {}) {
     /* legs */
     const lift = P.tuck * 5; [...HIPS.keys()].forEach(i => { const [x, w] = HIPS[i], fx = P[`f${i + 1}x`], fy = P[`f${i + 1}y`] - lift, [hx] = B(P, x + w / 2, LOW), y1 = FLOOR + 1 + fy, y0 = Math.min(LOW + P.by - 4, y1 - 3), a = hx - w / 2, b = x + fx * 1;
       part(d, l => { if (Math.abs(b - a) < 1.2 && !turned()) rect(l, Math.round(b), Math.round(y0), w, Math.round(y1) - Math.round(y0)); else poly(l, [[a - .5, y0], [a + w - .5, y0], [b + w - .5, y1 - .5], [b - .5, y1 - .5]]); if (!CLAY) box(l, Math.round(b) - 1, Math.round(y1) - 3, w + 1, 3); }, suit?.legs || (CLAY || i ? LIMB : LIMB), { n: 1 }); });
-    const front = [inFront(P, 0), inFront(P, 1)]; if (!P.noarms) for (const i of [0, 1]) if (!front[i]) arm(d, P, i, !CLAY && i ? DARK : LIMB);
+    const front = [inFront(P, 0), inFront(P, 1)]; if (!P.noarms) for (const i of [0, 1]) if (!front[i] || comeIn(P, i) < 9) arm(d, P, i, !CLAY && i ? DARK : LIMB);
     /* the body */
     const s = part(d, l => body(l, P), SKIN, { n: CLAY ? 2 : 3 }); X.s = s; X.repaint = fn => repaint(d, s, P, SKIN, fn); X.only = fn => only(d, s, fn); const bodyOnly = P.bare && d.slice(), fromTop = LOW - 28 * P.bare + P.dy + P.by, below = from => s.forEach((c, i) => { if (c && (i / W | 0) - OY >= fromTop) d[i] = from[i]; });
     if (CLAY) { const T = suit?.skin ? suit.top : P.gloom > .02 ? own.top.map(c => mix(c, P.tint || '#ffffff', P.gloom)) : own.top; if (T) repaint(d, s, P, SKIN, (x, y, n) => (n && y < 21.9 ? T[1] : n && y < 23.9 && x > 16.8 ? T[0] : 0)); if (own.glaze && !suit) glaze(X, own.glaze); else if (P.join !== 0 && P.dy > -40) [...HIPS.keys()].forEach(i => { if (Math.abs(P.rot) < .02 && P.by < 4) { const [hx] = B(P, HIPS[i][0] + 2.5, LOW); only(d, s, l => rect(l, Math.round(hx - 2.5), LOW + P.by - 1, 5, 1, SKIN[1])); } }); }
@@ -398,7 +407,7 @@ function dress(d, P, o = {}) {
     }
     o.onHim?.(d, P, X); if (!P.bare) suit?.over?.(X); for (const k of on) WORN[k]?.over?.(X);
     if (P.drawer > .02) drawer(d, P, SKIN, o.inside); if (hat) putHat(X, hat); o.onHead?.(d, P);
-    if (!P.noarms) for (const i of [0, 1]) if (front[i]) { if (o.held && P.under) o.held(d, P); if (beside(P, i)) { const m = layer(); arm(m, P, i, !CLAY && i ? DARK : LIMB); m.forEach((c, j) => { if (c && !s[j]) d[j] = c; }); } else arm(d, P, i, !CLAY && i ? DARK : LIMB); }
+    if (!P.noarms) for (const i of [0, 1]) if (front[i]) { if (o.held && P.under) o.held(d, P); const m = layer(), R = (comeIn(P, i) + 3) * 3.4 * SIZE, [hx, hy] = at(...hand0(P, i)), qx = PX(hx) + OX, qy = PY(hy) + OY; arm(m, P, i, !CLAY && i ? DARK : LIMB); m.forEach((c, j) => { if (c && (!s[j] || R > 0 && Math.hypot(j % W - qx, (j / W | 0) - qy) < R)) d[j] = c; }); }
     if (o.held && !(P.under && (front[0] || front[1]))) o.held(d, P); suit?.last?.(X); for (const k of on) WORN[k]?.last?.(X);
   });
 }
@@ -408,10 +417,11 @@ const putHat = (X, name) => { const [rows, pal, cx = rows[0].length >> 1, deep =
    knocks the drawer shut and puts the thing down */
 const IN = [35, 45], aside = (p, q, k) => [lerp(p[0], q[0], k), lerp(p[1], q[1], k)];
 const pull = (a, k, P, m) => {
-  const h = (a.high || TALL[a.item] || 8 / SIZE), [tx, ty] = a.at, sit = P.a1x, sat = P.a1y, tug = bump(k, .1, .14, .15, .18), far = bump(k, 0, .1, .54, .66), near = go(k, .16, .28), up = go(k, .3, .44), out = go(k, .44, .62), low = go(k, .6, .84), off = go(k, .88, 1), shut = bump(k, .5, .55, .56, .64);
+  const h = (a.high || TALL[a.item] || 8 / SIZE), [tx, ty] = a.at, sit = P.a1x, sat = P.a1y, tug = bump(k, .1, .14, .15, .18), far = bump(k, 0, .12, .5, .68), near = go(k, .14, .28), up = go(k, .3, .46), low = go(k, .5, .82), off = go(k, .86, 1), shut = bump(k, .5, .55, .56, .64);
   P.drawer = Math.max(.22 * bump(k, .06, .13, .5, .62), bump(k, .18, .3, .48, .6)); P.lean += -5 * tug + 3 * shut; P.sq += .05 * shut; P.face = lerp(P.face, .1, bump(k, 0, .1, .4, .6)); P.ly = k < .9 ? 1 : 0; P.lx = k > .5 && k < .9 ? -1 : 0;
   Object.assign(P, mul(H2(lerp(46, 43, tug), 47 + 4 * bump(k, .18, .25, .5, .55)), far)); P.w2 = lerp(2.9, 1.5 * Math.PI, far); P.z2 = 1;
-  let [x, y] = aside(aside(aside(HANDS[0], [IN[0], IN[1] - 4], near), [IN[0] - 3, IN[1] - 6 - h], up), [12, Math.min(36, 46 - h)], out); y -= 5 * arc(near); [x, y] = aside([x, y], [tx + 1, ty - h - 3], low); const q = H1(x, y); P.a1x = lerp(q.a1x, sit, off); P.a1y = lerp(q.a1y, sat, off) - 4 * arc(off); P.w1 = lerp(-2.9, DOWN, near); if (k > .94) delete P.w1; P.z1 = 1; P.free = k > .28 && k < .62 ? 1 : 0; P.eye = tug > .1 || k > .14 && k < .2 ? 'mad' : 'calm';
+  /* straight into the drawer, up between his eyes until the thing is clear of it, and from there straight to where it goes */
+  let [x, y] = aside(aside(HANDS[0], [IN[0] - 1, IN[1] - 2], near), [IN[0] - 1, IN[1] - 5 - h], up); [x, y] = aside([x, y], [tx + 1, ty - h - 3], low); y += 6 * arc(low); const q = H1(x, y); P.a1x = lerp(q.a1x, sit, off); P.a1y = lerp(q.a1y, sat, off); P.w1 = lerp(-2.9, DOWN, near); if (k > .94) delete P.w1; P.z1 = 1; P.low = 1; P.eye = tug > .1 || k > .14 && k < .2 ? 'mad' : 'calm';
   const [u, v] = palm(P, 0); return k < .3 ? { x: IN[0], y: IN[1] + h, inside: 1 } : { x: k < .84 ? u : tx, y: k < .84 ? Math.min(ty, v + h - 1) : ty, inside: k < .44, beak: k >= .44 };
 };
 /* ---- the animations both of them have ----
@@ -595,7 +605,9 @@ const hauling = (f, h, o, up, down, stay, x) => { const c = crane(f, h, o, up, d
 /* where it is drawn: in the pincer, or standing on him */
 const hauled = (f, h, o, up, down, P, x = CX) => { const [hx, hy] = palm(P, 0), [cx, cy] = crown(P); if (f <= up || f >= down + HAUL) return [4, 55]; if (f > up + HAUL && f < down) return [cx + x - CX, cy - 1 - onHat(o)]; const k = Math.min(1, (f - up) / 4, (down + HAUL - f) / 4), t = f < down ? ramp(f, up + 18, up + HAUL) : 1 - ramp(f, down, down + 4); const u = [lerp(4, hx, k), lerp(55, hy + h - 1, k)]; return [lerp(u[0], cx + x - CX, t), lerp(u[1], cy - 1 - onHat(o), t)]; };
 /* out of the drawer with one pincer in the middle of something: s the frame he reaches, use is where he has it then. 16 frames */
-const TAKE = 16, takes = (f, s, use) => { const g = f - s, a = go(g, 0, 5), b = go(g, 6, TAKE), I = H1(IN[0], IN[1] - 4); return { ...use, a1x: lerp(I.a1x * a, use.a1x ?? 0, b), a1y: lerp(I.a1y * a, use.a1y ?? 0, b) - 5 * arc(a) - 12 * arc(b), w1: lerp(lerp(-2.9, DOWN, a), use.w1 ?? -2.9, b), z1: b >= 1 ? use.z1 ?? 1 : 1, drawer: bump(g, 0, 4, 9, 13), ly: 1 }; };
+/* a thing in the drawer lies there until his hand has it */
+const got = (P, g) => (g < 6 ? IN : palm(P, 0));
+const TAKE = 16, takes = (f, s, use) => { const g = f - s, a = go(g, 0, 5), b = go(g, 6, TAKE), I = H1(IN[0], IN[1] - 4); return { ...use, a1x: lerp(I.a1x * a, use.a1x ?? 0, b), a1y: lerp(I.a1y * a, use.a1y ?? 0, b) - 12 * arc(b ** .6), w1: lerp(lerp(-2.9, DOWN, a), use.w1 ?? -2.9, b), z1: b >= 1 ? use.z1 ?? 1 : 1, drawer: bump(g, 0, 4, 9, 13), ly: 1 }; };
 /* 0 not yet, 1 still in the drawer, 2 in his pincer */
 const taken = (f, s) => (f < s + 3 ? 0 : f < s + 9 ? 1 : 2);
 /* there and back again: e is the frame it is put away */
@@ -662,12 +674,12 @@ const headed = (d, P, more = 0) => { const [x, y] = palm(P, 0); mallet(d, x, y, 
 add('hammer', 'Using tools', 'Hits it in, and pulls it out again', { len: 88, item: 'plank', at: [-6, 55], high: 13, bg: (d, f) => plank(d, -6, 55, nailAt(f)),
   pose: f => { if (f < 48) { const g = f % 16, k = g < 8 ? go(g, 0, 7) : 1 - ramp(g, 8, 10); return { a1x: lerp(2, 0, k), a1y: lerp(-1, -20, k), w1: lerp(-1.9, .2, k), z1: 1, lean: lerp(6, -4, k), ly: 1, lx: -1, sq: .05 * bump(g, 9, 10, 11, 14), eye: 'mad' }; } const p = go(f, 62, 74); return { ...glide(f, [48, AIM], [54, { ...AIM, lean: 2, a1y: -6 }], [60, { ...AIM, a1x: 3, a1y: 3 }], [74, { ...AIM, a1x: 5, a1y: -5, lean: -6 }], [80, { ...AIM, a1x: 4, a1y: -5, lean: -2 }], [88, AIM]), dx: p > 0 && p < 1 ? .9 * wave(f, 14) : 0, eye: f < 60 ? 'half' : f < 75 ? 'mad' : 'happy' }; },
   held: (d, f, P) => headed(d, P), fx: (d, f) => { if (f < 48) bang(d, f % 16 - 10, -6, 42 + Math.floor(f / 16) * 2, 8); snaps(d, f - 74, -6, 42); },
-  intro: { len: 18, bg: d => plank(d, -6, 55, 9), pose: f => takes(f, 1, AIM), inside: (d, f, P) => { if (taken(f, 1) === 1) { const [x, y] = palm(P, 0); mallet(d, x, y + 14, 0); } }, held: (d, f, P) => { if (taken(f, 1) === 2) headed(d, P, lerp(DOWN * -1 - .15, 0, go(f, 8, 16))); } } });
+  intro: { len: 18, bg: d => plank(d, -6, 55, 9), pose: f => takes(f, 1, AIM), inside: (d, f, P) => { if (taken(f, 1) === 1) { const [x, y] = got(P, f - 1); mallet(d, x, y + 14, 0); } }, held: (d, f, P) => { if (taken(f, 1) === 2) headed(d, P, lerp(DOWN * -1 - .15, 0, go(f, 8, 16))); } } });
 const borer = (d, x, f) => { part(d, l => { rect(l, x - 4, 39, 12, 6); rect(l, x + 3, 44, 5, 7); }, ['#c98a1b', '#ffc62e', '#ffe58a'], { tidy: false }); part(d, l => rect(l, x - 8, 40, 4, 4), GREY, { tidy: false }); for (let i = 0; i < 6; i++) rect(d, x - 14 + i, 41 + ((i + f) % 3), 1, 1, i % 2 ? '#c3c6d4' : '#5a5b67'); };
 const block = (d, k = 1) => rises(d, k, -16.5, l => part(l, q => rect(q, -20, 26, 7, 30), ['#5a5f78', '#8a90a8', '#c3cae0'], { tidy: false }));
 const BORE = { ...H1(7, 46), w1: -1.7, z1: 1, lean: 6, ly: 1, lx: -1 };
 add('drill', 'Using tools', 'Drills into it', { pose: f => ({ ...BORE, dx: .8 * wave(f, 16), a2x: -30, a2y: 4, z2: 1, w2: -1.2, eye: f % 48 < 34 ? 'mad' : 'open' }), held: (d, f, P) => borer(d, P.dx + 1, f), bg: d => block(d), fx: (d, f) => { for (let i = 0; i < 5; i++) { const k = (f + i * 3) % 12; raw(d, -12 + k * 1.1, 42 + (i - 2) * k * .3 + k * k * .06, i % 2 ? '#ffd45e' : WHITE); } },
-  intro: { len: 26, bg: (d, f) => block(d, go(f, 0, 14)), pose: f => ({ ...takes(f, 2, BORE), ...mul({ a2x: -30, a2y: 4 }, go(f, 18, 26)), z2: 1, w2: lerp(2.9, -1.2, go(f, 18, 26)) }), inside: (d, f, P) => { if (taken(f, 2) === 1) { const [x, y] = palm(P, 0); inFrame(x - 7, y - 43, 0, 0, 0, () => borer(d, 1, 0)); } }, held: (d, f, P) => { if (taken(f, 2) === 2) { const [x, y] = palm(P, 0); inFrame(x - 3, y - 46, 0, 0, 0, () => borer(d, 1, 0)); } } } });
+  intro: { len: 26, bg: (d, f) => block(d, go(f, 0, 14)), pose: f => ({ ...takes(f, 2, BORE), ...mul({ a2x: -30, a2y: 4 }, go(f, 18, 26)), z2: 1, w2: lerp(2.9, -1.2, go(f, 18, 26)) }), inside: (d, f, P) => { if (taken(f, 2) === 1) { const [x, y] = got(P, f - 2); inFrame(x - 7, y - 43, 0, 0, 0, () => borer(d, 1, 0)); } }, held: (d, f, P) => { if (taken(f, 2) === 2) { const [x, y] = palm(P, 0); inFrame(x - 3, y - 46, 0, 0, 0, () => borer(d, 1, 0)); } } } });
 
 // needs you
 const LIDS = (d, P) => { for (const i of [0, 1]) { const [x, y] = palm(P, i), m = i ? -1 : 1; part(d, l => ell(l, x + 3 * m, y - 1, 2.6, 8), GOLD, { tidy: false }); rect(d, x + (i ? -1 : 0), y - 2, 2, 3, GOLD[0]); } };
@@ -742,7 +754,7 @@ const LAY = f => { const n = clamp(Math.floor((f - 2) / 32), 0, 2), g = f - 2 - 
 const letter = (d, x, y, k, tune) => { const w = Math.round(lerp(4, 7, k)), h = Math.round(lerp(9, 16, k)); part(d, l => rect(l, x - w, y - h, w * 2 + 1, h + 1), ['#d9cfae', PAPER, WHITE], { tidy: false }); const n = (h - 3) >> 1; for (let i = 0; i < n; i++) rect(d, x - w + 2, y - h + 2 + i * 2, i === n - 1 ? w - 1 : w * 2 - 3, 1, tune ? '#cfc7e6' : '#8f8bb8'); if (tune) for (const [u, v] of [[-3, 4], [0, 8], [3, 5], [-2, 13], [3, 12]]) if (Math.abs(u) < w - 1 && v < h) { rect(d, x + u, y - h + v - 2, 1, 3, INK); rect(d, x + u - 1, y - h + v, 2, 1, INK); } };
 add('story', 'Bringing you things', 'Reads a book', { len: 96, once: 1, item: 'tome', at: [6, 55], high: 7, pose: f => { const k = bump(f, 2, 14, 80, 92); return { lean: 5 * k, face: lerp(REST.face, .6, k), lx: k > .4 && wave(f, 2) > 0 ? -1 : 0, ly: k > .4 ? 1 : 0, eye: f > 58 && f < 82 ? 'happy' : k > .4 ? 'open' : 'calm', ...mul(H1(11, 47 - (f % 24 < 6 ? 5 * Math.sin(f % 24 / 6 * Math.PI) : 0)), k) }; }, fx: (d, f) => { const k = go(f, 4, 16) * (1 - go(f, 80, 92)); book(d, 0, 56, k, f); } });
 add('memo', 'Bringing you things', 'Takes a note out of the jar', { len: 120, once: 1, item: 'jar', at: [4, 55], pose: f => { const a = bump(f, 0, 10, 100, 112), k = bump(f, 14, 28, 88, 102); return { ...mul(H1(11, 40 - 6 * k), a), w1: lerp(-2.9, -2.1, a), lean: 4 * a, face: lerp(REST.face, .6, a), lx: a > .4 ? (k > .6 && wave(f, 3) > 0 ? 0 : -1) : 0, ly: a > .4 && k < .6 ? 1 : 0, eye: f > 70 && f < 104 ? 'happy' : a > .4 ? 'open' : 'calm' }; }, fx: (d, f) => { const k = bump(f, 10, 28, 88, 106); if (k > 0) letter(d, 4, lerp(54, 43, k), bump(f, 24, 36, 80, 92)); ITEMS.jar(d, 4, 55); } });
-add('bricks', 'Playing', 'Builds a small wall', { len: 136, once: 1, item: 'bricks', at: [4, 55], pose: f => { const { n, g } = LAY(f), [x, y] = WALL[3 + n], t = go(f, 100, 110) * (1 - go(f, 122, 132)), a = go(g, 0, 5), b = go(g, 6, 13), c = go(g, 12, 19), z = go(g, 21, 30), way = [lerp(lerp(IN[0], -3, b), x, c), lerp(lerp(IN[1] - 4, 30, b), y - 7, c)], w = lerp(-2.9, DOWN, a); return f > 98 ? { ...mul(UP, t), eye: 'happy', lx: -1 } : { a1x: (way[0] - HANDS[0][0]) * a * (1 - z), a1y: (way[1] - HANDS[0][1]) * a * (1 - z), w1: lerp(w, -2.9, z), z1: 1, drawer: bump(g, 1, 4, 8, 12), lean: 4 * bump(g, 10, 18, 21, 28), eye: 'calm', ly: g > 8 ? 1 : 0, lx: -1 }; }, inside: (d, f, P) => { const { n, g } = LAY(f); if (f < 98 && g >= 3 && g < 9) { const [x, y] = palm(P, 0); one(d, x, y + 3); } }, fx: (d, f, P) => { const { n, g } = LAY(f), t = f > 112 ? f - 112 : 0; WALL.forEach(([x, y], i) => { if (i < 3) one(d, x, y); else if (i - 3 < n || f >= 98 || g >= 20 && i - 3 === n) rise(d, 1 - ramp(t, (5 - i) * 2, (5 - i) * 2 + 9) ** 2, 18, l => one(l, x, y)); }); if (f < 98 && g >= 9 && g < 20) { const [x, y] = palm(P, 0); one(d, x, y + 3); } if (f > 96 && f < 116) twinkle(d, f - 96, [[-12, 34, 0], [8, 36, 6]]); } });
+add('bricks', 'Playing', 'Builds a small wall', { len: 136, once: 1, item: 'bricks', at: [4, 55], pose: f => { const { n, g } = LAY(f), [x, y] = WALL[3 + n], t = go(f, 100, 110) * (1 - go(f, 122, 132)), a = go(g, 0, 5), b = go(g, 6, 13), c = go(g, 12, 19), z = go(g, 21, 30), way = [lerp(lerp(IN[0], -3, b), x, c), lerp(lerp(IN[1] - 4, 30, b), y - 7, c)], w = lerp(-2.9, DOWN, a); return f > 98 ? { ...mul(UP, t), eye: 'happy', lx: -1 } : { a1x: (way[0] - HANDS[0][0]) * a * (1 - z), a1y: (way[1] - HANDS[0][1]) * a * (1 - z), w1: lerp(w, -2.9, z), z1: 1, drawer: bump(g, 1, 4, 8, 12), lean: 4 * bump(g, 10, 18, 21, 28), eye: 'calm', ly: g > 8 ? 1 : 0, lx: -1 }; }, inside: (d, f, P) => { const { n, g } = LAY(f); if (f < 98 && g >= 3 && g < 8) { const [x, y] = palm(P, 0); one(d, x, y + 3); } }, fx: (d, f, P) => { const { n, g } = LAY(f), t = f > 112 ? f - 112 : 0; WALL.forEach(([x, y], i) => { if (i < 3) one(d, x, y); else if (i - 3 < n || f >= 98 || g >= 20 && i - 3 === n) rise(d, 1 - ramp(t, (5 - i) * 2, (5 - i) * 2 + 9) ** 2, 18, l => one(l, x, y)); }); if (f < 98 && g >= 8 && g < 20) { const [x, y] = palm(P, 0); one(d, x, y + 3); } if (f > 96 && f < 116) twinkle(d, f - 96, [[-12, 34, 0], [8, 36, 6]]); } });
 add('lift', 'Playing', 'Lifts weights', { len: 116, once: 1, item: 'weight', at: [4, 55], up: [12, 95], pose: (f, o) => { const r = f > 34 && f < 82 ? .5 - .5 * Math.cos(TAU * (f - 34) / 16) : 0, s = f > 58 && f < 82 ? Math.sin(f * 2.6) : 0, w = go(f, 26, 33) * (1 - go(f, 80, 87)), p = hauling(f, 5, o, 5, 88, 1), top = 20 - onHat(o) - 8, q = H2(44, top - 9 * r); return { ...p, a1x: p.a1x - 8 * w, a1y: p.a1y - 9 * r, a2x: q.a2x * w + 6 * arc(w), a2y: q.a2y * Math.min(1, w * 1.5), w2: lerp(2.9, Math.PI, w), z2: 0, sq: .08 * (1 - r) * w, dx: s * .8, gloom: .35 * ramp(f, 48, 80) * (1 - go(f, 88, 104)), tint: '#e8303a', eye: f > 60 && f < 86 ? 'shut' : 'mad' }; }, held: (d, f, P, o) => { const on = f > 27 && f < 88, [x, y] = hauled(f, 5, o, 5, 88, P), r = f > 34 && f < 82 ? .5 - .5 * Math.cos(TAU * (f - 34) / 16) : 0; ITEMS.weight(d, Math.round(x), Math.round(y - (on ? 9 * r : 0))); }, fx: (d, f) => { if (f > 60 && f < 90) for (const i of [0, 1]) { const k = (f + i * 8) % 16; if (k < 12) drop(d, 14 + i * 44 + (i ? k : -k) * .6, 22 + k * .7); } } });
 const brush = (d, P) => { const [x, y] = palm(P, 0); inFrame(x, y, P.w1, 0, 0, () => { part(d, l => rect(l, -1, -7, 2, 10), WOOD, { tidy: false }); part(d, l => rect(l, -3, -11, 6, 5), ['#3568b8', '#5b9bec', '#a9d1ff'], { tidy: false }); }); };
 add('paint', 'Playing', 'Wants to be blue', { len: 136, once: 1, item: 'paint', at: [-2, 55], pose: f => { const p = ramp(f, 26, 74), use = f < 24 || f > 76 ? { ...H1(3, 35), w1: -3.3 } : { ...H1(lerp(3, 32, Math.sin(p * Math.PI * 3) * .5 + .5) * bump(f, 24, 32, 68, 76) + 3 * (1 - bump(f, 24, 32, 68, 76)), lerp(35, 49 - 2 * wave(f, 6), bump(f, 24, 32, 68, 76))), w1: lerp(-3.3, -5, bump(f, 24, 32, 68, 76)) }; return { ...fetched(f, 2, 100, use), gloom: .75 * p * (1 - go(f, 112, 132)), tint: '#4a8fe8', face: 0, ly: f > 14 && f < 76 ? 1 : 0, eye: f > 80 && f < 110 ? 'happy' : f > 110 && f < 128 ? 'half' : 'calm', dx: f > 112 && f < 124 ? wave(f, 14) : 0 }; }, inside: (d, f, P) => { if (showing(f, 2, 100) === 1) brush(d, P); }, held: (d, f, P) => { if (showing(f, 2, 100) === 2) brush(d, P); }, fx: (d, f) => { ITEMS.paint(d, -2, 55); if (f > 112 && f < 126) for (let i = 0; i < 10; i++) { const t = ramp(f, 112, 126); drop(d, CX + (hash(i) - .5) * 2 * (24 + 22 * t), 34 - 20 * hash(i + 4) * arc(t) + 20 * t * t, i % 3 ? '#5b9bec' : '#a9d1ff'); } } });
@@ -936,14 +948,14 @@ const inHandAt = (a, g, o) => {
 const moved = (d, { l, dx, dy }) => { for (let y = Math.max(0, dy); y < Math.min(H, H + dy); y++) for (let x = Math.max(0, dx); x < Math.min(W, W + dx); x++) { const c = l[(y - dy) * W + x - dx]; if (c) d[y * W + x] = c; } };
 const turnTo = (a, b, k) => lerp(a, b - Math.round((b - a) / TAU) * TAU, k);
 const fetch = (a, k, g, P, o) => {
-  const h = inHandAt(a, g, o), low = go(k, .56, 1), was = { ...P }, it = pull({ ...a, at: [11, 46] }, Math.min(k, .6), P, 1), q = h.P, [u, v] = palm(P, 0);
-  if (k > .56) { P.lx = k < .8 ? -1 : 0; P.ly = 0; P.drawer = bump(k, 0, .01, .48, .6); for (const n of ['lean', 'sq', 'face']) P[n] = lerp(P[n], was[n], low); }
-  P.a1x = lerp(P.a1x, q.a1x, low); P.a1y = lerp(P.a1y, q.a1y, low); P.w1 = turnTo(P.w1, aim(q, 0), low); P.z1 = low > .7 ? q.z1 : 1; P.free = low > .7 ? q.free : 1; if (low > .5) P.under = q.under; else delete P.under;
-  if (k > .56) { P.a2x = q.a2x * low; P.a2y = q.a2y * low; if (q.w2 === undefined) delete P.w2; else P.w2 = q.w2; P.z2 = q.z2; }
+  const h = inHandAt(a, g, o), low = go(k, .48, 1), was = { ...P }, it = pull({ ...a, at: [11, 46] }, Math.min(k, .5), P, 1), q = h.P, [u, v] = palm(P, 0), far = bump(k, 0, .12, .5, .72);
+  if (k > .5) { P.lx = 0; P.ly = 0; P.drawer = bump(k, 0, .01, .5, .64); for (const n of ['lean', 'sq', 'face']) P[n] = lerp(P[n], was[n], low); }
+  P.a1x = lerp(P.a1x, q.a1x, low); P.a1y = lerp(P.a1y, q.a1y, low) + clamp(56 - h.y, 0, 8) * arc(low); P.w1 = turnTo(P.w1, aim(q, 0), low); P.z1 = low > .97 ? q.z1 : 1; P.free = low > .97 ? q.free : 0; P.low = 1 - low; if (low > .5) P.under = q.under; else delete P.under;
+  if (k > .5) { const s = H2(46, 47), e = 1 - far; P.a2x = lerp(s.a2x, q.a2x, e); P.a2y = lerp(s.a2y, q.a2y, e); P.w2 = turnTo(1.5 * Math.PI, q.w2 ?? 2.9, e); P.z2 = e < 1 ? 1 : q.z2; if (e === 1 && q.w2 === undefined) delete P.w2; }
   const [px, py] = palm(P, 0), x = k < .3 ? it.x : px + lerp(it.x - u, h.x - h.palm[0], low), y = k < .3 ? it.y : py + lerp(it.y - v, h.y - h.palm[1], low);
-  return { x, y, inside: it.inside && k < .56, beak: k >= .44, l: h.l, dx: Math.round((x - h.x) * SIZE), dy: Math.round((y - h.y) * SIZE) };
+  return { x, y, inside: it.inside && k < .5, beak: k >= .44, l: h.l, dx: Math.round((x - h.x) * SIZE), dy: Math.round((y - h.y) * SIZE) };
 };
-function poseAt(id, f, o = {}) {
+function posed(id, f, o = {}) {
   const a = A[id], L = a.len, n = o.cycles || 1, P = { ...REST }; if (o.undo) f = total(id, n, o.inHand) - 1 - f; let part = a, phase = 'loop', g = f, it = null, k = 1;
   P.o = o; if (a.item && o.inHand) f += PULL; const there = o.lying || o.inHand;
   const S = a.item ? PULL : 0, I = a.intro?.len || 0, E = a.outro?.len || 0, end = S + I + L * n;
@@ -959,6 +971,14 @@ function poseAt(id, f, o = {}) {
   const before = phase === 'loop' ? { ...REST, ...part.pose(a.once || part !== a ? Math.max(0, g - 2) : (g - 2 + L) % L, o) } : P; P.vx = clamp((P.dx + (P.hx - before.hx) - before.dx) * .8, -4, 4); P.vy = clamp(((P.dy + P.hy) - (before.dy + before.hy)) * .6, -4, 4);   // loose ends are always a moment late
   if (phase === 'loop') for (let n = -ASIDE; n <= ASIDE; n++) { const h = a.once ? g + n : (g + n + L) % L, q = h >= 0 && h < L && a.pose(h, o); if (q && (q.show || q.bare)) P.clear = Math.max(P.clear, ease(1 - Math.max(0, Math.abs(n) - 1) / ASIDE)); }
   P._ = { id, g, f, phase, it, k, part, age: f - S, left: total(id, n) - 1 - f }; return P;
+}
+/* No hand ever leaps. Where a pose would send one further than it can go in one picture, the way is shared out over the pictures around it */
+const FAR = 6, away = (P, i) => P.noarms || P[i ? 'gone2' : 'gone1'];
+function poseAt(id, f, o = {}) {
+  const P = posed(id, f, o), T = total(id, o.cycles || 1, o.inHand), near = new Map([[0, P]]), at = n => { if (!near.has(n)) near.set(n, f + n < 0 || f + n >= T ? null : posed(id, f + n, o)); return near.get(n); };
+  P.steady = [0, 1].map(i => { let x = 0, y = 0; for (let n = -3; n < 3; n++) { const p = at(n), q = at(n + 1); if (!p || !q || away(p, i) || away(q, i)) continue; const [a, b] = hand1(p, i), [c, e] = hand1(q, i), r = Math.hypot(c - a, e - b); if (r <= FAR) continue; const m = r > 14 ? 3 : 2, k = (1 - FAR / r) * (ease(clamp((m - .5 - n) / (2 * m))) - (n < 0 ? 1 : 0)); x += (c - a) * k; y += (e - b) * k; } return x || y ? [x, y] : null; });
+  const { it, k, phase } = P._, by = P.steady[0]; if (by && it && phase !== 'loop' && k >= .3 && (k < .84 || it.l)) { it.x += by[0]; it.y += by[1]; if (it.l) { it.dx = Math.round(it.dx + by[0] * SIZE); it.dy = Math.round(it.dy + by[1] * SIZE); } }
+  return P;
 }
 const HANDED = ['drums', 'drums-wait', 'call', 'teach', 'crew', 'thanks', 'carry', 'give', 'take'];             // what is there stays there from one of these to the next
 const sizeOf = (a, P, o) => o.coming !== undefined && !a.item && !o.item ? o.coming : a.item || a.intro || o.steady || a.keep ? 1 : Math.min(1, (P._.left + 1) / 6, (P._.age + 1) / 6);
@@ -1035,6 +1055,8 @@ const kit = { as, turned: inFrame, clayOf, SIZE, REST, INK, WHITE, PAPER, layer,
 /* only the things of frame f, each on its own drawing: for tools/shape.js, which looks for one that turns into another */
 const things = (id, f, o = {}) => { const P = poseAt(id, f, o), { g, phase, it, part: q } = P._, a = A[id], alone = fn => { const l = layer(); still(() => fn(l)); return l; }; if (phase !== 'loop') return it && it.size !== 0 ? [alone(l => ITEMS[phase === 'out' && a.back || a.item](l, it.x, it.y))] : []; return ['bg', 'mid', 'held', 'fx'].filter(k => q[k]).map(k => alone(l => q[k](l, g, P, o))); };
 const seams = id => { const a = A[id], S = a.item ? PULL : 0, I = S + (a.intro?.len || 0), E = I + a.len; return [S, I, E, E + (a.outro?.len || 0)]; };
+/* where his two hands are in a picture, undefined for one nobody sees: a test sees to it that none of them leaps */
+kit.handsAt = (id, f) => { const P = poseAt(id, f); return [0, 1].map(i => away(P, i) ? undefined : hand0(P, i)); };
 const api = { id: ID, name: NAME, OUTFITS, SLOTS, COLOURS, CREW: [], fpsOf, A, ANIMS, ITEMS, W, H, OX, OY, FPS, FLOOR, PULL, total, draw, things, seams, layer, paint, Mascot, kit, tailor };
 if (typeof module !== 'undefined') module.exports = api; else (root.PIXEL_MASCOTS ??= {})[ID] = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

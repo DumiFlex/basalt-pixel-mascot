@@ -65,28 +65,30 @@ test('called away with something in the hand, they put it away from right there'
     }
 });
 
-test('Nook has his hands under control', () => {
-  const nook = packs.find(p => p.id === 'nook'),
-    quick = ['rave', 'rush', 'party'], // there they are meant to fly about
-    /* the drawing itself, for only that knows where a hand is that nobody sees */
-    { kit, A } = new Function(
-      'module',
-      readFileSync(new URL('../mascots/nook/art.js', import.meta.url), 'utf8') + ';return module.exports',
-    )({});
-  for (const id of Object.keys(nook.anims)) {
-    if (quick.includes(id) || !A[id]) continue;
-    let was = [];
-    for (let f = 0; f < nook.total(id); f++) {
-      const now = kit.handsAt(id, f);
-      now.forEach((h, i) => {
-        if (!h || !was[i]) return;
-        const far = Math.hypot(h[0] - was[i][0], h[1] - was[i][1]);
-        assert.ok(far < 20, `${id}: hand ${i + 1} leaps ${Math.round(far)} pixels in picture ${f}`);
-      });
-      was = now;
+/* there they are meant to fly about */
+const quick = { nook: ['rave', 'rush', 'party'], brick: ['pinch'], nimbo: [] };
+for (const [who, wild] of Object.entries(quick))
+  test(`${who} has their hands under control`, () => {
+    const pack = packs.find(p => p.id === who),
+      /* the drawing itself, for only that knows where a hand is that nobody sees */
+      { kit, A } = new Function(
+        'module',
+        readFileSync(new URL(`../mascots/${who}/art.js`, import.meta.url), 'utf8') + ';return module.exports',
+      )({});
+    for (const id of Object.keys(pack.anims)) {
+      if (wild.includes(id) || !A[id]) continue;
+      let was = [];
+      for (let f = 0; f < pack.total(id); f++) {
+        const now = kit.handsAt(id, f);
+        now.forEach((h, i) => {
+          if (!h || !was[i]) return;
+          const far = Math.hypot(h[0] - was[i][0], h[1] - was[i][1]);
+          assert.ok(far < 13, `${id}: hand ${i + 1} leaps ${Math.round(far)} pixels in picture ${f}`);
+        });
+        was = now;
+      }
     }
-  }
-});
+  });
 
 /* somebody with a ground to stand on, and everything he does over in a moment */
 function hungry(snacks) {
