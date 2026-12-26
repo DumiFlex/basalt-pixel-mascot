@@ -5,6 +5,10 @@
 - When Nook looks out through the roof in quiet hours, what is on the roof stays with the house. His hand pushes the hat, the chimney or the sleeping cat off the hatch, he looks out beside it, and pulls it back when he goes in. The hats used to sit on his head like a lid.
 - You hear about new versions. When there is one, a mascot brings a parcel: click it, and it is unpacked and shows you what there is. Until then somebody reminds you of it now and then, less and less. The panel has a line with **Update** and **What is new** for as long as you haven't updated, and a cross hides it until the next version.
 - Settings, App says which version is running, and **Tell me about new versions** turns the parcel and the line off. The plugin asks for the newest version once a day, through DeepSeek Harness, and sends nothing about you.
+- Faces stay clear while they move. When the body leans or turns, eyes and mouths keep their shape instead of falling apart into single pixels. That was worst for Nook when he runs, and Brick, Nimbo, Moby, Gus and Bruno had it too.
+- Gus opens his beak only when you hear him. Running along he keeps it shut and grumbles once as he sets off, chasing somebody he honks, and both go together now.
+- The feathers Gus loses have the colour you see on him in every costume, also as a fox or a daisy. They come down to the floor, lie there for a moment and fade, where they used to vanish in the air.
+- Fixed: what falls stays on what it falls on. With two screens of different heights, a feather or a yuzu could fall past the taskbar, and so could the crumbs somebody loses when you shake them.
 
 ## 1.3.0 — 2026-12-25
 

@@ -16,6 +16,7 @@ const COLOURS = {
   gold: { f: ['#b9781c', '#f7c344', '#fff0ae'], s: ['#7a4710', '#b8741c', '#d99832'], g: ['#5a3416', '#8a5526', '#b98044'], dark: '#2a1608', wall: '#5a3714' },
 };
 const REST = {
+  lid: 0,                                             // 1 while he has his whole roof in his hands: what lives on it is drawn after it
   sunk: 0,                                            // how far the house is down behind the edge it stands on, see peeping
   dx: 0, dy: 0, rot: 0, zoom: 1, by: 0, sq: 0, lean: 0, fat: 0, face: .3, lx: 0, ly: 0, mouth: 0, hat: 0, hatx: 0, off: 0, gloom: 0, hx: 0, hy: 0, clear: 0,
   a1x: 0, a1y: 0, a2x: 0, a2y: 0, f1x: 0, f1y: 0, f2x: 0, f2y: 0, tuck: 0, scr: 1,
@@ -26,7 +27,7 @@ const HX = 24, HY = 22, HW = 24, HH = 30, OPX = 30, OPY = 28, OPW = 12, OPH = 18
 const HANDS = [[29.25, 43.6], [41.75, 43.6]], SHOULDER = [[30.5, 42.4], [40.5, 42.4]], HIPS = [[25.6, 7.5], [41.8, 7.5]];
 /* everything inside is drawn pixel for pixel */
 const pixels = fn => { const o = [SC, SX, SY]; SC = 1; SX = SY = 0; try { return still(fn); } finally { [SC, SX, SY] = o; } };
-const FELLOW = P => [OPX + clamp(Math.round(P.side + (P.face > .55 ? -1 : P.face < -.35 ? 1 : 0)), -11, 11), OPY + 3 + Math.round(P.in)];
+const facing = P => (P.face > .55 ? -1 : P.face < -.35 ? 1 : 0), FELLOW = P => [OPX + clamp(Math.round(P.side + facing(P)), -11, 11), OPY + 3 + Math.round(P.in)];
 /* the middle of each of his eyes, in the drawing's own numbers */
 
 /* one eye, 4 wide; (x, y) is the upper left of the white. Drawn on him, so always inside the opening */
@@ -303,7 +304,8 @@ Object.assign(SUITS, {
   birdhouse: {
     f: ['#4f8a4a', '#8fc46a', '#cdeea0'], s: ['#2f5a34', '#4a7f45', '#5f9c55'], g: ['#c98a1b', '#ffd045', '#fff0ae'], dark: '#1c1a14', wall: '#3a3426',
     paint: X => X.repaint((x, y, n, s) => (y % 7 === 6 ? (s ? '#2f5a34' : '#6fa554') : 0)),
-    over: ({ d, f }) => { roofed(d, [[37, 5], [58, 20], [55, 25], [37, 12], [19, 25], [16, 20]], ['#8c3f2a', '#c96a45', '#f0a07a'], { n: 2 }); roofed(d, [[37, 12], [52, 23], [22, 23]], ['#4f8a4a', '#8fc46a', '#cdeea0']); ell(d, 36.5, 18.6, 2.4, 2.4, INK); part(d, l => rect(l, 34, 47, 4, 3), WOOD, { tidy: false }); const u = f % 40 < 6 ? 1 : 0; inked(d, 47, 6 - u, ['..bbb..', '.bkbbb.', 'oobbbb.', '.bwwbbb', '.bwwbb.', '..bbb..', '..o.o..'], { b: '#5bb8ff', w: '#fff6e0', o: '#ffb020', k: INK }); },
+    over: ({ d, f }) => { roofed(d, [[37, 5], [58, 20], [55, 25], [37, 12], [19, 25], [16, 20]], ['#8c3f2a', '#c96a45', '#f0a07a'], { n: 2 }); roofed(d, [[37, 12], [52, 23], [22, 23]], ['#4f8a4a', '#8fc46a', '#cdeea0']); ell(d, 36.5, 18.6, 2.4, 2.4, INK); part(d, l => rect(l, 34, 47, 4, 3), WOOD, { tidy: false }); },
+    air: ({ d, f }, k = 0) => { const u = k > .02 ? Math.round(1.5 * Math.sin(f * .7)) : f % 40 < 6 ? 1 : 0, up = k > .02 && f % 6 < 3; inked(d, Math.round(47 - 36 * k), Math.round(6 - u - 13 * arc(k)), up ? ['..bbb..', '.bkbww.', 'oobbww.', '.bbbbbb', '.bbbbb.', '..bbb..'] : ['..bbb..', '.bkbbb.', 'oobbbb.', '.bwwbbb', '.bwwbb.', '..bbb..', ...(k > .02 ? [] : ['..o.o..'])], { b: '#5bb8ff', w: '#fff6e0', o: '#ffb020', k: INK }); },
     him: (t, x, y) => { rect(t, x + 5, y - 2, 1, 2, '#ffd045'); }, him2: (t, x, y) => { rect(t, x + 3, y + 9, 5, 3, INK); rect(t, x + 4, y + 9, 3, 2, '#ff8b3d'); },
   },
   /* very tidy, and good with children */
@@ -320,12 +322,15 @@ Object.assign(SUITS, {
   treehouse: {
     f: ['#7a4a2a', '#b57a48', '#dca873'], s: ['#46291a', '#6b4329', '#865738'], g: ['#a8531c', '#e8863a', '#ffbe80'], dark: '#1c110d', wall: '#422a1e',
     paint: X => X.repaint((x, y, n, s) => (y % 6 === 5 ? '#7a4a2a' : !s && y % 6 === 2 && (x + y * 5) % 23 < 5 ? '#99643a' : 0)),
-    over: ({ d, f }) => { part(d, l => { for (const [x, y, r] of [[24, 17, 8], [34, 10, 10], [46, 11, 9], [54, 19, 7], [38, 18, 10], [28, 21, 5], [47, 21, 5]]) ell(l, x, y, r, r * .85); }, ['#b8441f', '#ee7a2a', '#ffb45a'], { n: 3 }); for (const [x, y, c] of [[25, 14, '#ffd04d'], [34, 6, '#ffd04d'], [42, 14, '#d9482b'], [50, 11, '#ffd04d'], [30, 20, '#d9482b'], [54, 20, '#ffd04d'], [38, 20, '#ffd04d']]) rect(d, x, y, 3, 2, c); for (const x of [25, 28]) rect(d, x, 47, 1, 9, '#e8c08a'); for (const y of [48, 50, 52, 54]) rect(d, 25, y, 4, 1, '#e8c08a'); for (let i = 0; i < 3; i++) { const k = (f + i * 16) % 48, x = 22 + i * 15 + 3 * Math.sin(k / 6); if (k < 40) rect(d, x, 24 + k * .75, 2, 2, ['#ff9a3d', '#ffd04d', '#d9482b'][i]); } },
+    /* leaves only fall while it is above */
+    over: ({ d, f }) => { part(d, l => { for (const [x, y, r] of [[24, 17, 8], [34, 10, 10], [46, 11, 9], [54, 19, 7], [38, 18, 10], [28, 21, 5], [47, 21, 5]]) ell(l, x, y, r, r * .85); }, ['#b8441f', '#ee7a2a', '#ffb45a'], { n: 3 }); for (const [x, y, c] of [[25, 14, '#ffd04d'], [34, 6, '#ffd04d'], [42, 14, '#d9482b'], [50, 11, '#ffd04d'], [30, 20, '#d9482b'], [54, 20, '#ffd04d'], [38, 20, '#ffd04d']]) rect(d, x, y, 3, 2, c); for (const x of [25, 28]) rect(d, x, 47, 1, 9, '#e8c08a'); for (const y of [48, 50, 52, 54]) rect(d, 25, y, 4, 1, '#e8c08a'); },
+    air: ({ d, f }, open) => { for (let i = 0; i < 3; i++) { const k = (f + i * 16) % 48, x = 22 + i * 15 + 3 * Math.sin(k / 6); if (k < 40 && (!open || f - k < OPENS || f - k > SHUT)) rect(d, x, 24 + k * .75, 2, 2, ['#ff9a3d', '#ffd04d', '#d9482b'][i]); } },
   },
   haunted: {
     f: ['#4a3a6e', '#75619e', '#a592cc'], s: ['#261c40', '#3e2f62', '#54417e'], g: ['#a8b4dc', '#f0f4ff', '#ffffff'], dark: '#3a2a10', wall: '#8a6a1c',
     paint: X => X.repaint((x, y, n, s) => (y % 6 === 5 || (x + (y / 6 | 0) * 4) % 9 === 0 ? (s ? '#261c40' : '#5a4884') : 0)),
-    over: ({ d, f }) => { roofed(d, [[41, -4], [46, 9], [55, 22], [18, 22], [31, 11]], ['#2a1c4a', '#4b3480', '#7a5fc0'], { n: 2 }); part(d, l => rect(l, 25, 8, 6, 9), ['#48425a', '#6b6478', '#9a93ac'], { tidy: false }); const w = f % 48 < 40; part(d, l => ell(l, 38, 14, 3.4, 3.6), ['#8a6a1c', w ? '#ffd45e' : '#6b5320', w ? '#fff0a8' : '#6b5320'], { tidy: false }); rect(d, 38, 11, 1, 7, INK); rect(d, 35, 14, 7, 1, INK); for (const [o, r] of [[0, 1], [30, -1]]) { const a = f / 48 * TAU * r + o, x = 37 + 22 * Math.cos(a), y = 4 + 5 * Math.sin(a), k = f % 8 < 4; art(d, x - 4, y, k ? ['#.....#', '##.#.##', '.#####.', '...#...'] : ['..#.#..', '.#####.', '#######', '#..#..#'], { '#': '#2a1c4a' }); } line(d, 47, 40, 45, 43, '#4a3a6e'); line(d, 45, 43, 47, 47, '#4a3a6e'); },
+    over: ({ d, f }) => { roofed(d, [[41, -4], [46, 9], [55, 22], [18, 22], [31, 11]], ['#2a1c4a', '#4b3480', '#7a5fc0'], { n: 2 }); part(d, l => rect(l, 25, 8, 6, 9), ['#48425a', '#6b6478', '#9a93ac'], { tidy: false }); const w = f % 48 < 40; part(d, l => ell(l, 38, 14, 3.4, 3.6), ['#8a6a1c', w ? '#ffd45e' : '#6b5320', w ? '#fff0a8' : '#6b5320'], { tidy: false }); rect(d, 38, 11, 1, 7, INK); rect(d, 35, 14, 7, 1, INK); line(d, 47, 40, 45, 43, '#4a3a6e'); line(d, 45, 43, 47, 47, '#4a3a6e'); },
+    air: ({ d, f }) => { for (const [o, r] of [[0, 1], [30, -1]]) { const a = f / 48 * TAU * r + o, x = 37 + 22 * Math.cos(a), y = 4 + 5 * Math.sin(a), k = f % 8 < 4; art(d, x - 4, y, k ? ['#.....#', '##.#.##', '.#####.', '...#...'] : ['..#.#..', '.#####.', '#######', '#..#..#'], { '#': '#2a1c4a' }); } },
   },
   igloo: {
     f: ['#9cc4e4', '#e4f4ff', '#ffffff'], s: ['#6a9ac8', '#a4cbea', '#c0def4'], g: ['#34549c', '#5b86dc', '#a4c2ff'], dark: '#16264a', wall: '#2b4478', legs: ['#6a9ac8', '#a4cbea', '#c0def4'],
@@ -336,7 +341,8 @@ Object.assign(SUITS, {
     f: ['#8a4a1f', '#c9793a', '#eba868'], s: ['#56290f', '#864a20', '#a25f2c'], g: ['#a81b2c', '#e0404c', '#ff8a86'], dark: '#2c130a', wall: '#5a2c14',
     back: ({ d }) => part(d, l => rect(l, 46, 6, 7, 12), ['#8a4a1f', '#c9793a', '#eba868'], { tidy: false }),
     paint: X => X.repaint((x, y, n, s) => (!s && y > 27 ? '#ffffff' : 0)),
-    over: ({ d, f }) => { part(d, l => rect(l, 45, 4, 9, 3), FUR, { tidy: false }); roofed(d, [[36, 5], [57, 23], [16, 23]], ['#c9cbe6', '#ffffff', '#ffffff'], { n: 2 }); part(d, l => { for (const [x, h] of [[18, 3], [23, 5], [28, 2], [33, 4], [38, 2], [43, 5], [48, 3], [53, 2]]) { rect(l, x, 22, 4, h); } }, ['#ffffff', '#ffffff', '#ffffff'], { ink: null, tidy: false }); [[36, 9, '#e0303e'], [31, 14, '#5de08a'], [41, 14, '#ffd84d'], [26, 19, '#ff9dbd'], [36, 19, '#5bb8ff'], [46, 19, '#e0303e']].forEach(([x, y, c]) => { ell(d, x, y, 1.9, 1.9, mix(c, INK, .25)); ell(d, x, y, 1.4, 1.4, c); put(d, x - 1, y - 1, WHITE); }); for (const m of [26, 44]) for (let j = 0; j < 17; j++) rect(d, m, 29 + j, 2, 1, (j + (m > 30 ? 2 : 0)) % 4 < 2 ? '#e0303e' : WHITE); for (const [x, c] of [[28, '#5de08a'], [36, '#e0303e'], [43, '#ffd84d']]) ell(d, x, 49, 1.6, 1.6, c); smoke(d, f, 49, 3, -1e9, 1e9, ['#efe9ff', '#b9b2cf']); },
+    over: ({ d, f }) => { part(d, l => rect(l, 45, 4, 9, 3), FUR, { tidy: false }); roofed(d, [[36, 5], [57, 23], [16, 23]], ['#c9cbe6', '#ffffff', '#ffffff'], { n: 2 }); part(d, l => { for (const [x, h] of [[18, 3], [23, 5], [28, 2], [33, 4], [38, 2], [43, 5], [48, 3], [53, 2]]) { rect(l, x, 22, 4, h); } }, ['#ffffff', '#ffffff', '#ffffff'], { ink: null, tidy: false }); [[36, 9, '#e0303e'], [31, 14, '#5de08a'], [41, 14, '#ffd84d'], [26, 19, '#ff9dbd'], [36, 19, '#5bb8ff'], [46, 19, '#e0303e']].forEach(([x, y, c]) => { ell(d, x, y, 1.9, 1.9, mix(c, INK, .25)); ell(d, x, y, 1.4, 1.4, c); put(d, x - 1, y - 1, WHITE); }); for (const m of [26, 44]) for (let j = 0; j < 17; j++) rect(d, m, 29 + j, 2, 1, (j + (m > 30 ? 2 : 0)) % 4 < 2 ? '#e0303e' : WHITE); for (const [x, c] of [[28, '#5de08a'], [36, '#e0303e'], [43, '#ffd84d']]) ell(d, x, 49, 1.6, 1.6, c); },
+    air: ({ d, f }, open) => { if (!open || f < SHUT) smoke(d, f, 49, 3, -1e9, open ? OPENS : 1e9, ['#efe9ff', '#b9b2cf']); else smoke(d, f, 49, 3, SHUT, 1e9, ['#efe9ff', '#b9b2cf']); },
   },
   /* a letterbox that brings them itself */
   postie: {
@@ -392,7 +398,7 @@ const walls = (l, c) => {
 const inside = (X, c) => {                              // the opening, and what is in it
   const { d, P, f } = X, t = layer(), lit = P.light;
   rect(d, OPX - 1, OPY - 1, OPW + 2, OPH + 2, INK); rect(t, OPX, OPY, OPW, OPH, lit > .02 ? mix(c.dark, '#ffd45e', lit) : c.dark); rect(t, OPX + OPW - 2, OPY, 2, OPH, lit > .02 ? mix(c.wall, '#c98a2c', lit) : c.wall);
-  P.room?.(t, f, X); if (P.show) P.show(t, f, X); else if (P.in < 20 && !P.away) fellow(t, X, c); P.front?.(t, f, X);
+  P.room?.(t, f, X); const bare = t.slice(), him = layer(); if (P.show) P.show(t, f, X); else if (P.in < 20 && !P.away) { fellow(him, X, c); him.forEach((q, i) => { if (q) t[i] = q; }); X.him = { bare, him, both: t.slice(), at: FELLOW(P) }; } P.front?.(t, f, X);
   for (let y = OPY; y < SILL; y++) for (let x = OPX; x < OPX + OPW; x++) { const i = (y + OY) * W + x + OX; if (t[i]) d[i] = t[i]; }
   const b = Math.round(OPH * clamp(P.blind)); if (b) { for (let j = 0; j < b; j++) rect(d, OPX, OPY + j, OPW, 1, j === b - 1 ? '#8b8483' : (b - j) % 3 === 0 ? '#b9b2af' : '#d8d2d0'); if (b < OPH) rect(d, OPX, OPY + b, OPW, 1, INK); rect(d, OPX + 5, OPY + b - 1, 2, 1, INK); }
 };
@@ -402,12 +408,16 @@ const fellow = (t, X, c) => {
   if (!P.noface) { for (const [u, s] of [[1, -1], [6, 1]]) eye(t, x + u, y + 3, e, P, s, X.suit?.white); const m = P.mouth; if (P.chew) rect(t, x + 4, y + 10, 3, P.chew > 1 ? 2 : 1, INK); else if (m > .85) { rect(t, x + 3, y + 10, 5, 4, INK); rect(t, x + 4, y + 12, 3, 2, '#e0656f'); } else if (m > .25) rect(t, x + 4, y + 9 + (m > .5 ? 0 : 1), 3, m > .5 ? 3 : 2, INK); else { rect(t, x + 4, y + 10, 3, 1, INK); if (e === 'happy' || P.smile) { put(t, x + 3, y + 9, INK); put(t, x + 7, y + 9, INK); } else if (e === 'sad') { put(t, x + 3, y + 11, INK); put(t, x + 7, y + 11, INK); } } }
   X.suit?.him2?.(t, x, y, X);
 };
-/* puts the finished house where it is, in one piece. Turned, every pixel in reach is asked what is there */
-const place = (d, l, P) => {
-  const [ax, ay] = at(...B(P, CX, LOW)), [bx, by] = at(...B(P, CX, LOW - 10)), a = Math.atan2(ax - bx, by - ay) + Math.PI, c = Math.cos(a), s = Math.sin(a), px = PX(ax), py = PY(ay), cx = PX(CX), cy = PY(LOW), n = Math.abs(((a + 3 * Math.PI) % TAU) - Math.PI);
+/* puts the finished house where it is, in one piece. Turned, every pixel in reach is asked what is there. The house stands that,
+   but his eyes are four pixels wide and would come out different in every picture. So he stays as he is drawn, upright in there or
+   turned by a quarter, and only what can be seen of him changes */
+const place = (d, l, P, X) => {
+  const [ax, ay] = at(...B(P, CX, LOW)), [bx, by] = at(...B(P, CX, LOW - 10)), a = Math.atan2(ax - bx, by - ay) + Math.PI, c = Math.cos(a), s = Math.sin(a), px = Math.round(PX(ax)), py = Math.round(PY(ay)), cx = Math.round(PX(CX)), cy = Math.round(PY(LOW)), n = Math.abs(((a + 3 * Math.PI) % TAU) - Math.PI);
   if (n < .015) { const dx = Math.round(px - cx), dy = Math.round(py - cy); for (let i = 0; i < l.length; i++) if (l[i]) rawp(d, i % W - OX + dx, (i / W | 0) - OY + dy, l[i]); return; }
   let y1 = H, y2 = 0, x1 = W, x2 = 0; l.forEach((q, i) => { if (q) { const x = i % W, y = i / W | 0; x1 = Math.min(x1, x); x2 = Math.max(x2, x); y1 = Math.min(y1, y); y2 = Math.max(y2, y); } });
-  for (let y = -OY; y < H - OY; y++) for (let x = -OX; x < W - OX; x++) { const u = x - px, v = y - py, p = Math.round(u * c + v * s + cx) + OX, q = Math.round(-u * s + v * c + cy) + OY; if (p < x1 || p > x2 || q < y1 || q > y2) continue; const k = l[q * W + p]; if (k) rawp(d, x, y, k); }
+  const h = X.him, C = h && Math.round(Math.cos(Math.round(a / (Math.PI / 2)) * Math.PI / 2)), S = h && Math.round(Math.sin(Math.round(a / (Math.PI / 2)) * Math.PI / 2)), [ex, ey] = h ? [h.at[0] + 5, h.at[1] + 6] : [], mx = h && Math.round(px + (ex - cx) * c - (ey - cy) * s), my = h && Math.round(py + (ex - cx) * s + (ey - cy) * c); // where the middle of his face goes
+  const free = i => h && h.both[i] && l[i] === h.both[i], ofHim = (x, y) => { const u = x - mx, v = y - my; return h.him[(ey - u * S + v * C + OY) * W + ex + u * C + v * S + OX]; };
+  for (let y = -OY; y < H - OY; y++) for (let x = -OX; x < W - OX; x++) { const u = x - px, v = y - py, p = Math.round(u * c + v * s + cx) + OX, q = Math.round(-u * s + v * c + cy) + OY; if (p < x1 || p > x2 || q < y1 || q > y2) continue; const i = q * W + p, k = free(i) ? ofHim(x, y) || h.bare[i] : l[i]; if (k) rawp(d, x, y, k); }
 };
 const GROUND = OY + FLOOR + 1;
 function figure(d, P, o = {}) {
@@ -417,17 +427,17 @@ function figure(d, P, o = {}) {
 function dress(d, P, o = {}) {
   P.dx = Math.round(P.dx * SIZE) / SIZE; P.dy = Math.round(P.dy * SIZE) / SIZE; const f = o.f || 0, on = P.suit ? [P.suit] : wears(o), suit = SUITS[on[0]], hat = P.nohat ? null : P.suit ? suit?.hat : hatOf(o), c = lookOf(P.suit ? { outfit: P.suit, colour: o.colour } : o);
   /* he is always a moment late for what his house does */
-  if (!P.steady) { P.in += clamp(-(P.vy || 0) * .9, -3, 4); P.side += clamp(-(P.vx || 0) * .5, -2, 2); }
+  if (!P.steady) { P.in += clamp(-(P.vy || 0) * .9, -3, 4); const t = facing(P), own = P.side + t; P.side += clamp(-(P.vx || 0) * .5, -2, 2); if (own >= -1 && own <= 2) P.side = clamp(P.side, -1 - t, 2 - t); } // but never so late that the wall cuts into his eyes
   const l = layer(), X = { d: l, P, o, f, c, suit, on: (x, y) => [x, y], pixels }, s = layer(); X.s = s;
   /* fn(x, y, tone, side): x and y from the upper left corner of the front, side is true for the narrow wall and the roof */
   X.repaint = fn => { for (let y = -4; y < HH; y++) for (let x = 0; x < HW + 6; x++) { if (x >= OPX - HX && x < OPX - HX + OPW && y >= OPY - HY && y < OPY - HY + OPH) continue; /* paint stays on the wall, he looks out of there */ const i = (HY + y + OY) * W + HX + x + OX, q = l[i]; if (!q || q === INK) continue; const a = c.f.indexOf(q), b = c.s.indexOf(q); if (a < 0 && b < 0) continue; const front = x < HW && y >= 0, r = fn(x, y, front ? (a < 0 ? 1 : a) : b < 0 ? 1 : b, !front); if (r) l[i] = Array.isArray(r) ? r[front ? a : b] || r[1] : r; } };
   X.only = fn => only(l, s, fn);
-  pixels(() => { suit?.back?.(X); for (const k of on) WORN[k]?.back?.(X); { (suit?.walls || walls)(l, c, X); l.forEach((q, i) => { if (q) s[i] = q; }); suit?.paint?.(X); for (const k of on) WORN[k]?.paint?.(X); inside(X, c); } suit?.over?.(X); o.mark?.(X); P.mark?.(X); for (const k of on) WORN[k]?.over?.(X); if (hat) putHat(X, hat); suit?.last?.(X); for (const k of on) WORN[k]?.last?.(X); });
+  pixels(() => { suit?.back?.(X); for (const k of on) WORN[k]?.back?.(X); { (suit?.walls || walls)(l, c, X); l.forEach((q, i) => { if (q) s[i] = q; }); suit?.paint?.(X); for (const k of on) WORN[k]?.paint?.(X); inside(X, c); } suit?.over?.(X); if (P.lid < 1) suit?.air?.(X); o.mark?.(X); P.mark?.(X); for (const k of on) WORN[k]?.over?.(X); if (hat) putHat(X, hat); suit?.last?.(X); for (const k of on) WORN[k]?.last?.(X); });
   inAll(P, () => {
     o.behind?.(d, P);
     const lift = P.tuck * 5, L = suit?.legs || c.s; if (!P.nolegs) [...HIPS.keys()].forEach(i => { const [x, w] = HIPS[i], fx = P[`f${i + 1}x`], fy = Math.min(0, P[`f${i + 1}y`]) - lift + Math.max(0, P[`f${i + 1}y`]), hx = x + w / 2, y0 = LOW + dip(P) - 4, y1 = Math.max(FLOOR + 1 + fy, y0 + 5), b = hx + fx;
       part(d, m => poly(m, [[hx - w / 2 + .6, y0], [hx + w / 2 - .6, y0], [b + w / 2, y1 - 2.6], [b + w / 2 + .4, y1 - .5], [b - w / 2 - 1.8, y1 - .5], [b - w / 2 - 1.6, y1 - 2.6]]), L, { n: 1, tidy: false }); });
-    place(d, l, P); o.onHim?.(d, P, X);
+    place(d, l, P, X); o.onHim?.(d, P, X);
     const hid = P.in > 9 && !P.reach, G = c.g; if (o.onHead) o.onHead(d, P);
     for (const i of [0, 1]) if (rests(P, i) && !hid && !P.noarms && P.blind < .8 && !P[i ? 'gone2' : 'gone1']) { const [x, y] = B(P, HANDS[i][0], HANDS[i][1] + clamp(P[i ? 'a2y' : 'a1y'] * .5, -1, 3)); part(d, m => box(m, x - 2, y - 1, 4.4, 3.2), G, { n: 1, tidy: false }); }
     if (o.held && P.under) o.held(d, P); if (!P.noarms) for (const i of [0, 1]) if (!rests(P, i)) arm(d, P, i, suit?.sleeve || G); if (o.held && !P.under) o.held(d, P);
@@ -887,7 +897,7 @@ const say = (f, a, b) => Math.min(ramp(f, a, a + 5), 1 - ramp(f, b - 5, b));
 /* him, or somebody just like him, standing dx further along */
 const twin = (d, dx, pose = {}, o = {}) => figure(d, { ...REST, eye: 'calm', steady: 1, vx: 0, vy: 0, ...pose, dx }, { ...LOOK, ...o });
 /* only him, without his house: (x, y) is the upper left corner of his head, h how much of him there is. Pixels of the picture, counted from there */
-const loose = (d, x, y, h, eye2 = 'calm', o = {}) => whole(x, y, () => { x = Math.round(x); y = Math.round(y); const c = (COLOURS[LOOK.colour] || COLOURS.paper).g; if (o.feet) for (const i of [1, 6]) { rect(d, x + i - 1, y + h - 1, 5, 4, INK); rect(d, x + i, y + h - 1, 3, 3, c[1]); } part(d, l => { rect(l, x, y + 1, 11, h - 1); rect(l, x + 1, y, 9, 1); }, c, { n: 1 }); for (const [u, s] of [[1, -1], [6, 1]]) eye(d, x + u, y + 3, eye2, { lx: o.lx || 0, ly: o.ly || 0 }, s); if (o.mouth > .5) { rect(d, x + 3, y + 10, 5, 3, INK); rect(d, x + 4, y + 12, 3, 1, '#e0656f'); } else rect(d, x + 4, y + 10, 3, 1, INK); });
+const loose = (d, x, y, h, eye2 = 'calm', o = {}) => whole(x, y, () => { x = Math.round(x); y = Math.round(y); const c = (SUITS[wears(LOOK)[0]] || COLOURS[LOOK.colour] || COLOURS.paper).g; if (o.feet) for (const i of [1, 6]) { rect(d, x + i - 1, y + h - 1, 5, 4, INK); rect(d, x + i, y + h - 1, 3, 3, c[1]); } part(d, l => { rect(l, x, y + 1, 11, h - 1); rect(l, x + 1, y, 9, 1); }, c, { n: 1 }); for (const [u, s] of [[1, -1], [6, 1]]) eye(d, x + u, y + 3, eye2, { lx: o.lx || 0, ly: o.ly || 0 }, s); if (o.mouth > .5) { rect(d, x + 3, y + 10, 5, 3, INK); rect(d, x + 4, y + 12, 3, 1, '#e0656f'); } else rect(d, x + 4, y + 10, 3, 1, INK); });
 
 /* he sees it now */
 const RAINGLYPHS = [['##', '.#', '##'], ['#.', '##', '.#'], ['.#', '##', '#.'], ['##', '#.', '##']];
@@ -1017,13 +1027,36 @@ for (const a of Object.values(A)) if (a.speed) a.speed = Math.round(a.speed * SI
 /* quiet hours: the house goes down behind the edge, only the roof looks over it, and he comes out at the top.
    What is on the roof is the house's and stays there: a hand comes out, pushes it off the hatch, and he looks out beside it. Later
    the hand pulls it back. What stands on two posts stays where it is, and he looks out under the line. A costume that has taken the
-   whole roof has no hatch, so he looks over the edge out of the window */
+   whole roof has no hatch. Where it is a roof, or sits on the house like one, he opens all of it, like a lid on a hinge. What has
+   no roof to open (a machine, a fridge, a rabbit's head) stays shut, and he looks over the edge out of the window */
+/* the lid is everything down to this row, and turns round the end of it on the right. low: what hangs down further outside the walls */
+const LIDS = { birdhouse: { cut: 21, low: 26 }, beachhut: { cut: 22 }, treehouse: { cut: 25 }, haunted: { cut: 22 }, gingerbread: { cut: 23, low: 24 }, igloo: { cut: 26, x0: 20, x1: 58 }, postie: { cut: 23 } };
+const OPENS = 34, SHUT = 194, lidOf = o => LIDS[wears(o)[0]];
 const ON_POSTS = ['washing', 'swallows'], FAR = { tophat: 11, beanie: 10, santa: 10, crown: 11, lovebirds: 11, cat: 11, stork: 11, stuck: 9, witch: 13 }; // how far it has to go, 8 where nothing is said
 const DEEP = 33, LID = 8, RISE = 14, RIM = 21, hatch = o => !SUITS[wears(o)[0]], aside = o => hatch(o) && hatOf(o) && !ON_POSTS.includes(hatOf(o)), farOf = o => FAR[hatOf(o)] || 8;
 /* with something in the way he comes later and goes earlier: up he comes, pushed it is, and the hand is out from and to */
 const UPP = (f, o) => { const k = aside(o) ? 8 : 0; return go(f, 42 + k, 54 + k) * (1 - bump(f, 82, 86, 96, 110)) * (1 - go(f, 172 - k, 184 - k)); }, PUSHED = f => go(f, 32, 41) * (1 - go(f, 186, 195)), GRIP = f => bump(f, 27, 31, 41, 45) + bump(f, 182, 186, 195, 199);
-add('over', 'Waiting', 'Has a look through the roof', { len: 224, keep: 1, steady: 1, about: 'Quiet hours: the house stays down, and he opens the hatch', pose: (f, o) => { const up = go(f, 10, 28) * (1 - go(f, 198, 216)); return { sunk: lerp(DEEP, hatch(o) ? DEEP - LID : 14, up), hatx: aside(o) ? farOf(o) * PUSHED(f) : 0, noshadow: 1, lx: f > 60 && f < 168 ? (f % 60 < 30 ? -1 : 1) : 0, eye: f % 70 < 3 ? 'shut' : 'open' }; },
-  fx: (d, f, P, o) => { if (!hatch(o)) return; const c = COLOURS[o.colour] || COLOURS.paper, by = aside(o), k = by ? 8 : 0, open = go(f, 34 + k, 42 + k) * (1 - go(f, 182 - k, 190 - k)), t = UPP(f, o), low = ON_POSTS.includes(hatOf(o)), x = by ? 25 : 32, grip = by ? GRIP(f) : 0, gone = by ? farOf(o) * PUSHED(f) : 17; if (open < .05 && grip < .05) return;
+/* He pushes the roof up from inside until it stands on its hinge, looks out of the house, and pulls it down over himself again */
+const unroofed = (d, f, P, o) => pixels(() => {
+  const { cut, low = cut, x0 = 23, x1 = 53 } = lidOf(o), suit = SUITS[wears(o)[0]], rim = cut + 1, X = { d, f, P, o };
+  const open = go(f, OPENS, 48) * (1 - ramp(f, 180, SHUT) ** 2), a = (open * 90 + 6 * bump(f, 45, 49, 50, 54) + 5 * bump(f, SHUT, SHUT + 2, SHUT + 3, SHUT + 5)) * DEG, up = go(f, 50, 62) * (1 - bump(f, 82, 86, 96, 110)) * (1 - go(f, 164, 176)), arm = bump(f, 29, OPENS, 50, 57) + bump(f, 172, 178, SHUT - 2, SHUT + 3);
+  if (a > .01) {
+    /* the lid comes off the picture and goes back into it turned; every pixel in reach is asked what is there */
+    const lid = layer(), c = Math.cos(a), s = Math.sin(a), hx = x1, hy = cut;
+    for (let y = -OY; y <= low; y++) for (let x = -OX; x < W - OX; x++) if (y <= cut || x < x0 || x > x1) { const i = (y + OY) * W + x + OX; lid[i] = d[i]; d[i] = null; }
+    for (let x = x0; x <= x1; x++) for (const [y, q] of [[cut, INK], [cut - 1, suit.dark], [cut - 2, suit.wall]]) if (x > x0 && x < x1 || y === cut) lid[(y + OY) * W + x + OX] = q; // its underside
+    /* the house is open at the top: you see the back wall, the edge all round, and what it is like in there */
+    const deep = 5; rect(d, x0, rim - deep, x1 - x0 + 1, deep + 1, INK); rect(d, x0 + 1, rim - deep + 1, x1 - x0 - 1, 1, suit.f[2]); rect(d, x0 + 1, rim - deep + 1, 2, deep, suit.f[1]); rect(d, x1 - 2, rim - deep + 1, 2, deep, suit.s[1]); rect(d, x0 + 3, rim - deep + 2, x1 - x0 - 5, deep - 1, suit.wall); rect(d, x0 + 3, rim - 1, x1 - x0 - 5, 1, suit.dark);
+    for (let y = -OY; y < rim + 8; y++) for (let x = -OX; x < W - OX; x++) { const u = x - hx, v = y - hy, q = lid[(Math.round(-u * s + v * c + hy) + OY) * W + Math.round(u * c + v * s + hx) + OX]; if (q && (x > x1 || y < rim)) rawp(d, x, y, q); }
+    const l = layer(), g = suit.g;
+    if (up > .05) { const x = x0 + (x0 < 23 ? 11 : 7), y = rim - Math.round(RISE * up); loose(l, x, y, RISE + 4, f > 82 && f < 96 ? 'wide' : f > 147 && f < 151 ? 'shut' : f > 102 && f < 120 ? 'half' : 'open', { lx: f < 66 ? 0 : f < 80 ? -1 : f < 118 ? 0 : f < 134 ? 1 : f < 152 ? -1 : 0 }); suit.him?.(l, x, y); suit.him2?.(l, x, y); }
+    if (arm > .05) { const r = 12, k = clamp(arm), px = lerp(hx - 13, hx - r * c - s * 2, k), py = lerp(rim + 5, hy - r * s + c * 2, k); part(l, m => { line(m, hx - 13, rim + 5, px, py, 1, 3); rect(m, Math.round(px) - 1, Math.round(py) - 1, 4, 4); }, g, { n: 1 }); }
+    for (let y = -OY; y < rim; y++) for (let x = x0 - 2; x < W - OX; x++) { const q = l[(y + OY) * W + x + OX]; if (q) rawp(d, x, y, q); }
+  }
+  suit.air?.(X, wears(o)[0] === 'birdhouse' ? go(f, 24, 38) * (1 - go(f, 196, 212)) : 1);
+});
+add('over', 'Waiting', 'Has a look through the roof', { len: 224, keep: 1, steady: 1, about: 'Quiet hours: the house stays down, and he opens the hatch', pose: (f, o) => { const up = go(f, 10, 28) * (1 - go(f, 198, 216)); return { sunk: lerp(DEEP, hatch(o) ? DEEP - LID : lidOf(o) ? 47 - lidOf(o).cut : 14, up), lid: lidOf(o) ? 1 : 0, in: lidOf(o) ? 20 * go(f, 24, 32) * (1 - go(f, 198, 206)) : 0, hatx: aside(o) ? farOf(o) * PUSHED(f) : 0, noshadow: 1, lx: f > 60 && f < 168 ? (f % 60 < 30 ? -1 : 1) : 0, eye: f % 70 < 3 ? 'shut' : 'open' }; },
+  fx: (d, f, P, o) => { if (lidOf(o)) return unroofed(d, f, P, o); if (!hatch(o)) return; const c = COLOURS[o.colour] || COLOURS.paper, by = aside(o), k = by ? 8 : 0, open = go(f, 34 + k, 42 + k) * (1 - go(f, 182 - k, 190 - k)), t = UPP(f, o), low = ON_POSTS.includes(hatOf(o)), x = by ? 25 : 32, grip = by ? GRIP(f) : 0, gone = by ? farOf(o) * PUSHED(f) : 17; if (open < .05 && grip < .05) return;
     pixels(() => { const l = layer(), tall = Math.round((low ? 7 : 12) * open), y = RIM - Math.round((low ? 9 : RISE) * t); if (tall) { part(l, m => rect(m, x, RIM - tall, 17, tall + 1), c.s, { tidy: false }); for (let i = 0; i < (RIM - 1 + OY) * W; i++) if (d[i]) l[i] = 0; } rect(l, x, RIM - 1, open > .05 ? 17 : Math.round(gone) + 3, 2, INK);
       if (t > .05) loose(l, x + 3, y, RISE + 4, f > 74 && f < 88 ? 'wide' : f > 147 && f < 151 ? 'shut' : f > 94 && f < 116 ? 'half' : 'open', { lx: f < 60 ? 0 : f < 74 ? -1 : f < 116 ? 0 : f < 134 ? 1 : f < 152 ? -1 : 0 });
       if (grip > .05) { const hx = x + Math.round(gone), hy = RIM - Math.round(7 * grip); part(l, m => { rect(m, hx, hy + 1, 4, 9); rect(m, hx + 1, hy, 2, 1); }, c.g, { n: 1 }); }

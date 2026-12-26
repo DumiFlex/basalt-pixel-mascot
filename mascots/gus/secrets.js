@@ -1,5 +1,5 @@
 /* Gus's secrets that need more than one animation. Each gets the stage described in player/scene.js; u is one drawn pixel. */
-const rnd = n => Math.random() * n, arch = t => 4 * t * (1 - t), smooth = t => t * t * (3 - 2 * t);
+const rnd = n => Math.random() * n, arch = t => 4 * t * (1 - t), smooth = t => t * t * (3 - 2 * t), upTo = (a, b, t) => smooth(Math.min(1, Math.max(0, (t - a) / (b - a))));
 const HIGH = 36;                                                                     // from the middle of a picture down to his feet
 
 const SCENES = {
@@ -25,7 +25,9 @@ const SCENES = {
   },
   /* one of his feathers comes down. Catch it */
   feather: async s => {
-    const p = s.pet, x = s.inside(p.x + s.side(120) * 110), low = s.ground.y; s.set('preen'); let got = null; await s.actor('feather', 8000, t => ({ x: x + 46 * Math.sin(t * 16), y: lerp(-20, low - 8, t), turn: .7 * Math.cos(t * 16), fade: Math.min(1, (1 - t) * 10) }), { ...p.player.dress, onclick: at => { got = at; return true; } });
+    const p = s.pet, u = s.u, sway = t => 46 * Math.sin(t * 16) * (1 - upTo(.6, .9, t)), x = s.inside(p.x + s.side(120) * 110, 60), top = p.view.y0 - 20, low = s.floor(x, s.ground.y - 4) - 3 * u; s.set('preen'); let got = null;
+    /* it comes down in curves, and lies flat where it lands */
+    await s.actor('feather', 8000, t => { const down = Math.min(1, t / .9), flat = upTo(.8, .9, t); return { x: x + sway(t), y: lerp(top, low, down), turn: lerp(.7 * Math.cos(t * 16), Math.PI / 2, flat), fade: Math.min(1, (1 - t) * 14) }; }, { ...p.player.dress, onclick: at => { got = at; return true; } });
     if (!got) { await s.play('sulk'); return; } s.found(); s.burst(got.x, got.y, [...kit.coat(p.player.dress).slice(1), '#ffd166'], 16, 60, 5); s.say('You can keep it. I have hundreds.', 4000); await s.play('hearts');
   },
   /* he picks a fight with the side of the window */

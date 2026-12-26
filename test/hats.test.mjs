@@ -33,3 +33,15 @@ test('a hat is pushed and pulled, it never leaps', () => {
     assert.equal(last, right(draw(hat, UP)), `${hat} isn't back where it was`);
   }
 });
+
+test('a costume with a roof is opened like a lid, and he looks out of the house', () => {
+  const OPEN = 130,
+    SHUT = 229; // the lid is down again, and he is still behind the edge
+  for (const suit of ['birdhouse', 'beachhut', 'treehouse', 'haunted', 'gingerbread', 'igloo', 'postie']) {
+    const width = f => right(draw(suit, f));
+    assert.ok(width(OPEN) > width(UP) - 6 && draw(suit, OPEN).some((c, i) => c && !draw(suit, UP)[i]), `${suit} stays shut`);
+    const high = f => draw(suit, f).findIndex(Boolean);
+    assert.ok(high(OPEN) < high(UP), `${suit}: the roof stands up`);
+    assert.equal(high(SHUT), high(UP), `${suit}: and lies where it was`);
+  }
+});

@@ -15,6 +15,9 @@ const inFrame = (dx, dy, a, cx, cy, fn) => {            // moved by (dx, dy), tu
    would wobble on its way */
 const planted = (x, y, fn) => { const o = M, a = Math.round(x), b = Math.round(y), [u, v] = at(x, y); M = [...o.slice(0, 4), Math.round(u) - o[0] * a - o[2] * b, Math.round(v) - o[1] * a - o[3] * b]; try { return fn(a, b); } finally { M = o; } };
 const still = fn => { const o = M; M = [1, 0, 0, 1, 0, 0]; fn(); M = o; };
+/* A face is made of single pixels, and turned a little they would come out different in every picture. So it goes where the turn takes
+   it, but stays as it is drawn: upright, or turned by a quarter when he lies on his side */
+const level = (x, y, fn) => { const o = M, [u, v] = at(x, y), k = Math.round(Math.atan2(o[1], o[0]) / Math.PI * 2) * Math.PI / 2, c = Math.round(Math.cos(k)), s = Math.round(Math.sin(k)), X = Math.round(x), Y = Math.round(y); if (!o[1] && o[0] > 0) return fn(x, y); M = [c, s, -s, c, Math.round(u) - c * X + s * Y, Math.round(v) - s * X - c * Y]; try { return fn(X, Y); } finally { M = o; } };
 const raw = (l, x, y, c) => { x = Math.round(x) + OX; y = Math.round(y) + OY; if (x >= 0 && y >= 0 && x < W && y < H) l[y * W + x] = c; };
 const put = (l, x, y, c) => { const [u, v] = at(x, y); raw(l, u, v, c); };
 const cell = (l, x, y) => { x = Math.round(x) + OX; y = Math.round(y) + OY; return x >= 0 && y >= 0 && x < W && y < H ? l[y * W + x] : null; };
@@ -410,7 +413,7 @@ function figure(d, P, o = {}) {
     }
     const snug = sub || on.includes('snorkel');        // behind glass: his wide eyes stay inside it
     const bare = d.slice();                            // so a mask can tell his eyes from his outline
-    for (const a of eyeAt(P)) { const [x, y, z] = turned(P, a, eyeY(P)); if (z > .12) only(d, s, l => eye(l, x, y + (snug && e === 'wide' && !sub ? 1 : 0), e, P, a > 0 ? 1 : -1, EYE, z, SKIN, snug)); }
+    for (const a of eyeAt(P)) { const [x, y, z] = turned(P, a, eyeY(P)); if (z > .12) only(d, s, l => level(x, y, (x, y) => eye(l, x, y + (snug && e === 'wide' && !sub ? 1 : 0), e, P, a > 0 ? 1 : -1, EYE, z, SKIN, snug))); }
     if (big && !['wide', 'happy', 'x', 'shut', 'love'].includes(e)) for (const a of eyeAt(P)) { const [x, y, z] = turned(P, a, eyeY(P)); if (z > .12) only(d, s, l => line(l, x - 3 * z, y - (a > 0 ? 3 : 4), x + 3 * z, y - (a > 0 ? 4 : 3), INK, 1)); }
     if (P.shades) { const n = P.shades, y = B(P, 30, 39)[1] - 9 * (1 - n), l = eyeAt(P).map(a => turned(P, a, 41)), [p, q] = [l[0][0], l[1][0]]; rect(d, Math.min(p, q) - 3, y, Math.abs(p - q) + 7, 1, INK); for (const [x, , z] of l) if (z > 0) part(d, m => poly(m, [[x - 3, y], [x + 4, y], [x + 3, y + 4.4], [x - 2, y + 4.4]]), ['#23253a', '#3a3e5c', '#9fd4ff'], { tidy: false }); }
     if (on.includes('snorkel')) { mask(d, P, dir, EYE, bare); d.length = W * H; }

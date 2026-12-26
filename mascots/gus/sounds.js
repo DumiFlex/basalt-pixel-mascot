@@ -316,7 +316,7 @@
       early: { 0: 'honk', 8: 'honk', 16: 'honk', 57: 'sorry' },
       croon: { 0: 'part' },
       micdrop: { 10: 'clink', 32: 'micdrop' },
-      run: { 1: 'honk', 25: 'honk', 31: 'hiss' },
+      run: { 1: 'mutter' },
       load: { 0: 'flap', 12: 'flap', 24: 'flap', 36: 'flap' },
       fly: { 1: 'flap', 13: 'honk', 25: 'flap' },
       flee: { 4: 'yelp', 16: 'step', 28: 'yelp', 40: 'step' },

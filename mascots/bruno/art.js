@@ -15,6 +15,9 @@ const inFrame = (dx, dy, a, cx, cy, fn) => {            // moved by (dx, dy), tu
    would wobble on its way */
 const planted = (x, y, fn) => { const o = M, a = Math.round(x), b = Math.round(y), [u, v] = at(x, y); M = [...o.slice(0, 4), Math.round(u) - o[0] * a - o[2] * b, Math.round(v) - o[1] * a - o[3] * b]; try { return fn(a, b); } finally { M = o; } };
 const still = fn => { const o = M; M = [1, 0, 0, 1, 0, 0]; fn(); M = o; };
+/* A face is made of single pixels, and turned a little they would come out different in every picture. So it goes where the turn takes
+   it, but stays as it is drawn: upright, or turned by a quarter when he lies on his side */
+const level = (x, y, fn) => { const o = M, [u, v] = at(x, y), k = Math.round(Math.atan2(o[1], o[0]) / Math.PI * 2) * Math.PI / 2, c = Math.round(Math.cos(k)), s = Math.round(Math.sin(k)), X = Math.round(x), Y = Math.round(y); if (!o[1] && o[0] > 0) return fn(x, y); M = [c, s, -s, c, Math.round(u) - c * X + s * Y, Math.round(v) - s * X - c * Y]; try { return fn(X, Y); } finally { M = o; } };
 const raw = (l, x, y, c) => { x = Math.round(x) + OX; y = Math.round(y) + OY; if (x >= 0 && y >= 0 && x < W && y < H) l[y * W + x] = c; };
 const put = (l, x, y, c) => { const [u, v] = at(x, y); raw(l, u, v, c); };
 const cell = (l, x, y) => { x = Math.round(x) + OX; y = Math.round(y) + OY; return x >= 0 && y >= 0 && x < W && y < H ? l[y * W + x] : null; };
@@ -413,6 +416,7 @@ const shades = (d, k, x0, x1, y) => inFrame(0, -10 * (1 - k), 0, 0, 0, () => { c
 let LEVEL = null;     // eyes made of single pixels stay straight when he tilts, or lies upside down
 function eye(d, x, y, e, lx, ly, s, skin, w, X = a => a) {
   if (M !== LEVEL && (M[1] || M[0] < 0) && (M[0] > .8 || e === 'x')) { const [u, v] = at(X(x + 2), y); return still(() => { LEVEL = M; const U = Math.round(u), V = Math.round(v), z = s > 0 ? 1 : -1; eye(d, 0, V, e, lx, ly, s, skin, w, a => U + z * (a - 2)); }); }
+  if (M !== LEVEL && M[1]) return level(X(x + 2), y, (u, v) => { LEVEL = M; const z = s > 0 ? 1 : -1; eye(d, 0, v, e, lx, ly, s, skin, w, a => u + z * (a - 2)); });
   const R = (a, b, n, h, c) => rect(d, s > 0 ? X(a) : X(a) - n + 1, b, n, h, c), m = w > 5 ? 0 : -1;
   if (e === 'calm') { R(x, y - 2, w, 2, skin); R(x - 1, y, w + 1, 1, INK); R(x + lx, y + 1, w - 2, 2, INK); R(x + lx, y + 1, 2, 1, WHITE); }
   else if (e === 'half') { R(x, y - 1, w, 2, skin); R(x - 1, y + 1, w + 1, 1, INK); R(x + lx, y + 2, w - 2, 1, INK); }

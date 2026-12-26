@@ -17,8 +17,8 @@ const SCENES = {
   },
   /* it rains yuzus, and one of them is made of gold */
   rain: async s => {
-    const p = s.pet, on = s.ground; s.set('stare'); let got = null; const n = 14, gold = 5 + rnd(6) | 0;
-    for (let i = 0; i < n && !got; i++) { const x = 40 + rnd(s.w - 80), spin = rnd(6) - 3; s.actor('yuzu', i === gold ? 3800 : 2600, t => ({ x, y: lerp(-20, on.y - 6, t), turn: Math.round(spin * t / (Math.PI / 2)) * Math.PI / 2, fade: Math.min(1, (1 - t) * 12) }), { gold: i === gold, onclick: at => { if (i === gold) got = at; return true; } }); await s.wait(330); } for (let i = 0; i < 24 && !got; i++) await s.wait(150);
+    const p = s.pet, on = s.ground; s.set('stare'); let got = null; const n = 14, gold = 5 + rnd(6) | 0, v = p.view;
+    for (let i = 0; i < n && !got; i++) { const x = v.x0 + 40 + rnd(v.x1 - v.x0 - 80), low = s.floor(x, on.y - 4) - 6, spin = rnd(6) - 3; s.actor('yuzu', i === gold ? 3800 : 2600, t => ({ x, y: lerp(v.y0 - 20, low, t), turn: Math.round(spin * t / (Math.PI / 2)) * Math.PI / 2, fade: Math.min(1, (1 - t) * 12) }), { gold: i === gold, onclick: at => { if (i === gold) got = at; return true; } }); await s.wait(330); } for (let i = 0; i < 24 && !got; i++) await s.wait(150);
     if (!got) { await s.play('chew'); return; } s.found(); s.burst(got.x, got.y, ['#ffc94d', '#fff3c4', '#ffb02e'], 22, 90); await s.play('party');
   },
   /* he drives up, and the bird dances until he drives home */

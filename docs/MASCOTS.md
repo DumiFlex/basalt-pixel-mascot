@@ -71,6 +71,9 @@ In `art.js`, `item` is for things people give him. Everything else that goes on 
 - Hands really hold what they hold, and every thing can be recognised.
 - Letters are never mirrored, whichever way he faces.
 - What is hard stays hard: a house, a brick or a rock doesn't stretch when it jumps. The legs bend, and what is loose on it swings.
+- A face keeps its pixels. When the body turns, eyes and mouth go where the turn takes them, upright or turned by a quarter, and are never drawn at an angle (`level` in most `art.js`, `place` in Nook's). `test/faces.test.mjs` counts their shapes.
+- A mouth is open only while something comes out of it or goes in: open it on the frames that have a sound.
+- What comes off him (feathers, crumbs) has the colour you see on him in that costume, lands on the floor and fades there.
 - Nothing is cut off at the edge of the picture, and one pose flows into the next.
 
 **Walking.** The foot in the air goes forward, the foot on the ground stays where it is while the body moves on. In the picture that means: on the ground a foot goes _against_ the way he walks. This went wrong more than once, and it looks like walking backwards. It holds for everything that walks, in secrets and small moments too: visitors, small ones, chicken legs. Whoever comes in from the left faces right, and turns round before leaving. Nobody goes somewhere and slides back. The tests count every way of walking a mascot has, and you look at it as well: walk him past something that stands still.
