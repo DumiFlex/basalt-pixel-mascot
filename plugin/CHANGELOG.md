@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- New: they keep you company while you type. After a few seconds they settle down and look to where you write, wherever on the page that is: Salty holds a light for you, Nook leaves his lamp on, and Gus peeks and then pretends he never did. When you go on for longer, one of them types along now and then: Moby sends it in Morse, Gus has a single key, Bruno's bird has the letters while he does the space bar. And when you stop after a long stretch, you get a small nod. They only know that you type, never what. **Settings › Behaviour › Keep me company while I type** turns it off.
+- New: they listen to music. Nimbo turns into an equalizer, Brick has loudspeakers built in, Rollo and Bruno wear headphones, Gus drags a boombox along, Moby has a radio and a fountain that goes with the tune, Salty conducts his gramophone, and Nook has a party in the house. Or they only nod along. “Listen to music” in the panel brings them together: they find a place with room for their things, take them out one after another, and all move to the same beat.
+- Fixed: small mascots rested too close to wide ones, so Gus could stand in front of Bruno.
+- Fixed: snacks and other things on the ground vanished when somebody got to them, and were taken out of a pocket the next moment. Now they are picked up from exactly where they lie.
+- Give somebody three snacks quickly and all three stay on the ground. They walk over, eat one after the other, and get the experience for each. Before, they ate only the last one, and the others were gone. A snack nobody gets to goes back to your snacks.
+- Nook, Nimbo and Brick take their own things straight into the hand and put them away from there. Nook used to put his cup on the ground, pick it up, drink, put it down again and take it from there back into the house.
+- Fixed: Nook's hands jumped from one place to another, flickered or stuck out of the wall in many of his animations.
+- Hands behave everywhere now. Brick's, Nimbo's and Nook's arms move in one go, no longer pop up in front of their faces, and Nook's hand stays on what he holds while he eats, types or sorts paper.
+- Fewer ways for nothing: Bruno's bird stays with the thing it has just put down when it is needed there, Moby swallows his own snacks without laying them on the ground first, Gus keeps his head down until his food is gone, and Nook's hand stays at the paint pot and the doormat.
+- When somebody is called away with something in the hand, they put it away from right there. When two share a snack, neither half disappears for a moment anymore, and nobody breaks a glass of water in two.
+- Pointing at a snack on the ground tells you its name, also when several lie there.
 - You hear about new versions. When there is one, a mascot brings a parcel: click it, and it is unpacked and shows you what there is. Until then somebody reminds you of it now and then, less and less. The panel has a line with **Update** and **What is new** for as long as you haven't updated, and a cross hides it until the next version.
 - Settings, App says which version is running, and **Tell me about new versions** turns the parcel and the line off. The plugin asks for the newest version once a day, through DeepSeek Harness, and sends nothing about you.
 - They sound the same in both ears from now on. If you want to hear them from the side they are on, choose **Stereo** under Settings, Sound. Stereo was how it started before, so if you want to keep it, choose it once more.

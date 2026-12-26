@@ -4,6 +4,7 @@
      beat({ width, height, focused })   moves everything on, returns what is to be drawn from the back to the front (view.js)
      point(type, x, y, button)          the pointer: 'move', 'down', 'up', and 'out' when it left
      state(x), moment(kind)             what OpenCode is doing, as the player wants it
+     typing()                           something in the message box changed
      letters({ w, h, most })            how much room a letter takes, in pixels
      store                              settings, progress, coins (player/store.js); null before the first beat */
 import { cupboard, emit, layer, letters as size, localStorage, point, run, setDensity } from './page.js';
@@ -105,6 +106,9 @@ export function createStage({ packs, key, kept = {}, letters, density = 2, place
             if (p.busy === 'sleep' && !p.held && !p.gone) p.go(async () => p.loop(p.idle()));
           }, Math.random() * 2500);
         }
+    },
+    typing() {
+      stage.store?.world?.types('box');
     },
     density: setDensity,
     point(type, x, y, button = 0) {

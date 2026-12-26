@@ -270,6 +270,7 @@ export function createSettings(kit) {
         tick('hunger', t('hunger')),
         tick('bubbles', t('bubbles')),
         tick('eyes', t('eyes')),
+        tick('company', t('company')),
         tick('shake', t('shake'), t('shakeHelp')),
         !kit.alone && slide('helpers', t('helpers'), MAX_HELPERS),
         s.rival?.here && h(Switch, { label: t('rival'), help: t('rivalHelp'), off, on: s.rival.on, set: x => s.rival.turn(x) }),

@@ -8,7 +8,7 @@ SOLO.hammy = (f = 0) => { const l = kit.layer(), u = PIC_W / 2 - LEFT, v = PIC_H
 const hats = LOOKS.head.filter(c => !['luckypig', 'arrow', 'frog', 'chicks', 'flamingo', 'owl', 'ghost', 'antlers'].includes(c));
 Object.assign(own, {
   about: 'Our take on ChatGPT: a small cloud with a screen for a face', basedOn: { what: 'ChatGPT, and on the companion in the Codex app', owner: 'OpenAI' }, feet: { x: 37 + LEFT, y: GROUND + 1 + TOP }, body: { w: 40, h: 38, over: 8, reach: 24 }, turn: 'flip', faces: -1,
-  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, undo: true, stands: id => ANIM[id]?.at && (37 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, hold: id => ANIM[id]?.up, undo: true, stands: id => ANIM[id]?.at && (37 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
   gaze: { speed: 7, patience: 16, turns: false }, // how it looks at the pointer, see player/gaze.js
   peeks: .03, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
@@ -16,7 +16,7 @@ Object.assign(own, {
     thinking: ['think', 'ponder', 'storm', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['search', 'cables', 'read'], subagents: ['cables', 'signal', 'work'], calling: ['thunder'], thanks: ['bow'], compacting: ['zip', 'load'],
     waiting: ['wave', 'ping', 'thunder', 'ask', 'knock'], done: ['party', 'dance', 'proud', 'tick'], failed: ['tantrum', 'dizzy', 'faint', 'error', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'touch'], tickle: ['ruffle', 'zap', 'rainon'],
     hungry: ['hungry', 'tummy', 'beg', 'fade'], full: ['full'], kick: ['zap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'emoji', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['keys'], ready: ['keys-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['thunder'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], pour: ['pour'], sing: ['sing'],
+    music: ['keys'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['keys-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['thunder'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], pour: ['pour'], sing: ['sing'],
   },
   glide: [26, 38],
   pace: { id: 'walk', speed: ANIM.walk.speed },                                     // slower than when it is going somewhere
@@ -29,7 +29,7 @@ Object.assign(own, {
   ],
   charges: { play: 'charge', cut: 'cutoff', item: 'bank', at: 41, from: 55, to: 104 }, chains: { charge: ['cutoff'] },      // somebody may pull the plug: what plays then, what is left on the ground and how far in front of him
   props: { berry: { ...kit.crop(l => kit.BERRY(l, -7, 55, 0)), from: [-34.5, 0], grip: [8, 12] }, hydrants: o => kit.crop(l => kit.HYDRANTS(l, 36, 55, o)) }, // what others take from him, and what he is asked together with somebody
-  thing: id => kit.crop(l => kit.ITEMS[{ cable: 'coil', plug: 'bank' }[id] || id](l, 30, 50)),
+  thing: id => kit.crop(l => kit.ITEMS[id](l, ...(id === 'cable' || id === 'plug' ? [2, 55] : [30, 50]))), // the power bank those hang on stands where it stands
   wear: [
     { id: 'plain', name: 'Just cloud' }, { id: 'propeller', name: 'Propeller cap', rarity: 'common' }, { id: 'tophat', name: 'Top hat', rarity: 'common' }, { id: 'party', name: 'Party hat', rarity: 'common' }, { id: 'dish', name: 'Satellite dish', rarity: 'uncommon' }, { id: 'bulb', name: 'Bright idea', rarity: 'uncommon' }, { id: 'wizard', name: 'Wizard hat', rarity: 'rare' }, { id: 'crown', name: 'Crown', rarity: 'rare' }, { id: 'goblin', name: 'Certainly not a goblin', rarity: 'rare' },
     { id: 'bowtie', name: 'Bow tie', rarity: 'common' }, { id: 'headset', name: 'Headset', rarity: 'uncommon' }, { id: 'shades', name: 'Sunglasses', rarity: 'uncommon' }, { id: 'notes', name: 'Sticky notes', rarity: 'uncommon' }, { id: 'bolts', name: 'Lightning earrings', rarity: 'rare' },

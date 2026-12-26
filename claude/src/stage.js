@@ -1,5 +1,5 @@
 /* The mascots inside a mod's drawing. The host calls this function to draw; everything else happens on its clock.
-   props   { surface, cell, state, moments: [[n, kind]], asks: [[n, what, ...]], wants: [picture], focus: who the panel shows, kept: { save, settings } }
+   props   { surface, cell, state, moments: [[n, kind]], asks: [[n, what, ...]], typed: when you last wrote something, wants: [picture], focus: who the panel shows, kept: { save, settings } }
            { sheet } for the drawings over the first one, { ruler } for the one that finds out how large a cell is,
            { actor } for the mascot in the panel (actor.js)
    posts   { kept: { save?, settings? }, panel: [id, tab], menu, pictures: { name: [w, h, svg] }, facts }, at most one a frame
@@ -197,6 +197,7 @@ function start(surface) {
   for (const [n] of props.moments || []) seen.moment = Math.max(seen.moment, n);
   for (const [n] of props.asks || []) seen.ask = Math.max(seen.ask, n);
   seen.news = props.news?.[0] || 0;
+  seen.typed = props.typed || 0;
   stop = store.mount(layer);
   /* A web page may only make a noise after a click on it. The app has no such rule, and a click elsewhere in it never gets here,
      so nobody waits for one. Should a page like this be kept silent after all, the sounds are dropped and nothing comes late */
@@ -263,6 +264,8 @@ function hear() {
     seen.state = s;
     store.world.onState(state);
   }
+  if (props.typed > seen.typed) store.world.types('box');
+  seen.typed = props.typed || 0;
   const fresh = props.newer?.version || '';
   if (fresh !== offered) {
     offered = fresh;
@@ -460,7 +463,16 @@ function beat(surface) {
           sheets: sheets.map(l => l.length),
           columns,
           rows,
-          who: (store.world?.pets || []).map(p => [p.pack.id, Math.round(p.x), Math.round(p.y), p.on, p.status]),
+          who: (store.world?.pets || []).map(p => [
+            p.pack.id,
+            Math.round(p.x),
+            Math.round(p.y),
+            p.on,
+            p.status,
+            p.busy,
+            p.player.id,
+          ]),
+          typed: Math.round(t0 - store.world?.company.last),
           lately,
         },
       });

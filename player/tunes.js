@@ -51,6 +51,8 @@ export const tunesOf = ({ chip, mix, note, TRI, DOWN, FADE, SWELL }) => {
     /* a dance with fruit in it */
     banana: () => song(0.1, 'G4 - C5 - E5 E5 - C5 D5 - B4 - G4:3 - G4 - B4 - D5 D5 - B4 C5 - E5 - G5:3 - G5 G5 - E5 F5 - D5 - C5 - E5 - C5:4', 'C3:3 C3 G2:2 C3:2 G2:3 G2 D3:2 G2:2 G2:3 G2 D3:2 G2:2 C3:3 C3 G2:2 C3:2 G2:3 G2 D3:2 G2:2 C3:3 C3 C3:4', { duty: 0.5, drums: 'k.hsk.shk.hsk.shk.hsk.shk.hsk.shk.hsk.sh', loud: 0.6 }), // prettier-ignore
     disco: () => song(0.12, 'A4 - C5 D5 - E5 - D5 C5 - A4:2 -:4 A4 - C5 D5 - E5 - G5 A5:3 G5 E5:4 A5:4', 'A2 A3 A2 A3 A2 A3 A2 A3 F2 F3 F2 F3 G2 G3 G2 G3 A2 A3 A2 A3 A2 A3 A2 A3 F2 F3 F2 F3 G2 G3 G2 G3 A2:4', { drums: 'k.h.s.h.k.h.s.h.k.h.s.h.k.h.s.h.k', loud: 0.7 }), // prettier-ignore
+    /* something to nod along to, exactly eight beats of half a second, so it goes round without a gap */
+    groove: () => song(0.125, 'E5:2 - D5 C5:2 D5 - C5:2 - A4 C5:2 - - E5:2 - G5 E5:2 D5 - D5:2 - C5 A4:2 - -', 'A2:2 - A2 A3:2 - A2 F2:2 - F2 F3:2 - F2 C3:2 - C3 C3:2 - C3 G2:2 - G2 G3:2 G2:2', { duty: 0.25, vib: [5, 0.08], short: 0.8, g: 0.5, low: { short: 1 }, drums: 'k.h.s.h.k.hks.h.k.h.s.h.k.hks.hh', loud: 0.5 }), // prettier-ignore
     /* rain on the window, headphones on */
     lofi: () => song(0.19, 'E5:3 D5 B4:2 G4:2 A4:3 B4 G4:4 E5:3 D5 B4:2 D5:2 A4:6', 'C3:4 B2:4 A2:4 E2:4 C3:4 G2:4 D3:6', { w: TRI, drums: 'k..hs..hk.khs..hk..hs..hk.khs', loud: 0.5, echo: [0.19, 0.25] }), // prettier-ignore
     /* arms out, wind in the feathers */

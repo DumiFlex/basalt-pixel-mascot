@@ -622,7 +622,7 @@ export const MISCHIEF = {
       again = true;
       await s._(odd);
       /* and there it is, a little late */
-      const fx = q.x + q.dir * q.reach,
+      const fx = q.x + q.dir * q.apart(food.id, food.eat),
         it = piece(s, plate, q, u);
       it.x = fx;
       poof(s, fx, s.ground.y - 78 * u, 0.8);
@@ -633,7 +633,8 @@ export const MISCHIEF = {
       const eats = g.do(async x => {
         await x.wait(350);
         s.wait(60).then(() => it.away(0));
-        await x.play(food.eat, { item: food.id, skip: food.skip, rate: 1.2 });
+        const got = await x.grab(food.id, food.eat);
+        await x.play(food.eat, { item: food.id, skip: got || food.skip, rate: 1.2 });
         await x.act('thanks');
       }, 16000);
       p.loop(p.pick('quiet'));
@@ -748,14 +749,14 @@ export const MISCHIEF = {
       face(p, q.x);
       await s._(p.play('give', { item: 'shell' }));
       const shell = piece(s, p.pack.thing('shell'), p, u);
-      shell.x = p.x + p.dir * p.lays;
+      shell.x = p.x + p.dir * p.laid('shell');
       shell.y = s.ground.y;
       p.loop(p.pick('quiet'));
       const own = borrow(q.pack, p.pack, 'shell');
       await s._(
         g.do(async x => {
           face(x, shell.x);
-          await x.walk(shell.x - x.dir * x.lays);
+          await x.walk(shell.x - x.dir * x.apart('gift'));
           face(x, shell.x);
           if (own) {
             shell.away(0);

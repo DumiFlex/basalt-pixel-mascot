@@ -427,10 +427,28 @@ function eye(d, x, y, e, lx, ly, s, skin, w, X = a => a) {
 /* the bird gets it: up, down behind him, out with it, sets it down, and back to its place */
 /* how high a thing is, for his feet to hold it by its top */
 const TOPS = {}, topOf = id => (TOPS[id] ??= (() => { const l = layer(); still(() => ITEMS[id](l, 40, 50)); return clamp(50 + OY - Math.floor(l.findIndex(c => c && c !== '#cfc8ff') / W), 2, 18); })());
-const pull = (a, k, P) => {
-  const o = P.o || {}, [hx, hy] = perch(P, o), [tx, ty] = a.at, K = (...p) => keys(k * 100, ...p), h = a.high || topOf(a.item); P.free = 1; P.flap = .5 + .5 * Math.sin(k * 60); if (k < .02 || k > .98) P.flap = 0;
-  P.bx = K([0, hx], [12, 47], [46, 47], [66, tx], [74, tx], [80, tx], [90, lerp(tx, hx, .5)], [100, hx]); const T = hatted(o) ? -9 : 2, D = Math.max(20, 46 - h); P.by2 = K([0, hy], [12, 12], [24, D], [34, D], [52, T], [60, T], [67, T + 2], [75, ty - h], [80, ty - h], [90, tx < 34 ? T : Math.min(hy, ty - h) - 4], [100, hy]); P.bf = k > .02 && k < .13 || k > .82 && k < .99 ? -1 : 1; P.bz = k > .14 && k < .52 ? 'under' : 0;      // down behind him, up again behind him, and over his head to the front P.beye = 'open';
-  const got = k > .3, down = k >= .78; P.lx = k > .5 ? 0 : 1; P.eye = 'calm'; return { x: down ? tx : P.bx, y: Math.min(ty, down ? ty : P.by2 + h), size: got ? 1 : 0, under: k < .52 };
+/* one flight through all these spots ([when, x, y]) without stopping at each. A spot that is there twice is a rest */
+const oneGo = (t, k) => {
+  if (t <= k[0][0]) return k[0].slice(1); const n = k.length - 1; if (t >= k[n][0]) return k[n].slice(1); let i = 1; while (t > k[i][0]) i++;
+  const same = (a, b) => a && b && a[1] === b[1] && a[2] === b[2], pace = (m, j) => (m <= 0 || m >= n || same(k[m], k[m - 1]) || same(k[m], k[m + 1]) ? 0 : (k[m + 1][j] - k[m - 1][j]) / (k[m + 1][0] - k[m - 1][0]));
+  const a = k[i - 1], b = k[i], w = b[0] - a[0], u = (t - a[0]) / w; return [1, 2].map(j => (2 * u ** 3 - 3 * u * u + 1) * a[j] + (u ** 3 - 2 * u * u + u) * w * pace(i - 1, j) + (3 * u * u - 2 * u ** 3) * b[j] + (u ** 3 - u * u) * w * pace(i, j));
+};
+/* Where the bird puts a thing down. If it is needed there right after, it stays instead of flying home and back again:
+   `stays` says after how many pictures it is at work, and how many pictures before the end it stops */
+const drops = a => [a.at[0], a.at[1] - (a.high || topOf(a.item))], STAY = 26, STAYS = new Map();
+const stays = a => {
+  if (!a.item) return [0, 0]; if (STAYS.has(a)) return STAYS.get(a);
+  const first = a.intro || a, last = a.outro || a, there = (q, g) => { const p = q.pose(clamp(g, 0, q.len - 1), {}); return p.free >= .98 && Math.hypot(p.bx - a.at[0], p.by2 - a.at[1]) < 22; }, find = (q, at) => { for (let n = 0; n < Math.min(STAY, q.len); n++) if (there(q, at(n))) return n + 1; return 0; };
+  const r = [find(first, n => n), a.back === 'gone' ? 0 : find(last, n => last.len - 1 - n)]; STAYS.set(a, r); return r;
+};
+const pull = (a, k, P, stay, next) => {
+  const o = P.o || {}, perched = perch(P, o), home = stay === 1 ? [next.bx, next.by2] : perched, [tx, ty] = a.at, h = a.high || topOf(a.item), there = drops(a), T = hatted(o) ? -9 : 2, D = Math.max(20, 46 - h), up = Math.min(perched[1] - 9, 12);
+  /* down behind him, up again with it, over his head and down in front, all in one go */
+  const way = [[0, ...perched], [.08, lerp(perched[0], 46, .55), up], [.2, 47, D], [.25, 47, D], [.4, 42, T], [.53, lerp(tx, 40, .4), T], [.64, Math.min(tx, 8), lerp(T, there[1], .4)], [.77, ...there], [.8, ...there]];
+  if (stay > 1) way.push([1, ...there]); else { if (tx < 34) way.push([.9, Math.min(tx + 2, 12), lerp(there[1], home[1], .75)]); way.push([1, ...home]); }
+  [P.bx, P.by2] = oneGo(k, way); P.free = 1; P.flap = k < .02 || k > .98 || stay > 1 && k > .8 ? 0 : .5 + .5 * Math.sin(k * 60);
+  P.bf = k > .02 && k < .13 || stay < 2 && k > .84 && k < .99 ? -1 : 1; P.bz = k > .12 && k < .37 ? 'under' : 0; P.beye = 'open';
+  const got = k > .23, down = k >= .78; P.lx = k > .4 ? 0 : 1; P.eye = 'calm'; return { x: down ? tx : P.bx, y: Math.min(ty, down ? ty : P.by2 + h), size: got ? 1 : 0, under: k < .37 };
 };
 /* ---- the animations ----
    pose(f, o)    numbers from REST to change, plus an eye (and beye for the bird)
@@ -848,6 +866,31 @@ const seal = d => {
 };
 
 /* ---- one frame ---- */
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
+/* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 31) art(d, Math.round(x + dir * k * .32 + 1.8 * Math.sin(k / 4.5)), Math.round(y - k * .7), two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.'], { '#': TONES[c] + (k > 28 ? '55' : k > 25 ? 'aa' : '') }); } };
+const CANS = ['#1f7f86', '#38b6b8', '#9be8e0'], BAND = ['#4a4c5c', '#7a7c8e', '#c3c6d4'];
+/* headphones. (x, y) is the top of the band when you see them from the front, open 1. On his head, open 0, you see them from the side: the near cup on his cheek, and the band goes up over his head and down behind it */
+const cans = (d, x, y, open = 1) => { const near = x + 6, w = 6 * open; if (open > .25) { part(d, l => curve(l, [[near - 2 * w, y + 6], [near - 2 * w + .4, y - 2], [near - .4, y - 2], [near, y + 6]], 2, 2), BAND, { tidy: false }); part(d, l => ell(l, near - 2 * w, y + 7, 2.4, 3.6), CANS, { tidy: false }); } else part(d, l => rect(l, near - 1, y - 1, 2, 7), BAND, { tidy: false }); part(d, l => ell(l, near, y + 7, 3.2, 4), CANS, { tidy: false }); rect(d, near - 1, y + 5, 2, 4, CANS[2]); };
+const WEARS = [27, 19.5];
+/* Bruno hardly moves. The bird does it for him */
+const hears = f => { const n = Math.floor(f / 8), g = f % 8, k = kick(f); return { hy: Math.round(1.4 * kick(f, 16)), lean: .8 * sway(f), eye: 'shut', up: 5 * arc(clamp(g / 6)), ba: 13 * (n % 2 ? 1 : -1) * (1 - .4 * k), bf: n % 8 > 3 ? -1 : 1, flap: n > 5 ? .5 + .5 * Math.sin(f * TAU / 4) : 0, bo: n > 5 && g < 5 ? 1 : 0, beye: 'happy' }; };
+add('tunes', 'Listening to music', 'Listens, and the bird goes wild', { len: 64, keep: 1, pose: hears, onHead: d => cans(d, ...WEARS, 0), bg: (d, f) => tones(d, f, [[0, 14, 28, -1, 0, 3], [16, 48, 26, 1, 1, 0], [32, 16, 28, -1, 1, 1]]),
+  intro: { len: 52, pose: (f, o) => { const P = { ...REST, o }, [x, y] = perch(P, o), way = oneGo(f / 51, [[0, x, y], [.12, x + 10, y - 12], [.26, 47, 26], [.38, 47, 26], [.56, 40, -2], [.74, WEARS[0], -4], [.86, WEARS[0], 11], [.94, x, y], [1, x, y]]); return { free: 1, bx: way[0], by2: way[1], bz: f > 9 && f < 21 ? 'under' : 0, flap: f < 1 || f > 48 ? 0 : beat(f), bf: f > 1 && f < 14 ? -1 : 1, eye: f > 44 ? 'shut' : 'calm', hy: Math.round(bump(f, 42, 44, 45, 48)) }; }, mid: (d, f, P) => { if (f > 15 && f < 21) cans(d, P.bx, P.by2 + 3, 1); }, onHead: (d, X, f, P) => { if (f > 43) cans(d, ...WEARS, 0); }, fx: (d, f, P) => { if (f > 20 && f < 44) cans(d, P.bx, P.by2 + 3, 1 - go(f, 35, 42)); } } });
+add('nod', 'Listening to music', 'His ear keeps time', { len: 64, pose: f => ({ ear: f % 16 > 7 && f % 16 < 11 ? 1 : 0, hy: Math.round(1.2 * kick(f)), lean: 1.2 * sway(f), eye: 'shut', up: f % 16 < 7 ? 2.4 * arc((f % 16) / 7) : 0, ba: 8 * sway(f), beye: 'happy' }), bg: (d, f) => tones(d, f, [[0, 15, 28, -1, 0, 0], [32, 46, 26, 1, 1, 1]]) });
+
+const YOURS = 'While you type', line2 = f => lerp(-1, 1, ramp(f % 48, 4, 40)) * (1 - go(f % 48, 42, 47)) - go(f % 48, 42, 47);
+add('mind', YOURS, 'The bird reads along, he dozes', { len: 96, pose: (f, o = {}) => { if (o.gaze) return { ...LIE, hy: 4, ...breathe(f), eye: f < 70 ? 'half' : 'shut', beye: 'open' }; const P = { ...REST, ...LIE, hy: 7, ...breathe(f) }, [x, y] = spot(P, 12, 33); return { ...LIE, hy: 7, ...breathe(f), free: 1, bx: x + 1.5 * line2(f), by2: y, ba: -14 - 6 * line2(f), bf: 1, up: f % 48 > 41 ? 2 * arc((f % 48 - 41) / 7) : 0, eye: f < 70 ? 'half' : 'shut', beye: 'open', lx: -1, ly: 1 }; } });
+add('well', YOURS, 'An ear, and a hop', { len: 32, once: 1, pose: f => ({ ear: f > 3 && f < 9 || f > 12 && f < 17 ? 1 : 0, up: 5 * arc(ramp(f, 8, 15)) + 3 * arc(ramp(f, 16, 21)), flap: f > 8 && f < 14 ? 1 : 0, eye: f > 6 && f < 26 ? 'shut' : 'calm', beye: f > 6 && f < 28 ? 'happy' : 'open' }) });
+
+/* the bird has the letters, he has the space bar */
+const CAPS = [-10, -4, 2], keysFor = (d, x, y, on = -1, space = 0) => { part(d, l => rect(l, x - 13, y - 1, 32, 2), GREY, { tidy: false }); CAPS.forEach((c, i) => { const p = i === on ? 1 : 0; part(d, l => rect(l, x + c - 2 + 1, y - 4 + p, 5, 3), [['#b5443a', '#f0705e', '#ffb3a4'], ['#b9861c', '#f7c344', '#fff0ae'], ['#2f8f86', '#5cc9b8', '#b8f2e6']][i], { tidy: false }); }); part(d, l => rect(l, x + 7, y - 4 + Math.round(space), 11, 3), ['#b9b6d6', '#eceaf8', WHITE], { tidy: false }); };
+ITEMS.keysFor = (d, x, y) => keysFor(d, Math.round(x), Math.round(y));
+const HOPS = [0, 1, 0, 2, 1, 2, 0, 1], BOARD = [0, 55], SPACED = [40, 88];
+add('types', YOURS, 'The bird has the letters, he has the space bar', { len: 96, keep: 1, item: 'keysFor', at: BOARD, high: 5, pose: f => { const s = f % 48, i = Math.min(4, Math.floor(s / 7)), q = f < 48 ? HOPS : [2, 0, 1, 2, 0], g = s < 28 ? (s % 7) / 7 : 0, a = CAPS[q[i]] + 1, b = CAPS[s < 28 ? q[i + 1] : q[4]] + 1, wrap = go(s, 42, 48), n = f < 48 ? 2 : HOPS[0], c = CAPS[n] + 1, h = bump(s, 31, 38, 41, 47), at = ease(clamp((g - .3) / .7)); return { ...breathe(f), free: 1, bx: s < 28 ? lerp(a, b, at) : lerp(CAPS[q[4]] + 1, c, wrap), by2: s < 28 && g < .3 ? 52 : g > 0 ? 51 : s < 42 ? 51 : 51, up: s < 28 ? 5 * arc(clamp((g - .3) / .7)) : 5 * arc(clamp((s - 42) / 6)), bf: s < 28 ? (b < a ? 1 : -1) : s < 42 ? -1 : c < a ? 1 : -1, hx: -1 * h, hy: 4 + 5.4 * h, ha: -6 - 4 * h, lx: -1, ly: 1, beye: s > 38 && s < 44 ? 'happy' : 'open', eye: h > .8 ? 'shut' : 'calm' }; }, bg: (d, f, P) => { const s = f % 48, q = f < 48 ? HOPS : [2, 0, 1, 2, 0], i = Math.min(4, Math.floor(s / 7)); keysFor(d, ...BOARD, s < 28 && s % 7 < 2 ? q[i] : -1, bump(s, 35, 38, 41, 43) > .8 ? 1 : 0); } });
+
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;
@@ -860,7 +903,8 @@ function poseAt(id, f, o = {}) {
   const S = a.item ? PULL : 0, I = a.intro?.len || 0, E = a.outro?.len || 0, end = S + I + L * n;
   f = Math.max(0, f); if (f < S) { phase = 'in'; k = f / PULL; } else if (f < S + I) { part = a.intro; g = f - S; } else if (f < end) g = f - S - I; else if (f < end + E) { part = a.outro; g = f - end; } else if (S) { phase = 'out'; k = Math.max(0, 1 - (f - end - E + 1) / PULL); } else g = f - S - I - E;
   if (phase === 'loop') { g = part !== a ? g : a.once ? Math.min(g, L - 1) : ((g % L) + L) % L; Object.assign(P, part.pose(g, o)); if (part === a.outro && E && g < 5) { const q = { ...REST, ...a.pose((o.cut ?? L - 1) % L, o) }; for (const key in REST) P[key] = lerp(q[key], P[key], ease((g + 1) / 6)); } }
-  else { const q = { ...REST, ...(phase === 'in' ? (a.intro || a).pose(0, o) : (a.outro || a).pose((a.outro || a).len - 1, o)) }, m = go(k, .55, 1); for (const key in REST) P[key] = lerp(REST[key], q[key], m); P.sit = q.sit; it = pull(a, k, P, m); }
+  else { const q = { ...REST, ...(phase === 'in' ? (a.intro || a).pose(0, o) : (a.outro || a).pose((a.outro || a).len - 1, o)) }, m = go(k, .55, 1); for (const key in REST) P[key] = lerp(REST[key], q[key], m); P.sit = q.sit; it = pull(a, k, P, stays(a)[phase === 'in' ? 0 : 1], q); }
+  if (phase === 'loop' && S) { const [u, v] = stays(a), e = end + E - 1 - f, near = u > 1 && f - S < u ? [f - S, u] : v > 1 && e < v ? [e, v] : 0; if (near) { const [m, w] = near, q = near[1] === u && f - S < u ? (a.intro || a).pose(u - 1, o) : (a.outro || a).pose((a.outro || a).len - v, o), t = go(m, 0, w - 1), [x, y] = drops(a), far = Math.hypot(q.bx - x, q.by2 - y); P.free = 1; P.bx = lerp(x, q.bx, t); P.by2 = lerp(y, q.by2, t) - Math.min(8, far * .3) * arc(t); P.up = 0; P.flap = far > 2 && t > .02 && t < .98 ? beat(f) : 0; P.bf = q.bf ?? 1; P.ba = lerp(0, q.ba || 0, t); } }
   if (!P.eye) P.eye = phase === 'loop' && !a.once && (g % 48 === 30 || g % 48 === 31) ? 'shut' : 'calm';
   if (P.track && o.lx !== undefined) { P.lx = o.lx; P.ly = o.ly; }
   if (o.gaze) GAZE(P, o.gaze);

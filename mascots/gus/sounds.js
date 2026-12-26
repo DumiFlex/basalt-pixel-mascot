@@ -311,6 +311,9 @@
         ),
     },
     cues: {
+      well: { 9: 'mutter' },
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       mend: { 18: 'creak', 32: 'creak', 46: 'creak', 57: 'mutter', 67: 'pop', 97: 'thump', 100: 'mutter' },
       mic: { 10: 'clink', 14: 'feedback' },
       early: { 0: 'honk', 8: 'honk', 16: 'honk', 57: 'sorry' },
@@ -458,6 +461,7 @@
     /* what he does all day: softer, unless you asked to see it */
     /* while a thing is taken out, and put away again */
     ends: {
+      tunes: { first: { 10: 'rustle', 14: 'yelp', 24: 'rustle', 33: 'thump' }, last: { 10: 'thump', 19: 'rustle', 28: 'yelp' } },
       work: { first: { 45: 'tick' }, last: { 19: 'knock' } },
       rush: { first: { 45: 'tick' }, last: { 19: 'knock' } },
       scribe: { first: { 38: 'rustle', 58: 'yelp' }, last: { 24: 'rustle' } },
@@ -468,6 +472,7 @@
       ponder: { first: { 8: 'rustle', 25: 'rustle', 42: 'rustle' } },
     },
     soft: {
+      types: { 6: 'key', 16: 'key', 26: 'key', 44: 'key', 54: 'key', 72: 'mutter' }, // prettier-ignore
       idle: { 13: 'mutter' },
       sway: { 10: 'rustle', 34: 'rustle', 50: 'rustle', 62: 'rustle' },
       stare: { 26: 'mutter', 50: 'mutter', 72: 'mutter' },

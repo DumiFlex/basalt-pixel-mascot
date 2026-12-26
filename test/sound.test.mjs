@@ -12,6 +12,7 @@ import { KIT, SHARED, Sounds, cuesIn, gainOf, lean, recipe } from '../player/sou
 /* silent on purpose: standing still for quiet mode, hiding, frozen stiff, and singing, which has its own music */
 const QUIET = [
   'quiet',
+  'mind', // you want to write in peace
   'stare',
   'egg-freeze',
   'sing',

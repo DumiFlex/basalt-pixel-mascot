@@ -280,6 +280,7 @@ const LATE = 1500, // a sound that couldn't start for this long is no longer abo
   TOLD = [1, 0.8, 0.6, 0.45, 0.35], // in a scene, or because you wanted to see it, the last one goes on
   AGAIN = [1, 0.75, 0.55, 0.4], // whatever else goes round and round: how loud each round is
   REST = 15000, // who stood still for this long sets off anew
+  LISTENS = ['groove'], // what they hear when there is no music on
   TUNE = 2.4, // seconds from which on a sound is a tune: there is one at a time, and it stops with what it belongs to
   FULL = 0.8;
 export const gainOf = volume => FULL * (clamp(volume, 0, MAX_VOLUME) / MAX_VOLUME) ** 1.6;
@@ -483,6 +484,7 @@ export class Sounds {
       asked = pet.answers,
       still = [...pack.states.idle, ...(pack.states.quiet || [])].includes(player.id);
     const music = this.ready.get(`${keyOf(pack)} ${name}`)?.duration > TUNE; // it takes nobody's place
+    if (music && this.world.hears && LISTENS.includes(name)) return; // they are listening to yours
     if (!asked && ((still && soft?.[player.id]) || (!music && this.voices.length >= VOICES - 1))) return;
     this.play(pack, name, this.side(pet), { loud: soft?.[player.id] && !asked ? 0.65 : 1, ease, pet });
   }

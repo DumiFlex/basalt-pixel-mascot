@@ -729,6 +729,26 @@ function blend(q, p, k, up) {
   if (k < .5) { out.mouth = q.mouth; out.tail = q.tail; if (p.walk === undefined) out.walk = q.walk; }
   return { ...out, fill };
 }
+/* ---- music: a beat is 6 frames here, 120 a minute, like everybody's. swing goes left and right once in four beats ---- */
+const swing = f => Math.sin(TAU * f / 24), tapped = f => (f % 12 > 5 && f % 12 < 9 ? 2 : 0);
+/* every beat sends a ring of colour from his headphones down to the tip of his tail */
+const LOUD = [null, '#22d3ee', '#a78bfa', '#f472b6'], rings = f => (x, y) => LOUD[((Math.floor((f * 3 - Math.hypot(x - 30, y - 30)) / 18) % 4) + 4) % 4] || GREEN;
+/* Notes float up from behind him, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 23) art(d, Math.round(x + dir * k * .4 + 1.6 * Math.sin(k / 3.4)), Math.round(y - k * .85), upright(two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.']), { '#': TONES[c] + (k > 20 ? '55' : k > 18 ? 'aa' : '') }); } };
+A.tunes = { group: 'Listening to music', name: 'Wears the music', len: 48, stash: 1, pose: f => ({ phones: true, eye: 'shut', mouth: f > 35 ? 'grin' : 'smile', hy: f % 6 < 3 ? 1 : 0, hx: Math.round(swing(f)), tap: tapped(f), curl: .5 * swing(f), fill: rings(f) }), under: (d, f, P, o) => { if ((o.t ?? 1) >= 1) tones(d, f, [[0, 25, 27, -1.2, 0, 0], [12, 38, 30, .5, 1, 1], [24, 25, 27, -1.2, 1, 2]]); } };
+A.nod = { group: 'Listening to music', name: 'Bobs along', len: 48, pose: f => ({ eye: f > 30 ? 'happy' : 'shut', hy: f % 6 < 3 ? 1 : 0, hx: Math.round(swing(f)), tap: tapped(f), curl: .35 * swing(f) }), under: (d, f) => tones(d, f, [[0, 25, 27, -1.2, 0, 0], [24, 38, 30, .5, 1, 1]]) };
+
+const YOURS = 'While you type', pale = f => (x, y) => { const c = GREEN, r = y - 26 >> 0, l = Math.floor(r / 3), on = (r % 3 + 3) % 3 === 0 && (x * 7 + l * 5) % 11 > 2 && x < 18 + ((f + l * 9) % 48) * 1.2; return on ? '#a9a3c9' : '#f3ecdc'; };
+A.mind = { group: YOURS, name: 'Turns the colour of paper', len: 48, pose: f => ({ hx: -1, hy: 3, low: 2, lx: -1 + 1.8 * ramp(f, 3, 40) * (1 - ramp(f, 42, 46)), ly: 1, eye: 'open', curl: .2 * wave(f), fill: pale(f) }) };
+A.well = { group: YOURS, name: 'A small nod', len: 28, once: 1, pose: f => ({ hy: f > 3 && f < 8 || f > 12 && f < 17 ? 2 : 0, eye: f > 3 && f < 24 ? 'happy' : 'open', mouth: 'smile', curl: .4 * arc(f / 28) }) };
+
+/* every key is a colour, and he turns into the one he hits */
+const PLAYS = [0, 2, 4, 1, 3, 0], KEYX = [2, 6, 10, 14, 18], LICKS = f => { const n = Math.floor(f / 8) % 6, g = f % 8; return { n, g, key: PLAYS[n], out: g < 1 ? .5 : g < 4 ? 1 : g < 5 ? .5 : 0 }; };
+A.types = { group: YOURS, name: 'Plays the rainbow keys', len: 48, stash: 1, loose: 1, pose: f => { const { n, g, key, out } = LICKS(f), c = KINDS[key], was = KINDS[PLAYS[(n + 5) % 6]]; return { hx: 2 - (key < 2 ? 1 : 0), hy: 2, lx: -1, ly: 1, mouth: out ? 'open' : 'smile', eye: 'open', curl: .25 * wave(f, 3), fill: (x, y) => Math.hypot(x - 20, y - 34) < (g + 1) * 7 ? c : was }; },
+  prop: (d, f, P, o) => { const { key, g } = LICKS(f), on = (o.t ?? 1) >= 1; flat(d, 0, 45, 22, 3, '#4a4080'); KEYX.forEach((x, i) => { const p = on && i === key && g > 0 && g < 4 ? 1 : 0; flat(d, x - 1, 42 + p, 3, 3, p ? '#ffffff' : KINDS[i]); }); },
+  after: (d, f, P, o) => { if ((o.t ?? 1) < 1) return; const { key, out } = LICKS(f); if (!out) return; const m = [P.head[0] - 6, P.head[1] + 4], e = [KEYX[key], 41], u = m[0] + (e[0] - m[0]) * out, v = m[1] + (e[1] - m[1]) * out; line(d, m[0], m[1], u, v, '#ff6b8f'); rect(d, Math.round(u) - 1, Math.round(v) - 1, 3, 2, '#ff6b8f'); put(d, Math.round(u) - 1, Math.round(v) - 1, '#ffc2d2'); } };
+
 /* o.from: the pose to come from, o.src: what he was doing, o.mix: how far along he is, o.turn: 1 while he turns round */
 function draw(id, frame, o = {}) { const own = GREEN, was = UP, back = BACK, room = ROOM, suit = SUIT; if (o.suit === 'postie') o = { ...o, suit: '', hat: 'postcap', neck: 'satchel' }; SUIT = o.suit && !o.tint && !SPIDER.has(id) && SUITS[o.suit] || null; if (SUIT?.hat && !o.hat) o = { ...o, hat: SUIT.hat }; UP = !!o.up; BACK = !!o.flip; ROOM = o.up ? null : o.room; if (o.tint) GREEN = o.tint; try { return paintRollo(id, frame, o); } finally { SUIT = suit; GREEN = own; UP = was; BACK = back; ROOM = room; } }
 const poseOf = (a, f) => { const p = a.pose(f); if (p.arm !== undefined && !p.front) p.paw = [22 - 3 * p.arm, Math.min(43, 42 - 5 * p.arm)]; return p; };

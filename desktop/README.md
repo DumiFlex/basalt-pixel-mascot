@@ -10,7 +10,8 @@ The same mascots, living on your desktop instead of in a page. They walk along t
 - **Leave a screen** that shows something in full screen, a game or a film, and come back afterwards.
 - **Shake a window** they come down on, if they are heavy and you switch it on: Salty most, then Brick and Moby. It moves a few pixels for a third of a second and ends where it was. On the taskbar it is the window in front. Maximised windows and programs that are left alone never shake.
 - **Gus takes your pointer**, if you let him (Settings › Behaviour, off from the start): now and then he flies a round with it. Pull the mouse and he pulls back; a firm pull has it back in about half a second, and he never holds on for longer than two and a half. Never while you drag, type or have something in full screen.
-- **Dance** while music plays, get hungry with a low battery, go to bed early at night, and welcome you back.
+- **Keep you company** while you type: they look to the window you write in, one types along now and then, and you get a nod after a long stretch.
+- **Listen along** while music plays: they nod to it, and now and then each takes out what it hears its music with. They get hungry with a low battery, go to bed early at night, and welcome you back.
 
 Clicks go through to your windows, except on a mascot itself. Click one to tickle it, drag it anywhere, right-click it for its panel. The icon by the clock opens the panel too, and its menu sends everybody away or brings them back. That is the same switch as **Show mascots**, the first setting: the app remembers it, and while nobody is out it looks at nothing. When you ask a mascot for something and it stands behind the panel, the panel closes, so you can see it.
 
@@ -20,7 +21,7 @@ Clicks go through to your windows, except on a mascot itself. Click one to tickl
 
 ## What it knows about you
 
-Only from the outside: where windows are, which program they belong to, which one is in front, where the pointer is, and whether something plays. It never reads titles or contents, never listens to the keyboard, moves your pointer only if you allow Gus to, and moves your windows only for the short shake you can switch on. It connects to one thing: once a day it asks GitHub for the newest version of this app, and sends nothing about you. **Settings › App › Tell me about new versions** turns that off. Its own window lies over your screens, but screenshot programs that let you pick a window, ShareX for example, pass it over. Only while you type in the panel can ShareX see it. Settings and progress are in `%APPDATA%\Pixel Mascots\mascots`.
+Only from the outside: where windows are, which program they belong to, which one is in front, where the pointer is, whether something plays, and how long ago you last did something. It never reads titles or contents, never listens to the keyboard, moves your pointer only if you allow Gus to, and moves your windows only for the short shake you can switch on. It connects to one thing: once a day it asks GitHub for the newest version of this app, and sends nothing about you. **Settings › App › Tell me about new versions** turns that off. Its own window lies over your screens, but screenshot programs that let you pick a window, ShareX for example, pass it over. Only while you type in the panel can ShareX see it. Settings and progress are in `%APPDATA%\Pixel Mascots\mascots`.
 
 ## Working on it
 

@@ -13,6 +13,7 @@ const asleep = p =>
   !p.shake &&
   !p.side &&
   !p.leaving &&
+  !(p.heed && !p.heed.steady) &&
   !(p.part && p.part.open) &&
   p.busy !== 'group' &&
   !(p.gaze && (p.gaze.k > 0.001 || p.gaze.qk > 0.001 || p.gaze.mid.k > 0.001 || p.gaze.back));

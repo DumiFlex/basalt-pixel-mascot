@@ -7,6 +7,7 @@ import { Scene } from './scene.js';
 import { Gaze } from './gaze.js';
 import { HUNGER, ROAM, SMALL, pauseOf } from './odds.js';
 import { Shake, hold } from './shake.js';
+import { spotOf } from './hands.js';
 import { hatch, pocket, unpack } from './unpack.js';
 import { PAPER } from './post.js';
 
@@ -179,7 +180,8 @@ export class Pet {
     const [a, b] = this.range(s),
       mine = this.world.pets.indexOf(this),
       /* side by side, each with the room it needs */
-      along = this.world.pets.slice(0, Math.max(0, mine)).reduce((sum, p) => sum + p.half + this.half + 14 * this.world.unit, 0),
+      row = this.world.pets.slice(0, Math.max(0, mine)),
+      along = row.length ? row.reduce((sum, p) => sum + p.half * 2 + 14 * this.world.unit, this.half - row[0].half) : 0,
       side = this.world.settings.side,
       at = this.own.at;
     if (at !== null && s.place === this.own.place) return a + (b - a) * at;
@@ -319,10 +321,11 @@ export class Pet {
     const h = this.holding,
       w = this.world;
     this.holding = null;
+    for (const f of this.served || []) this.giveBack(f);
+    this.served = null;
     if (!h || w.gone || this.dead) return;
     if (h.meal) {
-      const { snacks } = this.own;
-      if (this.player.f < this.player.length / 4) snacks[h.meal.id] = Math.min(MAX_SNACKS, snacks[h.meal.id] + 1);
+      if (!h.eats || this.player.f < this.player.length / 4) this.giveBack(h.meal);
       return;
     }
     if (h.carried ? this.side || this.sink : h.using && this.player.f > this.player.length * 0.7) return;
@@ -1217,7 +1220,11 @@ export class Pet {
     }
     if (this.busy === 'work' && status !== 'waiting' && was !== 'waiting') return; // see turnTo
     if (this.busy === 'act' && was !== 'idle' && status !== 'waiting') return; // a step out of the way: it works on after that
-    this.go(() => this.work(), 'work');
+    const sat = this.busy === 'mind';
+    this.go(async () => {
+      if (sat && status !== 'waiting') await this.world.company.nod(this); // you have sent it
+      await this.work();
+    }, 'work');
   }
   /* what it should be seen doing. Many tool calls are over in a blink, and still each of them happened */
   get doing() {
@@ -1378,7 +1385,7 @@ export class Pet {
         return;
       }
     }
-    if (this.ducks && ['', 'work', 'sleep'].includes(this.busy)) return this.duckDown();
+    if (this.ducks && ['', 'work', 'sleep', 'mind'].includes(this.busy)) return this.duckDown();
     if (!this.asleep && t - (this.ate ??= t) >= 60000) {
       this.ate = t;
       if (this.own.empty < HUNGRY) {
@@ -1397,12 +1404,12 @@ export class Pet {
       return;
     }
     if (this.makeWay(t)) return;
-    if (this.busy || this.status !== 'idle' || t < this.nextAt) return;
-    const { meal } = w.things;
-    if (meal?.pet === this && w.surface(meal.surface)) {
-      this.go(() => this.eat(meal)); // it was called away from its food
+    if (this.busy || this.status !== 'idle') return;
+    if (this.food) {
+      this.go(() => this.dine()); // it was called away from its food
       return;
     }
+    if (t < this.nextAt) return;
     if (s.sleep && t - w.touched > s.sleep * 60000) {
       if (!w.calm() && !w.still && !w.together.hush?.open && w.together.rouse(this)) return;
       this.sleep();
@@ -1465,7 +1472,7 @@ export class Pet {
   }
   /* standing in front of a button, or in somebody else, is fine for a moment, staying there is not */
   makeWay(t) {
-    if ((this.busy && !['work', 'sleep', 'hello'].includes(this.busy)) || this.gone) {
+    if ((this.busy && !['work', 'sleep', 'hello', 'mind'].includes(this.busy)) || this.gone || this.passing === this.run) {
       this.inWay = 0;
       return false;
     }
@@ -1706,7 +1713,8 @@ export class Pet {
       room = (b - a) * Math.max(0.12, ROAM[w.settings.wander] * 0.5),
       /* the side it holds things on; it stops where there is still room for it on that side */
       side = this.pack.turn === 'dir' || left ? 1 : -1,
-      fits = x => w.things.room(x + side * this.lays, this.ground) - side * this.lays;
+      far = item ? this.laid(item) : this.lays,
+      fits = x => w.things.room(x + side * far, this.ground) - side * far;
     await this.walk(left ? a : b, 'run');
     await this.duck();
     await this.wait(700);
@@ -1728,16 +1736,16 @@ export class Pet {
     await this._(this.player.play(this.pick('give'), { ...(item && { item }), dir: this.dir }));
     this.holding = null;
     if (hangs) w.together.put(hangs, true);
-    else w.things.drop(this, t);
+    else w.things.drop(this, t, { x: this.x + this.dir * far });
   }
-  /* it goes there, and stops beside it: far away from the middle, on the side it comes from, unless there is no room to stand */
-  async approach(t, far) {
+  /* it goes there, and stops beside it: far away from the middle, on the side it comes from (or on `side`), unless there is no room to stand */
+  async approach(t, far, side = 0) {
     const s = this.world.surface(t.surface);
     await this.down();
     if (s && this.key !== s.key) await this.jump(s);
     const [a, b] = this.range(),
       fits = k => t.x + k * far >= a - 4 && t.x + k * far <= b + 4;
-    let back = this.pack.turn === 'dir' || this.x < t.x ? -1 : 1;
+    let back = side || (this.pack.turn === 'dir' || this.x < t.x ? -1 : 1);
     if (!fits(back) && fits(-back)) back = -back;
     await this.walk(t.x + back * far);
     if (!t.live || t.by) return false;
@@ -1795,9 +1803,10 @@ export class Pet {
       const w = this.world,
         k = own,
         /* so far away that the thing is where the drawing has it */
-        apart = k.quick && !k.gives && this.pack.stands?.(k.use),
-        far = apart ? apart * this.cell : this.pack.body.reach ? this.reach : this.half + 6;
-      if (!(await this.approach(t, far))) return;
+        far = this.apart(k.id, k.gives ? null : k.use),
+        /* what looks different from the other side is picked up the way round it lies */
+        back = this.pack.turn === 'flip' && !t.even && !k.gives && this.pack.faces * (t.flip ? 1 : -1);
+      if (!(await this.approach(t, far, back))) return;
       if (!t.known) {
         w.count(this, 'item:' + k.id);
         w.earn(this, 'thing');
@@ -1823,9 +1832,8 @@ export class Pet {
         await (food ? this.play(k.use) : this.act('tap'));
         return;
       }
-      w.things.lift(t);
-      const grab = this.pack.states.take;
-      if (grab && !k.quick) await this._(this.player.play(one(grab), { item: k.id, dir: this.dir }));
+      w.things.take(t);
+      if (!k.quick) await this.grab(k.id, k.use);
       if (typeof k.use === 'function') {
         const stage = (this.scene = new Scene(this));
         await stage._(k.use(stage, t.x));
@@ -1853,40 +1861,111 @@ export class Pet {
     own.empty = 0;
     this.meals++;
     this.world.store();
+    if (this.dining === this.run && this.busy) {
+      if (this.served)
+        this.served.push(f); // it is still on its way down
+      else this.serve(f); // it is eating already: this one waits on the ground
+      return true;
+    }
     this.go(async () => {
       await this.down();
-      const w = this.world,
-        [a, b] = this.range(),
-        side = this.pack.turn === 'dir' && this.x + this.half * 2.2 < b ? 1 : this.x + this.half * 2.2 > b ? -1 : 1,
-        t = w.things.drop(this, f, { x: clamp(this.x + side * this.half * 1.6, a, b), falls: true, meal: true });
-      await this.wait(w.still ? 0 : 650);
-      await this.eat(t);
+      for (const x of this.served) this.serve(x);
+      this.served = null;
+      await this.wait(this.world.still ? 0 : 650);
+      await this.dine();
     });
+    this.dining = this.run;
+    this.served = [f]; // and what else it is given before it is on the ground
     return true;
+  }
+  /* a snack comes down beside it, clear of those that lie there already */
+  serve(f) {
+    const w = this.world,
+      [a, b] = this.range(),
+      first = this.pack.turn !== 'dir' && this.x + this.half * 2.2 > b ? -1 : 1, // 'dir': it holds things on the right
+      wide = this.pack.thing(f.id).w * w.unit,
+      near = [...w.things.meals, ...w.things.set].filter(t => t.surface === this.key),
+      clear = x => near.every(t => Math.abs(t.x - x) > (t.w * w.unit + wide) / 2 + 2 * w.unit),
+      spots = [first, -first].flatMap(side =>
+        Array.from({ length: 24 }, (_, i) => [this.x + side * (this.half * 1.6 + (i * wide) / 2), side]),
+      ),
+      free = spots.filter(([x]) => x >= a && x <= b && clear(x)),
+      others = w.pets.filter(q => q !== this && q.key === this.key),
+      /* on this side of everybody else, or it would have to eat right in front of them */
+      mine = ([x]) => others.every(q => Math.abs(q.x - x) > q.half + wide / 2 && x > q.x === this.x > q.x),
+      [x, side] = free.find(mine) || free[0] || [clamp(spots[0][0], a, b), first];
+    w.things.drop(this, f, {
+      x,
+      falls: true,
+      meal: true,
+      flip: this.pack.turn === 'flip' && side * this.pack.faces < 0, // as it eats it
+    });
+  }
+  /* the nearest of what it was given */
+  get food() {
+    const w = this.world;
+    return [...w.things.meals]
+      .filter(t => t.pet === this && w.surface(t.surface))
+      .sort((p, q) => (q.surface === this.key) - (p.surface === this.key) || Math.abs(p.x - this.x) - Math.abs(q.x - this.x))[0];
+  }
+  /* eats all of it, one after the other */
+  async dine() {
+    this.dining = this.run;
+    while (this.food) {
+      for (let t; (t = this.food);) await this.eat(t);
+      if (this.wanted || this.meals % 3 === 0) await this.act('full');
+      this.wanted = false;
+    }
+  }
+  giveBack(f) {
+    const { snacks } = this.own;
+    snacks[f.id] = Math.min(MAX_SNACKS, snacks[f.id] + 1);
+    this.world.store();
+  }
+  /* How far from a thing it stands to pick it up, so that the thing lies where the drawing has it: the one of what it does with
+     it, or else the one that picks it up first */
+  apart(item, id) {
+    const spot = this.lying(item, id) || this.lying(item, one(this.pack.states.take || ['']));
+    return spot ? spot * this.cell : this.pack.body.reach ? this.reach : this.half + 6;
+  }
+  lying(item, id, last) {
+    return this.pack.anims[id] ? spotOf(this.pack, id, item, this.dir, last) : 0;
+  }
+  /* how far in front of it a thing lies when it has put it down */
+  laid(item) {
+    return this.lying(item, this.pack.states.give?.[0], true) * this.cell || this.lays;
+  }
+  /* Picks it up off the ground, unless what comes next begins with that. False when it can do neither */
+  async grab(item, id) {
+    const { take } = this.pack.states;
+    if (this.lying(item, id)) return true;
+    if (take) await this._(this.player.play(one(take), { item, dir: this.dir }));
+    return !!take;
   }
   async eat(t) {
     const w = this.world,
       f = t.thing,
       s = w.surface(t.surface),
-      far = this.pack.body.reach ? this.reach : this.half * 0.9;
+      far = this.apart(f.id, f.eat);
     await this.down();
     if (s && this.key !== s.key) await this.jump(s);
     const [a, b] = this.range();
-    let side = Math.sign(t.x - this.x) || 1;
-    if (t.x - side * far < a - 4 || t.x - side * far > b + 4) side = -side; // no room to stand on that side
+    let side = this.pack.turn === 'dir' ? 1 : Math.sign(t.x - this.x) || 1;
+    if (this.pack.turn !== 'dir' && (t.x - side * far < a - 4 || t.x - side * far > b + 4)) side = -side; // no room to stand on that side
     await this.walk(t.x - side * far);
+    while (t.live && t.alt > 0) await this.wait(60); // it is still falling
     if (!t.live) return;
     this.dir = side;
-    w.things.lift(t);
+    w.things.take(t);
     this.holding = { meal: f };
-    await this._(this.player.play(f.eat, { item: f.id, dir: side, skip: f.skip }));
+    const got = await this.grab(f.id, f.eat); // then it needn't be taken out first
+    this.holding.eats = true;
+    await this._(this.player.play(f.eat, { item: f.id, dir: side, skip: got || f.skip }));
     this.holding = null;
     w.count(this, 'feed');
     w.count(this, 'feed:' + f.id);
     w.earn(this, 'fed');
     if (f.after) await this.play(f.after);
-    if (this.wanted || this.meals % 3 === 0) await this.act('full');
-    this.wanted = false;
   }
   growUp(level, coins) {
     this.go(async () => {
@@ -2178,8 +2257,9 @@ export class Pet {
   step(t, dt, look) {
     /* Rollo's eyes go along in nearly everything he does; the others look with more than their eyes, and only while they
        have nothing else to do */
-    const eyes =
-        look && !this.asleep && this.pack.gaze?.eyes
+    const minds = this.world.company?.look(this, dt),
+      eyes =
+        look && this.busy !== 'mind' && !this.asleep && this.pack.gaze?.eyes
           ? {
               lx: clamp((look.x - this.x) / 160, -1.4, 1.4) * (this.pack.turn === 'flip' && this.flip ? -1 : 1),
               ly: clamp((look.y - this.y + this.pack.body.h * this.cell * 0.6) / 160, -1, 1),
@@ -2192,7 +2272,7 @@ export class Pet {
     /* whatever went wrong: nobody stays behind in a scene that is over */
     if (!this.part || this.part.open || this.busy !== 'group') this.late = 0;
     else if (t - (this.late ||= t) > 9000) this.go(() => this.back());
-    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), flip, room: this.margins });
+    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), ...minds, flip, room: this.margins });
     if (this.moves.length) {
       const l = this.moves,
         r = this.run;

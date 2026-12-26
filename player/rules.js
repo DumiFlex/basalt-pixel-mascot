@@ -23,6 +23,7 @@ export const DEFAULTS = {
   quiet: 'off',
   panel: 'side',
   quietTyping: true,
+  company: true, // while you type they sit with you, see company.js
   quietFrom: '',
   quietTo: '',
   bubbles: true,
@@ -59,6 +60,7 @@ const SWITCHES = [
   'on',
   'bubbles',
   'quietTyping',
+  'company',
   'eyes',
   'through',
   'shake',

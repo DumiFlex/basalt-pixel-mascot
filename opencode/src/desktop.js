@@ -260,7 +260,15 @@ module.exports = plugin.defineWindow(ctx => {
     used = Date.now();
     called = true;
   };
+  /* what is in there is nobody's business: only that something in it changed */
+  let typed = false;
+  Composer.TextChanged?.Connect(() => (typed = true));
   for (const s of [Composer.TextChanged, Composer.Submitted, Composer.FocusChanged, App.RouteChanged]) s?.Connect(here);
+  const typing = () => {
+    const is = typed;
+    typed = false;
+    return is;
+  };
   const awake = () => {
     const is = called || (focused && Date.now() - used < READS * 60000);
     called = false;
@@ -279,6 +287,7 @@ module.exports = plugin.defineWindow(ctx => {
       ...to,
       ...(land ? { land } : {}),
       ...(awake() ? { awake: true } : {}),
+      ...(typing() ? { typed: true } : {}),
       dpr: DPR,
       still: App.ReducedMotion(),
       focused,

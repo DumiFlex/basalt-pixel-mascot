@@ -186,6 +186,9 @@
         ),
     },
     cues: {
+      well: { 8: 'ping' },
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       run: { 20: 'data' },
       flee: { 2: 'yelp', 14: 'whoosh', 26: 'yelp', 38: 'whoosh' },
       story: { 6: 'page', 25: 'page', 49: 'page', 60: 'happy', 73: 'page' },
@@ -331,10 +334,12 @@
     /* what he does all day: softer, unless you asked to see it */
     /* while a thing is taken out, and put away again */
     ends: {
+      tunes: { first: { 5: 'tick', 9: 'fill' }, last: { 8: 'data', 13: 'tick' } },
       read: { first: { 40: 'page' } },
       zip: { first: { 12: 'rustle', 18: 'rustle', 24: 'rustle' } },
     },
     soft: {
+      types: { 9: 'drip', 16: 'drip', 23: 'drip', 30: 'drip', 43: 'drip', 50: 'drip', 57: 'drip', 64: 'drip', 71: 'drip', 85: 'drip', 92: 'drip' }, // prettier-ignore
       idle: { 3: 'hm' },
       sway: { 28: 'hm', 70: 'wind' },
       stare: { 29: 'hm', 52: 'data', 74: 'hm' },

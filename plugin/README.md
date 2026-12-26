@@ -45,7 +45,7 @@ You choose the first one. The others follow as it gains levels, or all at once w
 - **You see what your chats do.** They think, write and use tools along with the answer. When a chat needs you, a mascot says so, and a click on it opens that chat.
 - **They are fun to have around.** Feed them, throw them, dress them up, and see what they do to each other.
 - **There is a lot to find.** Every mascot has its own secrets and achievements.
-- **They keep out of your way.** They hold still while you type, step aside from buttons, and have a quiet mode. Sounds are one click to turn off.
+- **They keep out of your way.** They sit down with you while you type, step aside from buttons, and have a quiet mode. Sounds are one click to turn off.
 - **You can add your own.** [Make one](https://dumiflex.github.io/pixel-mascots/make.html) from a few pictures, no programming needed.
 
 ## Use it

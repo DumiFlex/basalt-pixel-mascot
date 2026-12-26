@@ -474,7 +474,12 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           many('things', t('things'), t('thingsHelp')),
           pick('tidy', t('tidy'), minutes),
           pick('sleep', t('sleep'), minutes),
-          section(tick('hunger', t('hunger')), tick('bubbles', t('bubbles')), tick('eyes', t('eyes'))),
+          section(
+            tick('hunger', t('hunger')),
+            tick('bubbles', t('bubbles')),
+            tick('eyes', t('eyes')),
+            tick('company', t('company')),
+          ),
           many('helpers', t('helpers')),
         ],
         sound: () => [pick('quiet', t('quiet')), say('There is no sound in the terminal.', { dim: true })],
@@ -814,6 +819,9 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
   };
 
   const panel = {
+    get open() {
+      return open;
+    },
     updating: false, // while OpenCode installs a newer version
     told: '', // how that went: a message of OpenCode lies behind the panel
     show(tab, pet) {

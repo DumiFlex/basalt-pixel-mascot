@@ -20,7 +20,7 @@ import { speak as t } from './player.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank. As in plugin/src/pages.js */
 const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes', 'copy', 'fountain', 'ride'],
-  COSY = ['party', 'campfire', 'carol', 'band', 'bath', 'story', 'photo', 'sit', 'lullaby', 'share', 'yawn', 'setfree'];
+  COSY = ['party', 'campfire', 'carol', 'band', 'listen', 'bath', 'story', 'photo', 'sit', 'lullaby', 'share', 'yawn', 'setfree'];
 
 /* the words of the settings, the same as everywhere else (docs/panel.md). The hooks have no words of their own */
 const WORDS = Object.fromEntries(
@@ -42,7 +42,7 @@ const WORDS = Object.fromEntries(
       'forgetHelp',
       'forgetDo',
     ],
-    ...['surprisesOften', 'things', 'thingsHelp', 'tidy', 'sleep', 'never', 'bubbles', 'eyes', 'helpers'],
+    ...['surprisesOften', 'things', 'thingsHelp', 'tidy', 'sleep', 'never', 'bubbles', 'eyes', 'company', 'helpers'],
     ...['sound', 'ears', 'earsHelp', 'quiet', 'season', 'earn', 'hunger', 'unlocked', 'unlockedHelp'],
     ...['whatsNew', 'update', 'dismiss', 'updates'],
     ...['reset', 'resetHelp', 'resetDo', 'sAgain', 'againHelp', 'againAll', 'againYes', 'againNo', 'sCredits'],
@@ -92,6 +92,7 @@ export function menuOf(s, pet) {
         'quiet',
         'bubbles',
         'eyes',
+        'company',
         'snacks',
         'hunger',
         'season',

@@ -22,6 +22,7 @@ export const TAKES = {
     seconds: 13,
     start: `film.world.together.play('photo', film.pet('brick'), true)`,
   },
+  listen: { cast: LINE, seconds: 34, start: together('listen') },
   band: { cast: LINE, seconds: 34, start: together('band') },
   /* only this one was made for the film. It has nothing behind it, to be laid over the others */
   title: { page: 'title.html', clear: true, cast: [], before: 0.1, seconds: 1.2, start: `document.body.className = 'go'` },
