@@ -282,8 +282,8 @@ Object.assign(WORN, {
   /* on a broad ribbon round his neck, the coin with a star on it */
   medal: { front: ({ d, on, only, low }) => {
     for (const m of [1, -1]) { const q = l => l.map(([x, y]) => on(CX + x * m, y)), C = m < 0 ? BLUE : REDS; only(l => poly(l, q([[8.6, 19], [2.6, 19], [-2.4, 36 + low], [2.4, 38 + low]]), INK)); only(l => poly(l, q([[7.6, 19], [3.6, 19], [-1.2, 36 + low], [1.6, 37 + low]]), C[1])); only(l => line(l, ...on(CX + 5.4 * m, 19), ...on(CX + .4 * m, 36 + low), WHITE, 1)); }
-    const [x, y] = on(CX, 41 + low); part(d, l => ell(l, x, y, 5.4, 5.4), GOLD, { tidy: false }); part(d, l => ell(l, x, y, 3.9, 3.9), [GOLD[1], '#ffd96f', GOLD[1]], { ink: GOLD[0], tidy: false }); whole(x, y, () => { for (const [i, r] of ['..#..', '#####', '.###.', '##.##'].entries()) [...r].forEach((c, j) => c === '#' && box(d, Math.round(x) - 2 + j, Math.round(y) - 2 + i, 1, 1, '#a86a12')); });
-    const [a, b] = on(CX, 35.6 + low); part(d, l => ell(l, a, b, 1.8, 1.4), GOLD, { tidy: false });
+    const [x, y] = on(CX, 42.4 + low); whole(x, y, () => inked(d, Math.round(x) - 4, Math.round(y) - 4, ['..hhhhy..', '.hyyyyyo.', 'hyyydyyyo', 'hydddddyo', 'hyydddyyo', 'hyydydyyo', 'yyyyyyyyo', '.yyyyyoo.', '..ooooo..'], { h: GOLD[2], y: GOLD[1], o: GOLD[0], d: '#a86a12' }));
+    const [a, b] = on(CX, 37 + low); part(d, l => ell(l, a, b, 1.8, 1.4), GOLD, { tidy: false });
   } },
   lights: { over: ({ d, f, on }) => { const L = ['#ff5d73', '#ffd84d', '#5de08a', '#5bb8ff']; for (const [y0, o] of [[21.2, 0], [39.4, 2]]) { let was; for (let i = 0; i <= 10; i++) { const t = i / 10, p = on(16.4 + 39.2 * t, y0 + (o ? 5 : 1.4) * arc(t) + (o ? 2 : 0) * (1 - t)); if (was) line(d, ...was, ...p, '#24543a', 1); was = p; } for (let i = 0; i < 6; i++) { const t = (i + .5) / 6, [x, y] = on(16.4 + 39.2 * t, y0 + (o ? 5 : 1.4) * arc(t) + (o ? 2 : 1.2) + (o ? 2 : 0) * (1 - t)), k = (i + o + Math.floor(f / 12)) % 4; part(d, l => ell(l, x, y, 1.5, 2), [L[(i + o) % 4]].map(c => (k ? mix(c, INK, .35) : mix(c, WHITE, .35))), { tidy: false }); } } } },
 });
