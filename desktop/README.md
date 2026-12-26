@@ -51,6 +51,7 @@ npm run dist            # the installer and a zip, in desktop/dist
 | `src/settings.js` | The app's own part of the settings. The rest of the panel is the plugin's                             |
 | `try/try.mjs`     | Tries the built app on a real Windows. Runs for every pull request that changes something here        |
 | `try/look.mjs`    | Looks at it on a computer somebody works on: every screen, at its own scale, without the real pointer |
+| `try/focus.mjs`   | Tries the focus timer and a reminder, also while somebody works                                       |
 
 The `desktop` workflow builds the installer and keeps it with the run.
 

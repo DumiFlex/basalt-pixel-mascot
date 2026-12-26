@@ -248,7 +248,7 @@ export function createFocus({ store, time, say, desktop }) {
     /* answered: somebody takes it away */
     for (const it of w.things.kept) {
       const { keeper } = it.thing;
-      if (keeper === sand || l.some(r => r.id === keeper.of) || busy(keeper)) continue;
+      if (!seen() || keeper === sand || l.some(r => r.id === keeper.of) || busy(keeper)) continue;
       keeper.over ??= t;
       const p = somebody(w.pets.filter(q => awake(q) && q.key === it.surface));
       if (p) clear(p, it);
@@ -291,10 +291,16 @@ export function createFocus({ store, time, say, desktop }) {
   }
 
   /* ---- focus and break ---- */
-  /* is there anybody to be seen? */
+  /* Is there anybody to be seen? In full screen the whole page is hidden */
   const seen = () => {
     const w = world();
-    return !!w && !w.gone && w.pets.some(p => p.on && w.surface(p.on)) && ['off', 'still'].includes(w.mode());
+    return (
+      !!w &&
+      !w.gone &&
+      !globalThis.document?.hidden &&
+      w.pets.some(p => p.on && w.surface(p.on)) &&
+      ['off', 'still'].includes(w.mode())
+    );
   };
   /* everything has run down: it hops, and is upside down when it lands */
   function turn(t) {
@@ -416,7 +422,7 @@ export function createFocus({ store, time, say, desktop }) {
     post(t);
     const lies = kept(k => k === sand);
     if (!r) {
-      if (!lies || busy(sand) || lies.by) return;
+      if (!lies || busy(sand) || lies.by || !seen()) return;
       const p = worker && awake(worker) && !worker.asking ? worker : somebody();
       if (p) clear(p, lies);
       return;
