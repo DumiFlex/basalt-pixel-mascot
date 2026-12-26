@@ -135,6 +135,7 @@ export class Nest {
       const over = h.p.y <= this.y - this.high * this.u;
       if (over) h.inside = h.into;
       if (!h.into && Math.abs(h.p.x - this.x) > this.half + h.p.half) h.inside = false;
+      if (!h.into && h.p.y > this.y - this.alt - 3 * this.u) h.inside = false; // the ground went away under both: he drops past it, not through it
     }
     const inside = !!this.sitter || !!h?.inside,
       z = inside || h ? (p.tier ?? AMONG) : 1,
@@ -153,18 +154,18 @@ export class Nest {
   put() {
     const u = this.u,
       d = this.def,
-      s = this.surface,
+      hide = !this.surface && this.lost && this.world.last - this.lost > 250, // no longer than whoever stood beside it hangs there
       left = 38 + 16 - d.x, // so far from the left end of his own picture, so the two never lie half a pixel apart
       x = crisp(this.x - 54 * u) + left * u,
       y = crisp(this.y - d.y * u - this.alt),
-      key = [x, y, u, !s].join();
+      key = [x, y, u, !!hide].join();
     if (key === this.drawn && this.near.style.transform) return;
     this.drawn = key;
     this.world.stirred = now();
     for (const e of [this.far, this.near]) {
       e.style.transform = `translate(${x}px,${y}px)`;
-      e.style.visibility = s ? '' : 'hidden';
-      e.style.opacity = s ? '' : '0'; // the plugins that draw by themselves know only this one
+      e.style.visibility = hide ? 'hidden' : '';
+      e.style.opacity = hide ? '0' : ''; // the plugins that draw by themselves know only this one
     }
     this.far.style.width = this.front.style.width = d.w * u + 'px';
   }
@@ -185,7 +186,7 @@ export class Nest {
       this.x = this.room(this.x, s);
     } else {
       this.lost ||= w.last;
-      if (w.last - this.lost > 300 && (s || !this.ground?.el?.getClientRects().length)) {
+      if (w.last - this.lost > 250 && (s || !this.ground?.el?.getClientRects().length)) {
         if (!this.loose()) return;
       }
     }

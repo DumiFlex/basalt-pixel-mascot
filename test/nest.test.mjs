@@ -191,6 +191,10 @@ test('what it lies on goes away: it falls to the next edge below, and never hang
   n.ground = { ...card, el: { getClientRects: () => [] } };
   w.last = 1000;
   n.step(0.03);
+  w.last = 1200;
+  Object.assign(n, { far: { style: {} }, near: { style: {} }, front: { style: {} } });
+  Nest.prototype.put.call(n);
+  assert.notEqual(n.near.style.visibility, 'hidden', 'it is seen until it falls');
   w.last = 1400;
   n.step(0.03);
   assert.equal(n.key, 'floor');
