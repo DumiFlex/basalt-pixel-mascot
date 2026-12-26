@@ -21,7 +21,7 @@ dsh plugin --profile web add dsh-pixel-mascots      # en el navegador
 dsh plugin --profile desktop add dsh-pixel-mascots  # en la app de escritorio
 ```
 
-Necesitas DSH 0.2.2 o más reciente. Las actualizaciones aparecen en la página **Complementos**. ¿Te atascas? La [guía](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/es/guides/deepseek-harness.md) tiene todos los pasos.
+Necesitas DSH 0.2.2 o más reciente. Cuando hay una versión nueva, una mascota te trae un paquete y el panel te lleva a la página **Complementos**. ¿Te atascas? La [guía](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/es/guides/deepseek-harness.md) tiene todos los pasos.
 
 <img src="https://dumiflex.github.io/pixel-mascots/docs/guides/images/deepseek-harness.gif" width="800" alt="Moby sobre el cuadro de mensaje de DeepSeek Harness: cae encima cuando se envía una pregunta, lanza un chorro mientras se escribe la respuesta y canta cuando está lista">
 
@@ -85,7 +85,7 @@ En un chat, el panel se abre como una pestaña de la barra lateral derecha (la d
 
 ## Qué lee y qué guarda
 
-Lee el estado de tus chats en esta ventana (en marcha, en espera, listo), no lo que hay escrito en ellos. No envía nada a ninguna parte. Los ajustes y el progreso se guardan en tu perfil de DSH y en este navegador.
+Lee el estado de tus chats en esta ventana (en marcha, en espera, listo), no lo que hay escrito en ellos. Una vez al día hace que DSH pregunte a npm por la versión más reciente; se desactiva en **Ajustes › App**. Aparte de eso, no envía nada. Los ajustes y el progreso se guardan en tu perfil de DSH y en este navegador.
 
 Las mascotas que añades son archivos en `pixel-mascots`, dentro de tu carpeta de DSH (`~/.dsh`), así que todos los navegadores las tienen, y solo tú llegas a ellas con la sesión iniciada. Donde DSH no tiene servidor web, las guarda este navegador. Un archivo de mascota contiene imágenes y una lista de pasos, y nada de lo que hay en él se ejecuta nunca como un programa.
 

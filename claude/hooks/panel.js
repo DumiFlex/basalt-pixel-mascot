@@ -23,6 +23,9 @@ export const TABS = [
 const RACKS = ['head', 'neck', 'hand', 'full', 'colours'],
   GROUPS = ['who', 'where', 'does', 'sound', 'progress', 'app'],
   KINDS = { games: 'Games', cosy: 'Cosy', pranks: 'Pranks', yours: 'Your own' };
+/* a mod can't install anything itself */
+const HOW = 'Run these two in a terminal, or ask Claude to do it. Then start a new session.',
+  UPDATE = ['claude plugin marketplace update dumiflex', 'claude plugin update pixel-mascots@dumiflex'];
 const GROWS = { small: 0.5, compact: 0.75, medium: 1, large: 1.5, huge: 2 };
 
 /* see: what is open and picked, kept by register.js between two drawings
@@ -35,7 +38,7 @@ const GROWS = { small: 0.5, compact: 0.75, medium: 1, large: 1.5, huge: 2 };
 
    Three kinds of controls, as in every other version (docs/panel.md): tabs (words with a line under the chosen one) show
    something else, answers (one bar) set something, and buttons, which stand alone, do something. */
-export function panel({ Box, Text, Button, Svg }, { menu, see, to, columns, rows, cell, code }) {
+export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns, rows, cell, code }) {
   const col = (children, more) => Box({ flexDirection: 'column', ...more, children: children.filter(Boolean) }),
     row = (children, more) =>
       Box({
@@ -488,7 +491,34 @@ export function panel({ Box, Text, Button, Svg }, { menu, see, to, columns, rows
     ];
   };
   /* what is left for a page under the stage, the row of mascots and the tabs */
-  const left = height - STAGE - SPACE - 38 - SPACE - (tall + 20 + SPACE);
+  const isNews = out && here && menu.newer && !menu.newer.hid,
+    NEWS = 48,
+    left = height - STAGE - SPACE - 38 - SPACE - (tall + 20 + SPACE) - (isNews ? NEWS + SPACE : 0);
+  const link = x => Link({ href: x.notes, label: menu.words.whatsNew });
+  /* there is a newer version: on every page until you close it, and then still in the settings, which is where it says how */
+  const news = () =>
+    Box({
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      columnGap: 'sm',
+      width: width / cell.w,
+      height: NEWS / cell.h,
+      paddingX: 'sm',
+      backgroundColor: '#6ea0ff2e',
+      children: [
+        col([say(menu.newer.name, { weight: 'semibold' }), link(menu.newer)], { flexShrink: 1 }),
+        row(
+          [
+            press('update', menu.words.update, () => to.look({ tab: 'settings', group: 'app', page: 0, sure: '' }), {
+              variant: 'primary',
+            }),
+            press('hide', '×', () => to.ask('dismiss'), { plain: true }),
+          ],
+          { flexWrap: 'nowrap', flexShrink: 0 },
+        ),
+      ],
+    });
 
   /* ---- the pages ---- */
   const care = () => {
@@ -917,6 +947,21 @@ export function panel({ Box, Text, Button, Svg }, { menu, see, to, columns, rows
       /* what can't be undone is always at the end */
       progress: () => [tick('unlocked', w.unlocked, w.unlockedHelp), tick('snacks', w.earn), again],
       app: () => [
+        menu.newer
+          ? [
+              20 + 20 + written(HOW) + 44 + 12,
+              () =>
+                section(
+                  [
+                    col([say(menu.newer.name, { weight: 'medium' }), dim(`${menu.version} runs here.`)]),
+                    dim(HOW),
+                    col(UPDATE.map(l => say(l, { mono: true, size: 'footnote' }))),
+                  ],
+                  { rowGap: 'xs' },
+                ),
+            ]
+          : menu.version && [20, () => say(menu.version, { weight: 'medium' })],
+        tick('updates', w.updates, w.updatesHelp),
         [
           ROW + (far ? 0 : 16),
           () =>
@@ -930,10 +975,18 @@ export function panel({ Box, Text, Button, Svg }, { menu, see, to, columns, rows
       ],
     };
     if (!v.on) return [tick('on', w.on, AWAY)[1]()];
-    return [words('group', tabs, group, k => to.look({ group: k, page: 0, sure: '' })), rowsIn(pages[group](), room)];
+    return [
+      words('group', tabs, group, k => to.look({ group: k, page: 0, sure: '' })),
+      rowsIn(pages[group]().filter(Boolean), room),
+    ];
   };
   return col(
-    [stage, ...(out ? [who(), tabs] : settings()), ...(out && here ? { care, looks, finds, settings }[see.tab]() : [])],
+    [
+      stage,
+      isNews && news(),
+      ...(out ? [who(), tabs] : settings()),
+      ...(out && here ? { care, looks, finds, settings }[see.tab]() : []),
+    ],
     {
       rowGap: 'md',
     },

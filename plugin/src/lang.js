@@ -25,7 +25,8 @@ export function* readable(p) {
   for (const k of ['foods', 'things', 'wear', 'colours', 'acts']) for (const x of p[k] || []) yield [x, 'name'];
   for (const x of p.secrets || []) yield* ['name', 'hint'].map(k => [x, k]);
   for (const x of p.achievements || []) yield* ['name', 'how'].map(k => [x, k]);
-  for (const l of [p.slotNames, p.sayings, p.recalls?.lines, p.pane?.lines]) if (l) for (const k of Object.keys(l)) yield [l, k];
+  for (const l of [p.slotNames, p.sayings, p.post, p.recalls?.lines, p.pane?.lines])
+    if (l) for (const k of Object.keys(l)) yield [l, k];
 }
 
 /* Keeps the words of a store in the language of its host. `line` goes to createMascots, for what is said in bubbles; `use`

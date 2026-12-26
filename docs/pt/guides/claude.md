@@ -23,11 +23,13 @@ Se você só tem o app para computador, adicione à mão. Abra o arquivo de conf
 ```json
 {
   "extraKnownMarketplaces": {
-    "dumiflex": { "source": { "source": "github", "repo": "DumiFlex/claude-plugins" } }
+    "dumiflex": { "source": { "source": "github", "repo": "DumiFlex/claude-plugins" }, "autoUpdate": true }
   },
   "enabledPlugins": { "pixel-mascots@dumiflex": true }
 }
 ```
+
+Com `autoUpdate`, o Claude Code busca as versões novas sozinho.
 
 Depois comece uma sessão nova na aba Code. Uma sessão que já está aberta não os recebe. Se você os adicionou à mão, são necessárias duas sessões novas: a primeira só os baixa.
 
@@ -40,7 +42,9 @@ Depois comece uma sessão nova na aba Code. Uma sessão que já está aberta nã
 
 ## Atualizar e remover
 
-Para atualizar:
+Quando há uma versão nova, um deles traz um pacote para você, e o painel mostra uma linha sobre ela. O botão para ligar e desligar isso fica em **Settings › App**.
+
+Com `"autoUpdate": true` no arquivo de configurações, como acima, o Claude Code os atualiza sozinho. Senão:
 
 ```bash
 claude plugin marketplace update dumiflex

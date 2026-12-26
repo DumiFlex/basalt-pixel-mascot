@@ -15,7 +15,7 @@ export class Tag {
   /* what is there to be named; a thing in somebody's mouth or hands is still that thing */
   all() {
     const { things, toy } = this.world;
-    return [...things.set, ...things.coins, ...(toy ? [toy] : [])];
+    return [...things.set, ...things.coins, ...(things.mail ? [things.mail] : []), ...(toy ? [toy] : [])];
   }
   /* what the host has no words for is left out */
   word(key, v) {
@@ -29,7 +29,9 @@ export class Tag {
           ? [this.word('ball'), this.word('ballTip')]
           : w.things.coins.has(t)
             ? [this.word('coin'), this.word('coinTip')]
-            : [t.thing.name, t !== w.things.meal && this.word('thingTip', { name: t.pet.name })];
+            : t === w.things.mail
+              ? [t.thing.name, this.word('parcelTip')]
+              : [t.thing.name, t !== w.things.meal && this.word('thingTip', { name: t.pet.name })];
     return [name, more].filter(Boolean).join('\n');
   }
   box(t) {

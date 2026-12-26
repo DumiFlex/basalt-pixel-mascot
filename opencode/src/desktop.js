@@ -11,6 +11,7 @@ import { createSlide, ride } from './slide.js';
 import { createSidebar } from './sidebar.js';
 import { createSlots } from './slots.js';
 import { createPanel } from './panel.js';
+import { NOTES, ownEntry } from './news.js';
 
 const plugin = require('@opencode/plugin'),
   ui = require('@opencode/ui');
@@ -43,7 +44,8 @@ module.exports = plugin.defineWindow(ctx => {
     App = service('App'),
     Layout = service('Layout'),
     Store = service('Store'),
-    Popover = service('Popover');
+    Popover = service('Popover'),
+    System = service('System');
   const changed = ctx.CreateSignal(),
     slots = createSlots(),
     shelf = createShelf(service('Images')),
@@ -157,13 +159,18 @@ module.exports = plugin.defineWindow(ctx => {
       onChange: draw,
       quick: { get: () => quick.Get() !== false, set: v => (quick.Set(v), barAnew()) },
       menu: tray,
+      /* only the app itself can install one, in its settings */
+      update: () => Layout.OpenSettings(),
+      notes: () => System.OpenExternal(NOTES),
     });
 
   /* ---- a beat: what the pointer did goes over, and what is to be seen comes back ---- */
   let events = [],
     fresh = true,
     lively = 0, // looks until it may go slower
-    told = '';
+    told = '',
+    news = null, // whether there is a newer version (news.js)
+    newsTold = '';
   const onBox = () => slots.has('box');
   /* In a narrow window the page is all there is, from one end to the other. The app says that the side panel is open all the same,
      and shows it as soon as the window is wider */
@@ -254,7 +261,8 @@ module.exports = plugin.defineWindow(ctx => {
     const { low, land, page, ...to } = size(),
       state = signals.read(),
       s = JSON.stringify(state),
-      wants = panel.wants();
+      wants = panel.wants(),
+      isNews = JSON.stringify(news);
     const input = {
       window: me,
       ...to,
@@ -267,6 +275,7 @@ module.exports = plugin.defineWindow(ctx => {
       asks: asks.splice(0),
       moments: moments.splice(0),
       ...(s === told ? {} : { state }),
+      ...(news && (fresh || isNews !== newsTold) ? { news } : {}),
       ...(panel.open
         ? { panel: panel.actor(), wants }
         : quick.Get() !== false
@@ -296,6 +305,7 @@ module.exports = plugin.defineWindow(ctx => {
     }
     fresh = false;
     told = s;
+    newsTold = isNews;
     if (x.error) console.error(x.error);
     if (x.fresh) shelf.forget();
     if (x.pictures) shelf.take(x.pictures);
@@ -626,6 +636,13 @@ module.exports = plugin.defineWindow(ctx => {
   });
 
   task.delay(1, barAnew);
+  task.spawn(async () => {
+    await task.wait(15);
+    while (!gone) {
+      news = ownEntry(await service('Plugins').ListAsync());
+      await task.wait(news ? 1800 : 60);
+    }
+  });
 
   /* ---- ways into the panel ---- */
   ctx.AddCommand({

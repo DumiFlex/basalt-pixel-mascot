@@ -36,10 +36,14 @@ Trop d'agitation ? La lune en haut du panneau les calme, le haut-parleur coupe l
 
 ## Mettre à jour et supprimer
 
-Les nouvelles versions apparaissent sur la page **Plugins**. Là, ouvre **Mascottes en pixels** : l'interrupteur désactive le plugin, **Désinstaller** le supprime. Dans un terminal :
+Quand il y a une nouvelle version, l'une d'elles t'apporte un colis, et le panneau l'indique sur une ligne. L'interrupteur est sous **Réglages › App**.
+
+Le bouton **Mettre à jour** du panneau mène à la page **Plugins**, où tu installes la nouvelle version. Là, sous **Mascottes en pixels** : l'interrupteur désactive le plugin, **Désinstaller** le supprime.
+
+Dans un terminal, ajoute-le à nouveau avec le numéro de la version voulue :
 
 ```bash
-dsh plugin --profile web update dsh-pixel-mascots
+dsh plugin --profile web add dsh-pixel-mascots@1.3.0
 dsh plugin --profile web remove dsh-pixel-mascots
 ```
 

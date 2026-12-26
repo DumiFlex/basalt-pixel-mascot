@@ -57,6 +57,7 @@ Object.assign(own, {
     { id: 'hats', name: 'A hat for every wave', how: 'Try on every hat', when: { each: LOOKS.head.filter(c => !['rocket', 'tulip', 'bunny', 'sunhat', 'umbrella', 'witch'].includes(c)).map(c => 'wear:' + c) } },
     { id: 'bath', name: 'Bath time', how: 'Give him the duck, the boat and the ball', when: { each: ['item:duck', 'item:boat', 'item:ball'] } }, { id: 'thrown', name: 'Not a flying fish', how: 'Throw him into the glass and into space', when: { secretsOf: ['wall', 'space'] } }, { id: 'inside', name: 'What is in there?', how: 'Find out what he has swallowed', when: { secretsOf: ['ship', 'jonah'] } }, { id: 'kinds', name: 'Seven seas', how: 'Try on all of his colours', when: { each: ['blue', 'orca', 'beluga', 'coral', 'narwhal', 'mint', 'abyss'].map(c => 'colour:' + c) } },
   ],
+  post: ['Your parcel. I did not swallow it. It was hard.'],    // beside a parcel nobody has opened yet (player/post.js)
   sayings: ['It says: send shrimp.', 'I ate it. By accident.', 'It is your own message. You wrote it on Tuesday.', 'Dear whale, please give the boat back.', 'It is empty. That is also an answer.', 'I looked into it, deeply. It is deep.'],
   /* the baby whales */
   little: {

@@ -13,6 +13,10 @@
      quakes()  the element that shakes when something heavy lands (the setting "shake"). It is told { on, force }: the
                key of the place it came down on, and how hard, from 0 to 1
      screens(), heard()  for a layer over several screens, see world.js
+     version, asks   what runs here, and who is asked for a newer one, for the settings; both are up to the host
+     offer(news)  there is a newer version of what they live in: { version, notes, update, key } or null. notes is an address,
+               update() starts it, and without a version `key` names it. newer: that, with `hid` when you closed the line about
+               it, or null; dismiss() closes it. Off with the setting `updates`, see post.js
      extend(description)  what another plugin brings, see addons.js; gives { react, say, remove }. addons: what there is
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
 import {
@@ -43,6 +47,7 @@ import {
 import { createAddons } from './addons.js';
 import { Sounds } from './sound.js';
 import { World } from './world.js';
+import { DAY } from './util.js';
 
 const SLOW = 45000,
   same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -100,6 +105,8 @@ export function createMascots({
     places,
     open: null,
     tab: 'care',
+    offered: null,
+    newest: false, // the host has looked, and there is none
     world: null,
     writable: true,
     settings: null,
@@ -280,7 +287,22 @@ export function createMascots({
       s.push();
     },
     reset() {
-      s.set({ ...cleanSettings({}, rules), pets: s.settings.pets, rival: s.settings.rival });
+      const { pets, rival, post } = s.settings;
+      s.set({ ...cleanSettings({}, rules), pets, rival, post });
+    },
+    offer(news) {
+      const x = news && { ...news, key: news.version || news.key };
+      if (same(x, s.offered) && s.newest === !x) return;
+      s.newest = !x;
+      s.offered = x;
+      s.tell();
+    },
+    get newer() {
+      const x = s.settings.updates ? s.offered : null;
+      return x && { ...x, hid: about(x).hid };
+    },
+    dismiss() {
+      s.set({ post: { ...about(s.offered), done: true, hid: true } });
     },
     edit(fn) {
       fn(s.save);
@@ -377,6 +399,7 @@ export function createMascots({
         screens,
         heard,
         avoid: addons.avoid,
+        mail,
       }));
       today();
       const day = setInterval(today, 600000),
@@ -438,6 +461,23 @@ export function createMascots({
         fit();
       }
       s.tell();
+    },
+  };
+  /* what you did with the news so far: another version starts anew */
+  const about = ({ key: v }) => (s.settings.post?.v === v ? s.settings.post : { v, at: 0, done: false, hid: false });
+  const mail = {
+    /* it comes for a day, and once unpacked not again */
+    due() {
+      const x = s.settings.updates && s.writable && s.offered,
+        p = x && about(x);
+      return x && !p.done && !p.hid && (!p.at || Date.now() - p.at < DAY) ? x : null;
+    },
+    brought() {
+      const p = about(s.offered);
+      if (!p.at) s.set({ post: { ...p, at: Date.now() } });
+    },
+    opened() {
+      s.set({ post: { ...about(s.offered), done: true, hid: false } });
     },
   };
   const lift = id => {

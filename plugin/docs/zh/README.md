@@ -21,7 +21,7 @@ dsh plugin --profile web add dsh-pixel-mascots      # 浏览器版
 dsh plugin --profile desktop add dsh-pixel-mascots  # 桌面应用版
 ```
 
-需要 DSH 0.2.2 或更高版本。更新会显示在 **插件** 页面上。遇到困难？[指南](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/deepseek-harness.md) 里有每一步。
+需要 DSH 0.2.2 或更高版本。有新版本时，一只吉祥物会送来一个包裹，面板会带你去 **插件** 页面。遇到困难？[指南](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/deepseek-harness.md) 里有每一步。
 
 <img src="https://dumiflex.github.io/pixel-mascots/docs/guides/images/deepseek-harness.gif" width="800" alt="DeepSeek Harness 消息框上的 Moby：发送问题时它扑通落下来，写回答时喷水，写完就唱歌">
 
@@ -85,7 +85,7 @@ Gus、Moby、Brick 和 Nimbo 会飞到你的消息和侧边栏的卡片上，Rol
 
 ## 它读取和保存什么
 
-它读取这个窗口中对话的状态（运行中、等待中、已完成），不读取里面写了什么。它不向任何地方发送任何内容。设置和进度保存在你的 DSH 配置和这个浏览器中。
+它读取这个窗口中对话的状态（运行中、等待中、已完成），不读取里面写了什么。它每天通过 DSH 向 npm 查询一次最新版本，可以在 **设置 › 应用** 里关掉。除此之外，它不发送任何内容。设置和进度保存在你的 DSH 配置和这个浏览器中。
 
 你自己添加的吉祥物是 DSH 主目录（`~/.dsh`）里 `pixel-mascots` 中的文件，所以每个浏览器都有，而且只有登录后的你能访问。如果 DSH 没有网页服务器，就由这个浏览器保存。吉祥物文件里只有图片和一份步骤列表，其中任何内容都不会作为程序运行。
 

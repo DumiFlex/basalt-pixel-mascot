@@ -62,6 +62,7 @@ Object.assign(own, {
     { id: 'thrown', name: 'Not that kind of flying', how: 'Throw him into a wall and into space', when: { secretsOf: ['wall', 'space'] } }, { id: 'trouble', name: 'A horrible day', how: 'See him steal, sneak and wave a knife', when: { secretsOf: ['thief', 'crate', 'knife'] } }, { id: 'feathers', name: 'Every feather', how: 'Try on all of his colours', when: { each: ['white', 'grey', 'brown', 'blossom', 'lilac', 'night', 'gold'].map(c => 'colour:' + c) } },
     { id: 'hats', name: 'Well dressed', how: 'Try on every hat', when: { each: LOOKS.head.map(c => 'wear:' + c) } },
   ],
+  post: ['Honk. Your parcel. I only bit it once.'],    // beside a parcel nobody has opened yet (player/post.js)
   sayings: ['Honk.', 'Your bread or your semicolons.', 'I moved one of your brackets. Good luck.', 'It was like that when I got here.', 'Peace was never an option in this meeting.', 'This desk is mine now.'],
   /* the goslings */
   little: {

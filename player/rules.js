@@ -36,6 +36,8 @@ export const DEFAULTS = {
   sound: false,
   volume: 5,
   ears: 'stereo', // from the side they are on, or 'single': the same in both ears
+  updates: true, // whether you hear of new versions, see post.js
+  post: null, // which version that was about: { v, at when the parcel first came, done it was unpacked, hid the line in the panel }
   without: [], // the plugins whose things are left out, see addons.js
   rival: '', // another plugin's mascot: '' not asked yet, 'keep' both, else what it was before we switched it off
 };
@@ -53,7 +55,20 @@ export const CHOICES = {
   panel: ['side', 'window'],
   ears: ['stereo', 'single'],
 };
-const SWITCHES = ['on', 'bubbles', 'quietTyping', 'eyes', 'through', 'shake', 'snacks', 'hunger', 'season', 'unlocked', 'sound'];
+const SWITCHES = [
+  'on',
+  'bubbles',
+  'quietTyping',
+  'eyes',
+  'through',
+  'shake',
+  'snacks',
+  'hunger',
+  'season',
+  'unlocked',
+  'sound',
+  'updates',
+];
 
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 export const one = list => list[Math.floor(Math.random() * list.length)];
@@ -83,6 +98,13 @@ export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
   if (Number.isFinite(s.volume)) out.volume = clamp(Math.round(s.volume), 0, MAX_VOLUME);
   if (typeof s.rival === 'string' && /^[a-z]{0,20}$/.test(s.rival)) out.rival = s.rival;
   for (const k of ['quietFrom', 'quietTo']) if (isTime(s[k])) out[k] = s[k];
+  if (s.post && typeof s.post === 'object' && /^[\w.+-]{1,40}$/.test(s.post.v))
+    out.post = {
+      v: s.post.v,
+      at: s.post.at > 0 && Number.isFinite(s.post.at) ? s.post.at : 0,
+      done: s.post.done === true,
+      hid: s.post.hid === true,
+    };
   /* those that are not known are kept, at the end: a custom mascot is still being read when the page opens */
   if (Array.isArray(s.pets))
     out.pets = [

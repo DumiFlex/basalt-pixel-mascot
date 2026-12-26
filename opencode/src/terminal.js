@@ -10,6 +10,8 @@ import { createSheet } from './blocks.js';
 import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from './ground.js';
 import { player as load } from './load.js';
 import { createSignals } from './signals.js';
+import { NOTES, hearNews, ownEntry } from './news.js';
+import { openPage } from './open.js';
 import { painter } from './paint.js';
 import { createPixels } from './pixels.js';
 import { createCare } from './terminal-care.js';
@@ -19,6 +21,7 @@ const BEAT = 20, // ms from one look at them to the next
   REST = 120, // and once nothing has moved for a while:
   AWAY = 500, // and while they are switched off
   CALM = 600,
+  LOOKS = 1800000, // from one look whether there is a newer version to the next
   LOOK = 120, // what is behind them is looked at so often, also while they stand still
   FIND = 300, // and from one look for messages to the next
   LITTLE = 28, // rows a window has to have for more than tiny ones
@@ -133,6 +136,11 @@ export default Plugin.define({
       look,
       own: () => ({ size: size(), blocks: stored.blocks || 'auto', quick: stored.quick !== false }),
       setOwn: change => store(d => void Object.assign(d, change)),
+      update: () => update(),
+      notes() {
+        openPage(NOTES);
+        ctx.ui.toast.show({ title: 'Pixel mascots', message: `Opened in your browser: ${NOTES}`, variant: 'info' });
+      },
     });
 
     const care = createCare({
@@ -143,6 +151,43 @@ export default Plugin.define({
       hide: () => store(d => void (d.quick = false)),
       open: id => panel.show('care', id),
     });
+
+    /* ---- a newer version, which OpenCode finds by itself and can install from here ---- */
+    let news = null, // what is still to be told: at first nobody is there to hear it
+      newsTimer = null,
+      installed = '';
+    const where = () => ctx.location ?? ctx.data.location.default(),
+      toast = (message, variant) => ctx.ui.toast.show({ title: 'Pixel mascots', message, variant });
+    const lookNews = async () => {
+      clearTimeout(newsTimer);
+      try {
+        const x = ownEntry((await ctx.client.plugin.list({ location: where() })).data);
+        /* what was installed meanwhile runs after the next start, so here nothing is new anymore */
+        if (x) news = installed ? { ...x, version: installed, outdated: false } : x;
+      } catch {
+        /* an older OpenCode, or it is just going */
+      }
+      if (!gone) newsTimer = setTimeout(lookNews, LOOKS);
+    };
+    newsTimer = setTimeout(lookNews, 15000);
+    const update = async () => {
+      if (panel.updating) return;
+      panel.updating = true;
+      panel.told = '';
+      try {
+        const location = where(),
+          x = ownEntry((await ctx.client.plugin.list({ location })).data);
+        if (x?.outdated) await ctx.client.plugin.update({ location, targets: [x.target] });
+        installed = x?.version || 'done';
+        panel.told = 'The new version is installed. Start OpenCode again to see it.';
+        toast(panel.told, 'success');
+        await lookNews();
+      } catch (e) {
+        panel.told = `The update did not work: ${e?.message || e}`;
+        toast(panel.told, 'error');
+      }
+      panel.updating = false;
+    };
 
     /* ---- what OpenCode is doing ---- */
     const { session } = ctx.data;
@@ -352,6 +397,10 @@ export default Plugin.define({
           panel.show('care');
         }
       }
+      if (news && stage.store?.world) {
+        hearNews(stage.store, news);
+        news = null;
+      }
       moves = panel.beat() || moves;
       care.beat();
       if (saved && t0 - keptAt > 1000) keep();
@@ -417,6 +466,7 @@ export default Plugin.define({
     return () => {
       gone = true;
       clearTimeout(timer);
+      clearTimeout(newsTimer);
       if (saved) keep();
       for (const end of ends) end?.();
       for (const b of hosts) b.isDestroyed || b.destroy();

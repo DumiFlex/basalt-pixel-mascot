@@ -37,7 +37,7 @@ Il marche tout seul et à côté du plugin Claude Code Style.
 
 ## Ce que le plugin lit et garde
 
-Il lit l'état de tes chats dans cette fenêtre (en cours, en attente, fini), pas ce qui y est écrit. Les réglages et les progrès restent dans ton profil DSH et dans ce navigateur. Il n'envoie rien nulle part. Les mascottes que tu ajoutes sont gardées dans `pixel-mascots`, dans ton dossier DSH, ou dans ce navigateur.
+Il lit l'état de tes chats dans cette fenêtre (en cours, en attente, fini), pas ce qui y est écrit. Les réglages et les progrès restent dans ton profil DSH et dans ce navigateur. Une fois par jour, il fait demander à npm par DSH quelle est la version la plus récente ; **Réglages › App** permet de le désactiver. À part cela, il n'envoie rien. Les mascottes que tu ajoutes sont gardées dans `pixel-mascots`, dans ton dossier DSH, ou dans ce navigateur.
 
 Salty est une mascotte de fan d'après la mascotte de [Basalt](https://github.com/jesdga95/basalt). Sans lien avec le projet Basalt. Moby est une mascotte de fan d'après la baleine de DeepSeek. Sans lien avec DeepSeek. Brick est une mascotte de fan d'après Claude, et d'après Clawd, la mascotte de Claude Code. Sans lien avec Anthropic. Nimbo est une mascotte de fan d'après ChatGPT, et d'après le compagnon de l'app Codex. Sans lien avec OpenAI. Nook est une mascotte de fan d'après le logo d'OpenCode. Sans lien avec le projet OpenCode.
 

@@ -52,7 +52,6 @@ export const WORDS = {
   play_dance: 'Dance',
   play_pointer: 'Steal my pointer',
   cannot: 'Nobody can right now',
-  version: 'Pixel Mascots {v}',
 
   mine: 'Mine!',
   tooFast: 'Too fast.',

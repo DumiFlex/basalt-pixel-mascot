@@ -2,6 +2,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createMascots, createShelf, css, packs } from '../../player/all.js';
+import { lookout } from '../../player/post.js';
 import look from '../../plugin/src/style.css';
 import font from '../../plugin/src/jersey-10.woff2';
 import { createUi } from '../../plugin/src/ui.js';
@@ -214,6 +215,32 @@ async function begin() {
       new PointerEvent('pointermove', { clientX: p.x, clientY: p.y, pointerType: 'mouse', isPrimary: true, bubbles: true }),
     );
     touch();
+  });
+
+  /* ---- a newer version ---- */
+  store.version = own.version;
+  store.asks = 'GitHub';
+  const looks = lookout({
+    key: 'pixel-mascots-desktop.newest',
+    version: own.version,
+    wanted: () => store.settings.updates,
+    ask: () => desktop.newest(),
+    tell: x =>
+      store.offer(
+        x && {
+          version: x.version,
+          notes: x.notes,
+          word: 'download',
+          update() {
+            store.show(null);
+            window.open(x.file);
+          },
+        },
+      ),
+  });
+  let told = store.settings.updates;
+  store.subscribe(() => {
+    if (told !== store.settings.updates && (told = store.settings.updates)) looks.look();
   });
 
   /* ---- the desktop ---- */

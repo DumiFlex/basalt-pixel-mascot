@@ -36,10 +36,14 @@ Too much going on? The moon at the top of the panel makes them quiet, the loudsp
 
 ## Update and remove
 
-New versions show up on the **Plugins** page. There, open **Pixel mascots**: the switch turns the plugin off, **Uninstall** removes it. In a terminal:
+When there is a new version, one of them brings you a parcel, and the panel has a line about it. **Settings › App** has the switch for that.
+
+The **Update** button in the panel leads to the **Plugins** page, where you install the new version. Open **Pixel mascots** there: the switch turns the plugin off, **Uninstall** removes it.
+
+In a terminal, add it again with the number of the version you want:
 
 ```bash
-dsh plugin --profile web update dsh-pixel-mascots
+dsh plugin --profile web add dsh-pixel-mascots@1.3.0
 dsh plugin --profile web remove dsh-pixel-mascots
 ```
 
