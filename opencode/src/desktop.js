@@ -19,6 +19,7 @@ const ID = 'pixel-mascots',
   HEAD = 92, // how high the title bar and the title of a session are
   RIM = 8, // around the page of a session, and between it and the side panel
   SOLE = 3, // so far over the bottom of the page they stand, for the strip over the message box ends that far over it
+  BOX = 724, // how wide the message box of a session gets
   EDGE = 12, // the app keeps this much free around the message box
   ROWS = [90, 21, 240], // how high the message box is with one line in it, each further line, and at most
   LETTER = 7.4, // how wide a letter is in it, about
@@ -175,6 +176,14 @@ module.exports = plugin.defineWindow(ctx => {
   /* In a narrow window the page is all there is, from one end to the other. The app says that the side panel is open all the same,
      and shows it as soon as the window is wider */
   const narrow = () => !!Layout.Narrow?.();
+  /* Beside an open side panel the message box takes the whole chat but its edges, unless it is as wide as it ever gets. So once
+     the pointer has told how wide it is, what is left of the window is the sidebar */
+  let heard = null;
+  const found = () => {
+    const bar = heard;
+    heard = null;
+    return bar;
+  };
   /* where the page begins. Without a message box they walk along the bottom of the window, but not over the buttons in the
      sidebar */
   const aside = () => {
@@ -184,6 +193,7 @@ module.exports = plugin.defineWindow(ctx => {
       side: Layout.SideWidth(),
       drawn: slots.has('side'),
       like: Sessions.Routed()?.id,
+      bar: found(),
     });
     return wide || onBox() ? wide + RIM : 0;
   };
@@ -203,7 +213,7 @@ module.exports = plugin.defineWindow(ctx => {
     const room = window.w - start,
       small = narrow(),
       /* never wider than there is room beside the sidebar, for the pointer may have found it in a larger window */
-      w = Math.max(240, Math.min(small ? room : wide[draft] || (draft ? 880 : 724), room - side - 2 * EDGE)),
+      w = Math.max(240, Math.min(small ? room : wide[draft] || (draft ? 880 : BOX), room - side - 2 * EDGE)),
       page = Math.max(w, room - side - (small ? 0 : RIM));
     return { room, w, page, left: (page - w) / 2, start };
   };
@@ -604,7 +614,10 @@ module.exports = plugin.defineWindow(ctx => {
           pin: { left: 0, right: 0, bottom: -gap },
           h: 10,
           onPointerMove: e => {
-            if (e.width > 200) wide[draft] = e.width;
+            if (e.width <= 200) return;
+            wide[draft] = e.width;
+            if (!draft && e.width < BOX - 1 && Layout.RegionOpen() && !narrow() && !slides())
+              heard = window.w - 3 * RIM - Layout.SideWidth() - e.width - 2 * EDGE;
           },
         }),
         ui.box(

@@ -24,12 +24,14 @@ return waiting=!1,is},tidy(){for(let name of[...there.keys()]){if(used<48e6)brea
 keys()])drop(name)}}}function createSlide(now=Date.now){let way=null,spot=()=>{if(now()-way.since>2*600)return way.to;let t=(now()-way.since)/1e3*(2*Math.PI/.3);return way.to+(way.from-way.to)*(1+t)*Math.
 exp(-t)};return{to(wide,like,still){return way?.like!==like||still?way={from:wide,to:wide,like,since:-1/0}:way.to!==wide&&(way={from:spot(),to:wide,like,since:now()}),spot()},get on(){
 return!!way&&now()-way.since<600}}}function ride(was,is,x,wide){let c=x+wide/2;if(c<=was.left)return[0,(was.left?c/was.left-1:0)*is.left-wide/2];if(c<was.right)return[(c-was.left)/
-(was.right-was.left),-wide/2];let room=was.w-was.right;return[1,(room?(c-was.right)/room:0)*(is.w-is.right)-wide/2]}var NARROW=[480,800],LITTLE=[450,320],DRAGGED=400,USUAL=240,LEAST=136,MOST=640,chats=side=>{if(NARROW.includes(Math.round(side)))return[];if(side>NARROW[0])return[600];let part=side/
-LITTLE[1];return part<1?[LITTLE[0]*part,DRAGGED*part]:[LITTLE[0]]};function createSidebar(){let was=null,wide=null,fits=n=>n!==null&&n>=LEAST&&n<=MOST;return({window,side,drawn,like})=>{
-if(!drawn||window<=3*USUAL)return was=null,0;if(was?.window===window&&was.side===side&&was.like===like)return was.sure=!0,wide;if(window-24-side<DRAGGED*Math.min(1,side/LITTLE[1])-
-1)return wide??USUAL;let same=was?.window===window&&was.like===like,jump=same&&was.sure?Math.round(was.side-side):0,rests=chats(side).map(chat=>Math.round(window-24-side-chat)),likely=[
-0,USUAL,wide].find(n=>rests.includes(n)),full=side>=LITTLE[1]&&window-24-side-DRAGGED<(wide||USUAL),rest=full?0:likely??rests[0]??null;return rest===0?wide=0:wide===null?wide=fits(
-rest)?rest:USUAL:jump&&jump===-wide?wide=0:!wide&&fits(jump)?wide=jump:rest===USUAL&&(wide=USUAL),was={window,side,like,sure:!was||same},wide}}function createSlots(now=Date.now){let there=new Map;return{news(){for(let[name,late]of there)late||there.set(name,[now(),0])},drew:name=>void there.set(name,null),all(){for(let[name,
+(was.right-was.left),-wide/2];let room=was.w-was.right;return[1,(room?(c-was.right)/room:0)*(is.w-is.right)-wide/2]}var NARROW=[480,800],LITTLE=[450,320],DRAGGED=400,USUAL=240,LEAST=136,MOST=640,gave=side=>NARROW.includes(Math.round(side)),chats=side=>{if(gave(side))return[];if(side>NARROW[0])return[
+600];let part=side/LITTLE[1];return part<1?[LITTLE[0]*part,DRAGGED*part]:[LITTLE[0]]};function createSidebar(){let was=null,wide=null,fits=n=>n!==null&&n>=LEAST&&n<=MOST;return({window,
+side,drawn,like,bar=null})=>{if(!drawn||window<=3*USUAL)return was=null,0;if(bar!==null)return wide=bar<LEAST/2?0:fits(Math.round(bar))?Math.round(bar):wide??USUAL,was={window,side,
+like,sure:!0},wide;if(was?.window===window&&was.side===side&&was.like===like)return was.sure=!0,wide;if(window-24-side<DRAGGED*Math.min(1,side/LITTLE[1])-1)return wide??USUAL;let same=was?.
+window===window&&was.like===like,jump=same&&was.sure?Math.round(was.side-side):0,rests=chats(side).map(chat=>Math.round(window-24-side-chat)),least=window-24-side-600,likely=(gave(
+side)?[wide,0,USUAL]:[0,USUAL,wide]).find(n=>gave(side)?n!==null&&n>=least&&n<=least+600-LITTLE[0]:rests.includes(n)),full=side>=LITTLE[1]&&window-24-side-DRAGGED<(wide||USUAL),rest=full?
+0:likely??rests[0]??null;return rest===0?wide=0:gave(side)&&likely?wide=likely:wide===null?wide=fits(rest)?rest:USUAL:jump&&jump===-wide?wide=0:!wide&&fits(jump)?wide=jump:rest===USUAL&&
+(wide=USUAL),was={window,side,like,sure:!was||same},wide}}function createSlots(now=Date.now){let there=new Map;return{news(){for(let[name,late]of there)late||there.set(name,[now(),0])},drew:name=>void there.set(name,null),all(){for(let[name,
 late]of there)late&&++late[1]>1&&now()-late[0]>400&&there.delete(name)},has:name=>there.has(name)}}var WORDS={found:"You found a secret: {name}",badge:"Achievement: {name}",snack:"I got a snack: {name}",level:"Level {n}!",levelCoins:"Level {n}! Coins for you: {coins}",coin:"A co\
 in",coinTip:"Click to pick it up",coinToday:"Your coin for today",coinFound:"Look what I found!",seasonNew:"New for the season: {what}",rewardNew:"A present for you: {what}",coins:"\
 Coins: {n}",coinsHelp:"Every new level brings a coin, and so does every day you see them. Now and then one of them finds one. The rarer something is, the more it costs. Season clot\
@@ -235,8 +237,8 @@ cots",w:across,h:Math.min(760,at.window.h-64),fill:"bg-base",border:"border-base
 newer.hid?[fresh()]:[],...p?[who()]:[],...p&&!off?[tabs()]:[],...p?.foods&&!off&&see.tab==="settings"?[group()]:[],ui2.col({key:`body ${see.tab} ${see.tab==="settings"&&see.group} ${see.
 pet}`,grow:1,minH:0,w:"full",scrollY:!0},[ui2.col({pad:PAD,gap:see.tab==="settings"?14:20,...see.tab==="care"||!p?{}:{pt:see.tab==="settings"?12:6},w:"full",shrink:!1},body.filter(
 Boolean))]),...trying?[offer(trying)]:[]]);return ui2.frame({key:"mascot panel",pin:{right:12,top:52},keys:["Escape"],onKey:()=>(open=!1,look({}))},[card2])}}}var NOTES="https://github.com/DumiFlex/pixel-mascots/releases";function ownEntry(list){for(let q of list||[]){let s=q.source?.type?q.source:{...q,type:q.source};if(s.type==="packag\
-e"&&/(^|\/)opencode-pixel-mascots(@|$)/.test(s.target||""))return{version:s.version||"",outdated:!!s.outdated&&!s.updating,target:s.target}}return null}var plugin=require("@opencode/plugin"),ui=require("@opencode/ui"),ID="pixel-mascots",HEAD=92,RIM=8,SOLE=3,EDGE=12,ROWS=[90,21,240],LETTER=7.4,HINT=309,TURN=700,BRINK=60,NEAR=40,LEAST2=70,
-DPR=2,BEAT=.028,FRAME=.016,READS=20,LOOK=500,REST=.07,IDLE=.5;module.exports=plugin.defineWindow(ctx=>{let service=n=>ctx.GetService(n),Composer=service("Composer"),Server=service(
+e"&&/(^|\/)opencode-pixel-mascots(@|$)/.test(s.target||""))return{version:s.version||"",outdated:!!s.outdated&&!s.updating,target:s.target}}return null}var plugin=require("@opencode/plugin"),ui=require("@opencode/ui"),ID="pixel-mascots",HEAD=92,RIM=8,SOLE=3,BOX=724,EDGE=12,ROWS=[90,21,240],LETTER=7.4,HINT=309,TURN=700,BRINK=60,NEAR=40,
+LEAST2=70,DPR=2,BEAT=.028,FRAME=.016,READS=20,LOOK=500,REST=.07,IDLE=.5;module.exports=plugin.defineWindow(ctx=>{let service=n=>ctx.GetService(n),Composer=service("Composer"),Server=service(
 "Server"),Sessions=service("Sessions"),Audio=service("Audio"),App=service("App"),Layout=service("Layout"),Store=service("Store"),Popover=service("Popover"),System=service("System"),
 changed=ctx.CreateSignal(),slots=createSlots(),shelf=createShelf(service("Images")),glide=createGlide(),slide=createSlide(),dock=createSlide(),sidebar=createSidebar(),kept={save:Store.
 Value("save",null),settings:Store.Value("settings",null)},greeted=Store.Value("greeted",!1),quick=Store.Value("quick",!0),me=`${Date.now().toString(36)}-${Math.random().toString(36).
@@ -249,11 +251,11 @@ fromBase64(wav));let x=clips.get(k);x&&Audio.PlayBytesAsync(x,"audio/wav",{volum
 end",gap:6}),close:()=>Popover.Close(),isOpen:()=>Popover.IsOpen("care")};ctx.AddPopover({id:"care",width:288,render:view=>{changed.Version();let inside=panel.quick({dark:view.dark});
 return inside&&ui.col({role:"dialog",label:"Snacks and tricks",w:288,px:4,py:2,fill:"bg-base",border:"border-base",radius:6,shadow:"overlay"},[inside])}});let asks=[],panel=createPanel(
 {ui,shelf,ask:(...a)=>asks.push(a),onChange:draw,quick:{get:()=>quick.Get()!==!1,set:v=>(quick.Set(v),barAnew())},menu:tray,update:()=>Layout.OpenSettings(),notes:()=>System.OpenExternal(
-NOTES)}),events=[],fresh=!0,lively=0,told="",news=null,newsTold="",onBox=()=>slots.has("box"),narrow=()=>!!Layout.Narrow?.(),aside=()=>{if(narrow())return 0;let wide2=sidebar({window:window.
-w,side:Layout.SideWidth(),drawn:slots.has("side"),like:Sessions.Routed()?.id});return wide2||onBox()?wide2+RIM:0},deep=across2=>{let text=Composer.Text()||"",row=Math.max(20,Math.floor(
-(across2-32)/LETTER)),lines=text?text.split(`
+NOTES)}),events=[],fresh=!0,lively=0,told="",news=null,newsTold="",onBox=()=>slots.has("box"),narrow=()=>!!Layout.Narrow?.(),heard=null,found=()=>{let bar=heard;return heard=null,bar},
+aside=()=>{if(narrow())return 0;let wide2=sidebar({window:window.w,side:Layout.SideWidth(),drawn:slots.has("side"),like:Sessions.Routed()?.id,bar:found()});return wide2||onBox()?wide2+
+RIM:0},deep=across2=>{let text=Composer.Text()||"",row=Math.max(20,Math.floor((across2-32)/LETTER)),lines=text?text.split(`
 `).reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/row)),0):Math.ceil(HINT/Math.max(1,across2-32));return Math.min(ROWS[0]+ROWS[1]*(lines-1),ROWS[2])},panelled=()=>Layout.RegionOpen()&&
-!narrow()?Layout.SideWidth()+RIM:0,across=(side=panelled(),start=aside())=>{let room=window.w-start,small=narrow(),w=Math.max(240,Math.min(small?room:wide[draft]||(draft?880:724),room-
+!narrow()?Layout.SideWidth()+RIM:0,across=(side=panelled(),start=aside())=>{let room=window.w-start,small=narrow(),w=Math.max(240,Math.min(small?room:wide[draft]||(draft?880:BOX),room-
 side-2*EDGE)),page=Math.max(w,room-side-(small?0:RIM));return{room,w,page,left:(page-w)/2,start}},size=()=>{let h=Math.max(120,window.h-HEAD-ROWS[0]-EDGE-RIM),{room,w,page,left}=across();
 if(!onBox())return{w:room,h,low:0,page:room};let low=draft?Math.round(window.h*.6):deep(w)+EDGE,all2=draft?page:Math.max(page,room-RIM),sides=[[0,left,h+low],[left+w,all2,h+low]],roomy=q=>!draft&&
 q[1]-q[0]>=LEAST2;return{w:all2,h:h+low,low,page,land:{box:[left,left+w,h],beside:sides.filter(roomy),gaps:sides.filter(q=>!roomy(q)),...draft?{}:{top:[0,page,Math.max(0,low-EDGE-ROWS[0])]}}}},
@@ -300,9 +302,10 @@ ui.box({key:"stage",pin:{left:aside(),bottom:0},w:box.w,h:box.h,clip:!0},all(now
 page} ${cut}`,...AT_ONCE,pin:{left:at.start+cut,bottom:RIM},w:window.w-RIM-at.start-cut,h:box.h+SOLE,clip:!0},[ui.box({...AT_ONCE,pin:{left:-cut,top:0},w:box.w,h:box.h},all(at,at.page))]))}
 return panel.open&&l.push(panel.render({dark,window})),ui.box({...AT_ONCE,w:"full",h:"full"},l)}}),ctx.AddSlot({id:"box",at:"composer.before",render:(view,p)=>{changed.Version(),draft=
 !!p.draft,slots.drew("box");let gap=draft?12:4,at=now();return ui.row({w:"full",h:0,mb:-8,justify:"center"},[ui.surface({key:"ruler",pin:{left:0,right:0,bottom:-gap},h:10,onPointerMove:e=>{
-e.width>200&&(wide[draft]=e.width)}}),ui.box({key:"them",...AT_ONCE,pin:{left:0,right:0,bottom:-gap-box.low},h:box.h},onBox()&&(box.low||box.w<window.w-aside())?all(at,-1/0,at.page,
-!0):[])])}}),ctx.AddSlot({id:"side",at:"sidebar.footer",render:()=>(changed.Version(),slots.drew("side"),null)}),ctx.AddSlot({id:"button",at:"titlebar.end",render:view=>(changed.Version(),
-quick.Get()!==!1&&panel.button({dark:view.dark})||null)}),task.delay(1,barAnew),task.spawn(async()=>{for(await task.wait(15);!gone;)news=ownEntry(await service("Plugins").ListAsync()),
-await task.wait(news?1800:60)}),ctx.AddCommand({id:"feed",title:"Feed the mascots",description:"Everybody who is here gets a snack",keywords:"mascot pet snack",slash:{name:"feed"},
-run:()=>asks.push(["feedAll"])}),ctx.AddCommand({id:"panel",title:"Pixel mascots",description:"Feed them, dress them up, and their settings",keywords:"mascot pet cobble rollo bruno\
- gus moby brick nimbo nook",slash:{name:"mascots"},run:()=>panel.toggle()})});
+e.width<=200||(wide[draft]=e.width,!draft&&e.width<BOX-1&&Layout.RegionOpen()&&!narrow()&&!slides()&&(heard=window.w-3*RIM-Layout.SideWidth()-e.width-2*EDGE))}}),ui.box({key:"them",
+...AT_ONCE,pin:{left:0,right:0,bottom:-gap-box.low},h:box.h},onBox()&&(box.low||box.w<window.w-aside())?all(at,-1/0,at.page,!0):[])])}}),ctx.AddSlot({id:"side",at:"sidebar.footer",
+render:()=>(changed.Version(),slots.drew("side"),null)}),ctx.AddSlot({id:"button",at:"titlebar.end",render:view=>(changed.Version(),quick.Get()!==!1&&panel.button({dark:view.dark})||
+null)}),task.delay(1,barAnew),task.spawn(async()=>{for(await task.wait(15);!gone;)news=ownEntry(await service("Plugins").ListAsync()),await task.wait(news?1800:60)}),ctx.AddCommand(
+{id:"feed",title:"Feed the mascots",description:"Everybody who is here gets a snack",keywords:"mascot pet snack",slash:{name:"feed"},run:()=>asks.push(["feedAll"])}),ctx.AddCommand(
+{id:"panel",title:"Pixel mascots",description:"Feed them, dress them up, and their settings",keywords:"mascot pet cobble rollo bruno gus moby brick nimbo nook",slash:{name:"mascots"},
+run:()=>panel.toggle()})});
