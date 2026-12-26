@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Fixed: snacks and other things on the ground vanished when somebody got to them, and were taken out of a pocket the next moment. Now they are picked up from exactly where they lie.
+- Give somebody three snacks quickly and all three stay on the ground. They walk over, eat one after the other, and get the experience for each. Before, they ate only the last one, and the others were gone. A snack nobody gets to goes back to your snacks.
+- Nook, Nimbo and Brick take their own things straight into the hand and put them away from there. Nook used to put his cup on the ground, pick it up, drink, put it down again and take it from there back into the house.
+- Fixed: Nook's hands jumped from one place to another, flickered or stuck out of the wall in many of his animations.
+- Hands behave everywhere now. Brick's, Nimbo's and Nook's arms move in one go, no longer pop up in front of their faces, and Nook's hand stays on what he holds while he eats, types or sorts paper.
+- Fewer ways for nothing: Bruno's bird stays with the thing it has just put down when it is needed there, Moby swallows his own snacks without laying them on the ground first, Gus keeps his head down until his food is gone, and Nook's hand stays at the paint pot and the doormat.
+- When somebody is called away with something in the hand, they put it away from right there. When two share a snack, neither half disappears for a moment anymore, and nobody breaks a glass of water in two.
+- Pointing at a snack on the ground tells you its name, also when several lie there.
 - You hear about new versions. When there is one, a mascot brings a parcel: click it, and it is unpacked and shows you what there is. Until then somebody reminds you of it now and then, less and less. The panel has a line with **Update** and **What is new** for as long as you haven't updated, and a cross hides it until the next version.
 - Settings, App says which version is running, and **Tell me about new versions** turns the parcel and the line off. The plugin asks for the newest version once a day, through DeepSeek Harness, and sends nothing about you.
 

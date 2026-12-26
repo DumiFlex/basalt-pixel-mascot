@@ -221,9 +221,7 @@ export class World {
         this.parting.add(p);
         p.leave();
         this.pets.splice(this.pets.indexOf(p), 1);
-        this.things.set.forEach(t => {
-          if (t.pet === p) this.things.lift(t, true);
-        });
+        for (const t of [...this.things.set, ...this.things.meals]) if (t.pet === p) this.things.lift(t, true);
       }
     for (const pack of this.packs)
       if (pets.includes(pack.id) && !this.pets.some(p => p.id === pack.id)) {
@@ -843,6 +841,7 @@ export class World {
   dispose() {
     this.water?.end();
     this.sounds.close();
+    for (const t of [...this.things.meals]) this.things.lift(t);
     this.gone = true;
     cancelAnimationFrame(this.raf);
     for (const f of this.offs) f();

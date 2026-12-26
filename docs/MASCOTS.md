@@ -47,7 +47,12 @@ Every mascot has **one place of his own** where his things come from and go back
 - It moves in whole pixels. Drawn between two, its outline is a pixel wider here and narrower there, and it wobbles all the way it is carried. The drawings have `planted` for that, and a test checks every item.
 - In a mouth, what is past the lips is in front of everything, and the rest is hidden in the cheek. If it is too tall for the mouth, the mouth opens wider or it comes out lying down.
 
-Go through every move with a thing in it picture by picture and check these nine.
+- His own things go from where he keeps them straight into his hand, and back from the hand. Only what lies on the ground already is picked up from there (`up` in `art.js`, and `lying`), and nobody puts away what lies there only to take it out again.
+- A hand gets everywhere on a path you can follow. It never leaps from one place to the next between two pictures.
+- An arm grows out of its hand or shoulder and shrinks back into it. It is never there in one picture and gone in the next, and a hand that holds something is in front of it all the time.
+- Nobody goes anywhere for nothing. A hand, a head or a bird that is needed again right away stays where it is, and doesn't go home in between (`stays` in Nook's `art.js` and in Bruno's). Food nobody has to bite into goes straight from the mouth down.
+
+Go through every move with a thing in it picture by picture and check all of these.
 
 **Nobody and nothing comes through the side of the picture.** On a page there is nothing there: whoever walks in at the side appears in mid-air. Nothing is cut off there either, and nothing dissolves.
 
