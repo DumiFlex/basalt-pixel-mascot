@@ -31,16 +31,20 @@ export function borrow(pack, owner, id, dress) {
   if (pack === owner) return id;
   const look = dress && owner.thing.length > 1 ? Object.values(dress).join(',') + ' ' : '',
     name = owner.id + ' ' + look + id;
-  if (!hands.items[name]) {
-    const pic = trim(owner.thing(id, dress));
-    hands.items[name] = (d, x, y) => {
-      const a = Math.round(x) - (pic.w >> 1),
-        b = Math.round(y) - pic.h + 1,
-        draw = () => pic.px.forEach((c, i) => c && hands.rect(d, a + (i % pic.w), b + Math.floor(i / pic.w), 1, 1, c));
-      if (hands.whole) hands.whole(x, y, draw);
-      else draw();
-    };
-  }
+  if (!hands.items[name]) lend(pack, name, owner.thing(id, dress));
+  return name;
+}
+/* any picture as something this pack can carry, under a name; no picture: its hands are empty */
+export function lend({ hands }, name, picture) {
+  const pic = picture && trim(picture);
+  hands.items[name] = (d, x, y) => {
+    if (!pic) return;
+    const a = Math.round(x) - (pic.w >> 1),
+      b = Math.round(y) - pic.h + 1,
+      draw = () => pic.px.forEach((c, i) => c && hands.rect(d, a + (i % pic.w), b + Math.floor(i / pic.w), 1, 1, c));
+    if (hands.whole) hands.whole(x, y, draw);
+    else draw();
+  };
   return name;
 }
 
@@ -90,3 +94,56 @@ export const holds = q => {
   const at = known[dir];
   return at ? [q.x + (q.mirrored ? -1 : 1) * at[0] * q.cell, q.y - at[1] * q.cell] : mouth(q);
 };
+
+/* Where the bottom middle of what it carries is on the screen: whatever of the picture changes when its hands are empty */
+export function bottomOf(q, item) {
+  const { pack } = q,
+    dir = pack.turn === 'dir' ? q.dir : pack.faces,
+    draw = item => pack.draw(pack.moves.carry.id, 0, { item, had: true, steady: true, cycles: 1e6, dir }),
+    empty = draw(lend(pack, 'nothing')),
+    t = draw(item);
+  let x0 = Infinity,
+    x1 = -1,
+    y1 = -1;
+  t.forEach((c, i) => {
+    if (c === empty[i]) return;
+    const x = i % pack.W;
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+    y1 = Math.floor(i / pack.W);
+  });
+  if (x1 < 0) return holds(q);
+  return [q.x + (q.mirrored ? -1 : 1) * ((x0 + x1 + 1) / 2 - pack.feet.x) * q.cell, q.y - (pack.feet.y - y1 - 1) * q.cell];
+}
+
+/* Where a thing lies on the ground in a drawing: how far in front of the feet its middle is, in pixels of the drawing. In the
+   first picture (the first one after it was taken out), or with `last` in the last one. 0 when it isn't lying there. The
+   drawing says so itself, so whoever walks up to a thing stands exactly where it needn't move, and what is put down stays put */
+const spots = new WeakMap();
+export function spotOf(pack, id, item, dir, last = false) {
+  if (!spots.has(pack)) spots.set(pack, new Map());
+  const known = spots.get(pack),
+    d = pack.turn === 'dir' ? dir : pack.faces,
+    key = `${id} ${item} ${d} ${last}`;
+  if (!known.has(key)) known.set(key, look(pack, id, item, d, last));
+  return known.get(key);
+}
+function look(pack, id, item, dir, last) {
+  const t = trim(pack.thing(item)),
+    px = last
+      ? pack.draw(id, pack.total(id) - 1, { item, dir, had: true, steady: true })
+      : pack.draw(id, pack.intro(id), { item, dir, lying: true }),
+    { W, feet } = pack,
+    all = t.px.filter(Boolean).length;
+  let best = 0,
+    at = 0;
+  for (let y = feet.y - t.h - 3; y <= feet.y - t.h + 3; y++)
+    for (let x = 0; x <= W - t.w; x++) {
+      let n = 0;
+      for (let i = 0; i < t.px.length; i++) if (t.px[i] && px[(y + Math.floor(i / t.w)) * W + x + (i % t.w)] === t.px[i]) n++;
+      if (n <= best) continue;
+      best = n;
+      at = (x + t.w / 2 - feet.x) * (pack.turn === 'dir' ? 1 : dir); // that one holds things on the right, always
+    }
+  return best > all * 0.7 && at > pack.body.w * 0.4 ? at : 0; // nearer than that he is standing on it, or holds it
+}

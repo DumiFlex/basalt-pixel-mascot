@@ -54,6 +54,8 @@ PIXEL_MASCOTS.pip = {
   fps: id => number,
   // intro and outro: getting a prop out and putting it away again
   // undo (optional): true when the intro looks right backwards. Whoever is interrupted while still getting it out puts it back that way
+  // hold (optional): id => [from, to, thrown] or nothing: from which to which frame of the part that repeats the thing is in his hand.
+  //   Until `from` he is still taking it out, from `to` on he puts it away. After `thrown` it is in the air and has to land first
 
   states,
   moves,
@@ -71,7 +73,7 @@ PIXEL_MASCOTS.pip = {
 };
 ```
 
-`draw` gets `cycles`, `dir`, `lx` and `ly` (where to look, -1 to 1, only for a pack with `gaze: { eyes: true }`), `gaze` (looking at the pointer, see below), `item` (what it holds), `from` and `mix` (the last drawing and how far to have moved on from it, for smooth changes), `flip` (true while the player shows the drawing mirrored, so mirror letters and they can be read), and whatever `dress` returned.
+`draw` gets `cycles`, `dir`, `lx` and `ly` (where to look, -1 to 1, only for a pack with `gaze: { eyes: true }`), `gaze` (looking at the pointer, see below), `item` (what it holds), `lying` (that thing is on the ground in front of him: the first frame after the `intro` shows it there, and he picks it up), `from` and `mix` (the last drawing and how far to have moved on from it, for smooth changes), `flip` (true while the player shows the drawing mirrored, so mirror letters and they can be read), and whatever `dress` returned.
 
 ### Looking at the pointer
 

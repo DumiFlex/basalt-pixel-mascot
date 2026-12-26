@@ -203,6 +203,12 @@ export class Scene {
     const s = this.ground;
     return clamp(x, s.x0 + room, Math.max(s.x0 + room, s.x1 - room));
   }
+  /* how far something falls that comes down at x from this height: onto the first edge below it, of a window or of the floor. What
+     goes further would lie in front of the taskbar, or beside the screen */
+  floor(x, y) {
+    const l = this.world.standing(this.pet).filter(s => !s.hang && x >= s.x0 && x <= s.x1 && s.y >= y - 6);
+    return Math.min(this.world.bottom(x), ...l.map(s => s.y));
+  }
   over() {
     return this.world.above(this.pet.x);
   } // something overhead to hang from
@@ -460,8 +466,9 @@ export class Scene {
       e.style.width = e.style.height = size + 'px';
       e.style.background = color;
     }
-    const at = (dx, dy) =>
-      `translate(${crisp(x + dx - (text ? 0 : size / 2))}px,${crisp(y + dy - (text ? 0 : size / 2))}px)${text ? ' translateX(-50%)' : ''}`;
+    const low = text ? Infinity : Math.max(0, this.floor(x, y) - size / 2 - y), // it stays on what it falls on
+      at = (dx, dy) =>
+        `translate(${crisp(x + dx - (text ? 0 : size / 2))}px,${crisp(y + Math.min(dy, low) - (text ? 0 : size / 2))}px)${text ? ' translateX(-50%)' : ''}`;
     this.parts.add(e);
     if (delay) e.style.opacity = 0;
     e.animate([{ transform: at(0, 0), opacity: 1 }, ...to.map(([dx, dy, o = 1]) => ({ transform: at(dx, dy), opacity: o }))], {

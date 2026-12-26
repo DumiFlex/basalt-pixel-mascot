@@ -105,7 +105,7 @@ export class Visitor {
     const s = this.ground,
       a = side > 0 ? s.x1 - this.half : s.x0 + this.half,
       b = a + side * 80 * this.cell,
-      deep = this.world.layer.clientHeight - s.y + this.pack.H * this.cell;
+      deep = this.world.bottom(b) - s.y + this.pack.H * this.cell;
     this.dir = out ? side : -side;
     this.loop(this.pack.states.leap[0]);
     await this.over(clamp(300 + Math.sqrt(deep) * 28, 500, 1100), k => {
@@ -170,6 +170,7 @@ export class Visitor {
       k = this.cell,
       s = this.ground,
       c = this.canvas.style,
+      deep = s && this.lift < 0 ? this.world.behind(this.x, s.y - this.lift) : 0, // it jumped down behind the taskbar
       flip = p.turn === 'flip' && this.dir * p.faces < 0;
     if (flip !== this.flip) this.player.redraw = true;
     this.flip = flip;
@@ -184,6 +185,7 @@ export class Visitor {
       side: this.side,
       edge: this.side > 0 ? s.x1 : s.x0,
       flip,
+      low: deep && (p.H - p.feet.y) * k + deep,
     });
     const b = this.bubble;
     if (b) {

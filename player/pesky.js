@@ -245,7 +245,7 @@ export const PESKY = {
       );
       s.say('It was blinking.', 1700);
       await s.wait(1400);
-      const end = [q.x + d * q.reach, s.ground.y];
+      const end = [q.x + d * q.apart(C.item), s.ground.y];
       s.play(snip, { rate: 1.6 });
       await s.wait((14 / p.pack.fps(snip) / 1.6) * 1000);
       by = null;
