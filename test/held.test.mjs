@@ -40,7 +40,7 @@ for (const [name, id, f, outfit] of COVERED)
   test(`${name}'s ${outfit} is behind what is held in ${id}`, () => {
     const M = fresh(name),
       look = (what, on) => M.draw(what, f, { outfit: on, steady: true, cycles: 1, shadow: false }),
-      own = new Set(['idle', 'walk', 'sleep'].flatMap(q => [...look(q, 'plain'), ...look(q, outfit)])),
+      own = new Set(['idle', 'walk', 'sleep', 'dizzy'].flatMap(q => [...look(q, 'plain'), ...look(q, outfit)])),
       bare = look(id, 'plain'),
       worn = look(id, outfit),
       thing = bare.flatMap((c, i) => (c && !own.has(c) ? [i] : [])),

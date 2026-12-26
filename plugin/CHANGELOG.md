@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- When Nook looks out through the roof in quiet hours, what is on the roof stays with the house. His hand pushes the hat, the chimney or the sleeping cat off the hatch, he looks out beside it, and pulls it back when he goes in. The hats used to sit on his head like a lid.
+- When Nook looks out through the roof in quiet hours, what is on the roof stays with the house. His hand pushes the hat, the chimney or the sleeping cat off the hatch, he looks out beside it, and pulls it back when he goes in. The hats used to sit on his head like a lid. The house itself stays where it is, only the roof opens, and the love lock swings its bow aside first.
 - Fixed: snacks and other things on the ground vanished when somebody got to them, and were taken out of a pocket the next moment. Now they are picked up from exactly where they lie.
 - Give somebody three snacks quickly and all three stay on the ground. They walk over, eat one after the other, and get the experience for each. Before, they ate only the last one, and the others were gone. A snack nobody gets to goes back to your snacks.
 - Nook, Nimbo and Brick take their own things straight into the hand and put them away from there. Nook used to put his cup on the ground, pick it up, drink, put it down again and take it from there back into the house.
