@@ -431,10 +431,28 @@ function eye(d, x, y, e, lx, ly, s, skin, w, X = a => a) {
 /* the bird gets it: up, down behind him, out with it, sets it down, and back to its place */
 /* how high a thing is, for his feet to hold it by its top */
 const TOPS = {}, topOf = id => (TOPS[id] ??= (() => { const l = layer(); still(() => ITEMS[id](l, 40, 50)); return clamp(50 + OY - Math.floor(l.findIndex(c => c && c !== '#cfc8ff') / W), 2, 18); })());
-const pull = (a, k, P) => {
-  const o = P.o || {}, [hx, hy] = perch(P, o), [tx, ty] = a.at, K = (...p) => keys(k * 100, ...p), h = a.high || topOf(a.item); P.free = 1; P.flap = .5 + .5 * Math.sin(k * 60); if (k < .02 || k > .98) P.flap = 0;
-  P.bx = K([0, hx], [12, 47], [46, 47], [66, tx], [74, tx], [80, tx], [90, lerp(tx, hx, .5)], [100, hx]); const T = hatted(o) ? -9 : 2, D = Math.max(20, 46 - h); P.by2 = K([0, hy], [12, 12], [24, D], [34, D], [52, T], [60, T], [67, T + 2], [75, ty - h], [80, ty - h], [90, tx < 34 ? T : Math.min(hy, ty - h) - 4], [100, hy]); P.bf = k > .02 && k < .13 || k > .82 && k < .99 ? -1 : 1; P.bz = k > .14 && k < .52 ? 'under' : 0;      // down behind him, up again behind him, and over his head to the front P.beye = 'open';
-  const got = k > .3, down = k >= .78; P.lx = k > .5 ? 0 : 1; P.eye = 'calm'; return { x: down ? tx : P.bx, y: Math.min(ty, down ? ty : P.by2 + h), size: got ? 1 : 0, under: k < .52 };
+/* one flight through all these spots ([when, x, y]) without stopping at each. A spot that is there twice is a rest */
+const oneGo = (t, k) => {
+  if (t <= k[0][0]) return k[0].slice(1); const n = k.length - 1; if (t >= k[n][0]) return k[n].slice(1); let i = 1; while (t > k[i][0]) i++;
+  const same = (a, b) => a && b && a[1] === b[1] && a[2] === b[2], pace = (m, j) => (m <= 0 || m >= n || same(k[m], k[m - 1]) || same(k[m], k[m + 1]) ? 0 : (k[m + 1][j] - k[m - 1][j]) / (k[m + 1][0] - k[m - 1][0]));
+  const a = k[i - 1], b = k[i], w = b[0] - a[0], u = (t - a[0]) / w; return [1, 2].map(j => (2 * u ** 3 - 3 * u * u + 1) * a[j] + (u ** 3 - 2 * u * u + u) * w * pace(i - 1, j) + (3 * u * u - 2 * u ** 3) * b[j] + (u ** 3 - u * u) * w * pace(i, j));
+};
+/* Where the bird puts a thing down. If it is needed there right after, it stays instead of flying home and back again:
+   `stays` says after how many pictures it is at work, and how many pictures before the end it stops */
+const drops = a => [a.at[0], a.at[1] - (a.high || topOf(a.item))], STAY = 26, STAYS = new Map();
+const stays = a => {
+  if (!a.item) return [0, 0]; if (STAYS.has(a)) return STAYS.get(a);
+  const first = a.intro || a, last = a.outro || a, there = (q, g) => { const p = q.pose(clamp(g, 0, q.len - 1), {}); return p.free >= .98 && Math.hypot(p.bx - a.at[0], p.by2 - a.at[1]) < 22; }, find = (q, at) => { for (let n = 0; n < Math.min(STAY, q.len); n++) if (there(q, at(n))) return n + 1; return 0; };
+  const r = [find(first, n => n), a.back === 'gone' ? 0 : find(last, n => last.len - 1 - n)]; STAYS.set(a, r); return r;
+};
+const pull = (a, k, P, stay, next) => {
+  const o = P.o || {}, perched = perch(P, o), home = stay === 1 ? [next.bx, next.by2] : perched, [tx, ty] = a.at, h = a.high || topOf(a.item), there = drops(a), T = hatted(o) ? -9 : 2, D = Math.max(20, 46 - h), up = Math.min(perched[1] - 9, 12);
+  /* down behind him, up again with it, over his head and down in front, all in one go */
+  const way = [[0, ...perched], [.08, lerp(perched[0], 46, .55), up], [.2, 47, D], [.25, 47, D], [.4, 42, T], [.53, lerp(tx, 40, .4), T], [.64, Math.min(tx, 8), lerp(T, there[1], .4)], [.77, ...there], [.8, ...there]];
+  if (stay > 1) way.push([1, ...there]); else { if (tx < 34) way.push([.9, Math.min(tx + 2, 12), lerp(there[1], home[1], .75)]); way.push([1, ...home]); }
+  [P.bx, P.by2] = oneGo(k, way); P.free = 1; P.flap = k < .02 || k > .98 || stay > 1 && k > .8 ? 0 : .5 + .5 * Math.sin(k * 60);
+  P.bf = k > .02 && k < .13 || stay < 2 && k > .84 && k < .99 ? -1 : 1; P.bz = k > .12 && k < .37 ? 'under' : 0; P.beye = 'open';
+  const got = k > .23, down = k >= .78; P.lx = k > .4 ? 0 : 1; P.eye = 'calm'; return { x: down ? tx : P.bx, y: Math.min(ty, down ? ty : P.by2 + h), size: got ? 1 : 0, under: k < .37 };
 };
 /* ---- the animations ----
    pose(f, o)    numbers from REST to change, plus an eye (and beye for the bird)
@@ -864,7 +882,8 @@ function poseAt(id, f, o = {}) {
   const S = a.item ? PULL : 0, I = a.intro?.len || 0, E = a.outro?.len || 0, end = S + I + L * n;
   f = Math.max(0, f); if (f < S) { phase = 'in'; k = f / PULL; } else if (f < S + I) { part = a.intro; g = f - S; } else if (f < end) g = f - S - I; else if (f < end + E) { part = a.outro; g = f - end; } else if (S) { phase = 'out'; k = Math.max(0, 1 - (f - end - E + 1) / PULL); } else g = f - S - I - E;
   if (phase === 'loop') { g = part !== a ? g : a.once ? Math.min(g, L - 1) : ((g % L) + L) % L; Object.assign(P, part.pose(g, o)); if (part === a.outro && E && g < 5) { const q = { ...REST, ...a.pose((o.cut ?? L - 1) % L, o) }; for (const key in REST) P[key] = lerp(q[key], P[key], ease((g + 1) / 6)); } }
-  else { const q = { ...REST, ...(phase === 'in' ? (a.intro || a).pose(0, o) : (a.outro || a).pose((a.outro || a).len - 1, o)) }, m = go(k, .55, 1); for (const key in REST) P[key] = lerp(REST[key], q[key], m); P.sit = q.sit; it = pull(a, k, P, m); }
+  else { const q = { ...REST, ...(phase === 'in' ? (a.intro || a).pose(0, o) : (a.outro || a).pose((a.outro || a).len - 1, o)) }, m = go(k, .55, 1); for (const key in REST) P[key] = lerp(REST[key], q[key], m); P.sit = q.sit; it = pull(a, k, P, stays(a)[phase === 'in' ? 0 : 1], q); }
+  if (phase === 'loop' && S) { const [u, v] = stays(a), e = end + E - 1 - f, near = u > 1 && f - S < u ? [f - S, u] : v > 1 && e < v ? [e, v] : 0; if (near) { const [m, w] = near, q = near[1] === u && f - S < u ? (a.intro || a).pose(u - 1, o) : (a.outro || a).pose((a.outro || a).len - v, o), t = go(m, 0, w - 1), [x, y] = drops(a), far = Math.hypot(q.bx - x, q.by2 - y); P.free = 1; P.bx = lerp(x, q.bx, t); P.by2 = lerp(y, q.by2, t) - Math.min(8, far * .3) * arc(t); P.up = 0; P.flap = far > 2 && t > .02 && t < .98 ? beat(f) : 0; P.bf = q.bf ?? 1; P.ba = lerp(0, q.ba || 0, t); } }
   if (!P.eye) P.eye = phase === 'loop' && !a.once && (g % 48 === 30 || g % 48 === 31) ? 'shut' : 'calm';
   if (P.track && o.lx !== undefined) { P.lx = o.lx; P.ly = o.ly; }
   if (o.gaze) GAZE(P, o.gaze);
