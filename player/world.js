@@ -385,10 +385,15 @@ export class World {
     const off = q => (x === undefined ? 0 : Math.max(q.x0 - x, x - q.x1, 0));
     return l.filter(q => q.place === 'floor').reduce((a, q) => (!a || off(q) < off(a) ? q : a), undefined);
   }
-  /* how far down somebody can fall there: to the bottom of the lowest screen */
+  /* how far down somebody can fall there: to the bottom of the lowest screen, or to its taskbar */
   bottom(x) {
     const l = (this.screens?.() || []).filter(s => x >= s.x0 && x <= s.x1);
-    return l.length ? Math.max(...l.map(s => s.y1)) : this.layer.clientHeight;
+    return l.length ? Math.max(...l.map(s => s.work?.y1 ?? s.y1)) : this.layer.clientHeight;
+  }
+  /* How much of something at x whose feet are at y is behind the taskbar: whoever jumps down there, or comes up from there, is
+     never in front of it. A page has nothing like that, there the window itself is the end */
+  behind(x, y) {
+    return this.screens?.()?.length ? Math.max(0, y - this.bottom(x)) : 0;
   }
   /* The part of the layer you can see around this point: all of it, or the screen it is on with the ones that go on to its
      left and right at this height. `y0` and `y1` are those of the screen itself. Past every screen it is the nearest one */
@@ -413,10 +418,12 @@ export class World {
     if (all?.length) return all.some(q => x + side * 14 > q.x0 && x + side * 14 < q.x1 && s.y - 20 > q.y0 && s.y - 20 < q.y1);
     return s.place !== 'floor' && (side > 0 ? x < this.layer.clientWidth - 12 : x > 12);
   }
-  /* by which end somebody at x leaves, or comes back: the nearer one, unless something is in the way there */
+  /* By which end somebody at x leaves, or comes back: the nearer one, unless something is in the way there. From the taskbar they
+     walk out where the screens end and don't jump off it onto the next one, as long as there is such an end */
   nearer(s, x) {
     const side = x - s.x0 < s.x1 - x ? -1 : 1,
       [l, r] = s.shut || [];
+    if (s.place === 'floor' && !this.exits(s, side) && this.exits(s, -side)) return -side;
     return (side < 0 ? l && !r : r && !l) ? -side : side;
   }
   /* is that end the way out: neither an edge to jump off, nor is something in the way? */

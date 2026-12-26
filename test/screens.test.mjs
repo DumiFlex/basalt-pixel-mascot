@@ -86,3 +86,16 @@ test('two windows side by side stay two', () => {
   assert.equal(names(true), 2);
   assert.equal(names(false), 1);
 });
+
+test('whoever goes down at the taskbar goes behind it, and walks out where the screens end', () => {
+  const bar = s => ({ ...s, work: { ...s, y1: s.y1 - 40 } }),
+    w = world([bar(left), bar(right)]),
+    floor = { place: 'floor', x0: 1000, x1: 1800, y: 560 };
+  assert.equal(w.bottom(1500), 560, 'a fall ends on the taskbar and not in front of it');
+  assert.equal(w.behind(1500, 590), 30);
+  assert.equal(w.behind(1500, 500), 0);
+  assert.equal(world().behind(1500, 990), 0, 'a page has no taskbar');
+  assert.equal(w.ledge(floor, -1), true);
+  assert.equal(w.nearer(floor, 1010), 1, 'not off the taskbar onto the other screen');
+  assert.equal(w.nearer({ ...floor, x0: 0, x1: 1000, y: 860 }, 10), -1);
+});

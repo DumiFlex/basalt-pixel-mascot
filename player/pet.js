@@ -584,7 +584,6 @@ export class Pet {
   /* off the edge: whoever can fly flies out of the window, everybody else jumps down out of it */
   async leapOut(side) {
     const s = this.ground,
-      w = this.world.layer,
       P = this.pack,
       edge = side > 0 ? s.x1 : s.x0;
     this.leaving = true;
@@ -602,12 +601,11 @@ export class Pet {
       this.leaving = false;
       this.air = true;
       this.on = '';
-      const end = w.clientHeight + this.high * 1.3;
       await this.every(dt => {
         vy += GRAVITY * dt;
         this.y += vy * dt;
         this.x += side * 210 * dt;
-        return this.y > end;
+        return this.y > this.world.bottom(this.x) + this.high * 1.3;
       });
     }
     this.gone = true;
@@ -617,12 +615,11 @@ export class Pet {
   /* and back up onto it, or in through the air */
   async leapIn(side) {
     const s = this.ground,
-      w = this.world.layer,
       [a, b] = this.range(s),
       x1 = side > 0 ? b - 6 : a + 6,
       v = this.world.view(x1, s.y),
       x0 = clamp(x1 + side * (this.half + 70), v.x0 + this.half, Math.max(v.x0, v.x1 - this.half * 2) + this.half),
-      y0 = w.clientHeight + this.high * 1.2,
+      y0 = this.world.bottom(x0) + this.high * 1.2,
       item = this.item;
     this.sink = 0;
     this.gone = false;
@@ -944,13 +941,12 @@ export class Pet {
   }
   /* there is no ground under it: it falls out of the window, and comes back up onto the nearest */
   async climb(s) {
-    const { layer } = this.world,
-      side = this.x > s.x1 ? 1 : -1;
+    const side = this.x > s.x1 ? 1 : -1;
     let vy = 700;
     await this.every(dt => {
       vy += GRAVITY * dt;
       this.y += vy * dt;
-      return this.y > layer.clientHeight + this.high * 1.3;
+      return this.y > this.world.bottom(this.x) + this.high * 1.3;
     });
     this.gone = true;
     this.sink = 1;
@@ -1115,7 +1111,7 @@ export class Pet {
       if (this.player.id !== p.hit) return false;
       this.x = touching(p.hit, f);
       if (f >= p.slide) this.y += v = Math.min(2 * this.cell, v + 0.1 * this.cell * n);
-      return f >= end || this.y > w.layer.clientHeight - 4 * this.cell;
+      return f >= end || this.y > w.bottom(this.x) - 4 * this.cell;
     });
     await this.fall(0, 60, false);
     await this.wait(250);
@@ -2128,6 +2124,7 @@ export class Pet {
     let d = null;
     h.onpointerdown = e => {
       if (e.button) return;
+      this.pulled = false;
       d = { x: e.clientX, y: e.clientY, ox: this.x, oy: this.roof ? this.y + this.pack.body.h * this.cell : this.y, path: [] };
       h.setPointerCapture(e.pointerId);
     };
@@ -2195,6 +2192,15 @@ export class Pet {
         if (up) await this.jump(up, x);
         else {
           this.y = y;
+          /* let go of with its feet in the taskbar: it pulls them up, and doesn't fall through */
+          const deep = w.behind(this.x, y);
+          if (deep) {
+            this.air = this.pulled = true;
+            await this.over(120, t => {
+              this.y = y - deep * ease(t);
+            });
+            this.pulled = false;
+          }
           const r = this.flies && !q.shake?.dizzy && this.pack.recalls;
           await this.fall(v(0), v(1), null, r && Math.random() < r.odds ? 150 + Math.random() * 350 : Infinity);
         }
@@ -2375,6 +2381,7 @@ export class Pet {
       flip = this.mirrored,
       side = this.side,
       edge = side && (side > 0 ? this.ground.x1 : this.ground.x0),
+      deep = this.air && !this.held && !this.pulled ? w.behind(this.x, this.y) : 0, // it jumped down behind the taskbar
       hide = this.gone || w.mode() === 'hidden';
     this.flip = flip;
     const key = [
@@ -2386,6 +2393,7 @@ export class Pet {
       hide,
       flip,
       off,
+      deep,
       roof,
       side,
       edge,
@@ -2416,7 +2424,7 @@ export class Pet {
               side,
               edge,
               flip,
-              low: off < 1 ? 0 : Math.max(0, (p.H - feet.y) * c + off),
+              low: off + deep < 1 ? 0 : Math.max(0, (p.H - feet.y) * c + off + deep),
             });
       const x0 = side < 0 ? Math.max(this.x - bw / 2, edge) : this.x - bw / 2,
         x1 = side > 0 ? Math.min(this.x + bw / 2, edge) : this.x + bw / 2;
