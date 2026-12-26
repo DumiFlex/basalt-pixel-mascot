@@ -50,6 +50,7 @@ export const WORDS = {
   finds: 'Finds',
   looks: 'Outfits',
   settings: 'Settings',
+  about: 'About',
   close: 'Close',
   name: 'Name',
   rename: 'Click to give it another name',
@@ -184,6 +185,14 @@ export const WORDS = {
   group_app: 'App',
   sWho: 'Who is here',
   sCredits: 'Credits',
+  sTips: 'Leave a tip',
+  letterTo: 'Dear you,',
+  letter:
+    'we live here for free, and that stays so. DumiFlex draws us, builds our toys and cleans up after Gus. If you like having us around, a tip makes all of us very proud.',
+  letterFrom: 'From all of us',
+  website: 'Website',
+  problem: 'Report a problem',
+  impressum: 'Impressum',
   sOwn: 'Your own mascots',
   ownHelp:
     'Add one that somebody made, or make one yourself: a picture with a few animations and a list of what it can do. No programming.',

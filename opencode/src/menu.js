@@ -17,6 +17,7 @@ import {
   rarityOf,
 } from '../../player/rules.js';
 import { hearNews } from './news.js';
+import { crewOf } from '../../plugin/src/tips.js';
 import { say as t } from '../../plugin/src/words.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank. As in plugin/src/pages.js */
@@ -96,6 +97,7 @@ export function menuOf(s, pet) {
     roomPrice: s.roomPrice,
     ball: !!s.world?.toy,
     version: s.version || '',
+    crew: crewOf(s.packs), // who signs the letter
     looks: !!s.asks, // whether somebody looks for newer ones
     newer: s.newer && { hid: s.newer.hid },
     settings: Object.fromEntries(

@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- The app tells you about new versions: a mascot brings a parcel, and the panel has a line with **Download** and **What is new**. For that it asks GitHub once a day and sends nothing about you. **Settings › App › Tell me about new versions** turns it off, and says which version is running.
+- The app tells you about new versions: a mascot brings a parcel, and the panel has a line with **Download** and **What is new**. For that it asks GitHub once a day and sends nothing about you. **Settings › App › Tell me about new versions** turns it off, and **About** says which version is running.
+- A new page, **About**: a letter from all of them, with the ways to leave a tip, whose mascots they are based on, and where to report a problem. The app is free and stays free.
 
 ## 0.1.0
 

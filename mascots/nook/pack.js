@@ -33,6 +33,7 @@ Object.assign(own, {
     { id: 'stand', name: 'Firework stand', rarity: 'epic', season: 'newyear' }, { id: 'lovelock', name: 'Love lock', rarity: 'epic', season: 'valentine' }, { id: 'birdhouse', name: 'Birdhouse', rarity: 'epic', season: 'spring' }, { id: 'rabbit', name: 'Easter rabbit', rarity: 'epic', season: 'easter' }, { id: 'beachhut', name: 'Beach hut', rarity: 'epic', season: 'summer' }, { id: 'treehouse', name: 'Tree house', rarity: 'epic', season: 'autumn' }, { id: 'haunted', name: 'Haunted house', rarity: 'epic', season: 'halloween' }, { id: 'igloo', name: 'Igloo', rarity: 'epic', season: 'winter' }, { id: 'gingerbread', name: 'Gingerbread house', rarity: 'legendary', season: 'christmas' },
     { id: 'arcade', name: 'Arcade machine', rarity: 'epic' }, { id: 'fridge', name: 'Fridge with a light in it', rarity: 'epic' }, { id: 'caped', name: 'Safe house', rarity: 'legendary' },
     { id: 'postie', name: 'Star postie', rarity: 'legendary', reward: 'shared' },
+    { id: 'court', name: 'Throne room', rarity: 'legendary', reward: 'tip' },
   ],
   colours: [{ id: 'paper', name: 'Paper' }, { id: 'night', name: 'Night', rarity: 'common' }, { id: 'oak', name: 'Oak', rarity: 'common' }, { id: 'barn', name: 'Barn', rarity: 'uncommon' }, { id: 'harbour', name: 'Harbour', rarity: 'uncommon' }, { id: 'plum', name: 'Plum', rarity: 'rare' }, { id: 'gold', name: 'Gold', rarity: 'epic' }].map(c => ({ swatch: SKINS[c.id].f[1], ...c })),
   costume: 'caped', // what he wears among the heroes

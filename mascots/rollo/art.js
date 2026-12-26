@@ -501,10 +501,12 @@ const HATS = {
   shell: { s: (a, x, y) => shell(a, x + 3, y - 4, .14), f: (a, x, y) => shell(a, x, y - 5, 0) },
   acorn: { s: (a, x, y) => acorn(a, x + 3, y - 5, .14), f: (a, x, y) => acorn(a, x, y - 5, 0) },
   antlers: { s: (a, x, y, w, f) => antlers(a, [[x + 1, y - 6, -1], [x + 6, y - 5, 1]], f), f: (a, x, y, w, f) => antlers(a, [[x - 4, y - 6, -1], [x + 4, y - 6, 1]], f) },
+  fool: { s: (a, x, y, w) => fool(a, [[[5, -8], [8, -14], [13, -15.4], [18, -12], [20, -6], [17, -7], [14, -10], [11, -5]], [[-5, -7], [-3, -13], [-8, -17.6], [-13, -16], [-16, -10], [-12, -12], [-9, -12.6], [-3, -6]], [[-3, -8], [0, -16], [3, -22], [8, -24.6], [12, -21], [9, -20.4], [8, -14], [8, -7]]], [[19, -4], [-16, -8.6], [13, -19]], [-5, -7, 11, -5], x, y, w), f: (a, x, y, w) => fool(a, [[[1, -8], [4, -14], [9, -16.4], [14, -13], [16, -6], [12, -8], [10, -11], [7, -6]], [[-1, -8], [-4, -14], [-9, -16.4], [-14, -13], [-16, -6], [-12, -8], [-10, -11], [-7, -6]], [[-5, -8], [-4, -16], [0, -23], [5, -24], [7, -20], [4, -19], [4, -15], [5, -8]]], [[16, -4], [-16, -4], [8, -18]], [-7, -7, 7, -7], x, y, w) },
   prop: { s: (a, x, y, w, f) => propeller(a, x + 3, y, 7, -4, 3, f), f: (a, x, y, w, f) => propeller(a, x, y, 6.5, 0, 0, f) },
 };
 /* round his neck, under his head: s from the side, f from the front. x, y is the middle of his head; loose ends don't hang up on the roof */
 const NECKS = {
+  ruff: { s: (a, x, y) => points(a, [[x + 10, y + 1, x + 15, y + 7], [x + 6, y + 6, x + 9, y + 13], [x, y + 8, x + 1, y + 14]]), f: (a, x, y) => points(a, [[x - 8, y + 6, x - 12, y + 10], [x + 8, y + 6, x + 12, y + 10], [x - 4, y + 8, x - 6, y + 14], [x + 4, y + 8, x + 6, y + 14], [x, y + 8, x, y + 15]]) }, // it belongs to the jester
   bow: { s: (a, x, y, f, up) => { strap(a, x, y, '#b3243c', 2); ribbon(a, x + 3, Math.min(y + (up ? 7 : 9), FLOOR - 6), up); }, f: (a, x, y, f, up) => ribbon(a, x, Math.min(y + (up ? 7 : 9), FLOOR - 6), up) },
   scarf: {
     s: (a, x, y, f, up) => { if (!up) { const l = layer(), w = Math.round(wave(f)); poly(l, [[x + 5, y + 7], [x + 10, y + 6], [x + 11 + w, y + 14], [x + 6 + w, y + 15]], 1); woolly(a, l, y); } const l = layer(); strapOf(l, x, y, 4); woolly(a, l, y, true); },
@@ -586,6 +588,17 @@ function wreath(a, b) {
 function garland(a, at, from = 0) {
   at.forEach(([x, y], n) => { x = Math.round(x); y = Math.min(Math.round(y), FLOOR - 4); const l = layer(), c = PETALS[(n + from) % 5], m = mix(c, '#7a4a8c', .28); for (const [i, j] of [[0, -2], [-2, 0], [2, 0], [0, 2]]) { put(l, x + i, y + j, c); put(l, x + i / 2, y + j / 2, c); } for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(l, x + i, y + j, j > 0 ? m : c); for (const [i, j] of [[-1, -2], [2, -1], [1, 2], [-2, 1]]) put(l, x + i, y + j, m); rect(l, x, y, 1, 1, c === '#ffd84d' ? '#c9722a' : '#ffc94d'); stamp(a, l, { shade: false }); });
 }
+/* the jester: a cap with three horns and a bell on each, and a collar of points */
+const FOOL = ['#d8344e', '#7d4cc4', '#ffc531'];
+const bell = (a, x, y) => { const l = layer(); circ(l, x, y, 2, '#ffd34d'); stamp(a, l); rect(a, x, y + 1, 1, 1, '#7a4a10'); };
+function fool(a, horns, bells, b, x, y, w) {
+  horns.forEach((pts, i) => { const l = layer(), k = w * .5; poly(l, pts.map(([u, v], n) => [x + u, y + v + (n > 2 && n < 6 ? k : 0)]), FOOL[i]); stamp(a, l); bell(a, Math.round(x + bells[i][0]), Math.round(y + bells[i][1] + k)); });
+  const r = layer(); line(r, x + b[0], y + b[1], x + b[2], y + b[3], '#fff6e0', 3); stamp(a, r, { thin: r });
+}
+function points(a, list) {
+  list.forEach(([x0, y0, x1, y1], i) => { y1 = Math.min(y1, FLOOR - 3); const l = layer(), n = Math.hypot(x1 - x0, y1 - y0) || 1, u = -(y1 - y0) / n * 4, v = (x1 - x0) / n * 4; poly(l, [[x0 + u, y0 + v], [x0 - u, y0 - v], [x1, y1]], FOOL[i % 2 ? 0 : 2]); stamp(a, l); });
+  for (const [, , x, y] of list) rect(a, Math.round(x), Math.min(Math.round(y), FLOOR - 3), 1, 1, '#fff3a8');
+}
 function rocket(a, x, y, f) {
   x = Math.round(x); const u = Math.floor(f / 3) % 2, fire = layer(); poly(fire, [[x - 2, y - 2], [x + 2, y - 2], [x + 1, y + 1 + u], [x - 1, y + 1 + u]], '#ff9a3c'); stamp(a, fire, { shade: false }); put(a, x, y - 1, '#fff3a8');
   const l = layer(); poly(l, [[x - 7, y - 2], [x - 6, y - 5], [x - 3, y - 9], [x + 3, y - 9], [x + 6, y - 5], [x + 7, y - 2], [x + 4, y - 4], [x - 4, y - 4]], '#f04a55'); stamp(a, l); const b = layer(); rect(b, x - 2, y - 13, 5, 11, '#fbf5ea'); stamp(a, b); const t = layer(); poly(t, [[x - 3, y - 13], [x, y - 19], [x + 3, y - 13]], '#f04a55'); stamp(a, t); rect(a, x - 1, y - 11, 3, 3, '#4f8df5'); put(a, x - 1, y - 11, '#cfe4ff');
@@ -629,6 +642,9 @@ const flower = (x, y, dots, c, m) => { for (const [i, j] of dots) { const u = x 
 const near = (x, y, dots, r = 1.6) => dots.some(([i, j]) => Math.hypot(x - i, y - j) <= r);
 /* costumes: what covers him (fill), what is behind his back, what shows of his face. skin: his own skin shows round his eyes, so his eyelids are skin too. mask: only an open mouth is seen */
 const SUITS = {
+  /* the jester: purple with gold diamonds, his own head and tail, and a bell on the tip of it */
+  court: { smooth: true, bare: false, hat: 'fool', neck: 'ruff', fill: (x, y, q = {}) => { if (q.k === 'head' || q.tail?.[Math.floor(y) * W + Math.floor(x)] && (q.k !== 'body' || x > 47)) return GREEN; if (q.k === 'leg' || q.k === 'sleeve' || q.k === 'arm') return y > 47 ? FOOL[0] : (q.x || x) > 36 ? FOOL[2] : FOOL[1]; if (q.k === 'belly') return FOOL[2]; const v = y - (q.y || 0); return q.k === 'body' && [[38, 31], [44, 34]].some(([i, j]) => Math.abs(x - i) / 2 + Math.abs(v - j) / 3 <= 1) || q.k === 'ball' && [[31, 33], [40, 32], [35, 39], [42, 39]].some(([i, j]) => Math.abs(x - i) / 2 + Math.abs(y - j) / 3 <= 1) ? FOOL[2] : FOOL[1]; },
+    over: (a, x, y, pts, front) => { if (front !== 'belly' && pts?.length) bell(a, ...pts[pts.length - 1].map(Math.round)); } },
   spider: { fill: (x, y, q = {}) => WEB(x, y, q.k === 'head'), mask: true, eye: 'mask' },
   ninja: { fill: (x, y) => y > 44 ? '#453f72' : '#625b98', mask: true, skin: true, hat: 'band', face: (a, h, x, y, w) => { for (let j = -4; j <= 3; j++) for (let i = -Math.ceil(w); i <= w; i++) if ((i / w) ** 2 + (j / 4.6) ** 2 <= 1 && get(h, Math.round(x + i), Math.round(y + j)) && get(h, Math.round(x + i) + Math.sign(i), Math.round(y + j))) put(a, x + i, y + j, GREEN); } },
   bee: { fill: (x, y, q = {}) => y > 44 || (q.k === 'head' || q.k === 'sleeve' || q.k === 'arm' ? false : q.k === 'belly' ? Math.floor((y - (q.y || 0)) / 3) % 2 === 1 : q.k === 'ball' ? Math.floor((x - 24) / 4) % 2 === 0 : x > 35 && Math.floor((x - 36) / 4) % 2 === 0) ? '#4a4266' : '#ffc94d', hat: 'feelers', back: (a, x, y, f, front) => { const u = f % 4 < 2 ? 1 : 0; for (const [i, j] of front ? [[-13, -1], [13, -1]] : [[6, -7], [1, -8]]) { const l = layer(); ell(l, x + i, y + j - u, front ? 6 : 3.6, front ? 4 : 6.4, '#d8efff'); stamp(a, l); } } },
@@ -730,7 +746,7 @@ function blend(q, p, k, up) {
   return { ...out, fill };
 }
 /* o.from: the pose to come from, o.src: what he was doing, o.mix: how far along he is, o.turn: 1 while he turns round */
-function draw(id, frame, o = {}) { const own = GREEN, was = UP, back = BACK, room = ROOM, suit = SUIT; if (o.suit === 'postie') o = { ...o, suit: '', hat: 'postcap', neck: 'satchel' }; SUIT = o.suit && !o.tint && !SPIDER.has(id) && SUITS[o.suit] || null; if (SUIT?.hat && !o.hat) o = { ...o, hat: SUIT.hat }; UP = !!o.up; BACK = !!o.flip; ROOM = o.up ? null : o.room; if (o.tint) GREEN = o.tint; try { return paintRollo(id, frame, o); } finally { SUIT = suit; GREEN = own; UP = was; BACK = back; ROOM = room; } }
+function draw(id, frame, o = {}) { const own = GREEN, was = UP, back = BACK, room = ROOM, suit = SUIT; if (o.suit === 'postie') o = { ...o, suit: '', hat: 'postcap', neck: 'satchel' }; SUIT = o.suit && !o.tint && !SPIDER.has(id) && SUITS[o.suit] || null; if (SUIT?.hat && !o.hat) o = { ...o, hat: SUIT.hat }; if (SUIT?.neck && !o.neck) o = { ...o, neck: SUIT.neck }; UP = !!o.up; BACK = !!o.flip; ROOM = o.up ? null : o.room; if (o.tint) GREEN = o.tint; try { return paintRollo(id, frame, o); } finally { SUIT = suit; GREEN = own; UP = was; BACK = back; ROOM = room; } }
 const poseOf = (a, f) => { const p = a.pose(f); if (p.arm !== undefined && !p.front) p.paw = [22 - 3 * p.arm, Math.min(43, 42 - 5 * p.arm)]; return p; };
 function paintRollo(id, frame, o) {
   if (A[id].flip) { const u = draw(A[id].flip, frame, { ...o, shadow: false, up: true }), z = layer(); z.P = u.P; z.src = { ...u.src, id }; for (let y = 3; y < H; y++) for (let x = 0; x < W; x++) z[y * W + x] = u[(54 - y) * W + x]; return z; }

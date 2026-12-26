@@ -3,30 +3,10 @@ import { CHOICES, MAX_HELPERS, MAX_THINGS } from '../../player/rules.js';
 import { unitOf } from '../../player/util.js';
 import { createOwn } from './own.js';
 
-const CREDITS = 'https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md';
 /* as they are on this screen beside each other, only smaller */
 const sizeIn = x => (unitOf(x) / unitOf('huge')) * 1.5;
 export function createSettings(kit) {
-  const {
-      React,
-      h,
-      t,
-      useStore,
-      Portrait,
-      From,
-      Arrivals,
-      Field,
-      Kinds,
-      Switch,
-      OneOf,
-      Slide,
-      Level,
-      picked,
-      newer,
-      Notes,
-      Update,
-      extra = {},
-    } = kit,
+  const { React, h, t, useStore, Portrait, From, Arrivals, Field, Kinds, Switch, OneOf, Slide, Level, picked, extra = {} } = kit,
     Own = createOwn(kit);
 
   /* The window, small. Each place is where it is in DSH, and somebody who can get there sits on it */
@@ -225,21 +205,6 @@ export function createSettings(kit) {
           ),
         ),
       );
-    const based = () =>
-      s.packs
-        .filter(p => p.basedOn || p.inspiredBy)
-        .map(p =>
-          h(
-            'p',
-            { key: p.id },
-            [
-              p.basedOn && t('basedOn', { name: p.name, ...p.basedOn }),
-              p.inspiredBy && t('inspiredBy', { name: p.name, what: p.inspiredBy }),
-            ]
-              .filter(Boolean)
-              .join(' '),
-          ),
-        );
     /* The same groups in the same order in every version, and what only one of them has comes last in its group, so nothing
        else moves (docs/panel.md) */
     const GROUPS = {
@@ -316,33 +281,11 @@ export function createSettings(kit) {
           h(
             React.Fragment,
             null,
-            /* the same switches and buttons as the line under the stage, which may be closed */
-            s.version &&
-              h(
-                Field,
-                {
-                  label: t('version', { v: s.version }),
-                  help: s.newer
-                    ? h(React.Fragment, null, newer(s.newer), ' ', h(Notes, { x: s.newer }))
-                    : s.newest && t('newest'),
-                },
-                s.newer && h(Update, { x: s.newer }),
-              ),
             s.asks && tick('updates', t('updates'), t('updatesHelp', { who: s.asks })),
             h(
               Field,
               { label: t('reset'), help: t('resetHelp') },
               h('button', { type: 'button', disabled: off, onClick: () => s.reset() }, t('resetDo')),
-            ),
-            h(
-              Field,
-              { label: t('sCredits'), tall: true },
-              h(
-                'div',
-                { className: 'pxm-credits' },
-                based(),
-                h('p', null, t('credits'), ' ', h('a', { href: CREDITS, target: '_blank', rel: 'noreferrer' }, t('creditsAll'))),
-              ),
             ),
           ),
       ),

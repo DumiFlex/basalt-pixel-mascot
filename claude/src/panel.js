@@ -1,6 +1,6 @@
-/* The panel in the desktop app: a stage with the mascot on it, and under it care, outfits, finds and settings. It is the
+/* The panel in the desktop app: a stage with the mascot on it, and under it care, outfits, finds, settings and about. It is the
    "Stage" look of the DSH plugin (plugin/src), out of what Claude lets a mod draw. */
-import { GROUND, bar, coinPicture, landscape, line, plate, purse, title } from './land.js';
+import { GROUND, bar, coinPicture, ink, landscape, line, plate, purse, title } from './land.js';
 
 const BLUE = '#6ea0ff',
   SOFT = '#8888881c',
@@ -18,6 +18,7 @@ export const TABS = [
   ['looks', 'Outfits'],
   ['finds', 'Finds'],
   ['settings', 'Settings'],
+  ['about', 'About'],
 ];
 const RACKS = ['head', 'neck', 'hand', 'full', 'colours'],
   GROUPS = ['who', 'where', 'does', 'sound', 'progress', 'app'],
@@ -494,7 +495,7 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
     NEWS = 48,
     left = height - STAGE - SPACE - 38 - SPACE - (tall + 20 + SPACE) - (isNews ? NEWS + SPACE : 0);
   const link = x => Link({ href: x.notes, label: menu.words.whatsNew });
-  /* there is a newer version: on every page until you close it, and then still in the settings, which is where it says how */
+  /* there is a newer version: on every page until you close it, and then still under About, which is where it says how */
   const news = () =>
     Box({
       flexDirection: 'row',
@@ -509,7 +510,7 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
         col([say(menu.newer.name, { weight: 'semibold' }), link(menu.newer)], { flexShrink: 1 }),
         row(
           [
-            press('update', menu.words.update, () => to.look({ tab: 'settings', group: 'app', page: 0, sure: '' }), {
+            press('update', menu.words.update, () => to.look({ tab: 'about', page: 0, sure: '' }), {
               variant: 'primary',
             }),
             press('hide', '×', () => to.ask('dismiss'), { plain: true }),
@@ -946,20 +947,6 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
       /* what can't be undone is always at the end */
       progress: () => [tick('unlocked', w.unlocked, w.unlockedHelp), tick('snacks', w.earn), again],
       app: () => [
-        menu.newer
-          ? [
-              20 + 20 + written(HOW) + 44 + 12,
-              () =>
-                section(
-                  [
-                    col([say(menu.newer.name, { weight: 'medium' }), dim(`${menu.version} runs here.`)]),
-                    dim(HOW),
-                    col(UPDATE.map(l => say(l, { mono: true, size: 'footnote' }))),
-                  ],
-                  { rowGap: 'xs' },
-                ),
-            ]
-          : menu.version && [20, () => say(menu.version, { weight: 'medium' })],
         tick('updates', w.updates, w.updatesHelp),
         [
           ROW + (far ? 0 : 16),
@@ -970,7 +957,6 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
               press('reset', w.resetDo, () => to.ask('reset')),
             ),
         ],
-        [20 + written(menu.credits), () => col(named(w.sCredits, menu.credits))],
       ],
     };
     if (!v.on) return [tick('on', w.on, AWAY)[1]()];
@@ -979,12 +965,103 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
       rowsIn(pages[group]().filter(Boolean), room),
     ];
   };
+  /* a letter from everybody, on paper, under it the ways to leave a tip, which version runs, whose they are, and where to read
+     more. The tips are beside the paper and not on it: a link has the app's colour, which can only be read on the app's own */
+  const about = () => {
+    const w = menu.words,
+      inner = width - 34,
+      each = Math.floor(inner / (inner >= 8 * 44 ? 8 : 4)),
+      text = Math.ceil((w.letter.length * 7.6) / inner) * 20,
+      rows = Math.ceil(menu.crew.length / Math.floor(inner / each));
+    const letter = [
+      34 + 26 + 8 + text + 12 + rows * 80 - 8,
+      () =>
+        Box({
+          flexDirection: 'column',
+          rowGap: 12 / cell.h,
+          width: width / cell.w,
+          paddingX: 16 / cell.w,
+          paddingY: 16 / cell.h,
+          borderStyle: 'round',
+          borderColor: '#d9c3a4',
+          backgroundColor: '#fff6e0',
+          children: [
+            col([image(ink(w.letterTo), w.letterTo), say(w.letter, { color: '#33202c' })], { rowGap: 8 / cell.h }),
+            Box({
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              rowGap: 8 / cell.h,
+              children: menu.crew.map(x =>
+                Box({
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  rowGap: 2 / cell.h,
+                  width: each / cell.w,
+                  children: [
+                    pic(looksOf(x.id, x.looks), Math.min(64, each - 6), 0, 50),
+                    say(x.name, { size: 'footnote', weight: 'semibold', color: '#33202c' }),
+                  ],
+                }),
+              ),
+            }),
+          ],
+        }),
+    ];
+    const third = (width - 16) / 3 / cell.w;
+    const tips = [
+      86,
+      () =>
+        Box({
+          flexDirection: 'row',
+          columnGap: 8 / cell.w,
+          children: menu.tips.map(x =>
+            Box({
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              rowGap: 6 / cell.h,
+              width: third,
+              height: 86 / cell.h,
+              borderStyle: 'round',
+              borderColor: EDGE,
+              backgroundColor: SOFT,
+              children: [image({ source: x.stamp, width: 36, height: 33 }, x.name), Link({ href: x.url, label: x.name })],
+            }),
+          ),
+        }),
+    ];
+    return [
+      rowsIn(
+        [
+          letter,
+          tips,
+          menu.newer
+            ? [
+                20 + 20 + written(HOW) + 44 + 12,
+                () =>
+                  section(
+                    [
+                      col([say(menu.newer.name, { weight: 'medium' }), dim(`${menu.version} runs here.`)]),
+                      dim(HOW),
+                      col(UPDATE.map(l => say(l, { mono: true, size: 'footnote' }))),
+                    ],
+                    { rowGap: 'xs' },
+                  ),
+              ]
+            : menu.version && [20, () => say(menu.version, { weight: 'medium' })],
+          [20 + written(menu.credits), () => col([say(w.sCredits, { weight: 'medium' }), dim(menu.credits)])],
+          [20, () => row(menu.links.map(x => Link(x)))],
+        ].filter(Boolean),
+        left,
+      ),
+    ];
+  };
   return col(
     [
       stage,
       isNews && news(),
       ...(out ? [who(), tabs] : settings()),
-      ...(out && here ? { care, looks, finds, settings }[see.tab]() : []),
+      ...(out && here ? { care, looks, finds, settings, about }[see.tab]() : []),
     ],
     {
       rowGap: 'md',

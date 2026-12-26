@@ -202,7 +202,7 @@ const oval = (i, j, x, y, a, b) => ((i - x) / a) ** 2 + ((j - y) / b) ** 2 <= 1;
 const kept = fn => { let r; return () => (r ||= fn()); };
 const stack = (w, h, l) => { const g = Array.from({ length: h }, () => Array(w).fill('.')); for (const [x, y, rows] of l) rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.' && g[y + j] && x + i >= 0 && x + i < w) g[y + j][x + i] = c; })); return g.map(r => r.join('')); };
 const TWO = ['#a8442e', '#e0694a', '#ffe9c9'];
-const SLOTS = { head: ['tophat', 'party', 'crown', 'cat', 'vane', 'aerial', 'washing', 'beanie', 'santa', 'stuck', 'horseshoe', 'lovebirds', 'stork', 'ears', 'parasol', 'swallows', 'witch'], neck: ['bowtie', 'number', 'open', 'shades', 'curtains', 'ivy', 'scarf', 'wreath'], full: ['caped', 'arcade', 'fridge', 'stand', 'lovelock', 'birdhouse', 'rabbit', 'beachhut', 'treehouse', 'haunted', 'igloo', 'gingerbread', 'postie'] };
+const SLOTS = { head: ['tophat', 'party', 'crown', 'cat', 'vane', 'aerial', 'washing', 'beanie', 'santa', 'stuck', 'horseshoe', 'lovebirds', 'stork', 'ears', 'parasol', 'swallows', 'witch'], neck: ['bowtie', 'number', 'open', 'shades', 'curtains', 'ivy', 'scarf', 'wreath'], full: ['caped', 'arcade', 'fridge', 'stand', 'lovelock', 'birdhouse', 'rabbit', 'beachhut', 'treehouse', 'haunted', 'igloo', 'gingerbread', 'postie', 'court'] };
 const HATS = {
   tophat: kept(() => [plot(23, 14, (i, j) => { const x = i - 11; if (j > 10) return Math.abs(x) <= (j === 11 ? 11 : j === 12 ? 11 : 9) ? (j === 11 && x < 4 ? 'h' : 'k') : 0; return Math.abs(x) <= 7 ? (j > 7 ? 'r' : x < -4 ? 'h' : x > 4 ? 'd' : 'k') : 0; }), { k: '#35334d', h: '#5f5d82', d: '#24223a', r: REDS[1] }]),
   crown: kept(() => [plot(19, 11, (i, j) => { const x = i - 9, p = [[-8, 1], [0, 0], [8, 1]].some(([a, b]) => oval(x, j, a, b + 1, 1.3, 1.3)); if (p) return 'r'; const t = Math.min(...[-8, 0, 8].map(a => Math.abs(x - a))); if (j < 6) return j > 1 && t <= (j - 2) * .9 + .4 ? (x < -4 ? 'h' : 'y') : 0; return j === 8 && Math.abs(x) % 6 < 1 ? (x ? 'b' : 'r') : j > 9 ? 'o' : x > 6 ? 'o' : x < -6 ? 'h' : 'y'; }), { y: '#ffd045', h: '#fff0ae', o: '#d08f1e', r: '#ff5d73', b: '#6cc4ec' }]),
@@ -337,6 +337,21 @@ Object.assign(SUITS, {
     back: ({ d }) => part(d, l => rect(l, 46, 6, 7, 12), ['#8a4a1f', '#c9793a', '#eba868'], { tidy: false }),
     paint: X => X.repaint((x, y, n, s) => (!s && y > 27 ? '#ffffff' : 0)),
     over: ({ d, f }) => { part(d, l => rect(l, 45, 4, 9, 3), FUR, { tidy: false }); roofed(d, [[36, 5], [57, 23], [16, 23]], ['#c9cbe6', '#ffffff', '#ffffff'], { n: 2 }); part(d, l => { for (const [x, h] of [[18, 3], [23, 5], [28, 2], [33, 4], [38, 2], [43, 5], [48, 3], [53, 2]]) { rect(l, x, 22, 4, h); } }, ['#ffffff', '#ffffff', '#ffffff'], { ink: null, tidy: false }); [[36, 9, '#e0303e'], [31, 14, '#5de08a'], [41, 14, '#ffd84d'], [26, 19, '#ff9dbd'], [36, 19, '#5bb8ff'], [46, 19, '#e0303e']].forEach(([x, y, c]) => { ell(d, x, y, 1.9, 1.9, mix(c, INK, .25)); ell(d, x, y, 1.4, 1.4, c); put(d, x - 1, y - 1, WHITE); }); for (const m of [26, 44]) for (let j = 0; j < 17; j++) rect(d, m, 29 + j, 2, 1, (j + (m > 30 ? 2 : 0)) % 4 < 2 ? '#e0303e' : WHITE); for (const [x, c] of [[28, '#5de08a'], [36, '#e0303e'], [43, '#ffd84d']]) ell(d, x, 49, 1.6, 1.6, c); smoke(d, f, 49, 3, -1e9, 1e9, ['#efe9ff', '#b9b2cf']); },
+  },
+  /* the royal court (the thank-you for a tip): its throne room, white marble under a red velvet canopy, and somebody small on the throne */
+  court: {
+    f: ['#c4b8d6', '#f6f1fb', '#ffffff'], s: ['#8b7ba8', '#b3a5cc', '#cdc2e0'], g: ['#4f3796', '#7d5bd6', '#b89dfa'], dark: '#4a1024', wall: '#8a1c38', sleeve: ['#a81b2c', '#d62f3f', '#f0616a'], legs: ['#c98a1b', '#ffc94d', '#ffe9a0'],
+    over: ({ d, f, P }) => {
+      const w = Math.round(clamp(P.vx || 0, -1, 1));
+      for (const x of [23, 45]) { part(d, l => rect(l, x, 27, 4, 23), ['#b3a5cc', '#ffffff', '#ffffff'], { tidy: false }); rect(d, x + 2, 29, 1, 19, '#cdc2e0'); for (const y of [26, 49]) part(d, l => rect(l, x - 1, y, 6, 3), GOLD, { tidy: false }); }
+      part(d, l => poly(l, [[31, 50], [42, 50], [44, 56], [29, 56]]), REDS, { tidy: false }); line(d, 32, 50, 31, 55, GOLD[1]); line(d, 41, 50, 42, 55, GOLD[1]);
+      roofed(d, [[36.5, -4], [40, 3], [47, 9], [58, 15], [58, 21], [16, 21], [16, 15], [26, 9], [33, 3]], REDS, { n: 2 });
+      for (const [a, b] of [[34, 27], [36, 36], [39, 46]]) line(d, 36 + (a - 36) * .3, 5, b, 19, '#a81b2c');
+      part(d, l => { for (let i = 0; i < 6; i++) ell(l, 19.5 + i * 7, 21 + (i % 2 ? w : 0), 3.4, 3.4); }, REDS, { tidy: false });
+      part(d, l => rect(l, 16, 17, 43, 3), GOLD, { tidy: false }); for (let i = 0; i < 6; i++) rect(d, 19 + i * 7, 24 + (i % 2 ? w : 0), 2, 2, GOLD[1]);
+      part(d, l => art(l, 31, -9, ['#....#....#', '##..###..##', '###.###.###', '###########', '###########', '###########'], { '#': 1 }), GOLD, { tidy: false }); rect(d, 36, -5, 1, 2, '#e0303e'); rect(d, 33, -5, 1, 1, '#5bb8ff'); rect(d, 39, -5, 1, 1, '#5bb8ff');
+    },
+    him2: (t, x, y) => { art(t, x + 2, y - 3, ['#..#..#', '##.#.##', '#######'], { '#': '#ffd045' }); },
   },
   /* a letterbox that brings them itself */
   postie: {

@@ -1,4 +1,5 @@
 /* What the panel shows, as plain data. The hooks draw it, because buttons only work there; the mascots live in here. */
+import { LINKS, TIPS, crewOf, stampOf } from '../../plugin/src/tips.js';
 import { achievementsOf, secretsOf } from '../../player/book.js';
 import {
   CHOICES,
@@ -45,7 +46,20 @@ const WORDS = Object.fromEntries(
     ...['surprisesOften', 'things', 'thingsHelp', 'tidy', 'sleep', 'never', 'bubbles', 'eyes', 'helpers'],
     ...['sound', 'ears', 'earsHelp', 'quiet', 'season', 'earn', 'hunger', 'unlocked', 'unlockedHelp'],
     ...['whatsNew', 'update', 'dismiss', 'updates'],
-    ...['reset', 'resetHelp', 'resetDo', 'sAgain', 'againHelp', 'againAll', 'againYes', 'againNo', 'sCredits'],
+    ...[
+      'reset',
+      'resetHelp',
+      'resetDo',
+      'sAgain',
+      'againHelp',
+      'againAll',
+      'againYes',
+      'againNo',
+      'sTips',
+      'sCredits',
+      'letterTo',
+      'letter',
+    ],
   ].map(k => [k, t(k)]),
 );
 const goods = (s, pack, own, kind, more) =>
@@ -119,6 +133,9 @@ export function menuOf(s, pet) {
       ...s.packs.filter(p => s.met.includes(p.id)).map(p => [p.id, s.nameOf(p.id), t('againSure', { name: s.nameOf(p.id) })]),
       ['all', t('againAll'), t('againSureAll')],
     ],
+    tips: TIPS.map(x => ({ ...x, stamp: stampOf(x.id, 3) })),
+    links: LINKS.map(([k, href]) => ({ href, label: t(k) })),
+    crew: crewOf(s.packs), // who signs the letter
     credits: [
       ...s.packs
         .filter(p => p.basedOn || p.inspiredBy)

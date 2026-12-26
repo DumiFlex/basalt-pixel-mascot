@@ -106,7 +106,7 @@ const known = ch => LETTERS[ch] || LETTERS['?'];
 const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 export const wideOf = text => [...plain(text)].reduce((n, ch) => n + known(ch)[0], 0);
 /* k: how large a drawn pixel is. A dark edge keeps them readable on snow and on sky */
-const written = (text, x, y, k, fill) => {
+const written = (text, x, y, k, fill, shade = true) => {
   let at = 0,
     d = '';
   for (const ch of plain(text)) {
@@ -115,7 +115,7 @@ const written = (text, x, y, k, fill) => {
     at += wide;
   }
   const put = (dx, dy, f) => `<g fill='${f}' transform='translate(${x + dx} ${y + dy}) scale(${k})'>${d}</g>`;
-  return put(k, k, '#14122b') + put(0, 0, fill);
+  return (shade ? put(k, k, '#14122b') : '') + put(0, 0, fill);
 };
 const COIN = [
     '..kkkkk..',
@@ -175,6 +175,12 @@ export const title = (text, k = 3) => {
   const w = Math.ceil(wideOf(text) * k) + k,
     h = 13 * k;
   return { source: svg(w, h, w, h, written(text, 0, 10 * k, k, '#ffffff')), width: w, height: h };
+};
+/* the same on paper: dark, and without a shade */
+export const ink = (text, k = 2) => {
+  const w = Math.ceil(wideOf(text) * k),
+    h = 13 * k;
+  return { source: svg(w, h, w, h, written(text, 0, 10 * k, k, '#33202c', false)), width: w, height: h };
 };
 export const line = (width, height, colour) => ({
   source: svg(width, height, width, height, `<path fill='${colour}' d='M0 0h${width}v${height}h-${width}z'/>`),

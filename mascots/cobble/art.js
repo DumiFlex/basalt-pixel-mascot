@@ -144,6 +144,10 @@ Object.assign(STAFF, {
       const c = v < -10 ? ['#c98a1c', '#ffc23d', '#ffe08a'] : v < -5 ? [g[0], g[1], g[2]] : ['#2f8fa8', '#4fc3d9', '#a3e8f2']; pl(u, v, u < -2 ? c[2] : u > 2 ? c[0] : u === 0 && v > -12 && v < -2 ? c[0] : c[1]); }
     pl(-2, -12, '#fff6dc'); pl(-2, -9, g[3]); pl(-2, -8, g[3]); } },
 });
+/* the court wizard's: a crystal ball in a golden claw */
+STAFF.orb = { wood: ['#7a4d12', '#d99a26', '#ffe08a'], gem: ['#2f6fc9', '#4fb0f2', '#a8e4ff', '#ffffff'], tip: [0, -6], whole: (pl, g) => {
+  for (let v = -11; v < -1; v++) for (let u = -5; u < 6; u++) { const z = Math.hypot(u, v + 6.5); if (z < 4.9) pl(u, v, u < 0 && v < -7 && Math.hypot(u + 2, v + 8.5) < 1.3 ? g[3] : Math.hypot(u + 1, v + 7.5) < 3 ? g[2] : u + v > -4 ? g[0] : g[1]); }
+  for (const [u, v, k] of [[-5, -5, 2], [-5, -4, 2], [-4, -3, 1], [-3, -2, 1], [-2, -1, 1], [-1, -1, 2], [0, -1, 1], [1, -1, 1], [2, -1, 1], [3, -2, 1], [4, -3, 0], [5, -4, 0], [5, -5, 0], [0, -2, 2], [0, -3, 1], [-1, 0, 2], [0, 0, 1], [1, 0, 0]]) pl(u, v, ['#a8721c', '#e0a52a', '#ffe08a'][k]); } };
 /* these belong to a costume. solid: it isn't a light, so it doesn't go dim with him */
 Object.assign(STAFF, {
   lamp: { wood: ['#23262e', '#4a505e', '#8b93a5'], gem: ['#c98a1c', '#ffc23d', '#ffe08a', '#fffbe6'], tip: [0, -6], whole: (pl, g) => {      // a street lamp. Somebody will miss it
@@ -159,14 +163,14 @@ Object.assign(STAFF, {
 });
 /* a whole costume: what is on his head and in his hand with it */
 const FULL = { moss: { head: 'moss', hand: 'sprout' }, hood: { head: 'hood', hand: 'blade' }, clay: { head: 'none', hand: 'lamp' },
-  disco: { head: 'disco', hand: 'mic' }, quartz: { head: 'quartz', hand: 'heart' }, cactus: { head: 'cactus', hand: 'sprout' }, chick: { head: 'chick', hand: 'egg' }, beach: { head: 'beach', hand: 'lolly' }, acorn: { head: 'acorn', hand: 'leaf' }, cauldron: { head: 'cauldron', hand: 'ladle' }, snow: { head: 'snow', hand: 'broom' }, pudding: { head: 'pudding', hand: 'cane' } };
+  disco: { head: 'disco', hand: 'mic' }, quartz: { head: 'quartz', hand: 'heart' }, cactus: { head: 'cactus', hand: 'sprout' }, chick: { head: 'chick', hand: 'egg' }, beach: { head: 'beach', hand: 'lolly' }, acorn: { head: 'acorn', hand: 'leaf' }, cauldron: { head: 'cauldron', hand: 'ladle' }, snow: { head: 'snow', hand: 'broom' }, pudding: { head: 'pudding', hand: 'cane' }, court: { head: 'court', hand: 'orb' } };
 /* the colours of his stone in a costume, dark to light, and what shines out of it instead of lava */
 const SKIN = {
   disco: [['#4b5270', '#7480a6', '#a6b3d6', '#cbd6f2', '#f4f8ff'], '#7480a6'], quartz: [['#7c2f5c', '#b04a82', '#e279ac', '#f7a8cb', '#ffe0ee'], '#ffd3e6'], cactus: [['#1f5a3a', '#2f8049', '#4faa58', '#82cf72', '#c4f0a4'], '#2f8049'],
   chick: [['#b8741a', '#e6a52a', '#ffd34d', '#ffe588', '#fff6c8'], '#e6a52a'], beach: [['#8f9ac0', '#c3cbe6', '#f6f8ff', '#ffffff', '#ffffff'], '#c3cbe6'], acorn: [['#6b3d1c', '#9a5c2a', '#c98544', '#e6ad6c', '#ffd9a0'], '#9a5c2a'], snow: [['#8fa3c9', '#c3d2ee', '#f2f7ff', '#ffffff', '#ffffff'], '#c3d2ee'], pudding: [['#3a1f1a', '#5a3226', '#7d4a34', '#a56a4a', '#cf9a74'], '#5a3226'], cauldron: [['#15161f', '#262835', '#3a3d4f', '#565b73', '#8289a6'], '#7be04a'],
 };
 /* what goes where. The hat he came with is 'plain'; one of each kind can be on, as 'scarf+tophat+moon' */
-const SLOTS = { neck: ['scarf', 'bow', 'amulet', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'], full: ['moss', 'hood', 'clay', 'disco', 'quartz', 'cactus', 'chick', 'beach', 'acorn', 'cauldron', 'snow', 'pudding', 'postie'] };
+const SLOTS = { neck: ['scarf', 'bow', 'amulet', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'], full: ['moss', 'hood', 'clay', 'disco', 'quartz', 'cactus', 'chick', 'beach', 'acorn', 'cauldron', 'snow', 'pudding', 'postie', 'court'] };
 const OPEN_TOP = ['none', 'party', 'flowers', 'crown', 'postie'];   // the stone shows round it
 const clothes = o => { const l = String(o.outfit || 'plain').split('+'), of = k => l.find(x => SLOTS[k].includes(x)); const full = of('full'); return full === 'postie' ? { head: 'postcap', neck: 'satchel' } : full ? { full, ...FULL[full] } : { head: of('head') || 'plain', neck: of('neck'), hand: of('hand') }; };
 const OUTFITS = ['plain', 'santa', 'frost', 'woolly'];
@@ -225,6 +229,17 @@ const NEW_HATS = {
     part(d, t => { poly(t, rim, GOLD[1]); poly(t, Q([[33, 12], [36, 19], [42, 14], [41, 26], [34, 26]]), GOLD[0]); line(t, Q([[11, 16], [12, 22]]), GOLD[3]); line(t, Q([[19, 14], [19, 20]]), GOLD[2]); line(t, Q([[26, 12], [26, 18]]), GOLD[2]); poly(t, Q([[11, 23], [41, 23], [41, 26], [11, 26]]), GOLD[2]); line(t, Q([[11, 26], [41, 26]]), GOLD[0]); }, rim);
     for (const [x, c, l] of [[17, '#3f8fd0', '#b9ecfb'], [26, '#d62f3f', '#ffb0ba'], [35, '#3f9b57', '#c9f5a8']]) { const [u, v] = q([x, 22]).map(Math.round); rect(d, u - 1, v - 1, 3, 3, c); put(d, u - 1, v - 1, l); }
   },
+};
+/* the court wizard: a tall hat with a golden edge, a moon and stars, and a star on the end of it */
+const REGAL = ['#2b2474', '#463bb0', '#7166e0', '#b3a9fa'];
+NEW_HATS.court = (d, q, Q) => {
+  const cone = Q([[12, 21], [15, 13], [19, 5], [24, -2], [30, -6], [37, -6], [43, -3], [46, 2], [43, 4], [39, 1], [35, 1], [37, 9], [40, 21]], [0, 0, .05, .2, .4, .7, 1, 1, 1, .7, .3, 0, 0]), brim = Q([[3, 25], [13, 20], [39, 20], [49, 25], [47, 29], [36, 27], [16, 27], [5, 29]]);
+  part(d, t => { poly(t, brim, REGAL[1]); line(t, Q([[5, 24], [13, 21]]), REGAL[3]); line(t, Q([[5, 28], [16, 26], [36, 26], [47, 28]]), GOLD[1]); line(t, Q([[5, 27], [16, 25], [36, 25], [47, 27]]), GOLD[2]); });
+  part(d, t => { poly(t, cone, REGAL[1]); poly(t, Q([[33, 1], [36, 9], [40, 21], [33, 21], [32, 10], [29, 2], [34, -6], [43, -3], [46, 2], [43, 4], [39, 1]], [.3, 0, 0, 0, 0, .2, .6, 1, 1, 1, .7]), REGAL[0]); line(t, Q([[14, 18], [17, 11], [21, 4], [25, -1]], [0, 0, .1, .25]), REGAL[3]); poly(t, Q([[13, 17], [39, 17], [40, 21], [12, 21]]), GOLD[1]); line(t, Q([[13, 17], [30, 17]]), GOLD[3]); line(t, Q([[12, 21], [40, 21]]), GOLD[0]); }, cone);
+  const [x, y] = q([25, 10], .05).map(Math.round); art(d, x - 3, y - 4, ['..yyy.', '.yy...', 'yy....', 'yy....', 'yy...y', '.yyyy.'], { y: '#ffe08a' });
+  for (const [u, v, w] of [[19, 13, 0], [32, 13, 0], [29, 1, .2]]) star(d, ...q([u, v], w).map(Math.round), 1, '#ffd45e');
+  const [a, b] = q([45, 6], 1).map(Math.round); part(d, t => art(t, a - 3, b - 2, STAR7, { y: '#ffc83d', w: '#fff0b0' }));
+  const [m, n] = q([26, 19]).map(Math.round); part(d, t => ell(t, m, n, 2.4, 2.4, '#4fb0f2')); put(d, m - 1, n - 1, '#dff6ff');
 };
 /* a carved pumpkin: his own light shines out of it */
 NEW_HATS.pumpkin = (d, q, Q, P) => {
@@ -397,6 +412,16 @@ const SUITS = {
   pudding() {},
   /* a carrot, and a scarf */
   snow: (d, P, T, g, o) => { const x = 26 + Math.round(P.tx), y = 34 + g + Math.round(P.br / 2); NECK.scarf(d, g, Math.round(P.tx / 2), P, o.f || 0); part(d, t => { rect(t, x - 1, y - 2, 3, 2, '#ff9a2e'); rect(t, x - 1, y - 1, 5, 1, '#ff9a2e'); rect(t, x - 1, y, 3, 1, '#e0701c'); }); },
+  /* the court wizard's robe: wide at the bottom, a golden hem, a golden collar and stars. It hangs from his chin down, so his face is free */
+  court: (d, P, T, g) => {
+    const c = Math.round(P.tx / 3), e = Math.min(46 + Math.max(0, g / 2), P.sit ? 45 : 46), robe = [[11, 34 + g], [17, 38 + g], [26, 40 + g], [35, 38 + g], [41, 34 + g], [42, 40 + g], [44, e], [8, e], [10, 40 + g]];
+    part(d, t => {
+      poly(t, robe, REGAL[1]); poly(t, [[36, 37 + g], [41, 34 + g], [42, 40 + g], [44, e], [36, e]], REGAL[0]); line(t, [[12, 37 + g], [11, 41 + g], [10, e - 3]], REGAL[3]);
+      line(t, [[8, e], [44, e]], GOLD[0]); line(t, [[9, e - 1], [43, e - 1]], GOLD[2]); poly(t, [[24 + c, 40 + g], [28 + c, 40 + g], [28 + c, e - 1], [24 + c, e - 1]], GOLD[1]); line(t, [[24 + c, 41 + g], [24 + c, e - 2]], GOLD[3]);
+    }, robe);
+    part(d, t => { const band = [[11, 34 + g], [17, 38 + g], [26, 40 + g], [35, 38 + g], [41, 34 + g], [41, 36 + g], [35, 40 + g], [26, 42 + g], [17, 40 + g], [11, 36 + g]]; poly(t, band, GOLD[1]); line(t, [[12, 35 + g], [18, 39 + g], [25, 40 + g]], GOLD[3]); });
+    for (const [x, y] of [[17, 42], [35, 42], [31, 43]]) star(d, x + c, Math.min(y + g, e - 3), x < 20 || x > 33 ? 1 : 0, '#ffd45e');
+  },
   disco() {}, quartz() {}, cactus() {}, beach() {}, acorn() {}, cauldron() {},
   /* a beak where his mouth was */
   chick: (d, P, T, g, o) => { const x = 26 + Math.round(P.tx), y = 34 + g + Math.round(P.br / 2), b = ['open', 'o', 'yawn', 'grin'].includes(o.mouth) ? 2 : 0; rect(d, x - 3, y + 1, 8, 5, '#ffd34d'); if (b) part(d, t => { rect(t, x - 1, y + 2, 4, 2, '#8a2f1c'); rect(t, x - 1, y + 4, 4, 1, '#e07a1c'); }); part(d, t => { rect(t, x - 1, y - 1, 4, 1, '#ffb84a'); rect(t, x - 2, y, 6, 1, '#ff9a2e'); rect(t, x - 1, y + 1, 4, 1, '#e07a1c'); if (!b) rect(t, x, y + 2, 2, 1, '#c96414'); }); },
@@ -521,6 +546,7 @@ function figure(d, P, o) {
     rect(t, u - 2, v - 1, 5, 3, R[2]); rect(t, u - 1, v - 2, 3, 5, R[2]); line(t, [[u - 1, v - 2], [u + 1, v - 2]], light); put(t, r((x * 2 + u) / 3), r((y * 2 + v) / 3), lava);
     if (o.full === 'clay') { rect(t, u - 3, v - 2, 7, 5, R[2]); rect(t, u - 2, v - 3, 5, 7, R[2]); line(t, [[u - 2, v - 3], [u + 2, v - 3]], light); for (const i of [-1, 1]) rect(t, u + i, v - 1, 1, 3, R[0]); }
     if (o.full === 'hood') for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (t[j * W + i] && Math.hypot(i - ox - u, j - oy - v) > 3.6) t[j * W + i] = j - oy < y ? ROBE[2] : ROBE[1];          // a sleeve
+    if (o.full === 'court') for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const z = Math.hypot(i - ox - u, j - oy - v); if (t[j * W + i] && z > 3.2) t[j * W + i] = z < 4.6 ? GOLD[2] : x < 26 ? REGAL[2] : REGAL[1]; }
   });
   if (o.front === 1) pole();
   if (o.ball || o.melt > .5) o.hold = 2;
