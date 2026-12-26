@@ -662,12 +662,20 @@ test('they come and go at the edge of the window, never at the one of the messag
     'a large window': { box: [200, 800, 600], beside: sides(200, 800) },
     'a narrow page and the side panel': { box: [12, 588, 600], gaps: [[0, 12, 700]], beside: [[588, 1000, 700]] },
   };
+  /* they share one clock: a beat of one land moves all of them on, so all of them are looked at after each */
+  const looks = new Set();
+  let lag = 0,
+    before = performance.now();
   await Promise.all(
     Object.entries(lands).map(async ([name, land]) => {
       const play = createPlay({ kept: { save: { met: ids }, settings } });
       const beats = async (done, most = 700) => {
         for (let i = 0; i < most; i++) {
+          const t = performance.now();
+          lag = Math.min(50, t - before); // no step is longer than that
+          before = t;
           play.beat({ w: 1000, h: 700, dpr: 2, land, state: { state: 'idle', helpers: [], waiting: null } });
+          for (const look of looks) look();
           if (done()) return;
           await new Promise(r => setTimeout(r, 15));
         }
@@ -681,8 +689,11 @@ test('they come and go at the edge of the window, never at the one of the messag
       /* nothing else comes in between */
       const go = world.pets.map(p => p.go.bind(p));
       for (const p of world.pets) p.go = async () => {};
-      /* less than a step of it is still to be seen */
-      const seen = q => q.x + q.half > 14 && q.x - q.half < 986 && q.y - q.high < 686;
+      /* less than a step of it is still to be seen; on a busy machine the steps are longer */
+      const seen = q => {
+        const step = 14 * Math.max(1, lag / 12);
+        return q.x + q.half > step && q.x - q.half < 1000 - step && q.y - q.high < 700 - step;
+      };
       for (const place of land.beside ? ['box', 'beside'] : ['box']) {
         const at = world.pets.map(() => []),
           last = [];
@@ -700,12 +711,13 @@ test('they come and go at the edge of the window, never at the one of the messag
             at[i].push(seen(p) && `back at ${p.x}, ${p.y}`);
           }, 'test'),
         );
-        await beats(() => {
+        const look = () =>
           world.pets.forEach((p, i) => {
             if (!p.gone) last[i] = { x: p.x, y: p.y, half: p.half, high: p.high };
           });
-          return at.every(l => l.length > 1);
-        });
+        looks.add(look);
+        await beats(() => at.every(l => l.length > 1));
+        looks.delete(look);
         assert.deepEqual(at.flat(), [false, false, false, false], `${name}: ${place}`);
       }
       play.stop();
