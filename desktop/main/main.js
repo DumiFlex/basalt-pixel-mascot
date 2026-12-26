@@ -193,7 +193,7 @@ function start() {
     lastScreens = 0;
   function turn() {
     clearTimeout(timer);
-    if (rest) return;
+    if (rest || overlay.isDestroyed()) return; // gone: the app is about to quit
     const t = Date.now();
     try {
       if (t - lastScreens > 2000) {
