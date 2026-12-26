@@ -3,6 +3,8 @@ import { paint, sharp } from '../../player/animator.js';
 import { coinIcon } from '../../player/coin.js';
 import { rarityOf } from '../../player/rules.js';
 
+export const CROSS =
+  'M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z';
 export function createPieces({ React, h, t, useStore }) {
   /* k: how large a drawn pixel is; without it, as large as fits into max */
   function Pic({ data, max, k }) {
@@ -181,5 +183,52 @@ export function createPieces({ React, h, t, useStore }) {
       }),
       h('output', null, now),
     );
-  return { Pic, Portrait, Alive, Thing, Coins, Bar, rarity, From, Offer, Buy, Kinds, Field, Switch, OneOf, Slide };
+  /* what a newer version is called, and the buttons that go with it (store.offer) */
+  const newer = x => (x.version ? t('newer', { v: x.version }) : t('newerNew'));
+  const Notes = ({ x }) =>
+    x.notes && h('a', { className: 'pxm-notes', href: x.notes, target: '_blank', rel: 'noreferrer' }, t('whatsNew'));
+  const Update = ({ x }) =>
+    x.update && h('button', { type: 'button', className: 'pxm-go', onClick: () => x.update() }, t(x.word || 'update'));
+  /* the line under the stage, on every page of the panel until you close it */
+  function News() {
+    const s = useStore(),
+      x = s.newer;
+    if (!x || x.hid) return null;
+    return h(
+      'div',
+      { className: 'pxm-news', role: 'status' },
+      h('span', null, h('b', null, newer(x)), ' ', h(Notes, { x })),
+      h(Update, { x }),
+      h(
+        'button',
+        { type: 'button', className: 'pxm-x', 'aria-label': t('dismiss'), title: t('dismiss'), onClick: () => s.dismiss() },
+        h(
+          'svg',
+          { viewBox: '0 0 7 7', width: 10.5, height: 10.5, shapeRendering: 'crispEdges', 'aria-hidden': true },
+          h('path', { fill: 'currentColor', d: CROSS }),
+        ),
+      ),
+    );
+  }
+  return {
+    newer,
+    Notes,
+    Update,
+    News,
+    Pic,
+    Portrait,
+    Alive,
+    Thing,
+    Coins,
+    Bar,
+    rarity,
+    From,
+    Offer,
+    Buy,
+    Kinds,
+    Field,
+    Switch,
+    OneOf,
+    Slide,
+  };
 }

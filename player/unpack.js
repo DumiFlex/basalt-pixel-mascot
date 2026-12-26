@@ -1,4 +1,4 @@
-/* What is in it comes out: a present gives a snack, an egg one of the little ones. It is opened where it lies, so nothing
+/* What is in it comes out: a present gives a snack, an egg one of the little ones, the parcel the news (post.js). It is opened where it lies, so nothing
    it was made of vanishes. The pictures are the pack's own, cut in two for the lid. */
 import { ease, hill, lerp } from './util.js';
 
@@ -23,7 +23,7 @@ const inks = pic => {
 export async function unpack(s, t, ready, out) {
   const p = s.pet,
     u = s.u,
-    pic = t.pet.pack.thing(t.thing.id),
+    pic = t.thing.pic || t.pet.pack.thing(t.thing.id),
     cut = Math.max(1, Math.round(pic.h * LID)),
     x = t.x,
     base = s.ground.y + u,

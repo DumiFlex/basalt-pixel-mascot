@@ -1,5 +1,9 @@
 # What's new in the app for Windows
 
+## Unreleased
+
+- The app tells you about new versions: a mascot brings a parcel, and the panel has a line with **Download** and **What is new**. For that it asks GitHub once a day and sends nothing about you. **Settings › App › Tell me about new versions** turns it off, and says which version is running.
+
 ## 0.1.0
 
 The first version, for trying out. For Windows 10 and 11.

@@ -1056,22 +1056,22 @@ er":"steal-runner","gus:singin":"steal-singin","moby:rainbow":"steal-rainbow"},a
 when:{count:"item:plant",of:5}},{id:"pad-5",name:"High score",how:"Give him the game pad 5 times",when:{count:"item:pad",of:5}},{id:"hats",name:"Head in the clouds",how:"Try on eve\
 ry hat",when:{each:hats.map(c=>"wear:"+c)}},{id:"thrown",name:"Cloud storage",how:"Throw him into the wall and into space",when:{secretsOf:["wall","space"]}},{id:"retro",name:"Born\
  in the nineties",how:"Find the paperclip, the blue screen, the phone line and the snake",when:{secretsOf:["clip","bsod","dialup","snake"]}},{id:"skies",name:"Every kind of weather",
-how:"Try on all of his colours",when:{each:Object.keys(SKINS).map(c=>"colour:"+c)}}],sayings:["It says: out of memory.","Holiday pictures. None of them is mine.",'A password. It is\
- "password".',"Final version 2, really final.","It is empty, but it feels backed up.","One file: read me. I did."],little:{names:["sky","fair","dusk","mint","storm"],w:34,h:24,feet:{
-x:17,y:23},gap:22,scale:1,speed:20,fps:RATE,total:(i,state)=>state==="happy"?24:48,draw:(i,state,f,{dir,like}={})=>({...kit.as(like,()=>kit.picture(34,24,l=>{const air=state==="jum\
-ping",glad=state==="happy"||state==="done";kit.baby(l,1,0,f,{kind:i%5,walk:state==="walking"||air,up:state==="happy"?Math.round(3*Math.abs(Math.sin(f/3))):0,happy:glad,arms:glad&&f%
-12<7}),state==="working"&&kit.task(l,i,-10,0,f)})),flip:dir>0})}}),PIXEL_MASCOTS.nimbo.acts=[{id:"rain",name:"Make it rain",play:async s=>{const p=s.pet,u=s.u,on=s.ground;await s.play(
-"takeoff");const x0=p.x,y0=p.y,y1=Math.max(Math.min(p.crest,y0),y0-46*u);s.show(x0,y0),s.set("fly"),await s.carry(900,t=>{p.y=lerp(y0,y1,smooth(t))}),await s.carry(3600,t=>{p.x=s.inside(
-x0+60*u*Math.sin(t*Math.PI*2),p.half),Math.random()<.6&&s.bit(p.x+(rnd(2)-1)*20*u,p.y-4*u,{color:DROPS[Math.floor(rnd(3))],size:2*u,to:[[0,on.y-p.y,.7]],ms:460,easing:"ease-in"})});
-const x=p.x;await s.carry(900,t=>{p.y=lerp(y1,on.y,smooth(t))}),s.land(on,x),await s.play("touchdown")}},{id:"thunder",name:"One thunderclap",play:async s=>{const b=s.play("thunder");
-await s.wait(900),s.quake(.5),await b}},{id:"fireworks",name:"Fireworks",play:"proud"},{id:"argue",name:"Argue with Brick",play:SCENES.rival}];{const again=(l,what)=>Object.fromEntries(
-l.map(f=>[f,what])),beep=(k,at,d,f,o={})=>k.chip(at,d,f,{w:k.TRI,env:k.FADE,...o}),plip=(k,at,f,g=1)=>k.chip(at,.05,[[0,f],[1,f*1.9]],{w:k.TRI,env:k.DOWN,g}),meal={39:"pop",50:"dat\
-a",88:"happy"};PIXEL_MASCOTS.nimbo.sounds={hello:"happy",little:"wisp",tone:71,sing:(k,n,d)=>beep(k,0,Math.max(d,.7),k.note(n+(n<72?12:0))),make:{wisp:k=>k.mix([beep(k,0,.07,1047),
-beep(k,.08,.12,[[0,1319],[1,1568]])],{loud:.5,echo:[.1,.2]}),happy:k=>k.mix([beep(k,0,.08,659),beep(k,.09,.08,784),beep(k,.18,.2,1047)],{loud:.55,echo:[.12,.25]}),poof:k=>k.mix([k.
-chip(0,.3,[[0,5200],[.3,2600],[1,1100]],{w:"noise",env:[[0,1],[.3,.55],[1,0]]}),k.chip(0,.16,[[0,330],[1,150]],{w:k.TRI,env:k.FADE,g:.9})],{loud:.6}),fill:k=>k.mix([k.chip(0,.4,[[0,
-1500],[1,4200]],{w:"noise",env:k.SWELL,g:.6}),k.chip(.02,.36,[[0,170],[1,330]],{w:k.TRI,env:k.SWELL,g:.35})],{loud:.34}),squeak:k=>k.mix([k.chip(0,.07,[[0,420],[1,760]],{w:k.TRI,env:k.
-DOWN}),k.chip(.05,.16,[[0,2200],[.5,5200],[1,2600]],{w:"noise",env:k.SWELL,g:.35})],{loud:.45}),hm:k=>k.mix([beep(k,0,.09,523),beep(k,.11,.13,587)],{loud:.6,echo:[.12,.2]}),sad:k=>k.
-mix([beep(k,0,.15,523),beep(k,.17,.15,440),beep(k,.34,.35,[[0,349],[1,311]])],{loud:.65,echo:[.16,.3]}),yelp:k=>k.mix(beep(k,0,.2,[[0,587],[.4,1319],[1,784]]),{loud:.7}),yawn:k=>k.
+how:"Try on all of his colours",when:{each:Object.keys(SKINS).map(c=>"colour:"+c)}}],post:["Air mail for you."],sayings:["It says: out of memory.","Holiday pictures. None of them i\
+s mine.",'A password. It is "password".',"Final version 2, really final.","It is empty, but it feels backed up.","One file: read me. I did."],little:{names:["sky","fair","dusk","mi\
+nt","storm"],w:34,h:24,feet:{x:17,y:23},gap:22,scale:1,speed:20,fps:RATE,total:(i,state)=>state==="happy"?24:48,draw:(i,state,f,{dir,like}={})=>({...kit.as(like,()=>kit.picture(34,
+24,l=>{const air=state==="jumping",glad=state==="happy"||state==="done";kit.baby(l,1,0,f,{kind:i%5,walk:state==="walking"||air,up:state==="happy"?Math.round(3*Math.abs(Math.sin(f/3))):
+0,happy:glad,arms:glad&&f%12<7}),state==="working"&&kit.task(l,i,-10,0,f)})),flip:dir>0})}}),PIXEL_MASCOTS.nimbo.acts=[{id:"rain",name:"Make it rain",play:async s=>{const p=s.pet,u=s.
+u,on=s.ground;await s.play("takeoff");const x0=p.x,y0=p.y,y1=Math.max(Math.min(p.crest,y0),y0-46*u);s.show(x0,y0),s.set("fly"),await s.carry(900,t=>{p.y=lerp(y0,y1,smooth(t))}),await s.
+carry(3600,t=>{p.x=s.inside(x0+60*u*Math.sin(t*Math.PI*2),p.half),Math.random()<.6&&s.bit(p.x+(rnd(2)-1)*20*u,p.y-4*u,{color:DROPS[Math.floor(rnd(3))],size:2*u,to:[[0,on.y-p.y,.7]],
+ms:460,easing:"ease-in"})});const x=p.x;await s.carry(900,t=>{p.y=lerp(y1,on.y,smooth(t))}),s.land(on,x),await s.play("touchdown")}},{id:"thunder",name:"One thunderclap",play:async s=>{
+const b=s.play("thunder");await s.wait(900),s.quake(.5),await b}},{id:"fireworks",name:"Fireworks",play:"proud"},{id:"argue",name:"Argue with Brick",play:SCENES.rival}];{const again=(l,what)=>Object.
+fromEntries(l.map(f=>[f,what])),beep=(k,at,d,f,o={})=>k.chip(at,d,f,{w:k.TRI,env:k.FADE,...o}),plip=(k,at,f,g=1)=>k.chip(at,.05,[[0,f],[1,f*1.9]],{w:k.TRI,env:k.DOWN,g}),meal={39:"\
+pop",50:"data",88:"happy"};PIXEL_MASCOTS.nimbo.sounds={hello:"happy",little:"wisp",tone:71,sing:(k,n,d)=>beep(k,0,Math.max(d,.7),k.note(n+(n<72?12:0))),make:{wisp:k=>k.mix([beep(k,
+0,.07,1047),beep(k,.08,.12,[[0,1319],[1,1568]])],{loud:.5,echo:[.1,.2]}),happy:k=>k.mix([beep(k,0,.08,659),beep(k,.09,.08,784),beep(k,.18,.2,1047)],{loud:.55,echo:[.12,.25]}),poof:k=>k.
+mix([k.chip(0,.3,[[0,5200],[.3,2600],[1,1100]],{w:"noise",env:[[0,1],[.3,.55],[1,0]]}),k.chip(0,.16,[[0,330],[1,150]],{w:k.TRI,env:k.FADE,g:.9})],{loud:.6}),fill:k=>k.mix([k.chip(0,
+.4,[[0,1500],[1,4200]],{w:"noise",env:k.SWELL,g:.6}),k.chip(.02,.36,[[0,170],[1,330]],{w:k.TRI,env:k.SWELL,g:.35})],{loud:.34}),squeak:k=>k.mix([k.chip(0,.07,[[0,420],[1,760]],{w:k.
+TRI,env:k.DOWN}),k.chip(.05,.16,[[0,2200],[.5,5200],[1,2600]],{w:"noise",env:k.SWELL,g:.35})],{loud:.45}),hm:k=>k.mix([beep(k,0,.09,523),beep(k,.11,.13,587)],{loud:.6,echo:[.12,.2]}),
+sad:k=>k.mix([beep(k,0,.15,523),beep(k,.17,.15,440),beep(k,.34,.35,[[0,349],[1,311]])],{loud:.65,echo:[.16,.3]}),yelp:k=>k.mix(beep(k,0,.2,[[0,587],[.4,1319],[1,784]]),{loud:.7}),yawn:k=>k.
 mix(beep(k,0,.9,[[0,294],[.4,523],[1,196]],{env:k.SWELL,vib:[6,.4]}),{loud:.6,echo:[.2,.25]}),ping:k=>k.mix([beep(k,0,.12,1319),beep(k,.12,.35,1760)],{loud:.65,echo:[.18,.3]}),error:k=>k.
 mix([k.chip(0,.13,233,{duty:.25}),k.chip(.16,.26,156,{duty:.25,env:k.FADE})],{loud:.65}),data:k=>k.mix([0,1,2,3,4,5,6].map(i=>k.chip(i*.06,.04,[880,1175,988,1397,1047,1568,1319][i],
 {duty:.25,g:.7})),{loud:.5}),rain:k=>k.mix([k.chip(0,1.3,[[0,6e3],[.5,8e3],[1,5e3]],{w:"noise",env:k.SWELL,g:.5}),...[0,1,2,3,4,5,6,7].map(i=>plip(k,.1+i*.13,700+210*(i*3%5),.5))],

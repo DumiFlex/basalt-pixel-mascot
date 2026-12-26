@@ -19,14 +19,16 @@
 在终端里：
 
 ```bash
-opencode plugin add opencode-pixel-mascots
+opencode plugin add opencode-pixel-mascots@latest
 ```
+
+末尾加上 `@latest`，OpenCode 就会每天查找一次新版本并自动安装。
 
 如果你只有桌面应用，就手动添加。打开 OpenCode 的设置文件，没有就新建一个：`~/.config/opencode/opencode.json`。在 Windows 上，`~` 是你的用户文件夹 `C:\Users\you`。如果文件里有别的设置，请保留，只加这一行：
 
 ```json
 {
-  "plugins": ["opencode-pixel-mascots"]
+  "plugins": ["opencode-pixel-mascots@latest"]
 }
 ```
 
@@ -42,7 +44,9 @@ opencode plugin add opencode-pixel-mascots
 
 ## 更新和移除
 
-要更新：
+有新版本时，它们中的一只会给你送来一个包裹，面板里也会有一行提示。开关在 **Settings › App** 里。
+
+像上面那样加了 `@latest`，就会自动更新。想马上更新，在终端的面板里点 **Update**，或者运行：
 
 ```bash
 opencode plugin update opencode-pixel-mascots
@@ -53,8 +57,10 @@ opencode plugin update opencode-pixel-mascots
 要移除，从设置文件的 `plugins` 里删掉它，或者运行下面的命令，再重新启动 OpenCode：
 
 ```bash
-opencode plugin remove opencode-pixel-mascots
+opencode plugin remove opencode-pixel-mascots@latest
 ```
+
+设置文件里没有 `@latest`？那这里也去掉。
 
 ## 如果有问题
 

@@ -1,7 +1,7 @@
 /* The panel in the desktop app: a card at the right of the window, with a stage and the mascot on it, and under it care,
    outfits, finds and settings. It is the "Stage" look of the DSH plugin (plugin/src), out of what OpenCode draws.
 
-   createPanel({ ui, shelf, ask, onChange, quick, menu })
+   createPanel({ ui, shelf, ask, onChange, quick, menu, update, notes })
      open, toggle(tab, pet), render({ dark, window })
      quick({ dark })                  a few buttons, for the menu in the title bar
      button({ dark })                 what opens that menu
@@ -10,6 +10,9 @@ import { say as t } from '../../plugin/src/words.js';
 import { AT_ONCE, nameOf } from './shelf.js';
 
 const AWAY = 'Nobody is out, and nothing runs. /mascots brings you back here.';
+
+const UPDATES = 'You update it in the settings of OpenCode, under Extensions.',
+  LOOKS = 'OpenCode looks once a day by itself. This is only about whether they tell you.';
 
 const PAD = 16,
   STAGE = 184, // how high the stage is, in px
@@ -38,7 +41,7 @@ const PLACES = [
   ['beside', 'Beside the message box'],
   ['ceiling', 'Under the title'],
 ];
-export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
+export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, update, notes }) {
   let pulled = null; // a slider that is held, and until its answer is back
   let across = 440; // how wide it is, in px
   let open = false,
@@ -473,6 +476,41 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
           ]
         : []),
     ]);
+  /* there is a newer version. On every page until you close it, and then still in the settings */
+  const toUpdate = () => ((open = false), look({}), update()),
+    link = (key, text, run) =>
+      ui.box({ key, role: 'link', label: text, cursor: 'pointer', shrink: false, onPress: run }, [
+        say(text, { color: 'accent', noWrap: true }),
+      ]);
+  const fresh = () =>
+    ui.row(
+      {
+        key: 'newer',
+        w: across,
+        pl: PAD,
+        pr: 8,
+        py: 8,
+        gap: 8,
+        align: 'center',
+        shrink: false,
+        fill: 'accent-subtle',
+      },
+      [
+        ui.col({ grow: 1, minW: 0, gap: 1, align: 'start' }, [
+          say(t('newerNew'), { weight: 'semibold', noWrap: true }),
+          link('notes', t('whatsNew'), notes),
+        ]),
+        press('update', t('update'), toUpdate, { h: 28, variant: 'primary', help: UPDATES }),
+        press('hide', t('dismiss'), () => ask('dismiss'), {
+          w: 28,
+          h: 28,
+          px: 0,
+          variant: 'bare',
+          help: t('dismiss'),
+          children: [ui.box({ w: 14, h: 14, shrink: false }, dots(ICON.close, 'text-base'))],
+        }),
+      ],
+    );
   const tabName = (id, on) => pixels(NAMES[id], 1.5, on ? (dark ? '#ffffff' : '#111111') : dark ? '#a0a0a0' : '#6a6a6a');
   const tabs = () =>
     ui.col({ key: 'tabs', w: across, shrink: false, pt: 10 }, [
@@ -969,6 +1007,26 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
         field('again', t('sAgain'), t('againHelp'), again()),
       ],
       app: () => [
+        ...(about
+          ? [
+              beside(
+                'version',
+                t('version', { v: about.version }),
+                [
+                  about.at && `From ${about.at}.`,
+                  about.newer
+                    ? 'A newer one is already on this computer: restart OpenCode to use it.'
+                    : menu.newer && `${t('newerNew')}. ${UPDATES}`,
+                ]
+                  .filter(Boolean)
+                  .join(' '),
+                menu.newer && !about.newer
+                  ? press('update', t('update'), toUpdate, { variant: 'primary' })
+                  : ui.box({ w: 0, h: 0 }),
+              ),
+            ]
+          : []),
+        ...(menu.looks ? [tick('updates', t('updates'), LOOKS)] : []),
         beside(
           'quick',
           'Button in the title bar',
@@ -985,21 +1043,6 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
           t('resetHelp'),
           press('reset', t('resetDo'), () => ask('reset')),
         ),
-        ...(about
-          ? [
-              field(
-                'version',
-                'Version',
-                '',
-                dim(
-                  `${about.version}${about.at ? ` from ${about.at}` : ''}. ` +
-                    (about.newer
-                      ? 'A newer one is there: restart OpenCode to use it.'
-                      : 'This is the newest one on this computer.'),
-                ),
-              ),
-            ]
-          : []),
         field(
           'credits',
           t('sCredits'),
@@ -1124,7 +1167,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
           portrait('card', looksOf(q), 32, 28),
           say(q.name, { weight: 'semibold', grow: 1, noWrap: true }),
           ...(menu.pets.length > 1 ? [press('next', 'Next', () => look({ pet: next.id, trying: null, page: 0 }), low)] : []),
-          press('open', 'Open', () => this.toggle('care', q.id), low),
+          press('open', 'Open panel', () => this.toggle('care', q.id), low),
         ]),
         ui.row(
           { w: 'full', wrap: true, gap: 6, align: 'center' },
@@ -1196,6 +1239,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
         },
         [
           stage(),
+          ...(p && menu.newer && !menu.newer.hid ? [fresh()] : []),
           ...(p ? [who()] : []),
           ...(p && !off ? [tabs()] : []),
           ...(p?.foods && !off && see.tab === 'settings' ? [group()] : []),

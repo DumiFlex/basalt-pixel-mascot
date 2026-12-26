@@ -20,6 +20,10 @@ A switch is for on and off, a slider for how much. A button that changes its wor
 
 At the top right, from left to right: the coins, _quiet for now_ (the moon), _clicks go through them_ (the pointer), the sound, close. These are the switches you want at hand on every page, so _clicks go through them_ is only here and not in the settings.
 
+## A new version
+
+Under the stage, on every page: _Version 1.4.0 is here_, the button that gets it, _What is new_, and a cross that hides the line until the next version. It is there only while there is something new, takes no room otherwise, and stays under App when it was hidden. The parcel a mascot brings leads here. What the button does is up to the place: DeepSeek Harness opens its Plugins page, OpenCode installs it (terminal) or opens its settings (app), Claude shows the two commands, Windows downloads the file.
+
 ## The settings
 
 Always these six, in this order, and the rows in this order. A place leaves out what it doesn't have.
@@ -31,7 +35,7 @@ Always these six, in this order, and the rows in this order. A place leaves out 
 | Behaviour | What do they do by themselves?       | Secrets happen, Things lying around, Tidied up after, Fall asleep after, Get peckish now and then, Speech bubbles, Look at the pointer, Shake the window, Helpers for subagents. _Windows: Play with windows, Dance to music, Gus may take your pointer, Early to bed at night, Mind the battery_ |
 | Sound     | When are they loud, and when quiet?  | Volume, Stereo or single, Quiet mode, Quiet hours, Hold still while I type                                                                                                                                                                                                                        |
 | Progress  | What is open, and how do I get more? | Open everything now, Earn snacks, Start over                                                                                                                                                                                                                                                      |
-| App       | How does this program behave?        | What is about the program and not about the mascots (_open this panel in_, _start with Windows_, _hide from recordings_, _button in the title bar_, _drawn as_), then Reset settings, Credits                                                                                                     |
+| App       | How does this program behave?        | The version that runs, and the newer one when there is one, Tell me about new versions. What is about the program and not about the mascots (_open this panel in_, _start with Windows_, _hide from recordings_, _button in the title bar_, _drawn as_), then Reset settings, Credits             |
 
 **Show mascots** is the first of all. Off means off: nobody is drawn or heard and no clock runs, also after a restart, and the last mascot you send out switches it off too. The panel then has this one switch and says how to get back to it, so there is no need to remove the plugin.
 

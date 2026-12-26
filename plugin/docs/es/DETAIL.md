@@ -37,7 +37,7 @@ Funciona por su cuenta y junto al complemento Claude Code Style.
 
 ## Qué lee y qué guarda
 
-Lee el estado de tus chats en esta ventana (en marcha, en espera, listo), no lo que hay escrito en ellos. Los ajustes y el progreso se guardan en tu perfil de DSH y en este navegador. No envía nada a ninguna parte. Las mascotas que añades se guardan en `pixel-mascots`, dentro de tu carpeta de DSH, o en este navegador.
+Lee el estado de tus chats en esta ventana (en marcha, en espera, listo), no lo que hay escrito en ellos. Los ajustes y el progreso se guardan en tu perfil de DSH y en este navegador. Una vez al día hace que DSH pregunte a npm por la versión más reciente; se desactiva en **Ajustes › App**. Aparte de eso, no envía nada. Las mascotas que añades se guardan en `pixel-mascots`, dentro de tu carpeta de DSH, o en este navegador.
 
 Salty es una mascota hecha por fans y basada en la mascota de [Basalt](https://github.com/jesdga95/basalt). Sin relación con el proyecto Basalt. Moby es una mascota hecha por fans y basada en la ballena de DeepSeek. Sin relación con DeepSeek. Brick es una mascota hecha por fans y basada en Claude, y en Clawd, la mascota de Claude Code. Sin relación con Anthropic. Nimbo es una mascota hecha por fans y basada en ChatGPT, y en el compañero de la app Codex. Sin relación con OpenAI. Nook es una mascota hecha por fans y basada en el logotipo de OpenCode. Sin relación con el proyecto OpenCode.
 

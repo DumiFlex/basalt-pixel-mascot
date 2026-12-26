@@ -21,7 +21,7 @@ dsh plugin --profile web add dsh-pixel-mascots      # dans le navigateur
 dsh plugin --profile desktop add dsh-pixel-mascots  # dans l'app de bureau
 ```
 
-Il te faut DSH 0.2.2 ou plus récent. Les mises à jour apparaissent sur la page **Plugins**. Bloqué ? Le [guide](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/fr/guides/deepseek-harness.md) donne toutes les étapes.
+Il te faut DSH 0.2.2 ou plus récent. Quand il y a une nouvelle version, une mascotte t'apporte un colis et le panneau te mène à la page **Plugins**. Bloqué ? Le [guide](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/fr/guides/deepseek-harness.md) donne toutes les étapes.
 
 <img src="https://dumiflex.github.io/pixel-mascots/docs/guides/images/deepseek-harness.gif" width="800" alt="Moby sur la zone de message de DeepSeek Harness : il tombe dessus quand une question part, souffle un jet d'eau pendant que la réponse s'écrit et chante quand elle est finie">
 
@@ -85,7 +85,7 @@ Dans un chat, le panneau s'ouvre comme un onglet de la barre latérale droite (c
 
 ## Ce que le plugin lit et garde
 
-Il lit l'état de tes chats dans cette fenêtre (en cours, en attente, fini), pas ce qui y est écrit. Il n'envoie rien nulle part. Les réglages et les progrès restent dans ton profil DSH et dans ce navigateur.
+Il lit l'état de tes chats dans cette fenêtre (en cours, en attente, fini), pas ce qui y est écrit. Une fois par jour, il fait demander à npm par DSH quelle est la version la plus récente ; **Réglages › App** permet de le désactiver. À part cela, il n'envoie rien. Les réglages et les progrès restent dans ton profil DSH et dans ce navigateur.
 
 Les mascottes que tu ajoutes toi-même sont des fichiers dans `pixel-mascots`, dans ton dossier DSH (`~/.dsh`) : tous les navigateurs les ont donc, et toi seul y accèdes une fois connecté. Là où DSH n'a pas de serveur web, c'est ce navigateur qui les garde. Un fichier de mascotte contient des images et une liste d'étapes, et rien de ce qu'il contient n'est jamais exécuté comme un programme.
 

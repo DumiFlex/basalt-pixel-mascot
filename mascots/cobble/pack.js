@@ -99,6 +99,7 @@ PIXEL_MASCOTS.cobble = {
     { id: 'marsh-5', name: 'Campfire stories', how: 'Toast 5 marshmallows', when: { count: 'item:marsh', of: 5 } }, { id: 'pebble-5', name: 'Pebble whisperer', how: 'Wake 5 sleeping pebbles', when: { count: 'item:pebble', of: 5 } }, { id: 'cairn-3', name: 'Patience of a stone', how: 'Watch him stack stones 3 times', when: { count: 'anim:cairn', of: 3 } },
     { id: 'thrown', name: 'Rock and throw', how: 'Throw him into a wall and into space', when: { secretsOf: ['wall', 'space'] } },
   ],
+  post: ['This one is for you. It is not a hat. I checked.'],    // beside a parcel nobody has opened yet (player/post.js)
   sayings: ['Whoever reads this is warm-hearted.', 'Water the moss one. It gets grumpy.', 'A smaller model that fits beats a bigger one that swaps.', 'Good answers cool slowly.', 'Commit before you experiment.', 'The bug is in the line you are sure about.', 'It is a shopping list. Hats, mostly.'],
   /* the pebbles */
   little: {

@@ -130,7 +130,6 @@ export const extra =
       );
     return {
       extra: { care: ShowMe, where: Where, does: Does, app: Desk },
-      about: () => t('version', { v: own().version }),
       acted,
       alone: true,
     };

@@ -14,6 +14,11 @@ export class Things {
     this.meals = new Set(); // what they were given and haven't eaten yet
     this.coins = new Set();
     this.taken = new Set();
+    this.mail = null; // the parcel, see post.js. It is nobody's, so nobody plays with it or tidies it away
+  }
+  /* everything that lies there */
+  get all() {
+    return [...this.set, ...this.coins, ...this.meals, this.mail].filter(Boolean);
   }
   get size() {
     return this.set.size;
@@ -38,8 +43,10 @@ export class Things {
   ) {
     const w = this.world,
       dress = pet.player?.dress,
-      pic = pet.pack.thing(thing.id, dress);
-    if (!meal) this.trim(Math.max(1, w.settings.things) - 1);
+      pic = thing.pic || pet.pack.thing(thing.id, dress),
+      { mail } = thing;
+    if (mail) this.lift(this.mail);
+    else if (!meal) this.trim(Math.max(1, w.settings.things) - 1);
     const b = el(meal ? 'div' : 'button', 'pxm-thing', w.layer),
       c = el('canvas', 'pxm-art', b),
       t = {
@@ -65,13 +72,18 @@ export class Things {
       b.ariaLabel = thing.name;
       b.onclick = () => {
         w.touched = now();
-        this.press(t);
+        if (mail) w.post.open(t);
+        else this.press(t);
       };
       b.oncontextmenu = e => {
         e.preventDefault();
-        this.lift(t, true);
+        if (mail) w.post.toss(t);
+        else this.lift(t, true);
       };
-      this.set.add(t);
+      if (mail) {
+        this.mail = t;
+        w.post.opens = null;
+      } else this.set.add(t);
     }
     if (!meal) carried(b, pet); // it was in its hands just now
     this.place(t);
@@ -142,12 +154,14 @@ export class Things {
     this.set.delete(t);
     this.coins.delete(t);
     if (this.meals.delete(t)) t.pet.giveBack(t.thing); // nobody gets to it any more
+    if (this.mail === t) this.mail = null;
     if (fade && !this.world.still) {
       t.el.classList.add('pxm-fade');
       setTimeout(() => t.el.remove(), 300);
     } else if (!taken) t.el.remove();
   }
   trim(n) {
+    if (!n) this.lift(this.mail, true);
     for (const t of [...this.set].slice(0, Math.max(0, this.set.size - n))) this.lift(t, true);
   }
   old(ms) {
@@ -186,8 +200,12 @@ export class Things {
     t.el.style.opacity = '';
     if (!s) return;
     t.x = this.room(t.x, s);
-    /* put down behind somebody, it stays behind him until he has gone */
-    if (t.el.style.zIndex && !w.pets.some(p => !p.gone && p.key === t.surface && Math.abs(p.x - t.x) < p.half + (t.w * k) / 2))
+    /* put down behind somebody, it stays behind him until he has gone. But the parcel is there to be seen */
+    if (t === this.mail && !t.by) t.el.style.zIndex = 3;
+    else if (
+      t.el.style.zIndex &&
+      !w.pets.some(p => !p.gone && p.key === t.surface && Math.abs(p.x - t.x) < p.half + (t.w * k) / 2)
+    )
       t.el.style.zIndex = '';
     t.c.style.width = t.w * k + 'px';
     t.el.style.transform = `translate(${crisp(t.x - (t.w * k) / 2)}px,${crisp(s.y - (t.h - 1) * k - t.alt)}px)`;
@@ -215,7 +233,7 @@ export class Things {
     for (const el of this.taken) el.remove();
     this.taken.clear();
     for (const t of this.coins) if (now() - t.born > 9000) this.pick(t);
-    for (const t of [...this.set, ...this.coins, ...this.meals]) {
+    for (const t of this.all) {
       if (t.by && (t.by.dead || t.by.run !== t.held)) {
         if (t.held === undefined && !t.by.dead) t.held = t.by.run;
         else this.world.together.put(t); // it was interrupted, and lets go
@@ -245,6 +263,7 @@ export class Things {
     for (const el of this.taken) el.remove();
     this.trim(0);
     for (const t of [...this.meals]) this.lift(t);
+    this.lift(this.mail);
     for (const t of [...this.coins]) this.lift(t);
   }
 }

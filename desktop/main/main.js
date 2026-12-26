@@ -8,15 +8,18 @@ import {
   Tray,
   ipcMain,
   nativeImage,
+  net,
   powerMonitor,
   screen,
   shell,
   systemPreferences,
   utilityProcess,
 } from 'electron';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { choose, cleanOwn, files, staysOff } from './files.js';
+import { newest } from './newest.js';
 import { around, name, survey } from './places.js';
 import { shaker } from './shaker.js';
 import { thief } from './thief.js';
@@ -190,7 +193,7 @@ function start() {
     lastScreens = 0;
   function turn() {
     clearTimeout(timer);
-    if (rest) return;
+    if (rest || overlay.isDestroyed()) return; // gone: the app is about to quit
     const t = Date.now();
     try {
       if (t - lastScreens > 2000) {
@@ -365,6 +368,12 @@ function start() {
       if (typeof startup === 'boolean') app.setLoginItemSettings({ openAtLogin: startup });
       set(typeof program === 'string' ? choose(own, program, !!off) : change);
     }),
+  );
+  /* asked once a day by the page, unless you don't want to know */
+  ipcMain.handle('newest', e =>
+    e.sender === overlay?.webContents
+      ? newest((...a) => net.fetch(...a), existsSync(path.join(path.dirname(process.execPath), 'Uninstall Pixel Mascots.exe')))
+      : null,
   );
   /* the programs that are open, and the ones you have chosen something for */
   const icons = new Map();

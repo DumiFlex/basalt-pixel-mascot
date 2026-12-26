@@ -19,14 +19,16 @@
 В терминале:
 
 ```bash
-opencode plugin add opencode-pixel-mascots
+opencode plugin add opencode-pixel-mascots@latest
 ```
+
+С `@latest` в конце OpenCode раз в день ищет новую версию и устанавливает её сам.
 
 Если у тебя только приложение для компьютера, добавь плагин вручную. Открой файл настроек OpenCode или создай его, если его нет: `~/.config/opencode/opencode.json`. В Windows `~` — это твоя папка пользователя, `C:\Users\you`. Если в файле есть другие настройки, оставь их и добавь только эту строку:
 
 ```json
 {
-  "plugins": ["opencode-pixel-mascots"]
+  "plugins": ["opencode-pixel-mascots@latest"]
 }
 ```
 
@@ -42,7 +44,9 @@ opencode plugin add opencode-pixel-mascots
 
 ## Обновить и удалить
 
-Чтобы обновить:
+Когда выходит новая версия, кто-нибудь из них приносит посылку, а в панели появляется строка о ней. Переключатель для этого — в **Settings › App**.
+
+С `@latest`, как выше, это происходит само. Чтобы обновить сразу, нажми **Update** в панели терминала или выполни:
 
 ```bash
 opencode plugin update opencode-pixel-mascots
@@ -53,8 +57,10 @@ opencode plugin update opencode-pixel-mascots
 Чтобы удалить, убери его из `plugins` в файле настроек или выполни эту команду и запусти OpenCode снова:
 
 ```bash
-opencode plugin remove opencode-pixel-mascots
+opencode plugin remove opencode-pixel-mascots@latest
 ```
+
+В файле настроек нет `@latest`? Тогда убери его и здесь.
 
 ## Если что-то не так
 

@@ -20,7 +20,7 @@ Clicks go through to your windows, except on a mascot itself. Click one to tickl
 
 ## What it knows about you
 
-Only from the outside: where windows are, which program they belong to, which one is in front, where the pointer is, and whether something plays. It never reads titles or contents, never listens to the keyboard, moves your pointer only if you allow Gus to, moves your windows only for the short shake you can switch on, and never connects to anything. Its own window lies over your screens, but screenshot programs that let you pick a window, ShareX for example, pass it over. Only while you type in the panel can ShareX see it. Settings and progress are in `%APPDATA%\Pixel Mascots\mascots`.
+Only from the outside: where windows are, which program they belong to, which one is in front, where the pointer is, and whether something plays. It never reads titles or contents, never listens to the keyboard, moves your pointer only if you allow Gus to, and moves your windows only for the short shake you can switch on. It connects to one thing: once a day it asks GitHub for the newest version of this app, and sends nothing about you. **Settings › App › Tell me about new versions** turns that off. Its own window lies over your screens, but screenshot programs that let you pick a window, ShareX for example, pass it over. Only while you type in the panel can ShareX see it. Settings and progress are in `%APPDATA%\Pixel Mascots\mascots`.
 
 ## Working on it
 
@@ -39,6 +39,7 @@ npm run dist            # the installer and a zip, in desktop/dist
 | `main/shaker.js`  | Shakes a window for a moment and puts it back                                                         |
 | `main/thief.js`   | When Gus may have your pointer, and when he has to let go                                             |
 | `main/media.js`   | Whether music plays, in a process of its own                                                          |
+| `main/newest.js`  | Picks the newest version of this app, and the right file of it, from the releases on GitHub           |
 | `src/desk.js`     | The places the player sees: an element per edge, moved along with the real window                     |
 | `src/life.js`     | Everything they do because they live on a desktop                                                     |
 | `src/ask.js`      | The question whether they may move although animations are off in Windows                             |

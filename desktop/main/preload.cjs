@@ -5,6 +5,7 @@ const HEARD = ['desk', 'pointer', 'idle', 'locked', 'music', 'own', 'panel', 'ho
 contextBridge.exposeInMainWorld('desktop', {
   begin: () => ipcRenderer.invoke('begin'),
   programs: () => ipcRenderer.invoke('programs'),
+  newest: () => ipcRenderer.invoke('newest'),
   take: () => ipcRenderer.invoke('take'),
   say: (what, ...more) => SAID.includes(what) && ipcRenderer.send(what, ...more),
   on: (what, fn) => HEARD.includes(what) && ipcRenderer.on(what, (_, value) => fn(value)),

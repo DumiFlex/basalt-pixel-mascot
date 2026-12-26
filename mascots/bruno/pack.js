@@ -57,6 +57,7 @@ Object.assign(own, {
     { id: 'thrown', name: 'Did not mind', how: 'Throw him into a wall and into space', when: { secretsOf: ['wall', 'space'] } }, { id: 'movies', name: 'Star of the show', how: 'See five of his famous scenes', when: { secretsOf: ['boom', 'bow', 'cub', 'wig', 'duel'] } }, { id: 'furs', name: 'Every coat', how: 'Try on all of his colours', when: { each: ['brown', 'sand', 'cocoa', 'slate', 'mint', 'rose', 'snow'].map(c => 'colour:' + c) } },
     { id: 'hats', name: 'Hats for two', how: 'Try on every hat', when: { each: LOOKS.head.map(c => 'wear:' + c) } },
   ],
+  post: ['No rush. But there is a parcel for you.'],    // beside a parcel nobody has opened yet (player/post.js)
   sayings: ['It will compile when it compiles.', 'Have you tried sitting in warm water?', 'The bird says hi.', 'No rush.', 'Everyone is welcome here.', 'He is not asleep. He is reviewing.'],
   /* the little ones */
   little: {
