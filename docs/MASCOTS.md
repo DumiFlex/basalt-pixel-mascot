@@ -109,6 +109,7 @@ Give rarities by what the others have: the same thing is equally rare for all of
 
 ## With the others
 
+- Music: `tunes`, what only he listens to music with, and `nod`, listening with empty hands (states `listen` and `nod`). A beat is half a second and a round is eight of them, and he sways as the others do (`Math.sin` over four beats, to the right first), so that everybody moves together. Notes come out from behind something and are gone when the round is over. Nothing he puts down may be needed by a neighbour: `player/beat.js` measures how far his picture goes to each side and gives him that much room.
 - The band: an instrument nobody else has (`player/band.js`, its picture in `player/pictures.js`) that he plays while the others play theirs, and a turn to begin the carol (`player/carol.js`).
 - Whom he gets on with from the start (`BORN` in `player/rules.js`), and his lines in `site/together.js`.
 - His own things others can take (`props`), and how he holds theirs (`hands`).

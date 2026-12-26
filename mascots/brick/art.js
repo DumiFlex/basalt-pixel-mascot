@@ -930,7 +930,6 @@ for (const k in ITEMS) { const fn = ITEMS[k]; ITEMS[k] = Object.assign((d, x, y,
 for (const a of Object.values(A)) if (a.speed) a.speed = Math.round(a.speed * SIZE * 1000) / 1000;
 
 /* ---- one frame ---- */
-const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 /* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
 const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
 /* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
@@ -947,10 +946,11 @@ const speakers = (d, f, P, k) => { if (k <= 0) return; planted(1, ...B(P, 36, 43
 }); };
 /* what he wears on his front rolls up with it, but a postman's bag hangs in front */
 const bagged = o => /postie/.test(o?.outfit), LIFT = 5.4; // how far his eyes go up for it
-add('listen', 'Music', 'Has loudspeakers built in', { len: 64, keep: 1, pose: f => { const k = kick(f, 16), s = tapping(f); return { sq: .06 * k, fat: .02 * k, lean: 1.6 * sway(f), a1y: -3 - 3 * s, a2y: -3 - 3 * s, face: 0, eyesUp: LIFT, eye: f > 40 ? 'happy' : 'half' }; }, onHead: (l, X, f, P, o) => { if (bagged(o)) speakers(l, f, P, 1); }, bg: (d, f) => tones(d, f, [[0, 22, 26, -1, 0, 1], [16, 48, 26, 1, 1, 0], [32, 26, 26, -1, 1, 2]]), fx: (d, f, P, o) => { if (!bagged(o)) speakers(d, f, P, 1); for (const s of [0, 1]) { const g = f % 16 - 8, [x, y] = palm(P, s); snaps(d, g, x + (s ? 2 : -2), y - 3); } },
+add('tunes', 'Listening to music', 'Has loudspeakers built in', { len: 64, keep: 1, pose: f => { const k = kick(f, 16), s = tapping(f); return { sq: .06 * k, fat: .02 * k, lean: 1.6 * sway(f), a1y: -3 - 3 * s, a2y: -3 - 3 * s, face: 0, eyesUp: LIFT, eye: f > 40 ? 'happy' : 'half' }; }, onHead: (l, X, f, P, o) => { if (bagged(o)) speakers(l, f, P, 1); }, bg: (d, f) => tones(d, f, [[0, 22, 26, -1, 0, 1], [16, 48, 26, 1, 1, 0], [32, 26, 26, -1, 1, 2]]), fx: (d, f, P, o) => { if (!bagged(o)) speakers(d, f, P, 1); for (const s of [0, 1]) { const g = f % 16 - 8, [x, y] = palm(P, s); snaps(d, g, x + (s ? 2 : -2), y - 3); } },
   intro: { len: 28, pose: f => { const p = bump(f, 0, 6, 12, 18); return { face: .3 - .3 * go(f, 0, 6), sq: .05 * bump(f, 3, 6, 7, 10), ly: f < 18 ? 1 : 0, eyesUp: LIFT * go(f, 5, 14), eye: f > 3 && f < 6 ? 'mad' : f > 20 ? 'half' : 'open', a1y: -4 * p - 3 * go(f, 18, 27), a2y: -4 * p - 3 * go(f, 18, 27) }; }, onHead: (l, X, f, P, o) => { if (bagged(o)) speakers(l, 12, P, go(f, 7, 20)); }, fx: (d, f, P, o) => { if (!bagged(o)) speakers(d, 12, P, go(f, 7, 20)); } } });
-add('nod', 'Music', 'Clicks along', { len: 64, pose: f => { const s = tapping(f); return { by: 1.1 * kick(f), lean: 4 * sway(f), a1y: -5 - 2 * s, a1x: -1, a2y: 0, w1: -2.6, eye: f > 40 ? 'happy' : 'half' }; }, bg: (d, f) => tones(d, f, [[0, 26, 26, -1, 0, 0], [32, 46, 26, 1, 1, 1]]), fx: (d, f, P) => { const [x, y] = palm(P, 0); snaps(d, f % 16 - 9, x - 2, y - 3); } });
+add('nod', 'Listening to music', 'Clicks along', { len: 64, pose: f => { const s = tapping(f); return { by: 1.1 * kick(f), lean: 4 * sway(f), a1y: -5 - 2 * s, a1x: -1, a2y: 0, w1: -2.6, eye: f > 40 ? 'happy' : 'half' }; }, bg: (d, f) => tones(d, f, [[0, 26, 26, -1, 0, 0], [32, 46, 26, 1, 1, 1]]), fx: (d, f, P) => { const [x, y] = palm(P, 0); snaps(d, f % 16 - 9, x - 2, y - 3); } });
 
+const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;
 const ASIDE = 9;                                        // frames it takes to get out of the way

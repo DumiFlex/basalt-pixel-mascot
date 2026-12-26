@@ -57,6 +57,7 @@ const STAND = {
   snubbed: { use: ['sad'], move: 'droop' },
   sing: { move: 'nod', mark: 'singing', open: 'shout' },
   music: { move: 'nod', plays: true },
+  nod: { move: 'nod' },
   ready: { plays: true, still: true },
 };
 /* how it lies there after a stand-in `slip`, for as long as it slides on */

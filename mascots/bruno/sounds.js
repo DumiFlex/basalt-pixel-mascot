@@ -218,6 +218,8 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       trumpet: { 0: 'part' },
       run: { 20: 'tweet' },
       load: { 2: 'patter', 8: 'tweet', 20: 'patter', 32: 'tweet', 40: 'patter' },
@@ -325,6 +327,7 @@
     /* what he does all day: softer, unless you asked to see it */
     /* while a thing is taken out, and put away again */
     ends: {
+      tunes: { first: { 3: 'tweet', 17: 'rustle', 24: 'tweet', 44: 'thump' }, last: { 8: 'tweet', 32: 'rustle' } },
       work: { first: { 59: 'tick' }, last: { 13: 'thump' } },
       rush: { first: { 59: 'tick' }, last: { 13: 'thump' } },
       scribe: { first: { 46: 'rustle', 66: 'tweet' }, last: { 22: 'rustle' } },

@@ -12,7 +12,7 @@ Object.assign(own, {
     thinking: ['think', 'rounds', 'lamp', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['torch', 'read', 'toolbox', 'hammer'], subagents: ['toolbox', 'work', 'hammer'], calling: ['bell'], thanks: ['flag'], compacting: ['load', 'unpack'],
     waiting: ['wave', 'bell', 'sign', 'ask', 'knock'], done: ['party', 'rave', 'flag', 'ribbon'], failed: ['burnt', 'slam', 'error', 'dizzy', 'faint'], asleep: ['sleep', 'snore', 'nightcap'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ring', 'tickled'], tickle: ['ruffle', 'bucket'],
     hungry: ['hungry', 'tummy', 'beg', 'bare'], full: ['full'], kick: ['slam'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'welcome', 'nuzzle', 'ring'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['squeeze'], ready: ['squeeze-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], snubbed: ['slam'], hide: ['hide'], party: ['rave'], leap: ['diving'], hero: ['heropose'], pour: ['bucket'], sing: ['sing'],
+    music: ['squeeze'], listen: ['tunes'], nod: ['nod'], ready: ['squeeze-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], snubbed: ['slam'], hide: ['hide'], party: ['rave'], leap: ['diving'], hero: ['heropose'], pour: ['bucket'], sing: ['sing'],
   },
   glide: [22, 44],
   pace: { id: 'walk', speed: ANIM.walk.speed },

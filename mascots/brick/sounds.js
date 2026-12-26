@@ -147,6 +147,8 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       run: { 20: 'click' },
       flee: { 2: 'yelp', 14: 'knock', 26: 'yelp', 38: 'knock' },
       story: { 6: 'page', 25: 'page', 49: 'page', 60: 'happy', 73: 'page' },
@@ -334,6 +336,7 @@
     /* what he does all day: softer, unless you asked to see it */
     /* while a thing is taken out, and put away again */
     ends: {
+      tunes: { first: { 4: 'creak', 15: 'knock', 21: 'tick' }, last: { 6: 'creak', 14: 'knock' } },
       work: { first: { 4: 'creak', 15: 'knock', 44: 'tick' }, last: { 14: 'knock' } },
       rush: { first: { 4: 'creak', 15: 'knock', 44: 'tick' }, last: { 14: 'knock' } },
       scribe: {

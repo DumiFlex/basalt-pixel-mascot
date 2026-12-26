@@ -186,6 +186,8 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       run: { 20: 'data' },
       flee: { 2: 'yelp', 14: 'whoosh', 26: 'yelp', 38: 'whoosh' },
       story: { 6: 'page', 25: 'page', 49: 'page', 60: 'happy', 73: 'page' },
@@ -331,6 +333,7 @@
     /* what he does all day: softer, unless you asked to see it */
     /* while a thing is taken out, and put away again */
     ends: {
+      tunes: { first: { 5: 'tick', 9: 'fill' }, last: { 8: 'data', 13: 'tick' } },
       read: { first: { 40: 'page' } },
       zip: { first: { 12: 'rustle', 18: 'rustle', 24: 'rustle' } },
     },

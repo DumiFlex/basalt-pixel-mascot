@@ -168,6 +168,8 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       'team-call': { 6: 'coo', 28: 'coo', 56: 'glad' },
       'team-watch': { 68: 'eek' },
       'team-teach': { 14: 'colours', 34: 'colours', 47: 'coo', 66: 'colours' },
@@ -305,6 +307,9 @@
       'egg-eyes': { 2: 'tiptoe', 42: 'eek' },
     },
     /* what he does all day: softer, unless you asked to see it */
+    ends: {
+      tunes: { first: { 5: 'rustle', 12: 'tick' }, last: { 2: 'tick', 8: 'rustle' } },
+    },
     soft: {
       'idle-calm': { 13: 'coo' },
       'idle-sway': { 13: 'coo' },

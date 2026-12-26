@@ -921,7 +921,6 @@ const seal = d => {
 };
 
 /* ---- one frame ---- */
-const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 /* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
 const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
 /* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
@@ -937,10 +936,11 @@ const jet = (d, f, x, y, h, dir, [c, w]) => { if (h < 2) return; const wide = 5 
   for (let i = 0; i < 6; i++) { const k = ((f + i * 8 / 3) % 16) / 16, s = dir || (i % 2 ? 1 : -1); raw(d, tx + s * (1 + 6 * k), ty - 3 * arc(k) + 13 * k * k, i % 3 ? c : w); } };
 const heights = f => [6 + 13 * kick(f + 8, 16), 9 + 16 * kick(f, 16) + 3 * kick(f + 4), 6 + 13 * kick(f + 8, 16)];
 const fountains = (d, f, P, k) => { const [x, y] = hole(P), h = heights(f); [-1, 1, 0].forEach(s => jet(d, f, x + s * 1.4, y, h[s + 1] * k, s, JETS[s + 1])); };
-add('listen', 'Music', 'His fountain goes with the tune', { len: 64, keep: 1, item: 'wireless', at: [2, 55], high: 11, pose: f => { const k = kick(f, 16); return { lean: 3, sq: .04 * k, tail: 10 * sway(f), n1y: -3 * tapping(f), eye: 'shut', smile: 1 }; }, bg: (d, f, P) => { tones(d, f, [[0, -4, 44, -1, 0, 1], [16, 3, 44, 1, 1, 0], [32, -2, 44, -1, 1, 2]]); pool(d, 40, 26, 1); wireless(d, 2, 55, f); fountains(d, f, P, 1); },
+add('tunes', 'Listening to music', 'His fountain goes with the tune', { len: 64, keep: 1, item: 'wireless', at: [2, 55], high: 11, pose: f => { const k = kick(f, 16); return { lean: 3, sq: .04 * k, tail: 10 * sway(f), n1y: -3 * tapping(f), eye: 'shut', smile: 1 }; }, bg: (d, f, P) => { tones(d, f, [[0, -4, 44, -1, 0, 1], [16, 3, 44, 1, 1, 0], [32, -2, 44, -1, 1, 2]]); pool(d, 40, 26, 1); wireless(d, 2, 55, f); fountains(d, f, P, 1); },
   intro: { len: 16, pose: f => ({ lean: 3 * go(f, 0, 10), fat: .05 * bump(f, 0, 7, 9, 13), smile: 1, eye: f > 4 ? 'shut' : 'open', tail: 0 }), bg: (d, f, P) => { pool(d, 40, 26, go(f, 8, 15)); wireless(d, 2, 55, -1, go(f, 0, 6)); if (f > 7) fountains(d, 12, P, go(f, 7, 15)); } } });
-add('nod', 'Music', 'His tail keeps time', { len: 64, pose: f => ({ tail: 11 * sway(f), lean: 1.4 * kick(f, 16), sq: .035 * kick(f), n1y: -2.5 * tapping(f), eye: f > 40 ? 'happy' : 'shut', smile: 1 }), bg: (d, f) => tones(d, f, [[0, 26, 33, -1, 0, 0], [32, 40, 33, 1, 1, 1]]) });
+add('nod', 'Listening to music', 'His tail keeps time', { len: 64, pose: f => ({ tail: 11 * sway(f), lean: 1.4 * kick(f, 16), sq: .035 * kick(f), n1y: -2.5 * tapping(f), eye: f > 40 ? 'happy' : 'shut', smile: 1 }), bg: (d, f) => tones(d, f, [[0, 26, 33, -1, 0, 0], [32, 40, 33, 1, 1, 1]]) });
 
+const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;
 /* all of him looks: he rolls round, tips his nose up or down, and his tail goes along. k: how much, x and y where (player/gaze.js) */

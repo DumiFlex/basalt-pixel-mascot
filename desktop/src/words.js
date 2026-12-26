@@ -36,7 +36,7 @@ export const WORDS = {
   screenLast: 'They need at least one',
   windows: 'Play with windows',
   windowsHelp: 'Ride along, fall off when you pull hard, play catch, hide behind them',
-  music: 'Dance to music',
+  music: 'Listen to your music',
   musicHelp: 'The app only learns whether something plays, not what',
   pointer: 'Gus may take your pointer',
   pointerHelp:
@@ -49,7 +49,7 @@ export const WORDS = {
   showMeHelp: 'They need a window or two to stand on',
   play_catch: 'Catch',
   play_hide: 'Hide behind a window',
-  play_dance: 'Dance',
+  play_listen: 'Listen to music',
   play_pointer: 'Steal my pointer',
   cannot: 'Nobody can right now',
   version: 'Pixel Mascots {v}',

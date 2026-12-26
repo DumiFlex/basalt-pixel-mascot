@@ -67,7 +67,7 @@ const SAID = {
   stomp: 'thump',
 };
 /* nothing to hear: it only stands there, or there is music already */
-const SILENT = ['idle', 'quiet', 'ready', 'sing', 'air', 'land'];
+const SILENT = ['idle', 'quiet', 'ready', 'sing', 'nod', 'listen', 'air', 'land'];
 /* what it does all day is softer */
 export const SOFT = ['idle', 'quiet', 'thinking', 'writing', 'tool', 'subagents', 'compacting', 'asleep', 'moment'];
 const PACES = ['walk', 'run', 'carry', 'sneak', 'flee', 'chase'];
