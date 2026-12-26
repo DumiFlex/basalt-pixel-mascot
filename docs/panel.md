@@ -18,7 +18,7 @@ A switch is for on and off, a slider for how much. A button that changes its wor
 
 ## About
 
-A letter from all of them, on paper that is as light in the dark as in the light: _Dear you,_, the text, everybody who comes with the project and is signing, and the three ways to leave a tip as its stamps. Under it the version that runs, with the newer one when there is one, whose the mascots are based on (_Credits_), and the links: website, report a problem, all credits, Impressum. The credits always stay on this page, beside the tips. Mascots somebody added themselves don't sign. The words, links and drawn stamps are in [plugin/src/tips.js](../plugin/src/tips.js) and [words.js](../plugin/src/words.js). Claude can't colour its paper, and a terminal without pictures lists the names.
+A letter from all of them, on paper that is as light in the dark as in the light: _Dear you,_, the text, everybody who comes with the project and is signing, and the three ways to leave a tip as its stamps. Under it the version that runs, with the newer one when there is one, whose the mascots are based on (_Credits_), and the links: website, report a problem, all credits, Impressum. The credits always stay on this page, beside the tips. Mascots somebody added themselves don't sign. The words, links and drawn stamps are in [plugin/src/tips.js](../plugin/src/tips.js) and [words.js](../plugin/src/words.js). In Claude the tips are cards under the paper, because a link there has the app's own colour. A terminal without pictures lists the names.
 
 ## On the stage
 
