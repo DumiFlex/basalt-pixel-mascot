@@ -179,8 +179,10 @@ C[2]),line(t,[[17,43+g],[26,44+g],[35,43+g],[40,40+g]],C[0]);for(const x of[17,2
 38:40),x=34+Math.round(wave(f,48)*.4-P.dx*.1);part(d,t=>{poly(t,[[12,36+g],[20,39+g],[x+2,y+2],[x+2,y+3],[20,41+g],[12,38+g]],RED[1]),line(t,[[12,36+g],[20,39+g]],RED[2])}),part(d,
 t=>{poly(t,[[x+3,y-2],[x+9,y-3],[x+10,y+1],[x+3,y+1]],"#ffffff"),line(t,[[x+4,y-1],[x+8,y-1]],"#cfd6ea")}),part(d,t=>{rect(t,x,y,13,8,RED[1]),line(t,[[x,y],[x+11,y]],RED[3]),line(t,
 [[x,y+1],[x,y+6]],RED[2]),line(t,[[x+1,y+7],[x+12,y+7],[x+12,y+1]],RED[0]),line(t,[[x+1,y+4],[x+11,y+4]],RED[0])}),art(d,x+4,y+2,["..w..","wyyyy",".yyy.","yy.yy"],{y:"#ffc83d",w:"#\
-fff0b0"})},bow(d,g,c){const x=26+c,y=41+g;part(d,t=>{poly(t,[[x-1,y],[x-7,y-3],[x-7,y+3]],RED[2]),poly(t,[[x+1,y],[x+7,y-3],[x+7,y+3]],RED[1]),line(t,[[x-7,y-3],[x-3,y-1]],RED[3]),
-rect(t,x-1,y-1,3,3,RED[2]),put(t,x-1,y-1,RED[3])})},amulet(d,g,c,P){const x=26+c,y=43+g,on=Math.max(.15,Math.min(1,P.glow));[[12,37],[15,39],[18,40],[22,41],[30,41],[34,40],[37,39],
+fff0b0"})},bow(d,g,c,P,f){const x=26+c,y=41+g,w=Math.round(wave(f,48)*.6-P.dx*.2),e=Math.min(y+7,P.sit?45:48);for(const m of[-1,1])part(d,t=>{poly(t,[[x+m,y+1],[x+3*m,y+1],[x+6*m+w,
+e-1],[x+4*m+w,e],[x+2*m+w,e-1]],RED[m<0?1:0])});for(const m of[-1,1])part(d,t=>{poly(t,[[x+m,y-1],[x+5*m,y-4],[x+8*m,y-4],[x+9*m,y-2],[x+9*m,y+2],[x+8*m,y+3],[x+5*m,y+3],[x+m,y+1]],
+RED[m<0?2:1]),line(t,[[x+4*m,y-3],[x+8*m,y-4]],RED[3]),line(t,[[x+2*m,y],[x+5*m,y]],RED[0]),line(t,[[x+5*m,y+3],[x+8*m,y+3],[x+9*m,y+2]],RED[0])});part(d,t=>{rect(t,x-1,y-2,3,4,RED[2]),
+rect(t,x+1,y-1,1,3,RED[1]),put(t,x-1,y-2,RED[3])})},amulet(d,g,c,P){const x=26+c,y=43+g,on=Math.max(.15,Math.min(1,P.glow));[[12,37],[15,39],[18,40],[22,41],[30,41],[34,40],[37,39],
 [40,37]].forEach(([u,v],i)=>{rect(d,u+(i>1&&i<6?c:0),v+g,2,1,GOLD[2]),put(d,u+1+(i>1&&i<6?c:0),v+1+g,GOLD[0])}),part(d,t=>{ell(t,x,y,3.4,3.4,GOLD[1]),line(t,[[x-2,y-2],[x,y-3]],GOLD[3]),
 ell(t,x,y,1.8,1.8,mix("#5b5560","#5fd0c0",on)),put(t,x-1,y-1,mix("#7d7888","#dffcf5",on))})}},ROBE=["#3b281e","#5c4030","#7a5842","#241812"],LINEN=["#a8977a","#d8c9a8","#efe4c8"],MOSS=[
 "#2f5a2a","#4c8a3a","#6fb04e","#a4da78"],dyed=(d,y0,y1,of)=>{for(let y=y0;y<=y1;y++)for(let x=10;x<43;x++){const i=(y+oy)*100+x+ox,c=d[i];if(c&&c!==INK&&c.length<8){const n=of(x,y,

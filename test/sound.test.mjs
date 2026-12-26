@@ -377,7 +377,7 @@ test('a run has a voice once, and wings are heard at the start and fade out', ()
   s.touch();
   for (const { id, moves, sounds } of packs) {
     const run = moves.run?.id;
-    if (!sounds.cues[run]) continue;
+    if (!sounds.cues[run] || sounds.calls) continue; // a beak that opens is heard every time: gus.test.mjs
     world.pets = [1];
     const p = pet(id),
       l = go(p, 480, run).filter(v => v > 0);

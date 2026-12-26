@@ -5,6 +5,8 @@
      little  what the little ones say when they are happy or done
      sing    (k, half tone, seconds) => [parts]: one note of the carol. Without it a mascot hums
      cues    { animation: { frame: sound } }, frames counted without taking a prop out
+     calls   [sound]: what comes out of a beak or a mouth you see open for it. On the way it is heard every time, where wings and
+             other noises fade
      soft    the same for what they do all day (walk, think, type, sleep): softer, unless you asked for that animation
      plays   its instrument in the band (band.js), for a mascot somebody made; `key` is what its sounds are kept under
      ends    { animation: { first: { frame: sound }, last: { … } } }: while it takes a prop out, and puts it away
@@ -313,7 +315,8 @@ export function cuesIn(pack, id, from, to, all = Infinity) {
   for (let f = Math.max(a, from); cues && f <= to && f < end; f++) {
     const round = Math.floor((f - a) / len),
       name = cues[(f - a) % len];
-    if (name && (pack.anims[id].once ? !round : round < ROUNDS || round % skip === 0)) out.push(name);
+    const every = getsAbout(pack, id) && pack.sounds.calls?.includes(name);
+    if (name && (pack.anims[id].once ? !round : every || round < ROUNDS || round % skip === 0)) out.push(name);
   }
   return out;
 }
@@ -417,7 +420,17 @@ export class Sounds {
       round = pack.anims[player.id].once ? 0 : Math.max(0, Math.floor((to - pack.intro(player.id)) / len)),
       way = getsAbout(pack, player.id) && this.under(pet);
     for (const name of cuesIn(pack, player.id, Math.max(from, to - 4), to, player.on ? Infinity : player.length))
-      this.cue(pet, name, way || name === 'step' ? this.tread(pet) : pet.answers || told(pet) ? 1 : at(AGAIN, round));
+      this.cue(
+        pet,
+        name,
+        way && pack.sounds.calls?.includes(name)
+          ? this.calling(pet)
+          : way || name === 'step'
+            ? this.tread(pet)
+            : pet.answers || told(pet)
+              ? 1
+              : at(AGAIN, round),
+      );
   }
   /* on its way, since it last stood still for a while. n: how much of it you have heard */
   under(pet) {
@@ -435,6 +448,12 @@ export class Sounds {
     if (pet.answers || told(pet)) return at(TOLD, n) / crowd;
     /* a run has a voice, a grunt or a honk: once is enough */
     return (n && pet.player.id === pet.pack.moves?.run?.id ? 0 : STEPS[n] || 0) / crowd;
+  }
+  /* a honk on the way is as loud as when it sets off: a beak that opens without a sound looks broken */
+  calling(pet) {
+    return (
+      (pet.answers || told(pet) ? TOLD[1] : STEPS[0]) / (pet.answers ? 1 : 1 + 0.25 * Math.max(0, this.world.pets.length - 1))
+    );
   }
   /* Nothing rings on without what made it. When a mascot goes on to something else, what still sounds from before dies
      away, unless it is as good as over; and so does whatever is long while things are being put away */

@@ -47,11 +47,19 @@ Every mascot has **one place of his own** where his things come from and go back
 - It moves in whole pixels. Drawn between two, its outline is a pixel wider here and narrower there, and it wobbles all the way it is carried. The drawings have `planted` for that, and a test checks every item.
 - In a mouth, what is past the lips is in front of everything, and the rest is hidden in the cheek. If it is too tall for the mouth, the mouth opens wider or it comes out lying down.
 
-Go through every move with a thing in it picture by picture and check these nine.
+- His own things go from where he keeps them straight into his hand, and back from the hand. Only what lies on the ground already is picked up from there (`up` in `art.js`, and `lying`), and nobody puts away what lies there only to take it out again.
+- A hand gets everywhere on a path you can follow. It never leaps from one place to the next between two pictures.
+- What he holds is in front of what he wears: ties, medals, masks, moustaches and bags never cover it. What floats over him or sits on his head goes above his hat.
+- An arm grows out of its hand or shoulder and shrinks back into it. It is never there in one picture and gone in the next, and a hand that holds something is in front of it all the time.
+- Nobody goes anywhere for nothing. A hand, a head or a bird that is needed again right away stays where it is, and doesn't go home in between (`stays` in Nook's `art.js` and in Bruno's). Food nobody has to bite into goes straight from the mouth down.
+
+Go through every move with a thing in it picture by picture and check all of these.
 
 **Nobody and nothing comes through the side of the picture.** On a page there is nothing there: whoever walks in at the side appears in mid-air. Nothing is cut off there either, and nothing dissolves.
 
 - Small ones, visitors and things on the ground climb up from behind the edge everybody stands on, a few steps away from him, and walk from there. They leave by going down behind it again.
+- Clothes end like clothes do: with a hem, a fringe or a torn edge that follows the body, never in a straight cut across it.
+- What a mascot has on stays with it. Nook's hats belong to the house: when he looks out of the roof, a hand pushes the hat off the hatch and pulls it back later. It never turns up on somebody else's head. The house goes down once and stays at that height: what opens is the roof, the hatch, or the bow of the love lock and then its hatch.
 - What belongs in the sky, such as a moon, rises from behind him.
 - A tool doesn't float: somebody holds it.
 
@@ -70,6 +78,9 @@ In `art.js`, `item` is for things people give him. Everything else that goes on 
 - Hands really hold what they hold, and every thing can be recognised.
 - Letters are never mirrored, whichever way he faces.
 - What is hard stays hard: a house, a brick or a rock doesn't stretch when it jumps. The legs bend, and what is loose on it swings.
+- A face keeps its pixels. When the body turns, eyes and mouth go where the turn takes them, upright or turned by a quarter, and are never drawn at an angle (`level` in most `art.js`, `place` in Nook's). `test/faces.test.mjs` counts their shapes.
+- A mouth is open only while something comes out of it or goes in: open it on the frames that have a sound.
+- What comes off him (feathers, crumbs) has the colour you see on him in that costume, lands on the floor and fades there.
 - Nothing is cut off at the edge of the picture, and one pose flows into the next.
 
 **Rounds.** The player keeps the pictures of an animation that goes round and shows them again, so from the second round on every round has to be like the one before: `f` in it goes round as well (`sin(f * TAU / 24)`, not `sin(f / 4)`). When something really has to go at a pace of its own, its name goes into `DRIFTS` (an animation) or `LIVELY` (an outfit) in `player/kept.js`, and it is drawn every time. The tests say which.

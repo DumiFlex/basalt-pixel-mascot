@@ -133,7 +133,12 @@ export function createStage({ React, h, t, cue }) {
         const m = now.current,
           own = m.opts.wear ? pack.dress(m.opts.wear, colour) : dress,
           long = pack.total(m.id);
-        paint(ref.current, pack.W, pack.H, pack.draw(m.id, Math.min(m.f, long - 1), { ...own, ...m.opts, cycles: 1 }));
+        paint(
+          ref.current,
+          pack.W,
+          pack.H,
+          pack.draw(m.id, Math.min(m.f, long - 1), { ...own, ...m.opts, lying: m.opts.skip, cycles: 1 }),
+        );
       };
       const step = () => {
         if (!ref.current) return; // it is on its way out

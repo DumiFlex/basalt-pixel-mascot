@@ -15,6 +15,9 @@ const inFrame = (dx, dy, a, cx, cy, fn) => {            // moved by (dx, dy), tu
    would wobble on its way */
 const planted = (x, y, fn) => { const o = M, a = Math.round(x), b = Math.round(y), [u, v] = at(x, y); M = [...o.slice(0, 4), Math.round(u) - o[0] * a - o[2] * b, Math.round(v) - o[1] * a - o[3] * b]; try { return fn(a, b); } finally { M = o; } };
 const still = fn => { const o = M; M = [1, 0, 0, 1, 0, 0]; fn(); M = o; };
+/* A face is made of single pixels, and turned a little they would come out different in every picture. So it goes where the turn takes
+   it, but stays as it is drawn: upright, or turned by a quarter when he lies on his side */
+const level = (x, y, fn) => { const o = M, [u, v] = at(x, y), k = Math.round(Math.atan2(o[1], o[0]) / Math.PI * 2) * Math.PI / 2, c = Math.round(Math.cos(k)), s = Math.round(Math.sin(k)), X = Math.round(x), Y = Math.round(y); if (!o[1] && o[0] > 0) return fn(x, y); M = [c, s, -s, c, Math.round(u) - c * X + s * Y, Math.round(v) - s * X - c * Y]; try { return fn(X, Y); } finally { M = o; } };
 const raw = (l, x, y, c) => { x = Math.round(x) + OX; y = Math.round(y) + OY; if (x >= 0 && y >= 0 && x < W && y < H) l[y * W + x] = c; };
 const put = (l, x, y, c) => { const [u, v] = at(x, y); raw(l, u, v, c); };
 const cell = (l, x, y) => { x = Math.round(x) + OX; y = Math.round(y) + OY; return x >= 0 && y >= 0 && x < W && y < H ? l[y * W + x] : null; };
@@ -226,7 +229,7 @@ const SUITS = {
       inBody(P, () => inFrame(clamp(P.hx, 0, 4), 0, 0, 0, 0, () => { const low = v => (P.rot || P.dy ? v : Math.min(v, 52.6 - P.by)); part(d, l => blob(l, [[38.4, 26 + q], [41.8, 26 + q], [43.4, 34], [42.6, 43], [40, low(51.4)], [36.6, low(51.4)], [39.4, 43], [40, 34]]), REDS, { n: 1 }); for (const y of [30, 36.4, 43]) part(d, l => ell(l, 41.4, y + (y < 38 ? q : 0), 1.9, 1.9), GOLD, { tidy: false }); })); },
     snout(d, X, front) { const [x, y] = front ? [26.5, 32] : [11, 30.4]; if (front) { rect(d, 22, 33, 1, 1, INK); } part(d, l => ell(l, X(x), y, 3.1, 3), ['#b3182c', '#ff3b46', '#ffb0a8'], { tidy: false }); put(d, X(x) - 1, y - 1, WHITE); if (!front) rect(d, X(16), 31, 1, 2, INK); },
     top(d, X, front) { const u = FLAT; for (const [a, k] of front ? [[21, -1], [32, 1]] : [[23.4, -1], [33, 1]]) part(d, l => { const Z = (i, j) => [X(a + k * i), 22 - j * u]; for (const [p, r] of [[[0, 0], [2, 6]], [[2, 6], [2.4, 12]], [[2.4, 12], [5.4, 16]], [[2, 6], [6.6, 8.4]], [[6.6, 8.4], [8, 12]], [[2.4, 11], [-.6, 14.6]]]) line(l, ...Z(...p), ...Z(...r), 1, 2); }, ['#8a5f3a', '#cf9f66', '#f3d6a4'], { tidy: false }); } },
-  postie: { mini: 'postie', top(d, X, front) { HAT.postie(d, X, front); } },
+  postie: { mini: 'postie', top(d, X, front) { inFrame(0, front ? 2.6 : 3.4, 0, 0, 0, () => HAT.postie(d, X, front)); } },
   hedgehog: { mini: 'acorn', spikes: 1,
     on(d, P, q) { inBody(P, () => { const low = v => (P.rot || P.dy ? v : Math.min(v, 52 - P.by)), S = ['#3f2c2d', '#6b4d44', '#8d6a59'], N = 13, e = (a, r) => [46 + Math.cos(a) * (15 + r), low(40 + q + Math.sin(a) * (13.6 + r * .9))];
       part(d, l => { const p = [[33, 46]]; for (let i = 0; i <= N; i++) { const a = lerp(-175, 40, i / N) * DEG; p.push(e(a, 0)); if (i < N) p.push(e(a + 17 * DEG, 5.4)); } p.push([50, 49], [40, 48]); poly(l, p); }, S, { tidy: false, n: 1 });
@@ -301,14 +304,14 @@ function figure(d, P, o = {}) {
     suit?.on?.(d, P, q, torso, o);
     foot(d, P, 27, 6, P.f1x, P.f1y, suit?.legs ? own[0] : B, DK, iron); foot(d, P, 46, 6, P.f2x, P.f2y, suit?.legs ? own[0] : B, DK, iron);
     if (iron) inBody(P, () => { line(d, 47, 27 + q, 45, 33 + q, B[0]); line(d, 45, 33 + q, 45, 41, B[0]); line(d, 45, 41, 41, 45, B[0]); for (const [x, y, n] of [[50, 33, 5], [51, 36, 4], [52, 39, 3]]) rect(d, x, y + q, n, 1, GOLD[1]); }); else if (!linen && (!suit || suit.wings || on.includes('postie'))) inBody(P, () => { for (const [x, y] of [[49, 36 + q], [53, 42], [45, 43]]) { const [u, v] = [x, y]; rect(d, u, v, 2, 1, B[0]); rect(d, u + 1, v + 1, 2, 1, B[0]); } });
-    inBody(P, () => { if (on.includes('ring')) ring(d, P, q); if (on.includes('postie')) mailbag(d, P, q); if (on.includes('leaves')) leaves(d, P, q); strap(() => { if (on.includes('scarf')) scarf(d, P, q); if (on.includes('bell') || on.includes('bandana')) part(d, l => blob(l, [[36.6, 25 + q], [39.6, 25.4 + q], [42.6, 29.4 + q], [43.4, 35], [41, 41.4], [36, 46], [30, 48.6], [29, 46], [35, 43], [39, 38.6], [40, 34], [39, 30 + q]]), REDS, { n: 1 }); }); if (frog) for (const [x, y, n] of [[49, 32 + q, 3], [54, 38, 2], [47, 41, 2]]) ell(d, x, y, n * .8, n * .6, FROG[0][0]); if (on.includes('lei')) strap(() => { for (const [i, [x, y]] of [[39, 25], [41.4, 29.4], [42, 34.4], [41, 39.4], [38, 43.6], [33.6, 46.4], [29, 47.4]].entries()) { part(d, l => ell(l, x, y + q * (i < 3), 2.6, 2.6), [['#d9557c', '#ff8fab', '#ffd0dc'], ['#c98a1b', '#ffd95e', '#fff2ad'], ['#b9c0d6', '#ffffff', '#ffffff']][i % 3], { tidy: false }); put(d, x, y + q * (i < 3), i % 3 === 1 ? '#d2601f' : GOLD[1]); } }); if (iron) { part(d, l => ell(l, 31.4, 46.4, 3.6, 3.4), GOLD, { tidy: false }); part(d, l => ell(l, 31.4, 46.4, 2, 2), ['#6fd3f2', '#dffaff', '#ffffff'], { ink: null, tidy: false }); } });
+    inBody(P, () => { if (on.includes('ring')) ring(d, P, q); if (on.includes('postie')) mailbag(d, P, q); if (on.includes('leaves')) leaves(d, P, q); strap(() => { if (on.includes('scarf')) scarf(d, P, q); if (on.includes('bell') || on.includes('bandana')) part(d, l => blob(l, [[36.6, 25 + q], [39.6, 25.4 + q], [42.6, 29.4 + q], [43.4, 35], [41, 41.4], [36, 46], [30, 48.6], [29, 46], [35, 43], [39, 38.6], [40, 34], [39, 30 + q]]), REDS, { n: 1 }); if (on.includes('bell')) { const [x, y, c] = [42.6, 37.6, '#dfeaff']; part(d, l => { for (let i = 0; i < 5; i++) ell(l, x + Math.cos(i * TAU / 5 - 1.57) * 2.2, y + Math.sin(i * TAU / 5 - 1.57) * 2.2, 1.5, 1.5); }, [mix(c, INK, .2), c, mix(c, WHITE, .4)], { tidy: false }); rect(d, x - .5, y - .5, 2, 2, '#ffc94d'); } }); if (frog) for (const [x, y, n] of [[49, 32 + q, 3], [54, 38, 2], [47, 41, 2]]) ell(d, x, y, n * .8, n * .6, FROG[0][0]); if (on.includes('lei')) strap(() => { for (const [i, [x, y]] of [[39, 25], [41.4, 29.4], [42, 34.4], [41, 39.4], [38, 43.6], [33.6, 46.4], [29, 47.4]].entries()) { part(d, l => ell(l, x, y + q * (i < 3), 2.6, 2.6), [['#d9557c', '#ff8fab', '#ffd0dc'], ['#c98a1b', '#ffd95e', '#fff2ad'], ['#b9c0d6', '#ffffff', '#ffffff']][i % 3], { tidy: false }); put(d, x, y + q * (i < 3), i % 3 === 1 ? '#d2601f' : GOLD[1]); } }); if (iron) { part(d, l => ell(l, 31.4, 46.4, 3.6, 3.4), GOLD, { tidy: false }); part(d, l => ell(l, 31.4, 46.4, 2, 2), ['#6fd3f2', '#dffaff', '#ffffff'], { ink: null, tidy: false }); } });
     P.over?.(d); inHead(P, () => head(d, P, o, frog || suit?.hood || suit?.face ? own : C, suit && !suit.c ? own : suit?.ears ? C : own));
     if (suit?.over) inBody(P, () => suit.over(d, P));
     if (on.includes('bandana')) inBody(P, () => { const x = 31 + P.hx * .3, y = Math.min(47, 43.6 + Math.max(0, P.hy) * .4), v = -P.vx, low = z => (P.rot || P.dy ? z : Math.min(z, 54.8 - P.by)); part(d, l => poly(l, [[x - 6, y + 1], [x, y], [x + 8, y - 2], [x + 5, y + 4], [x + v, low(y + 9)], [x - 3 + v * .5, low(y + 5.6)]]), REDS, { n: 2 }); for (const [a, b] of [[-2, 3], [2, 2], [0, 6], [5, 0]]) if (low(y + b + 1) === y + b + 1) put(d, x + a + v * b / 9, y + b, WHITE); });
-    if (on.includes('bell')) inBody(P, () => {          // a cow bell between two mountain flowers
-      const x = 30 + P.hx * .3, y = Math.min(hang(48.6), 45.6 + Math.max(0, P.hy) * .5), v = -P.vx * .5; if (P.rot || P.dy || P.by < .5 && Math.max(0, P.hy) < 2) part(d, l => ell(l, x + v * 1.4 + .4, y + 7.4, 1.4, 1.2), [GOLD[0], GOLD[0], GOLD[1]], { tidy: false });
-      part(d, l => poly(l, [[x - 3, y - 2], [x + 3.9, y - 2], [x + 5.9 + v, y + 6], [x - 5 + v, y + 6]]), GOLD, { n: 2 }); line(d, x - 4 + v, y + 4, x + 4.9 + v, y + 4, GOLD[0]); line(d, x - 2, y, x - 2.8 + v * .6, y + 2.6, GOLD[2]); heartAt(d, x, y + .4, REDS[1]);
-      for (const [i, j, c] of [[-5.4, -1.4, WHITE], [6, -3.4, '#8fb4ff']]) { part(d, l => { for (const [m, n] of [[0, -1.6], [1.6, 0], [0, 1.6], [-1.6, 0]]) ell(l, x + i + m, y + j + n, 1.3, 1.3); }, [c, c, c], { tidy: false }); rect(d, x + i - .4, y + j - .4, 1, 1, '#ffc94d'); } });
+    if (on.includes('bell')) inBody(P, () => {          // a big cow bell; the mountain flowers sit on its strap
+      const x = Math.round(31 + P.hx * .3), y = Math.round(Math.min(hang(47), 44.6 + Math.max(0, P.hy) * .5)), v = -P.vx * .5; if (P.rot || P.dy || P.by < .5 && Math.max(0, P.hy) < 2) part(d, l => ell(l, x + v * 1.4 + .5, y + 8, 1.8, 1.4), [GOLD[0], '#a86a12', GOLD[1]], { tidy: false });
+      part(d, l => poly(l, [[x - 4, y - 3], [x + 4.9, y - 3], [x + 5.4 + v * .5, y + 2], [x + 7.4 + v, y + 6.8], [x - 6.4 + v, y + 6.8], [x - 4.4 + v * .5, y + 2]]), GOLD, { n: 2 }); line(d, x - 5 + v, y + 4.6, x + 6 + v, y + 4.6, GOLD[0]); line(d, x - 3, y - 1, x - 3.4 + v * .4, y + 2, '#fff6d8'); part(d, l => rect(l, x - 1, y - 5, 4, 2), GOLD, { tidy: false });
+    });
     if (on.includes('leaves')) inBody(P, () => { const x = 30 + P.hx * .3, y = Math.min(hang(50), 47 + Math.max(0, P.hy) * .5); part(d, l => ell(l, x, y + 1, 2.6, 3), WOOD.map((c, i) => mix(c, GOLD[i], .5)), { tidy: false }); part(d, l => rect(l, x - 3, y - 3, 6, 2), WOOD, { tidy: false }); });
     if (on.includes('goldbow')) inBody(P, () => { const x = 29 + P.hx * .3, y = Math.min(hang(49), 46.4 + Math.max(0, P.hy) * .5), g = Math.floor((o.f || 0) / 6) % 4; for (const k of [-1, 1]) { part(d, l => blob(l, [[x, y], [x + k * 7, y - 5.4], [x + k * 8.8, y], [x + k * 7, y + 5]]), GLITTER, { n: 2 }); for (const [i, [u, v]] of [[4, -1], [6, 2], [7, -3], [5, 1]].entries()) put(d, x + k * u, y + v, i === g ? WHITE : i === (g + 2) % 4 ? '#fff1b8' : GLITTER[1]); } part(d, l => ell(l, x, y, 2.4, 2.6), GLITTER, { tidy: false }); });
     if (on.includes('bow')) inBody(P, () => { const x = 29 + P.hx * .3, y = Math.min(hang(48.4), 46 + Math.max(0, P.hy) * .5); for (const k of [-1, 1]) { part(d, l => blob(l, [[x, y], [x + k * 7, y - 5.8], [x + k * 10, y - 4], [x + k * 10, y + 3.4], [x + k * 7, y + 5.2]]), GREEN, { n: 2 }); for (const [u, v] of [[4, -1], [7, -3], [7, 2], [9, 0]]) rect(d, x + k * u - .5, y + v, 1, 1, '#fff3a8'); } part(d, l => ell(l, x, y, 2.6, 3), GREEN, { tidy: false }); });
@@ -326,8 +329,15 @@ const ring = (d, P, q) => { const low = v => (P.rot || P.dy ? v : Math.min(v, 54
 const mailbag = (d, P, q) => { const low = v => (P.rot || P.dy ? v : Math.min(v, 43.6 - P.by)), y = low(37 + q * .5); part(d, l => poly(l, [[45, 26 + q], [48, 26 + q], [50.4, y], [47, y]]), [POST.q, POST.r, POST.r], { tidy: false }); satchel(d, 49 - P.vx * .4, y, 15, 10.6, -P.vx * .3); };
 /* a cape of autumn leaves, the lower rows first */
 const FALL = [['#a8341f', '#dc5a2e', '#ff9b62'], ['#b86a14', '#f0a02c', '#ffd67a'], ['#7d2a2a', '#b43a34', '#e8776a'], ['#8f7a1e', '#cdb13a', '#f0e08a']];
-const leaves = (d, P, q) => { const low = v => (P.rot || P.dy ? v : Math.min(v, 53 - P.by)); part(d, l => blob(l, [[33, 24 + q], [44, 23.6 + q], [54, 28 + q], [57, 36], [54, 42], [44, 44], [35, 46], [31, 46], [35, 34]]), FALL[2], { n: 2 });
-  for (const [i, [x, y]] of [[56, 40], [50.4, 43], [44.4, 44.6], [38.4, 46], [33, 47], [54, 33], [47.6, 36], [41.6, 38], [37, 40], [50, 27], [44, 29.6], [39.6, 32]].entries()) { const Y = Math.min(y + (y < 40 ? q : 0), low(48)), v = y > 39 ? -P.vx * .5 : 0; part(d, l => poly(l, [[x - 1, Y - 4], [x + 3, Y - 3], [x + 4, Y + 1], [x + 1.6, Y + 2], [x + v, Y + 6], [x - 2, Y + 2], [x - 4, Y + 1], [x - 3, Y - 2]]), FALL[(i * 3 + (i > 4)) % 4], { tidy: false }); line(d, x, Y - 1, x + v * .5, Y + 3, FALL[(i * 3 + (i > 4)) % 4][0]); } };
+const leaves = (d, P, q) => {
+  const low = v => (P.rot || P.dy ? v : Math.min(v, 53 - P.by)); part(d, l => blob(l, [[33, 24 + q], [44, 23.6 + q], [54, 28 + q], [57, 36], [54, 42], [44, 44], [35, 46], [31, 46], [35, 34]]), FALL[2], { n: 2 });
+  /* rows like tiles on a roof: every leaf big enough to be one, a rib down its middle */
+  const rows = [[2, [[34.6, 44.6], [42, 43.4], [49.4, 42], [56.4, 39]]], [0, [[38, 37.6], [45.4, 36.4], [52.8, 34.2]]], [1, [[40, 29.4], [47.4, 28.2]]]];
+  for (const [k, row] of rows) for (const [i, [x, y]] of row.entries()) {
+    const Y = Math.min(y + (y < 40 ? q : 0), low(46)), v = y > 39 ? -P.vx * .5 : 0, C = k === 0 && i === 1 ? FALL[1] : k === 2 && i === 2 ? FALL[0] : k === 1 && i === 1 ? FALL[3] : FALL[k];
+    part(d, l => blob(l, [[x - 2, Y - 5.4], [x + 2, Y - 5.4], [x + 4.4, Y - 2], [x + 3.4, Y + 2.4], [x + .4 + v, Y + 6.6], [x - 3.2, Y + 2.4], [x - 4.4, Y - 2]]), C, { tidy: false }); line(d, x, Y - 3, x + v * .5, Y + 3.4, C[0]); put(d, x - 1.6, Y - 1, C[0]); put(d, x + 1.6, Y, C[0]);
+  }
+};
 /* the crown gives way when he lies on it, and under a wig */
 let FLAT = 1; const crown = l => l.map(([x, y]) => [x, y > 18 ? y : 18 - (18 - y) * FLAT]);
 const HAY = ['#c08f3a', '#f0c869', '#ffe9a8'];
@@ -347,7 +357,7 @@ const HAT = {
     part(d, l => blob(l, p([[-8.4, 1], [-8.2, up(-5)], [-5.6, up(-8.8)], [.6, up(-10.2)], [6.2, up(-8.6)], [8.8, up(-4.6)], [9, 1]])), ['#5a3fa8', '#8b62e0', '#b496f5'], { n: 2 });
     if (FLAT > .8) for (let u = -6; u < 7; u++) { const [x, y] = p([[u, -5.6 - (((u % 2) + 2) % 2)]])[0]; put(d, x, y, GOLD[1]); }
     part(d, l => blob(l, p([[-9, -2.2], [-4, -3], [4, -3], [9.4, -2.2], [9.6, 1.6], [4, 2], [-4, 2], [-9, 2]])), ['#8b62e0', '#b496f5', '#d6c6ff'], { tidy: false }); for (let u = -6.5; u < 9; u += 3) { const [x, y] = p([[u, -1]])[0]; rect(d, x, y, 1, 2, '#8b62e0'); } },
-  straw: (d, X) => { part(d, l => ell(l, X(26), 14 + (1 - FLAT) * 4, 7, 5.6 * FLAT), HAY, { n: 2 }); part(d, l => poly(l, [[X(19.4), 15.6], [X(32.6), 15.6], [X(32.6), 18], [X(19.4), 18]]), [REDS[1]], { ink: null, tidy: false }); part(d, l => blob(l, [[12, 19], [19, 17.4], [27, 17], [34, 17.4], [41, 18.6], [38, 21], [27, 21.4], [15, 21.6]].map(([x, y]) => [X(x), y])), HAY); },
+  straw: (d, X) => { part(d, l => ell(l, X(26), 14 + (1 - FLAT) * 4, 7, 5.6 * FLAT), HAY, { n: 2 }); part(d, l => poly(l, [[X(19.4), 14.4], [X(32.6), 14.4], [X(32.6), 18], [X(19.4), 18]]), [REDS[1]], { ink: null, tidy: false }); part(d, l => blob(l, [[12, 19], [19, 17.4], [27, 17], [34, 17.4], [41, 18.6], [38, 21], [27, 21.4], [15, 21.6]].map(([x, y]) => [X(x), y])), HAY); },
   /* a towel from the hot spring, folded twice, with a wide blue band; one corner hangs down in front of his ear */
   towel: (d, X) => { const q = l => l.map(([x, y]) => [X(x), y]), T = ['#b9c0d6', '#f4f6fc', '#ffffff'], K = ['#3f6fc9', '#6fa0ea', '#b5d0ff'];
     for (const y of [0, -4.6]) { part(d, l => blob(l, q([[15.8, 19.6 + y], [17.4, 17.4 + y], [35, 14.8 + y], [37.2, 16.6 + y], [36.6, 20.2 + y], [34.8, 21 + y], [18, 23.4 + y], [16, 22.4 + y]])), T, { n: 1 }); for (const [a, w] of [[21, 3], [26.4, 1.4]]) { const m = 17 + y - (a - 20) * .15; poly(d, q([[a, m + .4], [a + w, m], [a + w + .3, m + 5], [a + .3, m + 5.4]]), K[1]); line(d, X(a), m + .4, X(a + w), m, K[2]); } }
@@ -371,6 +381,8 @@ const HAT = {
     part(d, l => poly(l, p([[16.4, t(13.4)], [35.6, t(11.6)], [34, 19.6], [18.6, 21.8]])), HAY, { n: 2 }); for (const [y, o] of [[15, 0], [17, 1.5], [19, 0]]) for (let x = 19 + o; x < 34; x += 3.4) line(d, X(x), t(y) - (x - 26) * .1, X(x + 1.4), t(y) - (x - 26) * .1, HAY[0]); line(d, X(16.6), t(13.4), X(35), t(11.8), HAY[2]); },
   yuzu: (d, X) => { part(d, l => ell(l, X(25), 15.6, 5.2, 4.8), ['#d9821e', '#ffb02e', '#ffd98a'], { n: 2 }); part(d, l => blob(l, [[X(25), 11], [X(29), 7.6], [X(31), 10], [X(27), 11.6]]), GREEN, { tidy: false }); },
 };
+/* his forehead slopes: how far down each hat is pulled, and how many degrees it leans with it */
+const SEAT = { straw: [3.4, 9], tophat: [3.6, 4], cowboy: [2.6, 7], crown: [2.4, 5], santa: [1.6, 0], towel: [1.6, 0], party: [1.6, 2], basket: [1.6, 0] };
 function head(d, P, o, [B, N, MZ], [F] = [B]) {
   const fc = P.face, front = Math.abs(fc) < .45, s = fc < 0 ? -1 : 1, X = x => (s > 0 ? x : 56 - x), b = clamp(P.open), e = P.eye || 'calm', DK = MZ[0], skin = mix(F[0], F[1], .45), T = l => l.map(([x, y]) => [X(x), y]), R = (x, y, w, h, c) => rect(d, s > 0 ? x : X(x) - w + 1, y, w, h, c), ear = Math.round(P.ear);
   const lx = clamp(Math.round(P.lx), -1, 1) * s, ly = clamp(Math.round(P.ly), -1, 1), hat = P.nohat ? null : HAT[hatOf(o)], iron = wears(o).includes('iron');
@@ -390,10 +402,10 @@ function head(d, P, o, [B, N, MZ], [F] = [B]) {
     part(d, l => blob(l, T([[10, 29], [14, 26], [18, 28], [19, 34], [16, 40 - (b > .1 ? 2 : 0)], [11, 40 - (b > .1 ? 2 : 0)], [9, 35]])), MZ, { ink: null }); if (suitOf(o)?.snout) suitOf(o).snout(d, X); else { R(11, 30, 2, 2, INK); R(16, 30, 2, 2, INK); }
     if (b > .1) { part(d, l => poly(l, T([[11, 39], [24.6, 39], [21, 40 + b * 2.4], [13.4, 40 + b * 4]])), ['#5c1f2e'], { tidy: false }); if (b > .4) { line(d, X(14.6), 39.4 + b * 3.4, X(20), 39 + b * 2.6, '#f08a92', 1); R(11, 39, 2, 2, WHITE); } o.held?.(d); }
     else { o.held?.(d); const c = Math.round(P.chew); R(10 + c, 38 + (c > 0 ? 1 : 0), 12, 1, INK); if (P.cheek) { ell(d, X(24.5), 40, 2.8, 2.2, B[0]); ell(d, X(24), 39.4, 2.6, 2, B[1]); } }
-    if (iron) mask(d, T, R, e, b, P); else { eye(d, 24, 30, e, lx, ly, s, skin, 6, X); R(25, 36, 4, 1, '#e8907a'); } if (P.shades) shades(d, P.shades, X(s > 0 ? 18 : 36), X(s > 0 ? 36 : 18), 29);
+    if (iron) { mask(d, T, R, e, b, P); o.held?.(d); } else { eye(d, 24, 30, e, lx, ly, s, skin, 6, X); R(25, 36, 4, 1, '#e8907a'); } if (P.shades) shades(d, P.shades, X(s > 0 ? 18 : 36), X(s > 0 ? 36 : 18), 29);
   }
   const suit = suitOf(o); if (wears(o).includes('frog')) hood(d, X, front, e, ear); if (suit?.hood) hood(d, X, front, e, ear, suit.c[0]); if (e === 'wide' && (suit?.hood || wears(o).includes('frog'))) { if (front) for (const x of [17, 31]) eye(d, x, 28, e, lx * s, ly, 1, skin, 4); else eye(d, 24, 30, e, lx, ly, s, skin, 6, X); } /* wide eyes lie over the edge of a hood */
-  FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); hat?.(d, front ? x => x + 1.5 : X, front); if (!P.nohat) { suit?.top?.(d, X, front, P); suit?.tag?.(d, X); } P.wig?.(d, X, front); o.onHead?.(d, X);
+  FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); { const [low, tilt] = SEAT[hatOf(o)] || [0, 0]; if (hat) inFrame(0, low * (front ? .8 : 1), front ? 0 : -s * tilt * DEG, X(26), 20, () => hat(d, front ? x => x + 1.5 : X, front)); } if (!P.nohat) { suit?.top?.(d, X, front, P); suit?.tag?.(d, X); } P.wig?.(d, X, front); o.onHead?.(d, X);
 }
 /* the helmet from the side: one gold plate from the brow to the chin, a slit of light for an eye, a bolt where it hinges */
 /* a hood round his face, with the frog's own eyes on top */
@@ -413,6 +425,7 @@ const shades = (d, k, x0, x1, y) => inFrame(0, -10 * (1 - k), 0, 0, 0, () => { c
 let LEVEL = null;     // eyes made of single pixels stay straight when he tilts, or lies upside down
 function eye(d, x, y, e, lx, ly, s, skin, w, X = a => a) {
   if (M !== LEVEL && (M[1] || M[0] < 0) && (M[0] > .8 || e === 'x')) { const [u, v] = at(X(x + 2), y); return still(() => { LEVEL = M; const U = Math.round(u), V = Math.round(v), z = s > 0 ? 1 : -1; eye(d, 0, V, e, lx, ly, s, skin, w, a => U + z * (a - 2)); }); }
+  if (M !== LEVEL && M[1]) return level(X(x + 2), y, (u, v) => { LEVEL = M; const z = s > 0 ? 1 : -1; eye(d, 0, v, e, lx, ly, s, skin, w, a => u + z * (a - 2)); });
   const R = (a, b, n, h, c) => rect(d, s > 0 ? X(a) : X(a) - n + 1, b, n, h, c), m = w > 5 ? 0 : -1;
   if (e === 'calm') { R(x, y - 2, w, 2, skin); R(x - 1, y, w + 1, 1, INK); R(x + lx, y + 1, w - 2, 2, INK); R(x + lx, y + 1, 2, 1, WHITE); }
   else if (e === 'half') { R(x, y - 1, w, 2, skin); R(x - 1, y + 1, w + 1, 1, INK); R(x + lx, y + 2, w - 2, 1, INK); }
@@ -427,10 +440,28 @@ function eye(d, x, y, e, lx, ly, s, skin, w, X = a => a) {
 /* the bird gets it: up, down behind him, out with it, sets it down, and back to its place */
 /* how high a thing is, for his feet to hold it by its top */
 const TOPS = {}, topOf = id => (TOPS[id] ??= (() => { const l = layer(); still(() => ITEMS[id](l, 40, 50)); return clamp(50 + OY - Math.floor(l.findIndex(c => c && c !== '#cfc8ff') / W), 2, 18); })());
-const pull = (a, k, P) => {
-  const o = P.o || {}, [hx, hy] = perch(P, o), [tx, ty] = a.at, K = (...p) => keys(k * 100, ...p), h = a.high || topOf(a.item); P.free = 1; P.flap = .5 + .5 * Math.sin(k * 60); if (k < .02 || k > .98) P.flap = 0;
-  P.bx = K([0, hx], [12, 47], [46, 47], [66, tx], [74, tx], [80, tx], [90, lerp(tx, hx, .5)], [100, hx]); const T = hatted(o) ? -9 : 2, D = Math.max(20, 46 - h); P.by2 = K([0, hy], [12, 12], [24, D], [34, D], [52, T], [60, T], [67, T + 2], [75, ty - h], [80, ty - h], [90, tx < 34 ? T : Math.min(hy, ty - h) - 4], [100, hy]); P.bf = k > .02 && k < .13 || k > .82 && k < .99 ? -1 : 1; P.bz = k > .14 && k < .52 ? 'under' : 0;      // down behind him, up again behind him, and over his head to the front P.beye = 'open';
-  const got = k > .3, down = k >= .78; P.lx = k > .5 ? 0 : 1; P.eye = 'calm'; return { x: down ? tx : P.bx, y: Math.min(ty, down ? ty : P.by2 + h), size: got ? 1 : 0, under: k < .52 };
+/* one flight through all these spots ([when, x, y]) without stopping at each. A spot that is there twice is a rest */
+const oneGo = (t, k) => {
+  if (t <= k[0][0]) return k[0].slice(1); const n = k.length - 1; if (t >= k[n][0]) return k[n].slice(1); let i = 1; while (t > k[i][0]) i++;
+  const same = (a, b) => a && b && a[1] === b[1] && a[2] === b[2], pace = (m, j) => (m <= 0 || m >= n || same(k[m], k[m - 1]) || same(k[m], k[m + 1]) ? 0 : (k[m + 1][j] - k[m - 1][j]) / (k[m + 1][0] - k[m - 1][0]));
+  const a = k[i - 1], b = k[i], w = b[0] - a[0], u = (t - a[0]) / w; return [1, 2].map(j => (2 * u ** 3 - 3 * u * u + 1) * a[j] + (u ** 3 - 2 * u * u + u) * w * pace(i - 1, j) + (3 * u * u - 2 * u ** 3) * b[j] + (u ** 3 - u * u) * w * pace(i, j));
+};
+/* Where the bird puts a thing down. If it is needed there right after, it stays instead of flying home and back again:
+   `stays` says after how many pictures it is at work, and how many pictures before the end it stops */
+const drops = a => [a.at[0], a.at[1] - (a.high || topOf(a.item))], STAY = 26, STAYS = new Map();
+const stays = a => {
+  if (!a.item) return [0, 0]; if (STAYS.has(a)) return STAYS.get(a);
+  const first = a.intro || a, last = a.outro || a, there = (q, g) => { const p = q.pose(clamp(g, 0, q.len - 1), {}); return p.free >= .98 && Math.hypot(p.bx - a.at[0], p.by2 - a.at[1]) < 22; }, find = (q, at) => { for (let n = 0; n < Math.min(STAY, q.len); n++) if (there(q, at(n))) return n + 1; return 0; };
+  const r = [find(first, n => n), a.back === 'gone' ? 0 : find(last, n => last.len - 1 - n)]; STAYS.set(a, r); return r;
+};
+const pull = (a, k, P, stay, next) => {
+  const o = P.o || {}, perched = perch(P, o), home = stay === 1 ? [next.bx, next.by2] : perched, [tx, ty] = a.at, h = a.high || topOf(a.item), there = drops(a), T = hatted(o) ? -9 : 2, D = Math.max(20, 46 - h), up = Math.min(perched[1] - 9, 12);
+  /* down behind him, up again with it, over his head and down in front, all in one go */
+  const way = [[0, ...perched], [.08, lerp(perched[0], 46, .55), up], [.2, 47, D], [.25, 47, D], [.4, 42, T], [.53, lerp(tx, 40, .4), T], [.64, Math.min(tx, 8), lerp(T, there[1], .4)], [.77, ...there], [.8, ...there]];
+  if (stay > 1) way.push([1, ...there]); else { if (tx < 34) way.push([.9, Math.min(tx + 2, 12), lerp(there[1], home[1], .75)]); way.push([1, ...home]); }
+  [P.bx, P.by2] = oneGo(k, way); P.free = 1; P.flap = k < .02 || k > .98 || stay > 1 && k > .8 ? 0 : .5 + .5 * Math.sin(k * 60);
+  P.bf = k > .02 && k < .13 || stay < 2 && k > .84 && k < .99 ? -1 : 1; P.bz = k > .12 && k < .37 ? 'under' : 0; P.beye = 'open';
+  const got = k > .23, down = k >= .78; P.lx = k > .4 ? 0 : 1; P.eye = 'calm'; return { x: down ? tx : P.bx, y: Math.min(ty, down ? ty : P.by2 + h), size: got ? 1 : 0, under: k < .37 };
 };
 /* ---- the animations ----
    pose(f, o)    numbers from REST to change, plus an eye (and beye for the bird)
@@ -860,7 +891,8 @@ function poseAt(id, f, o = {}) {
   const S = a.item ? PULL : 0, I = a.intro?.len || 0, E = a.outro?.len || 0, end = S + I + L * n;
   f = Math.max(0, f); if (f < S) { phase = 'in'; k = f / PULL; } else if (f < S + I) { part = a.intro; g = f - S; } else if (f < end) g = f - S - I; else if (f < end + E) { part = a.outro; g = f - end; } else if (S) { phase = 'out'; k = Math.max(0, 1 - (f - end - E + 1) / PULL); } else g = f - S - I - E;
   if (phase === 'loop') { g = part !== a ? g : a.once ? Math.min(g, L - 1) : ((g % L) + L) % L; Object.assign(P, part.pose(g, o)); if (part === a.outro && E && g < 5) { const q = { ...REST, ...a.pose((o.cut ?? L - 1) % L, o) }; for (const key in REST) P[key] = lerp(q[key], P[key], ease((g + 1) / 6)); } }
-  else { const q = { ...REST, ...(phase === 'in' ? (a.intro || a).pose(0, o) : (a.outro || a).pose((a.outro || a).len - 1, o)) }, m = go(k, .55, 1); for (const key in REST) P[key] = lerp(REST[key], q[key], m); P.sit = q.sit; it = pull(a, k, P, m); }
+  else { const q = { ...REST, ...(phase === 'in' ? (a.intro || a).pose(0, o) : (a.outro || a).pose((a.outro || a).len - 1, o)) }, m = go(k, .55, 1); for (const key in REST) P[key] = lerp(REST[key], q[key], m); P.sit = q.sit; it = pull(a, k, P, stays(a)[phase === 'in' ? 0 : 1], q); }
+  if (phase === 'loop' && S) { const [u, v] = stays(a), e = end + E - 1 - f, near = u > 1 && f - S < u ? [f - S, u] : v > 1 && e < v ? [e, v] : 0; if (near) { const [m, w] = near, q = near[1] === u && f - S < u ? (a.intro || a).pose(u - 1, o) : (a.outro || a).pose((a.outro || a).len - v, o), t = go(m, 0, w - 1), [x, y] = drops(a), far = Math.hypot(q.bx - x, q.by2 - y); P.free = 1; P.bx = lerp(x, q.bx, t); P.by2 = lerp(y, q.by2, t) - Math.min(8, far * .3) * arc(t); P.up = 0; P.flap = far > 2 && t > .02 && t < .98 ? beat(f) : 0; P.bf = q.bf ?? 1; P.ba = lerp(0, q.ba || 0, t); } }
   if (!P.eye) P.eye = phase === 'loop' && !a.once && (g % 48 === 30 || g % 48 === 31) ? 'shut' : 'calm';
   if (P.track && o.lx !== undefined) { P.lx = o.lx; P.ly = o.ly; }
   if (o.gaze) GAZE(P, o.gaze);
