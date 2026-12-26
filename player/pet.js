@@ -1997,6 +1997,11 @@ export class Pet {
   get silent() {
     return this.gone || this.held || !!this.side || this.sink > 0.5;
   }
+  /* The question of a chat goes beside it. What brings its own answers hangs over its head like anything it says: beside it
+     lies what that is about */
+  get beside() {
+    return !!this.asking && !this.bubble?.own;
+  }
   /* above the head; what stays until you answer goes beside it, so it never lies on the question itself */
   bubbleAt(x, s) {
     const b = this.bubble,
@@ -2012,7 +2017,7 @@ export class Pet {
         l >= lo &&
         l + wide <= hi &&
         !this.world.pets.some(p => p !== this && p.x + p.half > l && p.x - p.half < l + wide && Math.abs(p.y - this.y) < body);
-    if (this.asking) {
+    if (this.beside) {
       const gap = this.half + 10,
         l = [x + gap, x - gap - wide].find(free);
       if (l !== undefined) return { x: l, y: hang ? top + body * 0.3 : top - body * 0.5 - high / 2 };
@@ -2041,7 +2046,7 @@ export class Pet {
       [w, h] = [b.offsetWidth, b.offsetHeight],
       v = this.view,
       top = v.y0 + 6;
-    if (!this.asking && !this.ground.hang && !this.sink) {
+    if (!this.beside && !this.ground.hang && !this.sink) {
       b.up = Math.max(b.up || 0, this.peak); // it hops while it talks, and the bubble stays over the highest of it
       p.y = Math.max(top, p.y - b.up);
     }
@@ -2065,7 +2070,7 @@ export class Pet {
     this.said = { x: p.x, y: p.y, w, h };
     b.style.transform = `translate(${Math.round(p.x)}px,${Math.round(p.y)}px)`;
     /* who says it */
-    const over = !this.asking && !this.ground.hang && p.y + h < this.y - this.high && this.x > p.x && this.x < p.x + w;
+    const over = !this.beside && !this.ground.hang && p.y + h < this.y - this.high && this.x > p.x && this.x < p.x + w;
     b.classList.toggle('pxm-tail', over);
     if (over) {
       b.style.setProperty('--at', `${Math.round(clamp(this.x - p.x, 14, w - 14))}px`);

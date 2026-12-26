@@ -40,6 +40,7 @@ export function createFocus({ store, time, say, desktop }) {
 
   const run = () => time()?.run,
     due = () => (time()?.reminders || []).filter(r => r.due),
+    focused = () => run()?.part === 'focus' && run().left === undefined,
     nameOf = r => `${r?.part} ${r?.round}`,
     minutes = ms => Math.max(1, Math.round(ms / 60000)),
     left = () => {
@@ -130,7 +131,9 @@ export function createFocus({ store, time, say, desktop }) {
     within = (p, [a, b], s = p.ground, but = null) => {
       const w = world(),
         l = [
-          ...w.pets.filter(q => q !== p && q.key === s.key && !q.gone).map(q => [q.bound - q.half * 0.9, q.bound + q.half * 0.9]),
+          ...w.pets
+            .filter(q => q !== p && q.key === s.key && !q.gone)
+            .map(q => [q.bound - q.half * 1.15, q.bound + q.half * 1.15]),
           ...[...w.things.kept, ...w.things.set]
             .filter(q => q !== but && !q.by && q.surface === s.key)
             .map(q =>
@@ -152,8 +155,10 @@ export function createFocus({ store, time, say, desktop }) {
       for (let x = a; x <= b; x += 8) {
         const at = x + k * p.lays,
           [u, v] = needs(at, k),
+          edge = left ? a : b,
+          walk = Math.abs(p.x - edge) + Math.abs(x - edge),
           over = Math.max(0, s.x0 - u) + Math.max(0, v - s.x1),
-          cost = (within(p, [u, v], s) + over * 2) * 60 + Math.abs(x - p.x) + (left === p.x - a < b - p.x ? 0 : 60);
+          cost = (within(p, [u, v], s) + over * 2) * 60 + Math.abs(x - p.x) + walk / 3;
         if (!best || cost < best.cost) best = { left, x, cost };
       }
     }
@@ -250,7 +255,8 @@ export function createFocus({ store, time, say, desktop }) {
       const { keeper } = it.thing;
       if (!seen() || keeper === sand || l.some(r => r.id === keeper.of) || busy(keeper)) continue;
       keeper.over ??= t;
-      const p = somebody(w.pets.filter(q => awake(q) && q.key === it.surface));
+      const far = q => Math.abs(q.x - it.x) + (q === worker && focused() ? 1e4 : 0),
+        p = w.pets.filter(q => awake(q) && q.key === it.surface).sort((a, b) => far(a) - far(b))[0];
       if (p) clear(p, it);
       else if (t - keeper.over > 8000) w.things.lift(it, true);
     }
@@ -283,7 +289,7 @@ export function createFocus({ store, time, say, desktop }) {
           },
           () =>
             place(p, (x, k) => {
-              const l = [x + k * wide(), x - k * (p.lays + p.half)];
+              const l = [x + k * wide(), x - k * (p.lays + p.half * 1.5)];
               return [Math.min(...l), Math.max(...l)];
             }),
         );
@@ -490,8 +496,7 @@ export function createFocus({ store, time, say, desktop }) {
     },
     /* nobody plays or dances meanwhile */
     get on() {
-      const r = run();
-      return r?.part === 'focus' && r.left === undefined;
+      return focused();
     },
     stop: () => clearInterval(ticks),
   };

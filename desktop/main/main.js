@@ -24,7 +24,7 @@ import { newest } from './newest.js';
 import { around, name, survey } from './places.js';
 import { shaker } from './shaker.js';
 import { thief } from './thief.js';
-import * as timer from './timer.js';
+import * as clocks from './timer.js';
 import * as win from './win.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url)),
@@ -64,7 +64,7 @@ function start() {
     shown = null,
     music = false,
     listener = null,
-    time = timer.clean(store.read('time'), Date.now()), // the focus timer and the reminders
+    time = clocks.clean(store.read('time'), Date.now()), // the focus timer and the reminders
     tray = null;
   /* what the page is told while it is still being read waits for it: that you opened the panel, or want them back */
   const waiting = new Map();
@@ -290,7 +290,7 @@ function start() {
   }
 
   /* ---- the focus timer and the reminders ---- */
-  const minutes = () => Math.ceil(timer.leftOf(time.run, Date.now()) / 60000);
+  const minutes = () => Math.ceil(clocks.leftOf(time.run, Date.now()) / 60000);
   let tip = '';
   const tell = () => {
     const { run } = time,
@@ -315,7 +315,7 @@ function start() {
     n.show();
   };
   setInterval(() => {
-    const [next, news] = timer.step(time, Date.now());
+    const [next, news] = clocks.step(time, Date.now());
     timed(next);
     for (const x of news) {
       if (x.kind === 'due' && !out) announce(next.reminders.find(q => q.id === x.id));
@@ -330,7 +330,7 @@ function start() {
       if (r && out) announce(r);
       return;
     }
-    timed(timer.ask(time, what, value, Date.now()));
+    timed(clocks.ask(time, what, value, Date.now()));
     tell();
   };
 
