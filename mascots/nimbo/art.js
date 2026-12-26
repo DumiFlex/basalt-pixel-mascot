@@ -908,6 +908,18 @@ for (const a of Object.values(A)) if (a.speed) a.speed = Math.round(a.speed * SI
 
 /* ---- one frame ---- */
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2;
+/* his screen becomes an equalizer: seven columns of lamps. Low notes on the left, high ones on the right */
+const LAMPS = ['#4fd18b', '#4fd18b', '#8fe05a', '#ffd84d', '#ff9a3d', '#ff5d73'];
+const loudness = (f, i) => { const low = kick(f, 16), mid = kick(f + 8, 16), all = kick(f), hat = kick(f + 4), tune = .5 + .5 * Math.sin(TAU * (f / 32 + i * .19)); return clamp([.2 + .8 * low, .25 + .7 * Math.max(low, all * .6), .2 + .45 * all + .35 * tune, .15 + .8 * tune, .2 + .75 * mid, .15 + .6 * mid + .25 * tune, .12 + .6 * hat + .2 * mid][i]); };
+const equalizer = (on, f) => (l, q) => { const [u, v] = q(0, 0); whole(u, v, () => { const x = Math.round(u) - 10, y = Math.round(v) + 5; for (let i = 0; i < 7; i++) { const n = Math.max(1, Math.round(loudness(f, i) * 6 * on)); for (let j = 0; j < 6; j++) rect(l, x + i * 3, y - j * 2, 2, 1, j < n ? LAMPS[j] : '#262f5c'); } }); };
+const booms = f => ({ fat: .055 * kick(f, 16) + .02 * kick(f), by: 1.2 * kick(f), a1x: -2 * kick(f, 16), a2x: 2 * kick(f, 16), a1y: 1, a2y: 1 });
+add('listen', 'Music', 'Turns into an equalizer', { len: 64, keep: 1, pose: f => ({ ...booms(f), face: 0, eye: 'shut', show: equalizer(1, f) }), fx: (d, f) => notes(d, f % 48, 2, 14, 2),
+  intro: { len: 18, pose: f => ({ face: lerp(.3, 0, go(f, 0, 6)), eye: f < 3 ? 'half' : 'shut', show: f > 7 ? equalizer(go(f, 9, 17), 0) : f > 4 ? (l, q) => { const [u, v] = q(0, 0), w = f < 6 ? 6 : 11; whole(u, v, () => rect(l, Math.round(u) - w, Math.round(v), w * 2, 1, '#9ff3ff')); } : undefined }) } });
+add('listen-near', 'Music', 'Feels it in every bit of fluff', { len: 64, keep: 1, pose: f => { const k = kick(f); return { fat: .1 * k, dx: k > .3 ? (f % 2 ? .8 : -.8) : 0, lean: 3 * wave(f * .75, 1), a1x: -5 * k, a1y: -7 * k, a2x: 5 * k, a2y: -7 * k, face: .5, eye: f % 64 > 47 ? 'happy' : 'wide', lx: -1, mouth: f % 64 > 47 ? .5 : .2 }; } });
+add('listen-calm', 'Music', 'Sways a little', { len: 64, pose: f => { const s = Math.sin(TAU * f / 32); return { lean: 3 * s, by: .8 * kick(f), a1x: s, a2x: s, f2y: -1.6 * (f % 16 > 7 && f % 16 < 11 ? 1 : 0), eye: f > 40 ? 'happy' : 'shut' }; } });
+
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;
 const ASIDE = 9;                                        // frames it takes to get out of the way

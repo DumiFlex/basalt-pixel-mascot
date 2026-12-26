@@ -931,6 +931,22 @@ for (const a of Object.values(A)) if (a.speed) a.speed = Math.round(a.speed * SI
 
 /* ---- one frame ---- */
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
+/* ---- music: a beat is 8 frames, 120 a minute ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2;
+/* he has loudspeakers built in: a shutter in his front rolls up, k 0 to 1 */
+const speakers = (d, f, P, k) => { if (k <= 0) return; planted(1, ...B(P, 36, 43.2), (x, y) => {
+  const w = 28, h = 10, X = x - 14, Y = y - 6, open = Math.round(h * k), t = layer();
+  part(t, l => rect(l, X, Y, w, h), ['#2b2836', '#3b3849', '#3b3849'], { tidy: false });
+  for (const s of [0, 1]) { const cx = X + (s ? 22.5 : 4.5), cy = Y + 4.5, z = kick(f, 16) > .35 ? 1 : 0; ell(t, cx, cy, 4.4, 4.4, '#8a8c9c'); ell(t, cx, cy, 3.5, 3.5, '#17131f'); ell(t, cx, cy, 2 + z, 2 + z, '#5a5b67'); ell(t, cx, cy, 1 + z * .6, 1 + z * .6, '#c3c6d4'); }
+  rect(t, X + 10, Y + 1, 8, 4, '#17131f'); for (const s of [0, 1]) { const u = X + 11 + s * 4; rect(t, u, Y + 2, 2, 2, '#ffd84d'); rect(t, u + (Math.floor(f / 3) + s) % 2, Y + 2 + (Math.floor(f / 6) % 2), 1, 1, '#c98a1b'); }
+  for (let i = 0; i < 4; i++) { const n = clamp(Math.round(3 * [kick(f, 16), kick(f + 8, 16), kick(f), kick(f + 4)][i]), 1, 3); for (let j = 0; j < 3; j++) rect(t, X + 10 + i * 2, Y + 8 - j, 1, 1, j < n ? (j > 1 ? '#ff5d73' : '#5de08a') : '#17131f'); }
+  const low = Y + h - open + OY; t.forEach((c, i) => { const r = i / W | 0; if (c && r >= low - (k >= 1 ? 1 : 0)) d[i] = c; else if (c && r === low - 1) d[i] = INK; });
+}); };
+add('listen', 'Music', 'Has loudspeakers built in', { len: 64, keep: 1, pose: f => { const k = kick(f, 16), s = f % 16 > 6 && f % 16 < 11 ? 1 : 0; return { sq: .07 * k, fat: .02 * k, a1y: -3 - 3 * s, a2y: -3 - 3 * s, face: 0, eye: f > 40 ? 'happy' : 'half' }; }, onHead: (l, X, f, P) => speakers(l, f, P, 1), fx: (d, f, P) => { for (const s of [0, 1]) { const g = f % 16 - 7, [x, y] = palm(P, s); snaps(d, g, x, y - 2); } notes(d, f % 48, 2, 22, 2); },
+  intro: { len: 28, pose: f => { const p = bump(f, 0, 6, 16, 24); return { face: 0, sq: .05 * bump(f, 3, 6, 7, 10), ly: f < 18 ? 1 : 0, eye: f > 3 && f < 9 ? 'mad' : f > 20 ? 'half' : 'open', a1y: -3 * go(f, 18, 27), a2y: -3 * go(f, 18, 27), ...(p > .02 ? { a1y: -4 * p - 3 * go(f, 18, 27) } : {}) }; }, onHead: (l, X, f, P) => speakers(l, 12, P, go(f, 6, 18)) } });
+add('listen-near', 'Music', 'Gets shaken along the floor', { len: 64, keep: 1, pose: f => { const k = kick(f), n = Math.floor(f / 8), x = [0, 1, 2, 3, 4, 3, 2, 1][n]; return { dy: -2.6 * arc(clamp((f % 8) / 5)), dx: lerp(x, [1, 2, 3, 4, 3, 2, 1, 0][n], clamp((f % 8) / 5)) * 1.25, lean: 3 * k * (n % 2 ? 1 : -1), a1y: -7 * k, a2y: -7 * k, face: .3, lx: -1, eye: f > 44 ? 'mad' : 'wide' }; }, fx: (d, f) => dust(d, f % 8 - 4, CX, 19) });
+add('listen-calm', 'Music', 'Clicks along', { len: 64, pose: f => { const g = f % 16, s = bump(g, 5, 8, 9, 12); return { by: .9 * kick(f), a1y: -5 - 2 * s, a1x: -1, a2y: 0, w1: -2.6, eye: f > 40 ? 'happy' : 'half' }; }, fx: (d, f, P) => { const [x, y] = palm(P, 0); snaps(d, f % 16 - 8, x, y - 2); } });
+
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;
 const ASIDE = 9;                                        // frames it takes to get out of the way

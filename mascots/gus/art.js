@@ -887,6 +887,20 @@ const seal = d => {
 
 /* ---- one frame ---- */
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
+/* ---- music: a beat is 8 frames, 120 a minute ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2;
+/* a boombox. Whose it is, nobody asks */
+const boombox = (d, x, y, f) => { const z = f >= 0 && kick(f, 16) > .35 ? 1 : 0, b = f >= 0 && kick(f, 16) > .6 ? 1 : 0, X = x - 11, Y = y - 13 - b; part(d, l => { rect(l, X + 4, Y - 4, 15, 2); rect(l, X + 4, Y - 4, 2, 5); rect(l, X + 17, Y - 4, 2, 5); }, ['#5a5b67', '#8a8c9c', '#c3c6d4'], { tidy: false }); part(d, l => rect(l, X, Y, 23, 14), ['#a81b2c', '#d62f3f', '#f0616a'], { tidy: false });
+  for (const u of [X + 4.5, X + 17.5]) { ell(d, u, Y + 8, 3.6, 3.6, '#17131f'); ell(d, u, Y + 8, 2 + z * .7, 2 + z * .7, '#8a8c9c'); ell(d, u, Y + 8, .8, .8, '#ffffff'); } rect(d, X + 9, Y + 6, 5, 4, '#ffe9a0'); for (const i of [0, 3]) put(d, X + 10 + i * .7, Y + 7 + (f >= 0 ? Math.floor(f / 4 + i) % 2 : 0), INK); for (let i = 0; i < 6; i++) { const n = f < 0 ? 0 : i / 6 < .3 + .7 * kick(f) ? 1 : 0; rect(d, X + 3 + i * 3, Y + 2, 2, 1, n ? (i > 3 ? '#ffd84d' : '#8fe05a') : '#6b1220'); } };
+ITEMS.boombox = (d, x, y) => boombox(d, x, y, -1);
+const gusts = (d, f, x, y) => { for (const o of [0, 5]) { const k = f % 16 - o; if (k < 1 || k > 8) continue; const r = 3 + k * 1.3; for (let a = -4; a <= 4; a++) raw(d, x + r * Math.cos(a * .17), y + r * Math.sin(a * .17), k > 5 ? '#8f8bab' : '#fbf5ea'); } };
+/* he hauls it up over the edge by its handle, with three tugs: how far it is up, and whether he pulls */
+const haulAt = f => [.3 * go(f, 11, 17) + .3 * go(f, 20, 26) + .4 * go(f, 28, 33), f > 10 && f < 34];
+add('listen', 'Music', 'Stands right in front of his box', { len: 64, keep: 1, pose: f => { const k = kick(f, 16), n = kick(f + 8, 16); return { hx: 4.4 * k + 1.4 * n, hy: 5 + 4 * n - 3 * k, ha: 12 * k - 8 * n, lean: 6 * k, wing: .5 * k + .1 * n, far: .3 * k, tail: k > .4 ? 1 : 0, l1y: f % 16 > 6 && f % 16 < 10 ? -2 : 0, eye: 'shut', beak: f > 48 ? .5 * k : 0 }; }, bg: (d, f) => boombox(d, -1, 55, f), fx: (d, f) => { gusts(d, f, 8, 47); floats(d, f, -10); },
+  intro: { len: 44, pose: f => { const [a, b] = haulAt(f), r = go(f, 0, 10) * (1 - go(f, 34, 43)), t = bump(f, 12, 16, 17, 20) + bump(f, 21, 25, 26, 29); return { hx: lerp(0, -7, r), hy: lerp(5 * go(f, 34, 43), 25 - 12 * a, r), ha: -30 * r * (1 - .5 * a), lean: (-11 + 7 * a) * r, wing: .35 * t, tail: t > .4 ? Math.sin(f * 2) : 0, beak: f < 11 ? .7 * go(f, 3, 8) : .12 * r, l1x: 0, eye: f > 36 ? 'shut' : b ? 'mad' : 'calm' }; }, bg: (d, f) => { const [a] = haulAt(f); if (f > 8) sunk(d, a, 19, l => boombox(l, -1, 55, -1)); } } });
+add('listen-near', 'Music', 'Stands right in front of it', { len: 64, keep: 1, pose: f => A.listen.pose(f) });
+add('listen-calm', 'Music', 'Nods, and taps his foot', { len: 64, pose: f => { const p = f % 8 < 4 ? 1 : 0; return { hx: 1.6 - 3.2 * go(f % 8, 0, 4) + 0 * p, hy: Math.round(1.6 * kick(f)), l1y: f % 16 > 7 && f % 16 < 11 ? -2 : 0, eye: f > 36 ? 'shut' : 'half' }; } });
+
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;
 /* he has a neck for it: beak and all go where the pointer is, right round to his back. o: where, k: how much (player/gaze.js) */
