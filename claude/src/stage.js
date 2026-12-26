@@ -179,6 +179,7 @@ function start(surface) {
       return true;
     },
     quakes: () => null,
+    glides: false, // every place is a message to the app
     places: [
       { id: 'box', elements: () => under.filter(e => e.kind === 'box') },
       { id: 'floor' },

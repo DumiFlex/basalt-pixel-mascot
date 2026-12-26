@@ -66,6 +66,7 @@ export class World {
     avoid = () => [],
     mail = null,
     naps = null,
+    glides = true,
   }) {
     Object.assign(this, {
       layer,
@@ -86,6 +87,7 @@ export class World {
       heard,
       avoid,
       naps, // while the page calls wake() for whatever moves on it: () => how many ms before a frame it has to be asked for one, else false
+      glides, // false: the host lets them glide from one place to the next by itself
       stirred: now(),
       pets: [],
       parting: new Set(), // switched off, and on their way out
@@ -225,6 +227,11 @@ export class World {
     this.raf = 0;
     this.sounds.close();
     this.layer.classList.add('pxm-hidden');
+  }
+  /* How fast the fastest of them is on the screen, in pixels a second. A stroll doesn't count, however quick somebody's is */
+  get pace() {
+    const l = [...this.pets, ...this.parting].filter(p => p.air || p.player.id !== p.pack.moves.walk.id);
+    return Math.max(0, ...l.map(p => p.pace || 0)) * density();
   }
   /* asked every time, so a switch on the page works right away */
   get still() {

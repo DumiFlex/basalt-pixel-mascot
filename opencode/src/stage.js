@@ -49,6 +49,7 @@ export function createStage({ packs, key, kept = {}, letters, density = 2, place
       starter: true,
       places,
       quakes: () => null,
+      glides: false, // that is where they glide, see glide.js
       ...more,
     }));
     cupboard.onWrite = (k, v) => {
