@@ -1,0 +1,69 @@
+/* Between two pictures nobody needs a step, unless something moves. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { nap } from '../player/nap.js';
+
+const pet = (fps, t0, o = {}) => ({
+  moves: [],
+  gaze: { k: 0, qk: 0, mid: { k: 0 }, back: 0 },
+  player: { pack: { fps: () => fps }, id: 'idle', rate: 1, t0, f: 5 },
+  ...o,
+});
+const world = (pets, o = {}) => ({
+  stirred: 0,
+  parting: new Set(),
+  littles: new Set(),
+  tag: {},
+  together: { dangers: new Set(), ice: { list: new Set() } },
+  things: { all: [] },
+  pets,
+  ...o,
+});
+const NOW = 10000,
+  still = (o = {}) => pet(16, NOW - 5.2 * 62.5, o);
+
+test('it lasts until the next picture is due', () => {
+  const p = still(),
+    ms = nap(world([p]), NOW);
+  assert.ok(ms > 20 && ms <= 100, ms);
+  const { t0, f } = p.player;
+  assert.ok(Math.abs(NOW + ms - (t0 + (f + 1) * 62.5)) < 1);
+});
+test('those with the same pace change together, and that costs one picture a blink at most', () => {
+  const pets = [3, 17, 41, 60].map(x => pet(16, NOW - 330 - x)),
+    was = pets.map(p => p.player.t0);
+  nap(world(pets), NOW);
+  const due = pets.map(p => (p.player.t0 + 6 * 62.5) % 62.5);
+  for (const d of due) assert.ok(Math.min(d, 62.5 - d) < 1.1, `${due}`);
+  pets.forEach((p, i) => assert.ok(p.player.t0 >= was[i] && p.player.t0 - was[i] < 62.5));
+  const again = pets.map(p => p.player.t0);
+  nap(world(pets), NOW);
+  assert.deepEqual(
+    pets.map(p => p.player.t0),
+    again,
+    'and only once',
+  );
+});
+test('nobody naps while anything moves', () => {
+  const none = (w, what) => assert.equal(nap(w, NOW), 0, what);
+  for (const o of [
+    { moves: [{}] },
+    { held: true },
+    { air: true },
+    { side: 1 },
+    { scene: {} },
+    { shake: {} },
+    { leaving: true },
+    { busy: 'group' },
+    { gaze: { k: 0.3, qk: 0, mid: { k: 0 }, back: 0 } },
+  ])
+    none(world([still(), still(o)]), Object.keys(o)[0]);
+  none(world([still()], { stirred: NOW - 100 }), 'just moved');
+  none(world([still()], { toy: {} }), 'a ball');
+  none(world([still()], { water: {} }), 'water');
+  none(world([still()], { littles: new Set([1]) }), 'little ones');
+  none(world([still()], { parting: new Set([1]) }), 'somebody leaves');
+  none(world([still()], { tag: { on: {} } }), 'the pointer is on something');
+  none(world([still()], { things: { all: [{ alt: 4 }] } }), 'something falls');
+  assert.ok(nap(world([still()], { things: { all: [{ alt: 0, vx: 0 }] } }), NOW) > 0, 'something lies there');
+});

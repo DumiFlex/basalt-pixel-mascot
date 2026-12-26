@@ -78,6 +78,7 @@ export class Little {
   over(ms, fn) {
     return new Promise(ok => {
       this.moves.push({ t0: now(), ms: this.world.still ? 1 : ms, fn, ok });
+      this.world.wake?.();
     });
   }
   /* by the side, and by the ground only when that doesn't work */

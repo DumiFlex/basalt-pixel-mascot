@@ -1,6 +1,8 @@
 /* Everything on one transparent layer over a page: the mascots, their helpers, the things they bring and the ball.
    It knows nothing about the page it is on, and nothing about any one mascot. */
 import { sharpen } from './animator.js';
+import { nap } from './nap.js';
+import { NEAR } from './gaze.js';
 import { density, el, now, unitOf } from './util.js';
 import { LUCKY, MAX_SNACKS, TOOLS, XP, bought, carriedAlong, levelCoins, levelOf, one, quietMode } from './rules.js';
 import { coinIcon } from './coin.js';
@@ -63,6 +65,7 @@ export class World {
     heard,
     avoid = () => [],
     mail = null,
+    naps = null,
   }) {
     Object.assign(this, {
       layer,
@@ -82,6 +85,8 @@ export class World {
       screens,
       heard,
       avoid,
+      naps, // while the page calls wake() for whatever moves on it: () => how many ms before a frame it has to be asked for one, else false
+      stirred: now(),
       pets: [],
       parting: new Set(), // switched off, and on their way out
       littles: new Set(),
@@ -130,6 +135,9 @@ export class World {
         this.pointer = { x: e.clientX, y: e.clientY, down: e.buttons > 0, touch: e.pointerType === 'touch' };
         this.yield();
         this.tag.point(e.target);
+        const { x, y } = this.look;
+        if (this.tag.on || this.pets.some(p => Math.hypot(p.x - x, p.y - y) < NEAR * Math.max(1, this.unit) + p.high))
+          this.wake();
       },
       { passive: true },
     );
@@ -185,10 +193,25 @@ export class World {
     );
     const tick = t2 => {
       this.raf = requestAnimationFrame(tick);
-      this.step(t2);
-      if (this.empty && !this.parting.size) this.rest();
+      /* the first frame after a nap may say it began before the picture was due, and then nobody would change it */
+      this.step(this.dozed ? Math.max(t2, now()) : t2);
+      this.dozed = false;
+      if (this.empty && !this.parting.size) return this.rest();
+      const early = this.naps?.() ?? false,
+        ms = early === false ? 0 : nap(this, this.last);
+      if (!ms) return;
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      this.dozed = true;
+      /* a browser is only exact about short waits, so the last bit is one of its own */
+      const due = this.last + ms - early;
+      this.dozes = setTimeout(() => (this.dozes = setTimeout(this.wake, due - now())), due - now() - 25);
     };
-    this.wake = () => (this.raf ||= requestAnimationFrame(tick));
+    /* something moves, or is about to */
+    this.wake = () => {
+      clearTimeout(this.dozes);
+      if (!this.gone) this.raf ||= requestAnimationFrame(tick);
+    };
     this.apply(settings);
     this.wake();
   }
@@ -197,6 +220,7 @@ export class World {
     return this.settings.on === false;
   }
   rest() {
+    clearTimeout(this.dozes);
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.sounds.close();
@@ -850,6 +874,7 @@ export class World {
     this.sounds.close();
     for (const t of [...this.things.meals]) this.things.lift(t);
     this.gone = true;
+    clearTimeout(this.dozes);
     cancelAnimationFrame(this.raf);
     for (const f of this.offs) f();
     for (const p of [...this.pets, ...this.parting]) p.remove();

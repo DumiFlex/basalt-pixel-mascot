@@ -718,8 +718,17 @@ test('stereo or the same in both ears, also for what is playing already', () => 
   s.ears();
   assert.equal(into.channelCount, 1);
   assert.equal(into.channelCountMode, 'explicit');
-  assert.equal(cleanSettings({ ears: 'left' }, { ids: ['gus'], places: ['floor'] }).ears, 'stereo');
   end();
+});
+test('both ears hear the same, unless somebody chose stereo', () => {
+  const rules = { ids: ['gus'], places: ['floor'] },
+    ears = (raw, o) => cleanSettings(raw, { ...rules, ...o }).ears;
+  assert.equal(ears(null), 'single');
+  assert.equal(ears({ ears: 'left' }), 'single');
+  assert.equal(ears({ ears: 'stereo', volume: 3 }), 'single', 'saved while everybody had it');
+  assert.equal(ears({ ears: 'stereo', ownEars: true }), 'stereo');
+  assert.equal(ears({}, { defaults: { ears: 'stereo' } }), 'stereo', 'a host may start with it');
+  assert.equal(cleanSettings({ ears: 'single', ownEars: true }, rules).ownEars, undefined);
 });
 test('switched off, at no volume or in quiet mode nobody makes a sound, whatever they do', () => {
   for (const [what, settings, quiet] of [

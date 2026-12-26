@@ -9,6 +9,7 @@
 
    Things are called `plugin:thing` from then on, so two plugins never get in each other's way, and carry `from: { id, name }`
    for the badge. People can leave a plugin out (the setting `without`): then nothing of it is there, and react() does nothing. */
+import { album } from './animator.js';
 import { types } from './format.js';
 import { MOVES, MOVE_FPS, MOVE_FRAMES, mover } from './moves.js';
 import { open } from './open.js';
@@ -409,6 +410,7 @@ class Addon {
       put(pack.acts, { id: this.named(x.id), name: x.name, from, play: this.play(pack, x.steps) });
     }
     this.undo.set(pack, out);
+    album.clear(); // the same name may have been something else before
   }
   /* The names go first, then everybody changes, and then the drawings go: nobody is left with a hat that isn't there */
   strip(pack) {
