@@ -228,6 +228,15 @@ html:not(.keys) #panel :is(button, summary, a, input[type='checkbox'], input[typ
   color: inherit;
   font: inherit;
 }
+.pxm-add input.pxm-clock {
+  grid-column: 1;
+  width: 9ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.pxm-add input.pxm-clock[aria-invalid='true'] {
+  text-decoration: underline wavy;
+}
 .pxm-add .pxm-seg {
   grid-column: 1 / 3;
 }

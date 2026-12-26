@@ -48,6 +48,8 @@ function stage(t, ids = ['a', 'b', 'c']) {
         pack: { id, hands: null, body: { w: 30 }, moves: { walk: {} }, states: { moment: [] }, anims: {}, foods: [] },
         x: 200 + i * 200,
         half: 30,
+        spread: [60, 60],
+        view: { x0: 0, x1: 1000 },
         cell: 2,
         lays: 40,
         key: 'floor',

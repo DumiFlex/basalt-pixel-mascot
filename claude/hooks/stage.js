@@ -1986,12 +1986,12 @@ down(),await this.bring(t,item),t.mail&&await this.offer()})}async offer(){this.
 await this.approach(t,this.pack.body.reach?this.reach:this.half+6)&&(this.world.things.kick(t,0,190),await this.offer())})}async bring(t,item,at4){let w=this.world,[a,b]=this.range(),
 from=this.x,left=at4?.left??from-a<b-from,room2=(b-a)*Math.max(.12,ROAM[w.settings.wander]*.5),side=this.lets(left),fits2=x=>w.things.room(x+side*this.lays,this.ground)-side*this.lays;
 await this.walk(left?a:b,"run"),await this.duck(),await this.wait(700),this.dir=left?1:-1;let hangs2=null;item?(this.item=item,this.holding={thing:t,carried:!0}):(hangs2=w.things.drop(
-this,t),hangs2.by=this,w.things.place(hangs2)),this.loop(this.pack.moves.carry.id,item?{item}:{}),await this.rise(),await this.walk(at4?.x??clamp(fits2(this.free(clamp(from+(left?1:
--1)*Math.random()*room2,a+20,b-20))),a,b),"carry"),this.dir=side,this.item=null,await this._(this.player.play(this.pick("give"),{...item&&{item},dir:this.dir})),this.holding=null,hangs2?
-w.together.put(hangs2,!0):w.things.drop(this,t)}lets(left){return this.pack.turn==="dir"||left?1:-1}async approach(t,far){let s=this.world.surface(t.surface);await this.down(),s&&this.
-key!==s.key&&await this.jump(s);let[a,b]=this.range(),fits2=k=>t.x+k*far>=a-4&&t.x+k*far<=b+4,back2=this.pack.turn==="dir"||this.x<t.x?-1:1;return!fits2(back2)&&fits2(-back2)&&(back2=
--back2),await this.walk(t.x+back2*far),!t.live||t.by?!1:(this.dir=t.x>this.x?1:-1,!0)}unwrap(t){this.go(async()=>{let w=this.world,{post}=w;if(!await this.approach(t,this.pack.body.
-reach?this.reach:this.half+6))return;let{version}=post.mail.due()||{},stage2=this.scene=new Scene(this);this.holding={thing:t.thing,on:t.surface,x:t.x},await stage2._(unpack(stage2,
+this,t),hangs2.by=this,w.things.place(hangs2)),this.loop(this.pack.moves.carry.id,item?{item}:{}),await this.rise(),await this.walk(at4?.x()??clamp(fits2(this.free(clamp(from+(left?
+1:-1)*Math.random()*room2,a+20,b-20))),a,b),"carry"),this.dir=side,this.item=null,await this._(this.player.play(this.pick("give"),{...item&&{item},dir:this.dir})),this.holding=null,
+hangs2?w.together.put(hangs2,!0):w.things.drop(this,t)}lets(left){return this.pack.turn==="dir"||left?1:-1}async approach(t,far){let s=this.world.surface(t.surface);await this.down(),
+s&&this.key!==s.key&&await this.jump(s);let[a,b]=this.range(),fits2=k=>t.x+k*far>=a-4&&t.x+k*far<=b+4,back2=this.pack.turn==="dir"||this.x<t.x?-1:1;return!fits2(back2)&&fits2(-back2)&&
+(back2=-back2),await this.walk(t.x+back2*far),!t.live||t.by?!1:(this.dir=t.x>this.x?1:-1,!0)}unwrap(t){this.go(async()=>{let w=this.world,{post}=w;if(!await this.approach(t,this.pack.
+body.reach?this.reach:this.half+6))return;let{version}=post.mail.due()||{},stage2=this.scene=new Scene(this);this.holding={thing:t.thing,on:t.surface,x:t.x},await stage2._(unpack(stage2,
 t,()=>this.holding=null,async({x,y})=>{let{u}=stage2;stage2.burst(x,y,PAPER,26,60*u,2.5*u),version&&stage2.bit(x,y-4*u,{text:version,color:"#ffe08a",size:Math.max(16,12*u),to:[[0,-34*
 u],[0,-38*u],[0,-40*u,0]],ms:2200,easing:"ease-out"}),stage2.set(this.has("happy")?"happy":this.idle()),await stage2.wait(1500),post.show(this)})),await this.act("party")},"secret"),
 this.asked=!0}use(t){if(!t.live)return;let own2=this.pack.things.find(x=>x.id===t.thing.id);if(!own2||!(own2.gives||this.same(t))){this.world.together.fiddle(this,t);return}this.go(

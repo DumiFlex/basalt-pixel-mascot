@@ -11,6 +11,15 @@ export const spell = ms => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${two(s % 60)}`;
 };
+/* what you typed as a time of day, as 09:30, or '' when it is none: 9, 9:30, 9.30, 0930 and 9:30 pm all are */
+export const clockIn = text => {
+  const m = /^(\d{1,2})(?:[:.h ]?(\d{2}))?\s*(?:([ap])\.?m\.?)?$/i.exec(text.trim());
+  if (!m) return '';
+  let h = Number(m[1]);
+  const min = Number(m[2] ?? 0);
+  if (m[3]) h = h < 1 || h > 12 ? 24 : (h % 12) + (m[3].toLowerCase() === 'p' ? 12 : 0);
+  return h < 24 && min < 60 ? `${two(h)}:${two(min)}` : '';
+};
 /* how many minutes all of it takes: no break after the last time */
 export const together = f => f.minutes * f.rounds + f.rest * (f.rounds - 1);
 /* 0 today, 1 tomorrow, and so on */
@@ -117,10 +126,20 @@ export const timePage =
       const [clock, setClock] = React.useState(soon),
         [text, setText] = React.useState(''),
         [repeat, setRepeat] = React.useState('once');
+      const right = clockIn(clock);
+      const step = e => {
+        const by = { ArrowUp: 5, ArrowDown: -5 }[e.key];
+        if (!by || !right) return;
+        e.preventDefault();
+        const [hour, min] = right.split(':').map(Number),
+          at = (hour * 60 + min + by + 1440) % 1440;
+        setClock(`${two(Math.floor(at / 60))}:${two(at % 60)}`);
+      };
       const add = e => {
         e.preventDefault();
-        if (!clock || !text.trim()) return;
-        say('add', { clock, text, repeat });
+        if (!right || !text.trim()) return;
+        say('add', { clock: right, text, repeat });
+        setClock(right);
         setText('');
         setRepeat('once');
       };
@@ -170,11 +189,19 @@ export const timePage =
           'form',
           { className: 'pxm-add', onSubmit: add },
           h('input', {
-            type: 'time',
+            /* not the browser's own: that one writes 10:15 PM on some computers, next to 22:15 everywhere else here */
+            type: 'text',
+            className: 'pxm-clock',
             'aria-label': t('remindAt'),
+            'aria-invalid': !right,
+            maxLength: 8,
+            autoComplete: 'off',
+            spellCheck: false,
             value: clock,
             disabled: off,
             onChange: e => setClock(e.target.value),
+            onKeyDown: step,
+            onBlur: () => right && setClock(right),
           }),
           h('input', {
             type: 'text',
@@ -196,7 +223,7 @@ export const timePage =
               ),
             ),
           ),
-          h('button', { type: 'submit', disabled: off || !clock || !text.trim() }, t('remind')),
+          h('button', { type: 'submit', disabled: off || !right || !text.trim() }, t('remind')),
         ),
       );
     }

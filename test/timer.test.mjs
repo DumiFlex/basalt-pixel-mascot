@@ -1,6 +1,7 @@
 /* The focus timer and the reminders of the desktop app */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { clockIn } from '../desktop/src/time.js';
 import { ask, clean, leftOf, nextAt, step } from '../desktop/main/timer.js';
 
 const MIN = 60000,
@@ -123,4 +124,23 @@ test('nonsense from a file or the page is left out', () => {
   );
   assert.deepEqual(ask(s, 'constructor', null, T), s);
   assert.deepEqual(ask(s, 'add', null, T), s);
+});
+
+test('a time of day can be typed in many ways', () => {
+  for (const [typed, is] of Object.entries({
+    9: '09:00',
+    '9:30': '09:30',
+    '9.30': '09:30',
+    '0930': '09:30',
+    ' 22:15 ': '22:15',
+    '10:15 PM': '22:15',
+    '12 am': '00:00',
+    '24:00': '',
+    '9:60': '',
+    '13 pm': '',
+    '9:3': '',
+    soon: '',
+    '': '',
+  }))
+    assert.equal(clockIn(typed), is, typed);
 });

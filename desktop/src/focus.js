@@ -127,6 +127,11 @@ export function createFocus({ store, time, say, desktop }) {
       const l = [x - side * wide(), x + side * (beside(p) + p.half * 2)];
       return [Math.min(...l), Math.max(...l)];
     },
+    /* what it lacks in front of it there, up to the edge: with too little it would turn round, to the hourglass (see inwards) */
+    short = (p, x, side) => {
+      const at = x + side * beside(p);
+      return Math.max(0, p.spread[0] - (side > 0 ? p.view.x1 - at : at - p.view.x0));
+    },
     /* how much of that is taken: by the others, and by what lies there. The hourglass has the one who works beside it */
     within = (p, [a, b], s = p.ground, but = null) => {
       const w = world(),
@@ -145,31 +150,33 @@ export function createFocus({ store, time, say, desktop }) {
       return l.reduce((n, [u, v]) => n + Math.max(0, Math.min(b, v) - Math.max(a, u)), 0);
     };
   /* where it stands when it puts something down, and from which side it comes with that: where nobody is, and not far.
-     needs(x, k): what has to be free for it to lie at x, brought in from the side where k is 1 or -1 */
-  function place(p, needs) {
+     needs(x, k): what has to be free for it to lie at x, brought in from the side where k is 1 or -1, and what is missing there */
+  function place(p, needs, sides = [true, false]) {
     const s = p.roof ? p.fallback() : p.ground,
       [a, b] = p.range(s);
     let best = null;
-    for (const left of [true, false]) {
+    for (const left of sides) {
       const k = p.lets(left);
       for (let x = a; x <= b; x += 8) {
         const at = x + k * p.lays,
-          [u, v] = needs(at, k),
+          [u, v, lacks = 0] = needs(at, k),
           edge = left ? a : b,
           walk = Math.abs(p.x - edge) + Math.abs(x - edge),
-          over = Math.max(0, s.x0 - u) + Math.max(0, v - s.x1),
+          over = Math.max(0, s.x0 - u) + Math.max(0, v - s.x1) + lacks,
           cost = (within(p, [u, v], s) + over * 2) * 60 + Math.abs(x - p.x) + walk / 3;
         if (!best || cost < best.cost) best = { left, x, cost };
       }
     }
-    return best;
+    /* the side is settled now, the spot when it is back: somebody may have sat down there meanwhile */
+    const { left, x } = best;
+    return { left, x: () => (sides.length > 1 ? place(p, needs, [left]).x() : x) };
   }
   /* beside it, with its back to it. side: where, seen from the hourglass */
   async function sit(p, t, side = Math.sign(p.x - t.x) || 1) {
     const s = world().surface(t.surface),
       [a, b] = p.range(s),
       at = k => t.x + k * beside(p),
-      bad = k => (at(k) < a || at(k) > b ? 1e4 : 0) + within(p, takes(p, t.x, k), s, t);
+      bad = k => (at(k) < a || at(k) > b ? 1e4 : 0) + short(p, t.x, k) * 2 + within(p, takes(p, t.x, k), s, t);
     if (bad(side) > bad(-side)) side = -side;
     if (p.key !== t.surface) await p.jump(s);
     await p.walk(at(side));
@@ -262,7 +269,7 @@ export function createFocus({ store, time, say, desktop }) {
     }
     for (const id of envelopes.keys()) if (!l.some(r => r.id === id) && !kept(k => k.of === id)) envelopes.delete(id);
     for (const r of l) {
-      if (!letters.has(r.id)) letters.set(r.id, { n: 0, at: t, by: null, told: false });
+      if (!letters.has(r.id)) letters.set(r.id, { n: 0, at: t, since: t, by: null, told: false });
       const s = letters.get(r.id),
         keeper = envelope(r),
         lies = kept(k => k === keeper);
@@ -271,6 +278,8 @@ export function createFocus({ store, time, say, desktop }) {
       s.told = true;
       if (!seen() || busy(keeper) || t < s.at || lies?.by) continue;
       if (lies && (w.still || t - w.touched > THERE)) continue;
+      /* first somebody sits down to work, then there is room for a letter */
+      if (!lies && run() && (busy(sand) || !kept(k => k === sand)) && t - s.since < 30000) continue;
       const here = w.pets.filter(p => awake(p) && !p.asking && (!lies || p.key === lies.surface)),
         near = lies && here.find(p => Math.abs(p.x - lies.x) < p.half * 3),
         p = near || somebody(here.length > 1 ? here.filter(q => q !== s.by) : here);
@@ -442,7 +451,7 @@ export function createFocus({ store, time, say, desktop }) {
       sand.turned = part;
       sand.drawn = '';
       const p = worker;
-      const at = () => place(p, (x, k) => takes(p, x, -k));
+      const at = () => place(p, (x, k) => [...takes(p, x, -k), short(p, x, -k)]);
       bring(
         p,
         hourglass(),

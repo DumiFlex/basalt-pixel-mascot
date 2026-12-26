@@ -65,6 +65,7 @@ try {
     );
   }, 40000);
   check('somebody works beside the hourglass, and the others sleep', !!brought, brought || (await look()));
+  await wait(700); // the words fade in
   await shot('2-focus');
 
   /* again, with half a minute left and a reminder that is due */
@@ -97,6 +98,7 @@ try {
     return x.things.includes('letter') && x.pets.some(p => p.words.includes('Water the plants')) && x;
   }, 45000);
   check('after a restart it goes on, and somebody brings the letter', !!letter, letter || (await look()));
+  await wait(700);
   await shot('3-letter');
   await page.run(() => document.querySelector('.pxm-answers button').click());
   await wait(1500);

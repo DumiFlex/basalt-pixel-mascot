@@ -1698,7 +1698,7 @@ export class Pet {
     });
   }
   /* Out by the nearer side, back in with it, and down it goes. at: { left, x } the side, and where it stands when it puts it
-     down, for somebody who has to know that before */
+     down, for somebody who has to know that before. x() is asked when it comes back: others may have moved meanwhile */
   async bring(t, item, at) {
     const w = this.world,
       [a, b] = this.range(),
@@ -1724,7 +1724,7 @@ export class Pet {
     this.loop(this.pack.moves.carry.id, item ? { item } : {});
     await this.rise();
     await this.walk(
-      at?.x ?? clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b),
+      at?.x() ?? clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b),
       'carry',
     );
     this.dir = side;
