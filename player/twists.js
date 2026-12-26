@@ -1437,9 +1437,12 @@ export const TWISTS = {
         await laughs;
       } else {
         p.dir = -d;
-        await s.carry(200, t => loose.at(lerp(goal, p.x - d * 14 * c, t), on.y - hill(t) * 10 * c));
+        const { eat } = p.pack.foods.find(f => f.id === 'cookie'),
+          far = p.apart('cookie', eat);
+        await s.carry(200, t => loose.at(lerp(goal, p.x - d * far, t), on.y - hill(t) * 10 * c));
         loose.away(0);
-        await s.play('eat', { item: 'cookie' });
+        const got = await s._(p.grab('cookie', eat));
+        await s.play(eat, { item: 'cookie', skip: got });
       }
       await s._(caught);
     },

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fixed: snacks and other things on the ground vanished when somebody got to them, and were taken out of a pocket the next moment. Now they are picked up from exactly where they lie.
+- Give somebody three snacks quickly and all three stay on the ground. They walk over, eat one after the other, and get the experience for each. Before, they ate only the last one, and the others were gone. A snack nobody gets to goes back to your snacks.
+- Nook, Nimbo and Brick take their own things straight into the hand and put them away from there. Nook used to put his cup on the ground, pick it up, drink, put it down again and take it from there back into the house.
+- Fixed: Nook's hands jumped from one place to another, flickered or stuck out of the wall in many of his animations.
+- When somebody is called away with something in the hand, they put it away from right there. When two share a snack, neither half disappears for a moment anymore, and nobody breaks a glass of water in two.
+- Pointing at a snack on the ground tells you its name, also when several lie there.
+
 ## 1.3.0 — 2026-12-25
 
 - They speak your language: Chinese, Japanese, Spanish, French, German, Russian and Portuguese beside English. The panel, the settings, names, hints and speech bubbles follow the language of DeepSeek Harness, also when you change it while they are out. The page on **Plugins**, the README and the guides are translated too.

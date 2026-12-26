@@ -29,7 +29,7 @@ export class Tag {
           ? [this.word('ball'), this.word('ballTip')]
           : w.things.coins.has(t)
             ? [this.word('coin'), this.word('coinTip')]
-            : [t.thing.name, t !== w.things.meal && this.word('thingTip', { name: t.pet.name })];
+            : [t.thing.name, !w.things.meals.has(t) && this.word('thingTip', { name: t.pet.name })];
     return [name, more].filter(Boolean).join('\n');
   }
   box(t) {
@@ -45,12 +45,11 @@ export class Tag {
   /* the pointer moved, and this is what it is on */
   point(target) {
     const w = this.world,
-      p = w.pointer,
-      { meal } = w.things;
+      p = w.pointer;
     let t = null;
     if (p && !p.touch && !p.down)
       /* a meal can't be clicked, so nothing says that the pointer is on it */
-      t = this.all().find(q => q.el === target || q.el.contains(target)) || (meal && this.under(meal) ? meal : null);
+      t = this.all().find(q => q.el === target || q.el.contains(target)) || [...w.things.meals].find(q => this.under(q)) || null;
     if (t !== this.done) this.done = null; // pressed: no more about this one until you come back to it
     if (t === this.on || (t && t === this.done)) return;
     this.hide();

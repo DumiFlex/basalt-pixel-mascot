@@ -47,6 +47,7 @@ export function createActor(packs, still = () => false) {
       px = pack.draw(now.id, Math.min(now.f, pack.total(now.id) - 1), {
         ...pack.dress(look.wear || props.wear, props.colour),
         ...look,
+        lying: skip,
         cycles: 1,
       });
       return { pack, px };

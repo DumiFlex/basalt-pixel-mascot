@@ -79,7 +79,7 @@ export class Animator {
   get still() {
     return this.holds();
   }
-  /* cycles 0 goes on and on. skip: starts with the prop already in hand. on: ends with it still in hand, for what comes next.
+  /* cycles 0 goes on and on. skip: starts with the prop already there, picked up from where it lies. on: ends with it still in hand, for what comes next.
      at: the frame it starts with.
      stay [a, b]: once it is at frame b it goes round between the two, until go() lets it finish.
      The promise says whether it got to the end. */
@@ -88,6 +88,7 @@ export class Animator {
     if (!this.pack.anims[id]) id = this.pack.states.idle[0];
     this.from = this.pic;
     this.mix = this.pic && !this.still ? 0 : 1;
+    if (skip) opts.lying = true;
     Object.assign(this, {
       id,
       opts,
@@ -128,12 +129,15 @@ export class Animator {
   finish(rate = 2, now = performance.now()) {
     if (!this.id) return false; // nothing has been drawn yet, so there is nothing to put away
     const p = this.pack,
-      out = this.on ? 0 : p.outro(this.id),
+      [into, last, thrown = Infinity] = p.hold?.(this.id) || [0, Infinity], // from where to where in the loop it has the thing in its hand, and when it lets go of it
+      round = p.total(this.id) - p.intro(this.id) - p.outro(this.id),
+      gets = p.intro(this.id) + (this.opts.lying ? 0 : into),
+      out = this.on ? 0 : p.outro(this.id) + Math.max(0, round - last),
       f = Math.max(0, this.f),
       end = this.length - out;
     if (this.still || f >= end || this.opts.undo || (!out && !p.undo)) return false;
     /* still getting it out: he does that backwards, however he would clear up at the end */
-    if (p.undo && f < p.intro(this.id)) {
+    if (p.undo && f < gets) {
       this.opts = { ...this.opts, undo: true };
       this.cycles = 1;
       this.on = false;
@@ -144,10 +148,16 @@ export class Animator {
       return true;
     }
     if (!out) return false;
-    const into = p.intro(this.id) || out,
-      k = Math.min(1, f / into),
-      loop = p.total(this.id) - p.intro(this.id) - out;
-    if (f >= into && loop > 0) this.opts = { ...this.opts, cut: (f - p.intro(this.id)) % loop }; // a drawing may use this to put the prop away the way it is right now
+    /* it has thrown it: that has to land first, so only faster */
+    if (f - p.intro(this.id) >= thrown) {
+      this.stay = null;
+      this.cycles = Math.min(this.cycles, Math.floor((f - p.intro(this.id)) / round) + 1);
+      this.rate = Math.max(this.rate, rate);
+      this.t0 = now - ((f + 1) / p.fps(this.id) / this.rate) * 1000;
+      return true;
+    }
+    const k = Math.min(1, f / (gets || out));
+    if (f >= (gets || out) && round > 0) this.opts = { ...this.opts, cut: (f - p.intro(this.id)) % round }; // a drawing may use this to put the prop away the way it is right now
     this.cycles = 1;
     this.stay = null;
     this.f = this.length - Math.max(1, Math.round(out * k)) - 1;

@@ -40,7 +40,7 @@ const ground = (t, words = { thingTip: 'more' }) => {
       pointer: null,
       t: (k, v) => words[k] && `${words[k]} ${v?.name || ''}`,
       view: () => ({ x0: 0, y0: 0, x1: 400, y1: 300 }),
-      things: { set: new Set([a, b]), coins: new Set(), meal: null },
+      things: { set: new Set([a, b]), coins: new Set(), meals: new Set() },
     },
     tag = new Tag(w);
   return {
@@ -114,7 +114,7 @@ test('without words for it there is only the name, and a meal has only a name an
   g.wait(600);
   assert.deepEqual(g.shown(), ['Shell']);
   g.to(null);
-  g.w.things.meal = g.thing('Ember crystal', 300);
+  g.w.things.meals.add(g.thing('Ember crystal', 300));
   g.w.pointer = { x: 305, y: 205 };
   g.tag.point(null);
   g.wait(600);

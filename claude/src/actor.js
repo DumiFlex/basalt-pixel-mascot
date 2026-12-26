@@ -61,7 +61,12 @@ function step(surface, packs) {
     look1 = `${pack.id} ${now.id} ${now.f} ${props.wear} ${props.colour} ${columns} ${rows}`;
   if (look1 === shown) return;
   shown = look1;
-  paint(canvas, pack.W, pack.H, pack.draw(now.id, Math.min(now.f, pack.total(now.id) - 1), { ...own, ...look, cycles: 1 }));
+  paint(
+    canvas,
+    pack.W,
+    pack.H,
+    pack.draw(now.id, Math.min(now.f, pack.total(now.id) - 1), { ...own, ...look, lying: skip, cycles: 1 }),
+  );
   const { w, h } = props.cell,
     x0 = (columns * w) / 2 - pack.feet.x * UNIT,
     y0 = props.height - props.ground + 4 - pack.feet.y * UNIT,

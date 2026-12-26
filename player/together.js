@@ -999,7 +999,8 @@ export class Together {
       /* as far from it as its own things are, and it picks it up like one of those */
       const side = p.x < t.x ? -1 : 1,
         [l, r] = p.range(),
-        there = k => t.x + k * p.lays,
+        far = p.apart(t.pet.pack === p.pack ? t.thing.id : 'gift'),
+        there = k => t.x + k * far,
         fits = k => there(k) >= l && there(k) <= r,
         same = k => (p.pack.turn === 'flip' && -k !== p.pack.faces) === !!t.flip, // so that it lies there the way he will draw it
         k = [-1, 1].sort((a, b) => fits(b) - fits(a) || same(b) - same(a) || (b === side) - (a === side))[0];
@@ -1057,7 +1058,7 @@ export class Together {
     const [x, y] = t.drawn ? holds(p) : mouth(p);
     t.by = null;
     t.surface = p.shelf().key;
-    t.x = down ? p.x + p.dir * p.lays : x;
+    t.x = down ? p.x + p.dir * p.laid(t.pet.pack === p.pack ? t.thing.id : 'gift') : x;
     t.alt = down ? 0 : Math.max(1, p.y - y - (t.h * this.world.unit) / 2);
     t.v = 0;
     if (!t.drawn) return;
