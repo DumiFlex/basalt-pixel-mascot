@@ -9,7 +9,7 @@ const hats = LOOKS.head.filter(c => !['luckypig', 'arrow', 'frog', 'chicks', 'fl
 Object.assign(own, {
   about: 'Our take on ChatGPT: a small cloud with a screen for a face', basedOn: { what: 'ChatGPT, and on the companion in the Codex app', owner: 'OpenAI' }, feet: { x: 37 + LEFT, y: GROUND + 1 + TOP }, body: { w: 40, h: 38, over: 8, reach: 24 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, undo: true, stands: id => ANIM[id]?.at && (37 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
-  gaze: { speed: 7, patience: 16, turns: false }, // how it looks at the pointer, see player/gaze.js
+  gaze: { speed: 7, patience: 16 }, // how it looks at the pointer, see player/gaze.js
   peeks: .03, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare', 'hover'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], over: ['over'], moment: ['jump', 'drink', 'drizzle', 'spark', 'emoji', 'signal', 'lowbatt', 'fluff', 'bow', 'yawn', 'sneeze', 'ball'],

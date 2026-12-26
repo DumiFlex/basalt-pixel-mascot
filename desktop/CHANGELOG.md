@@ -8,6 +8,7 @@
 - After a click on the taskbar it no longer lies over their feet.
 - Switched off, they take about a quarter less memory than before. The panel takes a moment longer to open then.
 - They stop dancing about a second after the music stops, where they used to go on for several, and they hear music that was already playing when the app started.
+- They follow your pointer with their head or their eyes only. When it was behind them, the whole mascot used to swap to the other side a moment later; now it stays the way it stands.
 
 ## 0.1.0
 

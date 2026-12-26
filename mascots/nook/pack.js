@@ -5,7 +5,7 @@ const hats = LOOKS.head.filter(c => !['beanie', 'santa', 'stuck', 'horseshoe', '
 Object.assign(own, {
   about: 'Our take on OpenCode: a small house on two legs, and somebody is home', basedOn: { what: 'the OpenCode logo', owner: 'the OpenCode project' }, feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 31, h: 37, over: 8, reach: 24 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => kit.frame(id, f, o), intro: kit.introOf, outro: kit.outroOf, stands: id => ANIM[id]?.at && (38.5 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
-  gaze: { speed: 6, patience: 18, turns: false }, // how he looks at the pointer, see player/gaze.js. The house stays where it is, he goes to that side of the window
+  gaze: { speed: 6, patience: 18 }, // how he looks at the pointer, see player/gaze.js. He goes to that side of the window
   peeks: .03, // how far his feet stay behind the edge of the page when he looks round the corner, in body widths
   states: {
     idle: ['idle', 'idle', 'sway', 'lounge', 'stare', 'hide'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], over: ['over'], moment: ['jump', 'drink', 'yawn', 'sneeze', 'blinds', 'switch', 'mouse', 'water', 'bird', 'dusting', 'ball'],

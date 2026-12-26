@@ -175,7 +175,7 @@ export function lookLab({ make, text, change, own }) {
           ? '`off` keeps it from caring.'
           : now.mascot.looks
             ? '`eyes` are places on the first standing picture: left, top, width, height. What is inside moves about in them.'
-            : 'There is nothing to write: without `looks` it leans over a little and turns round.',
+            : 'There is nothing to write: without `looks` it leans over a little.',
       ),
     );
   };
