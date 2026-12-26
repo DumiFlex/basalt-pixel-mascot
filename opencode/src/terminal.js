@@ -98,6 +98,11 @@ export default Plugin.define({
           ? cards.filter(b => !b.isDestroyed && b.y >= l.y + ROOM && b.y < l.y + l.height - 1).map(ground.of)
           : [];
       };
+    /* a page in the browser. The address is said as well, because there may be none here */
+    const visit = url => {
+      openPage(url);
+      ctx.ui.toast.show({ title: 'Pixel mascots', message: `Opened in your browser: ${url}`, variant: 'info' });
+    };
     const stage = player.createStage({
       packs: player.packs,
       key: 'opencode-pixel-mascots',
@@ -137,10 +142,8 @@ export default Plugin.define({
       own: () => ({ size: size(), blocks: stored.blocks || 'auto', quick: stored.quick !== false }),
       setOwn: change => store(d => void Object.assign(d, change)),
       update: () => update(),
-      notes() {
-        openPage(NOTES);
-        ctx.ui.toast.show({ title: 'Pixel mascots', message: `Opened in your browser: ${NOTES}`, variant: 'info' });
-      },
+      notes: () => visit(NOTES),
+      open: url => visit(url),
     });
 
     const care = createCare({

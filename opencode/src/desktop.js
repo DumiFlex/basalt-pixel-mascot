@@ -162,6 +162,7 @@ module.exports = plugin.defineWindow(ctx => {
       /* only the app itself can install one, in its settings */
       update: () => Layout.OpenSettings(),
       notes: () => System.OpenExternal(NOTES),
+      open: url => System.OpenExternal(url),
     });
 
   /* ---- a beat: what the pointer did goes over, and what is to be seen comes back ---- */

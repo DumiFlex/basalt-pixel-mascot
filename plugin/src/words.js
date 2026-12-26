@@ -184,6 +184,8 @@ export const WORDS = {
   group_app: 'App',
   sWho: 'Who is here',
   sCredits: 'Credits',
+  sTips: 'Leave a tip',
+  tipsHelp: 'For DumiFlex, who makes them. The mascots are free and stay free: a tip unlocks nothing.',
   sOwn: 'Your own mascots',
   ownHelp:
     'Add one that somebody made, or make one yourself: a picture with a few animations and a list of what it can do. No programming.',

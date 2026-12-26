@@ -181,6 +181,8 @@
     "group_app": "App",
     "sWho": "Qui est là",
     "sCredits": "Crédits",
+    "sTips": "Laisser un pourboire",
+    "tipsHelp": "Pour DumiFlex, qui les crée. Les mascottes sont gratuites et le resteront : un pourboire ne débloque rien.",
     "sOwn": "Tes propres mascottes",
     "ownHelp": "Ajoutes-en une que quelqu’un a faite, ou fais-en une toi-même : une image avec quelques animations et une liste de ce qu’elle sait faire. Sans programmer.",
     "ownAdd": "Ajouter une mascotte",

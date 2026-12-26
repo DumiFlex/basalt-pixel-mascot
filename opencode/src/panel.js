@@ -1,11 +1,12 @@
 /* The panel in the desktop app: a card at the right of the window, with a stage and the mascot on it, and under it care,
    outfits, finds and settings. It is the "Stage" look of the DSH plugin (plugin/src), out of what OpenCode draws.
 
-   createPanel({ ui, shelf, ask, onChange, quick, menu, update, notes })
+   createPanel({ ui, shelf, ask, onChange, quick, menu, update, notes, open })
      open, toggle(tab, pet), render({ dark, window })
      quick({ dark })                  a few buttons, for the menu in the title bar
      button({ dark })                 what opens that menu
      actor(), wants(), hear(answer)   what goes over to the server with a beat, and what came back (wire.js) */
+import { TIPS } from '../../plugin/src/tips.js';
 import { say as t } from '../../plugin/src/words.js';
 import { AT_ONCE, nameOf } from './shelf.js';
 
@@ -41,7 +42,7 @@ const PLACES = [
   ['beside', 'Beside the message box'],
   ['ceiling', 'Under the title'],
 ];
-export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, update, notes }) {
+export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, update, notes, open: visit }) {
   let pulled = null; // a slider that is held, and until its answer is back
   let across = 440; // how wide it is, in px
   let open = false,
@@ -1044,11 +1045,20 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           press('reset', t('resetDo'), () => ask('reset')),
         ),
         field(
+          'tips',
+          t('sTips'),
+          t('tipsHelp'),
+          ui.row(
+            { gap: 16, wrap: true },
+            TIPS.map(x => link(`tip-${x.id}`, x.name, () => visit(x.url))),
+          ),
+        ),
+        field(
           'credits',
           t('sCredits'),
           '',
           dim(
-            'Salty is a fan-made mascot based on Basalt, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.',
+            'Salty is a fan-made mascot based on Basalt, Moby on the DeepSeek whale, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.',
           ),
         ),
       ],

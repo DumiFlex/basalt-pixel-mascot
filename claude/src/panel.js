@@ -970,6 +970,10 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
               press('reset', w.resetDo, () => to.ask('reset')),
             ),
         ],
+        [
+          20 + written(w.tipsHelp) + 8 + 20,
+          () => section([col(named(w.sTips, w.tipsHelp)), row(menu.tips.map(x => Link({ href: x.url, label: x.name })))]),
+        ],
         [20 + written(menu.credits), () => col(named(w.sCredits, menu.credits))],
       ],
     };

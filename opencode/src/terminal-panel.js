@@ -6,6 +6,7 @@ import { createSheet } from './blocks.js';
 import { stamp } from './cut.js';
 import { painter } from './paint.js';
 import { createButtons } from './terminal-button.js';
+import { TIPS } from '../../plugin/src/tips.js';
 import { say as t } from '../../plugin/src/words.js';
 const LOOKS = 'OpenCode looks once a day by itself. This is only about whether they tell you.';
 const AWAY = 'Nobody is out, and nothing runs. /mascots brings you back here.';
@@ -43,7 +44,7 @@ const PAGES = [
   INK = 0xff2b1317,
   GOLD = 0xff4dc0ff;
 
-export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, setOwn, update, notes }) {
+export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, setOwn, update, notes, open: visit }) {
   const { renderer } = ctx,
     sheet = createSheet(player),
     actor = player.createActor(player.packs.map(player.reuse)),
@@ -529,9 +530,14 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           section(box('quick', own().quick, 'Snacks in the sidebar', () => setOwn({ quick: !own().quick }), first)),
           line(t('reset'), row([press('reset', t('resetDo'), () => ask('reset'))]), say(t('resetHelp'), { dim: true })),
           line(
+            t('sTips'),
+            row(TIPS.map(x => press(`tip-${x.id}`, x.name, () => visit(x.url)))),
+            say(t('tipsHelp'), { dim: true }),
+          ),
+          line(
             t('sCredits'),
             say(
-              'Salty is a fan-made mascot based on Basalt, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.',
+              'Salty is a fan-made mascot based on Basalt, Moby on the DeepSeek whale, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.',
               { dim: true },
             ),
           ),

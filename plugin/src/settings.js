@@ -2,6 +2,7 @@
 import { CHOICES, MAX_HELPERS, MAX_THINGS } from '../../player/rules.js';
 import { unitOf } from '../../player/util.js';
 import { createOwn } from './own.js';
+import { TIPS } from './tips.js';
 
 const CREDITS = 'https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md';
 /* as they are on this screen beside each other, only smaller */
@@ -333,6 +334,15 @@ export function createSettings(kit) {
               Field,
               { label: t('reset'), help: t('resetHelp') },
               h('button', { type: 'button', disabled: off, onClick: () => s.reset() }, t('resetDo')),
+            ),
+            h(
+              Field,
+              { label: t('sTips'), help: t('tipsHelp'), tall: true },
+              h(
+                'div',
+                { className: 'pxm-tips' },
+                TIPS.map(x => h('a', { key: x.id, href: x.url, target: '_blank', rel: 'noreferrer' }, x.name)),
+              ),
             ),
             h(
               Field,

@@ -1,4 +1,5 @@
 /* What the panel shows, as plain data. The hooks draw it, because buttons only work there; the mascots live in here. */
+import { TIPS } from '../../plugin/src/tips.js';
 import { achievementsOf, secretsOf } from '../../player/book.js';
 import {
   CHOICES,
@@ -45,7 +46,19 @@ const WORDS = Object.fromEntries(
     ...['surprisesOften', 'things', 'thingsHelp', 'tidy', 'sleep', 'never', 'bubbles', 'eyes', 'helpers'],
     ...['sound', 'ears', 'earsHelp', 'quiet', 'season', 'earn', 'hunger', 'unlocked', 'unlockedHelp'],
     ...['whatsNew', 'update', 'dismiss', 'updates'],
-    ...['reset', 'resetHelp', 'resetDo', 'sAgain', 'againHelp', 'againAll', 'againYes', 'againNo', 'sCredits'],
+    ...[
+      'reset',
+      'resetHelp',
+      'resetDo',
+      'sAgain',
+      'againHelp',
+      'againAll',
+      'againYes',
+      'againNo',
+      'sTips',
+      'tipsHelp',
+      'sCredits',
+    ],
   ].map(k => [k, t(k)]),
 );
 const goods = (s, pack, own, kind, more) =>
@@ -119,6 +132,7 @@ export function menuOf(s, pet) {
       ...s.packs.filter(p => s.met.includes(p.id)).map(p => [p.id, s.nameOf(p.id), t('againSure', { name: s.nameOf(p.id) })]),
       ['all', t('againAll'), t('againSureAll')],
     ],
+    tips: TIPS,
     credits: [
       ...s.packs
         .filter(p => p.basedOn || p.inspiredBy)

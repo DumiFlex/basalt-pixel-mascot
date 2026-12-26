@@ -46,6 +46,11 @@ test('they live beside the prompt', async ($, on) => {
     await ui.advance(200);
     expect((await pane.findAll({ type: 'Svg' })).length).toBeGreaterThan(3);
   }
+  await pane.press({ key: 'tab-settings' });
+  await pane.press({ key: 'group-app' });
+  await ui.advance(200);
+  /* the ways to leave a tip */
+  expect((await pane.findAll({ type: 'Link' })).length).toBe(2);
   expect(said.filter(s => s.includes('stopped'))).toEqual([]);
   expect((await ui.findAll({ type: 'Box', in: 'stage-0' })).length).toBeGreaterThan(50);
   expect(kept.has('save')).toBe(true);

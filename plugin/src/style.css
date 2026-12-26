@@ -900,6 +900,11 @@
   display: flex;
   flex-direction: column;
 }
+.pxm-tips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
 .pxm-credits {
   gap: 8px;
 }

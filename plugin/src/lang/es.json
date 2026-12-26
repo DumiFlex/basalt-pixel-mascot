@@ -181,6 +181,8 @@
     "group_app": "App",
     "sWho": "Quién está aquí",
     "sCredits": "Créditos",
+    "sTips": "Dejar una propina",
+    "tipsHelp": "Para DumiFlex, que las hace. Las mascotas son gratis y lo seguirán siendo: una propina no desbloquea nada.",
     "sOwn": "Tus propias mascotas",
     "ownHelp": "Añade una que haya hecho alguien, o haz una tú: una imagen con unas pocas animaciones y una lista de lo que sabe hacer. Sin programar.",
     "ownAdd": "Añadir una mascota",
