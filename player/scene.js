@@ -207,7 +207,7 @@ export class Scene {
      goes further would lie in front of the taskbar, or beside the screen */
   floor(x, y) {
     const l = this.world.standing(this.pet).filter(s => !s.hang && x >= s.x0 && x <= s.x1 && s.y >= y - 6);
-    return Math.min(this.world.view(x, y).y1, ...l.map(s => s.y));
+    return Math.min(this.world.bottom(x), ...l.map(s => s.y));
   }
   over() {
     return this.world.above(this.pet.x);

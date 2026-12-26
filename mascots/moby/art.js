@@ -367,7 +367,9 @@ function figure(d, P, o = {}) {
     /* parts of him in other colours, shading and all */
     const onTail = l => { fl(l); if (P.tail < 0) tail(l); }, recolour = (draw, ramp, not, too) => { const a = layer(), b = layer(); draw(a); if (not) not(b); too?.(b); for (let i = 0; i < d.length; i++) if (a[i] && !b[i]) { const k = SKIN.indexOf(d[i]); if (k >= 0) d[i] = ramp[k]; } };
     if (big) {
-      recolour(tail, ['#5d34a0', '#7a49c4', '#a57be6'], l => { fl(l); blob(l, [[18, 43], [20, 30], [34, 26], [46, 29], [51, 36], [50, 45], [54, 50], [49, 57], [20, 57]].map(([x, y]) => B(P, x, y))); });
+      /* his shorts: a waistband round him, and torn off below the fluke */
+      const torn = l => { fl(l); poly(l, [...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => swing(P, 57 + i * 2.2, i % 2 ? 43.4 : 40.4)), swing(P, 80, 20), swing(P, 52, 20)]); }, waist = x => l => poly(l, [[8, 16], [48 + x, 16], [50.6 + x, 30], [52.6 + x, 40], [53 + x, 50], [51 + x, 60], [8, 60]].map(([x, y]) => B(P, x, y)));
+      recolour(tail, ['#5d34a0', '#7a49c4', '#a57be6'], l => { torn(l); waist(2.4)(l); }); recolour(tail, ['#36205f', '#4a2a85', '#5d34a0'], l => { torn(l); waist(0)(l); });
       for (const [x, y] of [[30, 52], [38, 53]]) { const [u, v] = B(P, x, y); only(d, s, l => rect(l, u, v, 4, 1, '#58b947')); }
     }
     const top = (y0, amp, step) => l => { const p = []; for (let x = 8; x <= 60; x += step / 2) p.push(B(P, x, y0(x) + (Math.round((x - 8) / (step / 2)) % 2 ? amp : 0))); poly(l, [...p, B(P, 60, 6), B(P, 8, 6)]); };
@@ -392,7 +394,7 @@ function figure(d, P, o = {}) {
     }
     if (on.includes('bones')) skeleton(d, P, s, fq);
     if (on.includes('meadow')) recolour(l => { top(x => 32 + (x > 44 ? (x - 44) * .75 : 0), 2.6, 4)(l); }, ['#23804a', '#4cc46b', '#a5ee9a'], l => poly(l, [[57.4, -30], [95, -30], [95, 70], [57.4, 70]].map(([x, y]) => B(P, x, y))), onTail);
-    if (hat === 'island') for (const [k, c] of [[33.4, ['#c99a4a', '#f6d88c', '#fff0bd']], [34.8, ['#7fd0f0', '#d4f6ff', WHITE]]]) recolour(top(x => k + (x > 42 ? (x - 42) * .4 : 0), 1.5, 9), c, l => poly(l, [[50, -30], [90, -30], [90, 60], [50, 60]].map(([x, y]) => B(P, x, y))), onTail);
+    if (hat === 'island') for (const [k, c] of [[33.4, ['#c99a4a', '#f6d88c', '#fff0bd']], [34.8, ['#7fd0f0', '#d4f6ff', WHITE]]]) recolour(top(x => k + (x > 43 ? (x - 43) * .56 : 0), 1.5, 9), c, l => poly(l, [[57.4, -30], [90, -30], [90, 60], [57.4, 60]].map(([x, y]) => B(P, x, y))), onTail);
     /* the mouth */
     const mouth = layer();
     {
@@ -406,7 +408,7 @@ function figure(d, P, o = {}) {
       } else if (P.smile || b > .02) only(d, s, l => { for (let a = -wide; a <= wide; a += 2) { const [x, y] = lip(a, P.smile && Math.abs(a) > wide - 5 ? 46.2 : 47.2); rect(l, x, y, 1, 1, INK); } });
     }
     /* what he holds in it, or what comes out: seen between his lips and, from there on, in front of him, his fin and his chin */
-    if (o.held) { const t = layer(), lips = lipsOf(mouth); o.held(t); for (let i = 0; i < t.length; i++) if (t[i] && (mouth[i] || o.lip || lips(i, s[i]))) { d[i] = t[i]; if (t[i] === INK) theirs.add(i); } }
+    const inMouth = []; if (o.held) { const t = layer(), lips = lipsOf(mouth); o.held(t); for (let i = 0; i < t.length; i++) if (t[i] && (mouth[i] || o.lip || lips(i, s[i]))) { d[i] = t[i]; inMouth.push(i, t[i]); if (t[i] === INK) theirs.add(i); } }
     if (sub) {                                         // rivets, a hatch line and a porthole round each eye
       for (const [x, y] of [[44, 34], [48, 39], [51, 44], [52, 50]]) { const [u, v] = B(P, x, y); only(d, s, l => rect(l, u, v, 2, 2, SKIN[0])); }
       for (const a of eyeAt(P)) { const [x, y, z] = turned(P, a, eyeY(P)); if (z > .12) only(d, s, l => { const w = Math.max(.6, z); ell(l, x, y + .4, 5.6 * w, 5.6, NAVY); ell(l, x, y + .4, 4.8 * w, 4.8, '#9aa3b8'); ell(l, x, y + .4, 3.8 * w, 3.8, '#cfeeff'); }); }
@@ -430,10 +432,10 @@ function figure(d, P, o = {}) {
     const down = at(...swing(P, 62.8, 43))[1] < FLOOR - 1, lean = Math.atan2(M[1], M[0]);                            // his tail is above the ground, however far he tips over
     const rest = ([x, y], w, h) => { const a = lean + P.tail * DEG, over = down ? at(x, y)[1] + h * Math.abs(Math.cos(a)) + w * Math.abs(Math.sin(a)) - FLOOR + 1 : 0; return over > 0 ? [x - Math.min(over, 9) * Math.sin(lean), y - Math.min(over, 9) * Math.cos(lean)] : [x, y]; };     // what he wears on his tail lies on the floor, not in it
     const under = d.slice((FLOOR + OY + 1) * W);
-    if (on.includes('scarf')) { const a = rest(swing(P, 62.6, 42.6), 9, 3.4), W3 = ['#a82236', '#e8465a', '#ff9aa6']; const room = down ? FLOOR - 1 - at(...a)[1] : 14, long = Math.min(11.5, room); if (long > 6) inFrame(a[0], a[1], P.tail * DEG * .3 - lean, 0, 0, () => { for (const [x, k, n] of [[3, 1, 3], [-2, 2, -1]]) { const u = x + n + wave(f, 1), v = long - (n < 0 ? 1.4 : 0); part(d, l => poly(l, [[x, k], [x + 5, k - 1], [u + 5.4, v], [u - .6, v + .6]]), W3, { tidy: false }); for (const t of [.55, .85]) line(d, lerp(x, u, t) + .6, lerp(k, v, t), lerp(x, u, t) + 4, lerp(k, v, t), '#fff3d6'); } }); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { part(d, l => blob(l, [[-8.4, -4], [-2, -3], [7.6, -4.4], [9, 0], [7.6, 3.4], [-1, 3.8], [-8.2, 2.4], [-9.2, -1]]), W3, { tidy: false }); for (const i of [-6, -1, 4]) poly(d, [[i, -3], [i + 2, -3], [i + 2, 3], [i, 3]], '#fff3d6'); }); }
+    if (on.includes('scarf')) { const a = rest(swing(P, 62.6, 42.6), 9, 3.4), W3 = ['#a82236', '#e8465a', '#ff9aa6']; const room = down ? FLOOR - 1 - at(...a)[1] : 14, long = Math.min(11.5, room); if (long > 6) inFrame(a[0], a[1], P.tail * DEG * .3 - lean, 0, 0, () => { for (const [x, k, n] of [[3, 1, 3], [-2, 2, -1]]) { const u = x + n + wave(f, 1), v = long - (n < 0 ? 1.4 : 0); part(d, l => poly(l, [[x, k], [x + 5, k - 1], [u + 5.4, v], [u - .6, v + .6]]), W3, { tidy: false }); for (const t of [.55, .85]) line(d, lerp(x, u, t) + .6, lerp(k, v, t), lerp(x, u, t) + 4, lerp(k, v, t), '#fff3d6'); } }); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { const s2 = part(d, l => blob(l, [[-8.4, -2.6], [-7, -4.8], [0, -2.8], [6.4, -4.6], [7.8, -2], [7, 2], [3, 4], [-1, 4.6], [-5, 3.8], [-8, 1.4]]), W3, { tidy: false }); only(d, s2, l => { for (const [i, k] of [[-6, -.6], [-1.4, 0], [3.2, .6]]) poly(l, [[i, -6], [i + 2, -6], [i + 2 + k, 6], [i + k, 6]], '#fff3d6'); }); }); }
     if (on.includes('postie')) mailbag(d, P, s);
     if (on.includes('monocle')) {                     // a gentleman: the eyeglass on its chain, and a moustache he is proud of
-      for (const a of [-1, 1]) { const m = turned(P, 0, eyeY(P) + 6.6, 17.2), [x, y, z] = turned(P, a * 22, eyeY(P) + 6.6, 17.2); if (z > .2) { const w = Math.abs(x - m[0]) + 1.4, up = wave(f, .8, a * .1); part(d, l => blob(l, [[m[0], m[1] - 1.6], [m[0] + a * w * .5, m[1] - 1.8], [m[0] + a * w, m[1] + .4], [m[0] + a * (w + 3.4), m[1] - 3.4 + up], [m[0] + a * (w + 2.6), m[1] + .8], [m[0] + a * w * .7, m[1] + 2.6], [m[0], m[1] + 1.4]]), ['#3a2a3c', '#5d4354', '#8d6a7a'], { tidy: false }); } }
+      for (const a of [-1, 1]) { const m = turned(P, 0, eyeY(P) + 6.6, 17.2), [x, y, z] = turned(P, a * 22, eyeY(P) + 6.6, 17.2); if (z > .2) { const w = Math.abs(x - m[0]) + 1.4, up = wave(f, .8, a * .1); part(d, l => blob(l, [[m[0], m[1] - 1.6], [m[0] + a * w * .5, m[1] - 1.8], [m[0] + a * w, m[1] + .4], [m[0] + a * (w + 3.4), m[1] - 3.4 + up], [m[0] + a * (w + 2.6), m[1] + .8], [m[0] + a * w * .7, m[1] + 2.6], [m[0], m[1] + 1.4]]), ['#3a2a3c', '#5d4354', '#8d6a7a'], { tidy: false }); } } for (let i = 0; i < inMouth.length; i += 2) d[inMouth[i]] = inMouth[i + 1];   // what he has in his mouth is in front of his moustache
       const [x, y, z] = turned(P, eyeAt(P)[0], eyeY(P)); if (z > .12) { const R = e === 'wide' ? 5.4 : 4.8, [u, v] = B(P, 47, 46), w = Math.max(.7, z), mx = lerp(x, u, .5) + 2, my = Math.max(y, v) + 3; line(d, x + 3, y + 3.6, mx, my, GOLD[1], 1); line(d, mx, my, u, v, GOLD[1], 1); for (const [r, c] of [[R + .9, INK], [R, 0]]) for (let i = 0; i < 48; i++) { const a = i * TAU / 48; rect(d, Math.round(x) + Math.cos(a) * r * w, Math.round(y) + .4 + Math.sin(a) * r, 1, 1, c || (a > 3 && a < 5 ? GOLD[2] : GOLD[1])); } }
     }
     if (on.includes('ring')) {                          // a fat swimming ring: the far side goes round behind his tail

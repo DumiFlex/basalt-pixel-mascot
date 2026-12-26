@@ -118,7 +118,7 @@ export class Little {
       p = this.pack,
       a = side > 0 ? s.x1 - 6 : s.x0 + 6,
       b = a + side * 46 * this.world.unit,
-      deep = this.world.layer.clientHeight - s.y + p.h * this.cell,
+      deep = this.world.bottom(b) - s.y + p.h * this.cell,
       ms = clamp(260 + Math.sqrt(deep) * 26, 420, 1000);
     this.dir = out ? side : -side;
     this.set('jumping');
@@ -267,7 +267,8 @@ export class Little {
       c.visibility = 'hidden';
       return;
     }
-    const low = ease(this.sink) * p.feet.y * k;
+    const low = ease(this.sink) * p.feet.y * k,
+      deep = this.lift < 0 ? this.world.behind(this.x, s.y - this.lift) : 0; // it jumped down behind the taskbar
     c.visibility = this.sink >= 1 ? 'hidden' : '';
     c.transform = `translate(${crisp(this.x - p.feet.x * k)}px,${crisp(s.y - p.feet.y * k - this.lift - this.back + low)}px)${this.flip ? ` translateX(${2 * p.feet.x * k}px) scaleX(-1)` : ''}`;
     c.clipPath = cutAt({
@@ -276,7 +277,7 @@ export class Little {
       side: this.side,
       edge: this.side > 0 ? s.x1 : s.x0,
       flip: this.flip,
-      low: low && Math.max(0, (p.h - p.feet.y) * k + low),
+      low: low + deep && Math.max(0, (p.h - p.feet.y) * k + low + deep),
     });
   }
 }

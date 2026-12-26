@@ -220,7 +220,7 @@ const HATS = {
   beanie: kept(() => [plot(21, 15, (i, j) => { const x = i - 10; if (oval(x, j, 0, 2.6, 3, 2.9)) return x > 1 || j > 4 ? 'v' : 'w'; if (j > 10) return Math.abs(x) <= 10 ? ((i + (j > 12 ? 0 : 0)) % 3 ? 'c' : 'e') : 0; return j > 3 && oval(x, j, 0, 11, 9.4, 7.6) ? (j === 7 || j === 8 ? ((i + (j & 1) * 2) % 4 < 2 ? 'w' : 'p') : x > 5 ? 'q' : 'p') : 0; }), { w: WHITE, v: '#c9cbe6', p: TWO[1], q: TWO[0], c: TWO[2], e: TWO[1] }, 10, 3]),
 };
 const WORN = {
-  bowtie: { last: ({ d, on }) => { const [x, y] = on(CX, CLAY ? 44.6 : 46); part(d, l => { poly(l, [[x, y], [x - 7, y - 4], [x - 7, y + 4]]); poly(l, [[x, y], [x + 7, y - 4], [x + 7, y + 4]]); }, REDS, { tidy: false }); part(d, l => ell(l, x, y, 1.9, 2.2), REDS, { tidy: false }); } },
+  bowtie: { front: ({ d, on, low }) => { const [x, y] = on(CX, 44.6 + low); part(d, l => { poly(l, [[x, y], [x - 7, y - 4], [x - 7, y + 4]]); poly(l, [[x, y], [x + 7, y - 4], [x + 7, y + 4]]); }, REDS, { tidy: false }); part(d, l => ell(l, x, y, 1.9, 2.2), REDS, { tidy: false }); } },
   /* a thick knitted one: it goes round him, a little wider than he is, with a knot at the side and a fringed end */
   scarf: { over: X => {
     const { d, P, on } = X, y0 = CLAY ? 40.2 : 40.4, C = SCARF, L = [mix(C[3], INK, .25), C[3], WHITE], w = CLAY ? 20.6 : 20, sag = t => 1.8 * arc(t);
@@ -233,7 +233,7 @@ const WORN = {
     part(d, l => blob(l, [[x - 4, y - 3.4], [x + 3.6, y - 3.8], [x + 4.4, y + .6], [x + 2.6, y + 2.6], [x - 3, y + 2.4], [x - 4.4, y]]), C, { tidy: false }); line(d, x - 1, y - 2, x - 1, y + 1, C[0]);
   } },
   /* big enough for the widest eyes he makes */
-  shades: { last: X => { const { d, P } = X, l = EYES(P).map(([x, y, s]) => [x, y - (CLAY ? 11 : 13) * P.clear, s]), top = 5 - !CLAY, h = CLAY ? 10 : 8, C = CLAY ? ['#15151f', '#262838', '#6f86b8'] : ['#c2375a', '#ff6f91', '#ffb0c0'], ink = CLAY ? INK : '#f4f7ff', [[a, b], [c, e]] = l; line(d, a, b - 4 / SIZE, c, e - 4 / SIZE, ink, 2); if (CLAY) for (const [[x, y], m] of [[l[0], -1], [l[1], 1]]) only(d, X.s, t => whole(x, y, () => box(t, Math.round(x) + (m < 0 ? -14 : 4), Math.round(y) - 4, 10, 2, ink))); for (const [x, y] of l) whole(x, y, () => { const u = Math.round(x) - 4, v = Math.round(y) - top; part(d, m => { box(m, u, v, 8, h - 2); box(m, u + 1, v + h - 2, 6, 2); }, C, { tidy: false, ink }); box(d, u + 2, v + 1, 2, 1, '#dbe6ff'); box(d, u + 1, v + 2, 2, 1, '#dbe6ff'); }); } },
+  shades: { over: X => { const { d, P } = X, l = EYES(P).map(([x, y, s]) => [x, y - (CLAY ? 11 : 13) * P.clear, s]), top = 5 - !CLAY, h = CLAY ? 10 : 8, C = CLAY ? ['#15151f', '#262838', '#6f86b8'] : ['#c2375a', '#ff6f91', '#ffb0c0'], ink = CLAY ? INK : '#f4f7ff', [[a, b], [c, e]] = l; line(d, a, b - 4 / SIZE, c, e - 4 / SIZE, ink, 2); if (CLAY) for (const [[x, y], m] of [[l[0], -1], [l[1], 1]]) only(d, X.s, t => whole(x, y, () => box(t, Math.round(x) + (m < 0 ? -14 : 4), Math.round(y) - 4, 10, 2, ink))); for (const [x, y] of l) whole(x, y, () => { const u = Math.round(x) - 4, v = Math.round(y) - top; part(d, m => { box(m, u, v, 8, h - 2); box(m, u + 1, v + h - 2, 6, 2); }, C, { tidy: false, ink }); box(d, u + 2, v + 1, 2, 1, '#dbe6ff'); box(d, u + 1, v + 2, 2, 1, '#dbe6ff'); }); } },
 };
 const paintDots = (X, l) => { for (const [x, y, r, c] of l) { const [u, v] = X.on(x, y); X.only(m => ell(m, u, v, r, r, c)); } };
 /* a string of something round him: spots along two sagging lines */
@@ -255,7 +255,7 @@ const TWO = ['#2c7a72', '#43a89c', '#e6fff8'], SCARF = ['#2f6f9e', '#4a9bd0', '#
 const tailor = {
   bite: ['eat-waffle', 'waffle'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
   head: (id, p) => { if (p) HATS[id] = () => [p.rows, p.pal, p.x, p.h - p.y]; else delete HATS[id]; },
-  neck: (id, p) => { if (p) WORN[id] = { last: ({ d, on }) => { const [u, v] = at(...on(CX, CLAY ? 44.6 : 46)); still(() => inked(d, Math.round(u) - p.x, Math.round(v) - p.y, p.rows, p.pal)); } }; else delete WORN[id]; },
+  neck: (id, p) => { if (p) WORN[id] = { front: ({ d, on, low }) => { const [u, v] = at(...on(CX, 44.6 + low)); still(() => inked(d, Math.round(u) - p.x, Math.round(v) - p.y, p.rows, p.pal)); } }; else delete WORN[id]; },
   colour: (id, c, eye) => { if (c) COLOURS[id] = { skin: c, top: [mix(c[1], c[2], .5), mix(c[2], WHITE, .35)], eye }; else delete COLOURS[id]; },
 };
 const SLOTS = { head: ['hardhat', 'cone', 'tophat', 'party', 'duck', 'chef', 'tungsten', 'crown', 'beanie', 'santa', 'rocket', 'hearts', 'nest', 'chocbunny', 'dropped', 'squirrel', 'candle'], neck: ['bowtie', 'scarf', 'shades', 'moustache', 'medal', 'lights'], full: ['hero', 'robot', 'blazer', 'toast', 'clock', 'letter', 'flowerbox', 'eggs', 'castle', 'crate', 'telly', 'chimney', 'postie'] };
@@ -278,18 +278,18 @@ Object.assign(HATS, {
   candle: f => [plot(23, 21, (i, j) => { const x = i - 11, w = Math.round(Math.sin(f / 3) * 1); if (j < 9) { const h = (8 - j) / 8, r = 3 * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, h * .8 + .16)))) * (1 - h * .4), c = w * h; return Math.abs(x - c) <= r ? (Math.abs(x - c) < r * .45 && j > 3 ? 'y' : 'o') : 0; } if (j === 9) return x ? 0 : 'k'; if (j < 17) return Math.abs(x) <= 4 || (j > 11 && j < 15 && x === 5) || (j > 10 && j < 14 && x === -5) ? (x > 1 ? 'v' : 'w') : 0; return Math.abs(x) <= (j === 17 ? 7 : j < 20 ? 10 : 8) ? (x > 5 ? 'v' : 'w') : 0; }), { o: '#ff8a2e', y: '#fff0a8', k: INK, w: '#fff6e0', v: '#d9c5a0' }, 11, 3],
 });
 Object.assign(WORN, {
-  moustache: { last: ({ d, P, on }) => { const [x, y] = on(CX - 5.6 * P.face, 43.6); for (const m of [-1, 1]) part(d, l => blob(l, [[x, y - 1.6], [x + 4 * m, y - 2.4], [x + 6.4 * m, y - .4], [x + 8.6 * m, y - 2.6], [x + 8 * m, y + 1.6], [x + 5 * m, y + 2.6], [x, y + 1.4]]), ['#3a2620', '#5f3f30', '#8a6248'], { tidy: false }); } },
+  moustache: { front: ({ d, P, on, low }) => { const [x, y] = on(CX - 5.6 * P.face, 43.6 + low); for (const m of [-1, 1]) part(d, l => blob(l, [[x, y - 1.6], [x + 4 * m, y - 2.4], [x + 6.4 * m, y - .4], [x + 8.6 * m, y - 2.6], [x + 8 * m, y + 1.6], [x + 5 * m, y + 2.6], [x, y + 1.4]]), ['#3a2620', '#5f3f30', '#8a6248'], { tidy: false }); } },
   /* on a broad ribbon round his neck, the coin with a star on it */
-  medal: { last: ({ d, on, only }) => {
-    for (const m of [1, -1]) { const q = l => l.map(([x, y]) => on(CX + x * m, y)), C = m < 0 ? BLUE : REDS; only(l => poly(l, q([[11, 19], [4.6, 19], [-2.4, 36], [2.4, 38]]), INK)); only(l => poly(l, q([[10, 19], [5.8, 19], [-1.2, 36], [1.6, 37]]), C[1])); only(l => line(l, ...on(CX + 7.6 * m, 19), ...on(CX + .4 * m, 36), WHITE, 1)); }
-    const [x, y] = on(CX, 41); part(d, l => ell(l, x, y, 5.4, 5.4), GOLD, { tidy: false }); part(d, l => ell(l, x, y, 3.9, 3.9), [GOLD[1], '#ffd96f', GOLD[1]], { ink: GOLD[0], tidy: false }); whole(x, y, () => { for (const [i, r] of ['..#..', '#####', '.###.', '##.##'].entries()) [...r].forEach((c, j) => c === '#' && box(d, Math.round(x) - 2 + j, Math.round(y) - 2 + i, 1, 1, '#a86a12')); });
-    const [a, b] = on(CX, 35.6); part(d, l => ell(l, a, b, 1.8, 1.4), GOLD, { tidy: false });
+  medal: { front: ({ d, on, only, low }) => {
+    for (const m of [1, -1]) { const q = l => l.map(([x, y]) => on(CX + x * m, y)), C = m < 0 ? BLUE : REDS; only(l => poly(l, q([[8.6, 19], [2.6, 19], [-2.4, 36 + low], [2.4, 38 + low]]), INK)); only(l => poly(l, q([[7.6, 19], [3.6, 19], [-1.2, 36 + low], [1.6, 37 + low]]), C[1])); only(l => line(l, ...on(CX + 5.4 * m, 19), ...on(CX + .4 * m, 36 + low), WHITE, 1)); }
+    const [x, y] = on(CX, 41 + low); part(d, l => ell(l, x, y, 5.4, 5.4), GOLD, { tidy: false }); part(d, l => ell(l, x, y, 3.9, 3.9), [GOLD[1], '#ffd96f', GOLD[1]], { ink: GOLD[0], tidy: false }); whole(x, y, () => { for (const [i, r] of ['..#..', '#####', '.###.', '##.##'].entries()) [...r].forEach((c, j) => c === '#' && box(d, Math.round(x) - 2 + j, Math.round(y) - 2 + i, 1, 1, '#a86a12')); });
+    const [a, b] = on(CX, 35.6 + low); part(d, l => ell(l, a, b, 1.8, 1.4), GOLD, { tidy: false });
   } },
   lights: { over: ({ d, f, on }) => { const L = ['#ff5d73', '#ffd84d', '#5de08a', '#5bb8ff']; for (const [y0, o] of [[21.2, 0], [39.4, 2]]) { let was; for (let i = 0; i <= 10; i++) { const t = i / 10, p = on(16.4 + 39.2 * t, y0 + (o ? 5 : 1.4) * arc(t) + (o ? 2 : 0) * (1 - t)); if (was) line(d, ...was, ...p, '#24543a', 1); was = p; } for (let i = 0; i < 6; i++) { const t = (i + .5) / 6, [x, y] = on(16.4 + 39.2 * t, y0 + (o ? 5 : 1.4) * arc(t) + (o ? 2 : 1.2) + (o ? 2 : 0) * (1 - t)), k = (i + o + Math.floor(f / 12)) % 4; part(d, l => ell(l, x, y, 1.5, 2), [L[(i + o) % 4]].map(c => (k ? mix(c, INK, .35) : mix(c, WHITE, .35))), { tidy: false }); } } } },
 });
 const CARD = ['#a07848', '#cfa36a', '#e8c594'], bricky = (x, y) => { const p = Math.round((x - CX) * SC + .01) + 80, q = Math.round((y - TOPY) * SC + .01) + 78, r = Math.floor(q / 4); return q % 4 === 0 || (p + (r % 2) * 4) % 8 === 0; };   // counted in whole pixels, so no line of mortar gets lost
 const SUITS = {
-  postie: { hat: 'postcap', limb: ['#22306e', '#33479c', '#6b82d6'], paint: X => X.repaint((x, y, n) => { if (y < 40) return 0; if (y < 41.2) return POST.y; const k = strap(x, y, 20, 40, 47, 48); return k < 2.2 ? POST.q : k < 3.6 ? INK : Math.abs(x - 30) < 1.1 && (Math.abs(y - 44) < .8 || Math.abs(y - 47) < .8) ? POST.y : [POST.s, POST.b, POST.h][n]; }), last: X => postbag(X, 53, 43) },
+  postie: { hat: 'postcap', limb: ['#22306e', '#33479c', '#6b82d6'], paint: X => X.repaint((x, y, n) => { if (y < 40) return 0; if (y < 41.2) return POST.y; const k = strap(x, y, 20, 40, 47, 48); return k < 2.2 ? POST.q : k < 3.6 ? INK : Math.abs(x - 30) < 1.1 && (Math.abs(y - 44) < .8 || Math.abs(y - 47) < .8) ? POST.y : [POST.s, POST.b, POST.h][n]; }), over: X => postbag(X, 53, 43) },
   /* he keeps a shop now */
   blazer: { sleeves: 1, legs: ['#5a5b67', '#8a8c9c', '#c3c6d4'], paint: X => jacket(X, 1) },
   /* a nod to Captain America: nobody holds a line like a brick. The round shield rides on his back, P.shield brings it into his raised pincer */
@@ -407,7 +407,7 @@ function dress(d, P, o = {}) {
   const on = P.suit ? [P.suit] : wears(o), suit = SUITS[on[0]], own = COLOURS[o.colour] || Object.values(COLOURS)[0], hat = P.nohat ? null : P.suit ? suit?.hat : hatOf(o);
   const SK0 = suit?.skin || own.skin, SKIN = CLAY ? (P.gloom > .02 ? SK0.map(c => mix(c, P.tint || '#ffffff', P.gloom)) : SK0) : mixAll(SK0, P.tint || GLOOM, P.gloom), LIMB = mixAll(suit?.limb || SKIN, SLEEVE, suit?.sleeves || P.jacket || 0), DARK = LIMB.map((c, i) => mix(c, LIMB[0], i ? .45 : 0)).map((c, i) => (i ? c : mix(c, INK, .22)));
   P.eyesAt = suit?.eyes; P.pupil = suit?.pupil; P.hand = suit?.sleeves ? SKIN : 0; P.skin = SKIN;
-  const X = { d, P, o, f, SKIN, own, on: (x, y) => B(P, x, y) };
+  const X = { d, P, o, f, SKIN, own, low: 0, on: (x, y) => B(P, x, y) };   // low: how far his drawer has gone down, with what he wears on the front of it
   inAll(P, () => {
     o.behind?.(d, P); suit?.back?.(X); for (const k of on) WORN[k]?.back?.(X);
     /* legs */
@@ -431,9 +431,9 @@ function dress(d, P, o = {}) {
       suit?.face?.(X);
     }
     o.onHim?.(d, P, X); if (!P.bare) suit?.over?.(X); for (const k of on) WORN[k]?.over?.(X);
-    if (P.drawer > .02) drawer(d, P, SKIN, o.inside); if (hat) putHat(X, hat); o.onHead?.(d, P);
+    if (P.drawer > .02) { drawer(d, P, SKIN, o.inside); X.low = drawerTop(P); } for (const k of on) WORN[k]?.front?.(X); if (hat) putHat(X, hat); o.onHead?.(d, P);
     if (!P.noarms) for (const i of [0, 1]) if (front[i]) { if (o.held && P.under) o.held(d, P); const m = layer(), R = (comeIn(P, i) + 3) * 3.4 * SIZE, [hx, hy] = at(...hand0(P, i)), qx = PX(hx) + OX, qy = PY(hy) + OY; arm(m, P, i, !CLAY && i ? DARK : LIMB); m.forEach((c, j) => { if (c && (!s[j] || R > 0 && Math.hypot(j % W - qx, (j / W | 0) - qy) < R)) d[j] = c; }); }
-    if (o.held && !(P.under && (front[0] || front[1]))) o.held(d, P); suit?.last?.(X); for (const k of on) WORN[k]?.last?.(X);
+    if (o.held && !(P.under && (front[0] || front[1]))) o.held(d, P); suit?.last?.(X);
   });
 }
 /* knocked over, his hat falls off and lies beside him; it is back on his head once he is up (P.off, 0 to 1) */

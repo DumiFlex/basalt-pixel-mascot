@@ -400,7 +400,7 @@ function head(d, P, o, [B, N, MZ], [F] = [B]) {
     part(d, l => blob(l, T([[10, 29], [14, 26], [18, 28], [19, 34], [16, 40 - (b > .1 ? 2 : 0)], [11, 40 - (b > .1 ? 2 : 0)], [9, 35]])), MZ, { ink: null }); if (suitOf(o)?.snout) suitOf(o).snout(d, X); else { R(11, 30, 2, 2, INK); R(16, 30, 2, 2, INK); }
     if (b > .1) { part(d, l => poly(l, T([[11, 39], [24.6, 39], [21, 40 + b * 2.4], [13.4, 40 + b * 4]])), ['#5c1f2e'], { tidy: false }); if (b > .4) { line(d, X(14.6), 39.4 + b * 3.4, X(20), 39 + b * 2.6, '#f08a92', 1); R(11, 39, 2, 2, WHITE); } o.held?.(d); }
     else { o.held?.(d); const c = Math.round(P.chew); R(10 + c, 38 + (c > 0 ? 1 : 0), 12, 1, INK); if (P.cheek) { ell(d, X(24.5), 40, 2.8, 2.2, B[0]); ell(d, X(24), 39.4, 2.6, 2, B[1]); } }
-    if (iron) mask(d, T, R, e, b, P); else { eye(d, 24, 30, e, lx, ly, s, skin, 6, X); R(25, 36, 4, 1, '#e8907a'); } if (P.shades) shades(d, P.shades, X(s > 0 ? 18 : 36), X(s > 0 ? 36 : 18), 29);
+    if (iron) { mask(d, T, R, e, b, P); o.held?.(d); } else { eye(d, 24, 30, e, lx, ly, s, skin, 6, X); R(25, 36, 4, 1, '#e8907a'); } if (P.shades) shades(d, P.shades, X(s > 0 ? 18 : 36), X(s > 0 ? 36 : 18), 29);
   }
   const suit = suitOf(o); if (wears(o).includes('frog')) hood(d, X, front, e, ear); if (suit?.hood) hood(d, X, front, e, ear, suit.c[0]); if (e === 'wide' && (suit?.hood || wears(o).includes('frog'))) { if (front) for (const x of [17, 31]) eye(d, x, 28, e, lx * s, ly, 1, skin, 4); else eye(d, 24, 30, e, lx, ly, s, skin, 6, X); } /* wide eyes lie over the edge of a hood */
   FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); hat?.(d, front ? x => x + 1.5 : X, front); if (!P.nohat) { suit?.top?.(d, X, front, P); suit?.tag?.(d, X); } P.wig?.(d, X, front); o.onHead?.(d, X);
