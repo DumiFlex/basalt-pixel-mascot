@@ -6,6 +6,7 @@
 - Settings, App says which version is running, and **Tell me about new versions** turns the parcel and the line off. The plugin asks for the newest version once a day, through DeepSeek Harness, and sends nothing about you.
 - They sound the same in both ears from now on. If you want to hear them from the side they are on, choose **Stereo** under Settings, Sound. Stereo was how it started before, so if you want to keep it, choose it once more.
 - They take less of your processor, above all while they stand about: a picture that was drawn once is shown again instead of drawn anew, and while nobody moves they rest between two pictures. They look and move as before.
+- Gus's book, laptop, scroll, tome and horn are always whole. Now and then he carried a thin slice of one, or one lay on the floor.
 
 ## 1.3.0 — 2026-12-25
 

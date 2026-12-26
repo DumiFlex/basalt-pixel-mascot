@@ -1,5 +1,10 @@
 /* Drawing a frame costs far more here than in a browser, and most animations go round and round. So a frame that was drawn
    before is taken out of a drawer again. */
+/* what draws something by itself has no name, so such a picture is never taken for another one */
+const plain = (_, v) => {
+  if (typeof v === 'function') throw new TypeError('no name');
+  return v;
+};
 const MOST = 700,
   drawer = new Map();
 /* these few don't come back to the same picture after a round */
@@ -121,7 +126,7 @@ export function reuse(pack) {
         at = now - (now % few);
       let key;
       try {
-        key = `${pack.id} ${id} ${at} ${middle ? '' : cycles} ${JSON.stringify(look)}`;
+        key = `${pack.id} ${id} ${at} ${middle ? '' : cycles} ${JSON.stringify(look, plain)}`;
       } catch {
         return keep(id, o, make(id, f, o));
       }

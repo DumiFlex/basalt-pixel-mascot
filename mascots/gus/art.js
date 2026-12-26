@@ -910,6 +910,7 @@ const upright = P => { const u = ease(ramp(Math.abs(P.face), .3, .96)); if (u >=
 /* Down behind the edge he stands on: all of him that much lower, what is under the edge out of sight, and his grip on it in front */
 const peeping = (d, P, grip) => { const l = layer(), k = Math.round(P.sunk) * W, end = (56 + OY) * W; for (let i = 0; i + k < end; i++) if (d[i]) l[i + k] = d[i]; if (grip) still(() => grip(l)); return l; };
 function render(P, o = {}) {
+  [TURN, GROWN, AWAY] = [1, 1, 0]; // nothing is left over from the picture before, or a book on the floor is a slice too
   LOOK = o; upright(P);
   const d = layer(), { g, phase, it, f } = P._, a = A[P._.id], q = P._.part, now = phase === 'loop', size = sizeOf(a, P, o), props = fn => { if (size >= 1) return fn(d); const t = layer(); fn(t); pieces(d, t, size); }; M = [1, 0, 0, 1, 0, 0];
   if (now && q.bg) props(l => q.bg(l, g, P, o)); const thing = l => still(() => { if (it && it.size !== 0) ITEMS[phase === 'out' && a.back || a.item](l, it.x, it.y); });
@@ -974,7 +975,8 @@ const picture = (w, h, fn) => { const l = layer(); fn(l); const px = [], a = OX 
 for (const k in ITEMS) { const fn = ITEMS[k]; ITEMS[k] = Object.assign((d, x, y, ...a) => planted(x, y, (x, y) => fn(d, x, y, ...a)), fn); }
 const HOLDS = { 'cobble mug': [.5, .35], radio: [.6, .3], umbrella: [.5, 1, -1], pinwheel: [.5, 1, -1], marsh: [.5, 1, -1], balloon: [.5, 1], bottle: [1, .5], usb: [1, .5], plug: [1, .5], paperplane: [1, .5], leaf: [1, .5], lily: [1, .7], cactus: [1, .75], plant: [1, .75], weight: [.5, .4], feather: [1, 0], camera: [.7, 0], level: [.7, 0] }, held = {};
 /* what they call a thing of somebody else is 'whose what'; one that says itself where its grip is (player/twists.js) is held there */
-const holdOf = id => (held[id + MIRROR + (id === 'feather' ? coat(LOOK) : '')] ??= (() => { const pic = crop(l => ITEMS[id](l, 30, 50)), own = ITEMS[id].grip, [x, y, turn = 0] = HOLDS[id] || HOLDS[id.split(' ').pop()] || [.5, 0]; return own ? { ...pic, turn: 0, x: 30 + OX + own[0] - pic.x0, y: 50 + OY + own[1] - pic.y0 } : { ...pic, turn, x: Math.round(x * (pic.w - 1)), y: Math.round(y * (pic.h - 1)) }; })());
+/* kept for good, so it is drawn whole: also when he is just getting another one out, bit by bit, or turns his head */
+const holdOf = id => (held[id + MIRROR + (id === 'feather' ? coat(LOOK) : '')] ??= (() => { const was = [TURN, GROWN, AWAY]; [TURN, GROWN, AWAY] = [1, 1, 0]; const pic = crop(l => ITEMS[id](l, 30, 50)), own = ITEMS[id].grip, [x, y, turn = 0] = HOLDS[id] || HOLDS[id.split(' ').pop()] || [.5, 0]; [TURN, GROWN, AWAY] = was; return own ? { ...pic, turn: 0, x: 30 + OX + own[0] - pic.x0, y: 50 + OY + own[1] - pic.y0 } : { ...pic, turn, x: Math.round(x * (pic.w - 1)), y: Math.round(y * (pic.h - 1)) }; })());
 /* k 1: at x, y in his mouth. k 0: on the floor with its bottom middle at fx, fy. In between it is on its way */
 const hold = (d, id, x, y, k = 1, fx = 0, fy = 55) => {
   if (!ITEMS[id]) return;

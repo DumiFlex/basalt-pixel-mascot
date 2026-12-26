@@ -783,13 +783,13 @@ g=0,b=0,a=0;for(let j=0;j<k;j++)for(let i=0;i<k;i++){let p=x0+x*k+i,q=y0+y*k+j;i
 s,b+=d[n+2]*s,a+=s}let solid=a/(k*k);if(k>1?solid<110:solid<12)continue;let c=v=>HEX[coarse?Math.min(255,Math.round(v/a/8)*8):Math.round(v/a)];out[y*W2+x]="#"+c(r)+c(g)+c(b)+(k>1||
 solid>243?"":HEX[Math.round(solid)])}return{w:W2,h:H3,px:out}}var empty=p=>!p.px.some(Boolean),bounds=p=>{let x0=p.w,x1=-1,y0=p.h,y1=-1;return p.px.forEach((c,i)=>{if(!c)return;let x=i%
 p.w,y=i/p.w|0;x0=Math.min(x0,x),x1=Math.max(x1,x),y0=Math.min(y0,y),y1=Math.max(y1,y)}),x1<0?null:{x0,x1,y0,y1}};function shiftEye(px,W2,left2,top,w,h,wx,wy){let at4=(c,r)=>(top+r)*
-W2+left2+c,count4=new Map;for(let r=0;r<h;r++)for(let c=0;c<w;c++)count4.set(px[at4(c,r)],(count4.get(px[at4(c,r)])||0)+1);let plain3=[...count4].sort((a,b)=>b[1]-a[1])[0][0],seen=new Set,
-parts2=[];for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(px[at4(c,r)]===plain3||seen.has(at4(c,r)))continue;let part2=[],todo=[[c,r]];for(seen.add(at4(c,r));todo.length;){let[a,b]=todo.
-pop();part2.push([a,b,px[at4(a,b)]]);for(let[d,e]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]])d<0||e<0||d>=w||e>=h||seen.has(at4(d,e))||px[at4(d,e)]===plain3||(seen.add(at4(d,e)),todo.push(
+W2+left2+c,count4=new Map;for(let r=0;r<h;r++)for(let c=0;c<w;c++)count4.set(px[at4(c,r)],(count4.get(px[at4(c,r)])||0)+1);let plain4=[...count4].sort((a,b)=>b[1]-a[1])[0][0],seen=new Set,
+parts2=[];for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(px[at4(c,r)]===plain4||seen.has(at4(c,r)))continue;let part2=[],todo=[[c,r]];for(seen.add(at4(c,r));todo.length;){let[a,b]=todo.
+pop();part2.push([a,b,px[at4(a,b)]]);for(let[d,e]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]])d<0||e<0||d>=w||e>=h||seen.has(at4(d,e))||px[at4(d,e)]===plain4||(seen.add(at4(d,e)),todo.push(
 [d,e]))}parts2.push(part2)}let free2=parts2.filter(p=>p.every(([c,r])=>c>0&&r>0&&c<w-1&&r<h-1)),eye=(free2.length?free2:parts2).flat(),own2=new Set(eye.map(([c,r])=>at4(c,r))),open2=(a,b)=>a>=
-0&&b>=0&&a<w&&b<h&&(px[at4(a,b)]===plain3||own2.has(at4(a,b))),against=(dx2,dy2)=>eye.reduce((n,[c,r])=>n+[at4(c+dx2+1,r+dy2),at4(c+dx2-1,r+dy2),at4(c+dx2,r+dy2+1),at4(c+dx2,r+dy2-
-1)].filter(i=>px[i]!==plain3&&!own2.has(i)).length,0),rest=against(0,0),fits2=(dx2,dy2)=>eye.every(([c,r])=>open2(c+dx2,r+dy2))&&against(dx2,dy2)<=rest,dx=Math.round(wx),dy=Math.round(
-wy);for(;dx&&!fits2(dx,0);)dx-=Math.sign(dx);for(;dy&&!fits2(dx,dy);)dy-=Math.sign(dy);if(!(!dx&&!dy)){for(let i of own2)px[i]=plain3;for(let[c,r,v]of eye)px[at4(c+dx,r+dy)]=v}}var crown=p=>{
+0&&b>=0&&a<w&&b<h&&(px[at4(a,b)]===plain4||own2.has(at4(a,b))),against=(dx2,dy2)=>eye.reduce((n,[c,r])=>n+[at4(c+dx2+1,r+dy2),at4(c+dx2-1,r+dy2),at4(c+dx2,r+dy2+1),at4(c+dx2,r+dy2-
+1)].filter(i=>px[i]!==plain4&&!own2.has(i)).length,0),rest=against(0,0),fits2=(dx2,dy2)=>eye.every(([c,r])=>open2(c+dx2,r+dy2))&&against(dx2,dy2)<=rest,dx=Math.round(wx),dy=Math.round(
+wy);for(;dx&&!fits2(dx,0);)dx-=Math.sign(dx);for(;dy&&!fits2(dx,dy);)dy-=Math.sign(dy);if(!(!dx&&!dy)){for(let i of own2)px[i]=plain4;for(let[c,r,v]of eye)px[at4(c+dx,r+dy)]=v}}var crown=p=>{
 let b=bounds(p);if(!b)return[0,0];let n=0,sum=0;for(let y=b.y0;y<Math.min(p.h,b.y0+5);y++)for(let x=0;x<p.w;x++)p.px[y*p.w+x]&&(n++,sum+=x);return[sum/n,b.y0]},rich=img=>{let seen=new Set;
 for(let i=0;i<img.data.length;i+=28)img.data[i+3]>12&&seen.add(img.data[i]<<16|img.data[i+1]<<8|img.data[i+2]);return seen.size>1500};function custom(m,images,tags=null){let problems=[],
 bad3=(at4,text4)=>void problems.push({at:at4,text:text4,level:"error"}),tip2=(at4,text4)=>void problems.push({at:at4,text:text4,level:"tip"}),stop=()=>({pack:null,problems}),sheet2=images[m.
@@ -831,8 +831,8 @@ px.length;i++){let c=pic2.px[i];if(!c)continue;let a=x+i%pic2.w,b=y+(i/pic2.w|0)
 2,p.h/2],full:p=>[p.w/2,p.h]},spot2=(a,i,on,px)=>{if(on==="full")return feet;let own2=a[on];if(own2===!1)return null;if(own2)return given(own2[Math.min(i,own2.length-1)]);let[x,y]=crown(
 px),share={head:1,neck:.7,hand:.4,mouth:.9}[on];return[points[on][0]+Math.round((x-top0[0])*share),points[on][1]+Math.round((y-top0[1])*share)]},made2=new Map,KEEP=Math.max(24,Math.
 floor(16e5/(W2*H3))),base=(n,i,wear,colour3)=>{let a=A[n],r=a.at[i],key=`${n},${i},${wear},${colour3}`,out=made2.get(key);if(out)return out;let on=wear.split("+").map(x=>outfits[x]).
-filter(Boolean),suit=on.find(x=>x.sheet),px=cell(r,suit?.sheet),plain3=suit?cell(r):px,swap=(m.colours||[]).find(c=>c.id===colour3)?.swap,dress=back2=>{for(let o of on){if(!o.picture||
-!!o.behind!==back2)continue;let at4=spot2(a,i,o.on,plain3),pic2=pics[o.picture],pin=o.at||given(o.pin,m.pictures?.[o.picture]?.file?1:k)||PIN[o.on](pic2);at4&&put2(out,pic2,ox+Math.
+filter(Boolean),suit=on.find(x=>x.sheet),px=cell(r,suit?.sheet),plain4=suit?cell(r):px,swap=(m.colours||[]).find(c=>c.id===colour3)?.swap,dress=back2=>{for(let o of on){if(!o.picture||
+!!o.behind!==back2)continue;let at4=spot2(a,i,o.on,plain4),pic2=pics[o.picture],pin=o.at||given(o.pin,m.pictures?.[o.picture]?.file?1:k)||PIN[o.on](pic2);at4&&put2(out,pic2,ox+Math.
 round(at4[0]-pin[0]),oy+Math.round(at4[1]-pin[1]))}};return out=new Array(W2*H3).fill(null),dress(!0),put2(out,swap?{...px,px:px.px.map(c=>c&&swap[c]||c)}:px,ox,oy),dress(!1),made2.
 size>=KEEP&&made2.delete(made2.keys().next().value),made2.set(key,out),out},moved2=mover({W:W2,H:H3,fx,fy,faces,bw,bh}),leaned=(src,n)=>{let by=Math.sign(n),rows2=[];for(let q=Math.
 round(fy-bh*.85);q<fy-bh*.12;q++){let d=0;for(let c=1;c<W2-1;c++){let under2=src[(q+1)*W2+c];d+=(src[q*W2+c-by]!==under2)-(src[q*W2+c]!==under2)}rows2.push([d,q])}rows2.sort((a,b)=>a[0]-
@@ -872,8 +872,8 @@ fps/a.fps)%A[turned2].seq.length],wear,colour3):base(p.a,i,wear,colour3);gaze&&!
 hill(o.mix)}));let own2=out,write=()=>out===own2?out=out.slice():out;p.move&&(out=moved2(out,MOVES[p.move](t)));let lent2=Object.hasOwn(hands.items,o.item||"")&&hands.items[o.item],
 pic2=p.item==="coin"?COIN:!lent2&&o.item&&thing(o.item);if(lent2){let[x,y]=spot2(a,i,"hand",cell(a.at[i]))||points.hand;lent2(write(),ox+x,oy+y)}if(p.plays&&band){let{at:at4,shots}=band,
 shot2=shots[p.still?0:Math.floor(t*8)%2],[x,y]=at4==="floor"?[feet[0]+faces*(bw/2-2),feet[1]]:spot2(a,i,at4,cell(a.at[i]))||points[at4],left2=Math.round(ox+x+(at4==="hand"?-shot2.w/
-2:faces>0?0:-shot2.w)),up=p.still||at4==="floor"?0:Math.floor(t*8)%2;put2(write(),shot2,left2,Math.round(oy+y-(at4==="floor"?shot2.h:shot2.h*band.mid))-up)}if(pic2){let plain3=cell(
-a.at[i]),at4=spot2(a,i,p.item==="mouth"?"mouth":"hand",plain3)||points.hand,[x,y]=[ox+at4[0],oy+at4[1]],e=clamp((t||f/Math.max(1,all2-1))*1.7,0,1),down2=e*e*(3-2*e);p.item==="down"&&
+2:faces>0?0:-shot2.w)),up=p.still||at4==="floor"?0:Math.floor(t*8)%2;put2(write(),shot2,left2,Math.round(oy+y-(at4==="floor"?shot2.h:shot2.h*band.mid))-up)}if(pic2){let plain4=cell(
+a.at[i]),at4=spot2(a,i,p.item==="mouth"?"mouth":"hand",plain4)||points.hand,[x,y]=[ox+at4[0],oy+at4[1]],e=clamp((t||f/Math.max(1,all2-1))*1.7,0,1),down2=e*e*(3-2*e);p.item==="down"&&
 (y+=(fy-pic2.h/2-y)*down2),p.item==="coin"&&(x+=(fx+faces*34.5-x)*down2,y+=(fy-pic2.h/2-y)*down2);let q=p.item==="mouth"?clamp(Math.floor((f+1)/all2*5)/4,0,1)*pic2.w:0,left2=q&&{...pic2,
 px:pic2.px.map((c,j)=>(faces>0?j%pic2.w:pic2.w-1-j%pic2.w)<q?null:c)};put2(write(),left2||pic2,Math.round(x-pic2.w/2),Math.round(y-pic2.h/2))}if(p.mark&&o.shadow!==!1){let l=MARKS[p.
 mark],mark=l[Math.floor(f/9)%l.length],at4=[ox+points.head[0]+faces*9,oy+points.head[1]-3],pic3=o.flip?mirrored(mark):mark,rim={...pic3,px:pic3.px.map(c=>c&&"#2b2433")},x=Math.round(
@@ -957,11 +957,11 @@ decode(f.bytes))}catch(e){let n=+/position (\d+)/.exec(e.message)?.[1],row3=Numb
 `).length:+/line (\d+)/.exec(e.message)?.[1];no(`${f.name} can’t be read${row3?`, look at line ${row3}`:""}. Often a comma is missing or there is one too many`,!0)}},pictures=files.
 filter(f=>/\.(png|webp)$/i.test(f.name)),jsons=files.filter(f=>/\.json$/i.test(f.name)),raw,from="mascot",tags=null,own2=get("mascot.json")||jsons.find(f=>/"format"\s*:/.test(new TextDecoder().
 decode(f.bytes.subarray(0,4e3)))&&json(f)?.sheet),pet=get("pet.json"),codex=pictures.find(p=>isCodex(sizeOf(p.bytes)));if(own2)raw=json(own2);else if(codex&&(pet||pictures.length===
-1)){let p=pet?json(pet):{},sheet2=get(typeof p.spritesheetPath=="string"?p.spritesheetPath.split(/[\\/]/).pop():"")||codex,plain3=codex.name.replace(/\.\w+$/,""),name2=line(p.displayName,
-24)||(/^(sprite)?sheet$/i.test(plain3)?"My pet":line(plain3,24));from="codex",raw={format:FORMAT,id:free(slug(line(p.id,60)||name2),taken),name:name2,...line(p.description,120)&&{about:line(
+1)){let p=pet?json(pet):{},sheet2=get(typeof p.spritesheetPath=="string"?p.spritesheetPath.split(/[\\/]/).pop():"")||codex,plain4=codex.name.replace(/\.\w+$/,""),name2=line(p.displayName,
+24)||(/^(sprite)?sheet$/i.test(plain4)?"My pet":line(plain4,24));from="codex",raw={format:FORMAT,id:free(slug(line(p.id,60)||name2),taken),name:name2,...line(p.description,120)&&{about:line(
 p.description,120)},sheet:{file:sheet2.name,cell:[CODEX.w,CODEX.h],shrink:3},animations:ROWS2}}else{let ase=jsons.find(f=>json(f)?.frames);if(ase){let j=json(ase),sheet2=get(typeof j.
-meta?.image=="string"?j.meta.image.split(/[\\/]/).pop():"")||pictures.length===1&&pictures[0],plain3=ase.name.replace(/\.\w+$/,"");sheet2||no(`${ase.name} is from Aseprite, but its\
- picture isn’t here. Choose both files together`,!0),from="aseprite",raw={format:FORMAT,id:free(slug(plain3),taken),name:line(plain3,24)||"My mascot",sheet:{file:sheet2.name,aseprite:ase.
+meta?.image=="string"?j.meta.image.split(/[\\/]/).pop():"")||pictures.length===1&&pictures[0],plain4=ase.name.replace(/\.\w+$/,"");sheet2||no(`${ase.name} is from Aseprite, but its\
+ picture isn’t here. Choose both files together`,!0),from="aseprite",raw={format:FORMAT,id:free(slug(plain4),taken),name:line(plain4,24)||"My mascot",sheet:{file:sheet2.name,aseprite:ase.
 name},animations:{}};let s=tagsOf(j).size,big=s&&Math.ceil(Math.max(...s)/LIMITS.cell);big>1&&(raw.sheet.shrink=big)}else pet?no("has a pet.json, but no sheet of 1536 by 1872 besid\
 e it"):jsons.length?no("holds no mascot.json"):pictures.length?no("is only a picture. It needs a mascot.json beside it that says where the animations are, or the JSON that Aseprite\
  exports. Choose both files together"):no("is no mascot. It should be a .mascot file, or a zip with a mascot.json in it")}if(raw?.sheet?.aseprite){let f=get(raw.sheet.aseprite),t=f?
@@ -1116,12 +1116,12 @@ lead2:"E4:2 G4:2 C5:4 B4:2 D5:2 C5:5",loud:.55,echo:[.15,.4]}),island:()=>song(.
 (b[0]-a[0]);return log?a[1]*(b[1]/a[1])**k:a[1]+(b[1]-a[1])*k},edge=(n,N4,a,r)=>Math.min(1,n/(a*RATE+1),(N4-n)/(r*RATE+1)),FRAME=1/60,LEVELS2=15,WIDE=32,table2=fn2=>{let l=Array.from(
 {length:WIDE},(_,i)=>fn2(i/WIDE)),top=Math.max(...l.map(Math.abs));return l.map(v=>Math.round((v/top+1)/2*LEVELS2)/LEVELS2*2-1)},TRI=table2(t=>1-4*Math.abs(t-.5)),throat=(f,form,roll=.6)=>{
 let amp=Array.from({length:15},(_,i)=>form.reduce((m,[c,wide2,k])=>m+k/(1+(((i+1)*f-c)/wide2)**2),.03)/(i+1)**roll);return table2(t=>amp.reduce((v,k,i)=>v+k*Math.sin(TAU2*(i+1)*t+i*
-i*.35),0))},soft=(p,w)=>p<w?2*(p/w)-(p/w)**2-1:p>1-w?((p-1)/w)**2+2*(p-1)/w+1:0,read3=(w,p,plain3)=>{let i=Math.floor(p*WIDE);return plain3?w[i]+(w[(i+1)%WIDE]-w[i])*(p*WIDE-i)*plain3:
+i*.35),0))},soft=(p,w)=>p<w?2*(p/w)-(p/w)**2-1:p>1-w?((p-1)/w)**2+2*(p-1)/w+1:0,read3=(w,p,plain4)=>{let i=Math.floor(p*WIDE);return plain4?w[i]+(w[(i+1)%WIDE]-w[i])*(p*WIDE-i)*plain4:
 w[i]};function chip(at4,d,f,{w="pulse",duty=.5,arp=[1],pace=1,vib=[0,0],env,g=1}={}){let N4=Math.round(d*RATE),x=new Float32Array(N4),duties=[duty].flat(),span=Math.round(FRAME*RATE),
-noise2=w==="noise"||w==="metal",p=0,bits=32767,turn=0,up=0,half=.5,amp=0,plain3=0,still=0;for(let n=0;n<N4;n++){if(n%span===0){let i=n/span,t=Math.min(1,n/N4);turn=line2(f,t,!0)*arp[Math.
-floor(i/pace)%arp.length]*2**(vib[1]*Math.sin(TAU2*vib[0]*i*FRAME)/12)/RATE,plain3=clamp((280-turn*RATE)/100,0,1),half=duties[Math.min(i,duties.length-1)],amp=Math.round(clamp(env?
+noise2=w==="noise"||w==="metal",p=0,bits=32767,turn=0,up=0,half=.5,amp=0,plain4=0,still=0;for(let n=0;n<N4;n++){if(n%span===0){let i=n/span,t=Math.min(1,n/N4);turn=line2(f,t,!0)*arp[Math.
+floor(i/pace)%arp.length]*2**(vib[1]*Math.sin(TAU2*vib[0]*i*FRAME)/12)/RATE,plain4=clamp((280-turn*RATE)/100,0,1),half=duties[Math.min(i,duties.length-1)],amp=Math.round(clamp(env?
 line2(env,t):1,0,1)*LEVELS2)/LEVELS2}if(still+=(amp-still)*.02,p+=turn,noise2)for(;p>=1;){p-=1;let b=(bits^bits>>1)&1;bits=bits>>1|b<<14,w==="metal"&&(bits=bits&-65|b<<6),up=bits&1?
-1:-1}else p-=Math.floor(p);let v=noise2?up:w==="pulse"?(p<half?1:-1)+soft(p,turn)-soft((p+1-half)%1,turn)+1-2*half:read3(w,p,plain3);x[n]=v*g*still*Math.min(1,(N4-n)/90)}return{at:at4,
+1:-1}else p-=Math.floor(p);let v=noise2?up:w==="pulse"?(p<half?1:-1)+soft(p,turn)-soft((p+1-half)%1,turn)+1-2*half:read3(w,p,plain4);x[n]=v*g*still*Math.min(1,(N4-n)/90)}return{at:at4,
 x}}var tune=(at4,notes,o={})=>{let t=at4;return notes.flatMap(([n,long])=>{let from=t;return t+=long*FRAME,n==null?[]:[chip(from,long*FRAME,note(n),{env:DOWN2,...o})]})},note=n=>440*
 2**((n-69)/12),DOWN2=[[0,1],[1,.35]],FADE=[[0,1],[1,0]],SWELL=[[0,.2],[.4,1],[1,0]];function mix(parts2,{loud=1,echo}={}){parts2=[parts2].flat(3);let N4=Math.max(...parts2.map(p=>Math.
 round(p.at*RATE)+p.x.length)),gap=echo?Math.round(echo[0]*RATE):0,out=new Float32Array(N4+2*gap);for(let{at:at4,x}of parts2)for(let i=0,o=Math.round(at4*RATE);i<x.length;i++)out[o+
@@ -2933,7 +2933,7 @@ cannot be undone.",againYes:"Yes, start over",againNo:"Keep everything",basedOn:
 e}'s tricks are inspired by {what}. Not affiliated with them.",credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",fromPlugin:"Fro\
 m the plugin {name}",addons:"From other plugins",addonsHelp:"Switch one off and nothing of it is here. What you bought is kept.",addonTells:"Tells them what is going on.",brings_places:"\
 places",brings_outfits:"outfits",brings_colours:"colours",brings_snacks:"snacks",brings_tricks:"tricks",brings_mascots:"mascots",forget:"Everybody back home",forgetHelp:"After you \
-dragged them around",forgetDo:"Send"},other={};var say=(k,v={})=>(other[k]??WORDS3[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var drawer=new Map,WANDERS={cobble:["marshmallow"],moby:["shower","ponder","rush","proud","sulk","shaken"]},late=new Set,thrift={every:1,together:1,spent:0,walked:0,due:null,turn(together){
+dragged them around",forgetDo:"Send"},other={};var say=(k,v={})=>(other[k]??WORDS3[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var plain2=(_,v)=>{if(typeof v=="function")throw new TypeError("no name");return v};var drawer=new Map,WANDERS={cobble:["marshmallow"],moby:["shower","ponder","rush","proud","sulk","shaken"]},late=new Set,thrift={every:1,together:1,spent:0,walked:0,due:null,turn(together){
 Object.assign(thrift,{together:Math.max(1,together),spent:0,walked:0,due:null});for(let me of late)if(late.delete(me),performance.now()-me.asked<GONE)return void(thrift.due=me)}},TURN=8,
 SAVED=250,GONE=200,purse2=SAVED,counted=performance.now(),left=()=>{let t=performance.now();return purse2=Math.min(SAVED,purse2+(t-counted)/2),counted=t,purse2},asking=room2=>{let watched2={
 asked:!1};return room2.forEach((v,i)=>Object.defineProperty(watched2,i,{get:()=>(watched2.asked=!0,v)})),watched2},ASKS=Symbol("it depends on the room");function reuse(pack){let had=null,
@@ -2945,8 +2945,8 @@ px),{draw:draw2}=pack,rounds=new Map,round2=id3=>{let r=rounds.get(id3);return r
 id].includes(id3)&&!pack.intro(id3),loop:WANDERS[pack.id]?.includes(id3)?0:pack.total(id3,2)-pack.total(id3,1)}),r};return{...pack,draw(id3,f,o={}){if(o.from||!pack.anims[id3])return waits(
 id3,o)?had.px:keep2(id3,o,make(id3,f,o));let{into,out,loop:loop2,same:same2}=round2(id3),{cycles,room:room2,...look}=o,end=pack.total(id3,cycles||1)-out,middle2=loop2>0&&f>=(same2?
 0:into+loop2)&&f<end-loop2,now2=middle2?into+loop2+(f-into)%loop2:f,few=runs4(o)?thrift.every:!o.steady&&rough.get(id3)||1,at4=now2-now2%few,key;try{key=`${pack.id} ${id3} ${at4} ${middle2?
-"":cycles} ${JSON.stringify(look)}`}catch{return keep2(id3,o,make(id3,f,o))}let there=k=>{let px2=drawer.get(k);return px2&&(drawer.delete(k),drawer.set(k,px2)),px2},px=there(key);
-if(px===ASKS&&(px=there(key+=` ${room2}`)),!px){if(waits(id3,o))return had.px;let watched2=room2&&asking(room2);for(px=make(id3,f-(now2-at4),watched2?{...o,room:watched2}:o),watched2?.
+"":cycles} ${JSON.stringify(look,plain2)}`}catch{return keep2(id3,o,make(id3,f,o))}let there=k=>{let px2=drawer.get(k);return px2&&(drawer.delete(k),drawer.set(k,px2)),px2},px=there(
+key);if(px===ASKS&&(px=there(key+=` ${room2}`)),!px){if(waits(id3,o))return had.px;let watched2=room2&&asking(room2);for(px=make(id3,f-(now2-at4),watched2?{...o,room:watched2}:o),watched2?.
 asked&&!key.endsWith(` ${room2}`)&&(drawer.set(key,ASKS),key+=` ${room2}`),drawer.set(key,px);drawer.size>700;)drawer.delete(drawer.keys().next().value)}return keep2(id3,o,px)}}}var colourOf=text4=>{let m=/#[0-9a-f]{3,8}\b/i.exec(text4||"");return m?m[0].length<6?"#"+[...m[0].slice(1)].map(x=>x+x).join(""):m[0]:null};function inset(text4,w,h){let v=/inset\(([^)]*)\)/.
 exec(text4||"");if(!v)return null;let n=v[1].trim().split(/\s+/).map(parseFloat),[t,r=t,b=t,l=r]=n;return[l,t,w-r,h-b]}function scene(t){let out=[],go=(e,m,o,z)=>{let s=e.style;if(s.
 visibility==="hidden"||s.display==="none")return;let k=o*e.opacity(t)*(e.names.has("pxm-art")&&e.parentElement.names.has("pxm-yield")?.3:1),M=times(m,e.matrix());if(k<.02)return;if(e.
@@ -3049,11 +3049,11 @@ let mx=Math.round(w*.7),my=Math.min(24,Math.round(base*.42));for(let j=-5;j<=5;j
 a,b]of[[.39,12],[.1,27],[.8,24]])box("#ffffff",w*a,b,16,4),box("#ffffff",w*a+4,b-3,8,3);let hill2=(colour3,up,high,long2,off2)=>{for(let i=0;i<w;i++){let y=Math.round(base-up-high*
 (.5+.5*Math.sin((i+off2)/long2))-2*Math.sin((i+off2)/5));box(colour3,i,y,1,h)}};hill2(c.far,9,8,17,4),hill2(c.near,2,7,11,60);let trees=[[14,8],[24,11],[w-16,9]];for(let[a,b]of trees){
 for(let i=0;i<9;i++)box(c.tree,a-(i>>1),base-b+i,1+2*(i>>1),1);box(c.cap,a-1,base-b+2,3,1),box(c.cap,a-3,base-b+6,7,1)}box(c.top,0,base,w,LOW2),box(c.low,0,base+5,w,LOW2);let long=c.
-dots===LAND.winter.dots||c.dots===NIGHT.winter.dots?2:1;for(let i=0;i<w/5;i++)box(c.dots,i*29%w,base+2+i%(LOW2-3),long,1);return s.done}var plain2=text4=>text4.normalize("NFD").replace(
+dots===LAND.winter.dots||c.dots===NIGHT.winter.dots?2:1;for(let i=0;i<w/5;i++)box(c.dots,i*29%w,base+2+i%(LOW2-3),long,1);return s.done}var plain3=text4=>text4.normalize("NFD").replace(
 /[\u0300-\u036f]/g,""),known4=ch=>LETTERS[ch]||LETTERS["?"],HIGH2=10,UNDER=3,cells=new Map,cellsOf=ch=>{if(cells.has(ch))return cells.get(ch);let[wide2,path]=known4(ch),lines2=[],out=[],
 [x,y,x0,y0]=[0,0,0,0];for(let[,k,args]of path.matchAll(/([MHVz])([^MHVz]*)/g)){let v=args.trim().split(/[ ,]+/).map(Number);if(k==="M")[x,y,x0,y0]=[v[0],v[1],v[0],v[1]];else if(k===
 "H")x=v[0];else{let to=k==="V"?v[0]:y0;to!==y&&lines2.push([x,Math.min(y,to),Math.max(y,to)]),y=to,k==="z"&&(x=x0)}}for(let j=-HIGH2-2;j<UNDER;j++)for(let i=-1;i<=wide2;i++)lines2.
-filter(([a,b,c])=>a<=i&&b<=j&&c>j).length%2&&out.push([i,j]);return cells.set(ch,{wide:wide2,out}),cells.get(ch)};function written(text4,colour3,edge2){let l=[...plain2(text4)].map(
+filter(([a,b,c])=>a<=i&&b<=j&&c>j).length%2&&out.push([i,j]);return cells.set(ch,{wide:wide2,out}),cells.get(ch)};function written(text4,colour3,edge2){let l=[...plain3(text4)].map(
 cellsOf),w=l.reduce((n,c)=>n+c.wide,1),s=sheet(w,HIGH2+UNDER+3);for(let[d,c]of edge2?[[1,edge2],[0,colour3]]:[[0,colour3]]){let at4=0;for(let{wide:wide2,out}of l){for(let[x,y]of out)
 s.box(c,at4+x+d,y+HIGH2+2+d,1,1);at4+=wide2}}return s.done}var COIN2=["..kkkkk..",".khhhyyk.","khyyyyydk","khydydydk","khyyyyydk","kyydddydk","kyyyyyydk",".kyyyddk.","..kkkkk.."],INK8={
 k:"#6d3f17",h:"#fff1a8",y:"#ffd34d",d:"#d99526"},coin=()=>{let s=sheet(9,9);return COIN2.forEach((row3,y)=>[...row3].forEach((c,x)=>INK8[c]&&s.box(INK8[c],x,y,1,1))),s.done};function cut2(pack,px,pad,whole3){let w=Math.min(pack.W,pack.body.w+pad),h=Math.min(pack.H,pack.body.h+pad),x0=Math.max(0,Math.min(pack.W-w,Math.round(pack.feet.x-w/2))),y0=Math.max(
