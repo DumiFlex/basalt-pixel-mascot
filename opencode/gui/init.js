@@ -216,7 +216,7 @@ pets.find(x=>x.foods);if(!q)return null;if(!menu.settings.on)return ui2.row({key
 press("back",say("on"),()=>ask("set",{on:!0}),{h:28,px:10,fill:"surface-2"})]);ready();let has2=q.foods.filter(f=>!f.price&&f.left),best=[...has2].sort((a,b)=>b.left-a.left).slice(
 0,4),next=menu.pets[(menu.pets.indexOf(q)+1)%menu.pets.length],fill="surface-2",low={h:28,px:10,fill};return ui2.col({key:"mascot care",w:"full",px:8,py:10,gap:8},[ui2.row({w:"full",
 align:"center",gap:6},[portrait("card",looksOf(q),32,28),say2(q.name,{weight:"semibold",grow:1,noWrap:!0}),...menu.pets.length>1?[press("next","Next",()=>look({pet:next.id,trying:null,
-page:0}),low)]:[],press("open","Open",()=>this.toggle("care",q.id),low)]),ui2.row({w:"full",wrap:!0,gap:6,align:"center"},best.length?has2.filter(f=>best.includes(f)).map((f,i)=>press(
+page:0}),low)]:[],press("open","Open panel",()=>this.toggle("care",q.id),low)]),ui2.row({w:"full",wrap:!0,gap:6,align:"center"},best.length?has2.filter(f=>best.includes(f)).map((f,i)=>press(
 `feed-${f.id}`,`Feed ${q.name}: ${f.name}, ${f.left} left`,()=>ask("feed",q.id,f.id),{h:32,px:8,fill,help:f.name,helpSide:"top",children:[portrait(`snack ${i}`,`thing ${q.id} ${f.id}`,
 22,22,.5),say2(`×${f.left}`,{size:12,lineHeight:16})]})):[dim("No snacks left. Finished answers earn more.")]),ui2.row({w:"full",wrap:!0,gap:6},[press("fetch","Bring me something",
 ()=>ask("fetch",q.id),low),press("trick","Show a trick",()=>ask("trick",q.id),low)])])},button(at){return dark=at.dark,ready(),press("mascot-button","Look after the mascots",()=>(open&&

@@ -1124,7 +1124,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray }) {
           portrait('card', looksOf(q), 32, 28),
           say(q.name, { weight: 'semibold', grow: 1, noWrap: true }),
           ...(menu.pets.length > 1 ? [press('next', 'Next', () => look({ pet: next.id, trying: null, page: 0 }), low)] : []),
-          press('open', 'Open', () => this.toggle('care', q.id), low),
+          press('open', 'Open panel', () => this.toggle('care', q.id), low),
         ]),
         ui.row(
           { w: 'full', wrap: true, gap: 6, align: 'center' },
