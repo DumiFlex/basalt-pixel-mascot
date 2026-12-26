@@ -177,7 +177,8 @@ export class Pet {
     const [a, b] = this.range(s),
       mine = this.world.pets.indexOf(this),
       /* side by side, each with the room it needs */
-      along = this.world.pets.slice(0, Math.max(0, mine)).reduce((sum, p) => sum + p.half + this.half + 14 * this.world.unit, 0),
+      row = this.world.pets.slice(0, Math.max(0, mine)),
+      along = row.length ? row.reduce((sum, p) => sum + p.half * 2 + 14 * this.world.unit, this.half - row[0].half) : 0,
       side = this.world.settings.side,
       at = this.own.at;
     if (at !== null && s.place === this.own.place) return a + (b - a) * at;

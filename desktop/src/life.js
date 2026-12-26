@@ -34,6 +34,7 @@ export function createLife({ store, desk, own, say, desktop }) {
     silent = -Infinity, // when the music stopped
     heard = 0, // when they listen to it next
     geared = 0, // and when with their things
+    session = null, // the last time they did: until when, and who was there
     late = '',
     battery = null,
     low = false;
@@ -408,6 +409,7 @@ export function createLife({ store, desk, own, say, desktop }) {
       left = new Set(l);
     if (!l.length) return false;
     w.hears = music;
+    session = { on, until: now() + ms, had: new Set(l) };
     if (gear)
       for (const lead of l) {
         const near = l.filter(p => left.has(p) && (asked || p.key === lead.key));
@@ -418,8 +420,20 @@ export function createLife({ store, desk, own, say, desktop }) {
     for (const p of left) p.go(() => hears(p, ms, { gear, on }).then(() => p.back()));
     return true;
   }
+  /* whoever was busy when they began nods along as soon as it can */
+  function join(t) {
+    if (!session || !session.on() || session.until - t < 6000) return;
+    for (const p of world().pets) {
+      if (!free(p) || !p.has('nod') || session.had.has(p)) continue;
+      session.had.add(p);
+      p.go(() => hears(p, session.until - t, { on: session.on }).then(() => p.back()));
+    }
+  }
   /* with their things every few minutes, just nodding in between, and nothing at all for a moment after each */
   function enjoy(t) {
+    /* somebody is in the middle of something: the others wait a little, so that all of them begin together */
+    const soon = world().pets.some(p => p.has('nod') && !free(p) && !p.asleep && !p.held && !p.silent);
+    if (soon && t < heard + 12000) return;
     const gear = t > geared;
     if (!listen(false, gear)) return;
     if (gear) geared = t + between(3, 6) * MINUTE;
@@ -453,6 +467,7 @@ export function createLife({ store, desk, own, say, desktop }) {
       w = world(),
       { wander } = store.settings;
     if (music && may('music') && idle < 600 && t > heard) enjoy(t);
+    join(t);
     const g = own().pointer && wander !== 'none' && t > stole && goose();
     /* you are there, but the pointer rests */
     if (g && free(g) && idle < 60 && w.pointer && !w.pointer.down && t - (w.moved || 0) > 4000 && t - (w.moved || 0) < 60000) {

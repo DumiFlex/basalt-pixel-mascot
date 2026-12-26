@@ -45,12 +45,18 @@ export async function listen(p, from, until, on = () => true) {
     if (!over && !on()) return p.away();
   }
 }
-/* One of them by itself, or several who stay where they are. gear: with what it plays its music on */
+/* One of them by itself. gear: with what it plays its music on, if there is room for that */
 export async function hears(p, ms, { gear = false, on = () => true } = {}) {
-  const t0 = now();
+  const t0 = now(),
+    at = gear && places([p], p.ground, p.world.unit, others(p.world, [p], p.key));
+  if (at && at.gear.has(p)) {
+    const x = clamp(at.spots.get(p), ...p.range());
+    if (Math.abs(x - p.x) > 3) await p.walk(x);
+    p.dir = at.dirs.get(p);
+  }
   nod(p);
-  if (gear && p.has('listen')) {
-    await listen(p, t0 + BAR, t0 + ms - BAR, on);
+  if (at && at.gear.has(p)) {
+    await listen(p, now() + BAR, t0 + ms - BAR, on);
     nod(p);
   }
   while (on() && now() - t0 < ms) await p.wait(200);
@@ -76,13 +82,16 @@ export function reach(p, state) {
   seen.set(dress, { ...seen.get(dress), [id]: r });
   return r;
 }
+/* whoever stands on the same edge and doesn't take part */
+export const others = (w, all, key) => w.pets.filter(q => !all.includes(q) && !q.gone && !q.air && q.key === key);
 /* Where everybody stands: in the order they are in, turned to the middle, and with as much room as each needs, so that
-   nothing of one is in front of another. Where that is too much, whoever needs most for its things leaves them where they are.
+   nothing of one is in front of another, and beside those who don't take part (by). Where that is too much, whoever needs most for its things leaves them where they are.
    Gives { spots, dirs, gear }: x and dir of each, and who takes something out */
-export function places(all, { x0, x1 }, u, gap = 5) {
+export function places(all, { x0, x1 }, u, by = [], gap = 5) {
   const row = [...all].sort((a, b) => a.x - b.x),
     mid = Math.ceil(row.length / 2),
-    dirs = new Map(row.map((p, i) => [p, i < mid ? 1 : -1])),
+    alone = row.length === 1,
+    dirs = new Map(row.map((p, i) => [p, alone ? p.dir : i < mid ? 1 : -1])),
     gear = new Set(row.filter(p => p.has('listen'))),
     sides = (p, state) => {
       const [a, b] = reach(p, state).map(n => (n + gap / 2) * p.cell),
@@ -96,13 +105,30 @@ export function places(all, { x0, x1 }, u, gap = 5) {
         [c, d] = sides(p, p.has('nod') ? 'nod' : 'quiet');
       return a + b - c - d;
     };
-  while (gear.size > 1 && wide() > x1 - x0) {
+  const middle = row.reduce((n, p) => n + p.x, 0) / row.length,
+    bare = row.reduce((n, p) => n + sides(p, p.has('nod') ? 'nod' : 'quiet').reduce((a, b) => a + b), 0),
+    want = wide(),
+    /* the gaps between the others: the nearest that is wide enough, or else the widest */
+    ends = by
+      .map(q => [q.bound, (Math.max(...reach(q, 'quiet')) + gap / 2) * q.cell])
+      .map(([x, r]) => [x - r, x + r])
+      .sort((a, b) => a[0] - b[0]),
+    gaps = [];
+  let from = x0;
+  for (const [a, b] of [...ends, [x1, x1]]) {
+    gaps.push([from, Math.min(a, x1)]);
+    from = Math.max(from, b);
+  }
+  const far = ([a, b]) => Math.abs(clamp(middle, a + want / 2, b - want / 2) - middle),
+    fit = gaps.filter(([a, b]) => b - a >= want).sort((a, b) => far(a) - far(b))[0],
+    best = fit || gaps.reduce((a, b) => (b[1] - b[0] > a[1] - a[0] ? b : a));
+  if (best[1] - best[0] >= Math.min(bare, x1 - x0)) [x0, x1] = best;
+  while (gear.size > (alone ? 0 : 1) && wide() > x1 - x0) {
     const most = [...gear].reduce((a, b) => (more(b) > more(a) ? b : a));
     if (more(most) <= u) break; // it wouldn't help
     gear.delete(most);
   }
   const k = Math.min(1, (x1 - x0) / wide()),
-    middle = row.reduce((n, p) => n + p.x, 0) / row.length,
     spots = new Map();
   let x = clamp(middle - (wide() * k) / 2, x0, Math.max(x0, x1 - wide() * k));
   for (const p of row) {

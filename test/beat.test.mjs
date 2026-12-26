@@ -46,6 +46,28 @@ for (const [name, l] of [
       before = gear.size;
     }
   });
+test('they keep clear of somebody who stands there and takes no part', () => {
+  for (const other of packs) {
+    const all = packs.filter(p => p !== other).slice(0, 3),
+      row = all.map((p, i) => stand(p, 1200 + i * 90)),
+      by = Object.assign(stand(other, 1290), { bound: 1290 }),
+      { spots, dirs, gear } = places(row, { x0: 0, x1: 2600 }, 2, [by]),
+      [a, b] = [by.x - Math.max(...reach(by, 'quiet')) * 2, by.x + Math.max(...reach(by, 'quiet')) * 2];
+    assert.equal(gear.size, row.length);
+    for (const p of row) {
+      const [c, d] = across(p, spots.get(p), dirs.get(p), 'listen');
+      assert.ok(d <= a || c >= b, `${p.pack.id} stands in front of ${other.id}`);
+    }
+  }
+});
+test('one alone takes nothing out where there is no room for it', () => {
+  for (const pack of packs) {
+    const p = stand(pack, 300),
+      wall = x => Object.assign(stand(packs[0], x), { bound: x });
+    assert.ok(places([p], { x0: 0, x1: 1500 }, 2).gear.has(p), `${pack.id} has room`);
+    if (pack.id === 'gus') assert.ok(!places([p], { x0: 200, x1: 400 }, 2, [wall(200), wall(400)]).gear.has(p));
+  }
+});
 test('whoever nods nods to the same beat, whenever it began, and to the same side', async () => {
   const l = [];
   for (const p of packs) {

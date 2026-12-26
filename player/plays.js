@@ -11,7 +11,7 @@ import { BALL, BALL_SIZE } from './things.js';
 import { ROUND } from './band.js';
 import { cheater, referee, sulks } from './referee.js';
 import { sings } from './band.js';
-import { BAR, listen, nod, places } from './beat.js';
+import { BAR, listen, nod, places, others } from './beat.js';
 import { carolFor } from './carol.js';
 import { holds, bottomOf, lend, mouth } from './hands.js';
 import { PAIL, pail } from './pail.js';
@@ -1446,7 +1446,7 @@ export const PLAYS = {
         real = !!w.hears,
         width = all.reduce((n, q) => n + q.half * 3, 0),
         floor = w.together.stage(s.pet, width),
-        { spots, dirs, gear } = places(all, floor, s.u);
+        { spots, dirs, gear } = places(all, floor, s.u, others(w, all, floor.key));
       await s.all(
         all.map(q =>
           tell(q, async x => {
