@@ -573,7 +573,7 @@ const TOOLS = {
   /* he doesn't say anything. He doesn't have to */
   knife: async (s, p, g, side, hits) => {
     const n = s.world.nest;
-    await s._(p.walk(n.x + side * 50 * s.u));
+    await s._(p.walk(n.x + side * (g.pet.half + 49 * s.u))); // the point stays clear of whoever it is
     face(p, n);
     g.do(x => (face(x, p), x.loop(x.idle())));
     const call = s.play('knife');
@@ -641,8 +641,8 @@ export const NESTS = {
       /* he stands on the side he came from, unless there is no room to swing anything */
       const [a, b] = p.range(),
         d0 = p.x < n.x ? -1 : 1,
-        side = n.x + d0 * 64 * u >= a && n.x + d0 * 64 * u <= b ? d0 : -d0,
-        far = [n.x + side * (64 * u + p.half), n.x - side * 100 * u];
+        side = n.x + d0 * 74 * u >= a && n.x + d0 * 74 * u <= b ? d0 : -d0,
+        far = [n.x + side * (74 * u + p.half), n.x - side * 100 * u];
       face(p, n);
       if (!q.asleep) g ||= s.invite(true, q)[0]; // before the others make room, or it would do that too
       aside(s, Math.min(...far), Math.max(...far));
