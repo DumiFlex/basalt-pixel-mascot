@@ -2,7 +2,7 @@
    can earn. The drawing is in art.js and the longer secrets are in secrets.js; the three run in one scope.
    The format is described in ../README.md. */
 /* a small picture of its own */
-const picture = (w, h, fn) => { const l = layer(), a = ox, b = oy; ox = 0; oy = 0; fn(l); ox = a; oy = b; const px = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.push(l[y * W + x]); return { w, h, px }; };
+const picture = (w, h, fn) => { const l = layer(), a = ox, b = oy, z = zoom; ox = 0; oy = 0; zoom = 1; fn(l); ox = a; oy = b; zoom = z; const px = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.push(l[y * W + x]); return { w, h, px }; };
 const gemstone = (d, x, y, [a, b, c]) => part(d, t => { poly(t, [[x, y - 10], [x + 4, y - 6], [x + 2, y], [x - 2, y], [x - 4, y - 6]], b); poly(t, [[x + 1, y - 8], [x + 4, y - 6], [x + 2, y], [x + 1, y]], a); line(t, [[x - 1, y - 8], [x - 2, y - 5]], c); });
 const SNACKS = { ember: [L0, L1, L2], frost: [ICE[0], ICE[1], ICE[3]], amethyst: ['#7a4fc0', '#a77ae6', '#e6d3ff'] };
 for (const k in SNACKS) ITEMS[k] ??= (l, x, y) => gemstone(l, x, y, SNACKS[k]);
@@ -42,7 +42,7 @@ const THINGS = [
 ];
 const JOBS = ['hammer', 'read', 'think'];
 PIXEL_MASCOTS.cobble = {
-  id: 'cobble', name: 'Salty', about: 'A small boulder with a big hat', basedOn: { what: 'the mascot of Basalt', owner: 'the Basalt project' }, W, H, feet: { x: 26 + OX, y: FLOOR + 1 + OY }, body: { w: 34, h: 44, over: 10, lays: 25 }, turn: 'dir', heavy: 1, quakes: { slam: 23 },
+  id: 'cobble', name: 'Salty', about: 'A small boulder with a big hat', basedOn: { what: 'the mascot of Basalt', owner: 'the Basalt project' }, W, H, feet: { x: px(26) + OX, y: row(FLOOR) + 1 }, body: { w: Math.round(34 * SIZE), h: Math.round(44 * SIZE), over: Math.round(10 * SIZE), lays: Math.round(25 * SIZE) }, turn: 'dir', heavy: 1, quakes: { slam: 23 },
   anims: { ...Object.fromEntries([...ANIMS, ...Object.keys(SOLO)].map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])) },
   draw: frame, total: (id, cycles = 1) => (id === 'star-alone' ? 48 : total(id, cycles)), intro: id => (A[id]?.item ? PULL : 0), outro: id => (A[id]?.item ? PULL : 0), fps: id => (A[id] ? fpsOf(id) : FPS),
   gaze: { speed: 4.5, patience: 16, turns: false }, // how it looks at the pointer, see player/gaze.js
