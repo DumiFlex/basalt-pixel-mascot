@@ -85,15 +85,15 @@ const staff = (x = 0, y = 0, lean = 0) => ({ s0x: 6 + x + lean, s0y: 17 + y, s1x
 const gemAt = P => { const flat = Math.abs(P.s0x - P.s1x) > Math.abs(P.s0y - P.s1y), [u, v] = (STAFF[P.staff]?.tip || [0, -5]).map(z => z / SIZE); return flat ? [P.s0x + P.dx - Math.sign(P.s0x - P.s1x) * v, P.s0y + P.dy + u] : [P.s0x + P.dx + u, P.s0y + P.dy + (P.s0y > P.s1y ? -v : v)]; };
 
 /* ---- the face ---- */
-const IRIS = ['wwwbbw', 'wwwkbb', 'wwkkkb', 'bkkkko', 'bkkkoo', 'bbkooo', 'wooooo'], EYE = [8, 9];      // the eyes are drawn at the size they are seen
+const IRIS = ['wwwbbb', 'wwwkbb', 'bkkkbo', 'bkkkoo', 'bkkkoo', 'bbkkoo', 'woooow'], EYE = [8, 9];      // the eyes are drawn at the size they are seen
 const EYES = {
-  shut: ['', '', '', '', '', 'k......k', '.kkkkkk.'], happy: ['', '', '', '..kkkk..', '.k....k.', 'k......k'],
-  wide: ['..kkkk..', '.kwwwwk.', 'kwwbbwwk', 'kwbkkbwk', 'kwbkkbwk', 'kwwbbwwk', 'kwwwwwwk', '.wwwwww.'],
-  dizzy: ['..kkkk..', '.kwwwwk.', 'kwkkkkwk', 'kwkwwkwk', 'kwkwkkwk', 'kwkwwwwk', 'kwwkkkwk', '.wwwwww.'],
+  shut: ['', '', '', '', '', '', 'k......k', '.kkkkkk.'], happy: ['', '', '', '', '.kkkkkk.', 'k......k'],
+  wide: ['.kkkkkk.', 'kwwwwwwk', 'kwwbbwwk', 'kwbkkbwk', 'kwbkkbwk', 'kwwbbwwk', 'kwwwwwwk', 'kwwwwwwk', '.wwwwww.'],
+  dizzy: ['.kkkkkk.', 'kwwwwwwk', 'kwkkkkwk', 'kwkwwkwk', 'kwkwkkwk', 'kwkwwwwk', 'kwkkkkkk', 'kwwwwwwk', '.wwwwww.'],
 };
 const MOUTH = {
-  smile: [0, 0, ['k...k', '.kkk.']], flat: [0, 1, ['kkkkk']], dot: [0, 1, ['kk']], o: [0, 0, ['.kk.', 'krrk', 'krrk', '.kk.']], sad: [0, 0, ['.kkk.', 'k...k']],
-  open: [0, 0, ['kkkkk', 'krrrk', '.kkk.']], grin: [0, 0, ['kkkkkkk', 'kwwwwwk', '.krrrk.', '..kkk..']], yawn: [0, -1, ['.kkk.', 'krrrk', 'krrrk', 'krrrk', 'krrrk', '.kkk.']], wavy: [0, 0, ['.k..k..', 'k.kk.kk']], side: [.5, 0, ['...k', 'kkk.']],
+  smile: [0, 0, ['k..k', '.kk.']], flat: [0, 1, ['kkkk']], dot: [0, 1, ['kk']], o: [0, 0, ['kkk', 'kkk']], sad: [0, 0, ['.kk.', 'k..k']],
+  open: [0, 0, ['kkkkk', 'krrrk', '.kkk.']], grin: [0, 0, ['kkkkkkk', 'kwwwwwk', '.krrrk.', '..kkk..']], yawn: [0, -1, ['.kkk.', 'krrrk', 'krrrk', 'krrrk', 'krrrk', '.kkk.']], wavy: [0, 0, ['.k..k.', 'k.kk.k']], side: [.5, 0, ['..k', 'kk.']],
 };
 const mouth = (d, x, y, id) => { const [u, v, rows] = MOUTH[id]; art(d, x + 2 + u - rows[0].length / 2, y + v, rows, { k: INK, w: WHITE, r: L0 }); };
 function eye(d, x, y, mode, lx, ly, right, rock) {
@@ -568,17 +568,17 @@ function figure(d, P, o) {
     part(d, t => { poly(t, dome, WOOL[1]); for (const [y, n, c] of [[10, 2, '#f3e3cf'], [14, 3, HAT[2]]]) for (let j = 0; j < n; j += STEP) for (let x = 10; x < 43; x += STEP) if (j || y === 10 || Math.round(x * SIZE) % 2) put(t, ...q([x, y + j]), c); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (t[y * W + x] && unpx(x - ox) - P.hx > 34 + (unpx(y - oy) - hatY) * .12) t[y * W + x] = mix(t[y * W + x], '#0b2a30', .32); }, dome);
     part(d, t => { poly(t, Q([[9, 20], [26, 19], [44, 20], [44, 26], [26, 25], [9, 26]]), WOOL[2]); for (let x = 10; x < 44; x += 3) { const [u, v] = q([x, 20]).map(Math.round); rect(t, u, v, 1, 6, WOOL[0]); } });
   } else {
-    const HAT_ = HATS[hat_] || HAT, BAND_ = HATS[hat_] ? HAT_[0] : BAND, cold = hat_ === 'frost', brim = Q([[6, 25], [14, 21], [38, 21], [46, 25], [45, 28], [36, 26], [16, 26], [8, 28]]);
+    const HAT_ = HATS[hat_] || HAT, BAND_ = HATS[hat_] ? HAT_[0] : BAND, cold = hat_ === 'frost', brim = Q([[6, 25], [14, 21], [38, 21], [45.4, 25], [45.4, 26.4], [44.8, 28], [36, 26], [16, 26], [8, 28]]);
     if (cold) part(d, t => { for (const [x, h] of [[11, 4], [15, 2], [21, 3], [33, 2], [38, 4], [42, 3]]) line(t, [q([x, 27]), q([x, 27 + h])], h > 3 ? ICE[1] : ICE[2]); });
     TRIMS[hat_]?.back?.(d, q, Q);
     part(d, t => { poly(t, brim, HAT_[2]); poly(t, Q([[8, 27], [16, 25], [36, 25], [45, 27], [45, 28], [36, 27], [16, 27], [8, 28]]), HAT_[0]); line(t, Q([[8, 24], [14, 22]]), HAT_[3]); });
-    const cone = Q([[12, 21], [17, 13], [22, 6], [28, 3], [33, 3], [37, 5], [41, 8], [42, 13], [39, 14], [37, 10], [34, 10], [36, 15], [40, 21]], [0, 0, .1, .3, .45, .7, 1, 1, 1, .8, .5, 0, 0]);
+    const cone = Q([[12, 21], [17, 13], [22, 6], [28, 3], [33, 3], [37, 5], [41, 8], [42, 13], [38.8, 14.2], [36.6, 10.6], [34.4, 10.6], [36.6, 15], [40, 21]], [0, 0, .1, .3, .45, .7, 1, 1, 1, .8, .5, 0, 0]);
     part(d, t => {
-      poly(t, cone, HAT_[2]); poly(t, Q([[29, 3], [37, 5], [41, 8], [42, 13], [39, 14], [37, 9], [32, 9], [33, 15], [36, 21], [39, 21], [36, 10]], [.3, .7, 1, 1, 1, .8, .4, 0, 0, 0, .5]), HAT_[1]);
-      line(t, Q([[15, 18], [18, 12], [23, 6], [28, 4]], [0, 0, .1, .3]), HAT_[3]); poly(t, Q([[13, 18], [39, 18], [40, 21], [12, 21]]), cold ? '#234a6b' : BAND_);
+      poly(t, cone, HAT_[2]); poly(t, Q([[29, 3], [37, 5], [41, 8], [42, 13], [38.8, 14.2], [36.6, 10], [32, 9], [33, 15], [36, 21], [39, 21], [36, 10]], [.3, .7, 1, 1, 1, .8, .4, 0, 0, 0, .5]), HAT_[1]);
+      line(t, Q([[14.4, 18], [17.6, 12], [22.7, 6], [28, 4]], [0, 0, .1, .3]), HAT_[3]); poly(t, Q([[13, 18], [39, 18], [40, 21], [12, 21]]), cold ? '#234a6b' : BAND_);
     }, cone);
     const base = cold ? '#234a6b' : BAND, lit = hat_ === 'grey' ? HAT_[1] : cold ? ICE[2] : RUNE, rune = P.glow < 1 ? mix(base, lit, Math.max(.25, P.glow)) : mix(lit, '#fff0c0', P.glow - 1);
-    [[16, 19], [17, 20], [20, 20], [21, 19], [24, 19], [25, 20], [28, 20], [29, 19], [32, 19], [33, 20]].forEach(p => TRIMS[hat_]?.plain || put(d, ...q(p), rune));
+    if (!TRIMS[hat_]?.plain) for (let i = 0; i < 5; i++) { const [x, y] = q([16.5 + i * 4, 19.5]).map(px), up = i % 2; dot(d, x, y + up, rune); dot(d, x + 1, y + 1 - up, rune); }
     if (hat_ === 'blue') { for (const [x, y, n] of [[21, 13, 1], [32, 16, 1], [27, 8, 1], [18, 16, 0], [36, 12, 0]]) star(d, ...q([x, y]).map(Math.round), n, '#ffe08a'); }
     TRIMS[hat_]?.front?.(d, q, Q);
     if (cold) {                                          // snow lies on whatever faces up
