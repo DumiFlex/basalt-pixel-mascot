@@ -7,7 +7,7 @@ const u = Math.round(2 * (devicePixelRatio || 1)) / (devicePixelRatio || 1),
     canvas.style.width = `${picture.w * u}px`;
     canvas.style.height = `${picture.h * u}px`;
   };
-for (const c of document.querySelectorAll('.door')) put(c, shop(c.dataset.id, c.dataset.colour));
+for (const c of document.querySelectorAll('.door canvas')) put(c, shop(c.dataset.id, c.dataset.colour));
 
 const view = document.querySelector('.view');
 let was = '';
@@ -17,7 +17,7 @@ const sky = () => {
   if (was === `${w} ${h}`) return;
   was = `${w} ${h}`;
   /* no trees behind the words: they begin where the words end */
-  put(view, outside(w, h, w * 0.36, w * 0.3));
+  put(view, outside(w, h, w * 0.32, w * 0.36));
 };
 if (view) new ResizeObserver(sky).observe(view.parentElement);
 
@@ -45,7 +45,9 @@ for (const a of document.querySelectorAll('[data-newest]'))
     e.preventDefault();
     let to = a.href;
     try {
-      const r = await fetch('https://api.github.com/repos/DumiFlex/pixel-mascots/releases?per_page=60', { signal: AbortSignal.timeout(5000) }),
+      const r = await fetch('https://api.github.com/repos/DumiFlex/pixel-mascots/releases?per_page=60', {
+          signal: AbortSignal.timeout(5000),
+        }),
         file = (await r.json())
           .filter(x => /^desktop-v/.test(x.tag_name) && !x.draft)
           .flatMap(x => x.assets)

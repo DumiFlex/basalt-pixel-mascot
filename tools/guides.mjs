@@ -7,13 +7,37 @@ const GITHUB = 'https://github.com/DumiFlex/pixel-mascots/blob/main/',
   SITE = 'https://dumiflex.github.io/pixel-mascots/',
   WINDOWS = 'https://github.com/DumiFlex/pixel-mascots/releases?q=desktop',
   read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-/* name of the file, what the shop is called in site/outside.js, its colour, its name, and what the big buttons do */
+/* name of the file, what the shop is called in site/outside.js, its colour, its name, what the big buttons do, and its logo in docs/icons */
 export const PLACES = [
-  ['deepseek-harness', 'dsh', '#2f5fb8', 'DeepSeek Harness', [['See it on npm', 'https://www.npmjs.com/package/dsh-pixel-mascots']]],
-  ['claude', 'claude', '#c4623f', 'Claude', []],
-  ['opencode', 'opencode', '#4b4a5c', 'OpenCode', [['See it on npm', 'https://www.npmjs.com/package/opencode-pixel-mascots']]],
-  ['chatgpt', 'chatgpt', '#2f7a66', 'ChatGPT', [['Pick a mascot', './#house']]],
-  ['windows', 'windows', '#2676b8', 'Windows', [['Download for Windows', WINDOWS, 'exe'], ['As a zip file', WINDOWS, 'zip']]],
+  [
+    'deepseek-harness',
+    'dsh',
+    '#2f5fb8',
+    'DeepSeek Harness',
+    [['See it on npm', 'https://www.npmjs.com/package/dsh-pixel-mascots']],
+    'deepseek',
+  ],
+  ['claude', 'claude', '#c4623f', 'Claude', [], 'claude'],
+  [
+    'opencode',
+    'opencode',
+    '#4b4a5c',
+    'OpenCode',
+    [['See it on npm', 'https://www.npmjs.com/package/opencode-pixel-mascots']],
+    'opencode-dark',
+  ],
+  ['chatgpt', 'chatgpt', '#2f7a66', 'ChatGPT', [['Pick a mascot', './#house']], 'openai-dark'],
+  [
+    'windows',
+    'windows',
+    '#2676b8',
+    'Windows',
+    [
+      ['Download for Windows', WINDOWS, 'exe'],
+      ['As a zip file', WINDOWS, 'zip'],
+    ],
+    'windows',
+  ],
 ];
 
 const slug = s =>
@@ -77,24 +101,28 @@ ${body}
 const button = ([name, href, kind], i) =>
   `<a class="main${i ? ' quiet' : ''}" href="${href}"${kind ? ` data-newest="${kind}"` : ''}>${name}</a>`;
 
+export const door = (id, colour, icon) =>
+  `<span class="door"><canvas data-id="${id}" data-colour="${colour}" aria-hidden="true"></canvas><img src="docs/icons/${icon}.svg" alt=""></span>`;
+
 export function guides() {
   const out = {};
-  for (const [name, id, colour, place, buttons] of PLACES) {
+  for (const [name, id, colour, place, buttons, icon] of PLACES) {
     const text = read(`docs/guides/${name}.md`),
       title = /^# (.+)$/m.exec(text)[1],
       bar = /^\*\*English\*\* · (.+)$/m.exec(text),
-      rest = text.replace(/^# .+\n/m, '').replace(bar[0], '').trim(),
+      rest = text
+        .replace(/^# .+\n/m, '')
+        .replace(bar[0], '')
+        .trim(),
       lead = rest.split('\n\n')[0],
       languages = marked.parseInline(bar[1]),
-      html = marked
-        .parse(rest.slice(lead.length))
-        .replace(/<img src="images\//g, '<img loading="lazy" src="docs/guides/images/');
+      html = marked.parse(rest.slice(lead.length)).replace(/<img src="images\//g, '<img loading="lazy" src="docs/guides/images/');
     out[`site/pages/${name}.html`] = page({
       title,
       about: `How to get the pixel mascots in ${place}, step by step: install, first steps, update, remove, and what to do when something is off.`,
       here: 'get.html',
       body: `<!-- Built by tools/guides.mjs from docs/guides/${name}.md -->
-<header class="sky"><canvas class="view" aria-hidden="true"></canvas><div class="in"><div><h1>${title}</h1><p>${marked.parseInline(lead)}</p>${buttons.length ? `<div class="do">${buttons.map(button).join('')}</div>` : '<div class="do"><a class="main" href="#install">Install</a></div>'}</div><canvas class="door" data-id="${id}" data-colour="${colour}" aria-hidden="true"></canvas></div></header>
+<header class="sky"><canvas class="view" aria-hidden="true"></canvas><div class="in"><div><h1>${title}</h1><p>${marked.parseInline(lead)}</p>${buttons.length ? `<div class="do">${buttons.map(button).join('')}</div>` : '<div class="do"><a class="main" href="#install">Install</a></div>'}</div>${door(id, colour, icon)}</div></header>
 <div class="in guide"><nav class="doors" aria-label="Other places"><b>All the places</b>${PLACES.map(([n, , , p]) => `<a href="${n}.html"${n === name ? ' aria-current="page"' : ''}>${p}</a>`).join('')}</nav>
 <main class="words">
 ${html}<p class="tongues">In other languages: ${languages}</p>

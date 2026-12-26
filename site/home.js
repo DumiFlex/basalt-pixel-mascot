@@ -45,16 +45,30 @@ function draw() {
   const key = [cols, u].join();
   if (key !== seen) {
     seen = key;
-    const top = put($('roof'), kept(`roof${cols}`, () => roof(cols)));
+    const top = put(
+      $('roof'),
+      kept(`roof${cols}`, () => roof(cols)),
+    );
     $('smoke').style.left = `${(top.smoke.x - OVER) * u}px`;
-    put($('walls'), kept(`walls${cols}`, () => walls(cols)));
+    put(
+      $('walls'),
+      kept(`walls${cols}`, () => walls(cols)),
+    );
     $('rooms').style.height = `${f.h * u}px`;
     all('.room').forEach((e, i) => {
       const { x, y } = f.at(i);
       Object.assign(e.style, { left: `${x * u}px`, top: `${y * u}px`, width: `${ROOM.w * u}px`, height: `${ROOM.h * u}px` });
-      put(e.querySelector('canvas'), kept(e.dataset.id, () => room(e.dataset.id)));
+      put(
+        e.querySelector('canvas'),
+        kept(e.dataset.id, () => room(e.dataset.id)),
+      );
     });
-    all('.shop').forEach(e => put(e.querySelector('canvas'), kept(e.dataset.id, () => shop(e.dataset.id, e.dataset.colour))));
+    all('.shop').forEach(e =>
+      put(
+        e.querySelector('canvas'),
+        kept(e.dataset.id, () => shop(e.dataset.id, e.dataset.colour)),
+      ),
+    );
     put($('workshop'), kept('workshop', workshop));
     all('.cloud').forEach((e, i) => put(e, cloud(i * 7 + 1)));
     const soil = kept('earth', () => earth().onto(document.createElement('canvas')).toDataURL());
@@ -83,7 +97,16 @@ new ResizeObserver(draw).observe(main);
 document.fonts?.ready.then(draw);
 
 /* ---- somebody in each room ---- */
-const FIRST = { cobble: 'marshmallow', rollo: 'tap-blep', bruno: 'bath', gus: 'honk', moby: 'spout', brick: 'click', nimbo: 'wave', nook: 'wave' },
+const FIRST = {
+    cobble: 'marshmallow',
+    rollo: 'tap-blep',
+    bruno: 'bath',
+    gus: 'honk',
+    moby: 'spout',
+    brick: 'click',
+    nimbo: 'wave',
+    nook: 'wave',
+  },
   pets = () => [...worlds.values()].map(w => w.world?.pets[0]).filter(Boolean);
 function moveIn(e) {
   const id = e.dataset.id,
@@ -92,9 +115,22 @@ function moveIn(e) {
     packs: packs.filter(p => p.id === id),
     cast: packs,
     key: `pixel-mascots-house-${id}`,
-    defaults: { pets: [id], places: ['room'], side: 'middle', wander: 'some', surprises: 'sometimes', season: false, snacks: false, unlocked: true, things: 1 },
+    defaults: {
+      pets: [id],
+      places: ['room'],
+      side: 'middle',
+      wander: 'some',
+      surprises: 'sometimes',
+      season: false,
+      snacks: false,
+      unlocked: true,
+      things: 1,
+    },
     places: [{ id: 'room', elements: () => [floor] }],
-    t: (key, v = {}) => ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', open: v.name })[key] || '',
+    t: (key, v = {}) =>
+      ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', open: v.name })[
+        key
+      ] || '',
   });
   /* a setting that changes measures them again, and they have the size of the house */
   mascots.subscribe(() => mascots.world && (mascots.world.unit = u));

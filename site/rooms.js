@@ -41,7 +41,8 @@ function frame(p, x, y, w, h, c, view) {
   view(t);
   p.part(q => q.rect(x + 2, y + 2, w - 4, h - 4, '#000000'), tones(c)[0]);
   for (let j = 0; j < t.h; j++)
-    for (let i = 0; i < t.w; i++) p.data.set(t.data.subarray((j * t.w + i) * 4, (j * t.w + i) * 4 + 4), ((y + 2 + j) * W + x + 2 + i) * 4);
+    for (let i = 0; i < t.w; i++)
+      p.data.set(t.data.subarray((j * t.w + i) * 4, (j * t.w + i) * 4 + 4), ((y + 2 + j) * W + x + 2 + i) * 4);
 }
 function pane(p, x, y, w, h, c, view) {
   frame(p, x, y, w, h, c, view);
@@ -96,7 +97,7 @@ const plant = (p, x, y, pot, leaf, tall = 16, seed = 1) => {
 };
 const BOOKS = ['#b8402f', '#d79a35', '#3d6fa3', '#4f8a56', '#7b4f92', '#c96a3a', '#d8c9a0', '#2f7f86'];
 const books = (p, x, y, w, seed) => {
-  for (let i = 0; i < w; ) {
+  for (let i = 0; i < w;) {
     const c = BOOKS[Math.floor(hash(seed + i) * BOOKS.length)],
       wide = 3 + Math.round(hash(seed + i + 4) * 1.4),
       high = 7 + Math.round(hash(seed + i + 9) * 3);
@@ -149,7 +150,15 @@ function cobble(p) {
     wall: [
       '#4a3a4a',
       q => {
-        for (const [x, y, w] of [[42, 12, 16], [44, 60, 20], [66, 52, 14], [4, 9, 18], [50, 68, 12], [124, 40, 10]]) (q.rect(x, y, w, 7, '#54434f'), q.rect(x, y + 7, w, 1, '#3f3140'));
+        for (const [x, y, w] of [
+          [42, 12, 16],
+          [44, 60, 20],
+          [66, 52, 14],
+          [4, 9, 18],
+          [50, 68, 12],
+          [124, 40, 10],
+        ])
+          (q.rect(x, y, w, 7, '#54434f'), q.rect(x, y + 7, w, 1, '#3f3140'));
       },
     ],
     skirt: '#3c2f3e',
@@ -160,10 +169,17 @@ function cobble(p) {
   /* round window: it is always night where he looks out */
   p.part(t => t.ell(67, 27, 13, 13, '#8a6a4c'));
   p.ell(67, 27, 11, 11, INK);
-  for (let y = -10; y <= 10; y++) for (let x = -10; x <= 10; x++) if (x * x + y * y <= 102) p.put(67 + x, 27 + y, y < -3 ? '#1d2350' : y < 4 ? '#2d3270' : '#4a4690');
+  for (let y = -10; y <= 10; y++)
+    for (let x = -10; x <= 10; x++)
+      if (x * x + y * y <= 102) p.put(67 + x, 27 + y, y < -3 ? '#1d2350' : y < 4 ? '#2d3270' : '#4a4690');
   p.ell(71, 23, 4, 4, '#fff0c4');
   p.ell(69, 22, 3.4, 3.4, '#1d2350');
-  for (const [x, y] of [[60, 24], [64, 33], [74, 31]]) p.put(x, y, '#fff6d8');
+  for (const [x, y] of [
+    [60, 24],
+    [64, 33],
+    [74, 31],
+  ])
+    p.put(x, y, '#fff6d8');
   shelves(p, 5, 18, 34, 59, '#6e4429', [
     (x, y, w) => {
       books(p, x + 1, y, w - 12, 11);
@@ -172,7 +188,11 @@ function cobble(p) {
       p.block(x + w - 9, y - 2, 6, 2, '#c99b3e');
     },
     (x, y, w) => {
-      for (const [i, c] of [[2, '#5fd06a'], [10, '#d85fc0'], [18, '#ffb23e']]) {
+      for (const [i, c] of [
+        [2, '#5fd06a'],
+        [10, '#d85fc0'],
+        [18, '#ffb23e'],
+      ]) {
         p.part(t => {
           t.rect(x + i + 1, y - 9, 2, 3, '#cfe6ee');
           t.ell(x + i + 1.5, y - 4, 3, 3, c);
@@ -195,16 +215,28 @@ function cobble(p) {
   for (let i = 0; i < 9; i++) {
     const x = 97 + i * 2.3,
       high = 7 + hash(i + 5) * 9 - Math.abs(i - 4) * 1.3;
-    for (let j = 0; j < high; j++) p.rect(x - (j < high / 2 ? 1 : 0) + Math.sin(j / 2 + i), 78 - j, j < high / 2 ? 3 : 2, 1, j < high * 0.3 ? '#fff0b0' : j < high * 0.6 ? '#ffb43a' : '#f0601c');
+    for (let j = 0; j < high; j++)
+      p.rect(
+        x - (j < high / 2 ? 1 : 0) + Math.sin(j / 2 + i),
+        78 - j,
+        j < high / 2 ? 3 : 2,
+        1,
+        j < high * 0.3 ? '#fff0b0' : j < high * 0.6 ? '#ffb43a' : '#f0601c',
+      );
   }
   p.wood(96, 76, 20, 4, '#5a3420');
   p.block(83, 42, 46, 5, '#7c7284');
-  for (const [x, h] of [[88, 9], [93, 6]]) {
+  for (const [x, h] of [
+    [88, 9],
+    [93, 6],
+  ]) {
     p.part(t => (t.rect(x, 42 - h, 3, h, '#f4e8cc'), t.rect(x + 2, 42 - h, 1, h, '#cdb890')));
     p.rect(x + 1, 39 - h, 1, 2, '#ffd45e');
     p.glow(x + 1, 39 - h, 12, 12, '#ffb84a', 0.6);
   }
-  p.part(t => t.art(114, 32, ['.ww.', 'wwww', 'wkwk', 'wwww', '.ww.', 'gggg', 'gggg'], { w: '#e9e2d2', k: '#3a2f3a', g: '#8a3428' }));
+  p.part(t =>
+    t.art(114, 32, ['.ww.', 'wwww', 'wkwk', 'wwww', '.ww.', 'gggg', 'gggg'], { w: '#e9e2d2', k: '#3a2f3a', g: '#8a3428' }),
+  );
   p.glow(106, 82, 60, 34, '#ff8a3a', 0.5);
   dim(p, 0.42);
 }
@@ -241,9 +273,32 @@ function rollo(p) {
   p.block(92, 31, 35, 23, '#4b5160');
   p.rect(94, 33, 31, 18, '#16202b');
   const node = (x, y, w, h, c) => (p.rect(x, y, w, h, '#33424f'), p.rect(x, y, w, 2, c));
-  p.line([[103, 38], [107, 38], [108, 43], [111, 43]], '#ffd45e');
-  p.line([[103, 46], [107, 46], [108, 44], [111, 44]], '#7fd858');
-  p.line([[119, 41], [121, 41], [121, 47]], '#ff8fc0');
+  p.line(
+    [
+      [103, 38],
+      [107, 38],
+      [108, 43],
+      [111, 43],
+    ],
+    '#ffd45e',
+  );
+  p.line(
+    [
+      [103, 46],
+      [107, 46],
+      [108, 44],
+      [111, 44],
+    ],
+    '#7fd858',
+  );
+  p.line(
+    [
+      [119, 41],
+      [121, 41],
+      [121, 47],
+    ],
+    '#ff8fc0',
+  );
   node(96, 35, 7, 6, '#7fd858');
   node(96, 43, 7, 6, '#5fc8e8');
   node(111, 39, 8, 8, '#d79aff');
@@ -293,8 +348,28 @@ function bruno(p) {
   frame(p, 44, 15, 56, 38, '#7d4c30', t => {
     sky(t, ['#f6b98a', '#f8cfa0', '#fbe3bd']);
     t.ell(38, 12, 6, 6, '#fff6dc');
-    t.poly([[4, 34], [22, 9], [27, 9], [46, 34]], '#7f7bb0');
-    t.poly([[17, 16], [22, 9], [27, 9], [32, 16], [29, 14], [26, 18], [23, 14], [20, 17]], '#fdf6f0');
+    t.poly(
+      [
+        [4, 34],
+        [22, 9],
+        [27, 9],
+        [46, 34],
+      ],
+      '#7f7bb0',
+    );
+    t.poly(
+      [
+        [17, 16],
+        [22, 9],
+        [27, 9],
+        [32, 16],
+        [29, 14],
+        [26, 18],
+        [23, 14],
+        [20, 17],
+      ],
+      '#fdf6f0',
+    );
     for (let i = 0; i < 9; i++) t.ell(i * 7, 34, 6, 5 + hash(i) * 4, i % 2 ? '#5d8a62' : '#4b7a58');
   });
   for (const x of [46, 83]) {
@@ -317,7 +392,8 @@ function bruno(p) {
   /* crate of yuzu, a stool with a bucket, bamboo */
   under(p, 8, 83, 28);
   p.wood(9, 69, 26, 14, '#a8713f', 5);
-  for (let i = 0; i < 5; i++) p.part(t => (t.ell(12 + i * 5, 67 - (i % 2) * 2, 3, 3, '#f2b632'), t.put(11 + i * 5, 65 - (i % 2) * 2, '#fff0a8')));
+  for (let i = 0; i < 5; i++)
+    p.part(t => (t.ell(12 + i * 5, 67 - (i % 2) * 2, 3, 3, '#f2b632'), t.put(11 + i * 5, 65 - (i % 2) * 2, '#fff0a8')));
   p.part(t => t.rect(19, 72, 6, 6, '#f7e6c4'));
   p.ell(21.5, 74.5, 2, 2, '#f2b632');
   for (let i = 0; i < 3; i++) {
@@ -331,7 +407,19 @@ function bruno(p) {
     for (let j = 0; j < 2; j++) {
       const y = top + 5 + j * 18,
         s = j % 2 ? 1 : -1;
-      p.part(t => t.poly([[x + 1 + s * 2, y], [x + 1 + s * 7, y + 2], [x + 1 + s * 8, y + 5], [x + 1 + s * 3, y + 2]], j % 2 ? '#8cc868' : '#5a9a4c'), '#2a5230');
+      p.part(
+        t =>
+          t.poly(
+            [
+              [x + 1 + s * 2, y],
+              [x + 1 + s * 7, y + 2],
+              [x + 1 + s * 8, y + 5],
+              [x + 1 + s * 3, y + 2],
+            ],
+            j % 2 ? '#8cc868' : '#5a9a4c',
+          ),
+        '#2a5230',
+      );
     }
   }
   under(p, 104, 83, 27);
@@ -360,7 +448,10 @@ function gus(p) {
     t.ell(24, 27, 11, 8, '#68ab5c');
     for (let i = 0; i < 6; i++) (t.rect(2 + i * 5, 20, 2, 9, '#e8dcc0'), t.rect(0, 23, 30, 1, '#e8dcc0'));
   });
-  for (const [x, s] of [[46, 1], [78, -1]])
+  for (const [x, s] of [
+    [46, 1],
+    [78, -1],
+  ])
     p.part(t => {
       for (let j = 0; j < 38; j++) {
         const w = 10 - Math.round(3 * Math.sin((j / 38) * Math.PI));
@@ -375,23 +466,91 @@ function gus(p) {
   p.part(t => t.rect(12, 14, 25, 33, '#efdcae'));
   p.rect(12, 14, 25, 1, '#fff2cc');
   p.rect(36, 14, 1, 33, '#c4a870');
-  p.art(13, 17, ['w.w.www.ww..www.www.ww.', 'w.w.w.w.w.w..w..w...w.w', 'w.w.www.w.w..w..ww..w.w', 'www.w.w.w.w..w..w...w.w', 'w.w.w.w.w.w..w..www.ww.'], { w: '#7a4a30' });
+  p.art(
+    13,
+    17,
+    [
+      'w.w.www.ww..www.www.ww.',
+      'w.w.w.w.w.w..w..w...w.w',
+      'w.w.www.w.w..w..ww..w.w',
+      'www.w.w.w.w..w..w...w.w',
+      'w.w.w.w.w.w..w..www.ww.',
+    ],
+    { w: '#7a4a30' },
+  );
   p.rect(17, 24, 15, 14, '#c9e0de');
-  p.part(t => t.art(19, 26, ['..www......', '.wwkw......', 'oowww......', '..www......', '..www...w..', '..wwwwwwww.', '..wwwwwwww.', '...wwwwww..', '....o.o....'], { w: '#ffffff', k: '#17131c', o: '#ff9d3c' }), '#5a7a80');
+  p.part(
+    t =>
+      t.art(
+        19,
+        26,
+        [
+          '..www......',
+          '.wwkw......',
+          'oowww......',
+          '..www......',
+          '..www...w..',
+          '..wwwwwwww.',
+          '..wwwwwwww.',
+          '...wwwwww..',
+          '....o.o....',
+        ],
+        { w: '#ffffff', k: '#17131c', o: '#ff9d3c' },
+      ),
+    '#5a7a80',
+  );
   p.rect(16, 41, 17, 1, '#7a4a30');
   /* the heap: a sign, a cone, a bell, a boot, a gnome */
   under(p, 90, 82, 40);
   p.wood(120, 38, 3, 44, '#a87b4c');
   p.part(t => {
-    t.poly([[121, 24], [131, 34], [121, 44], [111, 34]], '#ffcc3a');
-    t.poly([[121, 27], [128, 34], [121, 41], [114, 34]], '#ffdc6a');
+    t.poly(
+      [
+        [121, 24],
+        [131, 34],
+        [121, 44],
+        [111, 34],
+      ],
+      '#ffcc3a',
+    );
+    t.poly(
+      [
+        [121, 27],
+        [128, 34],
+        [121, 41],
+        [114, 34],
+      ],
+      '#ffdc6a',
+    );
   });
   p.part(t => t.art(117, 30, ['.kk....', 'kkk....', '.kk..k.', '.kkkkk.', '..kkk..', '..k.k..'], { k: '#2b2233' }), '#ffdc6a');
   p.part(t => {
-    for (let j = 0; j < 20; j++) t.rect(98 - j * 0.3, 60 + j, 3 + j * 0.6, 1, (j > 5 && j < 9) || (j > 13 && j < 17) ? '#ffffff' : '#f0702c');
+    for (let j = 0; j < 20; j++)
+      t.rect(98 - j * 0.3, 60 + j, 3 + j * 0.6, 1, (j > 5 && j < 9) || (j > 13 && j < 17) ? '#ffffff' : '#f0702c');
     t.rect(90, 80, 19, 2, '#d85a1c');
   });
-  p.part(t => t.art(113, 68, ['.rr...', '.rrr..', 'rrrrr.', 'fffff.', 'fkfkf.', 'wwwww.', 'wwwww.', '.www..', 'bbbbb.', 'bbbbb.', 'bbbbb.', 'nn.nn.', 'nn.nn.'], { r: '#d6453d', f: '#f4c4a0', k: '#17131c', w: '#ffffff', b: '#3f6fb0', n: '#6b4228' }));
+  p.part(t =>
+    t.art(
+      113,
+      68,
+      [
+        '.rr...',
+        '.rrr..',
+        'rrrrr.',
+        'fffff.',
+        'fkfkf.',
+        'wwwww.',
+        'wwwww.',
+        '.www..',
+        'bbbbb.',
+        'bbbbb.',
+        'bbbbb.',
+        'nn.nn.',
+        'nn.nn.',
+      ],
+      { r: '#d6453d', f: '#f4c4a0', k: '#17131c', w: '#ffffff', b: '#3f6fb0', n: '#6b4228' },
+    ),
+  );
   /* his nest is a suitcase */
   under(p, 5, 84, 38);
   p.block(6, 67, 35, 16, '#9a5c3c');
@@ -406,7 +565,13 @@ function gus(p) {
     for (let i = 0; i < 14; i++) {
       const x = 5 + hash(i) * 34,
         y = 66 - hash(i + 40) * 5.5 * Math.sin((Math.min(33, x - 4) / 35) * Math.PI);
-      t.line([[x, y], [x + 4 + hash(i + 9) * 3, y - 2 + hash(i + 2) * 4]], ['#e2c069', '#f2da92', '#cfa550'][i % 3]);
+      t.line(
+        [
+          [x, y],
+          [x + 4 + hash(i + 9) * 3, y - 2 + hash(i + 2) * 4],
+        ],
+        ['#e2c069', '#f2da92', '#cfa550'][i % 3],
+      );
     }
   });
   p.block(6, 67, 35, 3, '#b8714c');
@@ -446,7 +611,13 @@ function moby(p) {
     const fx = cx - 4 + (seed % 3) * 2,
       fy = cy + (seed % 2 ? 2 : -2);
     p.art(fx, fy, ['.ff.f', 'fkfff', '.ff.f'], { f: seed % 2 ? '#ffb23e' : '#ff8fa0', k: '#17131c' });
-    p.line([[cx - r / 2, cy - r / 3], [cx - r / 5, cy - r / 1.7]], '#d8f6ff');
+    p.line(
+      [
+        [cx - r / 2, cy - r / 3],
+        [cx - r / 5, cy - r / 1.7],
+      ],
+      '#d8f6ff',
+    );
     p.rect(cx + r / 3, cy - 3, 1, 1, '#d8f6ff');
     p.rect(cx + r / 3 - 1, cy + 2, 1, 1, '#d8f6ff');
     p.glow(cx, cy, r * 2.6, r * 2.6, '#6fd8ff', 0.3);
@@ -457,9 +628,17 @@ function moby(p) {
   p.part(t => {
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2 + 0.2;
-      for (let q = 3; q < 19; q++) (t.put(110 + Math.cos(a) * q, 42 + Math.sin(a) * q, '#c08a4c'), t.put(111 + Math.cos(a) * q, 42 + Math.sin(a) * q, '#94622f'));
+      for (let q = 3; q < 19; q++)
+        (t.put(110 + Math.cos(a) * q, 42 + Math.sin(a) * q, '#c08a4c'),
+          t.put(111 + Math.cos(a) * q, 42 + Math.sin(a) * q, '#94622f'));
     }
-    for (let a = 0; a < 6.3; a += 0.04) for (const [r, c] of [[11, '#dba868'], [12, '#b07a40'], [13, '#855328']]) t.put(110 + Math.cos(a) * r, 42 + Math.sin(a) * r, c);
+    for (let a = 0; a < 6.3; a += 0.04)
+      for (const [r, c] of [
+        [11, '#dba868'],
+        [12, '#b07a40'],
+        [13, '#855328'],
+      ])
+        t.put(110 + Math.cos(a) * r, 42 + Math.sin(a) * r, c);
     t.ell(110.5, 42, 3, 3, '#e8c05a');
   });
   p.put(109, 41, '#fff6c8');
@@ -511,8 +690,26 @@ function brick(p) {
   beam(p, '#8a5a3a');
   /* the plan */
   p.part(t => t.rect(46, 15, 36, 25, '#2f63a0'));
-  p.line([[56, 36], [56, 25], [64, 19], [72, 25], [72, 36], [56, 36]], '#e6f2ff');
-  p.line([[62, 36], [62, 30], [66, 30], [66, 36]], '#e6f2ff');
+  p.line(
+    [
+      [56, 36],
+      [56, 25],
+      [64, 19],
+      [72, 25],
+      [72, 36],
+      [56, 36],
+    ],
+    '#e6f2ff',
+  );
+  p.line(
+    [
+      [62, 36],
+      [62, 30],
+      [66, 30],
+      [66, 36],
+    ],
+    '#e6f2ff',
+  );
   /* the oven */
   under(p, 86, 82, 44);
   p.part(t => {
@@ -532,12 +729,28 @@ function brick(p) {
     t.rect(97, 68, 23, 13, '#22100f');
   }, '#6a6070');
   p.glow(108, 80, 17, 20, '#ff7a2a', 1);
-  for (let i = 0; i < 7; i++) for (let j = 0; j < 5 + hash(i) * 6 - Math.abs(i - 3); j++) p.rect(100 + i * 2.5, 79 - j, 2, 1, j < 3 ? '#fff0b0' : j < 5 ? '#ffb43a' : '#f0601c');
+  for (let i = 0; i < 7; i++)
+    for (let j = 0; j < 5 + hash(i) * 6 - Math.abs(i - 3); j++)
+      p.rect(100 + i * 2.5, 79 - j, 2, 1, j < 3 ? '#fff0b0' : j < 5 ? '#ffb43a' : '#f0601c');
   p.block(94, 80, 29, 3, '#6a6070');
   p.glow(108, 84, 54, 34, '#ffa050', 0.42);
   under(p, 5, 84, 32);
-  for (let r = 0; r < 5; r++) for (let i = 0; i < 4 - (r > 2 ? r - 2 : 0); i++) p.block(6 + i * 8 + (r % 2) * 3 - (r % 2 ? 1 : 0), 79 - r * 5, 7, 4, ['#c4633f', '#b4553a', '#d57a55'][(r + i) % 3]);
-  p.part(t => (t.poly([[28, 57], [36, 60], [29, 62]], '#b8c2cc'), t.rect(24, 58, 4, 2, '#8a5a3a')));
+  for (let r = 0; r < 5; r++)
+    for (let i = 0; i < 4 - (r > 2 ? r - 2 : 0); i++)
+      p.block(6 + i * 8 + (r % 2) * 3 - (r % 2 ? 1 : 0), 79 - r * 5, 7, 4, ['#c4633f', '#b4553a', '#d57a55'][(r + i) % 3]);
+  p.part(
+    t => (
+      t.poly(
+        [
+          [28, 57],
+          [36, 60],
+          [29, 62],
+        ],
+        '#b8c2cc',
+      ),
+      t.rect(24, 58, 4, 2, '#8a5a3a')
+    ),
+  );
   lamp(p, 64, 5, '#4d6a72');
   dim(p, 0.36);
 }
@@ -548,7 +761,12 @@ function nimbo(p) {
     wall: [
       '#574f96',
       q => {
-        for (const [x, y] of [[42, 58], [96, 14], [112, 22]]) (q.ell(x, y, 7, 3, '#625aa4'), q.ell(x + 5, y - 2, 5, 3, '#625aa4'));
+        for (const [x, y] of [
+          [42, 58],
+          [96, 14],
+          [112, 22],
+        ])
+          (q.ell(x, y, 7, 3, '#625aa4'), q.ell(x + 5, y - 2, 5, 3, '#625aa4'));
       },
     ],
     skirt: '#3f3a72',
@@ -562,7 +780,8 @@ function nimbo(p) {
     for (let i = 0; i < 8; i++) {
       const h = 5 + hash(i + 2) * 9;
       t.rect(i * 5, t.h - h, 5, h, '#3f3266');
-      for (let j = 0; j < h - 2; j += 4) if (hash(i * 5 + j) > 0.6) t.rect(i * 5 + 1 + (j % 2) * 2, t.h - h + 1 + j, 1, 1, '#ffd98a');
+      for (let j = 0; j < h - 2; j += 4)
+        if (hash(i * 5 + j) > 0.6) t.rect(i * 5 + 1 + (j % 2) * 2, t.h - h + 1 + j, 1, 1, '#ffd98a');
     }
     t.ell(8, 7, 5, 2, '#d69ab0');
     t.ell(12, 6, 4, 2, '#e8b0bc');
@@ -570,7 +789,10 @@ function nimbo(p) {
   p.glow(67, 34, 48, 44, '#ffb088', 0.34);
   /* racks */
   under(p, 4, 82, 36);
-  for (const [x, seed] of [[5, 1], [23, 40]]) {
+  for (const [x, seed] of [
+    [5, 1],
+    [23, 40],
+  ]) {
     p.block(x, 26, 16, 56, '#3a4058');
     for (let r = 0; r < 5; r++) {
       const y = 30 + r * 10;
@@ -598,11 +820,26 @@ function nimbo(p) {
   under(p, 46, 83, 12);
   for (const [x, c, l] of [[51, '#e8586a', 0]]) {
     p.part(t => {
-      for (let j = 0; j < 17; j++) t.rect(x + (l * (16 - j)) / 8 - (j < 12 ? 1 : 0), 57 + j, j < 12 ? 3 : 1, 1, j % 5 ? c : tones(c)[2]);
+      for (let j = 0; j < 17; j++)
+        t.rect(x + (l * (16 - j)) / 8 - (j < 12 ? 1 : 0), 57 + j, j < 12 ? 3 : 1, 1, j % 5 ? c : tones(c)[2]);
     });
-    p.line([[x + l * 2, 56], [x + l * 2, 53], [x + l * 2 + 2, 53]], '#8a5a3a');
+    p.line(
+      [
+        [x + l * 2, 56],
+        [x + l * 2, 53],
+        [x + l * 2 + 2, 53],
+      ],
+      '#8a5a3a',
+    );
   }
-  p.part(t => (t.rect(45, 70, 13, 13, '#b8784a'), t.rect(45, 70, 2, 13, '#dca06a'), t.rect(56, 70, 2, 13, '#7a4a2c'), t.rect(45, 73, 13, 1, '#7a4a2c')));
+  p.part(
+    t => (
+      t.rect(45, 70, 13, 13, '#b8784a'),
+      t.rect(45, 70, 2, 13, '#dca06a'),
+      t.rect(56, 70, 2, 13, '#7a4a2c'),
+      t.rect(45, 73, 13, 1, '#7a4a2c')
+    ),
+  );
   dim(p, 0.42);
 }
 
@@ -631,7 +868,14 @@ function nook(p) {
     frame(p, x, y, 14, 14, '#a8804e', t => {
       t.rect(0, 0, 10, 10, '#a9cbd0');
       t.rect(0, 8, 10, 2, '#7fae72');
-      t.poly([[1, 4], [5, 1], [8, 4]], roof);
+      t.poly(
+        [
+          [1, 4],
+          [5, 1],
+          [8, 4],
+        ],
+        roof,
+      );
       t.rect(2, 4, 6, 5, wall);
       t.rect(4, 6, 2, 3, '#5b4030');
     });
@@ -641,8 +885,20 @@ function nook(p) {
   p.wood(9, 20, 20, 5, '#8f5a38');
   p.wood(9, 76, 20, 6, '#8f5a38');
   p.part(t => t.ell(18.5, 33, 5.5, 5.5, '#f8efd8'));
-  p.line([[18, 33], [18, 30]], INK);
-  p.line([[18, 33], [21, 34]], INK);
+  p.line(
+    [
+      [18, 33],
+      [18, 30],
+    ],
+    INK,
+  );
+  p.line(
+    [
+      [18, 33],
+      [21, 34],
+    ],
+    INK,
+  );
   p.rect(15, 43, 8, 28, '#2a1a18');
   p.rect(18, 43, 1, 18, '#c99b3e');
   p.part(t => t.ell(18.5, 63, 2.5, 2.5, '#ffd45e'), '#6b4a18');
@@ -656,7 +912,14 @@ function nook(p) {
     t.rect(37, 54, 3, 18, c);
     t.rect(53, 57, 3, 22, a);
   });
-  p.part(t => (t.rect(32, 68, 6, 14, '#c86a56'), t.rect(32, 68, 6, 2, '#e08a70'), t.rect(54, 68, 6, 14, '#a84f42'), t.rect(54, 68, 6, 2, '#d07a64')));
+  p.part(
+    t => (
+      t.rect(32, 68, 6, 14, '#c86a56'),
+      t.rect(32, 68, 6, 2, '#e08a70'),
+      t.rect(54, 68, 6, 14, '#a84f42'),
+      t.rect(54, 68, 6, 2, '#d07a64')
+    ),
+  );
   p.part(t => (t.rect(38, 71, 16, 5, '#d67a64'), t.rect(38, 71, 16, 1, '#f0a088'), t.rect(38, 76, 16, 6, '#94443a')));
   p.part(t => t.rect(42, 63, 8, 6, '#e8c05a'));
   /* the terminal on its table, and a floor lamp */
@@ -666,7 +929,12 @@ function nook(p) {
   p.wood(87, 62, 29, 4, '#a87148');
   p.block(90, 41, 23, 21, '#53565e');
   p.rect(92, 43, 19, 14, '#0d1a14');
-  for (const [y, w, c] of [[46, 9, '#6fe08a'], [49, 13, '#4aa868'], [52, 5, '#6fe08a']]) p.rect(94, y, w, 1, c);
+  for (const [y, w, c] of [
+    [46, 9, '#6fe08a'],
+    [49, 13, '#4aa868'],
+    [52, 5, '#6fe08a'],
+  ])
+    p.rect(94, y, w, 1, c);
   p.rect(108, 59, 2, 1, '#6fe08a');
   p.glow(101, 50, 28, 24, '#6fe08a', 0.32);
   p.rect(125, 38, 2, 42, '#3a3038');
@@ -699,7 +967,14 @@ export function workshop() {
     wall: [
       '#5d4a48',
       q => {
-        for (const [x, y, w] of [[52, 18, 15], [4, 8, 20], [56, 48, 18], [54, 68, 12], [20, 70, 16]]) (q.rect(x, y, w, 7, '#6a5552'), q.rect(x, y + 7, w, 1, '#4a3a3b'));
+        for (const [x, y, w] of [
+          [52, 18, 15],
+          [4, 8, 20],
+          [56, 48, 18],
+          [54, 68, 12],
+          [20, 70, 16],
+        ])
+          (q.rect(x, y, w, 7, '#6a5552'), q.rect(x, y + 7, w, 1, '#4a3a3b'));
       },
     ],
     skirt: '#4a3a3a',
@@ -708,10 +983,41 @@ export function workshop() {
   beam(p, '#6b4630');
   /* tools on a board */
   p.wood(7, 17, 40, 24, '#a87b4c', 8);
-  for (const [x, c, w] of [[12, '#d6453d', 3], [19, '#5b9dff', 2], [26, '#7fd858', 3], [33, '#ffd45e', 2]]) {
-    p.part(t => (t.rect(x, 26, w, 10, '#e2c69a'), t.rect(x, 26, 1, 10, '#fff0cf'), t.rect(x, 21, w, 5, '#b8c2cc'), t.rect(x, 19, w, 3, c)));
+  for (const [x, c, w] of [
+    [12, '#d6453d', 3],
+    [19, '#5b9dff', 2],
+    [26, '#7fd858', 3],
+    [33, '#ffd45e', 2],
+  ]) {
+    p.part(
+      t => (
+        t.rect(x, 26, w, 10, '#e2c69a'),
+        t.rect(x, 26, 1, 10, '#fff0cf'),
+        t.rect(x, 21, w, 5, '#b8c2cc'),
+        t.rect(x, 19, w, 3, c)
+      ),
+    );
   }
-  p.part(t => (t.line([[39, 21], [39, 35], [44, 35], [39, 21]], '#ffd45e'), t.line([[40, 26], [40, 34]], '#ffd45e')));
+  p.part(
+    t => (
+      t.line(
+        [
+          [39, 21],
+          [39, 35],
+          [44, 35],
+          [39, 21],
+        ],
+        '#ffd45e',
+      ),
+      t.line(
+        [
+          [40, 26],
+          [40, 34],
+        ],
+        '#ffd45e',
+      )
+    ),
+  );
   /* pots of paint */
   board(p, 7, 52, 40, '#7a5236');
   ['#7fd858', '#ff8fb0', '#5b9dff', '#ffc04d', '#d79aff'].forEach((c, i) => {
@@ -728,12 +1034,46 @@ export function workshop() {
   p.part(t => (t.rect(10, 60, 20, 2, '#fff6dc'), t.rect(32, 57, 3, 5, '#5b9dff'), t.rect(36, 59, 8, 3, '#e8586a')));
   /* the easel */
   under(p, 84, 84, 44);
-  p.part(t => (t.line([[94, 28], [86, 84]], '#a8713f'), t.line([[95, 28], [87, 84]], '#8a5630'), t.line([[119, 28], [127, 84]], '#a8713f'), t.line([[118, 28], [126, 84]], '#8a5630'), t.rect(105, 14, 3, 12, '#a8713f')));
+  p.part(
+    t => (
+      t.line(
+        [
+          [94, 28],
+          [86, 84],
+        ],
+        '#a8713f',
+      ),
+      t.line(
+        [
+          [95, 28],
+          [87, 84],
+        ],
+        '#8a5630',
+      ),
+      t.line(
+        [
+          [119, 28],
+          [127, 84],
+        ],
+        '#a8713f',
+      ),
+      t.line(
+        [
+          [118, 28],
+          [126, 84],
+        ],
+        '#8a5630',
+      ),
+      t.rect(105, 14, 3, 12, '#a8713f')
+    ),
+  );
   p.block(84, 20, 45, 44, '#fbf4e2');
   for (let i = 1; i < 9; i++) (p.rect(84 + i * 5, 21, 1, 42, '#e2d6bc'), p.rect(85, 20 + i * 5, 43, 1, '#e2d6bc'));
   const art = ['..kkkk..', '.krrrrk.', 'krwrrwrk', 'krrrrrrk', '.kkkkkk.', '..kcck..', '..k..k..'],
     pal = { k: '#3a2630', r: '#e8586a', w: '#ffffff', c: '#ffe2c0' };
-  art.forEach((r, j) => [...r].forEach((k, i) => pal[k] && (j < 5 || i < 4) && p.rect(85 + i * 5 + (i ? 0 : 0), 26 + j * 5, 4, 4, pal[k])));
+  art.forEach((r, j) =>
+    [...r].forEach((k, i) => pal[k] && (j < 5 || i < 4) && p.rect(85 + i * 5 + (i ? 0 : 0), 26 + j * 5, 4, 4, pal[k])),
+  );
   p.wood(80, 64, 53, 4, '#8a5c38');
   p.part(t => (t.rect(90, 61, 9, 2, '#e2c69a'), t.rect(99, 61, 3, 2, '#e8586a')));
   lamp(p, 66, 12, '#c0563a');

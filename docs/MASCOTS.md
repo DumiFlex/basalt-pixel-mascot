@@ -134,7 +134,8 @@ Give rarities by what the others have: the same thing is equally rare for all of
 | Where                                                                                                              | What                                                                            |
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | `tailor` in `mascots/<id>/art.js`                                                                                  | Where a hat, a scarf, a colour and a snack from another plugin go on him        |
-| `site/pages/<id>.html`                                                                                             | His page, and his face in the menu of all the other pages                       |
+| `site/pages/<id>.html`                                                                                             | His page, and his face in the row of faces on the others                        |
+| `site/rooms.js`, `site/home.js`, `site/pages/index.html`                                                           | His room in the house on the front page, and what he does when you arrive       |
 | `site/friends.js`, `friend.css`, `surprise.js`                                                                     | The scene behind him, his colours, what the surprise button does                |
 | `site/together.js`, `site/pages/together.html`                                                                     | Who he is, whom he likes, a button for his scene                                |
 | `site/card-<id>.png`                                                                                               | The picture for shared links, 1200 by 630                                       |

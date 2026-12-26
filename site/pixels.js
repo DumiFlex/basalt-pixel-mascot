@@ -14,7 +14,16 @@ export const hash = n => {
 export const mix = (a, b, t) => {
   const p = parse(a),
     q = parse(b);
-  return '#' + [0, 1, 2].map(i => Math.round(p[i] + (q[i] - p[i]) * t).toString(16).padStart(2, '0')).join('');
+  return (
+    '#' +
+    [0, 1, 2]
+      .map(i =>
+        Math.round(p[i] + (q[i] - p[i]) * t)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
 };
 /* a colour as four steps: in the dark, itself, in the light, where it shines */
 export const tones = c => [mix(c, '#1a1030', 0.42), c, mix(c, '#fff0cf', 0.28), mix(c, '#fff6e0', 0.58)];
@@ -140,7 +149,8 @@ export class Picture {
     for (let j = 0; j < p.h; j++)
       for (let i = 0; i < p.w; i++) {
         const k = (j * p.w + i) * 4;
-        if (p.data[k + 3] && x + i >= 0 && x + i < this.w && y + j >= 0 && y + j < this.h) this.data.set(p.data.subarray(k, k + 4), ((y + j) * this.w + x + i) * 4);
+        if (p.data[k + 3] && x + i >= 0 && x + i < this.w && y + j >= 0 && y + j < this.h)
+          this.data.set(p.data.subarray(k, k + 4), ((y + j) * this.w + x + i) * 4);
       }
   }
   onto(canvas) {
