@@ -1718,9 +1718,9 @@ has("listen"))),sides=(p,state)=>{let[a2,b]=reach2(p,state).map(n=>(n+gap/2)*p.c
 c-d},middle2=row3.reduce((n,p)=>n+p.x,0)/row3.length,bare=row3.reduce((n,p)=>n+sides(p,p.has("nod")?"nod":"quiet").reduce((a2,b)=>a2+b),0),want=wide2(),ends=by.map(q=>[q.bound,(Math.
 max(...reach2(q,"quiet"))+gap/2)*q.cell]).map(([x2,r2])=>[x2-r2,x2+r2]).sort((a2,b)=>a2[0]-b[0]),gaps=[],from=x0;for(let[a2,b]of[...ends,[x1,x1]])gaps.push([from,Math.min(a2,x1)]),
 from=Math.max(from,b);let far=([a2,b])=>Math.abs(clamp(middle2,a2+want/2,b-want/2)-middle2),fit=gaps.filter(([a2,b])=>b-a2>=want).sort((a2,b)=>far(a2)-far(b))[0],best=fit||gaps.reduce(
-(a2,b)=>b[1]-b[0]>a2[1]-a2[0]?b:a2);for(best[1]-best[0]>=Math.min(bare,x1-x0)&&([x0,x1]=best);gear.size>(alone?0:1)&&wide2()>x1-x0;){let most=[...gear].reduce((a2,b)=>more(b)>more(
-a2)?b:a2);if(more(most)<=u)break;gear.delete(most)}let k=Math.min(1,(x1-x0)/wide2()),spots2=new Map,x=clamp(middle2-wide2()*k/2,x0,Math.max(x0,x1-wide2()*k));for(let p of row3){let[
-a2,b]=of(p);spots2.set(p,x+a2*k),x+=(a2+b)*k}return{spots:spots2,dirs,gear}}var INK4="#241822",WIRE="#dfe5ee",R=5,H2=9,HANDLE=7,tub=(x,y,full)=>{let half=y<2?5.6:5-(y-2)*.35;return y<0||y>=H2-1||Math.abs(x)>half?null:y<1?full?Math.abs(x+2)<1.2?"#c8ecff":"#\
+(a2,b)=>b[1]-b[0]>a2[1]-a2[0]?b:a2);for(best[1]-best[0]>=Math.min(bare,x1-x0)?[x0,x1]=best:alone&&gear.clear();gear.size>(alone?0:1)&&wide2()>x1-x0;){let most=[...gear].reduce((a2,b)=>more(
+b)>more(a2)?b:a2);if(more(most)<=u)break;gear.delete(most)}let k=Math.min(1,(x1-x0)/wide2()),spots2=new Map,x=clamp(middle2-wide2()*k/2,x0,Math.max(x0,x1-wide2()*k));for(let p of row3){
+let[a2,b]=of(p);spots2.set(p,x+a2*k),x+=(a2+b)*k}return{spots:spots2,dirs,gear}}var INK4="#241822",WIRE="#dfe5ee",R=5,H2=9,HANDLE=7,tub=(x,y,full)=>{let half=y<2?5.6:5-(y-2)*.35;return y<0||y>=H2-1||Math.abs(x)>half?null:y<1?full?Math.abs(x+2)<1.2?"#c8ecff":"#\
 6cc4ec":"#3f4a5e":y<2||y>=4.6&&y<5.6?"#5d6a80":x<2-half?"#dfe5ee":x>half-1.6?"#737f93":"#a3aebf"},drawn2=(high,a2,full)=>{let at3=new Map,[sin,cos]=[Math.sin(a2),Math.cos(a2)],low=Math.
 max(high,Math.round(Math.abs(R*sin))+3),put2=(x,y,c)=>at3.set(`${x} ${y}`,[x,y,c]);for(let y=-H2;y<=H2;y++)for(let x=-H2;x<=H2;x++){let c=tub(x*cos+y*sin,y*cos-x*sin+.01,full);c&&put2(
 x,low+y,c)}for(let k of[-1,1]){let[x,y]=[k*R*cos,low+k*R*sin];for(let i=0;i<=20;i++){let t=i/20*(Math.PI/2);put2(Math.round(x*Math.sin(t)),Math.round(y*(1-Math.cos(t))),WIRE)}}for(let[

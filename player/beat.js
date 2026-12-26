@@ -123,6 +123,7 @@ export function places(all, { x0, x1 }, u, by = [], gap = 5) {
     fit = gaps.filter(([a, b]) => b - a >= want).sort((a, b) => far(a) - far(b))[0],
     best = fit || gaps.reduce((a, b) => (b[1] - b[0] > a[1] - a[0] ? b : a));
   if (best[1] - best[0] >= Math.min(bare, x1 - x0)) [x0, x1] = best;
+  else if (alone) gear.clear();
   while (gear.size > (alone ? 0 : 1) && wide() > x1 - x0) {
     const most = [...gear].reduce((a, b) => (more(b) > more(a) ? b : a));
     if (more(most) <= u) break; // it wouldn't help
