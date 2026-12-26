@@ -177,7 +177,8 @@ module.exports = plugin.defineWindow(ctx => {
      and shows it as soon as the window is wider */
   const narrow = () => !!Layout.Narrow?.();
   /* Beside an open side panel the message box takes the whole chat but its edges, unless it is as wide as it ever gets. So once
-     the pointer has told how wide it is, what is left of the window is the sidebar */
+     the pointer has told how wide it is, what is left of the window is the sidebar. And where even the widest box leaves no
+     room for one, there is none */
   let heard = null;
   const found = () => {
     const bar = heard;
@@ -384,6 +385,7 @@ module.exports = plugin.defineWindow(ctx => {
      same for what is drawn over the message box, as a share of its width and so many points from there: the app keeps the
      share right while it slides */
   const slides = () => slide.on || dock.on;
+  const apart = () => slides() || !sidebar.sure();
   const now = () => {
     const rest = { page: box.page, start: aside(), by: () => 0, on: x => [0.5, x - box.page / 2] };
     if (!onBox() || box.left == null) return rest;
@@ -535,11 +537,11 @@ module.exports = plugin.defineWindow(ctx => {
   /* whether there is something to walk on in the side panel */
   const beyond = at => onBox() && !draft && window.w - RIM - at.start > at.page;
   /* What is to be seen from there to there. The page cuts off what goes past its end, so what is in the side panel is drawn
-     a second time, over the window. While the panel slides the two don't meet to the point, so whoever is near the line is
-     drawn over the window only, and whole. onto: over the message box, which is as wide as what they lie in */
+     a second time, over the window. While the panel slides the two don't meet to the point, and neither do they while the
+     width of the sidebar is a guess. So whoever is near the line is drawn over the window only, and whole then. onto: over the message box, which is as wide as what they lie in */
   const all = (now, start = -Infinity, end = Infinity, onto = false) => {
     const is = (a, b) => b > start && a < end,
-      line = slides() && beyond(now) ? now.page - BRINK : null,
+      line = apart() && beyond(now) ? now.page - BRINK : null,
       middle = now.page / 2,
       seen = [];
     let loose = null; // what is no picture is drawn from the middle, as many together as follow each other
@@ -577,7 +579,7 @@ module.exports = plugin.defineWindow(ctx => {
         l.push(ui.box({ key: 'stage', pin: { left: aside(), bottom: 0 }, w: box.w, h: box.h, clip: true }, all(now())));
       const at = now();
       if (beyond(at)) {
-        const cut = slides() ? 0 : at.page;
+        const cut = apart() ? 0 : at.page;
         l.push(
           ui.box(
             {
@@ -616,8 +618,10 @@ module.exports = plugin.defineWindow(ctx => {
           onPointerMove: e => {
             if (e.width <= 200) return;
             wide[draft] = e.width;
-            if (!draft && e.width < BOX - 1 && Layout.RegionOpen() && !narrow() && !slides())
-              heard = window.w - 3 * RIM - Layout.SideWidth() - e.width - 2 * EDGE;
+            if (draft || !Layout.RegionOpen() || narrow() || slides()) return;
+            const rest = window.w - 3 * RIM - Layout.SideWidth() - e.width - 2 * EDGE;
+            if (e.width < BOX - 3) heard = rest;
+            else if (rest < (aside() - RIM || 240)) heard = 0;
           },
         }),
         ui.box(

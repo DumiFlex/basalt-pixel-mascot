@@ -24,14 +24,15 @@ return waiting=!1,is},tidy(){for(let name of[...there.keys()]){if(used<48e6)brea
 keys()])drop(name)}}}function createSlide(now=Date.now){let way=null,spot=()=>{if(now()-way.since>2*600)return way.to;let t=(now()-way.since)/1e3*(2*Math.PI/.3);return way.to+(way.from-way.to)*(1+t)*Math.
 exp(-t)};return{to(wide,like,still){return way?.like!==like||still?way={from:wide,to:wide,like,since:-1/0}:way.to!==wide&&(way={from:spot(),to:wide,like,since:now()}),spot()},get on(){
 return!!way&&now()-way.since<600}}}function ride(was,is,x,wide){let c=x+wide/2;if(c<=was.left)return[0,(was.left?c/was.left-1:0)*is.left-wide/2];if(c<was.right)return[(c-was.left)/
-(was.right-was.left),-wide/2];let room=was.w-was.right;return[1,(room?(c-was.right)/room:0)*(is.w-is.right)-wide/2]}var NARROW=[480,800],LITTLE=[450,320],DRAGGED=400,USUAL=240,LEAST=136,MOST=640,gave=side=>NARROW.includes(Math.round(side)),chats=side=>{if(gave(side))return[];if(side>NARROW[0])return[
-600];let part=side/LITTLE[1];return part<1?[LITTLE[0]*part,DRAGGED*part]:[LITTLE[0]]};function createSidebar(){let was=null,wide=null,fits=n=>n!==null&&n>=LEAST&&n<=MOST;return({window,
-side,drawn,like,bar=null})=>{if(!drawn||window<=3*USUAL)return was=null,0;if(bar!==null)return wide=bar<LEAST/2?0:fits(Math.round(bar))?Math.round(bar):wide??USUAL,was={window,side,
-like,sure:!0},wide;if(was?.window===window&&was.side===side&&was.like===like)return was.sure=!0,wide;if(window-24-side<DRAGGED*Math.min(1,side/LITTLE[1])-1)return wide??USUAL;let same=was?.
-window===window&&was.like===like,jump=same&&was.sure?Math.round(was.side-side):0,rests=chats(side).map(chat=>Math.round(window-24-side-chat)),least=window-24-side-600,likely=(gave(
-side)?[wide,0,USUAL]:[0,USUAL,wide]).find(n=>gave(side)?n!==null&&n>=least&&n<=least+600-LITTLE[0]:rests.includes(n)),full=side>=LITTLE[1]&&window-24-side-DRAGGED<(wide||USUAL),rest=full?
-0:likely??rests[0]??null;return rest===0?wide=0:gave(side)&&likely?wide=likely:wide===null?wide=fits(rest)?rest:USUAL:jump&&jump===-wide?wide=0:!wide&&fits(jump)?wide=jump:rest===USUAL&&
-(wide=USUAL),was={window,side,like,sure:!was||same},wide}}function createSlots(now=Date.now){let there=new Map;return{news(){for(let[name,late]of there)late||there.set(name,[now(),0])},drew:name=>void there.set(name,null),all(){for(let[name,
+(was.right-was.left),-wide/2];let room=was.w-was.right;return[1,(room?(c-was.right)/room:0)*(is.w-is.right)-wide/2]}var NARROW=[480,800],LITTLE=[450,320],DRAGGED=400,USUAL=240,LEAST=136,MOST=640,gave=side=>NARROW.includes(Math.round(side)),least=side=>Math.round(side)===LITTLE[1],chats=(side,window)=>{
+if(gave(side))return[];if(side<NARROW[0]&&window-24-LITTLE[0]-NARROW[0]>USUAL)return[];if(side>NARROW[0])return[600];let part=side/LITTLE[1];return part<1?[LITTLE[0]*part,DRAGGED*part]:
+[LITTLE[0]]};function createSidebar(){let was=null,wide=null,sure=!0,fits=n=>n!==null&&n>=LEAST&&n<=MOST;return Object.assign(({window,side,drawn,like,bar=null})=>{if(!drawn||window<=
+3*USUAL)return was=null,sure=!0,0;if(bar!==null)return wide=bar<LEAST/2?0:fits(Math.round(bar))?Math.round(bar):wide??USUAL,was={window,side,like,sure:!0},sure=!least(side),wide;if(was?.
+window===window&&was.side===side&&was.like===like)return was.sure=!0,wide;if(window-24-side<DRAGGED*Math.min(1,side/LITTLE[1])-1)return wide??USUAL;let same=was?.window===window&&was.
+like===like,jump=same&&was.sure?Math.round(was.side-side):0,rests=chats(side,window).map(chat=>Math.round(window-24-side-chat)),most=window-24-side-LITTLE[0],likely=(gave(side)?[wide,
+0,USUAL]:[0,USUAL,wide]).find(n=>gave(side)?n!==null&&n<=most&&n>=most+LITTLE[0]-600:rests.includes(n)),full=side>=LITTLE[1]&&window-24-side-DRAGGED<(wide||USUAL),rest=full?0:likely??
+(least(side)?null:rests[0])??null;return rest===0?wide=0:gave(side)&&likely?wide=likely:wide===null?wide=fits(rest)?rest:USUAL:jump&&jump===-wide?wide=0:!wide&&fits(jump)?wide=jump:
+rest===USUAL&&(wide=USUAL),sure=!least(side)&&(likely!==void 0||full||sure&&jump!==0),was={window,side,like,sure:!was||same},wide},{sure:()=>sure})}function createSlots(now=Date.now){let there=new Map;return{news(){for(let[name,late]of there)late||there.set(name,[now(),0])},drew:name=>void there.set(name,null),all(){for(let[name,
 late]of there)late&&++late[1]>1&&now()-late[0]>400&&there.delete(name)},has:name=>there.has(name)}}var WORDS={found:"You found a secret: {name}",badge:"Achievement: {name}",snack:"I got a snack: {name}",level:"Level {n}!",levelCoins:"Level {n}! Coins for you: {coins}",coin:"A co\
 in",coinTip:"Click to pick it up",coinToday:"Your coin for today",coinFound:"Look what I found!",seasonNew:"New for the season: {what}",rewardNew:"A present for you: {what}",coins:"\
 Coins: {n}",coinsHelp:"Every new level brings a coin, and so does every day you see them. Now and then one of them finds one. The rarer something is, the more it costs. Season clot\
@@ -274,38 +275,38 @@ low||box.page!==page;box.page!==page&&(turned=Date.now()),box={...to,low,page,le
 x.named||x.actor||x.open||shelf.waits()||Date.now()-drawnAt>LOOK)&&draw(),shelf.tidy()},away=()=>kept.settings.Get()?.on===!1&&!panel.open&&!things.length;task.spawn(async()=>{for(;!gone;){
 let t0=Date.now();try{await beat()}catch(e){console.error(e?.stack||String(e)),await task.wait(2)}await task.wait(Math.max(.004,(!shown||away()?IDLE:lively>0?BEAT:REST)-(Date.now()-
 t0)/1e3))}}),task.spawn(async()=>{for(;!gone;)await task.wait(FRAME),shown&&(glide.moving||slides())&&Date.now()-drawnAt>=FRAME*700&&draw()}),ctx.Disposing?.Connect(()=>{gone=!0,Server.
-RpcAsync(ID,"leave",{window:me},{server:"local"}).catch(()=>{}),shelf.clear()});let half=n=>Math.round(n*DPR)/DPR,slides=()=>slide.on||dock.on,now=()=>{let rest={page:box.page,start:aside(),
-by:()=>0,on:x=>[.5,x-box.page/2]};if(!onBox()||box.left==null)return rest;let like=`${window.w} ${narrow()} ${draft} ${Sessions.Routed()?.id}`,still=App.ReducedMotion(),{page,w,left,
-start}=across(slide.to(panelled(),like,still),dock.to(aside(),like,still));if(!slides()&&page===box.page&&left===box.left)return rest;let on=(x,wide2)=>ride(box,{left,right:left+w,
-w:Math.max(page,window.w-start-RIM)},x,wide2);return{page,start,by(x,wide2){let[share,off]=on(x,wide2);return left+share*w+off-x},on}},put=(q,i,far=0,to=null)=>{let[kind,...v]=q,by=along(
-i),lag=kind==="p"&&!by?glide.behind(v[0]):[0,0],n=kind==="p"?2:0;v[n]+=far;let shift=to?to[1]-v[n]:0;if(by?(v[n]+=by[0],v[n+1]+=by[1]):kind==="p"&&(v[2]=half(v[2]+lag[0]),v[3]=half(
-v[3]+lag[1])),kind==="p"){let[n2,id,...place]=v,l=shelf.show(n2,id,place,!!by||!!far||slides()||Date.now()-turned<TURN).map(([image,[left,top,w,h,opacity,cut],seen])=>{let look={image,
-w,h,fit:"fill",opacity:opacity*seen,...AT_ONCE},key2=nameOf(image,seen);return cut?ui.box({key:key2,...AT_ONCE,pin:{left:left+shift+cut[0],top:top+cut[1]},w:cut[2]-cut[0],h:cut[3]-
-cut[1],clip:!0},[ui.image({...look,pin:{left:-cut[0],top:-cut[1]}})]):ui.image({...look,key:key2,pin:{left:left+shift,top}})}),key=`who${n2}`;return to?from(key,to[0],l):ui.box({key:`${key}\
- ${Math.round(far)}`,...AT_ONCE,w:0,h:0,pin:{left:0,top:0}},l)}if(kind==="b")return ui.box({...AT_ONCE,pin:{left:v[0],top:v[1]},w:v[2],h:v[3],fill:v[4],opacity:v[5]});if(kind==="s")
-return ui.box({...AT_ONCE,pin:{left:v[0],top:v[1]-3},w:v[2],h:v[3]+6,fill:"#fffaf0",border:"#2a2145",radius:4,opacity:v[6]},[ui.col({w:"full",h:"full",align:"center",justify:"cente\
-r"},v[4].map(l=>ui.text(l,{size:12,lineHeight:17,color:"#2a2145",weight:v[5]?"semibold":"medium",noWrap:!0})))]);if(kind==="w")return ui.text(v[2],{...AT_ONCE,pin:{left:v[0],top:v[1]},
-size:13,weight:"semibold",color:v[3],opacity:v[4],noWrap:!0});if(kind==="d"){let n2=2*Math.round(v[2]/2),at=[Math.round(v[0]),Math.round(v[1])],dot=i2=>ui.box({key:`dot${i2}`,pin:{
-left:at[0]+n2/2-1+5*(i2-1),top:at[1]+n2/2-1},w:2,h:2,fill:"#2a2145"});return ui.box({...AT_ONCE,w:0,h:0,pin:{left:0,top:0}},[ui.box({key:"round",pin:{left:at[0],top:at[1]},w:n2,h:n2,
-fill:"#fffaf0",border:"#2a2145",radius:n2/2}),...[0,1,2].map(dot)])}return null},from=(key,share,l)=>share>0&&share<1?ui.row({key:`${key} ${share}`,...AT_ONCE,h:0,pin:{left:0,right:0,
-top:0}},[ui.box({...AT_ONCE,w:`${share*100}%`,h:0}),ui.box({...AT_ONCE,w:0,h:0},l)]):ui.box({key:`${key} ${share}`,...AT_ONCE,w:0,h:0,pin:{top:0,...share?{right:0}:{left:0}}},l),grips=(is,now2,shift=0)=>(held&&
-!hits.some(q=>q[0]===held[0])?[...hits,held]:hits).flatMap(q=>{let r=held?.[0]===q[0]?held:q,[n,at,y,w,h]=r,x=at+now2.by(at,w);if(!is(x,x+w))return[];let to=type=>e=>{type==="down"&&
-(held=r),held&&(hand=[x+e.x,y+e.y]);let last=events[events.length-1],it=[type,x+e.x,y+e.y,e.button==="right"?2:e.button==="middle"?1:0];type==="move"&&last?.[0]==="move"?events[events.
-length-1]=it:events.push(it),type==="up"&&(held=null),carry&&type==="move"&&draw()},out=e=>{e.entered===!1&&!held&&events.push(["out"])};return ui.box({key:`grip ${n}`,pin:{left:x-
-shift,top:y},w,h,onHover:out},[ui.surface({w,h,cursor:"pointer",onPointerDown:to("down"),onPointerMove:to("move"),onPointerUp:to("up")})])}),beyond=at=>onBox()&&!draft&&window.w-RIM-
-at.start>at.page,all=(now2,start=-1/0,end=1/0,onto=!1)=>{let is=(a,b)=>b>start&&a<end,line=slides()&&beyond(now2)?now2.page-BRINK:null,middle=now2.page/2,seen=[],loose=null;return things.
-forEach((q,i)=>{let[x,,w=0]=q.slice(q[0]==="p"?3:1),wide2=w>0?w:0,far=now2.by(x,wide2),at=x+far+(along(i)?.[0]||0);if(!(line==null?!is(at-NEAR,at+wide2+NEAR):at+wide2>line===onto)){
-if(!onto)return seen.push(put(q,i,far));if(q[0]==="p")return loose=null,seen.push(put(q,i,far,now2.on(x,wide2)));loose||seen.push(loose=[]),loose.push(put(q,i,far-middle))}}),onto?
-[...seen.map((q,i)=>Array.isArray(q)?from(`loose${i} ${now2.page}`,.5,q):q),from("grips",.5,grips(is,now2,middle))]:[...seen,...grips(is,now2)]};ctx.AddSlot({id:"over",at:"window.o\
-verlay",render:(view,p)=>{changed.Version(),dark=view.dark,slots.all(),window={w:p.width||window.w,h:p.height||window.h};let l=[];!onBox()&&!box.low&&box.w===window.w-aside()&&l.push(
-ui.box({key:"stage",pin:{left:aside(),bottom:0},w:box.w,h:box.h,clip:!0},all(now())));let at=now();if(beyond(at)){let cut=slides()?0:at.page;l.push(ui.box({key:`aside ${at.start+at.
-page} ${cut}`,...AT_ONCE,pin:{left:at.start+cut,bottom:RIM},w:window.w-RIM-at.start-cut,h:box.h+SOLE,clip:!0},[ui.box({...AT_ONCE,pin:{left:-cut,top:0},w:box.w,h:box.h},all(at,at.page))]))}
-return panel.open&&l.push(panel.render({dark,window})),ui.box({...AT_ONCE,w:"full",h:"full"},l)}}),ctx.AddSlot({id:"box",at:"composer.before",render:(view,p)=>{changed.Version(),draft=
-!!p.draft,slots.drew("box");let gap=draft?12:4,at=now();return ui.row({w:"full",h:0,mb:-8,justify:"center"},[ui.surface({key:"ruler",pin:{left:0,right:0,bottom:-gap},h:10,onPointerMove:e=>{
-e.width<=200||(wide[draft]=e.width,!draft&&e.width<BOX-1&&Layout.RegionOpen()&&!narrow()&&!slides()&&(heard=window.w-3*RIM-Layout.SideWidth()-e.width-2*EDGE))}}),ui.box({key:"them",
-...AT_ONCE,pin:{left:0,right:0,bottom:-gap-box.low},h:box.h},onBox()&&(box.low||box.w<window.w-aside())?all(at,-1/0,at.page,!0):[])])}}),ctx.AddSlot({id:"side",at:"sidebar.footer",
-render:()=>(changed.Version(),slots.drew("side"),null)}),ctx.AddSlot({id:"button",at:"titlebar.end",render:view=>(changed.Version(),quick.Get()!==!1&&panel.button({dark:view.dark})||
-null)}),task.delay(1,barAnew),task.spawn(async()=>{for(await task.wait(15);!gone;)news=ownEntry(await service("Plugins").ListAsync()),await task.wait(news?1800:60)}),ctx.AddCommand(
-{id:"feed",title:"Feed the mascots",description:"Everybody who is here gets a snack",keywords:"mascot pet snack",slash:{name:"feed"},run:()=>asks.push(["feedAll"])}),ctx.AddCommand(
-{id:"panel",title:"Pixel mascots",description:"Feed them, dress them up, and their settings",keywords:"mascot pet cobble rollo bruno gus moby brick nimbo nook",slash:{name:"mascots"},
-run:()=>panel.toggle()})});
+RpcAsync(ID,"leave",{window:me},{server:"local"}).catch(()=>{}),shelf.clear()});let half=n=>Math.round(n*DPR)/DPR,slides=()=>slide.on||dock.on,apart=()=>slides()||!sidebar.sure(),now=()=>{
+let rest={page:box.page,start:aside(),by:()=>0,on:x=>[.5,x-box.page/2]};if(!onBox()||box.left==null)return rest;let like=`${window.w} ${narrow()} ${draft} ${Sessions.Routed()?.id}`,
+still=App.ReducedMotion(),{page,w,left,start}=across(slide.to(panelled(),like,still),dock.to(aside(),like,still));if(!slides()&&page===box.page&&left===box.left)return rest;let on=(x,wide2)=>ride(
+box,{left,right:left+w,w:Math.max(page,window.w-start-RIM)},x,wide2);return{page,start,by(x,wide2){let[share,off]=on(x,wide2);return left+share*w+off-x},on}},put=(q,i,far=0,to=null)=>{
+let[kind,...v]=q,by=along(i),lag=kind==="p"&&!by?glide.behind(v[0]):[0,0],n=kind==="p"?2:0;v[n]+=far;let shift=to?to[1]-v[n]:0;if(by?(v[n]+=by[0],v[n+1]+=by[1]):kind==="p"&&(v[2]=half(
+v[2]+lag[0]),v[3]=half(v[3]+lag[1])),kind==="p"){let[n2,id,...place]=v,l=shelf.show(n2,id,place,!!by||!!far||slides()||Date.now()-turned<TURN).map(([image,[left,top,w,h,opacity,cut],
+seen])=>{let look={image,w,h,fit:"fill",opacity:opacity*seen,...AT_ONCE},key2=nameOf(image,seen);return cut?ui.box({key:key2,...AT_ONCE,pin:{left:left+shift+cut[0],top:top+cut[1]},
+w:cut[2]-cut[0],h:cut[3]-cut[1],clip:!0},[ui.image({...look,pin:{left:-cut[0],top:-cut[1]}})]):ui.image({...look,key:key2,pin:{left:left+shift,top}})}),key=`who${n2}`;return to?from(
+key,to[0],l):ui.box({key:`${key} ${Math.round(far)}`,...AT_ONCE,w:0,h:0,pin:{left:0,top:0}},l)}if(kind==="b")return ui.box({...AT_ONCE,pin:{left:v[0],top:v[1]},w:v[2],h:v[3],fill:v[4],
+opacity:v[5]});if(kind==="s")return ui.box({...AT_ONCE,pin:{left:v[0],top:v[1]-3},w:v[2],h:v[3]+6,fill:"#fffaf0",border:"#2a2145",radius:4,opacity:v[6]},[ui.col({w:"full",h:"full",
+align:"center",justify:"center"},v[4].map(l=>ui.text(l,{size:12,lineHeight:17,color:"#2a2145",weight:v[5]?"semibold":"medium",noWrap:!0})))]);if(kind==="w")return ui.text(v[2],{...AT_ONCE,
+pin:{left:v[0],top:v[1]},size:13,weight:"semibold",color:v[3],opacity:v[4],noWrap:!0});if(kind==="d"){let n2=2*Math.round(v[2]/2),at=[Math.round(v[0]),Math.round(v[1])],dot=i2=>ui.
+box({key:`dot${i2}`,pin:{left:at[0]+n2/2-1+5*(i2-1),top:at[1]+n2/2-1},w:2,h:2,fill:"#2a2145"});return ui.box({...AT_ONCE,w:0,h:0,pin:{left:0,top:0}},[ui.box({key:"round",pin:{left:at[0],
+top:at[1]},w:n2,h:n2,fill:"#fffaf0",border:"#2a2145",radius:n2/2}),...[0,1,2].map(dot)])}return null},from=(key,share,l)=>share>0&&share<1?ui.row({key:`${key} ${share}`,...AT_ONCE,
+h:0,pin:{left:0,right:0,top:0}},[ui.box({...AT_ONCE,w:`${share*100}%`,h:0}),ui.box({...AT_ONCE,w:0,h:0},l)]):ui.box({key:`${key} ${share}`,...AT_ONCE,w:0,h:0,pin:{top:0,...share?{right:0}:
+{left:0}}},l),grips=(is,now2,shift=0)=>(held&&!hits.some(q=>q[0]===held[0])?[...hits,held]:hits).flatMap(q=>{let r=held?.[0]===q[0]?held:q,[n,at,y,w,h]=r,x=at+now2.by(at,w);if(!is(
+x,x+w))return[];let to=type=>e=>{type==="down"&&(held=r),held&&(hand=[x+e.x,y+e.y]);let last=events[events.length-1],it=[type,x+e.x,y+e.y,e.button==="right"?2:e.button==="middle"?1:
+0];type==="move"&&last?.[0]==="move"?events[events.length-1]=it:events.push(it),type==="up"&&(held=null),carry&&type==="move"&&draw()},out=e=>{e.entered===!1&&!held&&events.push(["\
+out"])};return ui.box({key:`grip ${n}`,pin:{left:x-shift,top:y},w,h,onHover:out},[ui.surface({w,h,cursor:"pointer",onPointerDown:to("down"),onPointerMove:to("move"),onPointerUp:to(
+"up")})])}),beyond=at=>onBox()&&!draft&&window.w-RIM-at.start>at.page,all=(now2,start=-1/0,end=1/0,onto=!1)=>{let is=(a,b)=>b>start&&a<end,line=apart()&&beyond(now2)?now2.page-BRINK:
+null,middle=now2.page/2,seen=[],loose=null;return things.forEach((q,i)=>{let[x,,w=0]=q.slice(q[0]==="p"?3:1),wide2=w>0?w:0,far=now2.by(x,wide2),at=x+far+(along(i)?.[0]||0);if(!(line==
+null?!is(at-NEAR,at+wide2+NEAR):at+wide2>line===onto)){if(!onto)return seen.push(put(q,i,far));if(q[0]==="p")return loose=null,seen.push(put(q,i,far,now2.on(x,wide2)));loose||seen.
+push(loose=[]),loose.push(put(q,i,far-middle))}}),onto?[...seen.map((q,i)=>Array.isArray(q)?from(`loose${i} ${now2.page}`,.5,q):q),from("grips",.5,grips(is,now2,middle))]:[...seen,
+...grips(is,now2)]};ctx.AddSlot({id:"over",at:"window.overlay",render:(view,p)=>{changed.Version(),dark=view.dark,slots.all(),window={w:p.width||window.w,h:p.height||window.h};let l=[];
+!onBox()&&!box.low&&box.w===window.w-aside()&&l.push(ui.box({key:"stage",pin:{left:aside(),bottom:0},w:box.w,h:box.h,clip:!0},all(now())));let at=now();if(beyond(at)){let cut=apart()?
+0:at.page;l.push(ui.box({key:`aside ${at.start+at.page} ${cut}`,...AT_ONCE,pin:{left:at.start+cut,bottom:RIM},w:window.w-RIM-at.start-cut,h:box.h+SOLE,clip:!0},[ui.box({...AT_ONCE,
+pin:{left:-cut,top:0},w:box.w,h:box.h},all(at,at.page))]))}return panel.open&&l.push(panel.render({dark,window})),ui.box({...AT_ONCE,w:"full",h:"full"},l)}}),ctx.AddSlot({id:"box",
+at:"composer.before",render:(view,p)=>{changed.Version(),draft=!!p.draft,slots.drew("box");let gap=draft?12:4,at=now();return ui.row({w:"full",h:0,mb:-8,justify:"center"},[ui.surface(
+{key:"ruler",pin:{left:0,right:0,bottom:-gap},h:10,onPointerMove:e=>{if(e.width<=200||(wide[draft]=e.width,draft||!Layout.RegionOpen()||narrow()||slides()))return;let rest=window.w-
+3*RIM-Layout.SideWidth()-e.width-2*EDGE;e.width<BOX-3?heard=rest:rest<(aside()-RIM||240)&&(heard=0)}}),ui.box({key:"them",...AT_ONCE,pin:{left:0,right:0,bottom:-gap-box.low},h:box.
+h},onBox()&&(box.low||box.w<window.w-aside())?all(at,-1/0,at.page,!0):[])])}}),ctx.AddSlot({id:"side",at:"sidebar.footer",render:()=>(changed.Version(),slots.drew("side"),null)}),ctx.
+AddSlot({id:"button",at:"titlebar.end",render:view=>(changed.Version(),quick.Get()!==!1&&panel.button({dark:view.dark})||null)}),task.delay(1,barAnew),task.spawn(async()=>{for(await task.
+wait(15);!gone;)news=ownEntry(await service("Plugins").ListAsync()),await task.wait(news?1800:60)}),ctx.AddCommand({id:"feed",title:"Feed the mascots",description:"Everybody who is\
+ here gets a snack",keywords:"mascot pet snack",slash:{name:"feed"},run:()=>asks.push(["feedAll"])}),ctx.AddCommand({id:"panel",title:"Pixel mascots",description:"Feed them, dress \
+them up, and their settings",keywords:"mascot pet cobble rollo bruno gus moby brick nimbo nook",slash:{name:"mascots"},run:()=>panel.toggle()})});
