@@ -53,6 +53,7 @@ export function createFocus({ store, time, say, desktop }) {
     if (w && (w.pet.dead || w.pet.run !== w.run)) ways.delete(keeper);
     return ways.has(keeper);
   };
+  const fetching = p => [...ways.values()].some(w => w.pet === p && w.run === p.run);
   /* p does fn with it. Whatever ends that early is noticed at the next look */
   const with_ = (keeper, p, fn, what) => {
     p.go(async () => {
@@ -428,7 +429,8 @@ export function createFocus({ store, time, say, desktop }) {
       tries = task = 0;
       if (r?.part !== 'focus') for (const p of w.pets) p.react('idle');
       if (r?.part === 'rest' && fresh && seen() && !w.still && !w.calm(true))
-        w.pets.filter(p => p !== worker && awake(p)).forEach(rest);
+        /* a letter that is on its way comes first */
+        w.pets.filter(p => p !== worker && awake(p) && !p.asking && !fetching(p)).forEach(rest);
     }
     if (!w.pets.includes(worker)) {
       worker?.react('idle');

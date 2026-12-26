@@ -68,7 +68,7 @@ try {
   await wait(700); // the words fade in
   await shot('2-focus');
 
-  /* again, with half a minute left and a reminder that is due */
+  /* again, with a little more than a minute left and a reminder that is due */
   page.close();
   app.kill();
   await wait(2500);
@@ -79,7 +79,7 @@ try {
     file,
     JSON.stringify({
       ...s,
-      run: { ...s.run, ends: t + 45000 },
+      run: { ...s.run, ends: t + 80000 },
       reminders: [
         {
           id: 1,
@@ -96,14 +96,14 @@ try {
   const letter = await until(async () => {
     const x = await look();
     return x.things.includes('letter') && x.pets.some(p => p.words.includes('Water the plants')) && x;
-  }, 45000);
+  }, 75000);
   check('after a restart it goes on, and somebody brings the letter', !!letter, letter || (await look()));
   await wait(700);
   await shot('3-letter');
   await page.run(() => document.querySelector('.pxm-answers button').click());
   await wait(1500);
   check('Done, and it is off the list', time().reminders.length === 0, time().reminders);
-  check('the break comes by itself', !!(await until(async () => time().run?.part === 'rest', 45000)), time().run);
+  check('the break comes by itself', !!(await until(async () => time().run?.part === 'rest', 80000)), time().run);
   await wait(6000);
   const up = await look();
   check(
