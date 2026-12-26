@@ -9,13 +9,14 @@
      them therefore has its own clock, and none ever sets the state of another;
    - at most 100000 characters in one drawing, in its props and in what it posts, and one post a frame, the last one wins;
    - no element of the hooks (Svg, Image, Client) in here. */
-import { cupboard, emit, layer, letters, point, run, setDensity, under } from './page.js';
+import { cupboard, due, emit, layer, letters, point, run, setDensity, under } from './page.js';
 import { createMascots, speak } from './player.js';
 import { menuOf } from './menu.js';
 import { actor } from './actor.js';
 import { picture } from './pictures.js';
 import { packs } from 'mascots';
 import { Animator } from '../../player/animator.js';
+import { nap } from '../../player/nap.js';
 import { Pet } from '../../player/pet.js';
 import { reuse, thrift } from './reuse.js';
 import { deal, desktop, looks, scene } from './view.js';
@@ -179,6 +180,7 @@ function start(surface) {
       return true;
     },
     quakes: () => null,
+    naps: () => false, // it naps in its own way, see beat
     places: [
       { id: 'box', elements: () => under.filter(e => e.kind === 'box') },
       { id: 'floor' },
@@ -341,7 +343,8 @@ let sheets = [],
   frames = 0,
   late = 16,
   tickAt = 0,
-  restUntil = 0;
+  restUntil = 0,
+  napUntil = 0; // nobody moves, and no picture is due before: see player/nap.js
 /* When it takes a lot, fewer in-between frames are drawn, and then the clock goes slower. It goes faster again as soon as that
    would leave enough for the app, and when that turns out to be wrong it waits longer the next time */
 function ease(t) {
@@ -362,6 +365,9 @@ function ease(t) {
   eased = t;
   late = 16;
 }
+/* what the drawing lies over: when that moves, whoever stands on it moves at once */
+let lay = '';
+const lies = ({ beneath = [], columns, rows }) => [columns, rows, ...beneath.flatMap(b => [b.x, b.y, b.columns, b.rows])].join();
 function beat(surface) {
   const t0 = performance.now(),
     { columns, rows } = surface;
@@ -369,7 +375,7 @@ function beat(surface) {
   if (tickAt && t0 - tickAt < 200) late += (t0 - tickAt - late) * 0.05;
   tickAt = t0;
   if (++frames % pace) return;
-  if (!columns || !rows || !props.surface || t0 < restUntil) return;
+  if (!columns || !rows || !props.surface || t0 < restUntil || (t0 < napUntil && lies(surface) === lay)) return;
   Object.assign(layer.style, { width: columns * cell.w + 'px', height: rows * cell.h + 'px' });
   aside(surface.beneath || [], columns, rows, t0);
   note(surface.beneath || [], columns, rows);
@@ -388,6 +394,7 @@ function beat(surface) {
     }
   hear();
   others(t0);
+  thrift.owed = false;
   run();
   if (coming.length) {
     const [next] = coming.splice(0, 1);
@@ -429,6 +436,9 @@ function beat(surface) {
   }
   const t2 = performance.now();
   restUntil = t2 + (t2 - t0) / 2; // some of the time is for everybody else in here
+  lay = lies(surface);
+  const w = store.world;
+  napUntil = w && !thrift.owed && !hold && !coming.length && !stale && !box ? Math.min(w.last + nap(w, w.last), due()) : 0;
   took += (t2 - t0 - took) * 0.03;
   /* while they come in everybody is drawn for the first time, which says nothing about later */
   if (coming.length || !began) {
@@ -520,6 +530,7 @@ export default function Stage(next, surface) {
     { columns, rows } = surface,
     { Box } = surface.elements;
   if (!sheet) {
+    if (next !== props) napUntil = 0;
     props = next || {};
     cell = props.cell || cell;
     Object.assign(letters, cell, {
@@ -534,6 +545,7 @@ export default function Stage(next, surface) {
     });
     surface.onPointer(e => {
       if (!store) return;
+      napUntil = 0;
       const x = (e.fine?.x ?? e.x + 0.5) * cell.w,
         y = (e.fine?.y ?? e.y + 0.5) * cell.h,
         type = { down: 'down', up: 'up', move: 'move' }[e.type];

@@ -13,8 +13,9 @@
      quakes()  the element that shakes when something heavy lands (the setting "shake"). It is told { on, force }: the
                key of the place it came down on, and how hard, from 0 to 1
      screens(), heard()  for a layer over several screens, see world.js
-     naps()        for a page that calls store.world.wake() whenever something they stand on moves: then no step is taken while
-                   nobody does, see nap.js. Gives how many ms it takes there from asking for a frame to getting one, or false
+     naps()        while nobody moves no step is taken, see nap.js, and a page notices by itself when what they stand on does.
+                   A host where that can't be noticed calls store.world.wake() then, and says here how many ms it takes there
+                   from asking for a frame to getting one, or false for a step in every frame
      version, asks   what runs here, and who is asked for a newer one, for the settings; both are up to the host
      offer(news)  there is a newer version of what they live in: { version, notes, update, key } or null. notes is an address,
                update() starts it, and without a version `key` names it. newer: that, with `hid` when you closed the line about

@@ -1,7 +1,7 @@
 /* Everything on one transparent layer over a page: the mascots, their helpers, the things they bring and the ball.
    It knows nothing about the page it is on, and nothing about any one mascot. */
 import { sharpen } from './animator.js';
-import { nap } from './nap.js';
+import { listen, nap } from './nap.js';
 import { NEAR } from './gaze.js';
 import { density, el, now, unitOf } from './util.js';
 import { LUCKY, MAX_SNACKS, TOOLS, XP, bought, carriedAlong, levelCoins, levelOf, one, quietMode } from './rules.js';
@@ -85,7 +85,7 @@ export class World {
       screens,
       heard,
       avoid,
-      naps, // while the page calls wake() for whatever moves on it: () => how many ms before a frame it has to be asked for one, else false
+      naps, // for a host that calls wake() itself for whatever moves: () => how many ms before a frame it has to be asked for one, or false for no naps
       stirred: now(),
       pets: [],
       parting: new Set(), // switched off, and on their way out
@@ -191,15 +191,18 @@ export class World {
       },
       true,
     );
+    const ears = naps ? null : listen(this);
+    if (ears) this.offs.push(ears.stop);
     const tick = t2 => {
       this.raf = requestAnimationFrame(tick);
       /* the first frame after a nap may say it began before the picture was due, and then nobody would change it */
       this.step(this.dozed ? Math.max(t2, now()) : t2);
       this.dozed = false;
       if (this.empty && !this.parting.size) return this.rest();
-      const early = this.naps?.() ?? false,
+      const early = this.naps ? this.naps() : ears ? 0 : false,
         ms = early === false ? 0 : nap(this, this.last);
       if (!ms) return;
+      ears?.see([layer, ...this.surfaces().flatMap(s => s.el || [])]);
       cancelAnimationFrame(this.raf);
       this.raf = 0;
       this.dozed = true;

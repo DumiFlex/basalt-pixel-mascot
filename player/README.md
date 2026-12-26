@@ -57,33 +57,34 @@ mascots.world.onMoment('done');
 
 They stay out of the way: a mascot in front of a button walks aside, and turns see-through while the pointer is on that button. People who ask for less motion get still poses.
 
-| File                    | What it does                                                    |
-| ----------------------- | --------------------------------------------------------------- |
-| `store.js`              | Settings and progress, the front door                           |
-| `world.js`              | The layer: places, clock, what the page says                    |
-| `pet.js`                | One mascot: moving, reacting, your hand                         |
-| `animator.js`           | Plays the drawings and changes smoothly between them            |
-| `scene.js`              | The stage for secrets                                           |
-| `sound.js`              | Makes the sounds and decides when one is heard                  |
-| `tunes.js`              | The tunes of the easter eggs, all our own                       |
-| `carol.js`              | The carol in parts, and who gets which                          |
-| `band.js`               | What the band plays, with an instrument for everybody           |
-| `voices.js`             | Ready-made voices for a mascot somebody makes                   |
-| `speaker.js`            | The loudspeaker for a sound switch, as an svg path              |
-| `plays.js`, `twists.js` | More scenes for several, and other endings for secrets          |
-| `shadow.js`             | The shadow that grows behind who tells the story by the fire    |
-| `water.js`              | Water over the page                                             |
-| `together.js`           | What they do with each other                                    |
-| `mischief.js`           | Tricks that are meant well                                      |
-| `pail.js`               | The bucket of water, hanging from whoever carries it            |
-| `pesky.js`              | What they do to annoy each other                                |
-| `pranks.js`             | What they do to each other because of what they are like        |
-| `visitor.js`            | Another mascot who comes by for a scene                         |
-| `tag.js`                | The name of a thing on the ground, when the pointer rests on it |
-| `post.js`               | A new version: when to ask for it, and the parcel               |
-| `little.js` `things.js` | Helpers, things, food and the ball                              |
-| `rules.js` `book.js`    | Levels, saving, secrets and achievements, without a page        |
-| `icons.js`              | The pictures of the achievements                                |
+| File                    | What it does                                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `store.js`              | Settings and progress, the front door                                                                                                             |
+| `world.js`              | The layer: places, clock, what the page says                                                                                                      |
+| `pet.js`                | One mascot: moving, reacting, your hand                                                                                                           |
+| `animator.js`           | Plays the drawings and changes smoothly between them                                                                                              |
+| `scene.js`              | The stage for secrets                                                                                                                             |
+| `sound.js`              | Makes the sounds and decides when one is heard                                                                                                    |
+| `tunes.js`              | The tunes of the easter eggs, all our own                                                                                                         |
+| `carol.js`              | The carol in parts, and who gets which                                                                                                            |
+| `band.js`               | What the band plays, with an instrument for everybody                                                                                             |
+| `voices.js`             | Ready-made voices for a mascot somebody makes                                                                                                     |
+| `speaker.js`            | The loudspeaker for a sound switch, as an svg path                                                                                                |
+| `plays.js`, `twists.js` | More scenes for several, and other endings for secrets                                                                                            |
+| `shadow.js`             | The shadow that grows behind who tells the story by the fire                                                                                      |
+| `water.js`              | Water over the page                                                                                                                               |
+| `together.js`           | What they do with each other                                                                                                                      |
+| `mischief.js`           | Tricks that are meant well                                                                                                                        |
+| `pail.js`               | The bucket of water, hanging from whoever carries it                                                                                              |
+| `pesky.js`              | What they do to annoy each other                                                                                                                  |
+| `pranks.js`             | What they do to each other because of what they are like                                                                                          |
+| `visitor.js`            | Another mascot who comes by for a scene                                                                                                           |
+| `nap.js`                | While nobody moves no step is taken between two pictures. A page notices when what they stand on moves; other hosts say so with `naps` (store.js) |
+| `tag.js`                | The name of a thing on the ground, when the pointer rests on it                                                                                   |
+| `post.js`               | A new version: when to ask for it, and the parcel                                                                                                 |
+| `little.js` `things.js` | Helpers, things, food and the ball                                                                                                                |
+| `rules.js` `book.js`    | Levels, saving, secrets and achievements, without a page                                                                                          |
+| `icons.js`              | The pictures of the achievements                                                                                                                  |
 
 ## Mascots people add themselves
 
