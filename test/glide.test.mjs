@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Pet } from '../player/pet.js';
+import { World } from '../player/world.js';
 
 const FPS = 16,
   STEP = 5.6, // px, how far a goose gets with one drawing when it runs
@@ -51,4 +52,16 @@ test('whoever is put somewhere else is there at once', () => {
   const p = pet({ held: true });
   p.trail = { off: 5, since: 0, ms: MS };
   assert.equal(p.behind(10), 0, 'and in your hand it goes where you go');
+});
+test('only whoever hurries or is in the air makes the app draw more often', () => {
+  const pace = (id, pace, air = false) => {
+    const w = Object.create(World.prototype);
+    return Object.assign(w, {
+      pets: [{ pace, air, player: { id }, pack: { moves: { walk: { id: 'walk' } } } }],
+      parting: new Set(),
+    }).pace;
+  };
+  assert.equal(pace('walk', 84), 0);
+  assert.equal(pace('run', 90), 90);
+  assert.equal(pace('walk', 300, true), 300);
 });

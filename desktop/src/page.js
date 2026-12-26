@@ -25,7 +25,7 @@ for (const p of packs)
    something, and this app is always open. But whoever runs, flies or falls gets every picture there is, or its edges look
    doubled on such a screen */
 const LEAST = 12, // ms, and then the next picture the screen shows
-  FAST = 70, // pixels a second: a run is 90, a walk 40
+  FAST = 70, // pixels a second: a run is 80 to 120
   picture = window.requestAnimationFrame.bind(window),
   never = window.cancelAnimationFrame.bind(window);
 let world = null;

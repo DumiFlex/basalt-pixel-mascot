@@ -228,9 +228,10 @@ export class World {
     this.sounds.close();
     this.layer.classList.add('pxm-hidden');
   }
-  /* how fast the fastest of them is on the screen, in pixels a second */
+  /* How fast the fastest of them is on the screen, in pixels a second. A stroll doesn't count, however quick somebody's is */
   get pace() {
-    return Math.max(0, ...[...this.pets, ...this.parting].map(p => p.pace || 0)) * density();
+    const l = [...this.pets, ...this.parting].filter(p => p.air || p.player.id !== p.pack.moves.walk.id);
+    return Math.max(0, ...l.map(p => p.pace || 0)) * density();
   }
   /* asked every time, so a switch on the page works right away */
   get still() {
