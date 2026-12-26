@@ -4,6 +4,10 @@
 
 - The app tells you about new versions: a mascot brings a parcel, and the panel has a line with **Download** and **What is new**. For that it asks GitHub once a day and sends nothing about you. **Settings › App › Tell me about new versions** turns it off, and says which version is running.
 - They sound the same in both ears from now on. If you want to hear them from the side they are on, choose **Stereo** under Settings, Sound. Stereo was how it started before, so if you want to keep it, choose it once more.
+- They take less of your processor. A picture that was drawn once is shown again instead of drawn anew, and while they only stand about the app rests between two pictures. Whatever moves is as smooth as before.
+- After a click on the taskbar it no longer lies over their feet.
+- Switched off, they take about a quarter less memory than before. The panel takes a moment longer to open then.
+- They stop dancing about a second after the music stops, where they used to go on for several, and they hear music that was already playing when the app started.
 
 ## 0.1.0
 
