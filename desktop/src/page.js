@@ -21,12 +21,16 @@ for (const p of packs)
   for (const a of p.achievements)
     if (a.id === 'answers-100') Object.assign(a, { name: 'By your side', how: 'Keep you company for 40 hours' });
 
-/* About 60 pictures a second are enough for them, also on a screen that shows 180: every one of them costs something, and
-   this app is always open */
+/* About 60 pictures a second are enough while they walk about or stand, also on a screen that shows 180: every one of them costs
+   something, and this app is always open. But whoever runs, flies or falls gets every picture there is, or its edges look
+   doubled on such a screen */
 const LEAST = 12, // ms, and then the next picture the screen shows
-  picture = window.requestAnimationFrame.bind(window);
-window.requestAnimationFrame = fn => setTimeout(() => picture(fn), LEAST);
-window.cancelAnimationFrame = clearTimeout;
+  FAST = 70, // pixels a second: a run is 90, a walk 40
+  picture = window.requestAnimationFrame.bind(window),
+  never = window.cancelAnimationFrame.bind(window);
+let world = null;
+window.requestAnimationFrame = fn => (world?.pace > FAST ? -picture(fn) : setTimeout(() => picture(fn), LEAST));
+window.cancelAnimationFrame = id => (id < 0 ? never(-id) : clearTimeout(id));
 
 async function begin() {
   const kept = await desktop.begin(),
@@ -252,6 +256,7 @@ async function begin() {
   let playing = false; // it may have started before anybody was here
   const start = () => {
     store.mount(layer);
+    world = store.world;
     shelf.start();
     life = createLife({ store, desk, own: () => own, say, desktop });
     life.music(playing);

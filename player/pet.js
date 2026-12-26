@@ -15,7 +15,8 @@ const PEEKS = 0.35; // how often it looks round the corner before it comes back 
 const RUNUP = 1.4;
 const SOON = 1.7, // seconds: as long as the others wait for somebody without getting bored
   GRAVITY = 2600,
-  THROW = 1500;
+  THROW = 1500,
+  FAR = 12; // drawn pixels: more than that in one go is no stride, and it is simply there
 
 const BRIEF = ['done', 'tap', 'tickle', 'failed', 'thanks', 'thinking', 'full', 'meet'];
 /* how far in front of it the coin comes to rest in its `coin` animation, in drawn pixels */
@@ -375,7 +376,8 @@ export class Pet {
       }),
     );
   }
-  /* frames(n) runs whenever the drawing moves on, so the feet never slide. True ends it. */
+  /* frames(n) runs whenever the drawing moves on, so the legs keep time with the way. True ends it. On the screen it doesn't
+     jump from one of these places to the next but glides there while the picture lasts, see `trail` */
   each(frames) {
     return this._(
       new Promise(ok => {
@@ -2044,7 +2046,7 @@ export class Pet {
       if (at) Object.assign(p, { x: sides[at[0]], y: p.y - at[1] });
     } else b.place = null;
     this.said = { x: p.x, y: p.y, w, h };
-    b.style.transform = `translate(${Math.round(p.x)}px,${Math.round(p.y)}px)`;
+    b.style.transform = `translate(${Math.round(p.x + (this.lag || 0))}px,${Math.round(p.y)}px)`;
     /* who says it */
     const over = !this.asking && !this.ground.hang && p.y + h < this.y - this.high && this.x > p.x && this.x < p.x + w;
     b.classList.toggle('pxm-tail', over);
@@ -2192,7 +2194,9 @@ export class Pet {
     /* whatever went wrong: nobody stays behind in a scene that is over */
     if (!this.part || this.part.open || this.busy !== 'group') this.late = 0;
     else if (t - (this.late ||= t) > 9000) this.go(() => this.back());
-    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), flip, room: this.margins });
+    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), flip, room: this.margins }),
+      from = this.x + this.behind(t);
+    let strode = false;
     if (this.moves.length) {
       const l = this.moves,
         r = this.run;
@@ -2204,11 +2208,16 @@ export class Pet {
           const k = Math.min(1, (t - m.t0) / Math.max(1, m.ms));
           m.fn(k);
           over = k >= 1;
-        } else over = m.tick ? m.tick(dt) : n > 0 && m.frames(n);
+        } else if (m.tick) over = m.tick(dt);
+        else if (n > 0) {
+          over = m.frames(n);
+          strode = true;
+        }
         if (over) m.ok();
         else keep.push(m);
       }
       if (r === this.run) this.moves = [...keep, ...this.moves];
+      if (strode) this.trail = this.follow(t, from - this.x);
     }
     if (!this.held && !this.air) {
       const s = this.world.surface(this.on);
@@ -2244,6 +2253,21 @@ export class Pet {
     this.shake?.step();
     this.scene?.step(t);
     this.put(dt);
+  }
+  /* A run is about 16 pictures a second. Moved with each of them only, it stands still for a dozen pictures of a fast screen and
+     is six pixels further on in the next one: to an eye that goes along with it that looks smeared. So what is seen comes
+     after it, evenly. off: how far what is seen is away from where it is now */
+  follow(t, off) {
+    if (!this.world.glides || this.world.still || !off || Math.abs(off) > FAR * this.cell) return null;
+    return { off, since: t, ms: 1000 / (this.pack.fps(this.player.id) * this.player.rate) };
+  }
+  behind(t) {
+    const q = this.trail;
+    if (!q) return 0;
+    const left = 1 - (t - q.since) / q.ms;
+    if (left > 0 && !this.held) return q.off * Math.min(1, left);
+    this.trail = null;
+    return 0;
   }
   /* it looks at the pointer, in its own way. Gives nothing while it has something better to do */
   watch(dt, look) {
@@ -2309,9 +2333,13 @@ export class Pet {
       edge = side && (side > 0 ? this.ground.x1 : this.ground.x0),
       hide = this.gone || w.mode() === 'hidden';
     this.flip = flip;
+    const lag = (this.lag = this.behind(w.last)),
+      at = this.x + lag; // where it is seen
+    if (dt > 0) this.pace = Math.hypot(at - (this.was?.[0] ?? at), this.y - (this.was?.[1] ?? this.y)) / dt;
+    this.was = [at, this.y];
     const key = [
       this.close,
-      crisp(this.x),
+      crisp(at),
       crisp(this.y),
       c,
       this.high,
@@ -2339,20 +2367,20 @@ export class Pet {
       this.root.style.zIndex = this.row || '';
       s.width = p.W * c + 'px';
       s.height = p.H * c + 'px';
-      s.transform = `translate(${crisp(this.x - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off) + lane)}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}${flat === 1 ? '' : ` translate(${feet.x * c}px,${feet.y * c}px) scale(${1 + (1 - flat) * 0.45},${flat}) translate(${-feet.x * c}px,${-feet.y * c}px)`}`;
+      s.transform = `translate(${crisp(at - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off) + lane)}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}${flat === 1 ? '' : ` translate(${feet.x * c}px,${feet.y * c}px) scale(${1 + (1 - flat) * 0.45},${flat}) translate(${-feet.x * c}px,${-feet.y * c}px)`}`;
       s.clipPath =
         roof && off >= 1
           ? `inset(${feet.y * c + off}px -40px -40px)`
           : cutAt({
-              left: this.x - (flip ? p.W - feet.x : feet.x) * c,
+              left: at - (flip ? p.W - feet.x : feet.x) * c,
               wide: p.W * c,
               side,
               edge,
               flip,
               low: off < 1 ? 0 : Math.max(0, (p.H - feet.y) * c + off),
             });
-      const x0 = side < 0 ? Math.max(this.x - bw / 2, edge) : this.x - bw / 2,
-        x1 = side > 0 ? Math.min(this.x + bw / 2, edge) : this.x + bw / 2;
+      const x0 = side < 0 ? Math.max(at - bw / 2, edge) : at - bw / 2,
+        x1 = side > 0 ? Math.min(at + bw / 2, edge) : at + bw / 2;
       h.width = Math.max(0, x1 - x0) + 'px';
       h.height = Math.max(14, bh) + 'px';
       h.transform = `translate(${crisp(x0)}px,${crisp(top)}px)`;

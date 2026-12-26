@@ -176,7 +176,7 @@ export class Things {
       t.el.style.opacity = t.drawn ? 0 : '';
       if (t.drawn && t.flip !== p.flip) this.turn(t, p.flip);
       const [x, y] = t.drawn ? holds(p) : mouth(p);
-      t.el.style.transform = `translate(${crisp(x - (t.w * k) / 2)}px,${crisp(y - k)}px)`;
+      t.el.style.transform = `translate(${crisp(x + (p.lag || 0) - (t.w * k) / 2)}px,${crisp(y - k)}px)`;
       return;
     }
     if (s && (w.settings.places.includes(s.place) || s.place !== t.place)) {

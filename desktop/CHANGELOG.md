@@ -8,6 +8,7 @@
 - After a click on the taskbar it no longer lies over their feet.
 - Switched off, they take about a quarter less memory than before. The panel takes a moment longer to open then.
 - They stop dancing about a second after the music stops, where they used to go on for several, and they hear music that was already playing when the app started.
+- Walking and running they glide along. Before, they moved on with every new drawing only, a dozen or so times a second, and on a fast screen their edges looked blurred or doubled. Whoever runs, flies or falls now also gets every picture your screen can show.
 
 ## 0.1.0
 
