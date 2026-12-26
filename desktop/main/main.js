@@ -324,6 +324,12 @@ function start() {
     tell();
   }, 1000);
   const asked = (what, value) => {
+    /* they are out, but nobody can see them: in full screen or in quiet hours */
+    if (what === 'note') {
+      const r = time.reminders.find(x => x.id === value && x.due);
+      if (r && out) announce(r);
+      return;
+    }
     timed(timer.ask(time, what, value, Date.now()));
     tell();
   };

@@ -1,7 +1,8 @@
 /* The app's own part of the settings: programs, screens and what they notice */
 export const extra =
-  ({ own, life, desktop, acted }) =>
-  ({ React, h, t, Field, Switch }) => {
+  ({ own, life, desktop, acted, page }) =>
+  kit => {
+    const { React, h, t, Field, Switch } = kit;
     function Programs({ off }) {
       const [l, set] = React.useState([]),
         asked = React.useRef(0);
@@ -131,6 +132,7 @@ export const extra =
     return {
       extra: { care: ShowMe, where: Where, does: Does, app: Desk },
       acted,
+      page: { id: 'time', View: page(kit) },
       alone: true,
     };
   };

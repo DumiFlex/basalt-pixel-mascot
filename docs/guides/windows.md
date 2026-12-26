@@ -22,6 +22,7 @@ To try them without installing, take the zip file instead, unpack it and start *
 - **Settings › Places** has the screens they may use, and says for each program, under **Programs**, whether they may stand on its windows. DeepSeek Harness is left out from the start, because it can have mascots of its own.
 - **Settings › App** has whether they start with Windows.
 - When something fills the screen, a game or a film, they leave it and come back afterwards.
+- **Time** in the panel has a focus timer with breaks: one of them works beside you with an hourglass while the others sleep. Reminders are there too. Somebody brings a letter at the time you set, and it lies there until you answer.
 - Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 
 <img src="images/windows.png" width="320" alt="The app's panel: Salty as a Christmas pudding, and hats to try on">

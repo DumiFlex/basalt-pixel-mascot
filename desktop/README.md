@@ -11,6 +11,8 @@ The same mascots, living on your desktop instead of in a page. They walk along t
 - **Shake a window** they come down on, if they are heavy and you switch it on: Salty most, then Brick and Moby. It moves a few pixels for a third of a second and ends where it was. On the taskbar it is the window in front. Maximised windows and programs that are left alone never shake.
 - **Gus takes your pointer**, if you let him (Settings › Behaviour, off from the start): now and then he flies a round with it. Pull the mouse and he pulls back; a firm pull has it back in about half a second, and he never holds on for longer than two and a half. Never while you drag, type or have something in full screen.
 - **Dance** while music plays, get hungry with a low battery, go to bed early at night, and welcome you back.
+- **Focus with you.** Start the timer under **Time** in the panel, or in the menu of the icon by the clock. One of them brings an hourglass and works beside you while the others sleep, and nobody plays or dances meanwhile. In the break they all get up and have something. It goes on after a restart; an hourglass that ran out long ago is just over.
+- **Remind you.** Write down what and when under **Time**, once, every day or Monday to Friday. Somebody brings a letter with it, and it lies there until you press **Done** or **In 10 minutes**. When you can't see them (nobody is out, something fills the screen, or it is quiet hours), Windows shows it as a notification, and the letter comes when they are back.
 
 Clicks go through to your windows, except on a mascot itself. Click one to tickle it, drag it anywhere, right-click it for its panel. The icon by the clock opens the panel too, and its menu sends everybody away or brings them back. That is the same switch as **Show mascots**, the first setting: the app remembers it, and while nobody is out it looks at nothing. When you ask a mascot for something and it stands behind the panel, the panel closes, so you can see it.
 
@@ -20,7 +22,7 @@ Clicks go through to your windows, except on a mascot itself. Click one to tickl
 
 ## What it knows about you
 
-Only from the outside: where windows are, which program they belong to, which one is in front, where the pointer is, and whether something plays. It never reads titles or contents, never listens to the keyboard, moves your pointer only if you allow Gus to, and moves your windows only for the short shake you can switch on. It connects to one thing: once a day it asks GitHub for the newest version of this app, and sends nothing about you. **Settings › App › Tell me about new versions** turns that off. Its own window lies over your screens, but screenshot programs that let you pick a window, ShareX for example, pass it over. Only while you type in the panel can ShareX see it. Settings and progress are in `%APPDATA%\Pixel Mascots\mascots`.
+Only from the outside: where windows are, which program they belong to, which one is in front, where the pointer is, and whether something plays. It never reads titles or contents, never listens to the keyboard, moves your pointer only if you allow Gus to, and moves your windows only for the short shake you can switch on. It connects to one thing: once a day it asks GitHub for the newest version of this app, and sends nothing about you. **Settings › App › Tell me about new versions** turns that off. Its own window lies over your screens, but screenshot programs that let you pick a window, ShareX for example, pass it over. Only while you type in the panel can ShareX see it. The timer and your reminders stay on this computer. Settings and progress are in `%APPDATA%\Pixel Mascots\mascots`.
 
 ## Working on it
 
@@ -39,9 +41,12 @@ npm run dist            # the installer and a zip, in desktop/dist
 | `main/shaker.js`  | Shakes a window for a moment and puts it back                                                         |
 | `main/thief.js`   | When Gus may have your pointer, and when he has to let go                                             |
 | `main/media.js`   | Whether music plays, in a process of its own                                                          |
+| `main/timer.js`   | The focus timer and the reminders: what is due and what comes next. Tested in `test/timer.test.mjs`   |
 | `main/newest.js`  | Picks the newest version of this app, and the right file of it, from the releases on GitHub           |
 | `src/desk.js`     | The places the player sees: an element per edge, moved along with the real window                     |
 | `src/life.js`     | Everything they do because they live on a desktop                                                     |
+| `src/focus.js`    | What they do about the timer and the reminders. Tested in `test/focus.test.mjs`                       |
+| `src/time.js`     | The page **Time** in the panel. `src/glass.js` and `src/letter.js` draw the hourglass and the letter  |
 | `src/ask.js`      | The question whether they may move although animations are off in Windows                             |
 | `src/settings.js` | The app's own part of the settings. The rest of the panel is the plugin's                             |
 | `try/try.mjs`     | Tries the built app on a real Windows. Runs for every pull request that changes something here        |

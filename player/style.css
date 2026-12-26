@@ -255,6 +255,30 @@
   pointer-events: auto;
   cursor: pointer;
 }
+.pxm-say .pxm-answers {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 2px;
+}
+.pxm-layer .pxm-answers button {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  white-space: nowrap;
+  background: var(--pxm-line, #ddd);
+  color: inherit;
+}
+.pxm-layer .pxm-answers button:first-child {
+  background: var(--pxm-accent, #4d6bfe);
+  color: var(--pxm-on-accent, #fff);
+}
+.pxm-layer .pxm-answers button:focus-visible {
+  outline: 2px solid var(--pxm-accent, #4d6bfe);
+  outline-offset: 2px;
+}
 @keyframes pxm-in {
   from {
     opacity: 0;

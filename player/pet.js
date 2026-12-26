@@ -1697,15 +1697,16 @@ export class Pet {
       await this.offer();
     });
   }
-  /* out by the nearer side, back in with it, and down it goes */
-  async bring(t, item) {
+  /* Out by the nearer side, back in with it, and down it goes. at: { left, x } the side, and where it stands when it puts it
+     down, for somebody who has to know that before */
+  async bring(t, item, at) {
     const w = this.world,
       [a, b] = this.range(),
       from = this.x,
-      left = from - a < b - from,
+      left = at?.left ?? from - a < b - from,
       room = (b - a) * Math.max(0.12, ROAM[w.settings.wander] * 0.5),
       /* the side it holds things on; it stops where there is still room for it on that side */
-      side = this.pack.turn === 'dir' || left ? 1 : -1,
+      side = this.lets(left),
       fits = x => w.things.room(x + side * this.lays, this.ground) - side * this.lays;
     await this.walk(left ? a : b, 'run');
     await this.duck();
@@ -1722,13 +1723,20 @@ export class Pet {
     }
     this.loop(this.pack.moves.carry.id, item ? { item } : {});
     await this.rise();
-    await this.walk(clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b), 'carry');
+    await this.walk(
+      at?.x ?? clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b),
+      'carry',
+    );
     this.dir = side;
     this.item = null;
     await this._(this.player.play(this.pick('give'), { ...(item && { item }), dir: this.dir }));
     this.holding = null;
     if (hangs) w.together.put(hangs, true);
     else w.things.drop(this, t);
+  }
+  /* the side it puts down what it has brought in from there */
+  lets(left) {
+    return this.pack.turn === 'dir' || left ? 1 : -1;
   }
   /* it goes there, and stops beside it: far away from the middle, on the side it comes from, unless there is no room to stand */
   async approach(t, far) {
@@ -1943,25 +1951,36 @@ export class Pet {
     this.go(() => this.act('hello'), 'hello');
   }
   /* ---- talking ---- */
+  /* act: what a click on it does. Or what you can answer, [[word, what that does], ...], each with a button of its own */
   say(text, act, ms = 4500, about = null, pic = '') {
     if (this.dead || (this.asking && !about)) return; // small talk never covers a question
     this.hush();
     if (!this.world.settings.bubbles && !act) return;
     this.asking = about;
-    const b = el(act ? 'button' : 'div', 'pxm-say', this.world.layer);
-    if (act)
+    const answers = Array.isArray(act),
+      b = el(act && !answers ? 'button' : 'div', 'pxm-say', this.world.layer);
+    if (act && !answers)
       b.onclick = () => {
         act();
         this.hush();
       };
     else b.setAttribute('role', 'status');
     b.textContent = this.world.line(text);
+    if (answers) {
+      b.own = true;
+      const row = el('div', 'pxm-answers', b);
+      for (const [word, fn] of act)
+        Object.assign(el('button', '', row), { textContent: word }).onclick = () => {
+          fn();
+          this.hush();
+        };
+    }
     if (pic) b.prepend(Object.assign(el('img', 'pxm-pic'), { src: pic, alt: '' }));
     this.bubble = b;
     if (ms)
       setTimeout(() => {
         if (this.bubble !== b) return;
-        if (about) this.world.answered = about;
+        if (about && !answers) this.world.answered = about;
         this.hush();
       }, ms);
     this.placeBubble();

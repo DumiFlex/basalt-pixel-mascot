@@ -19,10 +19,11 @@ export const isNight = (d = new Date()) => d.getHours() >= 23 || d.getHours() < 
 /* the tip of Gus's beak while he flies, in pixels of the drawing from his feet */
 const BEAK = [34, 32];
 
-export function createLife({ store, desk, own, say, desktop }) {
+/* hush: whether you focus, so nobody plays */
+export function createLife({ store, desk, own, say, desktop, hush = () => false }) {
   const world = () => store.world,
     free = p => p.status === 'idle' && !p.busy && !p.held && !p.air && !p.silent && !p.roof && !p.asleep,
-    ready = () => world() && !world().gone && !world().still && world().mode() === 'off' && !world().calm(),
+    ready = () => world() && !hush() && !world().gone && !world().still && world().mode() === 'off' && !world().calm(),
     may = x => own()[x] !== false;
   let next = now() + between(1.5, 4) * MINUTE,
     visited = now(),
@@ -475,7 +476,7 @@ export function createLife({ store, desk, own, say, desktop }) {
       idle = s;
       if (!w) return;
       const t = now();
-      if (s < 60 && ++company >= COMPANY * 60 && w.pets.length) {
+      if (s < 60 && ++company >= COMPANY * 60 && w.pets.length && !hush()) {
         company = 0;
         const p = one(w.pets);
         for (const q of w.pets) {
