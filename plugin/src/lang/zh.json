@@ -113,6 +113,7 @@
     "all_revenge": "报一箭之仇",
     "all_peck": "放鸟去闹谁",
     "all_nest": "搬进帽子里",
+    "all_squatter": "占别人的窝",
     "all_spell": "给零食施魔法",
     "all_setfree": "把鱼放走",
     "all_morning": "说早安",
@@ -1557,6 +1558,20 @@
     "A parcel for you. Very good corners.": "有你的包裹。边角非常棒。",
     "Air mail for you.": "你的航空邮件。",
     "It did not fit through my door. So it must be yours.": "它进不了我的门，那一定是你的。",
-    "A parcel for you!": "有你的包裹！"
+    "A parcel for you!": "有你的包裹！",
+    "A nest": "一个窝",
+    "That is MY nest.": "那是我的窝。",
+    "Out. Now.": "出去。马上。",
+    "I built that. Myself.": "那是我搭的。亲自搭的。",
+    "Excuse me?": "你说什么？",
+    "Mine.": "我的。",
+    "Still warm. Disgusting.": "还是热的。真恶心。",
+    "As it should be.": "这才对嘛。",
+    "Then nobody gets it.": "那谁也别想要。",
+    "My nest, my rules.": "我的窝，我说了算。",
+    "Fine. I have a cushion.": "行吧。我有坐垫了。",
+    "I can wait.": "我可以等。",
+    "I was just leaving.": "我正要走呢。",
+    "Hm. Nobody.": "嗯。没人。"
   }
 }

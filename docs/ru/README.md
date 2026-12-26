@@ -60,7 +60,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="Гогочет"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="Тащит окно"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="Марширует с гусятами"></p>
 
-Анимаций: 133, каждая есть и в виде GIF в [`mascots/gus/gifs/`](../../mascots/gus/gifs).
+Анимаций: 136, каждая есть и в виде GIF в [`mascots/gus/gifs/`](../../mascots/gus/gifs).
 
 ## Moby
 

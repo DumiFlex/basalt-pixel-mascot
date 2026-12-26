@@ -978,12 +978,12 @@ w}p.x=x,s.rides?.()}),off();const[c,e]=p.range();p.x<c||p.x>e?(await show,await 
 mer")},space:async s=>{s.say("Lovely view up there. Terrible heating.",4e3),await s.play("sneeze"),s.say("And no neighbours at all.",3e3),await s.play("blinds")}},own=PIXEL_MASCOTS.
 nook,{kit,COLOURS:SKINS,W:PIC_W,H:PIC_H,OX:LEFT,OY:TOP,FLOOR:GROUND,FPS:RATE,A:ANIM}=own,{lerp}=kit,SNOWY=["beanie","santa","scarf","stuck"],LOOKS=own.SLOTS,hats=LOOKS.head.filter(
 c=>!["beanie","santa","stuck","horseshoe","lovebirds","stork","ears","parasol","swallows","witch"].includes(c));Object.assign(own,{about:"Our take on OpenCode: a small house on two\
- legs, and somebody is home",basedOn:{what:"the OpenCode logo",owner:"the OpenCode project"},feet:{x:38+LEFT,y:GROUND+1+TOP},body:{w:31,h:37,over:8,reach:24},turn:"flip",faces:-1,anims:kit.
-infoOf(),draw:(id,f,o)=>kit.frame(id,f,o),intro:kit.introOf,outro:kit.outroOf,hold:id=>ANIM[id]?.up,stands:id=>ANIM[id]?.at&&(38.5-ANIM[id].at[0])*kit.SIZE,fps:id=>ANIM[id]?.fps||RATE,
-gaze:{speed:6,patience:18,turns:!1},peeks:.03,states:{idle:["idle","idle","sway","lounge","stare","hide"],quiet:["quiet","roof"],bedtime:["off"],peek:["peek"],over:["over"],moment:[
-"jump","drink","yawn","sneeze","blinds","switch","mouse","water","bird","dusting","ball"],thinking:["think","rounds","lamp","pace"],writing:["work","rush","scribe"],tool:["torch","\
-read","toolbox","hammer"],subagents:["toolbox","work","hammer"],calling:["bell"],thanks:["flag"],compacting:["load","unpack"],waiting:["wave","bell","sign","ask","knock"],done:["pa\
-rty","rave","flag","ribbon"],failed:["burnt","slam","error","dizzy","faint"],asleep:["sleep","snore","nightcap"],waking:["wake","stretch"],tap:["hearts","nuzzle","ring","tickled"],
+ legs, and somebody is home",basedOn:{what:"the OpenCode logo",owner:"the OpenCode project"},feet:{x:38+LEFT,y:GROUND+1+TOP},body:{seat:4,w:31,h:37,over:8,reach:24},turn:"flip",faces:-1,
+anims:kit.infoOf(),draw:(id,f,o)=>kit.frame(id,f,o),intro:kit.introOf,outro:kit.outroOf,hold:id=>ANIM[id]?.up,stands:id=>ANIM[id]?.at&&(38.5-ANIM[id].at[0])*kit.SIZE,fps:id=>ANIM[id]?.
+fps||RATE,gaze:{speed:6,patience:18,turns:!1},peeks:.03,states:{idle:["idle","idle","sway","lounge","stare","hide"],quiet:["quiet","roof"],bedtime:["off"],peek:["peek"],over:["over"],
+moment:["jump","drink","yawn","sneeze","blinds","switch","mouse","water","bird","dusting","ball"],thinking:["think","rounds","lamp","pace"],writing:["work","rush","scribe"],tool:["\
+torch","read","toolbox","hammer"],subagents:["toolbox","work","hammer"],calling:["bell"],thanks:["flag"],compacting:["load","unpack"],waiting:["wave","bell","sign","ask","knock"],done:[
+"party","rave","flag","ribbon"],failed:["burnt","slam","error","dizzy","faint"],asleep:["sleep","snore","nightcap"],waking:["wake","stretch"],tap:["hearts","nuzzle","ring","tickled"],
 tickle:["ruffle","bucket"],hungry:["hungry","tummy","beg","bare"],full:["full"],kick:["slam"],growing:["grow"],hello:["wave"],coin:["coin"],meet:["wave","welcome","nuzzle","ring"],
 give:["give"],take:["take"],drag:["drag"],shaken:["shaken"],woozy:["woozy"],air:["fall"],land:["land"],music:["squeeze"],ready:["squeeze-wait"],scared:["scared"],slip:["slip"],faint:[
 "down"],revive:["getup"],snubbed:["slam"],hide:["hide"],party:["rave"],leap:["diving"],hero:["heropose"],pour:["bucket"],sing:["sing"]},glide:[22,44],pace:{id:"walk",speed:ANIM.walk.

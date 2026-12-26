@@ -130,6 +130,7 @@ test('the three dots come up beside who is under the pointer, unless clicks go t
       layer: { getBoundingClientRect: () => ({ left: 0, top: 0 }) },
       settings: { through },
       control: () => null,
+      nest: { yield() {} },
       pets: [p],
     });
     return on;

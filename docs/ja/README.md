@@ -60,7 +60,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="ガーと鳴く"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="ウィンドウを引っぱってくる"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="ひなたちと行進"></p>
 
-アニメーションは 133 種類あり、どれも [`mascots/gus/gifs/`](../../mascots/gus/gifs) に GIF があります。
+アニメーションは 136 種類あり、どれも [`mascots/gus/gifs/`](../../mascots/gus/gifs) に GIF があります。
 
 ## Moby
 

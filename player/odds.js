@@ -43,6 +43,20 @@ export const RARE = {
   plug: { chance: 0.3, hours: 20 }, // a megaphone in goal
 };
 
+/* The nest somebody has built (nest.js). How long he sits in it, how long he is away from it, how long it is empty before somebody
+   else sits down in it, and how long that one stays, in minutes */
+export const NEST = {
+  sits: [2, 5],
+  away: [1, 3],
+  empty: [1.5, 5],
+  visits: [1, 3],
+  notice: [6, 14], // seconds until he sees that somebody sits in his nest
+  old: 20, // minutes, and then he takes it apart the next time he has nothing better to do
+  packs: 0.2, // how often he does that when he gets up
+  undoes: 0.15, // and how often instead of sitting down in it again
+  spite: 0.15, // and how often rather than leaving it to somebody else
+};
+
 /* the last ones are not picked again: easter eggs of one mascot, things they do together */
 const AGAIN = { egg: 8, scene: 6 };
 const KEPT = 60;

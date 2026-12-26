@@ -145,7 +145,7 @@ export class Animator {
   }
   /* Puts the prop away from wherever it is now, so nothing vanishes. False when there is nothing to put away. */
   finish(rate = 2, now = performance.now()) {
-    if (!this.id) return false; // nothing has been drawn yet, so there is nothing to put away
+    if (!this.id || this.opts.laid) return false; // nothing has been drawn yet, or what he has with him lies on the page (nest.js)
     const p = this.pack,
       [into, last, thrown = Infinity] = p.hold?.(this.id) || [0, Infinity], // from where to where in the loop it has the thing in its hand, and when it lets go of it
       round = p.total(this.id) - p.intro(this.id) - p.outro(this.id),

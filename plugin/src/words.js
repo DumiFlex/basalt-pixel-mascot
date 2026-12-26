@@ -115,6 +115,7 @@ export const WORDS = {
   all_revenge: 'Get even',
   all_peck: 'Set the bird on somebody',
   all_nest: 'Move into a hat',
+  all_squatter: 'Take over a nest',
   all_spell: 'Enchant a snack',
   all_setfree: 'Let the fish go',
   all_morning: 'Say good morning',

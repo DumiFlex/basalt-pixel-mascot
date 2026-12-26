@@ -60,7 +60,7 @@
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="嘎嘎叫"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="拖来一个窗口"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="和小鹅们一起行进"></p>
 
-共有 133 个动画，每个在 [`mascots/gus/gifs/`](../../mascots/gus/gifs) 里也有 GIF。
+共有 136 个动画，每个在 [`mascots/gus/gifs/`](../../mascots/gus/gifs) 里也有 GIF。
 
 ## Moby
 

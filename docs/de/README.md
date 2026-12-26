@@ -60,7 +60,7 @@ Eine Gans. Er weiß, was er getan hat.
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="Honkt"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="Zerrt ein Fenster herein"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="Marschiert mit den Küken"></p>
 
-Es gibt 133 Animationen, jede auch als GIF in [`mascots/gus/gifs/`](../../mascots/gus/gifs).
+Es gibt 136 Animationen, jede auch als GIF in [`mascots/gus/gifs/`](../../mascots/gus/gifs).
 
 ## Moby
 

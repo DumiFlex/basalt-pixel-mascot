@@ -27,7 +27,7 @@ export const LIVELY = {
 /* The rounds are only alike when nothing else is going on: these change how the mascot looks, and anything not in here may
    just as well move something. What comes from a plugin of somebody else is called plugin:thing, and nobody knows what it does */
 const WORN = ['outfit', 'hat', 'neck', 'suit', 'face'],
-  CALM = [...WORN, 'colour', 'lava', 'dir', 'flip', 'shadow'];
+  CALM = [...WORN, 'colour', 'lava', 'dir', 'flip', 'shadow', 'laid'];
 export const calm = (pack, o) =>
   Object.keys(o).every(k => CALM.includes(k) || o[k] === undefined || o[k] === null || o[k] === false) &&
   !WORN.some(k => o[k] && `${o[k]}`.split('+').some(x => x.includes(':') || LIVELY[pack.id]?.includes(x))) &&

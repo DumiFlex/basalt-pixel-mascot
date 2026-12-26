@@ -13,7 +13,7 @@ const SLOTS = { head: ['beanie', 'party', 'santa', 'straw', 'prop', 'top', 'crow
 const TINT_OF = R.little.tints, STATES = { resting: 'idle-calm', walking: 'walk', jumping: 'jump', done: 'hold', happy: 'done-cheer', working: ['work-laptop', 'search-glass', 'work-pencil', 'think-slots', 'search-book'] };
 const stateOf = (i, state) => { const s = STATES[state] || state; return Array.isArray(s) ? s[i % s.length] : s; };
 Object.assign(R, {
-  about: 'The Wildcard Pipeline chameleon', body: { w: 40, h: 32, over: 6, lays: 23 }, turn: 'flip', faces: -1, draw: frame, total: (id, n = 1) => OWN.intro(id) + OWN.outro(id) + OWN.loop(id) * n,
+  about: 'The Wildcard Pipeline chameleon', body: { seat: 9, w: 40, h: 32, over: 6, lays: 23 }, turn: 'flip', faces: -1, draw: frame, total: (id, n = 1) => OWN.intro(id) + OWN.outro(id) + OWN.loop(id) * n,
   gaze: { eyes: true }, // how it looks at the pointer, see player/gaze.js
   peeks: .08, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
