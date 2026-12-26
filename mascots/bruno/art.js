@@ -229,7 +229,7 @@ const SUITS = {
       inBody(P, () => inFrame(clamp(P.hx, 0, 4), 0, 0, 0, 0, () => { const low = v => (P.rot || P.dy ? v : Math.min(v, 52.6 - P.by)); part(d, l => blob(l, [[38.4, 26 + q], [41.8, 26 + q], [43.4, 34], [42.6, 43], [40, low(51.4)], [36.6, low(51.4)], [39.4, 43], [40, 34]]), REDS, { n: 1 }); for (const y of [30, 36.4, 43]) part(d, l => ell(l, 41.4, y + (y < 38 ? q : 0), 1.9, 1.9), GOLD, { tidy: false }); })); },
     snout(d, X, front) { const [x, y] = front ? [26.5, 32] : [11, 30.4]; if (front) { rect(d, 22, 33, 1, 1, INK); } part(d, l => ell(l, X(x), y, 3.1, 3), ['#b3182c', '#ff3b46', '#ffb0a8'], { tidy: false }); put(d, X(x) - 1, y - 1, WHITE); if (!front) rect(d, X(16), 31, 1, 2, INK); },
     top(d, X, front) { const u = FLAT; for (const [a, k] of front ? [[21, -1], [32, 1]] : [[23.4, -1], [33, 1]]) part(d, l => { const Z = (i, j) => [X(a + k * i), 22 - j * u]; for (const [p, r] of [[[0, 0], [2, 6]], [[2, 6], [2.4, 12]], [[2.4, 12], [5.4, 16]], [[2, 6], [6.6, 8.4]], [[6.6, 8.4], [8, 12]], [[2.4, 11], [-.6, 14.6]]]) line(l, ...Z(...p), ...Z(...r), 1, 2); }, ['#8a5f3a', '#cf9f66', '#f3d6a4'], { tidy: false }); } },
-  postie: { mini: 'postie', top(d, X, front) { HAT.postie(d, X, front); } },
+  postie: { mini: 'postie', top(d, X, front) { inFrame(0, front ? 2.6 : 3.4, 0, 0, 0, () => HAT.postie(d, X, front)); } },
   hedgehog: { mini: 'acorn', spikes: 1,
     on(d, P, q) { inBody(P, () => { const low = v => (P.rot || P.dy ? v : Math.min(v, 52 - P.by)), S = ['#3f2c2d', '#6b4d44', '#8d6a59'], N = 13, e = (a, r) => [46 + Math.cos(a) * (15 + r), low(40 + q + Math.sin(a) * (13.6 + r * .9))];
       part(d, l => { const p = [[33, 46]]; for (let i = 0; i <= N; i++) { const a = lerp(-175, 40, i / N) * DEG; p.push(e(a, 0)); if (i < N) p.push(e(a + 17 * DEG, 5.4)); } p.push([50, 49], [40, 48]); poly(l, p); }, S, { tidy: false, n: 1 });
@@ -357,7 +357,7 @@ const HAT = {
     part(d, l => blob(l, p([[-8.4, 1], [-8.2, up(-5)], [-5.6, up(-8.8)], [.6, up(-10.2)], [6.2, up(-8.6)], [8.8, up(-4.6)], [9, 1]])), ['#5a3fa8', '#8b62e0', '#b496f5'], { n: 2 });
     if (FLAT > .8) for (let u = -6; u < 7; u++) { const [x, y] = p([[u, -5.6 - (((u % 2) + 2) % 2)]])[0]; put(d, x, y, GOLD[1]); }
     part(d, l => blob(l, p([[-9, -2.2], [-4, -3], [4, -3], [9.4, -2.2], [9.6, 1.6], [4, 2], [-4, 2], [-9, 2]])), ['#8b62e0', '#b496f5', '#d6c6ff'], { tidy: false }); for (let u = -6.5; u < 9; u += 3) { const [x, y] = p([[u, -1]])[0]; rect(d, x, y, 1, 2, '#8b62e0'); } },
-  straw: (d, X) => { part(d, l => ell(l, X(26), 14 + (1 - FLAT) * 4, 7, 5.6 * FLAT), HAY, { n: 2 }); part(d, l => poly(l, [[X(19.4), 15.6], [X(32.6), 15.6], [X(32.6), 18], [X(19.4), 18]]), [REDS[1]], { ink: null, tidy: false }); part(d, l => blob(l, [[12, 19], [19, 17.4], [27, 17], [34, 17.4], [41, 18.6], [38, 21], [27, 21.4], [15, 21.6]].map(([x, y]) => [X(x), y])), HAY); },
+  straw: (d, X) => { part(d, l => ell(l, X(26), 14 + (1 - FLAT) * 4, 7, 5.6 * FLAT), HAY, { n: 2 }); part(d, l => poly(l, [[X(19.4), 14.4], [X(32.6), 14.4], [X(32.6), 18], [X(19.4), 18]]), [REDS[1]], { ink: null, tidy: false }); part(d, l => blob(l, [[12, 19], [19, 17.4], [27, 17], [34, 17.4], [41, 18.6], [38, 21], [27, 21.4], [15, 21.6]].map(([x, y]) => [X(x), y])), HAY); },
   /* a towel from the hot spring, folded twice, with a wide blue band; one corner hangs down in front of his ear */
   towel: (d, X) => { const q = l => l.map(([x, y]) => [X(x), y]), T = ['#b9c0d6', '#f4f6fc', '#ffffff'], K = ['#3f6fc9', '#6fa0ea', '#b5d0ff'];
     for (const y of [0, -4.6]) { part(d, l => blob(l, q([[15.8, 19.6 + y], [17.4, 17.4 + y], [35, 14.8 + y], [37.2, 16.6 + y], [36.6, 20.2 + y], [34.8, 21 + y], [18, 23.4 + y], [16, 22.4 + y]])), T, { n: 1 }); for (const [a, w] of [[21, 3], [26.4, 1.4]]) { const m = 17 + y - (a - 20) * .15; poly(d, q([[a, m + .4], [a + w, m], [a + w + .3, m + 5], [a + .3, m + 5.4]]), K[1]); line(d, X(a), m + .4, X(a + w), m, K[2]); } }
@@ -381,6 +381,8 @@ const HAT = {
     part(d, l => poly(l, p([[16.4, t(13.4)], [35.6, t(11.6)], [34, 19.6], [18.6, 21.8]])), HAY, { n: 2 }); for (const [y, o] of [[15, 0], [17, 1.5], [19, 0]]) for (let x = 19 + o; x < 34; x += 3.4) line(d, X(x), t(y) - (x - 26) * .1, X(x + 1.4), t(y) - (x - 26) * .1, HAY[0]); line(d, X(16.6), t(13.4), X(35), t(11.8), HAY[2]); },
   yuzu: (d, X) => { part(d, l => ell(l, X(25), 15.6, 5.2, 4.8), ['#d9821e', '#ffb02e', '#ffd98a'], { n: 2 }); part(d, l => blob(l, [[X(25), 11], [X(29), 7.6], [X(31), 10], [X(27), 11.6]]), GREEN, { tidy: false }); },
 };
+/* his forehead slopes: how far down each hat is pulled, and how many degrees it leans with it */
+const SEAT = { straw: [3.4, 9], tophat: [3.6, 4], cowboy: [2.6, 7], crown: [2.4, 5], santa: [1.6, 0], towel: [1.6, 0], party: [1.6, 2], basket: [1.6, 0] };
 function head(d, P, o, [B, N, MZ], [F] = [B]) {
   const fc = P.face, front = Math.abs(fc) < .45, s = fc < 0 ? -1 : 1, X = x => (s > 0 ? x : 56 - x), b = clamp(P.open), e = P.eye || 'calm', DK = MZ[0], skin = mix(F[0], F[1], .45), T = l => l.map(([x, y]) => [X(x), y]), R = (x, y, w, h, c) => rect(d, s > 0 ? x : X(x) - w + 1, y, w, h, c), ear = Math.round(P.ear);
   const lx = clamp(Math.round(P.lx), -1, 1) * s, ly = clamp(Math.round(P.ly), -1, 1), hat = P.nohat ? null : HAT[hatOf(o)], iron = wears(o).includes('iron');
@@ -403,7 +405,7 @@ function head(d, P, o, [B, N, MZ], [F] = [B]) {
     if (iron) { mask(d, T, R, e, b, P); o.held?.(d); } else { eye(d, 24, 30, e, lx, ly, s, skin, 6, X); R(25, 36, 4, 1, '#e8907a'); } if (P.shades) shades(d, P.shades, X(s > 0 ? 18 : 36), X(s > 0 ? 36 : 18), 29);
   }
   const suit = suitOf(o); if (wears(o).includes('frog')) hood(d, X, front, e, ear); if (suit?.hood) hood(d, X, front, e, ear, suit.c[0]); if (e === 'wide' && (suit?.hood || wears(o).includes('frog'))) { if (front) for (const x of [17, 31]) eye(d, x, 28, e, lx * s, ly, 1, skin, 4); else eye(d, 24, 30, e, lx, ly, s, skin, 6, X); } /* wide eyes lie over the edge of a hood */
-  FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); hat?.(d, front ? x => x + 1.5 : X, front); if (!P.nohat) { suit?.top?.(d, X, front, P); suit?.tag?.(d, X); } P.wig?.(d, X, front); o.onHead?.(d, X);
+  FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); { const [low, tilt] = SEAT[hatOf(o)] || [0, 0]; if (hat) inFrame(0, low * (front ? .8 : 1), front ? 0 : -s * tilt * DEG, X(26), 20, () => hat(d, front ? x => x + 1.5 : X, front)); } if (!P.nohat) { suit?.top?.(d, X, front, P); suit?.tag?.(d, X); } P.wig?.(d, X, front); o.onHead?.(d, X);
 }
 /* the helmet from the side: one gold plate from the brow to the chin, a slit of light for an eye, a bolt where it hinges */
 /* a hood round his face, with the frog's own eyes on top */
