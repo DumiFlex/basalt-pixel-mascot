@@ -14,6 +14,8 @@
 - Pointing at a snack on the ground tells you its name, also when several lie there.
 - You hear about new versions. When there is one, a mascot brings a parcel: click it, and it is unpacked and shows you what there is. Until then somebody reminds you of it now and then, less and less. The panel has a line with **Update** and **What is new** for as long as you haven't updated, and a cross hides it until the next version.
 - Settings, App says which version is running, and **Tell me about new versions** turns the parcel and the line off. The plugin asks for the newest version once a day, through DeepSeek Harness, and sends nothing about you.
+- They sound the same in both ears from now on. If you want to hear them from the side they are on, choose **Stereo** under Settings, Sound. Stereo was how it started before, so if you want to keep it, choose it once more.
+- They take less of your processor, above all while they stand about: a picture that was drawn once is shown again instead of drawn anew. They look and move as before.
 
 ## 1.3.0 — 2026-12-25
 
