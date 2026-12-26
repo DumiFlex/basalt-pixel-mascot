@@ -65,8 +65,9 @@ for (const p of packs) { p.colours ||= []; p.achievements = achievementsFor(p); 
     },
     plugins: [mascots],
   });
-  /* Claude Code reads this one to see what the mod does, so these stay as they were written */
+  /* Claude Code reads this one to see what the mod does, so these stay as they were written, except for the version */
+  const { version } = JSON.parse(read('claude/package.json'));
   for (const f of ['register', 'panel', 'land', 'letters'])
-    out[`claude/hooks/${f}.js`] = `${banner}\n${read(`claude/src/${f}.js`)}`;
+    out[`claude/hooks/${f}.js`] = `${banner}\n${read(`claude/src/${f}.js`).replace("'0.0.0'", `'${version}'`)}`;
   return out;
 }

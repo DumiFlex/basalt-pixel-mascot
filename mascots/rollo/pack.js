@@ -65,6 +65,7 @@ Object.assign(R, {
   ],
   copies:    { 'gus:mirror': 'steal-mirror', 'bruno:fine': 'steal-fine', 'cobble:saber': 'steal-saber', 'cobble:snap': 'steal-snap' }, // whose easter egg : what he does in it
   moments: { fishing: SCENES.fishing },
+  post: ['A small surprise, and it has your name on it.'],    // beside a parcel nobody has opened yet (player/post.js)
   sayings: ['Every wildcard is a small surprise.', 'If in doubt, change colour.', 'Patience catches the fly.'],
   little: { names: TINT_OF, w: R.W, h: R.H, feet: { x: 34, y: 48 }, gap: 46, scale: .5, speed: 1.75 * 12 * 2.5, fps: 12, total: (i, state) => R.total(stateOf(i, state)), draw: (i, state, f, { dir, ...o }) => { const id = stateOf(i, state), n = R.total(id); return { w: R.W, h: R.H, px: tinted(null, () => OWN.draw(id, f % n, { shadow: false, tint: TINT_OF[i % TINT_OF.length], ...o })), flip: dir > 0 }; } },
 });

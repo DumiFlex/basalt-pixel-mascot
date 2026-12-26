@@ -36,10 +36,14 @@ dsh plugin --profile desktop add dsh-pixel-mascots
 
 ## 更新和移除
 
-新版本会显示在 **插件** 页面上。在那里打开 **像素吉祥物**：开关可以停用插件，**卸载** 可以移除它。在终端里：
+有新版本时，它们中的一只会给你送来一个包裹，面板里也会有一行提示。开关在 **设置 › 应用** 里。
+
+面板里的 **更新** 按钮会打开 **插件** 页面，在那里安装新版本。在同一页面打开 **像素吉祥物**：开关可以停用插件，**卸载** 可以移除它。
+
+在终端里，带上你想要的版本号再添加一次：
 
 ```bash
-dsh plugin --profile web update dsh-pixel-mascots
+dsh plugin --profile web add dsh-pixel-mascots@1.3.0
 dsh plugin --profile web remove dsh-pixel-mascots
 ```
 

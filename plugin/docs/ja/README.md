@@ -21,7 +21,7 @@ dsh plugin --profile web add dsh-pixel-mascots      # ブラウザー
 dsh plugin --profile desktop add dsh-pixel-mascots  # デスクトップアプリ
 ```
 
-DSH 0.2.2 以降が必要です。更新は **プラグイン** ページに表示されます。困ったときは、[ガイド](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ja/guides/deepseek-harness.md) にすべての手順があります。
+DSH 0.2.2 以降が必要です。新しいバージョンが出ると、マスコットが小包を持ってきて、パネルから **プラグイン** ページを開けます。困ったときは、[ガイド](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ja/guides/deepseek-harness.md) にすべての手順があります。
 
 <img src="https://dumiflex.github.io/pixel-mascots/docs/guides/images/deepseek-harness.gif" width="800" alt="DeepSeek Harness のメッセージ入力欄の上の Moby。質問を送ると飛び乗り、回答が書かれている間は潮を吹き、終わると歌います">
 
@@ -85,7 +85,7 @@ Gus、Moby、Brick、Nimbo はメッセージやサイドバーのカードま�
 
 ## 読むものと保存するもの
 
-このウィンドウのチャットの状態（実行中、待機中、完了）を読みます。書かれている内容は読みません。どこにも何も送りません。設定と進みぐあいは、DSH のプロファイルとこのブラウザーに保存されます。
+このウィンドウのチャットの状態（実行中、待機中、完了）を読みます。書かれている内容は読みません。1日に1回、DSH を通して npm に最新のバージョンを確認します（**設定 › アプリ** でオフにできます）。それ以外は何も送りません。設定と進みぐあいは、DSH のプロファイルとこのブラウザーに保存されます。
 
 自分で追加したマスコットは、DSH のホームフォルダー（`~/.dsh`）の `pixel-mascots` にあるファイルです。そのためどのブラウザーでも使え、サインインしたあなただけが見られます。DSH にウェブサーバーがないところでは、このブラウザーに保存されます。マスコットファイルの中身は画像と手順のリストで、プログラムとして実行されることはありません。
 

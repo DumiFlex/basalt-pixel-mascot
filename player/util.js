@@ -1,6 +1,7 @@
 export const NEVER = new Promise(() => {}); // what an interrupted story waits for: it simply never goes on
 export const wait = ms => new Promise(ok => setTimeout(ok, ms));
 export const now = () => performance.now();
+export const DAY = 864e5; // ms
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const ease = t => t * t * (3 - 2 * t);
 export const hill = t => 4 * t * (1 - t);

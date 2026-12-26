@@ -15,6 +15,7 @@ import { Together } from './together.js';
 import { Sounds } from './sound.js';
 import { Odds } from './odds.js';
 import { order } from './order.js';
+import { Post } from './post.js';
 
 const STEP = 28, // px between two cards they just step over
   LIFT = 6; // px a card may rise or grow under the pointer
@@ -61,6 +62,7 @@ export class World {
     screens,
     heard,
     avoid = () => [],
+    mail = null,
   }) {
     Object.assign(this, {
       layer,
@@ -106,6 +108,7 @@ export class World {
     this.odds = new Odds(this);
     this.things = new Things(this);
     this.tag = new Tag(this);
+    this.post = new Post(this, mail);
     this.crew = new Crew(this);
     this.together = new Together(this);
     this.sounds = new Sounds(this);
@@ -214,7 +217,7 @@ export class World {
     this.measured = 0;
     for (const p of [...this.pets])
       if (!pets.includes(p.id)) {
-        this.things.set.forEach(t => t.by === p && this.together.put(t));
+        for (const t of this.things.all) if (t.by === p) this.together.put(t);
         this.parting.add(p);
         p.leave();
         this.pets.splice(this.pets.indexOf(p), 1);
@@ -343,8 +346,8 @@ export class World {
           l.x = to(l.x, 0);
           if (l.way) l.way = l.way.map(x => to(x, 0));
         }
-      for (const q of [...this.things.set, ...this.things.meals])
-        if (q.surface === s.key && !q.by) q.x = to(q.x, (q.w * this.unit) / 2);
+      for (const q of this.things.all)
+        if (!this.things.coins.has(q) && q.surface === s.key && !q.by) q.x = to(q.x, (q.w * this.unit) / 2);
       if (this.toy && this.toy.surface === s.key && !this.toy.held) this.toy.x = to(this.toy.x, 0);
     }
   }
@@ -827,6 +830,7 @@ export class World {
     this.yield(); // it may have walked there while the pointer stood still
     for (const p of this.pets) this.safely(() => p.think(t), p);
     this.ask();
+    this.safely(() => this.post.step(t));
     if (this.settings.tidy) this.things.old(this.settings.tidy * 60000);
     const hidden = this.mode() === 'hidden';
     if (hidden !== this.layer.classList.contains('pxm-hidden')) {

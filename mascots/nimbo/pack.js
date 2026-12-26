@@ -63,6 +63,7 @@ Object.assign(own, {
     { id: 'drizzle-25', name: 'Chance of rain', how: 'See him drizzle 25 times', when: { count: 'anim:drizzle', of: 25 } }, { id: 'cookies-10', name: 'Accept all', how: 'Give him 10 cookies', when: { count: 'feed:cookie', of: 10 } }, { id: 'plant-5', name: 'Green fingers', how: 'Give him the plant 5 times', when: { count: 'item:plant', of: 5 } }, { id: 'pad-5', name: 'High score', how: 'Give him the game pad 5 times', when: { count: 'item:pad', of: 5 } },
     { id: 'hats', name: 'Head in the clouds', how: 'Try on every hat', when: { each: hats.map(c => 'wear:' + c) } }, { id: 'thrown', name: 'Cloud storage', how: 'Throw him into the wall and into space', when: { secretsOf: ['wall', 'space'] } }, { id: 'retro', name: 'Born in the nineties', how: 'Find the paperclip, the blue screen, the phone line and the snake', when: { secretsOf: ['clip', 'bsod', 'dialup', 'snake'] } }, { id: 'skies', name: 'Every kind of weather', how: 'Try on all of his colours', when: { each: Object.keys(SKINS).map(c => 'colour:' + c) } },
   ],
+  post: ['Air mail for you.'],    // beside a parcel nobody has opened yet (player/post.js)
   sayings: ['It says: out of memory.', 'Holiday pictures. None of them is mine.', 'A password. It is "password".', 'Final version 2, really final.', 'It is empty, but it feels backed up.', 'One file: read me. I did.'],
   /* the small clouds */
   little: {

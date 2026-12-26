@@ -1,1 +1,1 @@
-{ "name": "claude-pixel-mascots", "private": true, "type": "module" }
+{ "name": "claude-pixel-mascots", "version": "1.0.0", "private": true, "type": "module" }

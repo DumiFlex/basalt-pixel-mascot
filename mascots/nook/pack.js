@@ -59,6 +59,7 @@ Object.assign(own, {
     { id: 'pies-10', name: 'Left out to cool', how: 'Give him 10 pies', when: { count: 'feed:pie', of: 10 } }, { id: 'rings-25', name: 'Ding dong ditch', how: 'Ring his doorbell 25 times', when: { count: 'anim:ring', of: 25 } }, { id: 'mats-5', name: 'Open house', how: 'Give him the welcome mat 5 times', when: { count: 'item:mat', of: 5 } }, { id: 'garden-5', name: 'Best kept window box', how: 'Give him the watering can 5 times', when: { count: 'item:can', of: 5 } },
     { id: 'hats', name: 'Under one roof', how: 'Try on everything for the roof', when: { each: hats.map(c => 'wear:' + c) } }, { id: 'thrown', name: 'Moving house', how: 'Throw him into the wall and into space', when: { secretsOf: ['wall', 'space'] } }, { id: 'shell', name: 'Read the manual', how: 'Find how to leave, how to ask, the other one and the empty lot', when: { secretsOf: ['vim', 'sudo', 'fork', 'rmrf'] } }, { id: 'painted', name: 'Seven coats of paint', how: 'Try on all of his colours', when: { each: Object.keys(SKINS).map(c => 'colour:' + c) } },
   ],
+  post: ['It did not fit through my door. So it must be yours.'],    // beside a parcel nobody has opened yet (player/post.js)
   sayings: ['It ends well. They get a bigger kitchen.', 'Chapter one: the door. Chapter two: the window.', 'The butler lived in the wall the whole time.', 'A thriller about damp. I could not put it down.', 'It says: location, location, location.', 'The cat did it. The one on the roof.'],
   /* the small houses */
   little: {

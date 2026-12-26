@@ -37,7 +37,7 @@ It works on its own and next to the Claude Code Style plugin.
 
 ## What it reads and keeps
 
-It reads the state of your chats in this window (running, waiting, done), not what is written in them. Settings and progress are kept in your DSH profile and in this browser. It sends nothing anywhere. Mascots you add are kept in `pixel-mascots` in your DSH home, or in this browser.
+It reads the state of your chats in this window (running, waiting, done), not what is written in them. Settings and progress are kept in your DSH profile and in this browser. Once a day it has DSH ask npm for the newest version, which **Settings › App** can turn off. Apart from that it sends nothing anywhere. Mascots you add are kept in `pixel-mascots` in your DSH home, or in this browser.
 
 Salty is a fan-made mascot based on the mascot of [Basalt](https://github.com/jesdga95/basalt). Not affiliated with the Basalt project. Moby is a fan-made mascot based on the DeepSeek whale. Not affiliated with DeepSeek. Brick is a fan-made mascot based on Claude, and on Clawd, the mascot of Claude Code. Not affiliated with Anthropic. Nimbo is a fan-made mascot based on ChatGPT, and on the companion in the Codex app. Not affiliated with OpenAI. Nook is a fan-made mascot based on the OpenCode logo. Not affiliated with the OpenCode project.
 

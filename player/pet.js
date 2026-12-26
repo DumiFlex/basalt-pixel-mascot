@@ -9,6 +9,7 @@ import { HUNGER, ROAM, SMALL, pauseOf } from './odds.js';
 import { Shake, hold } from './shake.js';
 import { spotOf } from './hands.js';
 import { hatch, pocket, unpack } from './unpack.js';
+import { PAPER } from './post.js';
 
 const PEEKS = 0.35; // how often it looks round the corner before it comes back in
 /* how fast the take-off is played */
@@ -1668,34 +1669,117 @@ export class Pet {
     if (!id && this.world.lucky()) return this.world.coin(this, this.world.t('coinFound'));
     this.go(async () => {
       await this.down();
-      const w = this.world,
-        t = this.pack.things.find(x => x.id === id) || one(this.pack.things),
-        [a, b] = this.range(),
-        from = this.x,
-        left = from - a < b - from,
-        room = (b - a) * Math.max(0.12, ROAM[w.settings.wander] * 0.5),
-        /* the side it holds things on; it stops where there is still room for it on that side */
-        side = this.pack.turn === 'dir' || left ? 1 : -1,
-        far = this.laid(t.id),
-        fits = x => w.things.room(x + side * far, this.ground) - side * far;
-      await this.walk(left ? a : b, 'run');
-      await this.duck();
-      await this.wait(700);
-      this.dir = left ? 1 : -1;
-      this.item = t.id;
-      this.holding = { thing: t, carried: true };
-      this.loop(this.pack.moves.carry.id, { item: t.id });
-      await this.rise();
-      await this.walk(
-        clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b),
-        'carry',
-      );
-      this.dir = side;
-      this.item = null;
-      await this._(this.player.play(this.pick('give'), { item: t.id, dir: this.dir }));
-      this.holding = null;
-      w.things.drop(this, t, { x: this.x + this.dir * far });
+      const t = this.pack.things.find(x => x.id === id) || one(this.pack.things);
+      await this.bring(t, t.id);
     });
+  }
+  /* the same with something that isn't its own. item: the name its drawings know it by (hands.js), '' when they have none */
+  deliver(t, item) {
+    this.go(async () => {
+      await this.down();
+      await this.bring(t, item);
+      if (t.mail) await this.offer();
+    });
+  }
+  /* it makes you look at the parcel */
+  async offer() {
+    this.say(one(this.pack.post || ['A parcel for you!']));
+    await this.act('waiting');
+  }
+  present(t) {
+    this.go(async () => {
+      if (!(await this.approach(t, this.pack.body.reach ? this.reach : this.half + 6))) return;
+      this.world.things.kick(t, 0, 190);
+      await this.offer();
+    });
+  }
+  /* out by the nearer side, back in with it, and down it goes */
+  async bring(t, item) {
+    const w = this.world,
+      [a, b] = this.range(),
+      from = this.x,
+      left = from - a < b - from,
+      room = (b - a) * Math.max(0.12, ROAM[w.settings.wander] * 0.5),
+      /* the side it holds things on; it stops where there is still room for it on that side */
+      side = this.pack.turn === 'dir' || left ? 1 : -1,
+      far = item ? this.laid(item) : this.lays,
+      fits = x => w.things.room(x + side * far, this.ground) - side * far;
+    await this.walk(left ? a : b, 'run');
+    await this.duck();
+    await this.wait(700);
+    this.dir = left ? 1 : -1;
+    let hangs = null;
+    if (item) {
+      this.item = item;
+      this.holding = { thing: t, carried: true };
+    } else {
+      hangs = w.things.drop(this, t);
+      hangs.by = this; // from its mouth
+      w.things.place(hangs);
+    }
+    this.loop(this.pack.moves.carry.id, item ? { item } : {});
+    await this.rise();
+    await this.walk(clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b), 'carry');
+    this.dir = side;
+    this.item = null;
+    await this._(this.player.play(this.pick('give'), { ...(item && { item }), dir: this.dir }));
+    this.holding = null;
+    if (hangs) w.together.put(hangs, true);
+    else w.things.drop(this, t, { x: this.x + this.dir * far });
+  }
+  /* it goes there, and stops beside it: far away from the middle, on the side it comes from (or on `side`), unless there is no room to stand */
+  async approach(t, far, side = 0) {
+    const s = this.world.surface(t.surface);
+    await this.down();
+    if (s && this.key !== s.key) await this.jump(s);
+    const [a, b] = this.range(),
+      fits = k => t.x + k * far >= a - 4 && t.x + k * far <= b + 4;
+    let back = side || (this.pack.turn === 'dir' || this.x < t.x ? -1 : 1);
+    if (!fits(back) && fits(-back)) back = -back;
+    await this.walk(t.x + back * far);
+    if (!t.live || t.by) return false;
+    this.dir = t.x > this.x ? 1 : -1;
+    return true;
+  }
+  /* The parcel with the news (post.js). It is open to everybody, so it needs nothing its pack knows about */
+  unwrap(t) {
+    this.go(async () => {
+      const w = this.world,
+        { post } = w;
+      if (!(await this.approach(t, this.pack.body.reach ? this.reach : this.half + 6))) return;
+      const { version } = post.mail.due() || {},
+        stage = (this.scene = new Scene(this));
+      this.holding = { thing: t.thing, on: t.surface, x: t.x };
+      await stage._(
+        unpack(
+          stage,
+          t,
+          () => (this.holding = null),
+          async ({ x, y }) => {
+            const { u } = stage;
+            stage.burst(x, y, PAPER, 26, 60 * u, 2.5 * u);
+            if (version)
+              stage.bit(x, y - 4 * u, {
+                text: version,
+                color: '#ffe08a',
+                size: Math.max(16, 12 * u),
+                to: [
+                  [0, -34 * u],
+                  [0, -38 * u],
+                  [0, -40 * u, 0],
+                ],
+                ms: 2200,
+                easing: 'ease-out',
+              });
+            stage.set(this.has('happy') ? 'happy' : this.idle());
+            await stage.wait(1500); // time to read it
+            post.show(this);
+          },
+        ),
+      );
+      await this.act('party');
+    }, 'secret');
+    this.asked = true;
   }
   use(t) {
     if (!t.live) return;
@@ -1707,20 +1791,11 @@ export class Pet {
     this.go(async () => {
       const w = this.world,
         k = own,
-        s = w.surface(t.surface);
-      await this.down();
-      if (s && this.key !== s.key) await this.jump(s);
-      /* from the side it comes from, unless there is no room to stand on that side */
-      const [a, b] = this.range(),
+        /* so far away that the thing is where the drawing has it */
         far = this.apart(k.id, k.gives ? null : k.use),
-        fits = k => t.x + k * far >= a - 4 && t.x + k * far <= b + 4;
-      let back = this.pack.turn === 'dir' || this.x < t.x ? -1 : 1;
-      /* what looks different from the other side is picked up the way round it lies */
-      if (this.pack.turn === 'flip' && !t.even && !k.gives) back = this.pack.faces * (t.flip ? 1 : -1);
-      if (!fits(back) && fits(-back)) back = -back;
-      await this.walk(t.x + back * far);
-      if (!t.live || t.by) return;
-      this.dir = t.x > this.x ? 1 : -1;
+        /* what looks different from the other side is picked up the way round it lies */
+        back = this.pack.turn === 'flip' && !t.even && !k.gives && this.pack.faces * (t.flip ? 1 : -1);
+      if (!(await this.approach(t, far, back))) return;
       if (!t.known) {
         w.count(this, 'item:' + k.id);
         w.earn(this, 'thing');

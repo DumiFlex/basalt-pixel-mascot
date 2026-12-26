@@ -17,15 +17,17 @@ If you only have the desktop app, add it by hand. Open Claude Code's settings fi
 ```json
 {
   "extraKnownMarketplaces": {
-    "dumiflex": { "source": { "source": "github", "repo": "DumiFlex/claude-plugins" } }
+    "dumiflex": { "source": { "source": "github", "repo": "DumiFlex/claude-plugins" }, "autoUpdate": true }
   },
   "enabledPlugins": { "pixel-mascots@dumiflex": true }
 }
 ```
 
+`autoUpdate` lets Claude Code fetch new versions by itself.
+
 Then start a new session in the Code tab, on your own computer. A session that is already open doesn't get them. If you added them by hand, the first new session only fetches them, so start another one.
 
-While installing, Claude Code may warn that a hook could approve or rewrite tool calls. That is how the mascots see that Claude is working: they count the running tools and pass every call on unchanged ([register.js](src/register.js)). They send nothing anywhere.
+While installing, Claude Code may warn that a hook could approve or rewrite tool calls. That is how the mascots see that Claude is working: they count the running tools and pass every call on unchanged ([register.js](src/register.js)). Nothing about you or your work is sent anywhere. Once a day they read one number from GitHub, the newest version ([package.json](package.json)); **Settings › App › Tell me about new versions** turns that off.
 
 ## First steps
 
@@ -35,6 +37,10 @@ While installing, Claude Code may warn that a hook could approve or rewrite tool
 - Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 
 ## Update and remove
+
+When there is a new version, one of them brings you a parcel, and the panel has a line about it. **Settings › App** has the switch for that.
+
+With `"autoUpdate": true` in the settings file, as above, Claude Code updates them by itself. Otherwise:
 
 ```bash
 claude plugin marketplace update dumiflex
@@ -60,6 +66,8 @@ If you added them by hand, take the two entries out of the settings file again.
 `npm run build` builds `hooks/` from `src/`, `../player` and `../mascots`. Tests: `claude plugin validate .` and `claude plugin test .`
 
 The plugin has no version of its own on purpose: Claude Code then takes the commit, so what is on `main` is what people get.
+What people read is the number in [package.json](package.json), and the mascots of everybody with an older one bring a parcel when it goes up on `main`.
+So raise it with every release.
 The marketplace is [DumiFlex/claude-plugins](https://github.com/DumiFlex/claude-plugins), one file that points here. This repository
 can't be one itself: Claude Code would download all of it, GIFs included.
 

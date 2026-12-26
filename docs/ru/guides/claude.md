@@ -23,11 +23,13 @@ claude plugin install pixel-mascots --marketplace DumiFlex/claude-plugins
 ```json
 {
   "extraKnownMarketplaces": {
-    "dumiflex": { "source": { "source": "github", "repo": "DumiFlex/claude-plugins" } }
+    "dumiflex": { "source": { "source": "github", "repo": "DumiFlex/claude-plugins" }, "autoUpdate": true }
   },
   "enabledPlugins": { "pixel-mascots@dumiflex": true }
 }
 ```
+
+С `autoUpdate` Claude Code сам загружает новые версии.
 
 Затем начни новую сессию во вкладке Code. В уже открытой сессии они не появятся. Если они добавлены вручную, понадобятся две новые сессии: первая только скачивает их.
 
@@ -40,7 +42,9 @@ claude plugin install pixel-mascots --marketplace DumiFlex/claude-plugins
 
 ## Обновить и удалить
 
-Чтобы обновить:
+Когда выходит новая версия, кто-нибудь из них приносит посылку, а в панели появляется строка о ней. Переключатель для этого — в **Settings › App**.
+
+С `"autoUpdate": true` в файле настроек, как выше, Claude Code обновляет их сам. Иначе:
 
 ```bash
 claude plugin marketplace update dumiflex

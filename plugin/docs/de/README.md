@@ -21,7 +21,7 @@ dsh plugin --profile web add dsh-pixel-mascots      # im Browser
 dsh plugin --profile desktop add dsh-pixel-mascots  # in der Desktop-App
 ```
 
-Du brauchst DSH 0.2.2 oder neuer. Updates erscheinen auf der Seite **Plugins**. Es klemmt? In der [Anleitung](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/de/guides/deepseek-harness.md) steht jeder Schritt.
+Du brauchst DSH 0.2.2 oder neuer. Gibt es eine neue Version, bringt dir ein Maskottchen ein Päckchen, und das Panel führt dich zur Seite **Plugins**. Es klemmt? In der [Anleitung](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/de/guides/deepseek-harness.md) steht jeder Schritt.
 
 <img src="https://dumiflex.github.io/pixel-mascots/docs/guides/images/deepseek-harness.gif" width="800" alt="Moby auf dem Nachrichtenfeld von DeepSeek Harness: Er plumpst darauf, wenn eine Frage abgeschickt wird, bläst eine Fontäne, während die Antwort geschrieben wird, und singt, wenn sie fertig ist">
 
@@ -85,7 +85,7 @@ In einem Chat öffnet sich das Panel als Tab der rechten Seitenleiste (der von D
 
 ## Was es liest und behält
 
-Es liest den Zustand deiner Chats in diesem Fenster (läuft, wartet, fertig), nicht, was darin steht. Es sendet nichts irgendwohin. Einstellungen und Fortschritt bleiben in deinem DSH-Profil und in diesem Browser.
+Es liest den Zustand deiner Chats in diesem Fenster (läuft, wartet, fertig), nicht, was darin steht. Einmal am Tag lässt es DSH bei npm nach der neuesten Version fragen; **Einstellungen › App** kann das abschalten. Sonst sendet es nichts. Einstellungen und Fortschritt bleiben in deinem DSH-Profil und in diesem Browser.
 
 Maskottchen, die du selbst hinzufügst, sind Dateien in `pixel-mascots` in deinem DSH-Ordner (`~/.dsh`), also hat sie jeder Browser, und nur du kommst angemeldet an sie heran. Wo DSH keinen Webserver hat, behält dieser Browser sie. Eine Maskottchendatei enthält Bilder und eine Liste von Schritten, und nichts darin wird je als Programm ausgeführt.
 

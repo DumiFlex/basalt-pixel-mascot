@@ -32,6 +32,9 @@ let store = null,
 const tell = x => {
   box = { ...box, ...x, kept: x.kept || box?.kept ? { ...box?.kept, ...x.kept } : undefined };
 };
+/* what is new in all of them, also of the other places */
+const NOTES = 'https://github.com/DumiFlex/pixel-mascots/releases';
+let offered = '';
 const seen = { moment: 0, ask: 0, state: '' };
 
 /* ---- what they stand on ---- */
@@ -198,6 +201,8 @@ function start(surface) {
   /* A web page may only make a noise after a click on it. The app has no such rule, and a click elsewhere in it never gets here,
      so nobody waits for one. Should a page like this be kept silent after all, the sounds are dropped and nothing comes late */
   store.world?.sounds.touch();
+  store.version = props.version;
+  store.asks = 'GitHub';
   store.subscribe(() => (stale = true));
 }
 
@@ -220,6 +225,7 @@ const ASKS = {
   colour: (id, colour) => store.colour(id, colour),
   restart: id => store.restart(id === 'all' ? undefined : id),
   reset: () => store.reset(),
+  dismiss: () => store.dismiss(),
 };
 /* Another session has the same mascots. Now and then the hooks look whether something was changed there */
 const AGAIN = 3000;
@@ -253,8 +259,14 @@ function hear() {
   const { state, moments = [], asks = [] } = props,
     s = JSON.stringify(state || null);
   if (state && s !== seen.state) {
+    if (JSON.parse(seen.state || '{}').state === 'idle') store.world.touched = performance.now(); // you sent something, so you are there
     seen.state = s;
     store.world.onState(state);
+  }
+  const fresh = props.newer?.version || '';
+  if (fresh !== offered) {
+    offered = fresh;
+    store.offer(fresh ? { version: fresh, notes: NOTES } : null);
   }
   for (const [n, kind] of moments)
     if (n > seen.moment) {

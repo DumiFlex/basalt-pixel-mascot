@@ -16,6 +16,7 @@ import {
   putOn,
   rarityOf,
 } from '../../player/rules.js';
+import { hearNews } from './news.js';
 import { say as t } from '../../plugin/src/words.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank. As in plugin/src/pages.js */
@@ -81,6 +82,8 @@ const ASKS = {
   colour: (s, id, colour) => s.colour(id, colour),
   restart: (s, id) => s.restart(id),
   reset: s => s.reset(),
+  news: hearNews,
+  dismiss: s => s.dismiss(),
   receive: (s, kind, value) => s.receive(kind, value),
 };
 export const ask = (s, what, ...rest) => Object.hasOwn(ASKS, what) && ASKS[what](s, ...rest);
@@ -92,6 +95,9 @@ export function menuOf(s, pet) {
     coins: s.coins,
     roomPrice: s.roomPrice,
     ball: !!s.world?.toy,
+    version: s.version || '',
+    looks: !!s.asks, // whether somebody looks for newer ones
+    newer: s.newer && { hid: s.newer.hid },
     settings: Object.fromEntries(
       [
         'on',
@@ -115,6 +121,7 @@ export function menuOf(s, pet) {
         'sleep',
         'helpers',
         'places',
+        'updates',
       ].map(k => [k, settings[k]]),
     ),
     choices: CHOICES,
