@@ -15,7 +15,7 @@ const asleep = p =>
   !p.leaving &&
   !(p.part && p.part.open) &&
   p.busy !== 'group' &&
-  !(p.gaze && (p.gaze.k > 0.001 || p.gaze.qk > 0.001 || p.gaze.mid.k > 0.001 || p.gaze.back));
+  !(p.gaze && (p.gaze.k > 0.001 || p.gaze.qk > 0.001 || p.gaze.mid.k > 0.001));
 export function calm(w, t) {
   return (
     t - w.stirred > QUIET &&

@@ -2,19 +2,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Gaze, NEAR } from '../player/gaze.js';
+import { Pet } from '../player/pet.js';
 import { starter } from '../tools/starter.mjs';
 import { eyeAt } from '../site/eyes.mjs';
 import { packs } from '../dist/pixel-mascots.mjs';
 
-const run = (g, seconds, at, dir = 1) => {
-  let turned = 0;
-  for (let t = 0; t < seconds && !turned; t += 1 / 30) turned = g.step(1 / 30, at, 1, dir);
-  return turned;
+const run = (g, seconds, at) => {
+  for (let t = 0; t < seconds; t += 1 / 30) g.step(1 / 30, at, 1);
 };
 
 test('it looks at what is near, a moment later, and not at what is far', () => {
   const g = new Gaze();
-  g.step(1 / 30, { dx: 200, dy: 0 }, 1, 1);
+  g.step(1 / 30, { dx: 200, dy: 0 }, 1);
   assert.ok(g.k < 0.1, 'it starts slowly');
   run(g, 1.5, { dx: 200, dy: 0 });
   assert.ok(g.k > 0.9 && g.x > 0.9);
@@ -41,12 +40,24 @@ test('after a while it has seen enough, and later it looks again', () => {
   assert.ok(g.k > 0.9);
 });
 
-test('it turns round to what stays behind it, unless it can look there as it is', () => {
-  const at = { dx: -150, dy: 0 };
-  assert.equal(run(new Gaze(), 0.3, at), 0);
-  assert.equal(run(new Gaze(), 3, at), -1);
-  assert.equal(run(new Gaze(), 3, { dx: 150, dy: 0 }, -1), 1);
-  assert.equal(run(new Gaze({ turns: false }), 3, at), 0);
+test('its body keeps the direction it has, however long the pointer stays behind it', () => {
+  for (const pack of packs) {
+    const pet = Object.assign(Object.create(Pet.prototype, { cell: { value: 1 }, half: { value: 45 } }), {
+      world: { still: false, calm: () => false, surface: () => ({ x0: 0, x1: 1000, y: 300 }) },
+      pack,
+      x: 500,
+      y: 300,
+      dir: 1,
+      status: 'idle',
+      player: { id: pack.states.idle[0] },
+    });
+    for (const at of [-150, 150, -20, 20, -300])
+      for (let t = 0; t < 2; t += 1 / 30) {
+        pet.watch(1 / 30, { x: 500 + at, y: 250 });
+        assert.equal(pet.dir, 1, `${pack.id}, ${at}`);
+      }
+    assert.ok(pet.gaze.k > 0.8 && pet.gaze.x < -0.8, `${pack.id} looks behind it`);
+  }
 });
 
 test('every mascot shows where it looks', () => {

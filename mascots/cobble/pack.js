@@ -45,7 +45,7 @@ PIXEL_MASCOTS.cobble = {
   id: 'cobble', name: 'Salty', about: 'A small boulder with a big hat', basedOn: { what: 'the mascot of Basalt', owner: 'the Basalt project' }, W, H, feet: { x: 26 + OX, y: FLOOR + 1 + OY }, body: { w: 34, h: 44, over: 10, lays: 25 }, turn: 'dir', heavy: 1, quakes: { slam: 23 },
   anims: { ...Object.fromEntries([...ANIMS, ...Object.keys(SOLO)].map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])) },
   draw: frame, total: (id, cycles = 1) => (id === 'star-alone' ? 48 : total(id, cycles)), intro: id => (A[id]?.item ? PULL : 0), outro: id => (A[id]?.item ? PULL : 0), fps: id => (A[id] ? fpsOf(id) : FPS),
-  gaze: { speed: 4.5, patience: 16, turns: false }, // how it looks at the pointer, see player/gaze.js
+  gaze: { speed: 4.5, patience: 16 }, // how it looks at the pointer, see player/gaze.js
   peeks: 0, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
     idle: ['idle', 'idle', 'sway', 'stars'], quiet: ['idle'], bedtime: ['stone'], peek: ['peek'], over: ['over'], snowy: ['snowman', 'lights', 'carols'], moment: ['hatslip', 'relight', 'chip', 'yawn', 'firefly', 'twirl', 'sneeze', 'glow', 'cairn', 'pushups', 'solo', 'slam', 'fishing', 'marshmallow', 'bubble'],

@@ -922,8 +922,8 @@ const seal = d => {
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;
-/* all of him looks: he rolls round, tips his nose up or down, and his tail goes along. k: how much, x and y where (player/gaze.js) */
-const GAZE = (P, { k, x, y }) => { const up = clamp(-y, 0, 1), low = clamp(y, 0, 1); P.face = lerp(P.face, clamp(-x * 1.15, -1, 1), k); P.lean += (9 * up - 3 * low) * k; P.tail += (10 * up - 12 * low) * k; P.sq += .05 * low * k; };
+/* all of him looks: he rolls round, not so far back that his face goes out of sight, and his eyes do the rest. He tips his nose up or down, and his tail goes along. k: how much, x and y where (player/gaze.js) */
+const GAZE = (P, { k, x, y }) => { const up = clamp(-y, 0, 1), low = clamp(y, 0, 1); P.face = lerp(P.face, clamp(-x * 1.15, -.42, 1), k); P.lx = 1.5 * clamp(x * 1.4 - .4, 0, 1) * k; P.ly = y * clamp(x) * k; P.lean += (9 * up - 3 * low) * k; P.tail += (10 * up - 12 * low) * k; P.sq += .05 * low * k; };
 /* the pose at frame f of an animation: numbers from REST, plus a few words such as eye */
 function poseAt(id, f, o = {}) {
   const a = A[id], L = a.len, n = o.cycles || 1, P = { ...REST }; if (o.undo) f = total(id, n, o.inHand) - 1 - f; let part = a, phase = 'loop', g = f, it = null, k = 1;

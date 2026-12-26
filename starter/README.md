@@ -46,7 +46,7 @@ Nobody has to record anything. Under **Sounds** on [the page](https://dumiflex.g
 
 ## Looking at the pointer
 
-It does that by itself: it leans over a little, and turns round when the pointer goes behind it. With `looks` it can do more, from version 1.2.0 of the plugin on. Under **Looking** on [the page](https://dumiflex.github.io/pixel-mascots/make.html) you click where the eyes are and try it with your own pointer. This is what it writes:
+It does that by itself: it leans over a little, and never turns round for the pointer. With `looks` it can do more, from version 1.2.0 of the plugin on. Under **Looking** on [the page](https://dumiflex.github.io/pixel-mascots/make.html) you click where the eyes are and try it with your own pointer. This is what it writes:
 
 ```json
 "looks": { "eyes": [[18, 24, 4, 5], [23, 24, 4, 5]], "quick": 3 }

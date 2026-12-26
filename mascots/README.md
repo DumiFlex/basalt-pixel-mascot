@@ -75,9 +75,9 @@ PIXEL_MASCOTS.pip = {
 
 ### Looking at the pointer
 
-While it has nothing to do, a mascot looks at the pointer when that comes near. `player/gaze.js` works out where to and how much; the drawing gets `gaze: { k, x, y, qk, qx, qy }`: `k` from 0 to 1 is how much of it is looking, `x` and `y` from -1 to 1 are where to, and the ones with a `q` are the same but quicker, for a part that sees everything first (Bruno's bird). Move whatever shows it best: the eyes when they are large, else the neck, the head or the whole body. Do it in the pose, so that hats and costumes move along.
+While it has nothing to do, a mascot looks at the pointer when that comes near. `player/gaze.js` works out where to and how much; the drawing gets `gaze: { k, x, y, qk, qx, qy }`: `k` from 0 to 1 is how much of it is looking, `x` and `y` from -1 to 1 are where to, and the ones with a `q` are the same but quicker, for a part that sees everything first (Bruno's bird). Move whatever shows it best: the eyes when they are large, else the neck, the head or the whole body. Do it in the pose, so that hats and costumes move along. The body keeps the direction it has, so `x` of 1 means looking right back over its shoulder, for as long as the pointer stays there: look at that one with every hat and costume.
 
-`gaze` in the pack is its temper: `speed` (5), `patience` (seconds until it has seen enough, 14), `turns` (whether it turns round to what is behind it, true). `eyes: true` is for eyes that follow all the time, like Rollo's, and `gaze: false` is for one that doesn't care.
+`gaze` in the pack is its temper: `speed` (5) and `patience` (seconds until it has seen enough, 14). `eyes: true` is for eyes that follow all the time, like Rollo's, and `gaze: false` is for one that doesn't care.
 
 ### `states`
 

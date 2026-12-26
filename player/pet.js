@@ -2268,13 +2268,7 @@ export class Pet {
       g.stop();
       return undefined;
     }
-    const side = g.step(
-      dt,
-      look && { dx: look.x - this.x, dy: look.y - (this.y - pack.body.h * this.cell * 0.75) },
-      this.half / 45,
-      this.dir,
-    );
-    if (side) this.dir = side;
+    g.step(dt, look && { dx: look.x - this.x, dy: look.y - (this.y - pack.body.h * this.cell * 0.75) }, this.half / 45);
     return g;
   }
   /* how far the page goes to the left, to the right and above its feet, in pixels of the drawing: words stay inside that */
