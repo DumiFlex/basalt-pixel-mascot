@@ -1015,23 +1015,20 @@ for (const a of Object.values(A)) if (a.speed) a.speed = Math.round(a.speed * SI
 
 /* ---- one frame ---- */
 /* quiet hours: the house goes down behind the edge, only the roof looks over it, and he comes out at the top.
-   What is made to be worn he takes in with him while the house is out of sight, and comes out with the one in his own size: the
-   house's would sit on him like a lid. A chimney or a nest he pushes to the back first and looks out beside it. Whatever else is
-   up there (it sleeps, it sits, it turns) he lifts on his head. What stands on two posts stays where it is, and he looks out under
-   the line. A costume that has taken the whole roof has no hatch, so he looks over the edge out of the window */
-const OWN = {
-  tophat: [['..hkkkkkkkd..', '..hkkkkkkkd..', '..hkkkkkkkd..', '..hkkkkkkkd..', '..hkkkkkkkd..', '..rrrrrrrrr..', 'hhhhkkkkkkkkk', '.kkkkkkkkkkk.'], { k: '#35334d', h: '#5f5d82', d: '#24223a', r: REDS[1] }, 6, 2],
-  party: [['....yy.....', '...yyyo....', '....yo.....', '....pw.....', '...pwws....', '...wwps....', '..pwppsd...', '..wppwws...', '..ppwwpsd..', '.pwwwppsw..', '.wwpppwws..'], { y: '#ffd84d', o: '#e0a02c', p: '#3fb6e8', s: '#2580b0', w: '#fff6d9', d: '#d9c9a0' }, 5, 1],
-  crown: [['r....r....r', 'h...hyy...y', 'hy..hyy..yy', 'hyyhyyyyyyo', 'hyyyyyyyyyo', 'hbyyyryyybo', 'hoooooooooo'], { y: '#ffd045', h: '#fff0ae', o: '#d08f1e', r: '#ff5d73', b: '#6cc4ec' }, 5, 1],
-  beanie: [['.....www.....', '....wwwwv....', '.....wvv.....', '...ppppppp...', '..pppppppqq..', '.pwpwpwpwpqq.', '.wpwpwpwpwpq.', 'cceccecceccec', 'cceccecceccec'], { w: WHITE, v: '#c9cbe6', p: TWO[1], q: TWO[0], c: TWO[2], e: TWO[1] }, 6, 3],
-  santa: [['.....hhrr.......', '...hhrrrrrr.....', '..hrrrrrrrrrs...', '.hrrrrrrrrrrss..', '.hrrrrrrrrrsssww', '.rrrrrrrrrrs.wwv', 'wwwwwwwwwwwwwwvv', 'wwwwwwwwwwwwv...'], { r: '#d62f3f', h: '#f0616a', s: '#a81b2c', w: WHITE, v: '#c9cbe6' }, 6, 3],
-};
-const BESIDE = ['stuck', 'ears', 'witch', 'stork'], ON_POSTS = ['washing', 'swallows'];
-const DEEP = 33, LID = 8, RISE = 14, RIM = 21, BACK = o => (hatOf(o) === 'witch' ? 15 : 9), hatch = o => !SUITS[wears(o)[0]], owns = o => hatch(o) && OWN[hatOf(o)], aside = o => hatch(o) && BESIDE.includes(hatOf(o)), lidOf = o => !owns(o) && !aside(o) && !ON_POSTS.includes(hatOf(o)) && hatOf(o), deepOf = o => DEEP + (owns(o) ? 18 : 0), UPP = f => go(f, 42, 54) * (1 - bump(f, 82, 86, 96, 110)) * (1 - go(f, 172, 184));
-add('over', 'Waiting', 'Has a look through the roof', { len: 224, keep: 1, steady: 1, about: 'Quiet hours: the house stays down, and he opens the hatch', pose: (f, o) => { const up = go(f, 10, 28) * (1 - go(f, 198, 216)), h = hatch(o); return { sunk: lerp(deepOf(o), h ? DEEP - LID : 14, up), nohat: owns(o) ? 1 : 0, hatx: aside(o) ? BACK(o) * go(f, 26, 36) * (1 - go(f, 188, 198)) : 0, hat: h && lidOf(o) ? UPP(f) * RISE / 12 : 0, noshadow: 1, lx: f > 60 && f < 168 ? (f % 60 < 30 ? -1 : 1) : 0, eye: f % 70 < 3 ? 'shut' : 'open' }; },
-  fx: (d, f, P, o) => { if (!hatch(o)) return; const c = COLOURS[o.colour] || COLOURS.paper, open = go(f, 34, 42) * (1 - go(f, 182, 190)), t = UPP(f), lid = !lidOf(o), low = ON_POSTS.includes(hatOf(o)), x = aside(o) ? 27 : 32; if ((lid ? open : t) < .05) return;
-    pixels(() => { const l = layer(), tall = Math.round((low ? 7 : 12) * open), y = RIM - Math.round((low ? 9 : RISE) * t); if (lid) part(l, m => rect(m, x, RIM - tall, 17, tall + 1), c.s, { tidy: false }); rect(l, x, RIM - 1, 17, 2, INK); if (t > .05) { loose(l, x + 3, y, RISE + 4, f > 74 && f < 88 ? 'wide' : f > 147 && f < 151 ? 'shut' : f > 94 && f < 116 ? 'half' : 'open', { lx: f < 60 ? 0 : f < 74 ? -1 : f < 116 ? 0 : f < 134 ? 1 : f < 152 ? -1 : 0 }); const w = owns(o); if (w) inked(l, x + 8 - w[2], y - w[0].length + w[3], w[0], w[1]); } const end = (RIM + 1 + OY) * W; for (let i = 0; i < end; i++) if (l[i]) d[i] = l[i]; }); } });
-again('over', { intro: { len: 30, pose: (f, o) => ({ sunk: lerp(0, deepOf(o), go(f, 10, 28)), ly: f > 3 ? 1 : 0, noshadow: f > 10 }) }, outro: { len: 26, pose: (f, o) => ({ sunk: lerp(deepOf(o), 0, go(f, 2, 20)), noshadow: f < 16, eye: f > 18 ? 'happy' : 'open' }) } });
+   What is on the roof is the house's and stays there: a hand comes out, pushes it off the hatch, and he looks out beside it. Later
+   the hand pulls it back. What stands on two posts stays where it is, and he looks out under the line. A costume that has taken the
+   whole roof has no hatch, so he looks over the edge out of the window */
+const ON_POSTS = ['washing', 'swallows'], FAR = { tophat: 11, beanie: 10, santa: 10, crown: 11, lovebirds: 11, cat: 11, stork: 11, stuck: 9, witch: 13 }; // how far it has to go, 8 where nothing is said
+const DEEP = 33, LID = 8, RISE = 14, RIM = 21, hatch = o => !SUITS[wears(o)[0]], aside = o => hatch(o) && hatOf(o) && !ON_POSTS.includes(hatOf(o)), farOf = o => FAR[hatOf(o)] || 8;
+/* with something in the way he comes later and goes earlier: up he comes, pushed it is, and the hand is out from and to */
+const UPP = (f, o) => { const k = aside(o) ? 8 : 0; return go(f, 42 + k, 54 + k) * (1 - bump(f, 82, 86, 96, 110)) * (1 - go(f, 172 - k, 184 - k)); }, PUSHED = f => go(f, 32, 41) * (1 - go(f, 186, 195)), GRIP = f => bump(f, 27, 31, 41, 45) + bump(f, 182, 186, 195, 199);
+add('over', 'Waiting', 'Has a look through the roof', { len: 224, keep: 1, steady: 1, about: 'Quiet hours: the house stays down, and he opens the hatch', pose: (f, o) => { const up = go(f, 10, 28) * (1 - go(f, 198, 216)); return { sunk: lerp(DEEP, hatch(o) ? DEEP - LID : 14, up), hatx: aside(o) ? farOf(o) * PUSHED(f) : 0, noshadow: 1, lx: f > 60 && f < 168 ? (f % 60 < 30 ? -1 : 1) : 0, eye: f % 70 < 3 ? 'shut' : 'open' }; },
+  fx: (d, f, P, o) => { if (!hatch(o)) return; const c = COLOURS[o.colour] || COLOURS.paper, by = aside(o), k = by ? 8 : 0, open = go(f, 34 + k, 42 + k) * (1 - go(f, 182 - k, 190 - k)), t = UPP(f, o), low = ON_POSTS.includes(hatOf(o)), x = by ? 25 : 32, grip = by ? GRIP(f) : 0, gone = by ? farOf(o) * PUSHED(f) : 17; if (open < .05 && grip < .05) return;
+    pixels(() => { const l = layer(), tall = Math.round((low ? 7 : 12) * open), y = RIM - Math.round((low ? 9 : RISE) * t); if (tall) { part(l, m => rect(m, x, RIM - tall, 17, tall + 1), c.s, { tidy: false }); for (let i = 0; i < (RIM - 1 + OY) * W; i++) if (d[i]) l[i] = 0; } rect(l, x, RIM - 1, open > .05 ? 17 : Math.round(gone) + 3, 2, INK);
+      if (t > .05) loose(l, x + 3, y, RISE + 4, f > 74 && f < 88 ? 'wide' : f > 147 && f < 151 ? 'shut' : f > 94 && f < 116 ? 'half' : 'open', { lx: f < 60 ? 0 : f < 74 ? -1 : f < 116 ? 0 : f < 134 ? 1 : f < 152 ? -1 : 0 });
+      if (grip > .05) { const hx = x + Math.round(gone), hy = RIM - Math.round(7 * grip); part(l, m => { rect(m, hx, hy + 1, 4, 9); rect(m, hx + 1, hy, 2, 1); }, c.g, { n: 1 }); }
+      const end = (RIM + 1 + OY) * W; for (let i = 0; i < end; i++) if (l[i]) d[i] = l[i]; }); } });
+again('over', { intro: { len: 30, pose: f => ({ sunk: lerp(0, DEEP, go(f, 10, 28)), ly: f > 3 ? 1 : 0, noshadow: f > 10 }) }, outro: { len: 26, pose: f => ({ sunk: lerp(DEEP, 0, go(f, 2, 20)), noshadow: f < 16, eye: f > 18 ? 'happy' : 'open' }) } });
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 /* before a loop he gets his things out (intro), after it he puts them away (outro). Each is a small animation of its own; without an outro the intro runs backwards */
 const intoOf = a => (a?.item ? PULL : a?.intro?.len || 0), awayOf = a => (a?.item ? (a.back === 'gone' ? 0 : PULL) : (a?.outro || a?.intro)?.len || 0);

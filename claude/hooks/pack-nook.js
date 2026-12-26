@@ -886,31 +886,26 @@ h,tuck:.8*h,eye:b?"wide":f>114?"happy":"open",ly:1,noshadow:h>.2}},fx:(d,f,P)=>{
 f,112,140))}});const seal=d=>{for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(d[i]||!d[i-1]||!d[i-W])continue;const right=d[i+1],below=d[i+W];right&&below?d[i]=INK:below&&
 d[i+2]&&d[i+1+W]&&d[i+1-W]?d[i]=d[i+1]=INK:right&&d[i+W+1]&&d[i+W-1]&&d[i+2*W]&&(d[i]=d[i+W]=INK)}return d},LONG=["cable","plug","cord","bank","gone","umbrella"];for(const k in ITEMS){
 const fn=ITEMS[k];ITEMS[k]=Object.assign((d,x,y,...a)=>planted(LONG.includes(k)?SC:1,x,y,(x2,y2)=>fn(d,x2,y2,...a)),fn)}for(const a of Object.values(A))a.speed&&(a.speed=Math.round(
-a.speed*.8*1e3)/1e3);const OWN={tophat:[["..hkkkkkkkd..","..hkkkkkkkd..","..hkkkkkkkd..","..hkkkkkkkd..","..hkkkkkkkd..","..rrrrrrrrr..","hhhhkkkkkkkkk",".kkkkkkkkkkk."],{k:"#35334\
-d",h:"#5f5d82",d:"#24223a",r:REDS[1]},6,2],party:[["....yy.....","...yyyo....","....yo.....","....pw.....","...pwws....","...wwps....","..pwppsd...","..wppwws...","..ppwwpsd..",".p\
-wwwppsw..",".wwpppwws.."],{y:"#ffd84d",o:"#e0a02c",p:"#3fb6e8",s:"#2580b0",w:"#fff6d9",d:"#d9c9a0"},5,1],crown:[["r....r....r","h...hyy...y","hy..hyy..yy","hyyhyyyyyyo","hyyyyyyyyy\
-o","hbyyyryyybo","hoooooooooo"],{y:"#ffd045",h:"#fff0ae",o:"#d08f1e",r:"#ff5d73",b:"#6cc4ec"},5,1],beanie:[[".....www.....","....wwwwv....",".....wvv.....","...ppppppp...","..ppppp\
-ppqq..",".pwpwpwpwpqq.",".wpwpwpwpwpq.","cceccecceccec","cceccecceccec"],{w:WHITE,v:"#c9cbe6",p:TWO[1],q:TWO[0],c:TWO[2],e:TWO[1]},6,3],santa:[[".....hhrr.......","...hhrrrrrr.....",
-"..hrrrrrrrrrs...",".hrrrrrrrrrrss..",".hrrrrrrrrrsssww",".rrrrrrrrrrs.wwv","wwwwwwwwwwwwwwvv","wwwwwwwwwwwwv..."],{r:"#d62f3f",h:"#f0616a",s:"#a81b2c",w:WHITE,v:"#c9cbe6"},6,3]},BESIDE=[
-"stuck","ears","witch","stork"],ON_POSTS=["washing","swallows"],DEEP=33,LID=8,RISE=14,RIM=21,BACK=o=>hatOf(o)==="witch"?15:9,hatch=o=>!SUITS[wears(o)[0]],owns=o=>hatch(o)&&OWN[hatOf(
-o)],aside=o=>hatch(o)&&BESIDE.includes(hatOf(o)),lidOf=o=>!owns(o)&&!aside(o)&&!ON_POSTS.includes(hatOf(o))&&hatOf(o),deepOf=o=>DEEP+(owns(o)?18:0),UPP=f=>go(f,42,54)*(1-bump(f,82,
-86,96,110))*(1-go(f,172,184));add("over","Waiting","Has a look through the roof",{len:224,keep:1,steady:1,about:"Quiet hours: the house stays down, and he opens the hatch",pose:(f,o)=>{
-const up=go(f,10,28)*(1-go(f,198,216)),h=hatch(o);return{sunk:lerp2(deepOf(o),h?DEEP-LID:14,up),nohat:owns(o)?1:0,hatx:aside(o)?BACK(o)*go(f,26,36)*(1-go(f,188,198)):0,hat:h&&lidOf(
-o)?UPP(f)*RISE/12:0,noshadow:1,lx:f>60&&f<168?f%60<30?-1:1:0,eye:f%70<3?"shut":"open"}},fx:(d,f,P,o)=>{if(!hatch(o))return;const c=COLOURS[o.colour]||COLOURS.paper,open=go(f,34,42)*
-(1-go(f,182,190)),t=UPP(f),lid=!lidOf(o),low=ON_POSTS.includes(hatOf(o)),x=aside(o)?27:32;(lid?open:t)<.05||pixels(()=>{const l=layer(),tall=Math.round((low?7:12)*open),y=RIM-Math.
-round((low?9:RISE)*t);if(lid&&part(l,m=>rect(m,x,RIM-tall,17,tall+1),c.s,{tidy:!1}),rect(l,x,RIM-1,17,2,INK),t>.05){loose(l,x+3,y,RISE+4,f>74&&f<88?"wide":f>147&&f<151?"shut":f>94&&
-f<116?"half":"open",{lx:f<60?0:f<74?-1:f<116?0:f<134?1:f<152?-1:0});const w=owns(o);w&&inked(l,x+8-w[2],y-w[0].length+w[3],w[0],w[1])}const end=(RIM+1+OY)*W;for(let i=0;i<end;i++)l[i]&&
-(d[i]=l[i])})}}),again("over",{intro:{len:30,pose:(f,o)=>({sunk:lerp2(0,deepOf(o),go(f,10,28)),ly:f>3?1:0,noshadow:f>10})},outro:{len:26,pose:(f,o)=>({sunk:lerp2(deepOf(o),0,go(f,2,
-20)),noshadow:f<16,eye:f>18?"happy":"open"})}});const fpsOf=id=>A[id].fps||FPS,ANIMS=Object.keys(A),intoOf=a=>a?.item?24:a?.intro?.len||0,awayOf=a=>a?.item?a.back==="gone"?0:24:(a?.
-outro||a?.intro)?.len||0,total=(id,cycles=1,inHand)=>intoOf(A[id])-(A[id].item&&inHand?24:0)+A[id].len*cycles+awayOf(A[id]),ASIDE=9,GAZE=((P,{k,x,y})=>{P.side+=1.6*x*k,P.in-=y<-.4?
-k:0,P.lx=1.5*x*k,P.ly=1.5*y*k});function poseAt(id,f,o={}){const a=A[id],L=a.len,n=o.cycles||1,P={...REST};let phase="loop",g=f,it=null,k=1;P.o=o,a.item&&o.inHand&&(f+=24),a.item&&
-(f<24?(phase="in",k=f/24):f>=24+L*n?(phase="out",k=Math.max(0,1-(f-24-L*n+1)/24)):g=f-24);let part2=null,back=!1;const into=a.item?0:intoOf(a);if(into?(g=f-into,f<into?(phase="part",
-part2=a.intro,g=f):f>=into+L*n&&(phase="part",part2=a.outro||a.intro,back=!a.outro,g=Math.min(part2.len-1,f-into-L*n),back&&(g=part2.len-1-g))):a.outro&&f>=L*n&&(phase="part",part2=
-a.outro,g=Math.min(part2.len-1,f-L*n)),part2)Object.assign(P,part2.pose(g,o));else if(phase==="loop")g=a.once?Math.min(g,L-1):(g%L+L)%L,Object.assign(P,a.pose(g,o));else{const q={...REST,
-...a.pose(phase==="in"?0:L-1,o)},m=go(k,.55,1);for(const key in REST)P[key]=lerp2(REST[key],q[key],m);P.sit=q.sit,it=pull(a,k,P,m)}P.eye||(P.eye=phase==="loop"&&!a.once&&(g%48===30||
-g%48===31)?"shut":"calm"),P.track&&o.lx!==void 0&&(P.lx=o.lx,P.ly=o.ly),o.gaze&&GAZE(P,o.gaze);const before=part2?{...REST,...part2.pose(clamp(g+(back?2:-2),0,part2.len-1),o)}:phase===
-"loop"?{...REST,...a.pose(a.once?Math.max(0,g-2):(g-2+L)%L,o)}:P;if(P.vx=clamp((P.dx+(P.hx-before.hx)-before.dx)*.8,-4,4),P.vy=clamp((P.dy+P.hy-(before.dy+before.hy))*.6,-4,4),phase===
-"loop")for(let n2=-ASIDE;n2<=ASIDE;n2++){const h=a.once?g+n2:(g+n2+L)%L,q=h>=0&&h<L&&a.pose(h,o);q&&(q.show||q.bare)&&(P.clear=Math.max(P.clear,ease(1-Math.max(0,Math.abs(n2)-1)/ASIDE)))}
+a.speed*.8*1e3)/1e3);const ON_POSTS=["washing","swallows"],FAR={tophat:11,beanie:10,santa:10,crown:11,lovebirds:11,cat:11,stork:11,stuck:9,witch:13},DEEP=33,LID=8,RISE=14,RIM=21,hatch=o=>!SUITS[wears(
+o)[0]],aside=o=>hatch(o)&&hatOf(o)&&!ON_POSTS.includes(hatOf(o)),farOf=o=>FAR[hatOf(o)]||8,UPP=(f,o)=>{const k=aside(o)?8:0;return go(f,42+k,54+k)*(1-bump(f,82,86,96,110))*(1-go(f,
+172-k,184-k))},PUSHED=f=>go(f,32,41)*(1-go(f,186,195)),GRIP=f=>bump(f,27,31,41,45)+bump(f,182,186,195,199);add("over","Waiting","Has a look through the roof",{len:224,keep:1,steady:1,
+about:"Quiet hours: the house stays down, and he opens the hatch",pose:(f,o)=>{const up=go(f,10,28)*(1-go(f,198,216));return{sunk:lerp2(DEEP,hatch(o)?DEEP-LID:14,up),hatx:aside(o)?
+farOf(o)*PUSHED(f):0,noshadow:1,lx:f>60&&f<168?f%60<30?-1:1:0,eye:f%70<3?"shut":"open"}},fx:(d,f,P,o)=>{if(!hatch(o))return;const c=COLOURS[o.colour]||COLOURS.paper,by=aside(o),k=by?
+8:0,open=go(f,34+k,42+k)*(1-go(f,182-k,190-k)),t=UPP(f,o),low=ON_POSTS.includes(hatOf(o)),x=by?25:32,grip2=by?GRIP(f):0,gone=by?farOf(o)*PUSHED(f):17;open<.05&&grip2<.05||pixels(()=>{
+const l=layer(),tall=Math.round((low?7:12)*open),y=RIM-Math.round((low?9:RISE)*t);if(tall){part(l,m=>rect(m,x,RIM-tall,17,tall+1),c.s,{tidy:!1});for(let i=0;i<(RIM-1+OY)*W;i++)d[i]&&
+(l[i]=0)}if(rect(l,x,RIM-1,open>.05?17:Math.round(gone)+3,2,INK),t>.05&&loose(l,x+3,y,RISE+4,f>74&&f<88?"wide":f>147&&f<151?"shut":f>94&&f<116?"half":"open",{lx:f<60?0:f<74?-1:f<116?
+0:f<134?1:f<152?-1:0}),grip2>.05){const hx=x+Math.round(gone),hy=RIM-Math.round(7*grip2);part(l,m=>{rect(m,hx,hy+1,4,9),rect(m,hx+1,hy,2,1)},c.g,{n:1})}const end=(RIM+1+OY)*W;for(let i=0;i<
+end;i++)l[i]&&(d[i]=l[i])})}}),again("over",{intro:{len:30,pose:f=>({sunk:lerp2(0,DEEP,go(f,10,28)),ly:f>3?1:0,noshadow:f>10})},outro:{len:26,pose:f=>({sunk:lerp2(DEEP,0,go(f,2,20)),
+noshadow:f<16,eye:f>18?"happy":"open"})}});const fpsOf=id=>A[id].fps||FPS,ANIMS=Object.keys(A),intoOf=a=>a?.item?24:a?.intro?.len||0,awayOf=a=>a?.item?a.back==="gone"?0:24:(a?.outro||
+a?.intro)?.len||0,total=(id,cycles=1,inHand)=>intoOf(A[id])-(A[id].item&&inHand?24:0)+A[id].len*cycles+awayOf(A[id]),ASIDE=9,GAZE=((P,{k,x,y})=>{P.side+=1.6*x*k,P.in-=y<-.4?k:0,P.lx=
+1.5*x*k,P.ly=1.5*y*k});function poseAt(id,f,o={}){const a=A[id],L=a.len,n=o.cycles||1,P={...REST};let phase="loop",g=f,it=null,k=1;P.o=o,a.item&&o.inHand&&(f+=24),a.item&&(f<24?(phase=
+"in",k=f/24):f>=24+L*n?(phase="out",k=Math.max(0,1-(f-24-L*n+1)/24)):g=f-24);let part2=null,back=!1;const into=a.item?0:intoOf(a);if(into?(g=f-into,f<into?(phase="part",part2=a.intro,
+g=f):f>=into+L*n&&(phase="part",part2=a.outro||a.intro,back=!a.outro,g=Math.min(part2.len-1,f-into-L*n),back&&(g=part2.len-1-g))):a.outro&&f>=L*n&&(phase="part",part2=a.outro,g=Math.
+min(part2.len-1,f-L*n)),part2)Object.assign(P,part2.pose(g,o));else if(phase==="loop")g=a.once?Math.min(g,L-1):(g%L+L)%L,Object.assign(P,a.pose(g,o));else{const q={...REST,...a.pose(
+phase==="in"?0:L-1,o)},m=go(k,.55,1);for(const key in REST)P[key]=lerp2(REST[key],q[key],m);P.sit=q.sit,it=pull(a,k,P,m)}P.eye||(P.eye=phase==="loop"&&!a.once&&(g%48===30||g%48===31)?
+"shut":"calm"),P.track&&o.lx!==void 0&&(P.lx=o.lx,P.ly=o.ly),o.gaze&&GAZE(P,o.gaze);const before=part2?{...REST,...part2.pose(clamp(g+(back?2:-2),0,part2.len-1),o)}:phase==="loop"?
+{...REST,...a.pose(a.once?Math.max(0,g-2):(g-2+L)%L,o)}:P;if(P.vx=clamp((P.dx+(P.hx-before.hx)-before.dx)*.8,-4,4),P.vy=clamp((P.dy+P.hy-(before.dy+before.hy))*.6,-4,4),phase==="lo\
+op")for(let n2=-ASIDE;n2<=ASIDE;n2++){const h=a.once?g+n2:(g+n2+L)%L,q=h>=0&&h<L&&a.pose(h,o);q&&(q.show||q.bare)&&(P.clear=Math.max(P.clear,ease(1-Math.max(0,Math.abs(n2)-1)/ASIDE)))}
 return P._={id,g,f,phase,part:part2,it,k,age:f-(a.item?24:into),left:total(id,n)-1-f},P}const peeping=(d,P)=>{const l=layer(),k=Math.round(P.sunk)*W,end=(FLOOR+1+OY)*W;for(let i=0;i+
 k<end;i++)d[i]&&(l[i+k]=d[i]);return l},HANDED=["squeeze","squeeze-wait","call","teach","crew","thanks","carry","give","take"],TOP2=6,sizeOf=(a,P,o)=>o.coming!==void 0&&!a.item&&!a.
 intro&&!o.item?o.coming:a.item||a.intro||o.steady||a.keep?1:Math.min(1,(P._.left+1)/6,(P._.age+1)/6);function render(P,o={}){LOOK=o;const d=layer(),{g,phase,it,f}=P._,a=P._.part||A[P.

@@ -11107,22 +11107,17 @@ j+7)/15):0;baby(d,lerp3(-60,36,s)-96*e2,57-y,f,{kind:2,walk:trip(s,e2),look:1,ha
 say2(f,112,140))}});let seal=d=>{for(let y=1;y<H3-1;y++)for(let x=1;x<W2-1;x++){let i=y*W2+x;if(d[i]||!d[i-1]||!d[i-W2])continue;let right=d[i+1],below=d[i+W2];right&&below?d[i]=INK8:
 below&&d[i+2]&&d[i+1+W2]&&d[i+1-W2]?d[i]=d[i+1]=INK8:right&&d[i+W2+1]&&d[i+W2-1]&&d[i+2*W2]&&(d[i]=d[i+W2]=INK8)}return d},LONG2=["cable","plug","cord","bank","gone","umbrella"];for(let k in ITEMS){
 let fn2=ITEMS[k];ITEMS[k]=Object.assign((d,x,y,...a2)=>planted(LONG2.includes(k)?SC:1,x,y,(x2,y2)=>fn2(d,x2,y2,...a2)),fn2)}for(let a2 of Object.values(A))a2.speed&&(a2.speed=Math.
-round(a2.speed*.8*1e3)/1e3);let OWN={tophat:[["..hkkkkkkkd..","..hkkkkkkkd..","..hkkkkkkkd..","..hkkkkkkkd..","..hkkkkkkkd..","..rrrrrrrrr..","hhhhkkkkkkkkk",".kkkkkkkkkkk."],{k:"#\
-35334d",h:"#5f5d82",d:"#24223a",r:REDS[1]},6,2],party:[["....yy.....","...yyyo....","....yo.....","....pw.....","...pwws....","...wwps....","..pwppsd...","..wppwws...","..ppwwpsd..",
-".pwwwppsw..",".wwpppwws.."],{y:"#ffd84d",o:"#e0a02c",p:"#3fb6e8",s:"#2580b0",w:"#fff6d9",d:"#d9c9a0"},5,1],crown:[["r....r....r","h...hyy...y","hy..hyy..yy","hyyhyyyyyyo","hyyyyyy\
-yyyo","hbyyyryyybo","hoooooooooo"],{y:"#ffd045",h:"#fff0ae",o:"#d08f1e",r:"#ff5d73",b:"#6cc4ec"},5,1],beanie:[[".....www.....","....wwwwv....",".....wvv.....","...ppppppp...","..pp\
-pppppqq..",".pwpwpwpwpqq.",".wpwpwpwpwpq.","cceccecceccec","cceccecceccec"],{w:WHITE,v:"#c9cbe6",p:TWO[1],q:TWO[0],c:TWO[2],e:TWO[1]},6,3],santa:[[".....hhrr.......","...hhrrrrrr..\
-...","..hrrrrrrrrrs...",".hrrrrrrrrrrss..",".hrrrrrrrrrsssww",".rrrrrrrrrrs.wwv","wwwwwwwwwwwwwwvv","wwwwwwwwwwwwv..."],{r:"#d62f3f",h:"#f0616a",s:"#a81b2c",w:WHITE,v:"#c9cbe6"},6,
-3]},BESIDE=["stuck","ears","witch","stork"],ON_POSTS=["washing","swallows"],DEEP=33,LID2=8,RISE2=14,RIM=21,BACK=o=>hatOf(o)==="witch"?15:9,hatch2=o=>!SUITS[wears(o)[0]],owns=o=>hatch2(
-o)&&OWN[hatOf(o)],aside2=o=>hatch2(o)&&BESIDE.includes(hatOf(o)),lidOf=o=>!owns(o)&&!aside2(o)&&!ON_POSTS.includes(hatOf(o))&&hatOf(o),deepOf=o=>DEEP+(owns(o)?18:0),UPP=f=>go(f,42,
-54)*(1-bump(f,82,86,96,110))*(1-go(f,172,184));add("over","Waiting","Has a look through the roof",{len:224,keep:1,steady:1,about:"Quiet hours: the house stays down, and he opens th\
-e hatch",pose:(f,o)=>{let up=go(f,10,28)*(1-go(f,198,216)),h=hatch2(o);return{sunk:lerp3(deepOf(o),h?DEEP-LID2:14,up),nohat:owns(o)?1:0,hatx:aside2(o)?BACK(o)*go(f,26,36)*(1-go(f,188,
-198)):0,hat:h&&lidOf(o)?UPP(f)*RISE2/12:0,noshadow:1,lx:f>60&&f<168?f%60<30?-1:1:0,eye:f%70<3?"shut":"open"}},fx:(d,f,P,o)=>{if(!hatch2(o))return;let c=COLOURS3[o.colour]||COLOURS3.
-paper,open3=go(f,34,42)*(1-go(f,182,190)),t=UPP(f),lid=!lidOf(o),low=ON_POSTS.includes(hatOf(o)),x=aside2(o)?27:32;(lid?open3:t)<.05||pixels2(()=>{let l=layer(),tall=Math.round((low?
-7:12)*open3),y=RIM-Math.round((low?9:RISE2)*t);if(lid&&part2(l,m=>rect(m,x,RIM-tall,17,tall+1),c.s,{tidy:!1}),rect(l,x,RIM-1,17,2,INK8),t>.05){loose(l,x+3,y,RISE2+4,f>74&&f<88?"wid\
-e":f>147&&f<151?"shut":f>94&&f<116?"half":"open",{lx:f<60?0:f<74?-1:f<116?0:f<134?1:f<152?-1:0});let w=owns(o);w&&inked(l,x+8-w[2],y-w[0].length+w[3],w[0],w[1])}let end=(RIM+1+OY)*
-W2;for(let i=0;i<end;i++)l[i]&&(d[i]=l[i])})}}),again("over",{intro:{len:30,pose:(f,o)=>({sunk:lerp3(0,deepOf(o),go(f,10,28)),ly:f>3?1:0,noshadow:f>10})},outro:{len:26,pose:(f,o)=>({
-sunk:lerp3(deepOf(o),0,go(f,2,20)),noshadow:f<16,eye:f>18?"happy":"open"})}});let fpsOf=id3=>A[id3].fps||FPS,ANIMS=Object.keys(A),intoOf=a2=>a2?.item?24:a2?.intro?.len||0,awayOf=a2=>a2?.
+round(a2.speed*.8*1e3)/1e3);let ON_POSTS=["washing","swallows"],FAR={tophat:11,beanie:10,santa:10,crown:11,lovebirds:11,cat:11,stork:11,stuck:9,witch:13},DEEP=33,LID2=8,RISE2=14,RIM=21,
+hatch2=o=>!SUITS[wears(o)[0]],aside2=o=>hatch2(o)&&hatOf(o)&&!ON_POSTS.includes(hatOf(o)),farOf=o=>FAR[hatOf(o)]||8,UPP=(f,o)=>{let k=aside2(o)?8:0;return go(f,42+k,54+k)*(1-bump(f,
+82,86,96,110))*(1-go(f,172-k,184-k))},PUSHED=f=>go(f,32,41)*(1-go(f,186,195)),GRIP=f=>bump(f,27,31,41,45)+bump(f,182,186,195,199);add("over","Waiting","Has a look through the roof",
+{len:224,keep:1,steady:1,about:"Quiet hours: the house stays down, and he opens the hatch",pose:(f,o)=>{let up=go(f,10,28)*(1-go(f,198,216));return{sunk:lerp3(DEEP,hatch2(o)?DEEP-LID2:
+14,up),hatx:aside2(o)?farOf(o)*PUSHED(f):0,noshadow:1,lx:f>60&&f<168?f%60<30?-1:1:0,eye:f%70<3?"shut":"open"}},fx:(d,f,P,o)=>{if(!hatch2(o))return;let c=COLOURS3[o.colour]||COLOURS3.
+paper,by=aside2(o),k=by?8:0,open3=go(f,34+k,42+k)*(1-go(f,182-k,190-k)),t=UPP(f,o),low=ON_POSTS.includes(hatOf(o)),x=by?25:32,grip2=by?GRIP(f):0,gone=by?farOf(o)*PUSHED(f):17;open3<
+.05&&grip2<.05||pixels2(()=>{let l=layer(),tall=Math.round((low?7:12)*open3),y=RIM-Math.round((low?9:RISE2)*t);if(tall){part2(l,m=>rect(m,x,RIM-tall,17,tall+1),c.s,{tidy:!1});for(let i=0;i<
+(RIM-1+OY)*W2;i++)d[i]&&(l[i]=0)}if(rect(l,x,RIM-1,open3>.05?17:Math.round(gone)+3,2,INK8),t>.05&&loose(l,x+3,y,RISE2+4,f>74&&f<88?"wide":f>147&&f<151?"shut":f>94&&f<116?"half":"op\
+en",{lx:f<60?0:f<74?-1:f<116?0:f<134?1:f<152?-1:0}),grip2>.05){let hx=x+Math.round(gone),hy=RIM-Math.round(7*grip2);part2(l,m=>{rect(m,hx,hy+1,4,9),rect(m,hx+1,hy,2,1)},c.g,{n:1})}
+let end=(RIM+1+OY)*W2;for(let i=0;i<end;i++)l[i]&&(d[i]=l[i])})}}),again("over",{intro:{len:30,pose:f=>({sunk:lerp3(0,DEEP,go(f,10,28)),ly:f>3?1:0,noshadow:f>10})},outro:{len:26,pose:f=>({
+sunk:lerp3(DEEP,0,go(f,2,20)),noshadow:f<16,eye:f>18?"happy":"open"})}});let fpsOf=id3=>A[id3].fps||FPS,ANIMS=Object.keys(A),intoOf=a2=>a2?.item?24:a2?.intro?.len||0,awayOf=a2=>a2?.
 item?a2.back==="gone"?0:24:(a2?.outro||a2?.intro)?.len||0,total=(id3,cycles=1,inHand)=>intoOf(A[id3])-(A[id3].item&&inHand?24:0)+A[id3].len*cycles+awayOf(A[id3]),ASIDE=9,GAZE=((P,{
 k,x,y})=>{P.side+=1.6*x*k,P.in-=y<-.4?k:0,P.lx=1.5*x*k,P.ly=1.5*y*k});function poseAt(id3,f,o={}){let a2=A[id3],L=a2.len,n=o.cycles||1,P={...REST4},phase="loop",g=f,it=null,k=1;P.o=
 o,a2.item&&o.inHand&&(f+=24),a2.item&&(f<24?(phase="in",k=f/24):f>=24+L*n?(phase="out",k=Math.max(0,1-(f-24-L*n+1)/24)):g=f-24);let part3=null,back2=!1,into=a2.item?0:intoOf(a2);if(into?

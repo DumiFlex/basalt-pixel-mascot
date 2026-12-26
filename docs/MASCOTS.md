@@ -52,7 +52,7 @@ Go through every move with a thing in it picture by picture and check these nine
 **Nobody and nothing comes through the side of the picture.** On a page there is nothing there: whoever walks in at the side appears in mid-air. Nothing is cut off there either, and nothing dissolves.
 
 - Small ones, visitors and things on the ground climb up from behind the edge everybody stands on, a few steps away from him, and walk from there. They leave by going down behind it again.
-- A hat fits whoever has it on. When Nook looks out of his roof he has it in his own size, for the house's is twice as wide as his head. The change is made while the house is out of sight.
+- What a mascot has on stays with it. Nook's hats belong to the house: when he looks out of the roof, a hand pushes the hat off the hatch and pulls it back later. It never turns up on somebody else's head.
 - What belongs in the sky, such as a moon, rises from behind him.
 - A tool doesn't float: somebody holds it.
 
