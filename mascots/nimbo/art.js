@@ -907,6 +907,21 @@ for (const k in ITEMS) { const fn = ITEMS[k]; ITEMS[k] = Object.assign((d, x, y,
 for (const a of Object.values(A)) if (a.speed) a.speed = Math.round(a.speed * SIZE * 1000) / 1000;
 
 /* ---- one frame ---- */
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
+/* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 31) art(d, Math.round(x + dir * k * .32 + 1.8 * Math.sin(k / 4.5)), Math.round(y - k * .7), two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.'], { '#': TONES[c] + (k > 28 ? '55' : k > 25 ? 'aa' : '') }); } };
+/* his screen becomes an equalizer: seven columns of lamps with a mark for the loudest just now. Low notes on the left, high ones on the right */
+const LAMPS = ['#4fd18b', '#4fd18b', '#8fe05a', '#ffd84d', '#ff9a3d', '#ff5d73'];
+const loudness = (f, i) => { const low = kick(f, 16), mid = kick(f + 8, 16), all = kick(f), hat = kick(f + 4), tune = .5 + .5 * Math.sin(TAU * (f / 32 + i * .19)); return clamp([.2 + .8 * low, .25 + .7 * Math.max(low, all * .6), .2 + .45 * all + .35 * tune, .15 + .8 * tune, .2 + .75 * mid, .15 + .6 * mid + .25 * tune, .12 + .6 * hat + .2 * mid][i]); };
+const lit = (f, i, on) => Math.max(1, Math.round(loudness(f, i) * 6 * on));
+const equalizer = (on, f) => (l, q) => { const [u, v] = q(0, 0); whole(u, v, () => { const x = Math.round(u) - 10, y = Math.round(v) + 5; for (let i = 0; i < 7; i++) { const n = lit(f, i, on), top = on < 1 ? n : Math.max(...[0, 1, 2, 3, 4, 5].map(k => lit(f - k + 64, i, 1) - (k > 3 ? 1 : 0))); for (let j = 0; j < 6; j++) rect(l, x + i * 3, y - j * 2, 2, 1, j < n ? LAMPS[j] : j === top - 1 ? '#e8f7ff' : '#262f5c'); } }); };
+const booms = f => ({ fat: .05 * kick(f, 16) + .02 * kick(f), by: 1.2 * kick(f), lean: 2.4 * sway(f), a1x: -2 * kick(f, 16), a2x: 2 * kick(f, 16), a1y: 1, a2y: 1 });
+add('tunes', 'Listening to music', 'Turns into an equalizer', { len: 64, keep: 1, pose: f => ({ ...booms(f), face: 0, eye: 'shut', show: equalizer(1, f) }), bg: (d, f) => tones(d, f, [[0, 20, 22, -1, 0, 1], [16, 50, 22, 1, 1, 0], [32, 26, 20, -1, 1, 2]]),
+  intro: { len: 18, pose: f => ({ face: lerp(.3, 0, go(f, 0, 6)), eye: f < 3 ? 'half' : 'shut', show: f > 7 ? equalizer(go(f, 9, 17), 0) : f > 4 ? (l, q) => { const [u, v] = q(0, 0), w = f < 6 ? 6 : 11; whole(u, v, () => rect(l, Math.round(u) - w, Math.round(v), w * 2, 1, '#9ff3ff')); } : undefined }) } });
+add('nod', 'Listening to music', 'Sways along', { len: 64, pose: f => ({ lean: 5 * sway(f), by: 1.2 * kick(f), a1x: sway(f), a2x: sway(f), f2y: -2 * tapping(f), eye: f > 40 ? 'happy' : 'shut' }), bg: (d, f) => tones(d, f, [[0, 24, 22, -1, 0, 0], [32, 48, 22, 1, 1, 1]]) });
+
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;

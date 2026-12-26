@@ -16,7 +16,7 @@ const COLOURS = {
 const REST = {
   sunk: 0,                                            // how far he is down behind the edge he stands on, see peeping
   dx: 0, dy: 0, rot: 0, zoom: 1, drawer: 0, by: 0, sq: 0, lean: 0, fat: 0, face: .3, lx: 0, ly: 0, mouth: 0, hat: 0, off: 0, gloom: 0, hx: 0, hy: 0, clear: 0,   // clear: what he wears on his face steps aside, for something shown there
-  a1x: 0, a1y: 0, a2x: 0, a2y: 0, f1x: 0, f1y: 0, f2x: 0, f2y: 0, f3x: 0, f3y: 0, f4x: 0, f4y: 0, tuck: 0,
+  eyesUp: 0, a1x: 0, a1y: 0, a2x: 0, a2y: 0, f1x: 0, f1y: 0, f2x: 0, f2y: 0, f3x: 0, f3y: 0, f4x: 0, f4y: 0, tuck: 0,
 };
 const HANDS = [[11.6, 41.6], [60.4, 41.6]], SHOULDER = [[18.4, 35], [53.6, 35]], HIPS = [[22, 5], [29, 5], [38, 5], [45, 5]];
 /* a pincer; it points where the arm goes. (0, 0) is the wrist */
@@ -33,7 +33,7 @@ function eye(l, x, y, e, P, s, C, WHITEISH, SKIN) {
   else if (e === 'x') for (let i = 0; i < 5; i++) { bx(i, 2 + i, 1, 1); bx(4 - i, 2 + i, 1, 1); if (i < 4) { bx(i + 1, 2 + i, 1, 1); bx(3 - i, 2 + i, 1, 1); } }
 }
 /* a costume may put them somewhere else: [middle, how far apart, how much they follow his face] */
-const EYES = P => { const [m, w, k] = P.eyesAt || [CX, 12, 5.6]; return [[-w, -1], [w, 1]].map(([o, s]) => [...B(P, m + o * (1 - .12 * Math.abs(P.face)) - k * P.face, 33), s]); };
+const EYES = P => { const [m, w, k] = P.eyesAt || [CX, 12, 5.6]; return [[-w, -1], [w, 1]].map(([o, s]) => [...B(P, m + o * (1 - .12 * Math.abs(P.face)) - k * P.face, 33 - (P.eyesUp || 0)), s]); };
 const W = 136, H = 92, OX = 32, OY = 32, FLOOR = 55, FPS = 16, LOOP = 48;
 const INK = '#17131f', WHITE = '#ffffff', PAPER = '#fbf5ea';
 
@@ -930,6 +930,26 @@ for (const k in ITEMS) { const fn = ITEMS[k]; ITEMS[k] = Object.assign((d, x, y,
 for (const a of Object.values(A)) if (a.speed) a.speed = Math.round(a.speed * SIZE * 1000) / 1000;
 
 /* ---- one frame ---- */
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
+/* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 31) art(d, Math.round(x + dir * k * .32 + 1.8 * Math.sin(k / 4.5)), Math.round(y - k * .7), two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.'], { '#': TONES[c] + (k > 28 ? '55' : k > 25 ? 'aa' : '') }); } };
+/* he has loudspeakers built in: a shutter in his front rolls up, k 0 to 1. His eyes go up to make room */
+const speakers = (d, f, P, k) => { if (k <= 0) return; planted(1, ...B(P, 36, 43.2), (x, y) => {
+  const w = 28, h = 11, X = x - 14, Y = y - 6, open = Math.round(h * k), t = layer(), z = kick(f, 16) > .35 ? 1 : 0;
+  part(t, l => rect(l, X, Y, w, h), ['#2b2836', '#3b3849', '#4d4a60'], { tidy: false });
+  for (const s of [0, 1]) { const cx = X + (s ? 22.5 : 4.5), cy = Y + 5; ell(t, cx, cy, 4.4, 4.4, '#a9abba'); ell(t, cx, cy, 3.6, 3.6, '#17131f'); ell(t, cx, cy, 2.1 + z * .9, 2.1 + z * .9, '#5a5b67'); ell(t, cx, cy, 1 + z * .5, 1 + z * .5, '#c3c6d4'); rect(t, cx - 1, cy - 1, 1, 1, '#ffffff'); }
+  rect(t, X + 10, Y + 1, 8, 5, '#ffe9a0'); rect(t, X + 11, Y + 2, 6, 2, '#17131f'); for (const s of [0, 1]) rect(t, X + 11 + s * 4 + (Math.floor(f / 4) + s) % 2, Y + 2 + (Math.floor(f / 8) % 2), 1, 1, '#ffffff'); rect(t, X + 11, Y + 5, 6, 1, '#d6573a');
+  for (let i = 0; i < 4; i++) { const n = clamp(Math.round(3 * [kick(f, 16), kick(f + 8, 16), kick(f), kick(f + 4)][i]), 1, 3); for (let j = 0; j < 3; j++) rect(t, X + 10 + i * 2, Y + 9 - j, 1, 1, j < n ? (j > 1 ? '#ff5d73' : '#5de08a') : '#17131f'); }
+  const low = Y + h - open + OY; t.forEach((c, i) => { const r = i / W | 0; if (c && r >= low - (k >= 1 ? 1 : 0)) d[i] = c; else if (c && r === low - 1) d[i] = INK; });
+}); };
+/* what he wears on his front rolls up with it, but a postman's bag hangs in front */
+const bagged = o => /postie/.test(o?.outfit), LIFT = 5.4; // how far his eyes go up for it
+add('tunes', 'Listening to music', 'Has loudspeakers built in', { len: 64, keep: 1, pose: f => { const k = kick(f, 16), s = tapping(f); return { sq: .06 * k, fat: .02 * k, lean: 1.6 * sway(f), a1y: -3 - 3 * s, a2y: -3 - 3 * s, face: 0, eyesUp: LIFT, eye: f > 40 ? 'happy' : 'half' }; }, onHead: (l, X, f, P, o) => { if (bagged(o)) speakers(l, f, P, 1); }, bg: (d, f) => tones(d, f, [[0, 22, 26, -1, 0, 1], [16, 48, 26, 1, 1, 0], [32, 26, 26, -1, 1, 2]]), fx: (d, f, P, o) => { if (!bagged(o)) speakers(d, f, P, 1); for (const s of [0, 1]) { const g = f % 16 - 8, [x, y] = palm(P, s); snaps(d, g, x + (s ? 2 : -2), y - 3); } },
+  intro: { len: 28, pose: f => { const p = bump(f, 0, 6, 12, 18); return { face: .3 - .3 * go(f, 0, 6), sq: .05 * bump(f, 3, 6, 7, 10), ly: f < 18 ? 1 : 0, eyesUp: LIFT * go(f, 5, 14), eye: f > 3 && f < 6 ? 'mad' : f > 20 ? 'half' : 'open', a1y: -4 * p - 3 * go(f, 18, 27), a2y: -4 * p - 3 * go(f, 18, 27) }; }, onHead: (l, X, f, P, o) => { if (bagged(o)) speakers(l, 12, P, go(f, 7, 20)); }, fx: (d, f, P, o) => { if (!bagged(o)) speakers(d, 12, P, go(f, 7, 20)); } } });
+add('nod', 'Listening to music', 'Clicks along', { len: 64, pose: f => { const s = tapping(f); return { by: 1.1 * kick(f), lean: 4 * sway(f), a1y: -5 - 2 * s, a1x: -1, a2y: 0, w1: -2.6, eye: f > 40 ? 'happy' : 'half' }; }, bg: (d, f) => tones(d, f, [[0, 26, 26, -1, 0, 0], [32, 46, 26, 1, 1, 1]]), fx: (d, f, P) => { const [x, y] = palm(P, 0); snaps(d, f % 16 - 9, x - 2, y - 3); } });
+
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;

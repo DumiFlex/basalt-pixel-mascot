@@ -67,6 +67,7 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `sound.js`              | Makes the sounds and decides when one is heard                  |
 | `tunes.js`              | The tunes of the easter eggs, all our own                       |
 | `carol.js`              | The carol in parts, and who gets which                          |
+| `beat.js`               | Listening to music together: one beat for all, and their places |
 | `band.js`               | What the band plays, with an instrument for everybody           |
 | `voices.js`             | Ready-made voices for a mascot somebody makes                   |
 | `speaker.js`            | The loudspeaker for a sound switch, as an svg path              |

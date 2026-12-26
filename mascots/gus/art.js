@@ -886,6 +886,28 @@ const seal = d => {
 };
 
 /* ---- one frame ---- */
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
+/* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 31) art(d, Math.round(x + dir * k * .32 + 1.8 * Math.sin(k / 4.5)), Math.round(y - k * .7), two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.'], { '#': TONES[c] + (k > 28 ? '55' : k > 25 ? 'aa' : '') }); } };
+/* a boombox. Whose it is, nobody asks. (x, y) is the middle of its bottom edge */
+const RED = ['#a81b2c', '#d62f3f', '#f0616a'];
+const boombox = (d, x, y, f) => { const on = f >= 0, z = on && kick(f, 16) > .35 ? 1 : 0, X = x - 12, Y = y - 14 - (on && kick(f, 16) > .6 ? 1 : 0);
+  part(d, l => { rect(l, X + 4, Y - 4, 17, 2); rect(l, X + 4, Y - 4, 2, 5); rect(l, X + 19, Y - 4, 2, 5); }, ['#5a5b67', '#8a8c9c', '#c3c6d4'], { tidy: false }); part(d, l => rect(l, X, Y, 25, 15), RED, { tidy: false });
+  rect(d, X + 2, Y + 2, 21, 2, '#4d0f1b'); for (let i = 0; i < 7; i++) rect(d, X + 3 + i * 3, Y + 2, 2, 1, on && i / 7 < .25 + .75 * kick(f) ? (i > 4 ? '#ffd84d' : '#8fe05a') : '#7c2130'); rect(d, X + 4 + (on ? Math.floor(f / 8) % 4 * 5 : 0), Y + 3, 1, 1, '#ffffff');
+  for (const u of [X + 5.5, X + 18.5]) { ell(d, u, Y + 9.5, 4.2, 4.2, '#c3c6d4'); ell(d, u, Y + 9.5, 3.5, 3.5, '#17131f'); ell(d, u, Y + 9.5, 2 + z * .9, 2 + z * .9, '#6d6f80'); ell(d, u, Y + 9.5, 1, 1, '#e6e8f2'); }
+  rect(d, X + 10, Y + 6, 5, 4, '#ffe9a0'); rect(d, X + 10, Y + 7, 5, 2, INK); for (const i of [0, 3]) rect(d, X + 10 + i + (on ? Math.floor(f / 4) % 2 : 0), Y + 7 + (on ? Math.floor(f / 8) % 2 : 0), 1, 1, '#ffffff'); for (const i of [0, 2, 4]) rect(d, X + 10 + i, Y + 12, 1, 1, on && i === 2 ? '#8fe05a' : '#4d0f1b'); };
+const BOX = [-1, 55];
+/* what comes out of it reaches him, and no further */
+const gusts = (d, f) => { for (const o of [0, 5]) { const k = f % 16 - o; if (k < 1 || k > 6) continue; const r = 3 + k * 1.2; for (let a = -4; a <= 4; a++) raw(d, 9 + r * Math.cos(a * .17), 47 + r * Math.sin(a * .17), k > 4 ? '#8f8bab' : '#fbf5ea'); } };
+/* he hauls it up over the edge with three tugs. The box hangs on his beak by its handle, so it is where his beak is: stretch says what his neck does for that */
+const haulAt = f => .3 * go(f, 11, 17) + .3 * go(f, 20, 26) + .4 * go(f, 28, 33), GRIP = [BOX[0] + 8, BOX[1] - 17];
+const stretch = (x, y, ha) => { const c = Math.cos(ha * DEG), s = Math.sin(ha * DEG); return [x - 24 + 9.5 * c + 2.4 * s, y - 27 + 9.5 * s - 2.4 * c]; };
+add('tunes', 'Listening to music', 'Stands right in front of his box', { len: 64, keep: 1, pose: f => { const k = kick(f, 16), n = kick(f + 8, 16); return { hx: 4.4 * k + 1.4 * n, hy: 5 + 4 * n - 3 * k, ha: 12 * k - 8 * n, lean: 6 * k, wing: .5 * k + .1 * n, far: .3 * k, tail: k > .4 ? 1 : 0, l1y: -2 * tapping(f), eye: 'shut', beak: f > 48 ? .5 * k : 0 }; }, bg: (d, f) => { tones(d, f, [[0, -6, 40, -1, 0, 3], [16, 2, 40, 1, 1, 0], [32, -4, 40, -1, 1, 2]]); boombox(d, ...BOX, f); gusts(d, f); },
+  intro: { len: 44, pose: f => { const a = haulAt(f), r = go(f, 0, 10) * (1 - go(f, 34, 43)), t = bump(f, 11, 15, 16, 19) + bump(f, 20, 24, 25, 28), ha = -30 * r * (1 - .7 * a), [x, y] = stretch(GRIP[0], GRIP[1] + 19 * (1 - a), ha); return { hx: lerp(0, x, r), hy: lerp(5 * go(f, 34, 43), y, r), ha, lean: (-11 + 7 * a) * r, wing: .35 * t, tail: t > .4 ? Math.sin(f * 2) : 0, beak: f < 11 ? .7 * go(f, 3, 8) * (1 - go(f, 9, 10)) : bump(f, 33, 35, 36, 39) * .5, eye: f > 38 ? 'shut' : f > 10 && f < 34 ? 'mad' : 'calm' }; }, bg: (d, f) => { if (f > 8) sunk(d, haulAt(f), 19, l => boombox(l, ...BOX, -1)); } } });
+add('nod', 'Listening to music', 'Nods, and will not admit it', { len: 64, pose: f => ({ hx: 1.6 - 3.2 * go(f % 8, 0, 4), hy: Math.round(1.8 * kick(f)), lean: 2 * sway(f), l1y: -2 * tapping(f), eye: f > 36 ? 'shut' : 'half' }), bg: (d, f) => tones(d, f, [[0, 23, 31, -1, 0, 0], [32, 27, 32, 1, 1, 1]]) });
+
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;

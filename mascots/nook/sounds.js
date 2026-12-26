@@ -62,6 +62,7 @@
       blast: k => k.mix([k.chip(0, 0.05, 6000, { w: 'noise', g: 1.2 }), k.chip(0.01, 0.4, [[0, 3000], [1, 300]], { w: 'noise', env: k.FADE }), k.chip(0.01, 0.2, [[0, 160], [1, 50]], { w: k.TRI, env: k.DOWN, g: 1.5 })], { loud: 0.8 }), // prettier-ignore
     },
     ends: {
+      tunes: { first: { 2: 'creak', 14: 'click', 19: 'click' }, last: { 14: 'click', 20: 'creak' } },
       bell: { first: got, last: thrown },
       sign: { first: { ...got, 30: 'slide' }, last: thrown },
       beg: { first: got, last: thrown },
@@ -81,6 +82,8 @@
       nightcap: { first: { 6: 'yawn', 34: 'click' } },
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       run: { 10: 'rummage' },
       shovel: { 8: 'rustle', 18: 'whoosh', 35: 'rustle', 45: 'whoosh', 62: 'rustle', 72: 'happy', 86: 'whoosh', 92: 'floor', 99: 'grumble' },
       roll: { 0: 'floor', 12: 'thump', 24: 'crash', 30: 'yelp', 36: 'thump' },

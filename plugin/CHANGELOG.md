@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New: they listen to music. Nimbo turns into an equalizer, Brick has loudspeakers built in, Rollo and Bruno wear headphones, Gus drags a boombox along, Moby has a radio and a fountain that goes with the tune, Salty conducts his gramophone, and Nook has a party in the house. Or they only nod along. “Listen to music” in the panel brings them together: they find a place with room for their things, take them out one after another, and all move to the same beat.
+- Fixed: small mascots rested too close to wide ones, so Gus could stand in front of Bruno.
 - Fixed: snacks and other things on the ground vanished when somebody got to them, and were taken out of a pocket the next moment. Now they are picked up from exactly where they lie.
 - Give somebody three snacks quickly and all three stay on the ground. They walk over, eat one after the other, and get the experience for each. Before, they ate only the last one, and the others were gone. A snack nobody gets to goes back to your snacks.
 - Nook, Nimbo and Brick take their own things straight into the hand and put them away from there. Nook used to put his cup on the ground, pick it up, drink, put it down again and take it from there back into the house.

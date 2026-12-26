@@ -921,6 +921,25 @@ const seal = d => {
 };
 
 /* ---- one frame ---- */
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
+/* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 31) art(d, Math.round(x + dir * k * .32 + 1.8 * Math.sin(k / 4.5)), Math.round(y - k * .7), two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.'], { '#': TONES[c] + (k > 28 ? '55' : k > 25 ? 'aa' : '') }); } };
+/* a small wireless that doesn't mind getting wet. up: how far its aerial is out */
+const wireless = (d, x, y, f, up = 1) => { const z = f >= 0 && kick(f) > .4 ? 1 : 0, X = x - 7, Y = y - 9; if (up > 0) { line(d, X + 11, Y, X + 11 + 2 * up, Y - 7 * up, '#8a8c9c', 1); rect(d, X + 11 + 2 * up, Y - 7 * up - 1, 1, 1, '#ff5d73'); }
+  part(d, l => rect(l, X, Y, 15, 10), ['#c98a1b', '#ffc94d', '#ffe9a0'], { tidy: false }); ell(d, X + 4.5, Y + 5, 3.4, 3.4, '#8a5a1b'); ell(d, X + 4.5, Y + 5, 2.7, 2.7, INK); ell(d, X + 4.5, Y + 5, 1.4 + z * .8, 1.4 + z * .8, '#8a8c9c'); rect(d, X + 9, Y + 2, 5, 3, '#8a5a1b'); rect(d, X + 9, Y + 2, 5, 2, '#fbf5ea'); rect(d, X + 10 + (f >= 0 ? Math.floor(f / 16) % 3 : 0), Y + 2, 1, 2, '#ff5d73'); for (const i of [0, 2, 4]) rect(d, X + 9 + i, Y + 7, 1, 1, '#8a5a1b'); };
+ITEMS.wireless = (d, x, y) => wireless(d, x, y, -1, 0);
+/* a fountain like the ones in a park: three jets that go up and down with the tune, in colours. It is behind him, so whatever he has on his head stays dry */
+const JETS = [['#ff9db0', '#ffd6df'], ['#8fd6ff', '#ffffff'], ['#b8f0a0', '#efffe6']];
+const jet = (d, f, x, y, h, dir, [c, w]) => { if (h < 2) return; const wide = 5 + h * .22, at = t => [x + dir * wide * t, y - h * (1 - (1 - t) ** 2)]; for (let i = 0; i <= h * 1.3; i++) { const [u, v] = dir ? at(i / (h * 1.3)) : [x, y - i / 1.3]; rect(d, Math.round(u - .5), Math.round(v), 2, 1, (Math.floor(i / 1.3) + 64 - f) % 5 < 2 ? w : c); } const [tx, ty] = dir ? at(1) : [x, y - h]; ell(d, tx, ty, 1.8, 1.2, w);
+  for (let i = 0; i < 6; i++) { const k = ((f + i * 8 / 3) % 16) / 16, s = dir || (i % 2 ? 1 : -1); raw(d, tx + s * (1 + 6 * k), ty - 3 * arc(k) + 13 * k * k, i % 3 ? c : w); } };
+const heights = f => [6 + 13 * kick(f + 8, 16), 9 + 16 * kick(f, 16) + 3 * kick(f + 4), 6 + 13 * kick(f + 8, 16)];
+const fountains = (d, f, P, k) => { const [x, y] = hole(P), h = heights(f); [-1, 1, 0].forEach(s => jet(d, f, x + s * 1.4, y, h[s + 1] * k, s, JETS[s + 1])); };
+add('tunes', 'Listening to music', 'His fountain goes with the tune', { len: 64, keep: 1, item: 'wireless', at: [2, 55], high: 11, pose: f => { const k = kick(f, 16); return { lean: 3, sq: .04 * k, tail: 10 * sway(f), n1y: -3 * tapping(f), eye: 'shut', smile: 1 }; }, bg: (d, f, P) => { tones(d, f, [[0, -4, 44, -1, 0, 1], [16, 3, 44, 1, 1, 0], [32, -2, 44, -1, 1, 2]]); pool(d, 40, 26, 1); wireless(d, 2, 55, f); fountains(d, f, P, 1); },
+  intro: { len: 16, pose: f => ({ lean: 3 * go(f, 0, 10), fat: .05 * bump(f, 0, 7, 9, 13), smile: 1, eye: f > 4 ? 'shut' : 'open', tail: 0 }), bg: (d, f, P) => { pool(d, 40, 26, go(f, 8, 15)); wireless(d, 2, 55, -1, go(f, 0, 6)); if (f > 7) fountains(d, 12, P, go(f, 7, 15)); } } });
+add('nod', 'Listening to music', 'His tail keeps time', { len: 64, pose: f => ({ tail: 11 * sway(f), lean: 1.4 * kick(f, 16), sq: .035 * kick(f), n1y: -2.5 * tapping(f), eye: f > 40 ? 'happy' : 'shut', smile: 1 }), bg: (d, f) => tones(d, f, [[0, 26, 33, -1, 0, 0], [32, 40, 33, 1, 1, 1]]) });
+
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;

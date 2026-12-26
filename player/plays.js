@@ -11,6 +11,7 @@ import { BALL, BALL_SIZE } from './things.js';
 import { ROUND } from './band.js';
 import { cheater, referee, sulks } from './referee.js';
 import { sings } from './band.js';
+import { BAR, listen, nod, places, others } from './beat.js';
 import { carolFor } from './carol.js';
 import { holds, bottomOf, lend, mouth } from './hands.js';
 import { PAIL, pail } from './pail.js';
@@ -1428,6 +1429,57 @@ export const PLAYS = {
       s.shade(0);
       for (const q of all) s.world.count(q, 'band');
       await s.all(all.map(q => (q === singer ? drop : tell(q, x => x.act('done'), 7000))));
+    },
+  },
+  /* Music is on and they listen to it, all to the same beat (beat.js). First they only nod along; then one after another
+     takes out what it hears its music with, and at the end everything goes back to where it came from. Is there real music on
+     this computer (`hears` of the world), they listen to that, for as long as it lasts */
+  listen: {
+    lead: p => has(p, 'nod'),
+    with: q => has(q, 'nod'),
+    several: true,
+    mood: 1,
+    play: async (s, l) => {
+      const w = s.world,
+        all = everyone(s, l),
+        tell = teller(s, l),
+        real = !!w.hears,
+        width = all.reduce((n, q) => n + q.half * 3, 0),
+        floor = w.together.stage(s.pet, width),
+        { spots, dirs, gear } = places(all, floor, s.u, others(w, all, floor.key));
+      await s.all(
+        all.map(q =>
+          tell(q, async x => {
+            const to = clamp(spots.get(x), ...x.range(floor));
+            if (x.key !== floor.key) await x.jump(floor, to);
+            else if (Math.abs(to - x.x) > 3) await x.walk(to);
+            x.dir = dirs.get(x);
+            nod(x);
+          }),
+        ),
+      );
+      let quiet = 0; // since when nothing is heard any more; the moment between two songs doesn't count
+      const on = () => {
+        if (!real || w.hears) quiet = 0;
+        else quiet ||= now();
+        return !quiet || now() - quiet < 800;
+      };
+      const start = Math.ceil((now() + 300) / BAR) * BAR,
+        step = gear.size > 5 ? BAR / 2 : BAR,
+        end = start + (gear.size + 1) * step + (real ? rnd(16, 30) * 1000 : 5 * BAR);
+      await s.wait(start - now());
+      const music = !real && s.asked && s.music('groove', { loop: true });
+      s.every(BAR / 2, () => {
+        for (const q of all) if (!has(q, 'listen') && !q.gone && q.player.id === q.pick('nod')) note(s, q);
+      });
+      await s.all(
+        mix([...gear]).map((q, i) =>
+          tell(q, async x => (await listen(x, start + (i + 1) * step, end, on), nod(x)), end - start + 9000),
+        ),
+      );
+      while (on() && now() < end) await s.wait(200);
+      music?.stop?.();
+      await s.wait(BAR / 4);
     },
   },
   /* A carol, each with a voice of its own (carol.js has the words and who sings when). It snows for

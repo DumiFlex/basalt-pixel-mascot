@@ -1,8 +1,9 @@
 /* What they do because they live on a desktop: they ride on windows, fall off when you pull hard, throw a ball from one
-   window to another, hide behind one, have a look at a new one, dance to music, and mind the battery and the time. All of
+   window to another, hide behind one, have a look at a new one, listen to music, and mind the battery and the time. All of
    it from the outside: where windows are, never what is in them. */
 import { BALL, BALL_SIZE } from '../../player/things.js';
 import { clamp, one } from '../../player/rules.js';
+import { hears } from '../../player/beat.js';
 import { hill, lerp, now } from '../../player/util.js';
 
 const MINUTE = 60000,
@@ -30,7 +31,10 @@ export function createLife({ store, desk, own, say, desktop }) {
     idle = 0,
     company = 0,
     music = false,
-    danced = 0,
+    silent = -Infinity, // when the music stopped
+    heard = 0, // when they listen to it next
+    geared = 0, // and when with their things
+    session = null, // the last time they did: until when, and who was there
     late = '',
     battery = null,
     low = false;
@@ -321,7 +325,7 @@ export function createLife({ store, desk, own, say, desktop }) {
       return world()
         .pets.filter(free)
         .some(p => hide(p));
-    if (what === 'dance') return dance(true);
+    if (what === 'listen') return listen(true);
     if (what === 'pointer') return !!goose() && !!world().pointer && steal(goose());
     return false;
   };
@@ -394,19 +398,46 @@ export function createLife({ store, desk, own, say, desktop }) {
   }, 200);
 
   /* ---- music ---- */
-  function dance(asked) {
-    const l = world().pets.filter(p => free(p) && p.has('party'));
+  /* For a while they nod along where they stand, all to the same beat. Now and then they come together and take out what
+     they hear their music with: a scene of the player when there are several, and whoever is alone does it by itself.
+     asked: you pressed the button, with or without music */
+  function listen(asked, gear = asked) {
+    const w = world(),
+      l = w.pets.filter(p => free(p) && p.has('nod')),
+      ms = asked ? 14000 : gear ? between(20000, 34000) : between(20000, 40000),
+      on = () => asked || music || now() - silent < 800, // the moment between two songs doesn't count
+      left = new Set(l);
     if (!l.length) return false;
-    danced = now();
-    l.forEach((p, i) =>
-      p.go(async () => {
-        await p.wait(i * 180);
-        p.loop(p.pick('party'));
-        await p.wait(asked ? 6000 : between(9000, 15000));
-        await p.back();
-      }),
-    );
+    w.hears = music;
+    session = { on, until: now() + ms, had: new Set(l) };
+    if (gear)
+      for (const lead of l) {
+        const near = l.filter(p => left.has(p) && (asked || p.key === lead.key));
+        if (!left.has(lead) || near.length < 2) continue;
+        w.together.play('listen', lead, asked);
+        if (lead.busy === 'group') for (const p of near) left.delete(p);
+      }
+    for (const p of left) p.go(() => hears(p, ms, { gear, on }).then(() => p.back()));
     return true;
+  }
+  /* whoever was busy when they began nods along as soon as it can */
+  function join(t) {
+    if (!session || !session.on() || session.until - t < 6000) return;
+    for (const p of world().pets) {
+      if (!free(p) || !p.has('nod') || session.had.has(p)) continue;
+      session.had.add(p);
+      p.go(() => hears(p, session.until - t, { on: session.on }).then(() => p.back()));
+    }
+  }
+  /* with their things every few minutes, just nodding in between, and nothing at all for a moment after each */
+  function enjoy(t) {
+    /* somebody is in the middle of something: the others wait a little, so that all of them begin together */
+    const soon = world().pets.some(p => p.has('nod') && !free(p) && !p.asleep && !p.held && !p.silent);
+    if (soon && t < heard + 12000) return;
+    const gear = t > geared;
+    if (!listen(false, gear)) return;
+    if (gear) geared = t + between(3, 6) * MINUTE;
+    heard = t + between(45000, 90000) + (gear ? 20000 : 0);
   }
 
   /* ---- the battery ---- */
@@ -435,7 +466,8 @@ export function createLife({ store, desk, own, say, desktop }) {
     const t = now(),
       w = world(),
       { wander } = store.settings;
-    if (music && may('music') && idle < 600 && t - danced > (danced ? between(1.5, 3.5) * MINUTE : 0)) dance();
+    if (music && may('music') && idle < 600 && t > heard) enjoy(t);
+    join(t);
     const g = own().pointer && wander !== 'none' && t > stole && goose();
     /* you are there, but the pointer rests */
     if (g && free(g) && idle < 60 && w.pointer && !w.pointer.down && t - (w.moved || 0) > 4000 && t - (w.moved || 0) < 60000) {
@@ -461,8 +493,10 @@ export function createLife({ store, desk, own, say, desktop }) {
       if (Math.random() < 0.6) setTimeout(() => ready() && visit(edges[0].win), 1200);
     },
     music(on) {
-      if (on && !music) danced = Math.max(danced, now() - 3 * MINUTE); // a few seconds in, not right away
+      if (on && !music) heard = Math.max(now() + 2500, Math.min(heard, now() + 15000)); // a few seconds in, not right away
+      if (!on && music) silent = now();
       music = on;
+      if (world()) world().hears = on;
     },
     /* seconds since you last did anything, once a second */
     idle(s) {

@@ -729,6 +729,16 @@ function blend(q, p, k, up) {
   if (k < .5) { out.mouth = q.mouth; out.tail = q.tail; if (p.walk === undefined) out.walk = q.walk; }
   return { ...out, fill };
 }
+/* ---- music: a beat is 6 frames here, 120 a minute, like everybody's. swing goes left and right once in four beats ---- */
+const swing = f => Math.sin(TAU * f / 24), tapped = f => (f % 12 > 5 && f % 12 < 9 ? 2 : 0);
+/* every beat sends a ring of colour from his headphones down to the tip of his tail */
+const LOUD = [null, '#22d3ee', '#a78bfa', '#f472b6'], rings = f => (x, y) => LOUD[((Math.floor((f * 3 - Math.hypot(x - 30, y - 30)) / 18) % 4) + 4) % 4] || GREEN;
+/* Notes float up from behind him, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 23) art(d, Math.round(x + dir * k * .4 + 1.6 * Math.sin(k / 3.4)), Math.round(y - k * .85), upright(two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.']), { '#': TONES[c] + (k > 20 ? '55' : k > 18 ? 'aa' : '') }); } };
+A.tunes = { group: 'Listening to music', name: 'Wears the music', len: 48, stash: 1, pose: f => ({ phones: true, eye: 'shut', mouth: f > 35 ? 'grin' : 'smile', hy: f % 6 < 3 ? 1 : 0, hx: Math.round(swing(f)), tap: tapped(f), curl: .5 * swing(f), fill: rings(f) }), under: (d, f, P, o) => { if ((o.t ?? 1) >= 1) tones(d, f, [[0, 25, 27, -1.2, 0, 0], [12, 38, 30, .5, 1, 1], [24, 25, 27, -1.2, 1, 2]]); } };
+A.nod = { group: 'Listening to music', name: 'Bobs along', len: 48, pose: f => ({ eye: f > 30 ? 'happy' : 'shut', hy: f % 6 < 3 ? 1 : 0, hx: Math.round(swing(f)), tap: tapped(f), curl: .35 * swing(f) }), under: (d, f) => tones(d, f, [[0, 25, 27, -1.2, 0, 0], [24, 38, 30, .5, 1, 1]]) };
+
 /* o.from: the pose to come from, o.src: what he was doing, o.mix: how far along he is, o.turn: 1 while he turns round */
 function draw(id, frame, o = {}) { const own = GREEN, was = UP, back = BACK, room = ROOM, suit = SUIT; if (o.suit === 'postie') o = { ...o, suit: '', hat: 'postcap', neck: 'satchel' }; SUIT = o.suit && !o.tint && !SPIDER.has(id) && SUITS[o.suit] || null; if (SUIT?.hat && !o.hat) o = { ...o, hat: SUIT.hat }; UP = !!o.up; BACK = !!o.flip; ROOM = o.up ? null : o.room; if (o.tint) GREEN = o.tint; try { return paintRollo(id, frame, o); } finally { SUIT = suit; GREEN = own; UP = was; BACK = back; ROOM = room; } }
 const poseOf = (a, f) => { const p = a.pose(f); if (p.arm !== undefined && !p.front) p.paw = [22 - 3 * p.arm, Math.min(43, 42 - 5 * p.arm)]; return p; };

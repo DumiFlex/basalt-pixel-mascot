@@ -348,6 +348,8 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       tuba: { 0: 'part' },
       run: { 2: 'waves', 14: 'splash', 26: 'call', 31: 'waves' },
       roll: { 2: 'thump', 25: 'thump' },
@@ -490,6 +492,7 @@
     /* what he does all day: softer, unless you asked to see it */
     /* while a thing is taken out, and put away again */
     ends: {
+      tunes: { first: { 12: 'gulp', 24: 'thump', 25: 'slide', 34: 'bubbles' }, last: { 4: 'bubbles', 10: 'slide', 20: 'gulp' } },
       work: { first: { 47: 'tick' }, last: { 13: 'thump' } },
       rush: { first: { 47: 'tick' }, last: { 13: 'thump' } },
       scribe: { first: { 32: 'puff', 46: 'pop' }, last: { 22: 'gulp', 33: 'puff' } },

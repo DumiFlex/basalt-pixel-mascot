@@ -57,6 +57,8 @@ export const STATES = {
   scared: 'Gets a fright',
   sing: 'Sings along with the others',
   music: 'Plays its instrument. Without it: stands there with the one it `plays`',
+  nod: 'Listens to music and nods along, eight beats in four seconds',
+  listen: 'Takes out what it hears its music with. Without it: only nods along',
   ready: 'Waits with its instrument until it is its turn',
   faint: 'Falls over and stays there',
   revive: 'Gets up again',
