@@ -802,6 +802,45 @@ test('in a small window the sidebar is known from the first look', () => {
     }
 });
 
+test('a side panel that gave way to the chat still tells whether there is a sidebar', () => {
+  const at = (look, window, side, more) => look({ window, side, drawn: true, like: 'a', ...more });
+  let look = createSidebar();
+  assert.equal(at(look, 1280, 656), 0, 'shut');
+  assert.equal(at(look, 1280, 480), 240, 'it opens, and the panel gives way by less than that');
+  assert.equal(at(look, 1280, 656), 0, 'and shuts');
+  assert.equal(at(createSidebar(), 1100, 480), 0, 'shut from the start');
+  look = createSidebar();
+  assert.equal(at(look, 1500, 576), 300, 'a wider one');
+  assert.equal(at(look, 1280, 480), 300, 'in a smaller window');
+});
+
+test('beside a chat dragged as wide as it goes the sidebar is a guess, until the pointer tells', () => {
+  /* as measured in the app: the side panel stays at 320, whether the sidebar is open or shut */
+  const look = createSidebar(),
+    at = (window, side, bar) => look({ window, side, drawn: true, like: 'a', bar });
+  assert.equal(at(1280, 320), 240, 'not 486');
+  assert.equal(look.sure(), false);
+  assert.equal(at(1280, 320, 0), 0, 'the message box is too wide for one');
+  assert.equal(at(1280, 320), 0);
+  assert.equal(look.sure(), false, 'it can open and nobody hears of it');
+  assert.equal(at(1280, 320, 240), 240);
+  assert.equal(at(1280, 320), 240);
+  assert.equal(at(1500, 636), 240);
+  assert.equal(look.sure(), true);
+});
+
+test('the pointer tells how wide the sidebar is, whatever was guessed', () => {
+  /* somebody dragged the chat to 536 */
+  const look = createSidebar(),
+    at = (side, bar) => look({ window: 1280, side, drawn: true, like: 'a', bar });
+  at(720);
+  assert.equal(at(720, 0), 0, 'there is none');
+  assert.equal(at(720), 0, 'and it stays that way');
+  assert.equal(at(480), 240, 'it opens');
+  assert.equal(at(420, 300), 300, 'one that is wider');
+  assert.equal(at(420), 300);
+});
+
 test('a drawing is used again wherever they stand, unless it asks how much room there is', () => {
   let drawn = 0;
   const pack = reuse({
