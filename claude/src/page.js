@@ -25,6 +25,8 @@ export const requestAnimationFrame = fn => {
 export const cancelAnimationFrame = id => {
   frames.delete(id);
 };
+/* when the next timer is due */
+export const due = () => Math.min(...[...timers.values()].map(q => q.at));
 export function run(t = performance.now()) {
   for (const [id, q] of [...timers].filter(([, q]) => q.at <= t).sort((a, b) => a[1].at - b[1].at)) {
     if (!timers.has(id)) continue;

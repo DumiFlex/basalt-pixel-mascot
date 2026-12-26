@@ -1,5 +1,10 @@
 /* Drawing a frame costs far more here than in a browser, and most animations go round and round. So a frame that was drawn
    before is taken out of a drawer again. */
+/* what draws something by itself has no name, so such a picture is never taken for another one */
+const plain = (_, v) => {
+  if (typeof v === 'function') throw new TypeError('no name');
+  return v;
+};
 const MOST = 700,
   drawer = new Map();
 /* these few don't come back to the same picture after a round */
@@ -8,7 +13,7 @@ const WANDERS = { cobble: ['marshmallow'], moby: ['shower', 'ponder', 'rush', 'p
 /* Everybody draws, and then waits for as long as that took, times two, times how many they are: so the drawing takes half of
    the time at most, and nobody is left out. Meanwhile they keep the picture they had, and still walk on. With `every` 2 only
    every second frame is drawn, which also finds more of them in the drawer. */
-export const thrift = { every: 1, together: 1 };
+export const thrift = { every: 1, together: 1, owed: false }; // owed: somebody still shows the picture before
 export function reuse(pack) {
   let had = null, // the newest picture, and of which animation
     next = 0;
@@ -21,7 +26,7 @@ export function reuse(pack) {
     [pack.states?.idle?.[0], 24],
     [pack.hang?.states?.idle?.[0], 24],
   ]);
-  const waits = (id, o) => runs(o) && had?.id === id && performance.now() < next;
+  const waits = (id, o) => runs(o) && had?.id === id && performance.now() < next && (thrift.owed = true);
   const make = (id, f, o) => {
     const t0 = performance.now(),
       px = draw(id, f, o),
@@ -63,7 +68,7 @@ export function reuse(pack) {
         at = now - (now % few);
       let key;
       try {
-        key = `${pack.id} ${id} ${at} ${middle ? '' : cycles} ${JSON.stringify(look)}`;
+        key = `${pack.id} ${id} ${at} ${middle ? '' : cycles} ${JSON.stringify(look, plain)}`;
       } catch {
         return keep(id, o, make(id, f, o));
       }
