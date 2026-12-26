@@ -35,7 +35,7 @@ export const DEFAULTS = {
   season: true,
   sound: false,
   volume: 5,
-  ears: 'stereo', // from the side they are on, or 'single': the same in both ears
+  ears: 'single', // the same in both ears, or 'stereo': from the side they are on. With `ownEars` when you chose that yourself
   updates: true, // whether you hear of new versions, see post.js
   post: null, // which version that was about: { v, at when the parcel first came, done it was unpacked, hid the line in the panel }
   without: [], // the plugins whose things are left out, see addons.js
@@ -92,6 +92,9 @@ export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
   const s = raw && typeof raw === 'object' ? raw : {},
     out = { ...DEFAULTS, pets: ids.slice(0, 1), places: places.slice(0, 1), ...defaults };
   for (const k in CHOICES) if (CHOICES[k].includes(s[k])) out[k] = s[k];
+  /* Stereo was what everybody had at first, and it is saved with the rest. So it only counts when somebody chose it */
+  if (s.ears === 'stereo' && s.ownEars !== true) out.ears = defaults.ears || DEFAULTS.ears;
+  else if (s.ears === 'stereo') out.ownEars = true;
   for (const k of SWITCHES) if (typeof s[k] === 'boolean') out[k] = s[k];
   if (Number.isFinite(s.things)) out.things = clamp(Math.round(s.things), 0, MAX_THINGS);
   if (Number.isFinite(s.helpers)) out.helpers = clamp(Math.round(s.helpers), 0, MAX_HELPERS);

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The app tells you about new versions: a mascot brings a parcel, and the panel has a line with **Download** and **What is new**. For that it asks GitHub once a day and sends nothing about you. **Settings › App › Tell me about new versions** turns it off, and says which version is running.
+- They sound the same in both ears from now on. If you want to hear them from the side they are on, choose **Stereo** under Settings, Sound. Stereo was how it started before, so if you want to keep it, choose it once more.
 
 ## 0.1.0
 
