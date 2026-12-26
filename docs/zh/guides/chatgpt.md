@@ -12,7 +12,7 @@
 
 ## 领一只
 
-1. 在电脑上打开你想要的吉祥物的页面：[Salty](https://dumiflex.github.io/pixel-mascots/)、[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)、[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)、[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)、[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)、[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)、[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html) 或 [Nook](https://dumiflex.github.io/pixel-mascots/nook.html)。
+1. 在电脑上打开你想要的吉祥物的页面：[Salty](https://dumiflex.github.io/pixel-mascots/salty.html)、[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)、[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)、[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)、[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)、[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)、[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html) 或 [Nook](https://dumiflex.github.io/pixel-mascots/nook.html)。
 2. 喜欢的话在 **Outfits** 里选衣服，然后打开 **For ChatGPT**。在那里还能选择对话工作中、需要你、完成或失败时它做什么。
 3. 点击 **Download for ChatGPT**。
 4. 点击 **Copy the command**，把命令粘贴到 PowerShell（Windows）或终端（Mac、Linux），按回车。它会把下载的内容解压到 ChatGPT 的宠物文件夹，不改动其他任何东西。

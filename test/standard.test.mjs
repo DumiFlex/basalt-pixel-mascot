@@ -10,7 +10,7 @@ import { petOf } from '../site/pet.mjs';
 
 const at = f => new URL(`../${f}`, import.meta.url),
   read = f => readFileSync(at(f), 'utf8'),
-  page = id => (id === 'cobble' ? 'index' : id);
+  page = id => (id === 'cobble' ? 'salty' : id);
 
 /* what the first ones do without, and why. Don't add to it: a new mascot has everything */
 const WITHOUT = {
@@ -62,7 +62,8 @@ test('every mascot is in every place', () => {
     there = (f, id) => {
       if (!existsSync(at(f))) missing.push(`${id}: ${f}`);
     };
-  const pages = readdirSync(at('site/pages/')).filter(f => f.endsWith('.html'));
+  /* those with the row of faces */
+  const pages = readdirSync(at('site/pages/')).filter(f => read(`site/pages/${f}`).includes('class="who"'));
   for (const p of packs) {
     const { id, name } = p;
     for (const f of [`site/${id}.svg`, `site/card-${id === 'cobble' ? 'all' : id}.png`, `site/pages/${page(id)}.html`])
@@ -71,6 +72,8 @@ test('every mascot is in every place', () => {
     for (const f of ['README.md', 'plugin/README.md', 'plugin/docs/DETAIL.md', 'CREDITS.md', 'docs/guides/chatgpt.md'])
       inside(f, name, id);
     inside('site/together.js', `    ${id}: ['`, id);
+    inside('site/rooms.js', `function ${id}(p)`, id);
+    inside('site/pages/index.html', `data-id="${id}"`, id);
     inside('site/friends.js', `  ${id}: {`, id);
     inside('site/surprise.js', `const ${id} = p =>`, id);
     inside('opencode/src/desktop.js', ` ${id}`, id);

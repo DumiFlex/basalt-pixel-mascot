@@ -14,7 +14,7 @@ Pequenos mascotes vivos, desenhados em código. Sem imagens, sem bibliotecas. El
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
 </p>
 
-Veja **[Salty](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** e **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** ao vivo, ou **[todos de uma vez](https://dumiflex.github.io/pixel-mascots/together.html)**: clique, arremesse, envie uma mensagem, clique no que trazem para você, ou deixe-os em paz e observe.
+Veja **[Salty](https://dumiflex.github.io/pixel-mascots/salty.html)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** e **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** ao vivo, ou **[todos de uma vez](https://dumiflex.github.io/pixel-mascots/together.html)**: clique, arremesse, envie uma mensagem, clique no que trazem para você, ou deixe-os em paz e observe.
 
 ## Onde eles vivem
 

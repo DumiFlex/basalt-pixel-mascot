@@ -247,7 +247,7 @@ test('who is based on somebody else says so everywhere', () => {
       'plugin/README.md',
       'plugin/NOTICE.md',
       'site/pages/together.html',
-      `site/pages/${p.id === 'cobble' ? 'index' : p.id}.html`,
+      `site/pages/${p.id === 'cobble' ? 'salty' : p.id}.html`,
     ]) {
       const text = read(f);
       assert.ok(text.includes(`${p.name} is a fan-made mascot based on ${p.basedOn.what}`), `${p.id} in ${f}`);

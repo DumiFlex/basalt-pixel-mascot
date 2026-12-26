@@ -1,45 +1,44 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Salty and the other pixel mascots</title>
+<html lang="en"><head><meta charset="utf-8"><title>Pixel mascots: somebody lives here</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Salty, Rollo, Bruno, Gus, Moby, Brick, Nimbo and Nook keep you company in DeepSeek Harness, Claude, OpenCode, ChatGPT and on your Windows desktop. Meet them here: feed them, throw them, dress them up and find their secrets.">
-<link rel="icon" href="site/cobble.svg?v=131"><meta property="og:title" content="Pixel mascots for your chats and your desktop"><meta property="og:description" content="Salty, Rollo, Bruno, Gus, Moby, Brick, Nimbo and Nook keep you company in DeepSeek Harness, Claude, OpenCode, ChatGPT and on your Windows desktop. Meet them here: feed them, throw them, dress them up and find their secrets."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-all.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="All eight pixel mascots in a row under a string of flags at night">
+<meta name="description" content="Salty, Rollo, Bruno, Gus, Moby, Brick, Nimbo and Nook keep you company in DeepSeek Harness, Claude, OpenCode, ChatGPT and on your Windows desktop. Free.">
+<link rel="icon" href="site/logo.png?v=131"><meta property="og:title" content="Pixel mascots: somebody lives here"><meta property="og:description" content="Salty, Rollo, Bruno, Gus, Moby, Brick, Nimbo and Nook keep you company in DeepSeek Harness, Claude, OpenCode, ChatGPT and on your Windows desktop. Free."><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-house.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A house cut open, with one of the eight pixel mascots at home in every room">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site/style.css?v=131"><link rel="stylesheet" href="site/friend.css?v=131"></head>
-<body class="friend" data-mascot="cobble">
-<nav class="who" aria-label="Mascots"><div class="in"><a href="./" aria-current="page"><img src="site/cobble.svg?v=131" alt="" width="32" height="32">Salty</a><a href="rollo.html"><img src="site/rollo.svg?v=131" alt="" width="32" height="32">Rollo</a><a href="bruno.html"><img src="site/bruno.svg?v=131" alt="" width="32" height="32">Bruno</a><a href="gus.html"><img src="site/gus.svg?v=131" alt="" width="32" height="32">Gus</a><a href="moby.html"><img src="site/moby.svg?v=131" alt="" width="32" height="32">Moby</a><a href="brick.html"><img src="site/brick.svg?v=131" alt="" width="32" height="32">Brick</a><a href="nimbo.html"><img src="site/nimbo.svg?v=131" alt="" width="32" height="32">Nimbo</a><a href="nook.html"><img src="site/nook.svg?v=131" alt="" width="32" height="32">Nook</a><a class="more" href="together.html"><img src="site/logo.png?v=131" alt="" width="32" height="32">Everybody</a><a href="make.html"><img src="site/morel.svg?v=131" alt="" width="32" height="32">Your own</a></div></nav>
-<header><div class="in"><div><h1>Salty</h1><p>Basalt's mascot in pixels. Click him for hearts, keep clicking for trouble, or pick the little wizard up and throw him. What he brings you can be clicked, he knows a few secret words, and somebody lives in the columns.</p></div><nav class="jump" aria-label="On this page"><a href="#all">Animations</a><a href="#emojis">Emojis</a><a href="#use">Use it</a></nav></div></header>
+<link rel="stylesheet" href="site/top.css?v=131"><link rel="stylesheet" href="site/home.css?v=131">
+<script>/* this was Salty's page once, and links to parts of it are still about */if (/^#(all|emojis|use)$/.test(location.hash)) location.replace('salty.html' + location.hash);</script></head>
+<body>
 <main>
-<div class="stage" id="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="msgs" aria-live="polite"></div>
-<form class="box" id="box"><input id="txt" aria-label="Message" placeholder="Send a message and watch" autocomplete="off" maxlength="200"><button>Send</button></form><div id="layer"></div></div>
-<div class="in deck" id="deck">
-<div id="play"><div id="do"></div><fieldset id="food"><legend>Feed him</legend></fieldset><p class="note">The replies are pretend: no model is running here. Leave him alone and he finds something to do.</p></div>
-<div id="wear"></div>
-<ul class="finds" id="hints"></ul>
-<ul class="finds" id="badges"></ul></div>
-<section class="band alt" id="all"><div class="in"><h2>Every animation</h2><p>All <span id="count"></span> of them. Click one to play it on the stage, or take it as a GIF. For Discord take the one called Emoji: it stays close on the mascot, so it looks big in a chat.</p><div id="rows"></div></div></section>
-<section class="band" id="emojis"><div class="in"><h2>Emojis</h2><p>Salty pulling the faces everybody knows. Click one to download it. On Discord they go in Server Settings &gt; Emoji.</p><div id="faces"></div></div></section>
-<section class="band alt" id="use"><div class="in two"><div><h2>Use it</h2><p>One file with the player and every mascot, <a href="dist/pixel-mascots.mjs" download>pixel-mascots.mjs</a>, no images and no libraries. They stand on whatever you give them, react to what your page is doing, and hold still for people who turn animations off. There is <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/player/README.md">a guide</a>.</p><p class="get">In DeepSeek Harness they live in your window and follow your chats. Open <b>Plugins &gt; Add plugin</b>, enter <code>dsh-pixel-mascots</code> and reload, or run:</p><pre class="cmd">dsh plugin --profile web add dsh-pixel-mascots</pre><p class="get">New versions show up on the same page. <a href="https://www.npmjs.com/package/dsh-pixel-mascots">See it on npm</a>.</p><p class="get">They also live in Claude, OpenCode, ChatGPT and on the Windows desktop. <a href="https://github.com/DumiFlex/pixel-mascots/tree/main/docs/guides">Here is how to get them there</a>.</p></div>
-<div><pre id="code">import { createMascots, packs, css } from './pixel-mascots.mjs';
-
-document.head.append(Object.assign(
-  document.createElement('style'), { textContent: css }));
-
-const mascots = createMascots({
-  packs,
-  defaults: { pets: ['cobble'] },
-  places: [
-    {
-      id: 'bar',
-      elements: () => document.querySelectorAll('.bar'),
-    },
-  ],
-});
-mascots.mount(document.getElementById('layer'));
-mascots.world.onState({
-  state: 'thinking',
-  helpers: [],
-  waiting: null,
-});</pre><button class="main" id="copy">Copy</button></div></div></section>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas class="cloud" style="left:4%;top:330px" aria-hidden="true"></canvas><canvas class="cloud" style="left:36%;top:150px" aria-hidden="true"></canvas><canvas class="cloud" style="left:88%;top:350px" aria-hidden="true"></canvas>
+<div id="pave"><canvas id="kerb" aria-hidden="true"></canvas></div>
+<nav class="top" aria-label="Pages"><div class="in"><b><a href="./" aria-current="page">Pixel mascots</a></b><a href="#house">Meet them</a><a href="get.html">Get them</a><a href="make.html">Make your own</a><a href="support.html">Support</a></div></nav>
+<header class="hero"><h1>Somebody<br>lives here</h1><div><p>Eight pixel mascots who move in on top of the tools you work with and keep you company. Free, and they clean up after themselves. Mostly.</p><div class="do"><a class="main" href="#street">Let them in</a><button class="main quiet" id="bell" type="button">Ring the bell</button></div></div></header>
+<div id="house"><canvas id="roof" aria-hidden="true"></canvas><div id="smoke" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="rooms"><canvas id="walls" aria-hidden="true"></canvas>
+<section class="room" data-id="cobble" aria-label="Salty"><canvas aria-hidden="true"></canvas><div class="floor"></div><div class="layer"></div><a class="plate" href="salty.html"><span>Salty</span></a></section>
+<section class="room" data-id="rollo" aria-label="Rollo"><canvas aria-hidden="true"></canvas><div class="floor"></div><div class="layer"></div><a class="plate" href="rollo.html"><span>Rollo</span></a></section>
+<section class="room" data-id="bruno" aria-label="Bruno"><canvas aria-hidden="true"></canvas><div class="floor"></div><div class="layer"></div><a class="plate" href="bruno.html"><span>Bruno</span></a></section>
+<section class="room" data-id="gus" aria-label="Gus"><canvas aria-hidden="true"></canvas><div class="floor"></div><div class="layer"></div><a class="plate" href="gus.html"><span>Gus</span></a></section>
+<section class="room" data-id="moby" aria-label="Moby"><canvas aria-hidden="true"></canvas><div class="floor"></div><div class="layer"></div><a class="plate" href="moby.html"><span>Moby</span></a></section>
+<section class="room" data-id="brick" aria-label="Brick"><canvas aria-hidden="true"></canvas><div class="floor"></div><div class="layer"></div><a class="plate" href="brick.html"><span>Brick</span></a></section>
+<section class="room" data-id="nimbo" aria-label="Nimbo"><canvas aria-hidden="true"></canvas><div class="floor"></div><div class="layer"></div><a class="plate" href="nimbo.html"><span>Nimbo</span></a></section>
+<section class="room" data-id="nook" aria-label="Nook"><canvas aria-hidden="true"></canvas><div class="floor"></div><div class="layer"></div><a class="plate" href="nook.html"><span>Nook</span></a></section>
+</div>
+<section id="street"><canvas id="front" aria-hidden="true"></canvas><h2>Which door is yours?</h2>
+<ul id="shops">
+<li><a class="shop" data-id="dsh" data-colour="#2f5fb8" href="deepseek-harness.html"><canvas aria-hidden="true"></canvas><span class="sign"><img src="docs/icons/deepseek.svg" alt=""><span class="long">DeepSeek Harness</span></span></a><div><b>DeepSeek Harness</b>On the message box of your chats. This is where they can do the most.<br><a href="deepseek-harness.html" aria-label="How to install: DeepSeek Harness">How to install</a></div></li>
+<li><a class="shop" data-id="claude" data-colour="#c4623f" href="claude.html"><canvas aria-hidden="true"></canvas><span class="sign"><img src="docs/icons/claude.svg" alt=""><span>Claude</span></span></a><div><b>Claude</b>On the message box in the desktop app's Code tab.<br><a href="claude.html" aria-label="How to install: Claude">How to install</a></div></li>
+<li><a class="shop" data-id="opencode" data-colour="#4b4a5c" href="opencode.html"><canvas aria-hidden="true"></canvas><span class="sign"><img src="docs/icons/opencode-dark.svg" alt=""><span>OpenCode</span></span></a><div><b>OpenCode</b>In the desktop app and in the terminal.<br><a href="opencode.html" aria-label="How to install: OpenCode">How to install</a></div></li>
+<li><a class="shop" data-id="chatgpt" data-colour="#2f7a66" href="chatgpt.html"><canvas aria-hidden="true"></canvas><span class="sign"><img src="docs/icons/openai-dark.svg" alt=""><span>ChatGPT</span></span></a><div><b>ChatGPT</b>One of them, dressed by you, floats over your windows.<br><a href="chatgpt.html" aria-label="Make yours: ChatGPT">Make yours</a></div></li>
+<li><a class="shop" data-id="windows" data-colour="#2676b8" href="windows.html"><canvas aria-hidden="true"></canvas><span class="sign"><img src="docs/icons/windows.svg" alt=""><span>Windows</span></span></a><div><b>Windows</b>Along the taskbar and the top edges of your windows.<br><a href="windows.html" aria-label="Download: Windows">Download</a></div></li>
+</ul></section></div>
+<div class="below"><div class="in">
+<section class="part"><div><h2>What they do all day</h2><p>They watch what your chats are doing. When the model thinks, they think along. When it writes, they work. When an answer is there, they dance, and when somebody needs you, they come and say so.</p><p>In between they bring you things, eat, gain levels, find new clothes, play with each other and get into trouble.</p><a class="main" href="together.html">See them together</a></div>
+<figure class="frame"><img src="docs/guides/images/deepseek-harness.gif" width="960" height="620" loading="lazy" alt="Moby on the message box of DeepSeek Harness: he drops onto it when a question is sent, blows a fountain while the answer is written and sings when it is done"><figcaption>Moby at work in DeepSeek Harness</figcaption></figure></section>
+<section class="part shed"><div><h2>The workshop</h2><p>Draw somebody of your own. Two small animations are enough to begin with, and you don't have to program anything. The page checks your file and lets you try it right there.</p><a class="main" href="make.html">Make your own</a></div>
+<div class="cave"><canvas id="workshop" aria-hidden="true"></canvas></div></section>
+<section class="last"><div class="letter" id="letter"></div></section>
+</div></div>
 </main>
-<footer><div class="in"><p>Salty is a fan-made mascot based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>, a local inference engine. Not affiliated with the Basalt project. The character belongs to them, and Salty is what its author calls him. Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md">All credits</a></p></div></footer>
-<script src="site/surprise.js?v=131"></script><script type="module" src="site/friend.js?v=131"></script></body></html>
+<footer class="foot"><div class="in"><nav aria-label="More"><a href="https://github.com/DumiFlex/pixel-mascots">GitHub</a><a href="https://github.com/DumiFlex/pixel-mascots/issues">Report a problem</a><a href="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md">Credits</a><a href="https://wp.dumiflex.dev/impressum">Impressum</a></nav><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. The mascots are fan-made and not affiliated with any of the projects they are based on. Salty is based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>.</p></div></footer>
+<script type="module" src="site/home.js?v=131"></script><script type="module" src="site/letter.js?v=131"></script></body></html>

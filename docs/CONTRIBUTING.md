@@ -21,7 +21,7 @@ A new mascot, or a new animation for an old one, follows [the standard for our m
 
 The panel is the same in every place the mascots live. [panel.md](panel.md) says what is where.
 
-Leave the version in `plugin/package.json` and the `?v=` numbers in the pages alone, they are raised for a release. To see the pages, run `npm start`. They are in `site/pages/`, and their addresses have no folder: `site/pages/rollo.html` is `/rollo.html`. `dev` has no website of its own.
+Leave the version in `plugin/package.json` and the `?v=` numbers in the pages alone, they are raised for a release. To see the pages, run `npm start`. They are in `site/pages/`, and their addresses have no folder: `site/pages/rollo.html` is `/rollo.html`. `dev` has no website of its own. The five setup guides on the website are built from `docs/guides/*.md` by `npm run build`, so change the guide.
 
 ## Languages
 

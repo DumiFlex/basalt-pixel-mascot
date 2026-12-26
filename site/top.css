@@ -1,0 +1,52 @@
+/* What the front page, the setup guides and the support page have in common */
+:root { color-scheme: light; --ink: #2a2030; --mut: #5c4f60; --paper: #fff7e6; --page: #f3e7d0; --red: #c93d36; --deep: #7f2420; --gold: #ffd45e; --night: #241a26; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 18px/1.55 "Atkinson Hyperlegible", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, .main, .top a, .top b { font-family: "Jersey 10", ui-monospace, monospace; font-weight: 400; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1 { font-size: clamp(56px, 8vw, 108px); line-height: 0.86; }
+h2 { font-size: clamp(38px, 4.4vw, 58px); line-height: 0.95; }
+h3 { font-size: 30px; line-height: 1; }
+canvas { image-rendering: pixelated; display: block; max-width: none; }
+img { max-width: 100%; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.in { max-width: 1160px; margin: auto; padding-inline: max(16px, 3vw); }
+.main { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 8px 24px 9px; border: 0; background: var(--red); color: #fff; box-shadow: inset 0 -5px var(--deep); font-size: 29px; line-height: 1; text-decoration: none; cursor: pointer; }
+.main:hover { filter: brightness(1.08); }
+.main:active { translate: 0 2px; }
+.main.quiet { background: var(--paper); color: var(--ink); box-shadow: inset 0 -5px #d3bf9c; }
+
+.top { position: relative; z-index: 5; }
+.top .in { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; min-height: 68px; }
+.top b { margin-right: auto; }
+.top b a { display: flex; align-items: center; gap: 10px; padding-left: 0; font-size: 32px; }
+.top a { padding: 11px 12px; font-size: 27px; line-height: 1; text-decoration: none; }
+.top a:hover, .top [aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.top img { width: 34px; height: 34px; image-rendering: pixelated; }
+
+.foot { background: var(--night); color: #d9cbd0; font-size: 16px; }
+.foot .in { padding-block: 34px 44px; display: grid; gap: 14px; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.foot a { color: #fff; padding-block: 6px; }
+.foot p { max-width: 96ch; }
+
+/* the letter */
+.letter { position: relative; padding: clamp(24px, 4vw, 44px); background: #fff6e0; color: #33202c; box-shadow: inset 0 0 0 4px #ecd9b4, inset 0 -8px #d9c096; }
+.letter h2 { margin-bottom: 10px; }
+.letter p { font-size: 20px; max-width: 58ch; }
+.letter ul { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; margin: 24px 0; padding: 0; list-style: none; }
+.letter li { display: grid; justify-items: center; gap: 3px; font: 24px/1 "Jersey 10", monospace; }
+.stamps { display: flex; flex-wrap: wrap; gap: 14px; }
+.stamps a { flex: 1 1 130px; display: grid; justify-items: center; gap: 8px; padding: 18px 12px 13px; background: #fff; outline: 4px dashed #e0b98c; outline-offset: -4px; font: 26px/1 "Jersey 10", monospace; text-align: center; text-decoration: none; }
+.stamps a:hover { background: #fff0d0; }
+.stamps a:focus-visible { outline: 4px solid var(--red); }
+@media (max-width: 620px) {
+  .top .in { padding-block: 8px; gap: 0 2px; }
+  .top b { flex: 1 0 100%; }
+  .top .in { justify-content: space-between; }
+  .top a { padding: 10px 0; font-size: clamp(16px, 5.3vw, 24px); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
