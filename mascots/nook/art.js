@@ -245,7 +245,13 @@ Object.assign(HATS, {
   washing: f => { const u = f % 24 < 12, q = u ? 1 : 0; return [stack(27, 22, [[0, 0, Array(22).fill('w')], [26, 0, Array(18).fill('w')], [1, 1, ['kk' + '.'.repeat(21) + 'kk', '..' + 'k'.repeat(21) + '..']], [2, 3, ['rrrrrrr', 'rrrrrrr', '.rrrrr.', '.rrrrr.', '.rrrrr.', '.rrrrr.'].map((r, j) => (j > 3 && q ? '.' + r.slice(0, 6) : r))], [11, 3, ['bb', 'bb', 'bb', 'bb', 'bbb', 'bbb'].map((r, j) => (j > 3 && q ? '.' + r : r))], [17, 3, ['ppppppp', 'pwppppp', 'ppppwpp', '.pp.pp.', '.pp.pp.'].map((r, j) => (j > 3 && q ? '.' + r.slice(0, 6) : r))]]), { w: '#9a6e40', k: '#dcd8f0', r: '#e8505e', b: '#5bb8ff', p: '#ffd84d' }, 14, 5]; },
   /* he took the wrong chimney. Or the right one, but head first */
   stuck: f => { const a = f % 16 < 8; return [stack(19, 21, [[0, 11, ['wwwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwwwv', '.wvcccwwvccccwvccd.', '.ccccccccdccccccdd.', '.dccccdccccccdccdd.', '.cccccccccccccccdd.', '.cccdcccccdcccccdd.', '.cccccccccccccccdd.', '.ccdccccdccccccddd.', '.ccccccccccccccddd.']], [a ? 3 : 4, a ? 0 : 1, ['kkkk.', 'kkkk.', '.kkk.', '.www.', '.rrr.', '.rrr.', '.rrr.', '.rrrr', '..rrr', '..rrr', '..rrr'].slice(0, a ? 11 : 10)], [a ? 11 : 10, a ? 1 : 0, ['.kkkk', '.kkkk', '.kkk.', '.www.', '.rrr.', '.rrr.', '.rrr.', 'rrrr.', 'rrr..', 'rrr..', 'rrr..'].slice(0, a ? 10 : 11)]]), { w: '#ffffff', v: '#c9cbe6', c: CHIM[1], d: CHIM[0], k: '#2b2938', r: '#d62f3f' }, 9, 1]; },
-  horseshoe: kept(() => [plot(21, 18, (i, j) => { const x = i - 10, y = j - 9, r = Math.hypot(x, y * 1.02); if (y > 5 && y < 9 && Math.abs(Math.abs(x) - 6) < 2.4) return x > 0 ? 'o' : 'y'; if (r < 9.4 && r > 4.4 && y < 6) { if (y < 5 && [[-7, -1], [-5, -5], [0, -7], [5, -5], [7, -1]].some(([a, b]) => Math.abs(x - a) < 1 && Math.abs(y - b) < 1)) return 'k'; return x < -4 || y < -7 ? 'h' : x > 5 ? 'o' : 'y'; } return 0; }), { y: '#ffc94d', h: '#ffe9a0', o: '#c98a1b', k: '#6d3f17' }, 10, 1]),
+  /* with its ends up, or the luck runs out. A groove goes round it, with the holes for the nails */
+  horseshoe: kept(() => [plot(23, 22, (i, j) => {
+    const x = i - 11, y = j - 10.6, a = Math.abs(x), R = y < 0 ? 10.6 - y * y * .022 : 10.6, q = y < 0 ? R - 5 + Math.max(0, -y - 7) * .5 : 0; if (j < 2) return a > 5 && a < 11 ? (j ? 'o' : 'h') : 0;
+    const out = y < 0 ? a <= R : oval(x, y, 0, 0, 10.8, 10.8), hole = y < 0 ? a < q : oval(x, y, 0, 0, 5.6, 5.2); if (!out || hole) return 0;
+    const m = y < 0 ? a - q : (Math.hypot(x, y) - 5.4) * .95; if (m > 1.6 && m < 3.2) return y < 0 ? (j % 4 === 1 ? 'k' : 'o') : [[-7, 4], [-3, 7], [3, 7], [7, 4]].some(([u, v]) => Math.abs(x - u) < 1 && Math.abs(y - v) < 1) ? 'k' : 'o';
+    return x < 0 && m >= 3.2 || x > 0 && y < 2 && m <= 1.6 ? 'h' : x > 0 && m >= 3.2 ? 's' : 'y';
+  }), { y: '#ffc94d', h: '#ffefb0', o: '#dc9a28', s: '#b87716', k: '#5a3210' }, 11, 1]),
   lovebirds: f => { const k = f % 48 < 24 ? 0 : 1; const bird = c => ['...' + c + c + c + '..', '..' + c + 'k' + c + c + c + '.', '.o' + c + c + c + c + c + '.', '..' + c + 'www' + c + c, '..' + c + 'www' + c + c, '...' + c + c + c + c + c, '....o.o.' + c].map(r => r.padEnd(9, '.')); const flipR = l => l.map(r => [...r].reverse().join('')); return [stack(21, 15, [[8, k, ['pp.pp', 'ppppp', 'ppppp', '.ppp.', '..p..']], [0, 8, flipR(bird('b'))], [12, 8, bird('r')]]), { p: '#ff5d7d', b: '#5bb8ff', r: '#ff8b6a', w: '#fff6e0', k: INK, o: '#ffb020' }, 10, 1]; },
   /* there is a nest on every second roof in the village */
   stork: f => { const c = f % 96 > 76 && f % 8 < 4; return [stack(23, 26, [[0, 21, ['.nnnnnnnnnnnnnnnnnnnn..', 'nnNnnnNnnnnNnnnnNnnnnn.', '.nnnNnnnNnnnnNnnnNnnn..', '..nnnnnnnnnnnnnnnnnn...', '....nnnnnnnnnnnnnn.....']], [0, 0, ['.......wwww..', '......wwkwww.', c ? 'rrrrrr.wwwww.' : 'rrrrrrrwwwww.', c ? '...rrrr.wwww.' : '.........www.', c ? 'rrr.....wwww.' : '........wwww.', '........www..', '........wwww.', '........wwwww']], [8, 7, ['.wwwwwww......', 'wwwwwwwwwww...', 'wwwwvvvvwkkkk.', '.wwwvvvvvkkkkk', '..wwwwwwkkkkk.', '....wwww......', '.....r..r.....', '.....r..r.....', '.....r..r.....', '.....r..r.....', '.....r..r.....', '.....r..r.....', '....rr.rr.....', '....rr.rr.....']]]), { w: '#ffffff', v: '#c9cbe6', k: '#35334d', r: '#f0563a', n: '#a8763f', N: '#d9a765' }, 11, 2]; },
@@ -253,7 +259,10 @@ Object.assign(HATS, {
   ears: f => { const d = f % 96 > 66 && f % 96 < 80 ? 4 : 0, e = ['.ww..ww..', '.wpw.wpw.', '.wpw.wpw.', '.wpw.wpw.', '.wpw.wpw.', '.wpwwwpw.', '..wwwwww.', '.wwwwwwww', '.wkwwwkww', '.wwwpwwww'].slice(0, 10 - d); return [stack(17, 20, [[4, d, e], [0, 10, ['ccccccccccccccccc', 'CCCCCCCCCCCCCCCCd', '.cccdcccccdccccd.', '.ccccccccccccccd.', '.dcccccdcccccdcd.', '.ccccccccccccccd.', '.cccdcccccdccccd.', '.ccccccccccccccd.', '.cccccccccccccdd.', '.cccccccccccccdd.']]]), { w: '#ffffff', p: '#ffb0c8', k: INK, c: CHIM[1], C: CHIM[2], d: CHIM[0] }, 8, 1]; },
   parasol: kept(() => [plot(33, 22, (i, j) => { const x = i - 16; if (j < 2) return Math.abs(x) < 1.2 ? 'y' : 0; if (j < 12) { const w = Math.sqrt(Math.max(0, 1 - ((12 - j) / 10.4) ** 2)) * 16.4; if (Math.abs(x) > w) return 0; const k = Math.floor((x / Math.max(1, w) + 1) * 3.5); return k % 2 ? (x > w * .5 ? 'v' : 'w') : x > w * .5 ? 's' : 'r'; } if (j === 12) return Math.abs(x) < 16 && Math.abs(x) % 5 < 3 ? (Math.floor((x + 16) / 5) % 2 ? 'w' : 'r') : Math.abs(x) < 1 ? 'k' : 0; return Math.abs(x) < 1.2 ? 'k' : 0; }), { y: '#ffc94d', r: '#ff6b5a', s: '#c9402f', w: '#fff6e0', v: '#d9cbb0', k: '#b98154' }, 16, 1]),
   /* they are waiting for the last one. Then they go south */
-  swallows: f => { const b = i => { const u = (f + i * 17) % 64 < 6; return u ? ['..k..k', '..kkkk', '.okrk.', '..kwk.', '..kwk.', '...k..'] : ['......', '..kkk.', '.okrk.', '..kwk.', '..kwk.', '...k..']; }; return [stack(27, 21, [[0, 5, Array(16).fill('n')], [26, 5, Array(12).fill('n')], [1, 6, ['kk' + '.'.repeat(21) + 'kk', '..kkkk' + '.'.repeat(13) + 'kkkk..', '......' + 'k'.repeat(13) + '......']], [2, 1, b(0)], [8, 3, b(1)], [13, 3, b(2)], [19, 2, b(3)]]), { n: '#9a6e40', k: '#2f3a68', r: '#e8505e', w: '#fff6e0', o: '#2f3a68' }, 14, 5]; },
+  swallows: f => {
+    const bird = i => ((f + i * 21) % 64 < 6 ? ['b.......b', 'bbb...bbb', '.bbkkkbb.', '..krkrk..', '..krrrk..', '..kwwwk..', '...www...', '...b.b...', '...b.b...'] : ['.........', '..bbbb...', '.bbkbbb..', 'okrrbbb..', '..rrbbbb.', '..wwbbbb.', '..wwwbbb.', '...ww.bb.', '...b...bb']).map(r => (i === 2 && (f + i * 21) % 64 >= 6 ? [...r].reverse().join('') : r));
+    return [stack(29, 25, [[0, 7, Array(18).fill('n')], [28, 7, Array(14).fill('n')], [1, 8, ['ll.......................ll', '..lllll.............lllll..', '.......lllllllllllll.......']], [1, 1, bird(0)], [10, 2, bird(1)], [19, 1, bird(2)]]), { n: '#9a6e40', l: '#dcd8f0', k: INK, b: '#3f58b0', r: '#e8505e', w: '#fff6e0', o: '#ffb020' }, 15, 5];
+  },
   /* she did not see the chimney */
   witch: f => { const u = f % 12 < 6 ? 0 : 1; return [stack(27, 24, [[5, 14, ['CCCCCCCCCCCCCC', 'ccccdccccccccd', 'cccccccdccccdd', 'cdcccccccccccd', 'ccccdcccccdcdd', 'cccccccccccccd', 'ccdccccccccccd', 'cccccccdccccdd', 'ccccccccccccdd', 'ccccccccccccdd']], [7, 1 + u, ['kkkkk', '.kkkk', '..kkk', '..ogo', '..gog', '..ogo', '..gog', '..ogog', '...gogp', '..ppppp', '.pppppp', 'ppppppp', 'ppppppp'].slice(0, 13 - u)], [14, 2 - u, ['.kkkkk', '.kkkk.', '.kkk..', '.ogo..', '.gog..', '.ogo..', 'ogog..', 'gog...', 'ppp...', 'pppp..', 'ppppp.', 'ppppp.', 'ppppp.'].slice(0, 13)], [0, 9, ['yy.........................', 'yyyy.......................', '.yyyywww...................', '...yyyy.www.............www', '....yy.....wwwwwwwwwwwwww..'].map(r => r.slice(0, 27))]]), { k: '#2b2740', o: '#ff8b3d', g: '#5a3f8a', p: '#4a2f78', y: '#ffc94d', w: '#9a6e40', c: '#6b6478', C: '#9a93ac', d: '#48425a' }, 12, 1]; },
 });
@@ -293,13 +302,44 @@ Object.assign(SUITS, {
   stand: {
     f: ['#23346e', '#3a56a8', '#7f9be8'], s: ['#131d44', '#21326c', '#30488e'], g: ['#8a8c9c', '#dcdfea', '#ffffff'], dark: '#160f2c', wall: '#33265a',
     back: ({ d }) => { for (const [x, y, c, a] of [[28, 10, REDS, -.1], [36, 6, GOLD, 0], [44, 9, GREEN, .12]]) inFrame(x, y, a, 0, 0, () => { rect(d, 0, 6, 1, 12, '#b98154'); part(d, l => rect(l, -2, 0, 5, 8), c, { tidy: false }); part(d, l => poly(l, [[-3, 0], [4, 0], [.5, -5]]), c === GOLD ? REDS : GOLD, { tidy: false }); }); },
-    over: ({ d, f }) => { part(d, l => { poly(l, [[24, 18], [50, 18], [54, 26], [19, 26]]); for (let i = 0; i < 5; i++) ell(l, 22.5 + i * 7, 26, 3.4, 2.6); }, ['#b3202e', '#e8404c', '#ff8a86'], { tidy: false }); for (let i = 0; i < 3; i++) { const a = 26.6 + i * 7; poly(d, [[lerp(a, 37, .2), 18], [lerp(a + 6, 37, .2), 18], [a + 6.6, 25.6], [a - .4, 25.6]], WHITE); ell(d, 29.5 + i * 7 - .5, 26, 3, 2.2, WHITE); } for (const [x, y, t] of [[25, 32, 0], [44, 36, 9], [26, 48, 18], [43, 49, 27]]) star(d, x, y, (f + t) % 36 < 8 ? 2 : 1, '#ffe168'); },
+    over: ({ d, f }) => {
+      /* a striped awning: the stripes get wider towards the front, and each ends in a round flap of its own colour */
+      const R = [['#b3202e', '#e8404c', '#ff8a86'], ['#c9cbe6', '#ffffff', '#ffffff']], flap = i => [18.4 + i * 5.2, 23.6 + i * 5.2];
+      rect(d, 24, 27, 24, 2, '#23346e');
+      for (let i = 0; i < 7; i++) { const [a, b] = flap(i); part(d, l => ell(l, (a + b) / 2 - .5, 25.4, 2.7, 3), R[i % 2], { tidy: false }); }
+      part(d, l => poly(l, [[24, 15], [49, 15], [54.8, 25.4], [18.4, 25.4]]), R[0], { tidy: false });
+      for (let y = 15; y < 26; y++) for (let x = 18; x < 56; x++) { const i = (y + OY) * W + x + OX, k = (y - 15) / 10.4, u = (x - lerp(24, 18.4, k)) / (lerp(49, 54.8, k) - lerp(24, 18.4, k)) * 7; if (d[i] && d[i] !== INK && u >= 0 && u < 7 && Math.floor(u) % 2) d[i] = y > 23 ? '#c9cbe6' : '#ffffff'; }
+      for (const [x, y, t] of [[26, 34, 0], [45, 38, 9], [27, 49, 18], [44, 49, 27]]) star(d, x, y, (f + t) % 36 < 8 ? 2 : 1, '#ffe168');
+    },
   },
   /* two people, one bridge, no key */
   lovelock: {
     f: ['#b9781c', '#f0b93a', '#ffe79a'], s: ['#7a4710', '#b8741c', '#d99832'], g: ['#a8305a', '#f06a94', '#ffb3c8'], dark: '#38180f', wall: '#6b3a1c',
-    back: ({ d }) => { const s = part(d, l => { for (let i = 0; i <= 40; i++) { const a = Math.PI * i / 40; ell(l, 37 - 9 * Math.cos(a), 17 - 11 * Math.sin(a), 2.4, 2.4); } rect(l, 26, 16, 5, 6); rect(l, 44, 16, 5, 6); }, GREY, { n: 2, tidy: false }); },
-    over: ({ d }) => { const h = (x, y, c, z = 1) => part(d, l => art(l, x, y, z ? ['##.##', '#####', '#####', '.###.', '..#..'] : ['#.#', '###', '.#.'], { '#': 1 }), [mix(c, INK, .25), c, mix(c, WHITE, .5)], { tidy: false }); h(33, 22, '#ff5d7d'); word(d, 25, 48, 'A+B', '#7a4710'); put(d, 25, 24, '#fff6d0'); part(d, l => { ell(l, 41.5, 49, 1.6, 1.6); }, [INK, INK, INK], { tidy: false }); rect(d, 41, 50, 2, 3, INK); },
+    /* the shackle is a bent steel bar: every pixel is as bright as its side of the bar faces the light */
+    back: ({ d }) => part(d, l => {
+      for (let y = -5; y < 15; y++) for (let x = 24; x < 53; x++) {
+        const u = x - 38, v = Math.min(0, y - 8), r = Math.hypot(u, v), t = (r - 9.6) / 2.6; if (Math.abs(t) > 1) continue;
+        const n = -(u * .8 + v * .6) / r * t; rect(l, x, y, 1, 1, n > .5 ? '#eef1fa' : n > .05 ? '#b9bed2' : n > -.5 ? '#8a8c9c' : '#5a5b67');
+      }
+    }, GREY, { tidy: false }),
+    walls: (l, c) => {
+      part(l, m => poly(m, [[26, 17], [29, 13], [49, 13], [53, 16], [53, 48], [48, 52], [27, 52]]), c.s, { n: 2, tidy: false });
+      part(l, m => { rect(m, 24, 19, 24, 30); rect(m, 25, 17, 22, 34); rect(m, 27, 16, 18, 36); }, c.f, { n: 2, tidy: false });
+    },
+    over: ({ d }) => {
+      for (const x of [28, 48]) part(d, l => rect(l, x - 3, 13, 7, 2), ['#8a5312', '#e0a52e', '#ffe79a'], { tidy: false });   // where the bar goes in
+      for (const [x, y] of [[26, 18], [45, 18], [26, 48], [45, 48]]) { rect(d, x, y, 2, 2, '#9c6214'); rect(d, x, y, 1, 1, '#fff6d0'); }
+      word(d, 28, 20, MIRROR ? 'B' : 'A', '#7a4710'); word(d, 41, 20, MIRROR ? 'A' : 'B', '#7a4710');         // scratched in with a nail
+      art(d, 32, 19, ['.rr.rr.', 'rwrrrrr', 'rrrrrrr', '.rrrrq.', '..rrq..', '...q...'], { r: '#e8305a', w: '#ffc4d2', q: '#a81b40' });
+      inked(d, 32, 46, ['wwwwwww', 'wgkkkgd', 'wgkkkgd', 'wggkggd', 'wgkkkgd', '.wgggd.', '..ddd..'], { w: '#eef1fa', g: '#a9aec4', d: '#6d7086', k: INK });
+    },
+    /* a ribbon round the bar, and its ends hang down the side */
+    last: ({ d, P }) => {
+      const v = Math.round(clamp(P.vx || 0, -1, 1)), C = ['#a8264c', '#e8456c', '#ff9db4'];
+      part(d, l => poly(l, [[48, 12], [51, 12], [53 - v, 24], [51 - v, 22], [49 - v, 24]]), C, { tidy: false });
+      for (const m of [-1, 1]) part(d, l => poly(l, [[49, 11], [49 + 5 * m, 7], [49 + 6 * m, 8], [49 + 6 * m, 13], [49 + 5 * m, 14.4]]), C, { tidy: false });
+      part(d, l => rect(l, 48, 10, 3, 3), C, { tidy: false });
+    },
   },
   birdhouse: {
     f: ['#4f8a4a', '#8fc46a', '#cdeea0'], s: ['#2f5a34', '#4a7f45', '#5f9c55'], g: ['#c98a1b', '#ffd045', '#fff0ae'], dark: '#1c1a14', wall: '#3a3426',

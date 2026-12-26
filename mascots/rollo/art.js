@@ -506,9 +506,10 @@ const HATS = {
 /* round his neck, under his head: s from the side, f from the front. x, y is the middle of his head; loose ends don't hang up on the roof */
 const NECKS = {
   bow: { s: (a, x, y, f, up) => { strap(a, x, y, '#b3243c', 2); ribbon(a, x + 3, Math.min(y + (up ? 7 : 9), FLOOR - 6), up); }, f: (a, x, y, f, up) => ribbon(a, x, Math.min(y + (up ? 7 : 9), FLOOR - 6), up) },
+  /* thick and striped, the end hangs down in front with a fringe */
   scarf: {
-    s: (a, x, y, f, up) => { if (!up) { const l = layer(), w = Math.round(wave(f)); poly(l, [[x + 5, y + 7], [x + 10, y + 6], [x + 11 + w, y + 14], [x + 6 + w, y + 15]], 1); woolly(a, l, y); } const l = layer(); strapOf(l, x, y, 4); woolly(a, l, y, true); },
-    f: (a, x, y, f, up) => { if (!up) { const l = layer(), w = Math.round(wave(f)); poly(l, [[x + 1, y + 9], [x + 6, y + 9], [x + 6 + w, y + 16], [x + 1 + w, y + 16]], 1); woolly(a, l, y); } const l = layer(); rect(l, Math.round(x - 7), Math.round(y + 7), 15, 4, 1); woolly(a, l, y, true); },
+    s: (a, x, y, f, up) => { if (!up) scarfEnd(a, x + 7, y + 8, f); const l = layer(); poly(l, [[x + 9, y - 2], [x + 13, y - 1], [x + 13, y + 4], [x + 9, y + 9], [x + 3, y + 11], [x - 1, y + 11], [x - 2, y + 7], [x + 5, y + 6]], WOOL[1]); for (const [p, q, u, v] of [[8, 1, 14, 3], [5, 6, 9, 12], [0, 6, 0, 12]]) onto(l, [[x + p, y + q], [x + p + 2, y + q], [x + u + 2, y + v], [x + u, y + v]]); stamp(a, l, { thin: l }); if (!up) knot(a, x + 7, y + 7); },
+    f: (a, x, y, f, up) => { if (!up) scarfEnd(a, x + 5, y + 12, f); const l = layer(); poly(l, [[x - 9, y + 6], [x - 3, y + 9], [x + 4, y + 9], [x + 10, y + 6], [x + 10, y + 10], [x + 4, y + 14], [x - 3, y + 14], [x - 9, y + 10]], WOOL[1]); for (const k of [-6, 0]) onto(l, [[x + k, y + 5], [x + k + 1, y + 5], [x + k + 1, y + 15], [x + k, y + 15]]); stamp(a, l, { thin: l }); if (!up) knot(a, x + 5, y + 11); },
   },
   /* the star postie's bag hangs at his side, so it only follows his head a little */
   satchel: { s: (a, x, y) => { strap(a, x, y, '#dc4654', 2); satchel(a, 46 + (x - 28) * .3, 36 + (y - 31) * .4); }, f: (a, x, y) => { const l = layer(); line(l, x - 6, y + 6, x + 8, y + 11, '#dc4654', 2); stamp(a, l, { thin: l }); satchel(a, x + 9, y + 9); } },
@@ -531,7 +532,11 @@ function ribbon(a, x, y, up) {
   const l = layer(); for (const s of [-1, 1]) for (let i = 1; i < 9; i++) { const h = i > 7 ? 3 : Math.min(4, 1 + Math.ceil(i / 2)); for (let j = -h; j <= h; j++) put(l, x + s * i, y + j, [[4, -1], [6, 2], [7, -2]].some(([p, q]) => p === i && q === j) ? '#fffaf0' : '#e8374a'); } stamp(a, l);
   const k = layer(); rect(k, x - 1, y - 2, 3, 5, '#ff7d8c'); stamp(a, k, { shade: false });
 }
-function woolly(a, l, y, thin) { l.forEach((v, i) => { if (v) { const r = Math.floor(i / W) - y; l[i] = thin ? Math.floor((i % W) / 3) % 2 ? '#ffd166' : '#ff7a59' : Math.floor(r / 2) % 2 ? '#ffd166' : '#ff7a59'; } }); stamp(a, l, thin ? { thin: l } : {}); }
+const WOOL = ['#c94a34', '#ff7a59', '#ffd166'];
+/* a stripe on what is there already */
+const onto = (l, p) => { const t = layer(); poly(t, p, WOOL[2]); t.forEach((c, i) => { if (c && l[i]) l[i] = c; }); };
+function scarfEnd(a, x, y, f) { const w = Math.round(wave(f)), e = Math.min(y + 9, FLOOR - 3), l = layer(); poly(l, [[x - 2, y], [x + 3, y], [x + 3 + w, e], [x - 3 + w, e]], WOOL[1]); for (let i = -4; i < 6; i++) for (const j of [3, 4]) if (get(l, x + i + w, e - j + 1)) put(l, x + i + w, e - j + 1, WOOL[2]); stamp(a, l, { thin: l }); for (const i of [-3, -1, 1, 3]) { put(a, x + i + w, e + 1, WOOL[1]); put(a, x + i + w, e + 2, WOOL[0]); } }
+const knot = (a, x, y) => { const l = layer(); rect(l, x - 2, y - 2, 5, 5, WOOL[1]); for (const i of [-2, 2]) for (const j of [-2, 2]) l[(y + j) * W + x + i] = null; stamp(a, l, { shade: false }); rect(a, x - 1, y - 2, 2, 1, '#ffb59e'); put(a, x - 2, y - 1, '#ffb59e'); line(a, x + 2, y, x + 1, y + 2, WOOL[0], 1); put(a, x, y + 2, WOOL[0]); };
 const sash = (a, x0, y0, x1, y1) => { const l = layer(); line(l, x0, y0, x1, y1, '#4f8df5', 4); line(l, x0 + 1, y0, x1 + 1, y1, '#fffaf0', 1); stamp(a, l, { thin: l }); };
 function kerchief(a, pts, x, y) { const l = layer(); poly(l, pts, '#3d6fe0'); l.forEach((v, i) => { if (v && (i % W - x + 60) % 4 === 1 && (Math.floor(i / W) - y + 60) % 4 === 1) l[i] = '#fffaf0'; }); stamp(a, l); }
 function coin(a, x, y, f) { const l = layer(); circ(l, x, y, 4.4, '#f5a81c'); circ(l, x, y, 3.2, '#ffd34d'); stamp(a, l); for (const [i, j, w] of [[0, -2, 1], [-2, -1, 5], [-1, 0, 3], [-1, 1, 1], [1, 1, 1]]) rect(a, x + i, y + j, w, 1, '#b86a10'); put(a, x - 2, y - 3, '#fff3c4'); put(a, x - 3, y - 2, '#fff3c4'); if (f % 48 < 5) { put(a, x + 3, y - 4, '#ffffff'); put(a, x + 4, y - 3, '#ffffff'); } }

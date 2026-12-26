@@ -221,7 +221,17 @@ const HATS = {
 };
 const WORN = {
   bowtie: { last: ({ d, on }) => { const [x, y] = on(CX, CLAY ? 44.6 : 46); part(d, l => { poly(l, [[x, y], [x - 7, y - 4], [x - 7, y + 4]]); poly(l, [[x, y], [x + 7, y - 4], [x + 7, y + 4]]); }, REDS, { tidy: false }); part(d, l => ell(l, x, y, 1.9, 2.2), REDS, { tidy: false }); } },
-  scarf: { over: X => { const { d, s, P, on } = X, y0 = CLAY ? 42.5 : 41.4, C = SCARF; X.repaint((x, y, n) => (y > y0 && y < y0 + 5.4 ? (Math.floor((x + 90) / 4) % 3 === 0 ? [mix(C[3], INK, .25), C[3], WHITE][n] : C[n]) : 0)); const [x, y] = on(CX + 11, y0 + 5), end = (u, v, n, vx) => { part(d, l => poly(l, [[u - 2.4, v - 3], [u + 3, v - 3], [u + 4.4 - vx, v + n], [u - 1.6 - vx, v + n + .6]]), C, { tidy: false }); for (const i of [-1, 1, 3]) rect(d, u + i - vx, v + n + 1, 1, 2, C[3]); }; if (turned()) { const [u, v] = at(x, y); still(() => end(u, v, Math.max(1, Math.min(7, FLOOR - 2.6 - v)), 0)); } else { const low = FLOOR - 2.6 - (at(x, y)[1] - y) - y; end(x, y, Math.max(1, Math.min(7 - P.vy, low)), P.vx); } } },
+  /* a thick knitted one: it goes round him, a little wider than he is, with a knot at the side and a fringed end */
+  scarf: { over: X => {
+    const { d, P, on } = X, y0 = CLAY ? 40.2 : 40.4, C = SCARF, L = [mix(C[3], INK, .25), C[3], WHITE], w = CLAY ? 20.6 : 20, sag = t => 1.8 * arc(t);
+    const knit = (s, l) => only(d, s, l);
+    const s = part(d, l => { const p = []; for (let i = 0; i <= 8; i++) p.push(on(CX - w + w * i / 4, y0 + sag(i / 8))); for (let i = 8; i >= 0; i--) p.push(on(CX - w + w * i / 4, y0 + 5.6 + sag(i / 8))); poly(l, p); }, C, { tidy: false });
+    knit(s, l => { for (const t of [.1, .32, .54, .93]) { const [a, b] = on(CX - w + 2 * w * t, y0 + sag(t)), [c, e] = on(CX - w + 2 * w * t - 1.4, y0 + 5.6 + sag(t)); line(l, a, b, c, e, L[1], 3); } });
+    const [x, y] = on(CX + 10, y0 + 4.6), end = (u, v, n, vx, m) => { const q = part(d, l => poly(l, [[u - 3.4, v - 2], [u + 3.4, v - 2], [u + 4 + m - vx, v + n], [u - 3.6 + m - vx, v + n]]), C, { tidy: false }); knit(q, l => { const k = .72; line(l, u - 5 + m * k - vx * k, v + n * k, u + 6 + m * k - vx * k, v + n * k, L[1], 1); }); for (const i of [-3, -1, 1, 3]) rect(d, u + i + m - vx, v + n + 1, 1, 2, i % 4 === 1 ? L[0] : C[3]); };
+    const ends = (u, v, room, vx) => { const n = Math.max(1, Math.min(9, room)); end(u + .4, v, n, vx, .6); };
+    if (turned()) { const [u, v] = at(x, y); still(() => ends(u, v, FLOOR - 3 - v, 0)); } else ends(x, y, Math.min(9 - P.vy, FLOOR - 3 - (at(x, y)[1] - y) - y), P.vx);
+    part(d, l => blob(l, [[x - 4, y - 3.4], [x + 3.6, y - 3.8], [x + 4.4, y + .6], [x + 2.6, y + 2.6], [x - 3, y + 2.4], [x - 4.4, y]]), C, { tidy: false }); line(d, x - 1, y - 2, x - 1, y + 1, C[0]);
+  } },
   /* big enough for the widest eyes he makes */
   shades: { last: X => { const { d, P } = X, l = EYES(P).map(([x, y, s]) => [x, y - (CLAY ? 11 : 13) * P.clear, s]), top = 5 - !CLAY, h = CLAY ? 10 : 8, C = CLAY ? ['#15151f', '#262838', '#6f86b8'] : ['#c2375a', '#ff6f91', '#ffb0c0'], ink = CLAY ? INK : '#f4f7ff', [[a, b], [c, e]] = l; line(d, a, b - 4 / SIZE, c, e - 4 / SIZE, ink, 2); if (CLAY) for (const [[x, y], m] of [[l[0], -1], [l[1], 1]]) only(d, X.s, t => whole(x, y, () => box(t, Math.round(x) + (m < 0 ? -14 : 4), Math.round(y) - 4, 10, 2, ink))); for (const [x, y] of l) whole(x, y, () => { const u = Math.round(x) - 4, v = Math.round(y) - top; part(d, m => { box(m, u, v, 8, h - 2); box(m, u + 1, v + h - 2, 6, 2); }, C, { tidy: false, ink }); box(d, u + 2, v + 1, 2, 1, '#dbe6ff'); box(d, u + 1, v + 2, 2, 1, '#dbe6ff'); }); } },
 };
@@ -269,7 +279,12 @@ Object.assign(HATS, {
 });
 Object.assign(WORN, {
   moustache: { last: ({ d, P, on }) => { const [x, y] = on(CX - 5.6 * P.face, 43.6); for (const m of [-1, 1]) part(d, l => blob(l, [[x, y - 1.6], [x + 4 * m, y - 2.4], [x + 6.4 * m, y - .4], [x + 8.6 * m, y - 2.6], [x + 8 * m, y + 1.6], [x + 5 * m, y + 2.6], [x, y + 1.4]]), ['#3a2620', '#5f3f30', '#8a6248'], { tidy: false }); } },
-  medal: { last: ({ d, on, only }) => { for (const m of [-1, 1]) { const [a, b] = on(CX + 5 * m, 21), [c, e] = on(CX + m, 38); only(l => { line(l, a, b, c, e, m < 0 ? '#3f62c9' : '#e8465a', 2); }); } const [x, y] = on(CX, 42); part(d, l => ell(l, x, y, 4.4, 4.4), GOLD); const u = Math.round(x), v = Math.round(y); rect(d, u, v - 2, 1, 5, GOLD[0]); rect(d, u - 1, v - 1, 1, 1, GOLD[0]); } },
+  /* on a broad ribbon round his neck, the coin with a star on it */
+  medal: { last: ({ d, on, only }) => {
+    for (const m of [1, -1]) { const q = l => l.map(([x, y]) => on(CX + x * m, y)), C = m < 0 ? BLUE : REDS; only(l => poly(l, q([[11, 19], [4.6, 19], [-2.4, 36], [2.4, 38]]), INK)); only(l => poly(l, q([[10, 19], [5.8, 19], [-1.2, 36], [1.6, 37]]), C[1])); only(l => line(l, ...on(CX + 7.6 * m, 19), ...on(CX + .4 * m, 36), WHITE, 1)); }
+    const [x, y] = on(CX, 41); part(d, l => ell(l, x, y, 5.4, 5.4), GOLD, { tidy: false }); part(d, l => ell(l, x, y, 3.9, 3.9), [GOLD[1], '#ffd96f', GOLD[1]], { ink: GOLD[0], tidy: false }); whole(x, y, () => { for (const [i, r] of ['..#..', '#####', '.###.', '##.##'].entries()) [...r].forEach((c, j) => c === '#' && box(d, Math.round(x) - 2 + j, Math.round(y) - 2 + i, 1, 1, '#a86a12')); });
+    const [a, b] = on(CX, 35.6); part(d, l => ell(l, a, b, 1.8, 1.4), GOLD, { tidy: false });
+  } },
   lights: { over: ({ d, f, on }) => { const L = ['#ff5d73', '#ffd84d', '#5de08a', '#5bb8ff']; for (const [y0, o] of [[21.2, 0], [39.4, 2]]) { let was; for (let i = 0; i <= 10; i++) { const t = i / 10, p = on(16.4 + 39.2 * t, y0 + (o ? 5 : 1.4) * arc(t) + (o ? 2 : 0) * (1 - t)); if (was) line(d, ...was, ...p, '#24543a', 1); was = p; } for (let i = 0; i < 6; i++) { const t = (i + .5) / 6, [x, y] = on(16.4 + 39.2 * t, y0 + (o ? 5 : 1.4) * arc(t) + (o ? 2 : 1.2) + (o ? 2 : 0) * (1 - t)), k = (i + o + Math.floor(f / 12)) % 4; part(d, l => ell(l, x, y, 1.5, 2), [L[(i + o) % 4]].map(c => (k ? mix(c, INK, .35) : mix(c, WHITE, .35))), { tidy: false }); } } } },
 });
 const CARD = ['#a07848', '#cfa36a', '#e8c594'], bricky = (x, y) => { const p = Math.round((x - CX) * SC + .01) + 80, q = Math.round((y - TOPY) * SC + .01) + 78, r = Math.floor(q / 4); return q % 4 === 0 || (p + (r % 2) * 4) % 8 === 0; };   // counted in whole pixels, so no line of mortar gets lost
@@ -363,7 +378,14 @@ const repaint = (d, s, P, SKIN, fn) => {
 };
 /* a shopkeeper's blue blazer, white shirt and red tie; k: how far it is on, from the bottom up */
 const SLEEVE = ['#1c2a5c', '#2f438c', '#5a70c0'];
-const jacket = (X, k) => X.repaint((x, y, n) => { const u = Math.abs(x - 36), v = 48.6 - y; if (y < lerp(50, 39.2, k)) return 0; if (u < 1.5 && y > 40.6) return u < .8 && y < 43 ? '#ff8a8c' : '#d62f3f'; if (u < v * .72) return n ? '#ffffff' : '#c9cbe6'; if (u < v * .72 + 1.5) return SLEEVE[2]; return y > 44 && y < 45.3 && x > 46 && x < 50 ? '#ffffff' : u < 3.2 && y > 45 && x > 36 ? '#ffd045' : SLEEVE[n ? 1 : 0]; });
+/* a good suit: shirt collar, tie with a knot, lapels with their notch, a button and a handkerchief */
+const jacket = (X, k) => { const top = lerp(50, 38.8, k); X.repaint((x, y, n) => {
+  const u = Math.abs(x - 36), v = 48.4 - y, open = v * .86; if (y < top) return 0;
+  if (u < open) { if (y < top + 2.6 && u > 2.4) return u > open - 1.4 ? '#c9cbe6' : WHITE; const w = y < 41.8 ? 2.5 : y < 42.8 ? 1.3 : 2.4; return u < w ? (y >= 41.8 && y < 42.8 ? '#8f1f2e' : x < 35.4 ? '#f0616a' : x > 37 ? '#a81b2c' : '#d62f3f') : n ? '#ffffff' : '#c9cbe6'; }
+  if (y < top + 1.1) return INK;
+  const e = u - open; if (e < 1) return INK; if (e < 5 - (48 - y) * .12 && y < 46.4) return y > 42 && y < 43 && e > 2.6 ? INK : e > 4 - (48 - y) * .12 ? SLEEVE[0] : SLEEVE[2];
+  if (x > 48.6 && x < 52.4 && y > 42 && y < 44.6) return y > 43.8 ? SLEEVE[0] : (x + 90) % 2 < 1 ? '#c9e2ff' : WHITE;
+  if (u < 1 && y > 48.4) return INK; return u > .6 && u < 2.4 && x > 36 && y > 48.6 ? '#ffd045' : SLEEVE[n ? 1 : 0]; }); };
 /* he keeps everything in himself: a drawer in his front. What is still inside only shows above the edge of it */
 const DRAWER = [36, 41.6], drawerTop = P => Math.round(4 * Math.min(1, P.drawer)) / SC;
 const drawer = (d, P, SKIN, inside) => { const t = inside && layer(); if (t) inside(t); planted(SC, ...B(P, ...DRAWER), (x, y) => {

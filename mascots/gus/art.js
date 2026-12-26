@@ -219,7 +219,8 @@ Object.assign(HATS, {
   rain: [['....hyyy.....', '...hyyyyy....', '..hyyyyyyy...', '..yyyyyyyyd..', '.dddddddddd..', 'hyyyyyyyyyyy.', '........yyyyy'], 5, { y: '#ffcf33', h: '#fff0a0', d: '#d08a1c' }],
   postie: [['..hhhhhhh..', '.hbbybbbbs.', 'hbyyyyybbbs', '.bbyyybbbs.', '.bbybybbbs.', '.rrrrrrrqq.', 'kkkkkk.....'], 5, POST],
   shell: [['......ww......', '....hwwwww....', '...hwwpwwwv...', '..hwwwwwwwwv..', '..ppwppwppww..', '.hwppwppwppwv.', '.hwwwwwwwwwwv.', '.wwyywwyywwyv.', 'hwwwwwwwwwwwwv', 'hwwwwwwwwwwwwv', 'ww.wwww.wwww.v', 'w...ww...ww...'], 5, { w: '#8fdcd6', h: '#d8fbf5', v: '#5fb0b4', p: '#ff8fab', y: '#fff0a0' }],
-  cap: [['.....w......', '...hbbbb....', '..hbbbbbb...', '.oooyoooybb.', '.oyookoyoobb', '.bookbbookbbb', '.bbbbbbbbbbdddd', '...........dddd'], 5, { b: '#2f7fd0', h: '#7fc0ff', d: '#1f4f94', k: '#1f4f94', w: WHITE, o: '#ff7a3c', y: '#ffd98a' }],
+  /* his sunglasses are pushed up onto the cap */
+  cap: [['.........w......', '......hhbbbb....', '....hhbbbbbbdb..', '...hoooooooobbb.', '...okgkkookgkob.', '...okkgkookkgodb', '...hokkoobokkodb', '..llbooobbbooodb', 'llllllllbbbbbbdd', 'dddddddddkbbbddd', '.kkkkkkk........'], 9, { b: '#2f7fd0', h: '#7fc0ff', d: '#2566ac', k: '#1b2438', l: '#5ba6ea', w: WHITE, o: '#ff7a3c', g: '#9fd4ff' }],
   flatcap: [['....htthtt...', '..htmttmttt..', '.ttmttmttmtt.', 'ttttttttttttt', 'bbbbbttttttt.'], 5, { t: '#a9764a', h: '#d2a272', m: '#7a4e30', b: '#5b3a29' }],
 });
 Object.assign(HATS, {
@@ -315,7 +316,15 @@ function figure(d, P, o = {}) {
 }
 const STRIPE = ['#1f3f7a', '#2f62b8', '#6fa0ea'];
 const tie = (d, P, low) => { const [x, y] = along(neck(P), .38), g = -clamp(P.face, -1, 1), s = g < 0 ? -1 : 1, X = u => x + g * 3.4 + s * u, v = -P.vx * s; part(d, l => blob(l, [[X(-1.4), y + 1], [X(1.8), y + 1], [X(4.4) + v, low(y + 10)], [X(1) + v * 1.4, low(y + 14.4)], [X(-3.4) + v, low(y + 10)]]), STRIPE, { n: 1 }); for (const [a, b] of [[5, .5], [8.4, .8], [11.4, 1]]) { const w = Math.min(3, 1 + a * .24), q = low(y + a); line(d, X(-w) + v * b, q, X(w) + v * b, q - 1.6, GOLD[1]); } part(d, l => poly(l, [[X(-2.6), y - 2], [X(2.8), y - 2], [X(1.6), y + 2], [X(-1.4), y + 2]]), STRIPE, { tidy: false }); };
-const bell = (d, P) => { const p = neck(P), [x, y] = along(p, .42), [u, v] = along(p, .3), a = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a), z = Math.sin(a), g = -clamp(P.face, -1, 1), q = i => [x + i * c, y + i * z], t = Math.min(P.rot || P.dy ? 99 : 52, y + 3); line(d, ...q(-4.4), ...q(4.4), REDS[1], 2); const X = Math.round(x + g * 3 - P.vx * .5), T = Math.round(P.rot || P.dy ? t : Math.min(47, t)); part(d, l => poly(l, [[X - 1, T - 3], [X + 1.9, T - 3], [X + 3, T - 1], [X + 3.4, T + 2], [X + 4.9, T + 3], [X + 4.9, T + 4.9], [X - 4, T + 4.9], [X - 4, T + 3], [X - 2.6, T + 2], [X - 2.2, T - 1]]), GOLD, { n: 1 }); line(d, X - 3, T + 3, X + 4, T + 3, GOLD[0]); line(d, X - 1, T - 1, X - 1, T + 1, GOLD[2]); part(d, l => ell(l, X + .5 - P.vx * .4, T + 6, 1, 1), [INK, INK, '#7a4a2e'], { tidy: false }); };
+/* a collar round his neck with a brass bell on it, that swings when he walks */
+const bell = (d, P) => {
+  const p = neck(P), [x, y] = along(p, .42), [u, v] = along(p, .3), a = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a), z = Math.sin(a), g = -clamp(P.face, -1, 1), q = (i, j) => [x + i * c - j * z, y + i * z + j * c], t = Math.min(P.rot || P.dy ? 99 : 52, y + 3);
+  part(d, l => blob(l, [q(-5.4, -2), q(0, -.6), q(5.4, -2), q(5.8, .4), q(0, 2.6), q(-5.8, .4)]), REDS, { tidy: false });
+  const X = Math.round(x + g * 3 - P.vx * .5), T = Math.round(P.rot || P.dy ? t : Math.min(46, t));
+  part(d, l => ell(l, X + .5 - P.vx * .5, T + 7.4, 1.5, 1.4), [GOLD[0], '#a86a12', GOLD[1]], { tidy: false });
+  part(d, l => poly(l, [[X - 1.4, T - 3], [X + 2.4, T - 3], [X + 3.8, T - 1], [X + 4.2, T + 3], [X + 5.8, T + 4.4], [X + 5.8, T + 6.2], [X - 4.8, T + 6.2], [X - 4.8, T + 4.4], [X - 3.2, T + 3], [X - 2.8, T - 1]]), GOLD, { n: 1 });
+  line(d, X - 3, T + 3.4, X + 4, T + 3.4, GOLD[0]); line(d, X - 1, T - 1, X - 1, T + 1, '#fff6d8'); part(d, l => ell(l, X + .5, T - 4, 1.5, 1.3), GOLD, { tidy: false });
+};
 /* the night hero: his cape lies over his back and flies out behind him when he moves */
 const VAMP = ['#17141f', '#2c2738', '#4d4560'], CHECK = ['#8a2f3a', '#c8505a', '#ec9a94'], RUBBER = ['#d08a1c', '#ffcf33', '#fff0a0'];
 const boot = (d, hx, hy, X, Y, t, C) => { line(d, hx - .6, hy, X, Y - 4, C[1], 2); part(d, l => blob(l, [[X - 2.4, Y - 4.4], [X + 3, Y - 4.4], [X + 3, Y + 1.9], [X - 5, Y + 1.9 + t], [X - 5, Y - .6 + t], [X - 2.4, Y - 1.4]]), RUBBER, { tidy: false }); };
