@@ -37,6 +37,7 @@ Object.assign(own, {
     { id: 'lantern', name: 'Paper lantern', rarity: 'epic', season: 'newyear' }, { id: 'floss', name: 'Candy floss', rarity: 'epic', season: 'valentine' }, { id: 'rainbow', name: 'End of the rainbow', rarity: 'epic', season: 'spring' }, { id: 'bush', name: 'Bush with hidden eggs', rarity: 'epic', season: 'easter' }, { id: 'scoop', name: 'Scoop of ice cream', rarity: 'epic', season: 'summer' }, { id: 'gale', name: 'Autumn gale', rarity: 'epic', season: 'autumn' }, { id: 'brain', name: 'All brain, no jar', rarity: 'epic', season: 'halloween' }, { id: 'beard', name: 'Father Christmas', rarity: 'legendary', season: 'christmas' },
     { id: 'afro', name: 'King of disco', rarity: 'epic' }, { id: 'boxed', name: 'Still in the box', rarity: 'epic' }, { id: 'thunder', name: 'Hero of lightning', rarity: 'legendary' },
     { id: 'postie', name: 'Star postie', rarity: 'legendary', reward: 'shared' },
+    { id: 'court', name: 'Minstrel', rarity: 'legendary', reward: 'tip' },
   ],
   colours: [{ id: 'sky', name: 'Sky' }, { id: 'fair', name: 'Fair weather', rarity: 'common' }, { id: 'storm', name: 'Storm', rarity: 'common' }, { id: 'dusk', name: 'Dusk', rarity: 'uncommon' }, { id: 'mint', name: 'Mint', rarity: 'uncommon' }, { id: 'lilac', name: 'Lilac', rarity: 'rare' }, { id: 'terminal', name: 'Terminal', rarity: 'epic' }].map(c => ({ swatch: SKINS[c.id].skin[1], ...c })),
   costume: 'thunder', // what he wears among the heroes
