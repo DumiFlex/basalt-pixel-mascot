@@ -633,6 +633,17 @@ test('with sounds off, at no volume or in quiet mode the app gets no sound, also
   play.stop();
 });
 
+test('a mascot that opens the panel between two beats is heard with the next one', () => {
+  const { createPlay } = createRequire(import.meta.url)('../opencode/packs/stage.cjs'),
+    play = createPlay({ kept: { save: { met: ['rollo'] }, settings: { pets: ['rollo'] } } }),
+    beat = () => play.beat({ w: 1000, h: 600, dpr: 2, focused: true, state: { state: 'idle', helpers: [], waiting: null } });
+  beat();
+  play.stage.store.world.onPanel('rollo', 'care');
+  assert.deepEqual(beat().open, ['rollo', 'care']);
+  assert.equal(beat().open, undefined);
+  play.stop();
+});
+
 test('they come and go at the edge of the window, never at the one of the message box', async () => {
   const { createPlay } = createRequire(import.meta.url)('../opencode/packs/stage.cjs'),
     ids = ['rollo', 'gus'], // one that walks and one that flies

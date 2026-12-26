@@ -36,6 +36,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
     saved = null,
     ids = Date.now(), // never the numbers of an earlier start
     sounds = [],
+    asked = null, // the panel that is to open. A mascot may ask between two beats, when the last answer is gone already
     out = {};
   const half = v => Math.round(v * dpr) / dpr;
 
@@ -238,7 +239,7 @@ export function createPlay({ kept = {}, options = {} } = {}) {
     },
     onOpen() {},
     onPanel: (id, tab) => {
-      out.open = [id, tab || 'care'];
+      asked = [id, tab || 'care'];
       return true;
     },
     ...options,
@@ -413,6 +414,8 @@ export function createPlay({ kept = {}, options = {} } = {}) {
         saved = null;
         keptAt = t;
       }
+      if (asked) out.open = asked;
+      asked = null;
       return out;
     },
     stop: () => stage.stop(),

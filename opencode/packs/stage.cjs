@@ -3034,20 +3034,20 @@ c&255,c>>8&255,c>>16&255]))),chunk("tRNS",Buffer.from(list3.map(c=>c>>>24)))]:[]
 1,22),b.writeUInt32LE(22050,24),b.writeUInt32LE(22050*2,28),b.writeUInt16LE(2,32),b.writeUInt16LE(16,34),b.write("data",36),b.writeUInt32LE(n*2,40);for(let i=0;i<n;i++)b.writeInt16LE(
 Math.round(Math.max(-1,Math.min(1,(x[2*i]+x[2*i+1])/2))*32767),44+i*2);return b}var all=[require("./pack-cobble.cjs"),require("./pack-rollo.cjs"),require("./pack-bruno.cjs"),require("./pack-gus.cjs"),require("./pack-moby.cjs"),require("./pack-brick.cjs"),require("./pack-nimbo.cjs"),
 require("./pack-nook.cjs")],packs=all.map(({pack:p,clock})=>(clock(setTimeout),p.colours||=[],p.achievements=achievementsFor(p),p.badge=(a,got)=>badge(p.id,a,got),p));var TUNE3=2.4,MOST2=3e3,OFF=300,packs2=packs.map(reuse);function createPlay({kept:kept2={},options={}}={}){let dpr=2,still=!1,lastThings="",lastHits="",lastMenu="",menuAt=0,keptAt=0,
-saved=null,ids2=Date.now(),sounds=[],out={},half=v=>Math.round(v*dpr)/dpr,known5=new WeakMap,there=new Map,turnedOnes=new Map,named2=new Set,file2=(px,w,k,flip)=>[w*k,px.length/w*k,
-png(px,w,k,flip).toString("base64")],looksOf=(px,w,k,flip)=>{let l=new Array(px.length);for(let i=0;i<l.length;i++)l[i]=px[i]||"";return(0,import_node_crypto.createHash)("md5").update(
-`${w} ${k} ${flip} ${l.join()}`).digest("latin1")},send=(px,w,k,flip)=>{let looks=looksOf(px,w,k,flip),n=there.get(looks);return n?there.delete(looks):(out.pictures||={},out.pictures[(n=
-{id:++ids2,looks}).id]=file2(px,w,k,flip)),there.set(looks,n),n},again=n=>!n||there.get(n.looks)!==n?null:(there.delete(n.looks),there.set(n.looks,n),n),thin=()=>{if(!(there.size<=
-MOST2)){for(let[looks,n]of there){if(there.size<=MOST2-OFF)break;there.delete(looks),(out.gone||=[]).push(n.id)}for(let[k,p]of turnedOnes)there.has(p.n.looks)||turnedOnes.delete(k)}},
-large=v=>Math.max(1,Math.min(8,Math.round(v*dpr))),numberOf=(e,k,flip)=>{let way=`${k} ${flip}`,l;return e.whole===e.px?(l=known5.get(e.px),l||known5.set(e.px,l={})):((e.sent?.known!==
-known5||e.sent.turn!==e.turn)&&(e.sent={known:known5,turn:e.turn,l:{}}),l=e.sent.l),(l[way]=again(l[way])||send(e.px,e.width,k,flip)).id},colours=e=>((e.told?.turn!==e.turn||e.told.
-px!==e.px)&&(e.told={turn:e.turn,px:e.px,looks:looksOf(e.px,e.width)}),e.told.looks),forget=()=>{known5=new WeakMap,turnedOnes.clear(),there.clear(),lastThings=lastHits=lastMenu="",
-named2.clear(),voices.clear()},voices=new Set,tune2=null,greeting=0,lengths=new Map,sound=(pack,name2,volume,asked)=>{let k=`${pack.id} ${name2}`,t=performance.now();if(!lengths.has(
-k)){let make=recipe(pack,name2);lengths.set(k,make?make(KIT):null)}let x=lengths.get(k);if(!x||volume<.02)return 0;let long=x.length/44100;return tune2&&t<tune2.until&&!asked?0:(long>
-TUNE3?tune2={until:t+long*1e3}:asked&&(tune2=null),sounds.push({k,volume:Math.min(1,Math.round(volume*100)/100)}),long)};Object.defineProperty(Sounds.prototype,"on",{configurable:!0,
+saved=null,ids2=Date.now(),sounds=[],asked=null,out={},half=v=>Math.round(v*dpr)/dpr,known5=new WeakMap,there=new Map,turnedOnes=new Map,named2=new Set,file2=(px,w,k,flip)=>[w*k,px.
+length/w*k,png(px,w,k,flip).toString("base64")],looksOf=(px,w,k,flip)=>{let l=new Array(px.length);for(let i=0;i<l.length;i++)l[i]=px[i]||"";return(0,import_node_crypto.createHash)(
+"md5").update(`${w} ${k} ${flip} ${l.join()}`).digest("latin1")},send=(px,w,k,flip)=>{let looks=looksOf(px,w,k,flip),n=there.get(looks);return n?there.delete(looks):(out.pictures||=
+{},out.pictures[(n={id:++ids2,looks}).id]=file2(px,w,k,flip)),there.set(looks,n),n},again=n=>!n||there.get(n.looks)!==n?null:(there.delete(n.looks),there.set(n.looks,n),n),thin=()=>{
+if(!(there.size<=MOST2)){for(let[looks,n]of there){if(there.size<=MOST2-OFF)break;there.delete(looks),(out.gone||=[]).push(n.id)}for(let[k,p]of turnedOnes)there.has(p.n.looks)||turnedOnes.
+delete(k)}},large=v=>Math.max(1,Math.min(8,Math.round(v*dpr))),numberOf=(e,k,flip)=>{let way=`${k} ${flip}`,l;return e.whole===e.px?(l=known5.get(e.px),l||known5.set(e.px,l={})):((e.
+sent?.known!==known5||e.sent.turn!==e.turn)&&(e.sent={known:known5,turn:e.turn,l:{}}),l=e.sent.l),(l[way]=again(l[way])||send(e.px,e.width,k,flip)).id},colours=e=>((e.told?.turn!==
+e.turn||e.told.px!==e.px)&&(e.told={turn:e.turn,px:e.px,looks:looksOf(e.px,e.width)}),e.told.looks),forget=()=>{known5=new WeakMap,turnedOnes.clear(),there.clear(),lastThings=lastHits=
+lastMenu="",named2.clear(),voices.clear()},voices=new Set,tune2=null,greeting=0,lengths=new Map,sound=(pack,name2,volume,asked2)=>{let k=`${pack.id} ${name2}`,t=performance.now();if(!lengths.
+has(k)){let make=recipe(pack,name2);lengths.set(k,make?make(KIT):null)}let x=lengths.get(k);if(!x||volume<.02)return 0;let long=x.length/44100;return tune2&&t<tune2.until&&!asked2?
+0:(long>TUNE3?tune2={until:t+long*1e3}:asked2&&(tune2=null),sounds.push({k,volume:Math.min(1,Math.round(volume*100)/100)}),long)};Object.defineProperty(Sounds.prototype,"on",{configurable:!0,
 get(){return this.world.settings.sound&&this.world.settings.volume>0}}),Object.defineProperty(Sounds.prototype,"may",{configurable:!0,get:()=>!0}),Object.assign(Sounds.prototype,{samples:()=>null,
 prepare(){},wake:()=>null,clear:async()=>null,settle(){},hush(){(tune2||!this.on||this.world.calm(!0))&&sounds.push(null),tune2=null},end(){this.hush()},close(){this.hush()},score(name2,{
-loud=.7,asked}={}){let none={stop(){},slow(){}};if(!this.on||this.quiet({answers:asked})||!sound({id:""},name2,loud*gainOf(this.world.settings.volume),!0))return none;let mine=tune2||=
+loud=.7,asked:asked2}={}){let none={stop(){},slow(){}};if(!this.on||this.quiet({answers:asked2})||!sound({id:""},name2,loud*gainOf(this.world.settings.volume),!0))return none;let mine=tune2||=
 {until:performance.now()+1e3};return{slow(){},stop:()=>tune2===mine&&this.hush()}},play(pack,name2,side,{loud=1,ease:ease3=1,pet}={}){if(!this.on)return 0;if(stage2.arriving){let t=performance.
 now();if(name2!==pack.sounds?.hello||t<greeting)return 0;let long=sound(pack,name2,loud*gainOf(this.world.settings.volume),!0);return greeting=t+long*1e3,long}return sound(pack,name2,
 loud*ease3*gainOf(this.world.settings.volume),!!pet?.answers)}});let land={box:[0,0,0]},news=null,parts2=new Map,floors2=()=>(land.beside?.length?[...land.beside,land.box]:[land.box]).
@@ -3058,7 +3058,7 @@ to,y]=land.box;return land.beside?.some(q=>q[0]===left2&&q[2]>y)?[left2>=to,righ
 density:dpr,still:()=>still,screens:()=>[...floors2(),...land.gaps||[]].map(q=>({x0:q[0],y0:0,x1:q[1],y1:q[2]})),places:[{id:"box",elements:()=>[part2("box",()=>land.box)]},{id:"fl\
 oor",elements:()=>floors2().map(q=>spot2("floor",floors2,q)),shut},{id:"beside",fresh:!0,shut,elements:()=>besides().map(q=>spot2("beside",besides,q))},{id:"ceiling",fresh:!0,hang:!0,
 elements:()=>land.top?[part2("top",()=>land.top)]:[]}],defaults:{sound:!0,size:"medium",places:["box","beside","ceiling"]},onKeep:(kind,v)=>{saved={...saved,[kind]:JSON.parse(v)},menuAt=
-0},onOpen(){},onPanel:(id3,tab)=>(out.open=[id3,tab||"care"],!0),...options}),things=list3=>{let l=[];for(let q of list3){let o=Math.round(q.o*50)/50;if(q.kind==="picture"){let{e,m}=q;
+0},onOpen(){},onPanel:(id3,tab)=>(asked=[id3,tab||"care"],!0),...options}),things=list3=>{let l=[];for(let q of list3){let o=Math.round(q.o*50)/50;if(q.kind==="picture"){let{e,m}=q;
 if(straight(m)){let W2=half(Math.abs(m[0])*e.width),H3=half(Math.abs(m[3])*e.height),flip=m[0]<0,sx=W2/q.w,sy=H3/q.h;if(!W2||!H3)continue;let c=q.cut;l.push(["p",e.n,numberOf(e,large(
 W2/e.width),flip),half(flip?m[4]-W2:m[4]),half(m[3]<0?m[5]-H3:m[5]),W2,H3,o,...c?[[flip?W2-c[2]*sx:c[0]*sx,c[1]*sy,flip?W2-c[0]*sx:c[2]*sx,c[3]*sy].map(half)]:[]])}else{let k=`${colours(
 e)} ${m.slice(0,4).map(v=>v.toFixed(1))}`,p=turnedOnes.get(k);if(!again(p?.n)){if(p=turned(e,m),!p)continue;p={w:p.w,h:p.h,cell:p.cell,dx:p.x-m[4],dy:p.y-m[5],n:send(p.px,p.w,large(
@@ -3077,5 +3077,5 @@ x.panel&&s?.world){if(t-menuAt>400){menuAt=t;let menu=menuOf(s,x.panel.pet),is=J
 set(x.panel);let a=actor.step(t);if(a){let n=numberOf({px:a.px,whole:a.px,width:a.pack.W},large(3),!1);out.actor=[n,a.pack.W,a.pack.H,a.pack.feet.x,a.pack.feet.y]}}let t0=performance.
 now();for(let name2 of x.wants||[]){if(named2.has(name2))continue;named2.add(name2);let[,k,what2]=name2.match(/^(?:(\d+):)?(.*)$/),p=picture5(packs2,what2);if((out.named||={})[name2]=
 p&&(k?file2(p.px,p.w,Math.min(8,+k),!1):[p.w,p.h]),performance.now()-t0>12)break}}if(sounds.length){let last=sounds[sounds.length-1];out.sound=last?{...last,...voices.has(last.k)?{}:
-{wav:wav(lengths.get(last.k)).toString("base64")}}:{stop:!0},last&&voices.add(last.k),sounds=[]}return saved&&t-keptAt>1e3&&(out.kept=saved,saved=null,keptAt=t),out},stop:()=>stage2.
-stop()}}
+{wav:wav(lengths.get(last.k)).toString("base64")}}:{stop:!0},last&&voices.add(last.k),sounds=[]}return saved&&t-keptAt>1e3&&(out.kept=saved,saved=null,keptAt=t),asked&&(out.open=asked),
+asked=null,out},stop:()=>stage2.stop()}}
