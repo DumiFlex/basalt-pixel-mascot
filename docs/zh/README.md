@@ -14,7 +14,7 @@
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
 </p>
 
-来看看活生生的 **[Salty](https://dumiflex.github.io/pixel-mascots/)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**和**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)**，或者 **[大家一起](https://dumiflex.github.io/pixel-mascots/together.html)**：点一点、扔一扔、发条消息、点它们带给你的东西，或者什么都不做，看着就好。
+来看看活生生的 **[Salty](https://dumiflex.github.io/pixel-mascots/salty.html)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**和**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)**，或者 **[大家一起](https://dumiflex.github.io/pixel-mascots/together.html)**：点一点、扔一扔、发条消息、点它们带给你的东西，或者什么都不做，看着就好。
 
 ## 它们住在哪里
 

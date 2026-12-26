@@ -18,9 +18,7 @@ export const mix = (a, b, t) => {
 };
 /* a colour as four steps: in the dark, itself, in the light, where it shines */
 export const tones = c => [mix(c, '#1a1030', 0.42), c, mix(c, '#fff0cf', 0.28), mix(c, '#fff6e0', 0.58)];
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-/* v in even steps. Only close to the next one do they mix, in a pattern */
-const step = (v, x, y, n) => Math.floor(v * n + 0.5 + (BAYER[(y % 4) * 4 + (x % 4)] / 16 - 0.5) * 0.45) / n;
+const step = (v, n) => Math.round(v * n) / n;
 
 export class Picture {
   constructor(w, h) {
@@ -102,21 +100,13 @@ export class Picture {
       t.rect(x, y + h - 1, w, 1, a);
     }, ink);
   }
-  /* the same in wood, with its grain; planks: how high each one is */
+  /* the same in planks, each `planks` high */
   wood(x, y, w, h, c, planks = 0) {
     this.block(x, y, w, h, c);
-    const [a, , d] = tones(c);
-    for (let j = 1; j < h - 1; j++) {
-      if (planks && j % planks === 0) this.rect(x, y + j, w, 1, a);
-      else if (hash(x * 3 + y + j * 7) > 0.45) {
-        const at = hash(x + j * 13 + y) * w,
-          long = 2 + hash(x + j * 5) * w * 0.35;
-        for (let i = 0; i < long; i++) if (at + i > 1 && at + i < w - 2) this.put(x + at + i, y + j, j % 2 ? mix(c, a, 0.4) : mix(c, d, 0.5));
-      }
-    }
+    for (let j = planks; planks && j < h - 1; j += planks) this.rect(x, y + j, w, 1, tones(c)[0]);
   }
-  /* light falls off in even steps, with a pattern between them, so it stays pixel art */
-  glow(cx, cy, rx, ry, c, strong = 0.5, steps = 5) {
+  /* light falls off in a few even steps, so it stays pixel art */
+  glow(cx, cy, rx, ry, c, strong = 0.5, steps = 3) {
     const [r, g, b] = parse(c),
       d = this.data;
     for (let y = Math.max(0, Math.ceil(cy - ry)); y <= Math.min(this.h - 1, cy + ry); y++)
@@ -125,7 +115,7 @@ export class Picture {
           i = (y * this.w + x) * 4;
         if (far >= 1 || !d[i + 3]) continue;
         /* outlines stay dark, or they would turn to fog */
-        const t = step(1 - far, x, y, steps) * strong * Math.min(1, Math.max(0, (d[i] + d[i + 1] + d[i + 2] - 84) / 90));
+        const t = step(1 - far, steps) * strong * Math.min(1, Math.max(0, (d[i] + d[i + 1] + d[i + 2] - 84) / 90));
         d[i] += (255 - (255 - d[i]) * (1 - r / 255) - d[i]) * t;
         d[i + 1] += (255 - (255 - d[i + 1]) * (1 - g / 255) - d[i + 1]) * t;
         d[i + 2] += (255 - (255 - d[i + 2]) * (1 - b / 255) - d[i + 2]) * t;
@@ -138,7 +128,7 @@ export class Picture {
     for (let y = 0; y < this.h; y++)
       for (let x = 0; x < this.w; x++) {
         const i = (y * this.w + x) * 4,
-          t = step(at(x, y), x, y, 8);
+          t = step(at(x, y), 4);
         if (t <= 0 || !d[i + 3]) continue;
         d[i] += (r - d[i]) * t;
         d[i + 1] += (g - d[i + 1]) * t;

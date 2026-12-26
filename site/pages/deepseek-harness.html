@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The mascots in DeepSeek Harness</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How to get the pixel mascots in DeepSeek Harness, step by step: install, first steps, update, remove, and what to do when something is off.">
+<link rel="icon" href="site/logo.png?v=131"><meta property="og:title" content="The mascots in DeepSeek Harness"><meta property="og:description" content="How to get the pixel mascots in DeepSeek Harness, step by step: install, first steps, update, remove, and what to do when something is off."><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-house.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A house with eight rooms and a pixel mascot in each of them">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/top.css?v=131"><link rel="stylesheet" href="site/guide.css?v=131"></head>
+<body>
+<nav class="top" aria-label="Pages"><div class="in"><b><a href="./">Pixel mascots</a></b><a href="./#house">Meet them</a><a href="get.html" aria-current="page">Get them</a><a href="make.html">Make your own</a><a href="support.html">Support</a></div></nav>
+<!-- Built by tools/guides.mjs from docs/guides/deepseek-harness.md -->
+<header class="sky"><canvas class="view" aria-hidden="true"></canvas><div class="in"><div><h1>The mascots in DeepSeek Harness</h1><p>They stand on the message box, show what your chats are doing, bring you things, eat, grow and play. This is the place where they can do the most.</p><div class="do"><a class="main" href="https://www.npmjs.com/package/dsh-pixel-mascots">See it on npm</a></div></div><canvas class="door" data-id="dsh" data-colour="#2f5fb8" aria-hidden="true"></canvas></div></header>
+<div class="in guide"><nav class="doors" aria-label="Other places"><b>All the places</b><a href="deepseek-harness.html" aria-current="page">DeepSeek Harness</a><a href="claude.html">Claude</a><a href="opencode.html">OpenCode</a><a href="chatgpt.html">ChatGPT</a><a href="windows.html">Windows</a></nav>
+<main class="words">
+<img loading="lazy" src="docs/guides/images/deepseek-harness.gif" width="800" alt="Moby on the message box of DeepSeek Harness: he drops onto it when a question is sent, blows a fountain while the answer is written and sings when it is done"><p>You need DeepSeek Harness (DSH) 0.2.2 or newer, as the desktop app or in the browser.</p>
+<h2 id="install">Install</h2>
+<ol>
+<li>In DSH, open <strong>Plugins</strong> in the sidebar and press <strong>Add plugin</strong>.</li>
+<li>Enter <code>dsh-pixel-mascots</code> and install it.</li>
+<li>Reload the window. A small window asks who moves in first.</li>
+</ol>
+<img loading="lazy" src="docs/guides/images/deepseek-harness.png" width="640" alt="DeepSeek Harness with the window that asks who moves in first: Salty, Rollo, Bruno, Gus, Moby, Brick, Nimbo or Nook"><p>Or from a terminal. DSH keeps plugins per profile: <code>web</code> is the one in the browser, <code>desktop</code> the one of the app.</p>
+<div class="code"><pre><code>dsh plugin --profile web add dsh-pixel-mascots
+dsh plugin --profile desktop add dsh-pixel-mascots</code></pre></div>
+<p>Start DSH anew afterwards.</p>
+<h2 id="first-steps">First steps</h2>
+<ul>
+<li>Click a mascot to say hello, drag it to put it somewhere else, or throw it.</li>
+<li>Right-click it, or press the three dots beside it, for its panel: snacks, outfits, what you have found, and the settings.</li>
+<li>When a chat needs you, a mascot says so. Click it to open that chat.</li>
+<li>The others move in as yours gain levels. <strong>Settings</strong> in the panel can open everything right away.</li>
+</ul>
+<p>Too much going on? The moon at the top of the panel makes them quiet, the loudspeaker turns the sounds off. Rather nobody at all? Turn off <strong>Settings › Mascots › Show mascots</strong>, and they all leave until you switch it on again. Levels and clothes stay.</p>
+<h2 id="update-and-remove">Update and remove</h2>
+<p>When there is a new version, one of them brings you a parcel, and the panel has a line about it. <strong>Settings › App</strong> has the switch for that.</p>
+<p>The <strong>Update</strong> button in the panel leads to the <strong>Plugins</strong> page, where you install the new version. Open <strong>Pixel mascots</strong> there: the switch turns the plugin off, <strong>Uninstall</strong> removes it.</p>
+<p>In a terminal, add it again with the number of the version you want:</p>
+<div class="code"><pre><code>dsh plugin --profile web add dsh-pixel-mascots@1.3.0
+dsh plugin --profile web remove dsh-pixel-mascots</code></pre></div>
+<h2 id="if-something-is-off">If something is off</h2>
+<ul>
+<li><strong>Nobody is there:</strong> reload the window, and look on the <strong>Plugins</strong> page whether the switch of Pixel mascots is on.</li>
+<li><strong><code>required option &#39;--profile &lt;name&gt;&#39; not specified</code>:</strong> the command needs <code>--profile web</code> or <code>--profile desktop</code>, as above.</li>
+<li><strong>It is there in the browser but not in the app, or the other way round:</strong> install it in the other profile too.</li>
+</ul>
+<p>Everything they can do, and what the plugin reads and keeps, is in <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/README.md">its README</a>.</p>
+<p class="tongues">In other languages: <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/deepseek-harness.md">中文</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ja/guides/deepseek-harness.md">日本語</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/es/guides/deepseek-harness.md">Español</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/fr/guides/deepseek-harness.md">Français</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/de/guides/deepseek-harness.md">Deutsch</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ru/guides/deepseek-harness.md">Русский</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/pt/guides/deepseek-harness.md">Português</a></p>
+</main></div>
+<footer class="foot"><div class="in"><nav aria-label="More"><a href="https://github.com/DumiFlex/pixel-mascots">GitHub</a><a href="https://github.com/DumiFlex/pixel-mascots/issues">Report a problem</a><a href="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md">Credits</a><a href="https://wp.dumiflex.dev/impressum">Impressum</a></nav><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. The mascots are fan-made and not affiliated with any of the projects they are based on or live in. Salty is based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>.</p></div></footer>
+<script type="module" src="site/guide.js?v=131"></script></body></html>

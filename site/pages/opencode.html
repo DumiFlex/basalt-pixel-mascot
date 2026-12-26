@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The mascots in OpenCode</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How to get the pixel mascots in OpenCode, step by step: install, first steps, update, remove, and what to do when something is off.">
+<link rel="icon" href="site/logo.png?v=131"><meta property="og:title" content="The mascots in OpenCode"><meta property="og:description" content="How to get the pixel mascots in OpenCode, step by step: install, first steps, update, remove, and what to do when something is off."><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-house.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A house with eight rooms and a pixel mascot in each of them">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/top.css?v=131"><link rel="stylesheet" href="site/guide.css?v=131"></head>
+<body>
+<nav class="top" aria-label="Pages"><div class="in"><b><a href="./">Pixel mascots</a></b><a href="./#house">Meet them</a><a href="get.html" aria-current="page">Get them</a><a href="make.html">Make your own</a><a href="support.html">Support</a></div></nav>
+<!-- Built by tools/guides.mjs from docs/guides/opencode.md -->
+<header class="sky"><canvas class="view" aria-hidden="true"></canvas><div class="in"><div><h1>The mascots in OpenCode</h1><p>They live on the message box of <a href="https://opencode.ai">OpenCode</a>, in the desktop app and in the terminal, and show what your sessions are doing.</p><div class="do"><a class="main" href="https://www.npmjs.com/package/opencode-pixel-mascots">See it on npm</a></div></div><canvas class="door" data-id="opencode" data-colour="#4b4a5c" aria-hidden="true"></canvas></div></header>
+<div class="in guide"><nav class="doors" aria-label="Other places"><b>All the places</b><a href="deepseek-harness.html">DeepSeek Harness</a><a href="claude.html">Claude</a><a href="opencode.html" aria-current="page">OpenCode</a><a href="chatgpt.html">ChatGPT</a><a href="windows.html">Windows</a></nav>
+<main class="words">
+<p>In the desktop app:</p>
+<img loading="lazy" src="docs/guides/images/opencode-desktop.gif" width="800" alt="OpenCode's desktop app: Nook hangs papers on a line while a question is answered and waves a chequered flag when it is done. Bruno and Gus stand beside him"><p>In the terminal:</p>
+<img loading="lazy" src="docs/guides/images/opencode-terminal.gif" width="800" alt="OpenCode in the terminal: Nook cuts a ribbon and sets off fireworks when the answer is done, Rollo beside him"><p>You need OpenCode 2.6 or newer.</p>
+<h2 id="install">Install</h2>
+<p>In a terminal:</p>
+<div class="code"><pre><code>opencode plugin add opencode-pixel-mascots@latest</code></pre></div>
+<p>With <code>@latest</code> at the end, OpenCode looks for a new version once a day and installs it by itself.</p>
+<p>If you only have the desktop app, add it by hand. Open OpenCode&#39;s settings file, or make it if there is none: <code>~/.config/opencode/opencode.json</code>. On Windows, <code>~</code> is your user folder, <code>C:\Users\you</code>. If the file has other settings, keep them and add only this line:</p>
+<div class="code"><pre><code>{
+  &quot;plugins&quot;: [&quot;opencode-pixel-mascots@latest&quot;]
+}</code></pre></div>
+<p>Then close OpenCode and start it again. The desktop app asks once whether to enable the plugin. Then a window asks who moves in.</p>
+<h2 id="first-steps">First steps</h2>
+<ul>
+<li><code>/mascots</code> opens their panel, <code>/feed</code> gives everybody a snack.</li>
+<li>In the desktop app, the paw in the title bar has feeding, fetching and tricks.</li>
+<li>In the terminal they are real pictures where it can show them (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 or newer), and block characters everywhere else.</li>
+<li>In the way? <strong>Settings › Sound</strong> in the panel has a quiet mode.</li>
+<li>Rather nobody at all? Turn off <strong>Settings › Mascots › Show mascots</strong>, and they all leave until you switch it on again. Levels and clothes stay.</li>
+</ul>
+<h2 id="update-and-remove">Update and remove</h2>
+<p>When there is a new version, one of them brings you a parcel, and the panel has a line about it. <strong>Settings › App</strong> has the switch for that.</p>
+<p>With <code>@latest</code>, as above, that happens by itself. To update right away, press <strong>Update</strong> in the terminal&#39;s panel, or run:</p>
+<div class="code"><pre><code>opencode plugin update opencode-pixel-mascots</code></pre></div>
+<p>Then start OpenCode again. The desktop app asks once more whether to enable the plugin.</p>
+<p>To remove it, take it out of <code>plugins</code> in the settings file, or run this, and start OpenCode again:</p>
+<div class="code"><pre><code>opencode plugin remove opencode-pixel-mascots@latest</code></pre></div>
+<p>Is there no <code>@latest</code> in your settings file? Then leave it out here too.</p>
+<h2 id="if-something-is-off">If something is off</h2>
+<ul>
+<li><strong>Nobody is there:</strong> look into <code>opencode.json</code>. <code>opencode-pixel-mascots</code> has to be under <code>plugins</code>.</li>
+<li><strong>Only the desktop app has none:</strong> it asked whether to enable the plugin, and needs a yes, after every update too.</li>
+<li><strong>They look blocky in the terminal:</strong> the terminal can&#39;t show pictures, or you are inside tmux. <strong>Settings › App</strong> has finer blocks.</li>
+<li><strong>They were gone after an update of OpenCode:</strong> its plugin interface for the desktop app is still experimental. <a href="https://github.com/DumiFlex/pixel-mascots/issues">Tell us</a>.</li>
+</ul>
+<p>More about it is in <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/opencode/README.md">its README</a>.</p>
+<p class="tongues">In other languages: <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/opencode.md">中文</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ja/guides/opencode.md">日本語</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/es/guides/opencode.md">Español</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/fr/guides/opencode.md">Français</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/de/guides/opencode.md">Deutsch</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ru/guides/opencode.md">Русский</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/pt/guides/opencode.md">Português</a></p>
+</main></div>
+<footer class="foot"><div class="in"><nav aria-label="More"><a href="https://github.com/DumiFlex/pixel-mascots">GitHub</a><a href="https://github.com/DumiFlex/pixel-mascots/issues">Report a problem</a><a href="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md">Credits</a><a href="https://wp.dumiflex.dev/impressum">Impressum</a></nav><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. The mascots are fan-made and not affiliated with any of the projects they are based on or live in. Salty is based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>.</p></div></footer>
+<script type="module" src="site/guide.js?v=131"></script></body></html>

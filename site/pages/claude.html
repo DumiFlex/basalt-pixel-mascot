@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The mascots in Claude</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How to get the pixel mascots in Claude, step by step: install, first steps, update, remove, and what to do when something is off.">
+<link rel="icon" href="site/logo.png?v=131"><meta property="og:title" content="The mascots in Claude"><meta property="og:description" content="How to get the pixel mascots in Claude, step by step: install, first steps, update, remove, and what to do when something is off."><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-house.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A house with eight rooms and a pixel mascot in each of them">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/top.css?v=131"><link rel="stylesheet" href="site/guide.css?v=131"></head>
+<body>
+<nav class="top" aria-label="Pages"><div class="in"><b><a href="./">Pixel mascots</a></b><a href="./#house">Meet them</a><a href="get.html" aria-current="page">Get them</a><a href="make.html">Make your own</a><a href="support.html">Support</a></div></nav>
+<!-- Built by tools/guides.mjs from docs/guides/claude.md -->
+<header class="sky"><canvas class="view" aria-hidden="true"></canvas><div class="in"><div><h1>The mascots in Claude</h1><p>They live on the message box in the Code tab of the <a href="https://claude.com/download">Claude</a> desktop app and react to what Claude is doing.</p><div class="do"><a class="main" href="#install">Install</a></div></div><canvas class="door" data-id="claude" data-colour="#c4623f" aria-hidden="true"></canvas></div></header>
+<div class="in guide"><nav class="doors" aria-label="Other places"><b>All the places</b><a href="deepseek-harness.html">DeepSeek Harness</a><a href="claude.html" aria-current="page">Claude</a><a href="opencode.html">OpenCode</a><a href="chatgpt.html">ChatGPT</a><a href="windows.html">Windows</a></nav>
+<main class="words">
+<img loading="lazy" src="docs/guides/images/claude.gif" width="800" alt="Brick lays bricks while a question is answered and dances when it is done. Gus and Rollo work beside him"><p>Filmed in our test window, with a made-up chat.</p>
+<p>You need Claude Code 2.1.331 or newer. They show up in sessions on your own computer, not in the cloud and not in a terminal.</p>
+<h2 id="install">Install</h2>
+<p>In a terminal:</p>
+<div class="code"><pre><code>claude plugin install pixel-mascots --marketplace DumiFlex/claude-plugins</code></pre></div>
+<p>If you only have the desktop app, add it by hand. Open Claude Code&#39;s settings file, or make it if there is none: <code>~/.claude/settings.json</code>. On Windows, <code>~</code> is your user folder, <code>C:\Users\you</code>. If the file has other settings, keep them and add these two:</p>
+<div class="code"><pre><code>{
+  &quot;extraKnownMarketplaces&quot;: {
+    &quot;dumiflex&quot;: { &quot;source&quot;: { &quot;source&quot;: &quot;github&quot;, &quot;repo&quot;: &quot;DumiFlex/claude-plugins&quot; }, &quot;autoUpdate&quot;: true }
+  },
+  &quot;enabledPlugins&quot;: { &quot;pixel-mascots@dumiflex&quot;: true }
+}</code></pre></div>
+<p><code>autoUpdate</code> lets Claude Code fetch new versions by itself.</p>
+<p>Then start a new session in the Code tab. A session that is already open doesn&#39;t get them. If you added them by hand, it takes two new sessions: the first only fetches them.</p>
+<h2 id="first-steps">First steps</h2>
+<ul>
+<li><code>/mascots</code> opens their panel: care, outfits, finds and settings.</li>
+<li>Pick one up with the mouse and let go, or throw him.</li>
+<li>Sound is off until you turn it on under <strong>Settings › Sound</strong>.</li>
+<li>Rather nobody at all? Turn off <strong>Settings › Mascots › Show mascots</strong>, and they all leave until you switch it on again. Levels and clothes stay.</li>
+</ul>
+<h2 id="update-and-remove">Update and remove</h2>
+<p>When there is a new version, one of them brings you a parcel, and the panel has a line about it. <strong>Settings › App</strong> has the switch for that.</p>
+<p>With <code>&quot;autoUpdate&quot;: true</code> in the settings file, as above, Claude Code updates them by itself. Otherwise:</p>
+<div class="code"><pre><code>claude plugin marketplace update dumiflex
+claude plugin update pixel-mascots@dumiflex</code></pre></div>
+<p>Then start a new session.</p>
+<p>To remove them:</p>
+<div class="code"><pre><code>claude plugin uninstall pixel-mascots@dumiflex</code></pre></div>
+<p>If you added them by hand, take the two entries out of the settings file again.</p>
+<h2 id="if-something-is-off">If something is off</h2>
+<ul>
+<li><strong>Nobody is there:</strong> sessions in the cloud and shared projects can&#39;t show them. Start a new session on your own computer.</li>
+<li><strong>They are cut off at the top:</strong> Claude gives them a strip of fixed height above the message box, and nothing outside it.</li>
+<li><strong>Something else:</strong> <code>/mascots facts</code> writes down what they see. Put that in <a href="https://github.com/DumiFlex/pixel-mascots/issues">an issue</a>.</li>
+</ul>
+<p>More about it is in <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/claude/README.md">its README</a>.</p>
+<p>Fan made. Not affiliated with Anthropic.</p>
+<p class="tongues">In other languages: <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/claude.md">中文</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ja/guides/claude.md">日本語</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/es/guides/claude.md">Español</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/fr/guides/claude.md">Français</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/de/guides/claude.md">Deutsch</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ru/guides/claude.md">Русский</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/pt/guides/claude.md">Português</a></p>
+</main></div>
+<footer class="foot"><div class="in"><nav aria-label="More"><a href="https://github.com/DumiFlex/pixel-mascots">GitHub</a><a href="https://github.com/DumiFlex/pixel-mascots/issues">Report a problem</a><a href="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md">Credits</a><a href="https://wp.dumiflex.dev/impressum">Impressum</a></nav><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. The mascots are fan-made and not affiliated with any of the projects they are based on or live in. Salty is based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>.</p></div></footer>
+<script type="module" src="site/guide.js?v=131"></script></body></html>
