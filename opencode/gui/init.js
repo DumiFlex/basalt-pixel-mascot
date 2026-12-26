@@ -304,7 +304,7 @@ push(loose=[]),loose.push(put(q,i,far-middle))}}),onto?[...seen.map((q,i)=>Array
 pin:{left:-cut,top:0},w:box.w,h:box.h},all(at,at.page))]))}return panel.open&&l.push(panel.render({dark,window})),ui.box({...AT_ONCE,w:"full",h:"full"},l)}}),ctx.AddSlot({id:"box",
 at:"composer.before",render:(view,p)=>{changed.Version(),draft=!!p.draft,slots.drew("box");let gap=draft?12:4,at=now();return ui.row({w:"full",h:0,mb:-8,justify:"center"},[ui.surface(
 {key:"ruler",pin:{left:0,right:0,bottom:-gap},h:10,onPointerMove:e=>{if(e.width<=200||(wide[draft]=e.width,draft||!Layout.RegionOpen()||narrow()||slides()))return;let rest=window.w-
-3*RIM-Layout.SideWidth()-e.width-2*EDGE;e.width<BOX-3?heard=rest:rest<(aside()-RIM||240)&&(heard=0)}}),ui.box({key:"them",...AT_ONCE,pin:{left:0,right:0,bottom:-gap-box.low},h:box.
+3*RIM-Layout.SideWidth()-e.width-2*EDGE;e.width<BOX-6?heard=rest:rest<(aside()-RIM||240)&&(heard=0)}}),ui.box({key:"them",...AT_ONCE,pin:{left:0,right:0,bottom:-gap-box.low},h:box.
 h},onBox()&&(box.low||box.w<window.w-aside())?all(at,-1/0,at.page,!0):[])])}}),ctx.AddSlot({id:"side",at:"sidebar.footer",render:()=>(changed.Version(),slots.drew("side"),null)}),ctx.
 AddSlot({id:"button",at:"titlebar.end",render:view=>(changed.Version(),quick.Get()!==!1&&panel.button({dark:view.dark})||null)}),task.delay(1,barAnew),task.spawn(async()=>{for(await task.
 wait(15);!gone;)news=ownEntry(await service("Plugins").ListAsync()),await task.wait(news?1800:60)}),ctx.AddCommand({id:"feed",title:"Feed the mascots",description:"Everybody who is\

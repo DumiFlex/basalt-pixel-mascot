@@ -620,7 +620,8 @@ module.exports = plugin.defineWindow(ctx => {
             wide[draft] = e.width;
             if (draft || !Layout.RegionOpen() || narrow() || slides()) return;
             const rest = window.w - 3 * RIM - Layout.SideWidth() - e.width - 2 * EDGE;
-            if (e.width < BOX - 3) heard = rest;
+            /* at its widest the strip is 720, a little less than the box */
+            if (e.width < BOX - 6) heard = rest;
             else if (rest < (aside() - RIM || 240)) heard = 0;
           },
         }),
