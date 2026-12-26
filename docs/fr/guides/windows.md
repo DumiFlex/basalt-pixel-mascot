@@ -22,6 +22,7 @@ Pour les essayer sans installer, prends plutôt le fichier zip, décompresse-le 
 - **Settings › Places** dit pour chaque programme, sous **Programs**, si elles peuvent se tenir sur ses fenêtres. DeepSeek Harness est exclu dès le début, car il peut avoir ses propres mascottes.
 - Les écrans qu'elles peuvent utiliser y sont aussi. **Settings › App** dit si elles démarrent avec Windows.
 - Quand quelque chose remplit l'écran, un jeu ou un film, elles le quittent et reviennent après.
+- **Time**, dans le panneau, contient un minuteur de concentration avec des pauses : l’une des mascottes travaille à côté de toi avec un sablier pendant que les autres dorment. Les rappels y sont aussi. À l’heure choisie, quelqu’un apporte une lettre, et elle reste là jusqu’à ta réponse.
 - Tu préfères ne voir personne ? Désactive **Settings › Mascots › Show mascots** et elles partent toutes jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
 
 <img src="../../guides/images/windows.png" width="320" alt="Le panneau de l'app : Salty en pudding de Noël, et des chapeaux à essayer">

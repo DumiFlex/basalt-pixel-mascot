@@ -10,13 +10,12 @@ import { createSettings } from './settings.js';
 import { createStage } from './stage.js';
 import { say } from './words.js';
 
-const TABS = ['care', 'looks', 'finds', 'settings'];
 const MOON = 'M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z';
 /* a pointer with nothing in its way */
 const THROUGH = 'M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z';
 /* more(kit): what another host adds to the settings, { extra }: a component for each group that gets one, by its name in
    settings.js.
-   `alone` is for a host without a sidebar, chats or a text box: what is about those isn't there. acted(id) hears that you
+   `page` is a page of its own, { id, View }, with a tab after the first one. `alone` is for a host without a sidebar, chats or a text box: what is about those isn't there. acted(id) hears that you
    asked a mascot for something, or all of them: the host may want to get the panel out of the way */
 export function createUi(React, store, marks, start, more) {
   const h = React.createElement,
@@ -103,6 +102,7 @@ export function createUi(React, store, marks, start, more) {
   const kit = { React, h, t, useStore, cue, act, trying, picked, invite, Level };
   Object.assign(kit, createPieces(kit));
   Object.assign(kit, more?.(kit));
+  const TABS = ['care', ...(kit.page ? [kit.page.id] : []), 'looks', 'finds', 'settings'];
   const { Portrait, Coins, Bar, From, Offer, Buy, News } = kit,
     Stage = createStage(kit);
 
@@ -308,7 +308,8 @@ export function createUi(React, store, marks, start, more) {
       if (!e.target.dataset.tab || !/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) return;
       e.preventDefault();
       const i = TABS.indexOf(tab),
-        next = { ArrowRight: TABS[(i + 1) % 4], ArrowLeft: TABS[(i + 3) % 4], Home: TABS[0], End: TABS[3] }[e.key];
+        at = n => TABS[(n + TABS.length) % TABS.length],
+        next = { ArrowRight: at(i + 1), ArrowLeft: at(i - 1), Home: at(0), End: at(-1) }[e.key];
       turn(next);
       ref.current.querySelector(`[data-tab=${next}]`).focus();
     };
@@ -319,7 +320,9 @@ export function createUi(React, store, marks, start, more) {
       wear = now?.type === 'wear' ? putOn(pack, s.wears(pack), now.x.id) : s.wears(pack),
       colour = now?.type === 'colours' ? now.x.id : coloured(pack, own, s.settings),
       off = !s.settings.on,
-      View = off ? Settings : { care: Care, finds: Finds, looks: Looks, settings: Settings }[tab] || Care;
+      View = off
+        ? Settings
+        : { care: Care, finds: Finds, looks: Looks, settings: Settings, [kit.page?.id]: kit.page?.View }[tab] || Care;
     return h(
       'div',
       { ref, className: 'pxm-inside', onKeyDown: keys },
@@ -398,7 +401,12 @@ export function createUi(React, store, marks, start, more) {
       /* another page begins at its top */
       h(
         'div',
-        { key: tab + (tab === 'settings' ? '' : id), className: 'pxm-body', role: 'tabpanel', 'aria-label': t(tab) },
+        {
+          key: tab + (['settings', kit.page?.id].includes(tab) ? '' : id),
+          className: 'pxm-body',
+          role: 'tabpanel',
+          'aria-label': t(tab),
+        },
         h(View, { pack }),
       ),
       !off && tab === 'looks' && h(Till, { pack }),

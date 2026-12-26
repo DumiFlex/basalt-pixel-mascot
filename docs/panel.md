@@ -14,7 +14,7 @@ A switch is for on and off, a slider for how much. A button that changes its wor
 
 ## The pages
 
-**Care** (snacks, with this one, all together: _Games_, _Cosy_, _Pranks_; _Windows: Show me_), **Outfits** (_Head_, _Neck_, _Hand_, _Costumes_, _Colours_), **Finds** (_Secrets_, _Achievements_), **Settings** (the six below). What is in brackets and slanted is a small tab.
+**Care** (snacks, with this one, all together: _Games_, _Cosy_, _Pranks_; _Windows: Show me_), _Windows: **Time**_ (the focus timer and the reminders; the other places are only open while you use them), **Outfits** (_Head_, _Neck_, _Hand_, _Costumes_, _Colours_), **Finds** (_Secrets_, _Achievements_), **Settings** (the six below). What is in brackets and slanted is a small tab.
 
 ## On the stage
 

@@ -5,6 +5,7 @@ import {
   app,
   BrowserWindow,
   Menu,
+  Notification,
   Tray,
   ipcMain,
   nativeImage,
@@ -23,6 +24,7 @@ import { newest } from './newest.js';
 import { around, name, survey } from './places.js';
 import { shaker } from './shaker.js';
 import { thief } from './thief.js';
+import * as clocks from './timer.js';
 import * as win from './win.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url)),
@@ -31,6 +33,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)),
   ALL = 250; // ms between two looks at everything
 const icon = f => path.join(here, '../icons', f);
 
+app.setAppUserModelId('io.github.dumiflex.pixel-mascots'); // Windows shows no notes of a program without a name
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (process.env.PIXEL_MASCOTS_DATA) app.setPath('userData', process.env.PIXEL_MASCOTS_DATA); // for tests
 const store = files(path.join(app.getPath('userData'), 'mascots'));
@@ -61,6 +64,7 @@ function start() {
     shown = null,
     music = false,
     listener = null,
+    time = clocks.clean(store.read('time'), Date.now()), // the focus timer and the reminders
     tray = null;
   /* what the page is told while it is still being read waits for it: that you opened the panel, or want them back */
   const waiting = new Map();
@@ -285,6 +289,51 @@ function start() {
     }
   }
 
+  /* ---- the focus timer and the reminders ---- */
+  const minutes = () => Math.ceil(clocks.leftOf(time.run, Date.now()) / 60000);
+  let tip = '';
+  const tell = () => {
+    const { run } = time,
+      now = !run
+        ? 'Pixel Mascots'
+        : `Pixel Mascots: ${run.part === 'rest' ? 'break' : 'focus'}, ${minutes()} min left${run.left ? ', paused' : ''}`;
+    if (tip !== now) tray.setToolTip((tip = now));
+  };
+  const timed = next => {
+    if (next === time) return;
+    time = next;
+    store.write('time', time);
+    send('time', time);
+    menu();
+  };
+  /* Nobody is out to bring it, so Windows says it. A mascot has it too as soon as they are back, until you answer */
+  let note = null;
+  const announce = ({ text, clock }) => {
+    const n = new Notification({ title: text, body: clock, icon: icon('app.ico') });
+    n.on('click', () => settings());
+    note = n; // or it is tidied away before you click it
+    n.show();
+  };
+  setInterval(() => {
+    const [next, news] = clocks.step(time, Date.now());
+    timed(next);
+    for (const x of news) {
+      if (x.kind === 'due' && !out) announce(next.reminders.find(q => q.id === x.id));
+      send('news', x.kind);
+    }
+    tell();
+  }, 1000);
+  const asked = (what, value) => {
+    /* they are out, but nobody can see them: in full screen or in quiet hours */
+    if (what === 'note') {
+      const r = time.reminders.find(x => x.id === value && x.due);
+      if (r && out) announce(r);
+      return;
+    }
+    timed(clocks.ask(time, what, value, Date.now()));
+    tell();
+  };
+
   /* ---- what the page asks for ---- */
   const mine =
     fn =>
@@ -306,6 +355,7 @@ function start() {
       ready = true;
       said = '';
       send('music', music);
+      send('time', time);
       look(true); // where everything is comes first
       for (const [kind, value] of waiting) send(kind, value);
       waiting.clear();
@@ -392,6 +442,10 @@ function start() {
       set(typeof program === 'string' ? choose(own, program, !!off) : change);
     }),
   );
+  ipcMain.on(
+    'time',
+    mine((what, value) => asked(what, value)),
+  );
   /* asked once a day by the page, unless you don't want to know */
   ipcMain.handle('newest', e =>
     e.sender === overlay?.webContents
@@ -445,6 +499,10 @@ function start() {
         { type: 'separator' },
         { label: out ? 'Send them away' : 'Bring them back', click: () => show(!out) },
         { label: 'Everybody back home', enabled: out, click: () => send('home') },
+        { type: 'separator' },
+        time.run
+          ? { label: time.run.part === 'rest' ? 'Stop the break' : 'Stop focusing', click: () => asked('stop') }
+          : { label: `Focus for ${time.focus.minutes} minutes`, enabled: out, click: () => asked('start') },
         { type: 'separator' },
         { label: 'Quit', click: () => app.quit() },
       ]),

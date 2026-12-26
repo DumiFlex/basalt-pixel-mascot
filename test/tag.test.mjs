@@ -40,7 +40,7 @@ const ground = (t, words = { thingTip: 'more' }) => {
       pointer: null,
       t: (k, v) => words[k] && `${words[k]} ${v?.name || ''}`,
       view: () => ({ x0: 0, y0: 0, x1: 400, y1: 300 }),
-      things: { set: new Set([a, b]), coins: new Set(), meal: null },
+      things: { set: new Set([a, b]), coins: new Set(), kept: new Set(), meal: null },
     },
     tag = new Tag(w);
   return {

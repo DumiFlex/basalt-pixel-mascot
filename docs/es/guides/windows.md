@@ -22,6 +22,7 @@ Para probarlas sin instalar, elige el archivo zip, descomprímelo y abre **Pixel
 - **Settings › Places** dice de cada programa, en **Programs**, si pueden estar sobre sus ventanas. DeepSeek Harness queda fuera desde el principio, porque puede tener sus propias mascotas.
 - Allí están también las pantallas que pueden usar. **Settings › App** dice si arrancan con Windows.
 - Cuando algo llena la pantalla, un juego o una película, se van y vuelven después.
+- **Time** en el panel tiene un temporizador de concentración con pausas: una mascota trabaja a tu lado con un reloj de arena mientras las demás duermen. Ahí están también los recordatorios. A la hora que pongas, alguien trae una carta, y se queda ahí hasta que respondas.
 - ¿Mejor que no haya nadie? Desactiva **Settings › Mascots › Show mascots** y se irán todas hasta que lo vuelvas a activar. Los niveles y la ropa se quedan.
 
 <img src="../../guides/images/windows.png" width="320" alt="El panel de la app: Salty de pudin de Navidad, y sombreros para probar">

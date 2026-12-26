@@ -586,7 +586,8 @@ export class World {
       { waiting: w, here, name } = this.state;
     if (w !== this.answered) this.answered = null;
     const due = !!w && !this.answered;
-    for (const q of this.pets) if (q.asking && (q !== p || !due || q.asking !== w)) q.hush();
+    /* but what has answers of its own is no chat's question */
+    for (const q of this.pets) if (q.asking && !q.bubble?.own && (q !== p || !due || q.asking !== w)) q.hush();
     if (due && p && !p.asking && !p.silent && !p.air && !p.scene)
       p.say(name && !here ? this.t('needsYouIn', { name }) : this.t('needsYou'), () => this.answer(), here ? 5000 : 0, w);
   }

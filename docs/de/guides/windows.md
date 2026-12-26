@@ -22,6 +22,7 @@ Um sie ohne Installation auszuprobieren, nimm stattdessen die Zip-Datei, entpack
 - **Settings › Places** sagt für jedes Programm unter **Programs**, ob sie auf seinen Fenstern stehen dürfen. DeepSeek Harness ist von Anfang an ausgenommen, weil es eigene Maskottchen haben kann.
 - Dort stehen auch die Bildschirme, die sie benutzen dürfen. **Settings › App** hat, ob sie mit Windows starten.
 - Wenn etwas den Bildschirm füllt, ein Spiel oder ein Film, gehen sie weg und kommen danach zurück.
+- **Time** im Panel hat einen Fokus-Timer mit Pausen: Eins der Maskottchen arbeitet mit einer Sanduhr neben dir, die anderen schlafen. Dort sind auch die Erinnerungen. Zur eingestellten Zeit bringt jemand einen Brief, und er bleibt liegen, bis du antwortest.
 - Lieber gar niemand? Schalte **Settings › Mascots › Show mascots** aus, dann gehen alle weg, bis du es wieder einschaltest. Level und Kleidung bleiben.
 
 <img src="../../guides/images/windows.png" width="320" alt="Das Panel der App: Salty als Plumpudding, und Hüte zum Anprobieren">

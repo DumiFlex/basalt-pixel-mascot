@@ -1697,15 +1697,16 @@ export class Pet {
       await this.offer();
     });
   }
-  /* out by the nearer side, back in with it, and down it goes */
-  async bring(t, item) {
+  /* Out by the nearer side, back in with it, and down it goes. at: { left, x } the side, and where it stands when it puts it
+     down, for somebody who has to know that before. x() is asked when it comes back: others may have moved meanwhile */
+  async bring(t, item, at) {
     const w = this.world,
       [a, b] = this.range(),
       from = this.x,
-      left = from - a < b - from,
+      left = at?.left ?? from - a < b - from,
       room = (b - a) * Math.max(0.12, ROAM[w.settings.wander] * 0.5),
       /* the side it holds things on; it stops where there is still room for it on that side */
-      side = this.pack.turn === 'dir' || left ? 1 : -1,
+      side = this.lets(left),
       fits = x => w.things.room(x + side * this.lays, this.ground) - side * this.lays;
     await this.walk(left ? a : b, 'run');
     await this.duck();
@@ -1722,13 +1723,20 @@ export class Pet {
     }
     this.loop(this.pack.moves.carry.id, item ? { item } : {});
     await this.rise();
-    await this.walk(clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b), 'carry');
+    await this.walk(
+      at?.x() ?? clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b),
+      'carry',
+    );
     this.dir = side;
     this.item = null;
     await this._(this.player.play(this.pick('give'), { ...(item && { item }), dir: this.dir }));
     this.holding = null;
     if (hangs) w.together.put(hangs, true);
     else w.things.drop(this, t);
+  }
+  /* the side it puts down what it has brought in from there */
+  lets(left) {
+    return this.pack.turn === 'dir' || left ? 1 : -1;
   }
   /* it goes there, and stops beside it: far away from the middle, on the side it comes from, unless there is no room to stand */
   async approach(t, far) {
@@ -1943,25 +1951,36 @@ export class Pet {
     this.go(() => this.act('hello'), 'hello');
   }
   /* ---- talking ---- */
+  /* act: what a click on it does. Or what you can answer, [[word, what that does], ...], each with a button of its own */
   say(text, act, ms = 4500, about = null, pic = '') {
     if (this.dead || (this.asking && !about)) return; // small talk never covers a question
     this.hush();
     if (!this.world.settings.bubbles && !act) return;
     this.asking = about;
-    const b = el(act ? 'button' : 'div', 'pxm-say', this.world.layer);
-    if (act)
+    const answers = Array.isArray(act),
+      b = el(act && !answers ? 'button' : 'div', 'pxm-say', this.world.layer);
+    if (act && !answers)
       b.onclick = () => {
         act();
         this.hush();
       };
     else b.setAttribute('role', 'status');
     b.textContent = this.world.line(text);
+    if (answers) {
+      b.own = true;
+      const row = el('div', 'pxm-answers', b);
+      for (const [word, fn] of act)
+        Object.assign(el('button', '', row), { textContent: word }).onclick = () => {
+          fn();
+          this.hush();
+        };
+    }
     if (pic) b.prepend(Object.assign(el('img', 'pxm-pic'), { src: pic, alt: '' }));
     this.bubble = b;
     if (ms)
       setTimeout(() => {
         if (this.bubble !== b) return;
-        if (about) this.world.answered = about;
+        if (about && !answers) this.world.answered = about;
         this.hush();
       }, ms);
     this.placeBubble();
@@ -1978,6 +1997,11 @@ export class Pet {
   get silent() {
     return this.gone || this.held || !!this.side || this.sink > 0.5;
   }
+  /* The question of a chat goes beside it. What brings its own answers hangs over its head like anything it says: beside it
+     lies what that is about */
+  get beside() {
+    return !!this.asking && !this.bubble?.own;
+  }
   /* above the head; what stays until you answer goes beside it, so it never lies on the question itself */
   bubbleAt(x, s) {
     const b = this.bubble,
@@ -1993,7 +2017,7 @@ export class Pet {
         l >= lo &&
         l + wide <= hi &&
         !this.world.pets.some(p => p !== this && p.x + p.half > l && p.x - p.half < l + wide && Math.abs(p.y - this.y) < body);
-    if (this.asking) {
+    if (this.beside) {
       const gap = this.half + 10,
         l = [x + gap, x - gap - wide].find(free);
       if (l !== undefined) return { x: l, y: hang ? top + body * 0.3 : top - body * 0.5 - high / 2 };
@@ -2022,7 +2046,7 @@ export class Pet {
       [w, h] = [b.offsetWidth, b.offsetHeight],
       v = this.view,
       top = v.y0 + 6;
-    if (!this.asking && !this.ground.hang && !this.sink) {
+    if (!this.beside && !this.ground.hang && !this.sink) {
       b.up = Math.max(b.up || 0, this.peak); // it hops while it talks, and the bubble stays over the highest of it
       p.y = Math.max(top, p.y - b.up);
     }
@@ -2046,7 +2070,7 @@ export class Pet {
     this.said = { x: p.x, y: p.y, w, h };
     b.style.transform = `translate(${Math.round(p.x)}px,${Math.round(p.y)}px)`;
     /* who says it */
-    const over = !this.asking && !this.ground.hang && p.y + h < this.y - this.high && this.x > p.x && this.x < p.x + w;
+    const over = !this.beside && !this.ground.hang && p.y + h < this.y - this.high && this.x > p.x && this.x < p.x + w;
     b.classList.toggle('pxm-tail', over);
     if (over) {
       b.style.setProperty('--at', `${Math.round(clamp(this.x - p.x, 14, w - 14))}px`);
