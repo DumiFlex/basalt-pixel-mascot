@@ -2287,7 +2287,7 @@ roomPrice:s.roomPrice,ball:!!s.world?.toy,version:s.version&&say("version",{v:s.
 audio:!!globalThis.AudioContext,settings:Object.fromEntries(["on","size","wander","side","surprises","quiet","bubbles","eyes","snacks","hunger","season","unlocked","sound","volume",
 "ears","pets","things","helpers","tidy","sleep","places","updates"].map(k=>[k,settings[k]])),choices:{...CHOICES,things:Array.from({length:MAX_THINGS+1},(_,i)=>i),helpers:Array.from(
 {length:MAX_HELPERS+1},(_,i)=>i)},words:{...WORDS3,updatesHelp:say("updatesHelp",{who:"GitHub"})},again:[...s.packs.filter(p=>s.met.includes(p.id)).map(p=>[p.id,s.nameOf(p.id),say(
-"againSure",{name:s.nameOf(p.id)})]),["all",say("againAll"),say("againSureAll")]],tips:TIPS.map(x=>({...x,stamp:stampOf(x.id,2)})),links:LINKS.map(([k,href])=>({href,label:say(k)})),
+"againSure",{name:s.nameOf(p.id)})]),["all",say("againAll"),say("againSureAll")]],tips:TIPS.map(x=>({...x,stamp:stampOf(x.id,3)})),links:LINKS.map(([k,href])=>({href,label:say(k)})),
 crew:crewOf(s.packs),credits:[...s.packs.filter(p=>p.basedOn||p.inspiredBy).map(p=>[p.basedOn&&say("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&say("inspiredBy",{name:p.name,
 what:p.inspiredBy})].filter(Boolean).join(" ")),say("credits")].join(" "),others:s.met.length<99?s.packs.filter(p=>!settings.pets.includes(p.id)).map(p=>({id:p.id,name:p.name,about:p.
 about,met:s.met.includes(p.id),looks:[p.wear[0].id,p.colours[0]?.id||""]})):[],scenes:settings.pets.length>1&&s.world?s.world.together.scenes(settings.pets).map(k=>[k,s.world.together.

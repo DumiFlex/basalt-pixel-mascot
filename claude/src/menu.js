@@ -133,7 +133,7 @@ export function menuOf(s, pet) {
       ...s.packs.filter(p => s.met.includes(p.id)).map(p => [p.id, s.nameOf(p.id), t('againSure', { name: s.nameOf(p.id) })]),
       ['all', t('againAll'), t('againSureAll')],
     ],
-    tips: TIPS.map(x => ({ ...x, stamp: stampOf(x.id, 2) })),
+    tips: TIPS.map(x => ({ ...x, stamp: stampOf(x.id, 3) })),
     links: LINKS.map(([k, href]) => ({ href, label: t(k) })),
     crew: crewOf(s.packs), // who signs the letter
     credits: [

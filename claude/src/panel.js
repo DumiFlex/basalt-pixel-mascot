@@ -1,6 +1,6 @@
 /* The panel in the desktop app: a stage with the mascot on it, and under it care, outfits, finds, settings and about. It is the
    "Stage" look of the DSH plugin (plugin/src), out of what Claude lets a mod draw. */
-import { GROUND, bar, coinPicture, landscape, line, plate, purse, title } from './land.js';
+import { GROUND, bar, coinPicture, ink, landscape, line, plate, purse, title } from './land.js';
 
 const BLUE = '#6ea0ff',
   SOFT = '#8888881c',
@@ -965,57 +965,76 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
       rowsIn(pages[group]().filter(Boolean), room),
     ];
   };
-  /* a letter from everybody with the ways to leave a tip, which version runs, whose they are, and where to read more */
+  /* a letter from everybody, on paper, under it the ways to leave a tip, which version runs, whose they are, and where to read
+     more. The tips are beside the paper and not on it: a link has the app's colour, which can only be read on the app's own */
   const about = () => {
     const w = menu.words,
-      inner = width - 32,
-      each = Math.floor(inner / (inner >= 440 ? 8 : 4)),
+      inner = width - 34,
+      each = Math.floor(inner / (inner >= 8 * 44 ? 8 : 4)),
       text = Math.ceil((w.letter.length * 7.6) / inner) * 20,
       rows = Math.ceil(menu.crew.length / Math.floor(inner / each));
     const letter = [
-      24 + HEAD + 8 + text + 12 + rows * 68 - 4 + 12 + 46,
+      34 + 26 + 8 + text + 12 + rows * 80 - 8,
       () =>
         Box({
           flexDirection: 'column',
           rowGap: 12 / cell.h,
           width: width / cell.w,
-          paddingX: 15 / cell.w,
-          paddingY: 11 / cell.h,
+          paddingX: 16 / cell.w,
+          paddingY: 16 / cell.h,
           borderStyle: 'round',
-          borderColor: '#d9a45c99',
-          backgroundColor: '#f7c2341a',
+          borderColor: '#d9c3a4',
+          backgroundColor: '#fff6e0',
           children: [
-            col([head(w.letterTo), say(w.letter)], { rowGap: 8 / cell.h }),
+            col([image(ink(w.letterTo), w.letterTo), say(w.letter, { color: '#33202c' })], { rowGap: 8 / cell.h }),
             Box({
               flexDirection: 'row',
               flexWrap: 'wrap',
-              rowGap: 4 / cell.h,
+              rowGap: 8 / cell.h,
               children: menu.crew.map(x =>
                 Box({
                   flexDirection: 'column',
                   alignItems: 'center',
+                  rowGap: 2 / cell.h,
                   width: each / cell.w,
-                  children: [pic(looksOf(x.id, x.looks), Math.min(64, each - 6), 0, 44), dim(x.name, { dimColor: false })],
-                }),
-              ),
-            }),
-            Box({
-              flexDirection: 'row',
-              columnGap: 24 / cell.w,
-              children: menu.tips.map(x =>
-                col([image({ source: x.stamp, width: 24, height: 22 }, x.name), Link({ href: x.url, label: x.name })], {
-                  alignItems: 'center',
-                  rowGap: 4 / cell.h,
+                  children: [
+                    pic(looksOf(x.id, x.looks), Math.min(64, each - 6), 0, 50),
+                    say(x.name, { size: 'footnote', weight: 'semibold', color: '#33202c' }),
+                  ],
                 }),
               ),
             }),
           ],
         }),
     ];
+    const third = (width - 16) / 3 / cell.w;
+    const tips = [
+      86,
+      () =>
+        Box({
+          flexDirection: 'row',
+          columnGap: 8 / cell.w,
+          children: menu.tips.map(x =>
+            Box({
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              rowGap: 6 / cell.h,
+              width: third,
+              height: 86 / cell.h,
+              borderStyle: 'round',
+              borderColor: EDGE,
+              backgroundColor: SOFT,
+              children: [image({ source: x.stamp, width: 36, height: 33 }, x.name), Link({ href: x.url, label: x.name })],
+            }),
+          ),
+        }),
+    ];
     return [
       rowsIn(
         [
           letter,
+          tips,
           menu.newer
             ? [
                 20 + 20 + written(HOW) + 44 + 12,
