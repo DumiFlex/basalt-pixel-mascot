@@ -1,4 +1,4 @@
-/* The links for a tip: the same everywhere, and only beside mascots that are nobody else's */
+/* The links at the foot of the website, and those for a tip: the same everywhere, and only beside mascots that are nobody else's */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
@@ -32,4 +32,9 @@ test('the Windows app opens every one of them in the browser, and nothing that o
     'http://paypal.me/DumiFlex',
   ])
     assert.ok(!ours.test(url) && !tip.test(url), url);
+});
+
+test('every page of the website links to the Impressum', () => {
+  for (const page of pages)
+    assert.ok(read(`site/pages/${page}`).includes('<a href="https://wp.dumiflex.dev/impressum">Impressum</a>'), page);
 });
