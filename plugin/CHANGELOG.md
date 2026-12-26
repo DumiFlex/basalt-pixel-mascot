@@ -17,6 +17,9 @@
 - Gus opens his beak only when you hear him. Running along he keeps it shut and grumbles once as he sets off, chasing somebody he honks, and both go together now.
 - The feathers Gus loses have the colour you see on him in every costume, also as a fox or a daisy. They come down to the floor, lie there for a moment and fade, where they used to vanish in the air.
 - Fixed: what falls stays on what it falls on. With two screens of different heights, a feather or a yuzu could fall past the taskbar, and so could the crumbs somebody loses when you shake them.
+- They sound the same in both ears from now on. If you want to hear them from the side they are on, choose **Stereo** under Settings, Sound. Stereo was how it started before, so if you want to keep it, choose it once more.
+- They take less of your processor, above all while they stand about: a picture that was drawn once is shown again instead of drawn anew. They look and move as before.
+- Accessories and costumes that looked flat or unfinished are drawn anew. The first are Nook's love lock, firework stand, horseshoe and swallows, Brick's medal and blazer, the scarves of Brick, Nimbo and Rollo, Nimbo's candy floss and propeller hat, Moby's swimming ring and balloons, Gus's cap and bell, Bruno's cow bell and cape of leaves, and Salty's bow.
 
 ## 1.3.0 — 2026-12-25
 

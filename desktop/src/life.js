@@ -31,6 +31,7 @@ export function createLife({ store, desk, own, say, desktop }) {
     company = 0,
     music = false,
     danced = 0,
+    silent = -Infinity, // when the music stopped
     late = '',
     battery = null,
     low = false;
@@ -402,7 +403,9 @@ export function createLife({ store, desk, own, say, desktop }) {
       p.go(async () => {
         await p.wait(i * 180);
         p.loop(p.pick('party'));
-        await p.wait(asked ? 6000 : between(9000, 15000));
+        const until = now() + (asked ? 6000 : between(9000, 15000));
+        /* the music stops, and so do they. The moment between two songs doesn't count */
+        while (now() < until && (asked || music || now() - silent < 800)) await p.wait(200);
         await p.back();
       }),
     );
@@ -462,6 +465,7 @@ export function createLife({ store, desk, own, say, desktop }) {
     },
     music(on) {
       if (on && !music) danced = Math.max(danced, now() - 3 * MINUTE); // a few seconds in, not right away
+      if (!on && music) silent = now();
       music = on;
     },
     /* seconds since you last did anything, once a second */

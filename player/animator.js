@@ -1,4 +1,5 @@
 /* Plays the drawings of one pack on a canvas, and eases from each into the next. */
+import { Album, isKept } from './kept.js';
 import { density } from './util.js';
 const inks = new Map();
 const ink = c => {
@@ -10,6 +11,7 @@ const ink = c => {
   }
   return v;
 };
+export const album = new Album(ink);
 /* one frame onto a canvas that is exactly as large as the picture */
 const drawn = new WeakMap(); // what is on a canvas, and how many times as large it is painted there
 export function paint(canvas, w, h, px) {
@@ -24,11 +26,14 @@ export function paint(canvas, w, h, px) {
   const x = canvas.getContext('2d'),
     img = x.createImageData(W, h * n),
     q = new Uint32Array(img.data.buffer);
-  if (n === 1) for (let i = 0; i < q.length; i++) q[i] = px[i] ? ink(px[i]) : 0;
-  else
+  /* a number for each pixel first, and then as large as it has to be */
+  const to = n === 1 ? q : new Uint32Array(w * h);
+  if (isKept(px)) px.fill(to);
+  else for (let i = 0; i < to.length; i++) to[i] = px[i] ? ink(px[i]) : 0;
+  if (n > 1)
     for (let b = 0, i = 0; b < h; b++) {
       const from = b * W * n;
-      for (let a = 0; a < w; a++, i++) if (px[i]) q.fill(ink(px[i]), from + a * n, from + a * n + n);
+      for (let a = 0; a < w; a++, i++) if (to[i]) q.fill(to[i], from + a * n, from + a * n + n);
       for (let k = 1; k < n; k++) q.copyWithin(from + k * W, from, from + W);
     }
   x.putImageData(img, 0, 0);
@@ -75,9 +80,22 @@ export class Animator {
       from: null,
       done: null,
     });
+    /* the browser had to start its drawing anew, and what was on the canvas is gone */
+    canvas.addEventListener?.('contextrestored', () => {
+      drawn.delete(canvas);
+      this.redraw = true;
+    });
   }
   get still() {
     return this.holds();
+  }
+  /* the picture you see, a colour for each pixel. One that was kept is drawn again when somebody wants to know */
+  get pic() {
+    return (this.picture ||= this.shown && this.pack.draw(...this.shown));
+  }
+  set pic(px) {
+    this.picture = px;
+    this.shown = null;
   }
   /* cycles 0 goes on and on. skip: starts with the prop already there, picked up from where it lies. on: ends with it still in hand, for what comes next.
      at: the frame it starts with.
@@ -212,7 +230,14 @@ export class Animator {
       o.from = this.from;
       o.mix = this.mix;
     }
-    this.pic = this.pack.draw(this.id, f, o);
-    paint(this.canvas, this.pack.W, this.pack.H, this.pic);
+    const { W, H } = this.pack;
+    if (this.canvas.show) {
+      this.pic = this.pack.draw(this.id, f, o);
+      return paint(this.canvas, W, H, this.pic);
+    }
+    const { drawn: px, kept } = album.get(this.pack, this.id, f, o);
+    this.pic = px;
+    this.shown = [this.id, f, o];
+    if (!kept || drawn.get(this.canvas)?.px !== kept) paint(this.canvas, W, H, kept || px);
   }
 }
