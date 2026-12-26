@@ -4,7 +4,7 @@
    const cobble = new Mascot(document.querySelector('canvas'));
    cobble.play('think');           // see ANIMS for every name
 
-   He is measured on a grid of 50 x 50, and drawn S times as large: every shape is worked out at
+   He is measured on a grid of 50 x 50, and drawn SIZE times as large: every shape is worked out at
    that size, in whole pixels, and its outline stays one pixel wide. So all numbers below are in the
    grid. What is made of rows of pixels, and the things he holds, keep their size: see fixed().
    The canvas is larger, so there is room around him for sparks and props; (0,0) of the grid sits at (OX, OY). */
@@ -92,8 +92,8 @@ const EYES = {
   dizzy: ['..kkkk..', '.kwwwwk.', 'kwkkkkwk', 'kwkwwkwk', 'kwkwkkwk', 'kwkwwwwk', 'kwwkkkwk', '.wwwwww.'],
 };
 const MOUTH = {
-  smile: [0, 0, ['k...k', '.kkk.']], flat: [0, 1, ['kkkkk']], dot: [1, 1, ['kk']], o: [1, 0, ['.k.', 'krk', '.k.']], sad: [0, 0, ['.kkk.', 'k...k']],
-  open: [0, 0, ['kkkkk', 'krrrk', '.kkk.']], grin: [-1, 0, ['kkkkkkk', 'kwwwwwk', '.krrrk.', '..kkk..']], yawn: [0, -1, ['.kkk.', 'krrrk', 'krrrk', 'krrrk', 'krrrk', '.kkk.']], wavy: [-1, 0, ['.k..k..', 'k.kk.kk']], side: [1, 0, ['...k', 'kkk.']],
+  smile: [0, 0, ['k...k', '.kkk.']], flat: [0, 1, ['kkkkk']], dot: [0, 1, ['kk']], o: [0, 0, ['.kk.', 'krrk', 'krrk', '.kk.']], sad: [0, 0, ['.kkk.', 'k...k']],
+  open: [0, 0, ['kkkkk', 'krrrk', '.kkk.']], grin: [0, 0, ['kkkkkkk', 'kwwwwwk', '.krrrk.', '..kkk..']], yawn: [0, -1, ['.kkk.', 'krrrk', 'krrrk', 'krrrk', 'krrrk', '.kkk.']], wavy: [0, 0, ['.k..k..', 'k.kk.kk']], side: [.5, 0, ['...k', 'kkk.']],
 };
 const mouth = (d, x, y, id) => { const [u, v, rows] = MOUTH[id]; art(d, x + 2 + u - rows[0].length / 2, y + v, rows, { k: INK, w: WHITE, r: L0 }); };
 function eye(d, x, y, mode, lx, ly, right, rock) {
@@ -436,9 +436,11 @@ function slivers(hat, top) {
   const near = i => [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1].filter(j => j >= 0 && j < hat.length);
   const islands = on => { const id = new Int32Array(hat.length), size = [0]; for (let s = 0; s < hat.length; s++) if (on(s) && !id[s]) { const n = size.length, q = [s]; id[s] = n; for (let h = 0; h < q.length; h++) for (const j of near(q[h])) if (on(j) && !id[j]) { id[j] = n; q.push(j); } size.push(q.length); } return { id, size }; };
   const cloth = i => hat[i] && hat[i] !== INK, all = islands(cloth), seen = islands(i => cloth(i) && !top[i]), gone = [];
-  for (let i = 0; i < hat.length; i++) if (seen.id[i] && seen.size[seen.id[i]] < 18 && seen.size[seen.id[i]] < .6 * all.size[all.id[i]]) gone.push(i);
+  for (let i = 0; i < hat.length; i++) if (seen.id[i] && seen.size[seen.id[i]] < 18 * SIZE * SIZE && seen.size[seen.id[i]] < .6 * all.size[all.id[i]]) gone.push(i);
   for (const i of gone) hat[i] = null;
+  const bare = (j, of) => hat[j] === INK && !top[j] && near(j).some(of) && !near(j).some(k => cloth(k) && !top[k]);
   for (const i of gone) for (const j of near(i)) if (hat[j] === INK && !near(j).some(k => cloth(k) && !top[k])) hat[j] = null;
+  for (let i = 0; i < hat.length; i++) if (bare(i, k => cloth(k) && top[k])) hat[i] = null;          // the ink of an edge that is hidden itself
 }
 /* Without a hat: a rough stone top instead of a flat cut, and a vent with a little flame where other people have hair. */
 function bareTop(d, T, R, lava, P, f, cover) {
@@ -757,7 +759,7 @@ add('stars', 'Waiting', 'Watches the stars', { pose: f => ({ lx: -1.4 * flip(f, 
 // small moments
 /* quiet hours: only a hat lies there. Then it lifts, and somebody looks out from under it */
 add('over', 'Small moments', 'Just a hat on the edge', { len: 224, about: 'Quiet hours: nobody under it, really', pose: f => { const lift = bump(f, 58, 70, 150, 154), up = bump(f, 52, 66, 158, 176), turn = bump(f, 78, 86, 96, 104) - bump(f, 104, 112, 122, 130), hop = bump(f, 18, 22, 22, 28) + bump(f, 30, 34, 34, 40); return { sunk: 18 - 5 * up, hold: 0, hy: 7 - 9 * lift - 1.5 * hop + 1.5 * bump(f, 154, 156, 158, 164), ax: lerp(43, 41, lift), ay: 39 - 17 * lift, tx: 3 * -turn, lx: -1.6 * turn, eye: f > 136 && f < 150 ? 'wide' : f % 70 > 66 ? 'shut' : 'open', mouth: 'flat', glow: 1 + .4 * lift, tilt: 1.2 * turn, shadow: 0 }; } });
-add('hatslip', 'Small moments', 'Hat slips down', { once: 1, pose: f => ({ hy: f < 34 ? 7 * ease(ramp(f, 4, 9)) - 1.5 * arc(ramp(f, 9, 13)) : 7 - 8 * ease(ramp(f, 34, 38)) + ease(ramp(f, 40, 43)), tilt: f > 14 && f < 28 ? wave(f, 6) : 0, tipy: f > 8 && f < 13 ? 2 : 0, ax: lerp(43, 42, bump(f, 26, 31, 40, 46)), ay: 39 - 12 * bump(f, 26, 31, 40, 46) - 3 * bump(f, 34, 38, 40, 46), mouth: f > 8 && f < 36 ? 'o' : 'smile', eye: f < 7 ? 'wide' : f > 37 && f < 45 ? 'happy' : 'open' }) });
+add('hatslip', 'Small moments', 'Hat slips down', { once: 1, pose: f => ({ hy: f < 34 ? 7.8 * ease(ramp(f, 4, 9)) - 1.5 * arc(ramp(f, 9, 13)) : 7.8 - 8.8 * ease(ramp(f, 34, 38)) + ease(ramp(f, 40, 43)), tilt: f > 14 && f < 28 ? wave(f, 6) : 0, tipy: f > 8 && f < 13 ? 2 : 0, ax: lerp(43, 42, bump(f, 26, 31, 40, 46)), ay: 39 - 12 * bump(f, 26, 31, 40, 46) - 3 * bump(f, 34, 38, 40, 46), mouth: f > 8 && f < 36 ? 'o' : 'smile', eye: f < 7 ? 'wide' : f > 37 && f < 45 ? 'happy' : 'open' }) });
 add('relight', 'Small moments', 'Relights the crystal', { once: 1, pose: f => { const hit = [22, 31].map(s => f >= s && f < s + 7 ? f - s : -1).find(k => k >= 0) ?? -1, on = f > 34; return { ...staff(0, hit < 0 ? 0 : hit < 4 ? -2 * hit : hit < 5 ? 1 : 0), br: hit > 3 ? 1 : 0, gem: f < 3 ? 1 : f < 10 ? (f % 3 ? .15 : .8) : on ? 1.9 - .9 * ramp(f, 38, 47) : .1, tx: f > 6 && f < 42 ? -2 : 0, lx: f > 6 && f < 42 ? -1 : 0, ly: f > 6 && f < 42 ? -1 : 0, eye: f > 9 && f < 16 ? 'wide' : f > 21 && f < 35 ? 'cross' : f > 37 ? 'happy' : 'open', mouth: f > 9 && f < 20 ? 'o' : f > 19 && f < 35 ? 'flat' : 'smile' }; }, fx: (d, f, P) => { const [x, y] = gemAt(P); smoke(d, f, x, y - 3, 1, 10, 13); dust(d, f - 26, 8); dust(d, f - 35, 8); if (f > 34 && f < 44) flare(d, P, f - 34, 1); } });
 add('chip', 'Small moments', 'Loses a chip', { once: 1, pose: f => ({ lx: f > 8 && f < 40 ? 1.6 : 0, ly: f > 8 && f < 30 ? 1 : 0, tx: 2 * bump(f, 8, 12, 38, 44), ax: 43 + 2 * bump(f, 16, 20, 24, 30) - 3 * bump(f, 26, 31, 36, 42), ay: 39 + 5 * bump(f, 16, 20, 22, 28) - 4 * bump(f, 26, 31, 36, 42), by: 2 * bump(f, 15, 19, 22, 27), mouth: f > 6 && f < 30 ? 'o' : f > 31 && f < 44 ? 'grin' : 'smile', eye: f > 5 && f < 16 ? 'wide' : f > 33 && f < 44 ? 'happy' : 'open' }), fx: (d, f) => { if (f < 4 || f > 32) return; let x = 43, y; if (f < 10) y = 32 + (f - 4) ** 2 * .42; else if (f < 13) { y = 46 - 3 * arc((f - 10) / 3); } else y = 46; x += Math.min(4, (f - 4) * .7); if (f > 20) { const k = ease(ramp(f, 20, 32)); x = lerp(47, 41, k); y = lerp(46, 34, k); } part(d, t => { rect(t, x - 1, y - 1, 3, 2, ROCK[3]); put(t, x, y, L1); }); if (f > 30) star(d, 41, 34, 2); } });
 add('yawn', 'Small moments', 'Yawns', { once: 1, pose: f => { const k = bump(f, 6, 14, 30, 40); return { br: -2 * k, tipy: -2 * k, ax: 43 + 4 * k, ay: 39 - 15 * k, eye: f > 7 && f < 38 ? 'shut' : 'half', mouth: f > 9 && f < 34 ? 'yawn' : 'flat', glow: 1 - .4 * k }; }, fx: (d, f) => { if (f > 16 && f < 34) put(d, 38, 33 + (f - 16) / 4, '#a8dcea'); } });
@@ -847,15 +849,15 @@ add('marshmallow', 'Little stories', 'Toasts a marshmallow', { item: 'marsh', ba
 /* sits at the fire and tells the one about the shadow: leans in, waves his free hand about, and stops now and then */
 add('tale', 'Little stories', 'Tells a ghost story', { len: 96, pose: f => { const hush = f >= 58 && f < 80, k = ramp(f, 56, 62) * (1 - ramp(f, 78, 84)); return { sit: 1, by: 2, tilt: 1.2 * wave(f) + 1.5 * k, tx: 2 * k, lx: hush ? 1.5 : wave(f), ly: .3, ax: lerp(43 + 3 * wave(f, 2), 41, k), ay: lerp(31 + 5 * wave(f, 2, .25), 35, k), mouth: hush ? 'dot' : f % 8 < 4 ? 'open' : 'smile', eye: 'open', glow: 1.2, gem: .7 }; }, always: (d, g, P, k) => A.campfire.always(d, g, P, k) });
 /* The mug in his fist, leaning over by a (radians, towards his mouth). He has it by the handle, so the elbow goes up as he drinks. */
-const MUG = 4.5, mugAt = (d, x, y, a) => part(d, t => {
-  const s = Math.sin(a), c = Math.cos(a), cx = x - MUG * c, cy = y + MUG * s;
+const MUG = 4.5 / SIZE, mugAt = (d, x, y, a) => fixed(x, y, () => part(d, t => {
+  const s = Math.sin(a), c = Math.cos(a), cx = x - 4.5 * c, cy = y + 4.5 * s;
   for (let v = Math.floor(cy) - 8; v <= cy + 8; v++) for (let u = Math.floor(cx) - 8; u <= cx + 8; u++) {
     const p = Math.round((u - cx) * c - (v - cy) * s + .5), q = Math.round((u - cx) * s + (v - cy) * c);   // back to how it stands upright
     if (p > -4 && p < 3 && q > -4 && q < 4) put(t, u, v, q === -3 && p > -3 && p < 2 ? L1 : p === -3 ? '#a9bccf' : '#7b8fa6');
     else if (p > 2 && p < 6 && q > -2 && q < 2 && (p === 5 || q)) put(t, u, v, '#7b8fa6');
   }
-});
-const knuckles = (d, x, y, c, ink) => { x = Math.round(x); y = Math.round(y); part(d, t => { rect(t, x - 1, y - 1, 4, 3, c[2]); rect(t, x, y - 2, 2, 5, c[2]); }); rect(d, x, y - 2, 2, 1, c[3]); rect(d, x - 1, y, 2, 1, ink); };   // his fist, closed over the handle
+}));
+const knuckles = (d, x, y, c, ink) => fixed(x, y, () => { x = Math.round(x); y = Math.round(y); part(d, t => { rect(t, x - 1, y - 1, 4, 3, c[2]); rect(t, x, y - 2, 2, 5, c[2]); }); rect(d, x, y - 2, 2, 1, c[3]); rect(d, x - 1, y, 2, 1, ink); });   // his fist, closed over the handle
 const SIPS = [16, 20, 24], sip = f => Math.max(...SIPS.map(s => bump(f, s, s + 1, s + 1, s + 4))), lean = f => .8 * ease(ramp(f, 10, 15)) * (1 - ease(ramp(f, 27, 32)));
 add('drink', 'Little stories', 'Lava break', { item: 'mug', at: [44, 38], fist: 1, pose: f => {
   const k = ease(ramp(f, 3, 11)) * (1 - ease(ramp(f, 31, 38))), a = lean(f), warm = ease(ramp(f, 16, 26)) * (1 - ease(ramp(f, 38, 47)));
@@ -1147,7 +1149,7 @@ const press = (d, y, bend, f, broke) => {
 add('press', EGG, 'Under pressure', { once: 1, len: 164, pose: f => {
   const down = ease(ramp(f, 14, 40)) * (1 - ease(ramp(f, 92, 100))), sq = ease(ramp(f, 32, 46)) * (1 - ease(ramp(f, 84, 92))), strain = f > 44 && f < 90, push = bump(f, 58, 64, 96, 104), show = bump(f, 116, 122, 146, 154), q = strain ? (f % 4 < 2 ? .6 : -.6) : 0;
   return { ly: f > 10 && f < 34 ? -1 : 0, br: 5 * sq + q, by: 1.5 * sq, hy: 5 * sq, tilt: strain ? q : 0, heat: .55 * bump(f, 46, 80, 92, 124), glow: 1 + bump(f, 46, 80, 96, 130), ax: lerp(lerp(43, 42, push), 44, show), ay: lerp(lerp(39, 16, push), 29, show), eye: f > 13 && f < 32 ? 'open' : strain ? (f % 16 < 8 ? 'shut' : 'cross') : f > 90 && f < 108 ? 'wide' : f > 118 ? 'happy' : 'open', mouth: f > 22 && f < 34 ? 'flat' : strain ? 'wavy' : f > 90 && f < 108 ? 'o' : f > 118 ? 'grin' : 'smile', shown: down };
-}, bg: (d, f) => { const k = ease(ramp(f, 2, 12)) * (1 - ease(ramp(f, 150, 162))), y = Math.round(80 * (1 - k)); ground(d, t => { for (const x of [-9, 57]) part(t, l => { rect(l, x, -29 + y, 5, 78, '#565f70'); rect(l, x, -29 + y, 1, 78, '#8d97a8'); for (let v = -24; v < 46; v += 10) rect(l, x + 2, v + y, 1, 1, '#2b2a33'); }); part(t, l => { rect(l, -13, 44 + y, 13, 5, '#434b5a'); rect(l, 53, 44 + y, 13, 5, '#434b5a'); }); }, 49 + OY); },
+}, bg: (d, f) => { const k = ease(ramp(f, 2, 12)) * (1 - ease(ramp(f, 150, 162))), y = Math.round(80 * (1 - k)); ground(d, t => { for (const x of [-9, 57]) part(t, l => { rect(l, x, -29 + y, 5, 78, '#565f70'); rect(l, x, -29 + y, 1, 78, '#8d97a8'); for (let v = -24; v < 46; v += 10) rect(l, x + 2, v + y, 1, 1, '#2b2a33'); }); part(t, l => { rect(l, -13, 44 + y, 13, 5, '#434b5a'); rect(l, 53, 44 + y, 13, 5, '#434b5a'); }); }, row(49)); },
 fx: (d, f) => {
   const k = ease(ramp(f, 2, 12)) * (1 - ease(ramp(f, 150, 162))), strain = f > 44 && f < 90, up = ease(ramp(f, 90, 98)), y = lerp(-22, 2, ease(ramp(f, 14, 36))) + 6 * ease(ramp(f, 32, 46)) - 5 * ease(ramp(f, 72, 90)) - 26 * up + (strain ? (f % 4 < 2 ? .5 : -.5) : 0) - 40 * (1 - k), bend = 5 * ease(ramp(f, 62, 90)) * (f > 98 ? 1 : 1);
   press(d, y, bend, f, f > 76); if (f > 48 && f < 92) for (const s of [-1, 1]) { const g = (f + (s > 0 ? 6 : 0)) % 12; if (g < 8) line(d, [[26 + s * (20 + g), 12 - g / 2], [26 + s * (22 + g), 11 - g / 2]], '#8fd3ff'); }
