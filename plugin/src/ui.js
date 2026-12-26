@@ -5,7 +5,7 @@
 import { speaker } from '../../player/speaker.js';
 import { MAX_LEVEL, MAX_VOLUME, coloured, levelOf, progress, putOn } from '../../player/rules.js';
 import { createPages } from './pages.js';
-import { createPieces } from './pieces.js';
+import { CROSS, createPieces } from './pieces.js';
 import { createSettings } from './settings.js';
 import { createStage } from './stage.js';
 import { say } from './words.js';
@@ -15,7 +15,7 @@ const MOON = 'M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H
 /* a pointer with nothing in its way */
 const THROUGH = 'M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z';
 /* more(kit): what another host adds to the settings, { extra }: a component for each group that gets one, by its name in
-   settings.js, and `about` for the line at the very end.
+   settings.js.
    `alone` is for a host without a sidebar, chats or a text box: what is about those isn't there. acted(id) hears that you
    asked a mascot for something, or all of them: the host may want to get the panel out of the way */
 export function createUi(React, store, marks, start, more) {
@@ -103,7 +103,7 @@ export function createUi(React, store, marks, start, more) {
   const kit = { React, h, t, useStore, cue, act, trying, picked, invite, Level };
   Object.assign(kit, createPieces(kit));
   Object.assign(kit, more?.(kit));
-  const { Portrait, Coins, Bar, From, Offer, Buy } = kit,
+  const { Portrait, Coins, Bar, From, Offer, Buy, News } = kit,
     Stage = createStage(kit);
 
   /* everybody there is: those who live here go in and out, and somebody new can move in */
@@ -290,7 +290,7 @@ export function createUi(React, store, marks, start, more) {
             { viewBox: '0 0 7 7', width: 14, height: 14, shapeRendering: 'crispEdges', 'aria-hidden': true },
             h('path', {
               fill: 'currentColor',
-              d: 'M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z',
+              d: CROSS,
             }),
           ),
         ),
@@ -328,6 +328,7 @@ export function createUi(React, store, marks, start, more) {
         { pack, wear, colour, name: s.nameOf(id), onPoke: () => (act(pack, 'tickle'), s.tell()) },
         h(Hud, { pack, close }),
       ),
+      h(News),
       h(
         'div',
         { className: 'pxm-crew', role: 'group', 'aria-label': t('sWho') },

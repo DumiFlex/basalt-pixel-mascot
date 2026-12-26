@@ -36,10 +36,14 @@ Agitação demais? A lua no topo do painel os acalma, o alto-falante desliga os 
 
 ## Atualizar e remover
 
-As versões novas aparecem na página **Plug-ins**. Lá, abra **Mascotes de pixel**: o botão liga e desliga o plug-in, **Desinstalar** o remove. Em um terminal:
+Quando há uma versão nova, um deles traz um pacote para você, e o painel mostra uma linha sobre ela. O botão para ligar e desligar isso fica em **Ajustes › App**.
+
+O botão **Atualizar** do painel leva à página **Plug-ins**, onde você instala a versão nova. Lá, em **Mascotes de pixel**: o botão liga e desliga o plug-in, **Desinstalar** o remove.
+
+Em um terminal, adicione de novo com o número da versão que você quer:
 
 ```bash
-dsh plugin --profile web update dsh-pixel-mascots
+dsh plugin --profile web add dsh-pixel-mascots@1.3.0
 dsh plugin --profile web remove dsh-pixel-mascots
 ```
 

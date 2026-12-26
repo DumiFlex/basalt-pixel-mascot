@@ -44,6 +44,7 @@ const WORDS = Object.fromEntries(
     ],
     ...['surprisesOften', 'things', 'thingsHelp', 'tidy', 'sleep', 'never', 'bubbles', 'eyes', 'helpers'],
     ...['sound', 'ears', 'earsHelp', 'quiet', 'season', 'earn', 'hunger', 'unlocked', 'unlockedHelp'],
+    ...['whatsNew', 'update', 'dismiss', 'updates'],
     ...['reset', 'resetHelp', 'resetDo', 'sAgain', 'againHelp', 'againAll', 'againYes', 'againNo', 'sCredits'],
   ].map(k => [k, t(k)]),
 );
@@ -77,6 +78,8 @@ export function menuOf(s, pet) {
     coins: s.coins,
     roomPrice: s.roomPrice,
     ball: !!s.world?.toy,
+    version: s.version && t('version', { v: s.version }),
+    newer: s.newer && { hid: s.newer.hid, name: t('newer', { v: s.newer.version }), notes: s.newer.notes },
     /* an app may keep it from mods */
     audio: !!globalThis.AudioContext,
     settings: Object.fromEntries(
@@ -102,6 +105,7 @@ export function menuOf(s, pet) {
         'tidy',
         'sleep',
         'places',
+        'updates',
       ].map(k => [k, settings[k]]),
     ),
     choices: {
@@ -109,7 +113,7 @@ export function menuOf(s, pet) {
       things: Array.from({ length: MAX_THINGS + 1 }, (_, i) => i),
       helpers: Array.from({ length: MAX_HELPERS + 1 }, (_, i) => i),
     },
-    words: WORDS,
+    words: { ...WORDS, updatesHelp: t('updatesHelp', { who: 'GitHub' }) },
     /* who can start over, and what is asked before that */
     again: [
       ...s.packs.filter(p => s.met.includes(p.id)).map(p => [p.id, s.nameOf(p.id), t('againSure', { name: s.nameOf(p.id) })]),

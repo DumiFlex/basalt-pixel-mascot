@@ -37,7 +37,7 @@ Es funktioniert allein und neben dem Plugin Claude Code Style.
 
 ## Was es liest und behält
 
-Es liest den Zustand deiner Chats in diesem Fenster (läuft, wartet, fertig), nicht, was darin steht. Einstellungen und Fortschritt bleiben in deinem DSH-Profil und in diesem Browser. Es sendet nichts irgendwohin. Maskottchen, die du hinzufügst, liegen in `pixel-mascots` in deinem DSH-Ordner oder in diesem Browser.
+Es liest den Zustand deiner Chats in diesem Fenster (läuft, wartet, fertig), nicht, was darin steht. Einstellungen und Fortschritt bleiben in deinem DSH-Profil und in diesem Browser. Einmal am Tag lässt es DSH bei npm nach der neuesten Version fragen; **Einstellungen › App** kann das abschalten. Sonst sendet es nichts. Maskottchen, die du hinzufügst, liegen in `pixel-mascots` in deinem DSH-Ordner oder in diesem Browser.
 
 Salty ist ein Fan-Maskottchen nach dem Vorbild des Maskottchens von [Basalt](https://github.com/jesdga95/basalt). Keine Verbindung zum Basalt-Projekt. Moby ist ein Fan-Maskottchen nach dem Vorbild des DeepSeek-Wals. Keine Verbindung zu DeepSeek. Brick ist ein Fan-Maskottchen nach dem Vorbild von Claude und von Clawd, dem Maskottchen von Claude Code. Keine Verbindung zu Anthropic. Nimbo ist ein Fan-Maskottchen nach dem Vorbild von ChatGPT und des Begleiters in der Codex-App. Keine Verbindung zu OpenAI. Nook ist ein Fan-Maskottchen nach dem Vorbild des OpenCode-Logos. Keine Verbindung zum OpenCode-Projekt.
 

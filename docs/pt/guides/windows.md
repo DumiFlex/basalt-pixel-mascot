@@ -28,7 +28,9 @@ Para experimentar sem instalar, escolha o arquivo zip, descompacte e abra o **Pi
 
 ## Atualizar e remover
 
-Para atualizar, baixe a nova versão e execute. O app não procura atualizações sozinho. Para remover, desinstale **Pixel Mascots** nas configurações do Windows. Níveis e roupas ficam em `%APPDATA%\Pixel Mascots`; apague essa pasta se não quiser mais.
+Quando há uma versão nova, um deles traz um pacote para você, e o painel mostra uma linha sobre ela. O botão para ligar e desligar isso fica em **Settings › App**.
+
+**Download**, no painel, baixa a versão nova. Execute, e ela substitui a antiga. Para isso o app pergunta ao GitHub uma vez por dia; nada sobre você é enviado. Para remover, desinstale **Pixel Mascots** nas configurações do Windows. Níveis e roupas ficam em `%APPDATA%\Pixel Mascots`; apague essa pasta se não quiser mais.
 
 ## Se algo não estiver certo
 

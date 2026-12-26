@@ -36,10 +36,14 @@ Zu viel los? Der Mond oben im Panel macht sie ruhig, der Lautsprecher schaltet d
 
 ## Aktualisieren und entfernen
 
-Neue Versionen erscheinen auf der Seite **Plugins**. Öffne dort **Pixel-Maskottchen**: Der Schalter schaltet das Plugin aus, **Deinstallieren** entfernt es. In einem Terminal:
+Gibt es eine neue Version, bringt dir eins von ihnen ein Päckchen, und im Panel steht eine Zeile dazu. Den Schalter dafür hat **Einstellungen › App**.
+
+Der Knopf **Aktualisieren** im Panel führt zur Seite **Plugins**, wo du die neue Version installierst. Unter **Pixel-Maskottchen** dort: Der Schalter schaltet das Plugin aus, **Deinstallieren** entfernt es.
+
+In einem Terminal füge es noch einmal hinzu, mit der Nummer der Version, die du willst:
 
 ```bash
-dsh plugin --profile web update dsh-pixel-mascots
+dsh plugin --profile web add dsh-pixel-mascots@1.3.0
 dsh plugin --profile web remove dsh-pixel-mascots
 ```
 

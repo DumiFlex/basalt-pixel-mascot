@@ -173,7 +173,8 @@ export function createPlay({ kept = {}, options = {} } = {}) {
   });
 
   /* ---- where they can stand: [from, to, how far down] each, in the room the app gave them ---- */
-  let land = { box: [0, 0, 0] };
+  let land = { box: [0, 0, 0] },
+    news = null; // until somebody is there to hear it
   const parts = new Map(),
     floors = () => (land.beside?.length ? [...land.beside, land.box] : [land.box]).sort((a, b) => a[0] - b[0]),
     besides = () => land.beside || [],
@@ -334,9 +335,14 @@ export function createPlay({ kept = {}, options = {} } = {}) {
       if (x.awake) stage.wake();
       if (x.state) stage.state(x.state);
       for (const m of x.moments || []) stage.moment(m);
+      if (x.news) news = x.news;
       const list = stage.beat({ width: x.w, height: x.h, focused: x.focused !== false }),
         s = stage.store,
         t = performance.now();
+      if (news && s?.world) {
+        ask(s, 'news', news);
+        news = null;
+      }
       if (s?.world)
         for (const [what, ...rest] of x.asks || [])
           try {

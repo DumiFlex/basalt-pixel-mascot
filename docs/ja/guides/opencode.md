@@ -19,14 +19,16 @@ OpenCode 2.6 以降が必要です。
 ターミナルで:
 
 ```bash
-opencode plugin add opencode-pixel-mascots
+opencode plugin add opencode-pixel-mascots@latest
 ```
+
+最後に `@latest` を付けると、OpenCode が1日に1回新しいバージョンを探し、自分でインストールします。
 
 デスクトップアプリだけを使っている場合は、手で追加します。OpenCode の設定ファイル `~/.config/opencode/opencode.json` を開きます。なければ作ってください。Windows では `~` はユーザーフォルダー `C:\Users\you` です。ほかの設定があればそのまま残し、この行だけを足します:
 
 ```json
 {
-  "plugins": ["opencode-pixel-mascots"]
+  "plugins": ["opencode-pixel-mascots@latest"]
 }
 ```
 
@@ -42,7 +44,9 @@ OpenCode を閉じて、もう一度起動します。デスクトップアプ�
 
 ## 更新と削除
 
-更新するには:
+新しいバージョンが出ると、だれかが小包を持ってきて、パネルにも1行表示されます。切り替えは **Settings › App** にあります。
+
+上のように `@latest` を付けていれば、自動で更新されます。すぐに更新するには、ターミナルのパネルで **Update** を押すか、次を実行します:
 
 ```bash
 opencode plugin update opencode-pixel-mascots
@@ -53,8 +57,10 @@ opencode plugin update opencode-pixel-mascots
 削除するには、設定ファイルの `plugins` から消すか、次を実行して、OpenCode を起動し直します:
 
 ```bash
-opencode plugin remove opencode-pixel-mascots
+opencode plugin remove opencode-pixel-mascots@latest
 ```
+
+設定ファイルに `@latest` がない場合は、ここでも外してください。
 
 ## うまくいかないとき
 

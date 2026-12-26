@@ -36,10 +36,14 @@ dsh plugin --profile desktop add dsh-pixel-mascots
 
 ## 更新と削除
 
-新しいバージョンは **プラグイン** ページに表示されます。そこで **ピクセルマスコット** を開くと、スイッチでプラグインをオフにでき、**アンインストール** で削除できます。ターミナルでは:
+新しいバージョンが出ると、だれかが小包を持ってきて、パネルにも1行表示されます。切り替えは **設定 › アプリ** にあります。
+
+パネルの **更新** ボタンで **プラグイン** ページが開き、そこで新しいバージョンをインストールします。同じページで **ピクセルマスコット** を開くと、スイッチでプラグインをオフにでき、**アンインストール** で削除できます。
+
+ターミナルでは、入れたいバージョンの番号を付けてもう一度追加します:
 
 ```bash
-dsh plugin --profile web update dsh-pixel-mascots
+dsh plugin --profile web add dsh-pixel-mascots@1.3.0
 dsh plugin --profile web remove dsh-pixel-mascots
 ```
 

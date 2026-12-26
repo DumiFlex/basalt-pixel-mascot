@@ -416,6 +416,40 @@
 }
 
 /* ---- who is here, and the tabs ---- */
+.pxm-news {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 7px 8px 7px 14px;
+  border-bottom: 1px solid var(--pxm-line);
+  background: color-mix(in srgb, var(--pxm-accent) 12%, transparent);
+  line-height: 1.35;
+}
+.pxm-news > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.pxm-news b {
+  margin-right: 6px;
+}
+.pxm-notes {
+  color: var(--pxm-accent);
+  white-space: nowrap;
+}
+.pxm-ui button.pxm-x {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  background: none;
+  color: var(--pxm-dim);
+}
+.pxm-ui button.pxm-x:hover {
+  background: var(--pxm-over);
+  color: inherit;
+}
 .pxm-crew {
   display: flex;
   flex-wrap: wrap;

@@ -12,6 +12,7 @@ import { spots, typing } from './spots.js';
 import { say } from './words.js';
 import { createTongue } from './lang.js';
 import { widths } from './width.js';
+import { updates } from './updates.js';
 
 const NAME = 'dsh-pixel-mascots',
   ROW = 'pixel-mascots';
@@ -167,6 +168,9 @@ window.__ModuleLoader__.load({
             `${NAME}: sidebar body`,
           );
         });
+        ctx.inject(['remote', 'remote.pluginManager'], scope =>
+          scope.effect(() => updates(scope, store, NAME), `${NAME}: new versions`),
+        );
         /* other plugins: ctx.inject(['pixelMascots'], ...) */
         ctx.effect(() => ctx.reflect.provide('pixelMascots', createService(store)), `${NAME}: for other plugins`);
         put('shell.overlay', { id: ROW, order: 5 }, ui.Layer);

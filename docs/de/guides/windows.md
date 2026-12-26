@@ -28,7 +28,9 @@ Um sie ohne Installation auszuprobieren, nimm stattdessen die Zip-Datei, entpack
 
 ## Aktualisieren und entfernen
 
-Zum Aktualisieren lade die neue Version herunter und starte sie. Die App sucht nicht selbst nach Updates. Zum Entfernen deinstalliere **Pixel Mascots** in den Einstellungen von Windows. Level und Kleidung bleiben in `%APPDATA%\Pixel Mascots`; lösche den Ordner, wenn du sie nicht mehr willst.
+Gibt es eine neue Version, bringt dir eins von ihnen ein Päckchen, und im Panel steht eine Zeile dazu. Den Schalter dafür hat **Settings › App**.
+
+**Download** im Panel holt die neue Version. Starte sie, und sie ersetzt die alte. Dafür fragt die App einmal am Tag GitHub; über dich wird nichts gesendet. Zum Entfernen deinstalliere **Pixel Mascots** in den Einstellungen von Windows. Level und Kleidung bleiben in `%APPDATA%\Pixel Mascots`; lösche den Ordner, wenn du sie nicht mehr willst.
 
 ## Wenn etwas nicht stimmt
 

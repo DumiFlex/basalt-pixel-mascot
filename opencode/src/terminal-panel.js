@@ -7,6 +7,7 @@ import { stamp } from './cut.js';
 import { painter } from './paint.js';
 import { createButtons } from './terminal-button.js';
 import { say as t } from '../../plugin/src/words.js';
+const LOOKS = 'OpenCode looks once a day by itself. This is only about whether they tell you.';
 const AWAY = 'Nobody is out, and nothing runs. /mascots brings you back here.';
 
 const PAGES = [
@@ -42,7 +43,7 @@ const PAGES = [
   INK = 0xff2b1317,
   GOLD = 0xff4dc0ff;
 
-export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, setOwn }) {
+export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, setOwn, update, notes }) {
   const { renderer } = ctx,
     sheet = createSheet(player),
     actor = player.createActor(player.packs.map(player.reuse)),
@@ -504,6 +505,15 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           ),
         ],
         app: () => [
+          menu.version &&
+            line(
+              t('version', { v: menu.version }),
+              menu.newer
+                ? row([say(t('newerNew')), again('app-update')])
+                : !panel.told && say('There is no newer one that OpenCode knows of.', { dim: true }),
+              panel.told && say(panel.told, { dim: true }),
+            ),
+          menu.looks && section(tick('updates', t('updates')), say(LOOKS, { dim: true })),
           line(
             'Drawn as',
             answers('blocks', BLOCKS, own().blocks, k => setOwn({ blocks: k })),
@@ -661,12 +671,27 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
     for (const c of !menu ? [say('One moment')] : !p ? first() : p.foods ? pages[menu.settings.on ? see.tab : 'settings']() : [])
       if (c) body.add(c);
     for (const c of [
+      p && menu.newer && !menu.newer.hid && fresh(),
+      p && panel.told && see.tab !== 'settings' && say(panel.told, { marginBottom: 1 }),
       !canvas && p && say(`${p.name}, level ${p.level || 1}, ${coins(menu.coins)}`, { bold: true }),
       ...(pagesBar || []),
     ])
       if (c) top.add(c);
     if (x) foot.add(offer(x));
   };
+  const again = key =>
+    press(key, panel.updating ? 'One moment' : t('update'), () => update(), { main: !panel.updating, dim: panel.updating });
+  /* there is a newer version. On every page until you close it, and then still in the settings */
+  const fresh = () =>
+    row(
+      [
+        say(t('newerNew'), { bold: true }),
+        again('update'),
+        press('notes', t('whatsNew'), notes),
+        press('hide', '×', () => ask('dismiss')),
+      ],
+      { marginBottom: 1, marginTop: rich && !crowd ? 1 : 0 },
+    );
   const setUp = () => {
     const by = beside();
     canvas =
@@ -788,7 +813,9 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
     return false;
   };
 
-  return {
+  const panel = {
+    updating: false, // while OpenCode installs a newer version
+    told: '', // how that went: a message of OpenCode lies behind the panel
     show(tab, pet) {
       if (tab) look({ tab: PAGES.some(([id]) => id === tab) ? tab : 'care' });
       if (pet) look({ pet });
@@ -829,7 +856,17 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
         if (p) see.pet = p.id;
       }
       const { cue, page, ...rest } = see,
-        looks = JSON.stringify([menu, own(), drawnAs(), rest, renderer.width, renderer.height, ctx.themeMode]);
+        looks = JSON.stringify([
+          menu,
+          own(),
+          drawnAs(),
+          rest,
+          panel.updating,
+          panel.told,
+          renderer.width,
+          renderer.height,
+          ctx.themeMode,
+        ]);
       /* not between pressing and letting go, or the click would go to a button that is no more */
       if (looks !== drawn && t - buttons.down > 600) {
         rich = drawnAs() === 'pictures' && renderer.width >= 60 && renderer.height >= (renderer.width < 76 ? 26 : 20);
@@ -854,4 +891,5 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
       return true;
     },
   };
+  return panel;
 }
