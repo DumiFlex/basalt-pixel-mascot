@@ -165,8 +165,10 @@ function start() {
   /* ---- what the page has to know ---- */
   function look(fresh) {
     if (!ready) return false;
-    if (fresh) cached = win.windows([hwnd]).map(shakes.still);
-    else {
+    if (fresh) {
+      cached = win.windows([hwnd]).map(shakes.still);
+      if (shown) win.above(hwnd);
+    } else {
       /* only the ones that matter right now: what they stand on, and what you may be dragging */
       const front = win.front();
       cached = cached.map(w => (riding.includes(w.id) || w.id === front ? shakes.still({ ...w, ...win.rectOf(w.id) }) : w));

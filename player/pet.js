@@ -56,7 +56,10 @@ export class Pet {
     this.more.tabIndex = -1; // the keyboard opens the panel from the mascot itself
     el('i', '', this.more);
     this.player = new Animator(pack, this.canvas, () => world.still);
-    this.player.begun = () => world.sounds.prepare(this, this.player.id);
+    this.player.begun = () => {
+      world.wake?.();
+      world.sounds.prepare(this, this.player.id);
+    };
     this.player.heard = (from, to) => {
       world.sounds.frames(this, from, to);
       this.strikes(from, to);
@@ -359,6 +362,7 @@ export class Pet {
     return this._(
       new Promise(ok => {
         this.moves.push({ t0: now(), ms: this.world.still ? 1 : ms, fn, ok });
+        this.world.wake?.();
       }),
     );
   }
@@ -367,6 +371,7 @@ export class Pet {
     return this._(
       new Promise(ok => {
         this.moves.push({ tick, ok });
+        this.world.wake?.();
       }),
     );
   }
@@ -375,6 +380,7 @@ export class Pet {
     return this._(
       new Promise(ok => {
         this.moves.push({ frames, ok });
+        this.world.wake?.();
       }),
     );
   }
@@ -2322,6 +2328,7 @@ export class Pet {
     ].join();
     if (key !== this.drawn) {
       this.drawn = key;
+      w.stirred = now();
       const s = this.canvas.style,
         h = this.hit.style,
         bw = p.body.w * c,

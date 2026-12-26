@@ -46,6 +46,7 @@ async function begin() {
     starter: true,
     places: desk.places,
     screens: desk.screens,
+    naps: () => !open, // every edge they stand on comes with a message, see 'desk'
     /* nothing to be heard over a film, or while you are away */
     heard: () => !locked && !!desk.now?.at && !desk.now.full,
     /* the real window they came down on, and only when you want it: some scenes ask for it by themselves */
@@ -276,6 +277,7 @@ async function begin() {
       life.ride(moved);
       life.opened(fresh);
     }
+    store.world?.wake();
     if (open) frame();
   });
   desktop.on('idle', s => life?.idle(s));

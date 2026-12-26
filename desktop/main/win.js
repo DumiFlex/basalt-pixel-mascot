@@ -82,6 +82,7 @@ const FRAME = 9, // where a window seems to end, without its invisible border
   TOPMOST = 0x8,
   NOFOCUS = 0x8000000,
   OWNER = 4,
+  BEFORE = 3, // the window in front of it
   LIMITED = 0x1000;
 /* the desktop itself, the taskbar, the start menu and the like */
 const SHELL = new Set([
@@ -222,6 +223,13 @@ export function put(hwnd, { x0, y0, x1, y1 }) {
   if (r.left === x0 && r.top === y0 && r.right === x1 && r.bottom === y1) return false;
   SetWindowPos(hwnd, 0, x0, y0, x1 - x0, y1 - y0, 0x4 | 0x10 | 0x200 | 0x400); // order, focus and owner as they are
   return true;
+}
+/* You clicked on the taskbar, and it came to the front of everything that stays in front: it would lie over their feet */
+export function above(hwnd) {
+  for (let q = GetWindow(hwnd, BEFORE), n = 0; q && n < 200; q = GetWindow(q, BEFORE), n++)
+    if (/^Shell_(Secondary)?TrayWnd$/.test(classOf(q)) && IsWindowVisible(q))
+      return !!SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x1 | 0x2 | 0x10 | 0x200 | 0x400); // to the front; place, size and focus as they are
+  return false;
 }
 /* It covers whole screens, but it isn't a full-screen program: notifications and the taskbar stay as they are. And it is no
    window to choose: as a tool window that never takes the keyboard, screenshot programs and Alt+Tab pass it over. ShareX
